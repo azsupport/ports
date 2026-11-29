@@ -3,9 +3,9 @@ Users with NT passwords (NT:, of mycrypt without a salt) without TLS too, as in
 the config and do not check them, though the NT hash is the MD4 of src/libs,
 built in always (src/mdhash.c).
 
---- src/auth.c.orig	2026-11-07 09:14:32 UTC
+--- src/auth.c.orig	2026-11-21 09:18:43 UTC
 +++ src/auth.c
-@@ -271,11 +271,9 @@
+@@ -274,11 +274,9 @@
  			        !ctstrcmp(pass + 1, (char *)buf, sizeof(pass) - 1))
  				return 0;
  			    else return 7;
