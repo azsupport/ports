@@ -143,6 +143,11 @@ opensearch_security_settings()
 # then it is given to the user of OpenSearch.
 opensearch_precmd()
 {
+    _jna=%%PREFIX%%/lib/opensearch/lib/jna/libjnidispatch.so
+    if [ ! -f "${_jna}" ]; then
+        echo "${_jna} is missing: the native library of JNA of this package, without which OpenSearch runs without mlockall and the system call filter (bootstrap.memory_lock stops it); reinstall the package: not started"
+        return 1
+    fi
     _yml="${opensearch_config}/opensearch.yml"
     _sec=""
     [ -r "${_yml}" ] && _sec="$(opensearch_security_settings "${_yml}")"

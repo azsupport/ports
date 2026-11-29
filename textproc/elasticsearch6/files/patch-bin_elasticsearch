@@ -1,6 +1,6 @@
 --- bin/elasticsearch.orig
 +++ bin/elasticsearch
-@@ -29,6 +29,34 @@
+@@ -29,6 +29,42 @@
  fi
  
  cd "$ES_HOME"
@@ -32,12 +32,22 @@
 +# in the temporary directory of Elasticsearch instead, which the rc script makes
 +# anew at each start
 +export TMPDIR="$ES_TMPDIR"
++# azsupport/ports: JNA of this package, lib/jna.jar and
++# lib/jna/libjnidispatch.so of one build of devel/jna: its native library from
++# that file (nothing unpacked or listed in ES_TMPDIR, no fallback to the jar),
++# set after the options of jvm.options and ES_JAVA_OPTS, so that the
++# jvm.options of an earlier package or another jna installed changes nothing.
++# Without its native library JNA does not load, and Elasticsearch runs without
++# mlockall and the system call filter: bootstrap.memory_lock, or a transport
++# beyond the loopback, stops it at its bootstrap checks.
  # manual parsing to find out, if process should be detached
  if ! echo $* | grep -E '(^-d |-d$| -d |--daemonize$|--daemonize )' > /dev/null; then
    exec \
-@@ -40,7 +68,8 @@
+@@ -40,7 +76,10 @@
      -Des.distribution.type="$ES_DISTRIBUTION_TYPE" \
      -cp "$ES_CLASSPATH" \
++    -Djna.boot.library.path="$ES_HOME/lib/jna" \
++    -Djna.nounpack=true \
      org.elasticsearch.bootstrap.Elasticsearch \
 -    "$@"
 +    "$@" \
@@ -45,8 +55,10 @@
  else
    exec \
      "$JAVA" \
-@@ -52,7 +81,7 @@
+@@ -52,7 +91,9 @@
      -cp "$ES_CLASSPATH" \
++    -Djna.boot.library.path="$ES_HOME/lib/jna" \
++    -Djna.nounpack=true \
      org.elasticsearch.bootstrap.Elasticsearch \
      "$@" \
 -    <&- &
