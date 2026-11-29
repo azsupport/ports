@@ -1,0 +1,45 @@
+AgentX of snmpd: as the master agent, agentx_got_response() closed the session of a
+subagent whose answer failed before it marked the requests delegated to it, and
+closing the session freed them (a use after free); as a subagent, an UNDO of a SET
+from the master was taken for a request in any phase, not only in the ACTION one (a
+state transition it must not take; now dropped with a processing error). The
+upstream commits 11c2c20929ae and 51c83ddd7c7f (11.06.2026) of
+https://github.com/net-snmp/net-snmp, in 5.10.pre3 and later; no release of 5.9 has
+them. The master agent takes AgentX only with "master agentx" in snmpd.conf.
+
+diff --git a/agent/mibgroup/agentx/master.c b/agent/mibgroup/agentx/master.c
+index 2085628f1..f2f96403c 100644
+--- a/agent/mibgroup/agentx/master.c
++++ b/agent/mibgroup/agentx/master.c
+@@ -273,11 +273,11 @@ agentx_got_response(int operation,
+             DEBUGMSGTL(("agentx/master", "send failed on session %8p\n",
+                         session));
+         }
+-        close_agentx_session(session, -1);
+         netsnmp_handler_mark_requests_as_delegated(requests,
+                                                    REQUEST_IS_NOT_DELEGATED);
+         netsnmp_set_request_error(cache->reqinfo, requests,     /* XXXWWW: should be index=0 */
+                                   SNMP_ERR_GENERR);
++        close_agentx_session(session, -1);
+         netsnmp_free_delegated_cache(cache);
+         return 0;
+ 
+diff --git a/agent/mibgroup/agentx/subagent.c b/agent/mibgroup/agentx/subagent.c
+index 09a8e4786..2d87cbc10 100644
+--- a/agent/mibgroup/agentx/subagent.c
++++ b/agent/mibgroup/agentx/subagent.c
+@@ -484,6 +484,14 @@ handle_agentx_packet(int operation, netsnmp_session * session, int reqid,
+             send_agentx_error(session, pdu, AGENTX_ERR_PROCESSING_ERROR, 0);
+             return 1;
+         }
++        if (asi->mode != SNMP_MSG_INTERNAL_SET_ACTION) {
++            SNMP_FREE(smagic);
++            snmp_log(LOG_WARNING,
++                     "dropping bad AgentX request (wrong mode %d)\n",
++                     asi->mode);
++            send_agentx_error(session, pdu, AGENTX_ERR_PROCESSING_ERROR, 0);
++            return 1;
++        }
+         asi->mode = pdu->command = SNMP_MSG_INTERNAL_SET_UNDO;
+         mycallback = handle_subagent_set_response;
+         retmagic = asi;

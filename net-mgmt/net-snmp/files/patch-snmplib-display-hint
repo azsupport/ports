@@ -1,0 +1,22 @@
+sprint_realloc_octet_string() of libnetsnmp, which formats an OCTET STRING with the
+DISPLAY-HINT of its MIB object (snmpget, snmpwalk, snmptable and the others), took
+the width of a numeric field from the hint and read that many bytes even when fewer
+were left in the value: a short value from an agent made it read past the buffer.
+The loop now stops at the end of the value. The upstream commit 30532763d66d
+(11.06.2026) of https://github.com/net-snmp/net-snmp
+(https://github.com/net-snmp/net-snmp/commit/30532763d66d), in 5.10.pre3 and later;
+no release of 5.9 has it.
+
+diff --git a/snmplib/mib.c b/snmplib/mib.c
+index af7dc10d2..3d784c79c 100644
+--- a/snmplib/mib.c
++++ b/snmplib/mib.c
+@@ -519,7 +519,7 @@ sprint_realloc_octet_string(u_char ** buf, size_t * buf_len,
+             while (repeat && cp < ecp) {
+                 value = 0;
+                 if (code != 'a' && code != 't') {
+-                    for (x = 0; x < width; x++) {
++                    for (x = 0; x < width && cp < ecp; x++) {
+                         value = value * 256 + *cp++;
+                     }
+                 }

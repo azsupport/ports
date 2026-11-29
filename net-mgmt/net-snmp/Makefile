@@ -13,9 +13,17 @@
 # - DUMMY (placeholder values where FreeBSD has none), SMUX (the SMUX of old routing
 #   daemons, a TCP listener on port 199 of every address) and NEWSYSLOG (the rotation of
 #   the log of snmpd; aZ 19:58: maybe later a port -newsyslog for each port with logs).
+# With the security fixes of upstream that no release of 5.9 has, from its master (in
+# 5.10.pre3 and later; 29.11.2026, see the files): CVE-2026-138295 and the other bounds
+# of the index parsing of the VACM of snmpd, the read past a value formatted with a
+# DISPLAY-HINT in libnetsnmp (the tools), the use after free and the state transition
+# of AgentX.
 
 AZSUPPORT_OFFICIAL=	net-mgmt/net-snmp
 OPTIONS_SLAVE=	MFD_REWRITES
 OPTIONS_EXCLUDE=	DUMMY NEWSYSLOG PERL PERL_EMBEDDED SMUX
+EXTRA_PATCHES=	${.CURDIR}/files/patch-CVE-2026-138295:-p1 \
+		${.CURDIR}/files/patch-snmplib-display-hint:-p1 \
+		${.CURDIR}/files/patch-agentx-master:-p1
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
