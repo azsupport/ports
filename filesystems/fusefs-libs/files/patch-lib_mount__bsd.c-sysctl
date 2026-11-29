@@ -1,0 +1,19 @@
+lib/mount_bsd.c: the length of sysctlbyname() a size_t, as sysctl(3) has it.
+init_backgrounded() passed the address of an unsigned int, so the kernel read
+and wrote 8 bytes at that of 4 (on amd64: the length it read took 4 bytes of
+the stack past it, the length it wrote put 4 zero bytes there). clang 23
+refuses it (-Wincompatible-pointer-types is an error by default there); the
+builds with clang 19 went through it.
+
+--- lib/mount_bsd.c.orig
++++ lib/mount_bsd.c
+@@ -207,7 +207,8 @@
+ /* Check if kernel is doing init in background */
+ static int init_backgrounded(void)
+ {
+-	unsigned ibg, len;
++	unsigned ibg;
++	size_t len;
+ 
+ 	len = sizeof(ibg);
+ 

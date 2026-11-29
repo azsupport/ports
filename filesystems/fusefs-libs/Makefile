@@ -5,6 +5,10 @@
 # official port).
 
 AZSUPPORT_OFFICIAL=	filesystems/fusefs-libs
-EXTRA_PATCHES=	${.CURDIR}/files/patch-lib_fuse.c
+# and the length of sysctlbyname() of lib/mount_bsd.c a size_t, not an unsigned
+# int (30.11.2026: clang 23 refuses it; the kernel wrote 8 bytes at its 4):
+# files/patch-lib_mount__bsd.c-sysctl
+EXTRA_PATCHES=	${.CURDIR}/files/patch-lib_fuse.c \
+		${.CURDIR}/files/patch-lib_mount__bsd.c-sysctl
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
