@@ -1,4 +1,4 @@
---- CMakeLists.txt.orig	2026-10-29 15:23:53 UTC
+--- CMakeLists.txt.orig	2026-11-27 09:07:02 UTC
 +++ CMakeLists.txt
 @@ -220,6 +220,10 @@ set(_common_cmake_args
    -DCMAKE_BUILD_TYPE=Release
@@ -153,7 +153,7 @@
  )
  
  # libidn2
-@@ -495,14 +425,17 @@ elseif(ANDROID)
+@@ -502,14 +432,17 @@ elseif(ANDROID)
  elseif(USE_LIBIDN2)
    set(_curl_idn_flags -DUSE_LIBIDN2=ON)
  else()
@@ -175,7 +175,7 @@
    -DBUILD_CURL_EXE=ON
  )
  
-@@ -514,7 +447,7 @@ if(NOT CURL_CA_PATH STREQUAL "")
+@@ -521,7 +454,7 @@ if(NOT CURL_CA_PATH STREQUAL "")
    list(APPEND _curl_ca_flags "-DCURL_CA_PATH=${CURL_CA_PATH}")
  endif()
  
@@ -184,7 +184,7 @@
  
  if(ANDROID)
    set(_curl_resolver_flags
-@@ -522,13 +455,11 @@ if(ANDROID)
+@@ -529,13 +462,11 @@ if(ANDROID)
      -DENABLE_THREADED_RESOLVER=ON
    )
  else()
@@ -200,7 +200,7 @@
    )
  endif()
  if(USE_LIBIDN2)
-@@ -543,8 +474,8 @@ elseif(MINGW)
+@@ -550,8 +481,8 @@ elseif(MINGW)
    set(_curl_zlib_library "${DEPS_INSTALL_DIR}/lib/libzs.a")
    set(_curl_zstd_library "${DEPS_INSTALL_DIR}/lib/libzstd.a")
  else()
@@ -211,7 +211,7 @@
  endif()
  
  set(_curl_staged_dependency_args
-@@ -561,10 +492,15 @@ if(NOT (MSVC OR (CMAKE_C_COMPILER_FRONTE
+@@ -568,10 +499,15 @@ if(NOT (MSVC OR (CMAKE_C_COMPILER_FRONTE
  
    list(APPEND _curl_staged_dependency_args
      "-DCMAKE_C_FLAGS=${_curl_c_flags}"
@@ -230,7 +230,7 @@
      "-DNGHTTP2_INCLUDE_DIR=${DEPS_INSTALL_DIR}/include"
      "-DNGHTTP2_LIBRARY=${DEPS_INSTALL_DIR}/lib/libnghttp2.a"
      "-DNGHTTP3_INCLUDE_DIR=${DEPS_INSTALL_DIR}/include"
-@@ -672,19 +608,20 @@ ExternalProject_Add(curl
+@@ -681,19 +617,20 @@ ExternalProject_Add(curl
        -DCURL_BROTLI=ON
        -DCURL_ZSTD=ON
        # Make sure curl doesn't link against an unversioned .so (Linux only).
@@ -256,7 +256,7 @@
        -DUSE_LIBRTMP=OFF
        -DCURL_DISABLE_WEBSOCKETS=OFF
        -DUSE_ECH=ON
-@@ -758,16 +695,6 @@ install(
+@@ -767,16 +704,6 @@ install(
    FILES "${CMAKE_SOURCE_DIR}/include/curl-impersonate/webcrypto.h"
    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/curl-impersonate"
  )

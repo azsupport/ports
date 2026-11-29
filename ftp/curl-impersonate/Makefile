@@ -1,18 +1,20 @@
 # ftp/curl-impersonate: the curl-impersonate of azsupport/ports in the place of the
 # official ftp/curl-impersonate (aZ, 16.11.2026: built from source, the program and
-# the library): curl-impersonate 2.3.2 of lexiforest, the official port of the pinned
-# commit (2.3.2 of 13.11.2026: its distfiles, its patches of CMakeLists.txt,
-# patches/boringssl.patch and patches/curl.patch, its layout), with:
+# the library): curl-impersonate 2.3.3 of lexiforest of 27.11.2026, ahead of the official
+# port (2.3.2 at the pinned commit; aZ, 30.11.2026 00:35: the fingerprints of yt-dlp,
+# the order of the cookies as the browsers send them and the case of the headers of the
+# recent targets), the layout and the patches of CMakeLists.txt, patches/boringssl.patch
+# and patches/curl.patch of the official port brought to 2.3.3, with:
 # - the libraries of azsupport where they keep the impersonation and the build (our ports
 #   link each other's shared libraries, aZ 10.11.2026): c-ares 1.34.9 (the resolver,
-#   and the HTTPS records of ECH), brotli 1.2.1 and zstd 1.5.7, the versions upstream
+#   and the HTTPS records of ECH), brotli 1.2.1 and zstd 1.6.0, the versions upstream
 #   pins (its patch of brotli is for IA-64 and LoongArch only), and libidn2 2.3.8 (IDN;
 #   it loads the libiconv of azsupport) and libpsl 0.23.3 (PSL, its built-in list), which
 #   upstream leaves out on FreeBSD (aZ, 16.11.2026 17:47: IDN and PSL from azsupport, as in
 #   ftp/curl and ftp/wget), shared, with the run path /usr/local/azsupport/lib, and zlib of the
-#   base system; their headers alone in a directory of the work. Upstream and the
-#   official port build c-ares, brotli, zstd and zlib static into the library and the
-#   program;
+#   base system (1.3.2 in 15.1; upstream pins 1.4); their headers alone in a directory of
+#   the work. Upstream and the official port build c-ares, brotli, zstd and zlib static
+#   into the library and the program;
 # - built in, static, into libcurl-impersonate.so alone, their symbols hidden there
 #   (--exclude-libs: a process that loads the nghttp2 of azsupport as well keeps the two
 #   apart; upstream exports them): BoringSSL 156c7b75 with the patch of upstream (the
@@ -26,13 +28,11 @@
 # - the fixes these lack (files/bundled-*.patch): nghttp2 CVE-2026-27135 (upstream
 #   943b64c and 5c7df8f of 1.68.1, as RHEL 10 and Debian 13 carry them), ngtcp2
 #   CVE-2026-40170 (upstream 708a764 of 1.22.1: qlog, which curl writes with QLOGDIR),
-#   and in curl the conncache fix of ftp/curl (upstream ef6b17c, after 8.23.0) and the
-#   end of the ALPN selection without the HTTPS record (upstream 228bd15, after 8.23.0,
-#   as curl-impersonate e600127 of 22.11.2026 carries it: a TLS failure kept its error
-#   instead of a timeout behind the DNS query; aZ 23.11.2026); in the patch of upstream
-#   for curl (files/patch-patches_curl.patch), an empty value in the h3 settings string
-#   taken as a QUIC transport parameter of length zero, not an error (upstream ec2a2317f14f
-#   of 24.11.2026; aZ 24.11.2026);
+#   and in curl the conncache fix of ftp/curl (upstream ef6b17c, after 8.23.0). The end
+#   of the ALPN selection without the HTTPS record (curl 228bd15, curl-impersonate
+#   e600127) and an empty value in the h3 settings string taken as a QUIC transport
+#   parameter of length zero (ec2a2317f14f), which this port carried on 2.3.2, are in
+#   the patches/curl.patch of 2.3.3;
 # - the program on the shared library (upstream links the static one into it as well):
 #   one copy of the code; no static libraries (the official port installs
 #   lib/libcurl-impersonate.a and lib/curl-impersonate/*.a): ftp/py-curl-cffi links
@@ -42,7 +42,7 @@
 #   the jobs of the framework (SUBJOBS);
 # - the CA certificates of the base system (/etc/ssl/certs), as ftp/curl (the official
 #   port takes what the build machine has);
-# - curl-impersonate/2.3.2 in the version of curl (curl_version(), -V), not "local"
+# - curl-impersonate/2.3.3 in the version of curl (curl_version(), -V), not "local"
 #   (no git in the build);
 # - the program and the library stripped.
 # The rest is upstream's build for FreeBSD: HTTP/2, HTTP/3 and HTTP/3 proxies, ECH with
@@ -55,7 +55,7 @@
 
 PORTNAME=	curl-impersonate
 DISTVERSIONPREFIX=	v
-DISTVERSION=	2.3.2
+DISTVERSION=	2.3.3
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	ftp
 MASTER_SITES=	https://github.com/google/boringssl/archive/:boringssl \
