@@ -86,9 +86,9 @@ export JAVA_HOME=${elasticsearch_java_home}
 # given to the user of Elasticsearch.
 elasticsearch_precmd()
 {
-    _jna=%%PREFIX%%/lib/elasticsearch/lib/jna/libjnidispatch.so
+    _jna=%%LOCALBASE%%/lib/jna/libjnidispatch.so
     if [ ! -f "${_jna}" ]; then
-        echo "${_jna} is missing: the native library of JNA of this package, without which Elasticsearch runs without mlockall and the system call filter (bootstrap.memory_lock stops it); reinstall the package: not started"
+        echo "${_jna} is missing: the jna installed ($(pkg query '%n-%v' jna 2>/dev/null || echo none)) is not the jna of azsupport, whose native library Elasticsearch loads (without it no mlockall and no system call filter, and bootstrap.memory_lock stops it); put ours in its place: pkg install -f -r azsupport jna: not started"
         return 1
     fi
     case "${elasticsearch_tmpdir}" in

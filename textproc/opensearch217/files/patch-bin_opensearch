@@ -45,27 +45,29 @@
  
  # get keystore password before setting java options to avoid
  # conflicting GC configurations for the keystore tools
-@@ -56,7 +90,15 @@
+@@ -56,7 +90,17 @@
  #   - second, JVM options are read from jvm.options and jvm.options.d/*.options
  #   - third, JVM options from OPENSEARCH_JAVA_OPTS are applied
  #   - fourth, ergonomic JVM options are applied
 -OPENSEARCH_JAVA_OPTS=`export OPENSEARCH_TMPDIR; "$JAVA" "$XSHARE" -cp "$OPENSEARCH_CLASSPATH" org.opensearch.tools.launchers.JvmOptionsParser "$OPENSEARCH_PATH_CONF"`
 +OPENSEARCH_JAVA_OPTS=`export OPENSEARCH_TMPDIR; "$JAVA" "$XSHARE" -XX:-UsePerfData -cp "$OPENSEARCH_CLASSPATH" org.opensearch.tools.launchers.JvmOptionsParser "$OPENSEARCH_PATH_CONF"`
  
-+# azsupport/ports: JNA of this package, lib/jna.jar and
-+# lib/jna/libjnidispatch.so of one build of devel/jna: its native library from
-+# that file (nothing unpacked or listed in OPENSEARCH_TMPDIR, no fallback to
-+# the jar), set after the options of jvm.options and OPENSEARCH_JAVA_OPTS, so
-+# that the jvm.options of an earlier package or another jna installed changes
-+# nothing. Without its native library JNA does not load, and OpenSearch runs
-+# without mlockall and the system call filter: bootstrap.memory_lock, or a
-+# transport beyond the loopback, stops it at its bootstrap checks.
++# azsupport/ports: JNA of devel/jna of azsupport, the dependency of this
++# package: its native library from the file of that package,
++# lib/jna/libjnidispatch.so (nothing unpacked or listed in OPENSEARCH_TMPDIR,
++# no fallback to the jar), set after the options of jvm.options and
++# OPENSEARCH_JAVA_OPTS, so that the jvm.options of an earlier package or of
++# the official one changes nothing. Without that file (another jna in the
++# place of ours) JNA does not load, and OpenSearch runs without mlockall and
++# the system call filter: bootstrap.memory_lock, or a transport beyond the
++# loopback, stops it at its bootstrap checks; the rc script refuses a start
++# without it.
  # manual parsing to find out, if process should be detached
  if [[ $DAEMONIZE = false ]]; then
-@@ -70,7 +112,10 @@
+@@ -70,7 +114,10 @@
      -Dopensearch.bundled_jdk="$OPENSEARCH_BUNDLED_JDK" \
      -cp "$OPENSEARCH_CLASSPATH" \
-+    -Djna.boot.library.path="$OPENSEARCH_HOME/lib/jna" \
++    -Djna.boot.library.path=%%LOCALBASE%%/lib/jna \
 +    -Djna.nounpack=true \
      org.opensearch.bootstrap.OpenSearch \
 -    "$@" <<<"$KEYSTORE_PASSWORD"
@@ -74,9 +76,9 @@
  else
    exec \
      "$JAVA" \
-@@ -83,7 +128,9 @@
+@@ -83,7 +130,9 @@
      -cp "$OPENSEARCH_CLASSPATH" \
-+    -Djna.boot.library.path="$OPENSEARCH_HOME/lib/jna" \
++    -Djna.boot.library.path=%%LOCALBASE%%/lib/jna \
 +    -Djna.nounpack=true \
      org.opensearch.bootstrap.OpenSearch \
      "$@" \

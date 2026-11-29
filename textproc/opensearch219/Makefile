@@ -95,20 +95,23 @@
 # bin/opensearch-env takes it when JAVA_HOME is not set (it looked for
 # /usr/local/bin/java on FreeBSD, the javavmwrapper our JDKs do not have), so
 # the tools run by hand without JAVA_HOME; the JDK of the bundle is not
-# installed. JNA of devel/jna of this tree, inside the package: lib/jna.jar a
-# copy of its jna.jar, the bundled jna-5.13.0.jar out, and
-# lib/jna/libjnidispatch.so a copy of its native library (no X11 and JAWT, the
-# libffi of azsupport), which the launcher loads from that file (as for
-# elasticsearch6 and opensearch217: -Djna.boot.library.path and -Djna.nounpack,
-# after the options of jvm.options and the -Djna.nosys=true the launcher of
-# OpenSearch puts first, which they make of no matter: nothing unpacked or
-# listed in OPENSEARCH_TMPDIR at a start). Until 29.11.2026 lib/jna.jar was a
-# link to the jna.jar of devel/jna and jvm.options loaded
-# lib/jna/libjnidispatch.so of that package: the official jna, of the same name
-# and version but without that file, satisfied the dependency where it was
-# installed (aZ, 29.11.2026: a node of 2.17.1 stopped at its bootstrap checks,
-# without mlockall and the system call filter); inside the package another jna
-# or the jvm.options of an earlier package changes nothing.
+# installed. JNA of devel/jna of this tree, as the official port: lib/jna.jar a
+# link to its jna.jar, the bundled jna-5.13.0.jar out; devel/jna is ours (no
+# X11 and JAWT, the libffi of azsupport), the one jna of a server for
+# elasticsearch6 and opensearch both (aZ, 30.11.2026), and the launcher loads
+# its native library from the file of that package, lib/jna/libjnidispatch.so
+# (as for elasticsearch6 and opensearch217: -Djna.boot.library.path and
+# -Djna.nounpack, after the options of jvm.options and the -Djna.nosys=true the
+# launcher of OpenSearch puts first, which they make of no matter: nothing
+# unpacked or listed in OPENSEARCH_TMPDIR at a start; the jvm.options of an
+# earlier package or of the official one changes nothing). pkg takes any jna of
+# that name for the dependency: the official jna, of the same name and version
+# but without that file, satisfied it on a server where it was installed (aZ,
+# 29.11.2026: a node of OpenSearch 2.17.1 stopped at its bootstrap checks,
+# without mlockall and the system call filter). So files/pkg-install stops the
+# install of the package when the file is not there, a conflict with the
+# command that puts our jna in the place of the other (aZ, 30.11.2026), and the
+# rc script refuses a start without it.
 #
 # The plugins (aZ, 12.11.2026): those of the bundle, as the official port has
 # them (its option PLUGINS, on by default) and as aZ's cluster runs them, so that
@@ -204,18 +207,17 @@ WWW=		https://opensearch.org/ \
 
 LICENSE=	APACHE20
 
-# JNA of devel/jna inside the package (do-install): devel/jna to build it, the
-# libffi of azsupport, which its native library links, to run it; no jna: the
-# official one, of the same name and version, satisfied a dependency on it
-BUILD_DEPENDS=	${LOCALBASE}/lib/jna/libjnidispatch.so:devel/jna
+# JNA of devel/jna by the file of its native library, which the launcher
+# loads: so the ports check it when they build; pkg takes any jna of the name
+# for it at an install (files/pkg-install checks the file)
 RUN_DEPENDS=	bash>0:shells/bash \
-		${AZSUPPORT_PREFIX}/lib/libffi.so:azsupport/azsupport
+		${LOCALBASE}/lib/jna/libjnidispatch.so:devel/jna
 
 USES=		cpe java shebangfix
 
 CONFLICTS_INSTALL=	opensearch opensearch[0-9][0-9] opensearch[0-9][0-9][0-9]
 
-# no NO_ARCH: the native library of JNA in the package (lib/jna)
+NO_ARCH=	yes
 NO_BUILD=	yes
 JAVA_VERSION=	21
 USE_RC_SUBR=	${PORTNAME}
@@ -298,7 +300,7 @@ SEARCHGROUP?=	${SEARCHUSER}
 USERS=		${SEARCHUSER}
 GROUPS=		${SEARCHGROUP}
 
-SUB_FILES=	pkg-message
+SUB_FILES=	pkg-install pkg-message
 SUB_LIST=	ETCDIR=${ETCDIR} \
 		JAVA_HOME=${JAVA_HOME}
 
@@ -333,12 +335,14 @@ post-patch:
 	@[ "$$(cd ${WRKSRC}/lib && ls jna-*.jar)" = "jna-5.13.0.jar" ] || \
 		{ ${ECHO_MSG} "lib: not the jna-5.13.0.jar this port was written for: $$(cd ${WRKSRC}/lib && ls jna*)"; ${FALSE}; }
 	@${RM} ${WRKSRC}/lib/jna-*.jar
-	# its native library loaded by the launcher (files/patch-bin_opensearch:
-	# after the options of jvm.options), from lib/jna of the package
-	@[ "$$(${GREP} -c -F -x -e '    -Djna.boot.library.path="$$OPENSEARCH_HOME/lib/jna" \' \
+	# and its native library loaded by the launcher from the file of devel/jna,
+	# that of the RUN_DEPENDS above (files/patch-bin_opensearch: after the
+	# options of jvm.options)
+	@${REINPLACE_CMD} -e 's|%%LOCALBASE%%|${LOCALBASE}|g' ${WRKSRC}/bin/opensearch
+	@[ "$$(${GREP} -c -F -x -e '    -Djna.boot.library.path=${LOCALBASE}/lib/jna \' \
 		-e '    -Djna.nounpack=true \' ${WRKSRC}/bin/opensearch)" = 4 ] || \
-		{ ${ECHO_MSG} "bin/opensearch: not the JNA of the package in its two starts: $$(${GREP} -n 'jna' ${WRKSRC}/bin/opensearch | ${TR} '\n' ' ')"; ${FALSE}; }
-	# and nothing of JNA in config/jvm.options (the launcher puts -Djna.nosys=true
+		{ ${ECHO_MSG} "bin/opensearch: not the JNA of devel/jna in its two starts: $$(${GREP} -n 'jna' ${WRKSRC}/bin/opensearch | ${TR} '\n' ' ')"; ${FALSE}; }
+	# nothing of JNA in config/jvm.options (the launcher puts -Djna.nosys=true
 	# first)
 	@! ${GREP} -v '^#' ${WRKSRC}/config/jvm.options | ${GREP} -q -i -e 'jna' -e '%%' || \
 		{ ${ECHO_MSG} "config/jvm.options: JNA or %% there: $$(${GREP} -v '^#' ${WRKSRC}/config/jvm.options | ${GREP} -i -e 'jna' -e '%%' | ${TR} '\n' ' ')"; ${FALSE}; }
@@ -434,26 +438,16 @@ do-install:
 	(cd ${WRKSRC}/ && ${COPYTREE_SHARE} "lib modules plugins" ${STAGEDIR}${PREFIX}/lib/opensearch/)
 	${MKDIR} ${STAGEDIR}${PREFIX}/libexec/opensearch
 	${INSTALL} -lrs ${STAGEDIR}${ETCDIR} ${STAGEDIR}${PREFIX}/lib/opensearch/config
-	${INSTALL_DATA} ${JAVAJARDIR}/jna.jar ${STAGEDIR}${PREFIX}/lib/opensearch/lib/jna.jar
-	${MKDIR} ${STAGEDIR}${PREFIX}/lib/opensearch/lib/jna
-	${INSTALL_DATA} ${LOCALBASE}/lib/jna/libjnidispatch.so \
-		${STAGEDIR}${PREFIX}/lib/opensearch/lib/jna/libjnidispatch.so
+	${LN} -sf ${JAVAJARDIR}/jna.jar ${STAGEDIR}${PREFIX}/lib/opensearch/lib/jna.jar
 
 post-install:
-	# JNA: lib/jna.jar and lib/jna/libjnidispatch.so files of devel/jna, the
-	# library the one of the jar, no other JNA; the plugins and the netty of the
-	# bundle; the rc script on the OpenJDK 21 of the dependency (its file of the
-	# work directory: install-rc-script puts it into the stage directory after
-	# post-install)
-	@j=${STAGEDIR}${PREFIX}/lib/opensearch/lib && d=${WRKDIR}/azsupport-jna && ${RM} -r $$d && ${MKDIR} $$d && \
-		[ -f $$j/jna.jar ] && [ ! -L $$j/jna.jar ] && cmp -s $$j/jna.jar ${JAVAJARDIR}/jna.jar && \
-		[ -f $$j/jna/libjnidispatch.so ] && [ ! -L $$j/jna/libjnidispatch.so ] && \
-		cmp -s $$j/jna/libjnidispatch.so ${LOCALBASE}/lib/jna/libjnidispatch.so && \
-		${TAR} -xf $$j/jna.jar -C $$d com/sun/jna/freebsd-${ARCH:S/amd64/x86-64/}/libjnidispatch.so && \
-		cmp -s $$d/com/sun/jna/freebsd-${ARCH:S/amd64/x86-64/}/libjnidispatch.so $$j/jna/libjnidispatch.so && \
-		[ "$$(cd $$j && ls -d jna* | ${TR} '\n' ' ')" = "jna jna.jar " ] && [ "$$(ls $$j/jna)" = libjnidispatch.so ] && \
-		[ -n "${RUN_DEPENDS:M*\:azsupport/azsupport}" ] || \
-		{ ${ECHO_MSG} "lib: not jna.jar and jna/libjnidispatch.so of devel/jna, files of one build, alone, with the libffi of azsupport: $$(cd $$j && ls -ld jna* jna/* 2>&1 | ${TR} '\n' ' ')"; ${FALSE}; }
+	# JNA: a link to the jna.jar of devel/jna, no other JNA; the plugins and the
+	# netty of the bundle; the rc script on the OpenJDK 21 of the dependency (its
+	# file of the work directory: install-rc-script puts it into the stage
+	# directory after post-install)
+	@[ "$$(readlink ${STAGEDIR}${PREFIX}/lib/opensearch/lib/jna.jar)" = "${JAVAJARDIR}/jna.jar" ] && \
+		! ls ${STAGEDIR}${PREFIX}/lib/opensearch/lib/jna-*.jar > /dev/null 2>&1 || \
+		{ ${ECHO_MSG} "lib/jna.jar is not the link to ${JAVAJARDIR}/jna.jar alone"; ${FALSE}; }
 	@[ "$$(cd ${STAGEDIR}${PREFIX}/lib/opensearch/plugins && ls | LC_ALL=C ${SORT} | ${TR} '\n' ' ')" = "$$(echo ${OPENSEARCH_PLUGINS} | ${TR} ' ' '\n' | LC_ALL=C ${SORT} | ${TR} '\n' ' ')" ] && \
 		[ -z "$$(cd ${STAGEDIR}${PREFIX}/lib/opensearch/plugins/opensearch-ml && ls ${ML_NATIVE_JARS} 2>/dev/null)" ] && \
 		[ "$$(cd ${STAGEDIR}${PREFIX}/lib/opensearch && ${FIND} . -name 'netty-*.jar' | LC_ALL=C ${SORT} | ${TR} '\n' ' ')" = "$$(for j in ${NETTY_JARS:O}; do printf './modules/transport-netty4/%s-${NETTY_BUNDLED}.jar ' $$j; done)${NETTY_ML:O:S|^|./plugins/opensearch-ml/|} " ] || \

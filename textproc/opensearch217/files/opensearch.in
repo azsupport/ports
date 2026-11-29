@@ -143,9 +143,9 @@ opensearch_security_settings()
 # then it is given to the user of OpenSearch.
 opensearch_precmd()
 {
-    _jna=%%PREFIX%%/lib/opensearch/lib/jna/libjnidispatch.so
+    _jna=%%LOCALBASE%%/lib/jna/libjnidispatch.so
     if [ ! -f "${_jna}" ]; then
-        echo "${_jna} is missing: the native library of JNA of this package, without which OpenSearch runs without mlockall and the system call filter (bootstrap.memory_lock stops it); reinstall the package: not started"
+        echo "${_jna} is missing: the jna installed ($(pkg query '%n-%v' jna 2>/dev/null || echo none)) is not the jna of azsupport, whose native library OpenSearch loads (without it no mlockall and no system call filter, and bootstrap.memory_lock stops it); put ours in its place: pkg install -f -r azsupport jna: not started"
         return 1
     fi
     _yml="${opensearch_config}/opensearch.yml"
