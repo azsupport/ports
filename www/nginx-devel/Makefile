@@ -227,6 +227,16 @@ USES=		cpe compiler:env
 CPE_VENDOR=	f5
 CPE_PRODUCT=	nginx_open_source
 
+# the official ports of the modules of GH_TUPLE below (and of passenger): their commits
+# are reviewed with those of this port, for the fixes of their own patches (that of
+# www/nginx-module-vod of 27.11.2026 had no other source); nothing of the build reads it
+AZSUPPORT_WATCH=	www/nginx-module-brotli www/nginx-module-cache-purge \
+			www/nginx-module-dav-ext www/nginx-module-geoip2 \
+			www/nginx-module-headers-more www/nginx-module-lua \
+			www/nginx-module-lua-stream www/nginx-module-ndk \
+			www/nginx-module-passenger www/nginx-module-vod \
+			www/nginx-module-vts www/nginx-module-zstd
+
 USE_GITHUB=	nodefault
 GH_TUPLE=	google:ngx_brotli:a71f931:brotli \
 		openresty:headers-more-nginx-module:v0.42:headers_more \
@@ -269,7 +279,9 @@ GH_TUPLE+=	kyprizel:testcookie-nginx-module:de7ca88:testcookie
 GH_TUPLE+=	sysadmin-labs:nginx-dav-ext-module:v3.0.1:dav_ext
 .elif ${NGINX_AZ_MODULE:U} == vod
 # nginx-vod-module 1.11.2 of dio-az (02.11.2026), the maintained fork of kaltura that the
-# official www/nginx-devel takes for its option VOD: the line v1.x, not main
+# official www/nginx-devel takes for its option VOD: the line v1.x, not main; with
+# files/extra-patch-vod-parse-utils (a track index of the URI past the track mask, the
+# patch of the official www/nginx-module-vod of 27.11.2026)
 GH_TUPLE+=	dio-az:nginx-vod-module:v1.11.2:vod
 .endif
 
@@ -490,8 +502,8 @@ NGINX_AZ_OBJS=	ngx_http_dav_ext_module.so
 # vod hls, dash and the others in vod_mode local, mapped and remote, out of MP4 and MKV on
 # the fly; zlib and iconv of the base system and its EVP of the OpenSSL nginx loads (HLS
 # AES-128 and SAMPLE-AES, DASH CENC); without FFmpeg (libavcodec, libswscale, libavfilter
-# are not in the build): no thumbnails, volume maps or audio filters (ko48: vod hls of
-# vod_mode remote, aZ, 19.11.2026)
+# are not in the build): no thumbnails, volume maps or audio filters (in use: vod hls
+# of vod_mode remote, aZ, 19.11.2026)
 CONFIGURE_ARGS+=	--add-dynamic-module=${WRKSRC_vod}
 NGINX_AZ_OBJS=	ngx_http_vod_module.so
 . elif ${NGINX_AZ_MODULE} == passenger
@@ -620,6 +632,9 @@ post-patch:
 .if ${NGINX_AZ_MODULE:U} == dav-ext
 	@cd ${WRKSRC_dav_ext} && ${PATCH} -s -p0 < ${FILESDIR}/extra-patch-dav-ext-dav-class
 	@cd ${WRKSRC_dav_ext} && ${PATCH} -s -p0 < ${FILESDIR}/extra-patch-dav-ext-propfind-stat
+.endif
+.if ${NGINX_AZ_MODULE:U} == vod
+	@cd ${WRKSRC_vod} && ${PATCH} -s -p0 < ${FILESDIR}/extra-patch-vod-parse-utils
 .endif
 
 # the filters of zstd and brotli in objs/ngx_modules.c, where nginx calls the last one
