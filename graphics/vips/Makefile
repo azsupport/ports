@@ -16,15 +16,19 @@
 # highway of the ports of this tree (devel/glib20, graphics/libexif, graphics/cgif,
 # graphics/libimagequant, devel/highway: aZ, 11.11.2026); zlib of the base system.
 # pkg-message: VIPS_BLOCK_UNTRUSTED for nginx.
-# files/patch-*: fixes of the 8.18 branch of libvips after 8.18.7, until 8.18.8 (each
-# with its commit, what and why): the total height of animated GIF, WebP and HEIF,
-# the ICC profile of icc_import, LZW of libnsgif, PNGs of libpng 1.6.0 to 1.6.2, the
-# item limit of HEIF.
+# libvips 8.18.8 (27.11.2026) ahead of the official port (8.18.7), for the fixes of
+# the loaders we build (rule of 04.11.2026): it has those of the 8.18 branch this
+# port carried as patches after 8.18.7 (the total height of animated GIF, WebP and
+# HEIF, the ICC profile of icc_import, LZW of libnsgif, PNGs of libpng 1.6.0 to
+# 1.6.2, the item limit of HEIF; the dimension check of heifload compares the page
+# height now, not the width twice) and the bounds and overflow checks of abs,
+# invertlut, mosaic and histogram, vips_temp_name() with one substitution only. No
+# patches of ours.
 # Every library through a .pc of the work with only its own headers (the include
 # directories of azsupport and of /usr/local have others: GNU iconv.h, libintl.h ...).
 
 PORTNAME=	vips
-PORTVERSION=	8.18.7
+PORTVERSION=	8.18.8
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	graphics
 MASTER_SITES=	https://github.com/libvips/libvips/releases/download/v${PORTVERSION}/
