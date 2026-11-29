@@ -125,6 +125,16 @@ CC_OUTPUT_${_AZSUPPORT_CC_HASH}_${_s:hash}=	yes
 .  else
 AZSUPPORT_TOOLCHAIN_ENV=
 .  endif
+# C: the standard of the compiler (gnu17 of clang 19 and 23), not the C23 that
+# autoconf 2.73 prefers (AC_PROG_CC "now prefers C23 if available": -std=gnu23
+# when the compiler takes it): clang 23 takes it, and C23 has no old-style (K&R)
+# function definitions, which libgd and opendkim have (run 45983139351 of the
+# branch llvm23: azsupport and mail/opendkim failed; aZ, 30.11.2026: gnu17 for
+# all, C23 where a port asks for it). Only that preference of configure goes: a
+# -std of the build of a port stays; tools/*-build.sh get it with
+# AZSUPPORT_TOOLCHAIN_ENV
+CONFIGURE_ENV+=	ac_cv_prog_cc_c23=no
+AZSUPPORT_TOOLCHAIN_ENV+=	ac_cv_prog_cc_c23=no
 .endif
 
 # No manual pages, documentation or info pages in our packages (aZ, 20.11.2026: «и доки и
