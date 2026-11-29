@@ -517,7 +517,7 @@ ch_mounts() {
 # ch_kill <chroot>: the processes whose root directory is the chroot or below it
 # (procstat), killed with SIGKILL (up to 3 times, 2 s apart) and said: those of a build
 # that was stopped (its make and compilers go on without it and keep the mounts busy and
-# the processors: the jail of as5, 24.11.2026)
+# the processors: the jail of a build runner, 24.11.2026)
 ch_kill() {
     for _i in 1 2 3; do
         _kp="$(procstat -f -a 2> /dev/null | awk -v d="$1" '$3 == "root" && ($NF == d || index($NF, d "/") == 1) { print $1 }' | sort -u | tr '\n' ' ')"
