@@ -1,22 +1,21 @@
 # net/3proxy of azsupport/ports in the place of the official net/3proxy: 3proxy
-# 0.9.9.3 (07.11.2026), the LTS line of upstream (aZ, 11.11.2026), for the fixes of
+# 0.9.9.4 (21.11.2026), the LTS line of upstream (aZ, 11.11.2026), for the fixes of
 # its vulnerabilities (RADIUS replies and PTR answers past buffers on the stack, the
 # match data of pcre rules shared by connections, StringsPlugin past the lines of
 # its string tables ...). The official port has 0.9.5, which upstream no longer
-# supports (SECURITY.md: not before 0.9.8). With the fixes of the 0.9 branch after
-# 0.9.9.3 (files/patch-src_pcre.c: a pcre rule without an ACL freed as the match data
-# of a connection; files/patch-src_tlspr.c: tlspr past a short ServerHello;
-# files/patch-src_proxy.c: the credentials of an earlier request on a keep-alive
-# connection taken for the next; and those of 18.11.2026, f105a27, 4f4862e, 1772ded,
-# 6b3a0f8 and 4f7a611: files/patch-src_common.c, patch-src_proxy.h,
-# patch-src_socks.c, patch-src_smtpp.c, patch-src_udpsockmap.c and
-# patch-src_auth.c-udp-preauth: a host name with a control byte or a space refused
-# where it is read, so it never reaches the request line of a parent proxy or a
-# rule, a login of smtpp of a port alone names no host, a UDP association whose
-# authorization fails or whose parent of the rules does not answer is not relayed
-# direct, the pre-authorization of a UDP ASSOCIATE not cached for later requests, a
-# SOCKS4a request not a connect to the null address) and users with NT passwords
-# without TLS as in 0.9.5 (files/patch-src_auth.c, files/patch-src_conf.c).
+# supports (SECURITY.md: not before 0.9.8). 0.9.9.4 is 0.9.9.3 with the fixes of the
+# 0.9 branch this port carried as patches from 0.9.9.3 (1501217: a pcre rule without
+# an ACL freed as the match data of a connection; 5aa3886: tlspr past a short
+# ServerHello; d82b780: the credentials of an earlier request on a keep-alive
+# connection taken for the next; f105a27, 4f4862e, 1772ded, 6b3a0f8 and 4f7a611: a
+# host name with a control byte or a space refused where it is read, so it never
+# reaches the request line of a parent proxy or a rule, a login of smtpp of a port
+# alone names no host, a UDP association whose authorization fails or whose parent of
+# the rules does not answer is not relayed direct, the pre-authorization of a UDP
+# ASSOCIATE not cached for later requests, a SOCKS4a request not a connect to the null
+# address): the same sources but its version files (the release file is the tree of
+# its tag). With users with NT passwords without TLS as in 0.9.5
+# (files/patch-src_auth.c, files/patch-src_conf.c).
 #
 # Built with CMake, as upstream advises (README.md), with the names and paths of the
 # official port: the standalone servers without a prefix (-D3PROXY_BINARY_PREFIX=),
@@ -25,20 +24,21 @@
 # configs that load them, StringsPlugin.so, TrafficPlugin.so and pamauth.so; PCRE is
 # inside 3proxy since 0.9.7, and a "plugin ... PCREPlugin.so pcre_plugin" line is
 # taken as it is), the sample config with the patch of the official port brought up
-# to 0.9.9.3, its rc.d script and pkg-descr. More than the official port installs,
-# all of them built by upstream: the servers tlspr (by the name in the TLS
-# ClientHello) and imapp (0.9.8), FilePlugin and TransparentPlugin. PCRE2 the shared
-# library of devel/pcre2 of this tree, PAM (PamAuth) of the base system; without
-# TLS (the TLS servers and clients and the MITM inside 3proxy since 0.9.7), as the
-# official port: net/3proxy-openssl (PKGNAMESUFFIX -openssl, the same files) has it,
-# on the OpenSSL of the base system (aZ, 11.11.2026); no ODBC, no LDAP plugin. Not
-# the install of CMake: it puts files in /opt, an rc.d script and a config directory
-# of its own. Built with it on Linux: users with CL, CR ($1$, $3$) and NT passwords
-# and a pcre rule without an ACL; on a keep-alive connection a request without
-# credentials after one with them: 200 without files/patch-src_proxy.c, 407 with it.
+# to 0.9.9.3 (the same in 0.9.9.4), its rc.d script and pkg-descr. More than the
+# official port installs, all of them built by upstream: the servers tlspr (by the
+# name in the TLS ClientHello) and imapp (0.9.8), FilePlugin and TransparentPlugin.
+# PCRE2 the shared library of devel/pcre2 of this tree, PAM (PamAuth) of the base
+# system; without TLS (the TLS servers and clients and the MITM inside 3proxy since
+# 0.9.7), as the official port: net/3proxy-openssl (PKGNAMESUFFIX -openssl, the same
+# files) has it, on the OpenSSL of the base system (aZ, 11.11.2026); no ODBC, no LDAP
+# plugin. Not the install of CMake: it puts files in /opt, an rc.d script and a
+# config directory of its own. Built with it on Linux: users with CL, CR ($1$, $3$)
+# and NT passwords and a pcre rule without an ACL; on a keep-alive connection a
+# request without credentials after one with them: 200 without the fix d82b780 (then
+# files/patch-src_proxy.c on 0.9.9.3), 407 with it.
 
 PORTNAME=	3proxy
-DISTVERSION=	0.9.9.3
+DISTVERSION=	0.9.9.4
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	net
 MASTER_SITES=	https://github.com/3proxy/3proxy/releases/download/${DISTVERSION}/
