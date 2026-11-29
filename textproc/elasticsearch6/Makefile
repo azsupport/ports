@@ -18,14 +18,21 @@
 # which the framework of today no longer knows; aZ had to set
 # elasticsearch_java_home in rc.conf). Without the module
 # x-pack-ml (its native programs are for Linux, macOS and Windows). JNA of
-# devel/jna, as the official port: lib/jna.jar a link to its jna.jar, the bundled
-# jna-5.5.0.jar out (aZ linked lib/jna.jar to it by hand after every install of
-# the old package); devel/jna is ours (no X11 and JAWT, the libffi of azsupport), and
-# JNA loads its native library from the file of that package,
-# lib/jna/libjnidispatch.so (aZ, 12.11.2026; -Djna.boot.library.path and
-# -Djna.nounpack of jvm.options in place of -Djna.nosys): nothing unpacked or listed
-# in ES_TMPDIR at a start. The paths of
-# jvm.options in
+# devel/jna of this tree, inside the package: lib/jna.jar a copy of its
+# jna.jar, the bundled jna-5.5.0.jar out (aZ linked lib/jna.jar to the jna.jar
+# of devel/jna by hand after every install of the old package), and
+# lib/jna/libjnidispatch.so a copy of its native library (no X11 and JAWT, the
+# libffi of azsupport), which the launcher loads from that file (aZ,
+# 12.11.2026: -Djna.boot.library.path and -Djna.nounpack, after the options of
+# jvm.options and its -Djna.nosys=true, which they make of no matter: nothing
+# unpacked or listed in ES_TMPDIR at a start). Until 29.11.2026 lib/jna.jar was
+# a link to the jna.jar of devel/jna and jvm.options loaded
+# lib/jna/libjnidispatch.so of that package: the official jna, of the same name
+# and version but without that file, satisfied the dependency where it was
+# installed (aZ, 29.11.2026: a node of OpenSearch 2.17.1 stopped at its
+# bootstrap checks, without mlockall and the system call filter); inside the
+# package another jna or the jvm.options of an earlier package changes nothing.
+# The paths of jvm.options in
 # /var/log/elasticsearch, as the deb and rpm of Elastic have them: the fatal error
 # files of the JVM (the tarball has them relative to lib/elasticsearch, which the
 # user elasticsearch cannot write). No writes that are of no use (aZ, 11.11.2026):
@@ -105,17 +112,19 @@ LICENSE_NAME_ELASTIC10=	Elastic License 1.0 (the default distribution: X-Pack)
 LICENSE_FILE_ELASTIC10=	${WRKSRC}/LICENSE.txt
 LICENSE_PERMS_ELASTIC10=	none
 
-# JNA by the file of its native library, which jvm.options loads: a jna without
-# it (the official package) does not satisfy this, where jna>0 would
+# JNA of devel/jna inside the package (do-install): devel/jna to build it, the
+# libffi of azsupport, which its native library links, to run it; no jna: the
+# official one, of the same name and version, satisfied a dependency on it
+BUILD_DEPENDS=	${LOCALBASE}/lib/jna/libjnidispatch.so:devel/jna
 RUN_DEPENDS=	bash>0:shells/bash \
-		${LOCALBASE}/lib/jna/libjnidispatch.so:devel/jna
+		${AZSUPPORT_PREFIX}/lib/libffi.so:azsupport/azsupport
 
 USES=		cpe java shebangfix
 CPE_VENDOR=	elastic
 
 CONFLICTS_INSTALL=	elasticsearch elasticsearch[0-9] elasticsearch[0-9][0-9]
 
-NO_ARCH=	yes
+# no NO_ARCH: the native library of JNA in the package (lib/jna)
 JAVA_VERSION=	21
 # the sources of files/src built again (do-build), under ${WRKSRC}/azsupport-src
 ES_AZSUPPORT_SRC=	org/elasticsearch/common/regex/Regex.java \
@@ -217,14 +226,14 @@ post-patch:
 	@${RM} -r ${WRKSRC}/modules/x-pack-ml
 	# the JNA of devel/jna instead (do-install)
 	@${RM} ${WRKSRC}/lib/jna-*.jar
-	# and its native library from the file of devel/jna, that of the RUN_DEPENDS
-	# above (config/jvm.options: -Djna.boot.library.path=%%LOCALBASE%%/lib/jna of
-	# files/patch-config_jvm.options, -Djna.nounpack=true, no -Djna.nosys)
-	@${REINPLACE_CMD} -e 's|%%LOCALBASE%%|${LOCALBASE}|g' ${WRKSRC}/config/jvm.options
-	@${GREP} -q '^-Djna\.boot\.library\.path=${LOCALBASE}/lib/jna$$' ${WRKSRC}/config/jvm.options && \
-		${GREP} -q '^-Djna\.nounpack=true$$' ${WRKSRC}/config/jvm.options && \
-		! ${GREP} -v '^#' ${WRKSRC}/config/jvm.options | ${GREP} -q -e 'jna\.nosys' -e '%%' || \
-		{ ${ECHO_MSG} "config/jvm.options: not the JNA of files/patch-config_jvm.options: $$(${GREP} -v '^#' ${WRKSRC}/config/jvm.options | ${GREP} -i -e 'jna' -e '%%' | ${TR} '\n' ' ')"; ${FALSE}; }
+	# its native library loaded by the launcher (files/patch-bin_elasticsearch:
+	# after the options of jvm.options), from lib/jna of the package
+	@[ "$$(${GREP} -c -F -x -e '    -Djna.boot.library.path="$$ES_HOME/lib/jna" \' \
+		-e '    -Djna.nounpack=true \' ${WRKSRC}/bin/elasticsearch)" = 4 ] || \
+		{ ${ECHO_MSG} "bin/elasticsearch: not the JNA of the package in its two starts: $$(${GREP} -n 'jna' ${WRKSRC}/bin/elasticsearch | ${TR} '\n' ' ')"; ${FALSE}; }
+	# and of JNA in config/jvm.options only the -Djna.nosys=true of the tarball
+	@[ "$$(${GREP} -v '^#' ${WRKSRC}/config/jvm.options | ${GREP} -i -e 'jna' -e '%%')" = "-Djna.nosys=true" ] || \
+		{ ${ECHO_MSG} "config/jvm.options: not the JNA of the tarball alone: $$(${GREP} -v '^#' ${WRKSRC}/config/jvm.options | ${GREP} -i -e 'jna' -e '%%' | ${TR} '\n' ' ')"; ${FALSE}; }
 	# files/patch-config_jvm.options: the paths, and what it sets for OpenJDK 17 and later
 	@! ${GREP} -q '^[0-9:-]*-XX:[+]*HeapDump' ${WRKSRC}/config/jvm.options && \
 		${GREP} -q '^-XX:ErrorFile=/var/log/elasticsearch/hs_err_pid%p\.log$$' ${WRKSRC}/config/jvm.options && \
@@ -330,7 +339,10 @@ do-install:
 	${MKDIR} ${STAGEDIR}${PREFIX}/lib/elasticsearch/plugins
 	${MKDIR} ${STAGEDIR}${PREFIX}/libexec/elasticsearch
 	${INSTALL} -lrs ${STAGEDIR}${ETCDIR} ${STAGEDIR}${PREFIX}/lib/elasticsearch/config
-	${LN} -sf ${JAVAJARDIR}/jna.jar ${STAGEDIR}${PREFIX}/lib/elasticsearch/lib/jna.jar
+	${INSTALL_DATA} ${JAVAJARDIR}/jna.jar ${STAGEDIR}${PREFIX}/lib/elasticsearch/lib/jna.jar
+	${MKDIR} ${STAGEDIR}${PREFIX}/lib/elasticsearch/lib/jna
+	${INSTALL_DATA} ${LOCALBASE}/lib/jna/libjnidispatch.so \
+		${STAGEDIR}${PREFIX}/lib/elasticsearch/lib/jna/libjnidispatch.so
 
 do-install-DOCS-on:
 	${MKDIR} ${STAGEDIR}${DOCSDIR}
@@ -339,12 +351,19 @@ do-install-DOCS-on:
 .endfor
 
 post-install:
-	# JNA: a link to the jna.jar of devel/jna, no other JNA; the rc script on the
-	# OpenJDK 21 of the dependency (its file of the work directory: install-rc-script
-	# puts it into the stage directory after post-install)
-	@[ "$$(readlink ${STAGEDIR}${PREFIX}/lib/elasticsearch/lib/jna.jar)" = "${JAVAJARDIR}/jna.jar" ] && \
-		! ls ${STAGEDIR}${PREFIX}/lib/elasticsearch/lib/jna-*.jar > /dev/null 2>&1 || \
-		{ ${ECHO_MSG} "lib/jna.jar is not the link to ${JAVAJARDIR}/jna.jar alone"; ${FALSE}; }
+	# JNA: lib/jna.jar and lib/jna/libjnidispatch.so files of devel/jna, the
+	# library the one of the jar, no other JNA; the rc script on the OpenJDK 21 of
+	# the dependency (its file of the work directory: install-rc-script puts it
+	# into the stage directory after post-install)
+	@j=${STAGEDIR}${PREFIX}/lib/elasticsearch/lib && d=${WRKDIR}/azsupport-jna && ${RM} -r $$d && ${MKDIR} $$d && \
+		[ -f $$j/jna.jar ] && [ ! -L $$j/jna.jar ] && cmp -s $$j/jna.jar ${JAVAJARDIR}/jna.jar && \
+		[ -f $$j/jna/libjnidispatch.so ] && [ ! -L $$j/jna/libjnidispatch.so ] && \
+		cmp -s $$j/jna/libjnidispatch.so ${LOCALBASE}/lib/jna/libjnidispatch.so && \
+		${TAR} -xf $$j/jna.jar -C $$d com/sun/jna/freebsd-${ARCH:S/amd64/x86-64/}/libjnidispatch.so && \
+		cmp -s $$d/com/sun/jna/freebsd-${ARCH:S/amd64/x86-64/}/libjnidispatch.so $$j/jna/libjnidispatch.so && \
+		[ "$$(cd $$j && ls -d jna* | ${TR} '\n' ' ')" = "jna jna.jar " ] && [ "$$(ls $$j/jna)" = libjnidispatch.so ] && \
+		[ -n "${RUN_DEPENDS:M*\:azsupport/azsupport}" ] || \
+		{ ${ECHO_MSG} "lib: not jna.jar and jna/libjnidispatch.so of devel/jna, files of one build, alone, with the libffi of azsupport: $$(cd $$j && ls -ld jna* jna/* 2>&1 | ${TR} '\n' ' ')"; ${FALSE}; }
 	@[ "${JAVA_HOME}" = "${LOCALBASE}/openjdk21" ] && \
 		${GREP} -q 'elasticsearch_java_home="${LOCALBASE}/openjdk21"' ${WRKDIR}/elasticsearch || \
 		{ ${ECHO_MSG} "rc.d/elasticsearch: elasticsearch_java_home is not ${LOCALBASE}/openjdk21 (JAVA_HOME ${JAVA_HOME})"; ${FALSE}; }

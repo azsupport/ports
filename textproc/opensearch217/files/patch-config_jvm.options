@@ -17,7 +17,7 @@
  
  ################################################################
  ## Expert settings
-@@ -50,31 +56,66 @@
+@@ -50,31 +56,48 @@
  ## JVM temporary directory
  -Djava.io.tmpdir=${OPENSEARCH_TMPDIR}
  
@@ -85,24 +85,6 @@
 +# The cost: jps, jstat and jcmd -l do not see the process; jcmd and jstack with
 +# its process id still work.
 +-XX:+PerfDisableSharedMem
-+
-+## JNA
-+
-+# azsupport/ports: the native library of JNA from the file of devel/jna, nothing
-+# unpacked or listed in OPENSEARCH_TMPDIR (as for
-+# elasticsearch6). The launcher of OpenSearch puts -Djna.nosys=true before
-+# these options (its system options, compiled in): with it alone JNA listed its
-+# temporary directory for old files at every start and unpacked
-+# libjnidispatch.so of jna.jar into a new file there. jna.boot.library.path is
-+# tried first, whatever jna.nosys says (Native.loadNativeDispatchLibrary of JNA
-+# 5.15); jna.nounpack: no temporary directory at all, and no fallback to the
-+# jar. Without the file JNA does not load: OpenSearch logs "unable to load JNA
-+# native support library, native methods will be disabled" and runs without
-+# the system call filter and mlockall, and a node whose transport listens
-+# beyond the loopback does not start (its bootstrap check of the filter); the
-+# port depends on the file, not on any jna.
-+-Djna.boot.library.path=%%LOCALBASE%%/lib/jna
-+-Djna.nounpack=true
  
  # Explicitly allow security manager (https://bugs.openjdk.java.net/browse/JDK-8270380)
  18-:-Djava.security.manager=allow
