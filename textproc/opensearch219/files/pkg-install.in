@@ -1,0 +1,20 @@
+#!/bin/sh
+#
+# The jna of a server with this package: that of azsupport, with its native
+# library lib/jna/libjnidispatch.so, which OpenSearch loads (its system call
+# filter and bootstrap.memory_lock need it). pkg takes any jna of the name for
+# the dependency: another one in its place (the official package, of the same
+# name and version, has no lib/jna) is a conflict, and the install of this
+# package stops.
+
+case "$2" in
+PRE-INSTALL)
+	jna="${PKG_ROOTDIR%/}%%LOCALBASE%%/lib/jna/libjnidispatch.so"
+	if [ ! -f "${jna}" ]; then
+		echo "$1: conflict: the jna installed is not the jna of azsupport (no ${jna}, the native library of JNA, without which OpenSearch runs without mlockall and the system call filter, and bootstrap.memory_lock stops it); put ours in its place, then install $1 again:" >&2
+		echo "    pkg install -f -r azsupport jna" >&2
+		exit 1
+	fi
+	;;
+esac
+exit 0
