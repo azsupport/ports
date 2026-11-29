@@ -25,7 +25,7 @@
 #   @esbuild/freebsd-x64; uWebSockets.js of ddp-server has no binary (Meteor loads it
 #   for DDP_TRANSPORT=uws only; the default transport is sockjs); post-install fails on
 #   any binary left that is not of FreeBSD;
-# - sharp 0.35.5 (RC_NPM_FIX) on libvips 8.18.7 built here with the patches of
+# - sharp 0.35.5 (RC_NPM_FIX) on libvips 8.18.8 built here, the release of
 #   graphics/vips, static in its module, with the formats of sharp-libvips 1.3.4: JPEG,
 #   PNG, WebP, GIF, AVIF and HEIF, TIFF, SVG (librsvg), text (Pango, fontconfig), ICC,
 #   EXIF, Ultra HDR, the C++ API (aZ, 18.11.2026 15:26: «давай так»); its libraries the
@@ -170,20 +170,13 @@ WWWDIR=		${PREFIX}/www/${PORTNAME}${PKGNAMESUFFIX}
 REINPLACE_ARGS=	-i ''
 
 RC_SODIUM=	1.0.22
-# libvips of sharp: 8.18.7 (sharp 0.35.5 asks for >= 8.18.7) with the patches of
-# graphics/vips (the fixes of the 8.18 branch after 8.18.7), the directory it is
-# installed into (static), the .pc of it sharp reads
-RC_VIPS=	8.18.7
+# libvips of sharp: 8.18.8 (sharp 0.35.5 asks for >= 8.18.7), the release of
+# graphics/vips, with the fixes of the 8.18 branch that graphics/vips carried as
+# patches on 8.18.7 and those of its loaders of TIFF, Ultra HDR and text; the
+# directory it is installed into (static), the .pc of it sharp reads
+RC_VIPS=	8.18.8
 RC_VIPS_SRC=	${WRKDIR}/vips-${RC_VIPS}
 RC_VIPS_PREFIX=	${WRKDIR}/vips-static
-RC_VIPS_PATCHES=	${.CURDIR:H:H}/graphics/vips/files/patch-gifload-height \
-		${.CURDIR:H:H}/graphics/vips/files/patch-heifload-1-height \
-		${.CURDIR:H:H}/graphics/vips/files/patch-heifload-2-max-items \
-		${.CURDIR:H:H}/graphics/vips/files/patch-icc-transform-blob \
-		${.CURDIR:H:H}/graphics/vips/files/patch-libnsgif-lzw \
-		${.CURDIR:H:H}/graphics/vips/files/patch-pngload-cmf \
-		${.CURDIR:H:H}/graphics/vips/files/patch-webpload-height
-AZSUPPORT_HASH_FILES=	${RC_VIPS_PATCHES}
 # its options: those of sharp-libvips 1.3.4 (build/posix.sh), every feature not named
 # here on (auto_features), the static libraries with the C++ API
 RC_VIPS_MESON=	--prefix=${RC_VIPS_PREFIX} --libdir=lib --default-library=static \
@@ -333,11 +326,8 @@ post-extract:
 .endfor
 
 post-patch:
-# libvips of sharp: the patches of graphics/vips; no manual pages, translations, tools,
-# tests and fuzzers (sharp-libvips)
-.for p in ${RC_VIPS_PATCHES}
-	${PATCH} -s -p0 -d ${RC_VIPS_SRC} < ${p}
-.endfor
+# libvips of sharp: no manual pages, translations, tools, tests and fuzzers
+# (sharp-libvips)
 	${REINPLACE_CMD} -e "/^subdir('man')$$/d" -e "/^subdir('po')$$/d" \
 		-e "/^subdir('tools')$$/d" -e "/^subdir('test')$$/d" -e "/^subdir('fuzz')$$/d" \
 		${RC_VIPS_SRC}/meson.build
