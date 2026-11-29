@@ -8,8 +8,8 @@
 +# itself, on stderr: System::setSecurityManager, which it calls (4 lines), the
 +# incubator module jdk.incubator.vector of the 20-: line of its jvm.options (1
 +# line), and the COMPAT locale provider of its launcher (2 lines: the source of
-+# the record, then the warning); those lines go, the rest of stderr stays (aZ,
-+# 11.11.2026, as for elasticsearch6)
++# the record, then the warning); those lines go, the rest of stderr stays (as
++# for elasticsearch6)
 +opensearch_jdk_warnings() {
 +  grep --line-buffered -v -E -e '^WARNING: (A terminally deprecated method in java\.lang\.System has been called|System::setSecurityManager has been called by org\.opensearch\.|Please consider reporting this to the maintainers of org\.opensearch\.|System::setSecurityManager will be removed in a future release)' \
 +    -e '^WARNING: (Using incubator modules: jdk\.incubator\.vector|COMPAT locale provider will be removed in a future release)$' \

@@ -104,7 +104,7 @@ if [ "$2" = "POST-INSTALL" ]; then
 fi
 
 # ==============================================================================
-# azsupport/ports (aZ, 19.11.2026): the mailer.conf of LOCALBASE is installed
+# azsupport/ports: the mailer.conf of LOCALBASE is installed
 # from the template when there is none (Postfix for sendmail, send-mail, mailq
 # and newaliases of mailwrapper), with no question and no POSTFIX_DEFAULT_MTA;
 # one that is there is left as it is, whatever it says
