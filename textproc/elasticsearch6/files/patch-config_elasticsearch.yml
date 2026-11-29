@@ -27,7 +27,7 @@
 +# 21 of the ports (17.0.21) no longer have: with the default list Elasticsearch writes
 +# "[ERROR][o.e.x.c.s.SSLService] unsupported ciphers [...] were requested but
 +# cannot be used in this JVM" at every start and uses these eight (the four as
-+# that message names them on FreeBSD 15.1, 11.11.2026). Nothing usable is dropped.
++# that message names them on FreeBSD 15.1). Nothing usable is dropped.
 +xpack.ssl.cipher_suites: [ "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384", "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
 +  "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA", "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
 +  "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256", "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",

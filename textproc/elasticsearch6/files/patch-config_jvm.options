@@ -7,7 +7,7 @@
 --Xms1g
 --Xmx1g
 +# azsupport/ports: one file for every server. Without elasticsearch_heap in
-+# /etc/rc.conf the heap is 31g (aZ, 12.11.2026: below the cutoff of compressed
++# /etc/rc.conf the heap is 31g (below the cutoff of compressed
 +# oops near 32 GB). On a server with less than 64 GB of RAM set
 +# elasticsearch_heap="16g", at most half of the RAM (the rest is the cache of
 +# the file system): the rc script passes it as -Xms and -Xmx after this file.
@@ -27,7 +27,7 @@
 +# 8 GB 7.10 and later choose -XX:G1HeapRegionSize=4m and -XX:G1ReservePercent=15
 +# (elastic/elasticsearch#59667, measured on 7.x); on 6.8.23 with a heap of 1 GB
 +# and of 4 GB a load of indexing and searches showed no fewer GC pauses with
-+# them (11.11.2026), so they are not set here.
++# them, so they are not set here.
  
  ## DNS cache policy
  # cache ttl in seconds for positive DNS lookups noting that this overrides the
@@ -38,7 +38,7 @@
 -# use our provided JNA always versus the system one
 --Djna.nosys=true
 +# azsupport/ports: the native library of JNA from the file of devel/jna, nothing
-+# unpacked or listed in ES_TMPDIR (aZ, 12.11.2026). The tarball has
++# unpacked or listed in ES_TMPDIR. The tarball has
 +# -Djna.nosys=true here ("use our provided JNA always versus the system one"):
 +# with it JNA listed its temporary directory for old files at every start and
 +# unpacked libjnidispatch.so of jna.jar into a new file there (~/.cache/JNA/temp
@@ -69,7 +69,7 @@
 -# specify an alternative path for heap dumps; ensure the directory exists and
 -# has sufficient space
 --XX:HeapDumpPath=data
-+# azsupport/ports: no heap dump (aZ, 11.11.2026): the tarball has
++# azsupport/ports: no heap dump: the tarball has
 +# -XX:+HeapDumpOnOutOfMemoryError and -XX:HeapDumpPath here, and a dump is a
 +# file as large as the heap at every OutOfMemoryError.
 +# Exit at an OutOfMemoryError, as 7.16 and later do (elastic/elasticsearch#71542:
@@ -109,7 +109,7 @@
 +
 +## GC logging
 +
-+# azsupport/ports: no GC log (aZ, 11.11.2026: writes that were never of use): the
++# azsupport/ports: no GC log (writes that were never of use): the
 +# tarball has -Xloggc and its options for JDK 8 and -Xlog:gc*,gc+age=trace,
 +# safepoint into the file gc.log (up to 32 files of 64 MB) for JDK 9 and later.
 +# Elasticsearch itself still writes the collections that take long or come often
@@ -118,7 +118,7 @@
 +## the shared memory file of the JVM
 +
 +# azsupport/ports: no /tmp/hsperfdata_<user>/<pid>, the file of performance
-+# counters that the JVM maps and keeps writing (aZ, 11.11.2026: nothing in /tmp).
++# counters that the JVM maps and keeps writing (nothing in /tmp).
 +# The cost: jps, jstat and jcmd -l do not see the process; jcmd and jstack with
 +# its process id still work.
 +-XX:+PerfDisableSharedMem

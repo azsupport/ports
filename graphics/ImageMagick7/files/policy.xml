@@ -59,10 +59,10 @@
   <policy domain="path" rights="none" pattern="*../*"/>
   <policy domain="path" rights="none" pattern="@*"/>
   <policy domain="module" rights="none" pattern="*"/>
-  <!-- the allowed modules, each in any case (aZ, 14.11.2026): ImageMagick matches the
+  <!-- the allowed modules, each in any case: ImageMagick matches the
        names of modules case by case, and the format a program gives MagickWand
        (imagick of PHP: setImageFormat("png"), "Jpeg") is the name of the module it
-       asks for, as given (check-variants.sh, 14.11.2026); the command line asks in
+       asks for, as given (check-variants.sh); the command line asks in
        upper case. One line each: an alternative of {} takes no class [..] -->
   <policy domain="module" rights="read | write" pattern="[Bb][Mm][Pp]"/>
   <policy domain="module" rights="read | write" pattern="[Gg][Ii][Ff]"/>
@@ -76,7 +76,7 @@
   <policy domain="module" rights="read | write" pattern="[Ii][Nn][Ff][Oo]"/>
   <policy domain="module" rights="read | write" pattern="[Jj][Ss][Oo][Nn]"/>
   <policy domain="module" rights="read | write" pattern="{MPC}" stealth="true"/>
-  <!-- MNG and JNG (in the module PNG, which is allowed) in any case too (14.11.2026):
+  <!-- MNG and JNG (in the module PNG, which is allowed) in any case too:
        the names of coders are matched case by case as well -->
   <policy domain="coder" rights="none" pattern="[Mm][Nn][Gg]"/>
   <policy domain="coder" rights="none" pattern="[Jj][Nn][Gg]"/>

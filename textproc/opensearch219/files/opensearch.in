@@ -47,7 +47,7 @@
 #               opensearch_user with mode 0700. With profiles:
 #               opensearch_<profile>_tmpdir, one for each profile that runs.
 #
-# This package has no security plugin (aZ, 12.11.2026: connections without
+# This package has no security plugin (connections without
 # TLS and without passwords): a start with a setting of that plugin in
 # opensearch.yml (plugins.security.*, such as plugins.security.disabled: true,
 # or the old opendistro_security.*) is refused, with the lines to remove;

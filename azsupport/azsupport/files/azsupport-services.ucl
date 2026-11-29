@@ -1,8 +1,7 @@
-# The trigger of pkg for the services of our packages (aZ, 20.11.2026: «почему бы в конце
-# не предложить запустить: service php_fpm74 restart, service nginx restart, service
-# vsftpd restart?»): at the end of a transaction (pkg upgrade, install, delete) that
-# touched a package of a service, the commands that restart those services rc.conf
-# enables. A package of ours has an empty directory share/azsupport/services/<service> for each
+# The trigger of pkg for the services of our packages: at the end of a transaction
+# (pkg upgrade, install, delete) that touched a package of a service, the commands
+# that restart those services rc.conf enables. A package of ours has an empty
+# directory share/azsupport/services/<service> for each
 # rc.d script it has and for the service its modules belong to (Mk/bsd.overlay.mk,
 # azsupport-services: php<NN>_fpm for the modules of PHP NN, the rc.d script of phpNN-fpm
 # (Mk/Uses/php.mk), nginx for those of nginx, apache24 for those of Apache and

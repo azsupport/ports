@@ -46,7 +46,7 @@ _pidprefix="/var/run"
 pidfile="${_pidprefix}/php81-fpm.pid"
 required_files="%%PREFIX%%/etc/php81/php-fpm.conf"
 # the pid file of its php-fpm.conf (a relative one is under /var, as php-fpm takes it),
-# else php81-fpm.pid: a php-fpm.conf of before 21.11.2026 has /var/run/php-fpm81.pid
+# else php81-fpm.pid: an old php-fpm.conf (php-fpm in the package php81) has /var/run/php-fpm81.pid
 _ppid="$(sed -n 's/^[[:space:]]*pid[[:space:]]*=[[:space:]]*//p' "%%PREFIX%%/etc/php81/php-fpm.conf" 2> /dev/null | head -n 1 | sed -e 's/[[:space:]]*$//' -e 's/^"\(.*\)"$/\1/')"
 case "${_ppid}" in
 /*)	pidfile="${_ppid}" ;;

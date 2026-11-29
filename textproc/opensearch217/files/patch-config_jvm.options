@@ -7,7 +7,7 @@
 --Xms1g
 --Xmx1g
 +# azsupport/ports: one file for every server. Without opensearch_heap in
-+# /etc/rc.conf the heap is 31g (aZ, 12.11.2026, as for elasticsearch6: below the
++# /etc/rc.conf the heap is 31g (as for elasticsearch6: below the
 +# cutoff of compressed oops near 32 GB). On a server with less than 64 GB of RAM
 +# set opensearch_heap="16g", at most half of the RAM (the rest is the cache of
 +# the file system): the rc script passes it as -Xms and -Xmx after this file.
@@ -31,7 +31,7 @@
 -# specify an alternative path for heap dumps; ensure the directory exists and
 -# has sufficient space
 --XX:HeapDumpPath=data
-+# azsupport/ports: no heap dump (aZ, 11.11.2026, as for elasticsearch6): the
++# azsupport/ports: no heap dump (as for elasticsearch6): the
 +# tarball has -XX:+HeapDumpOnOutOfMemoryError and -XX:HeapDumpPath=data here,
 +# and a dump is a file as large as the heap at every OutOfMemoryError.
 +# Exit at an OutOfMemoryError: OpenSearch halts on it by itself
@@ -70,7 +70,7 @@
 +
 +## GC logging
 +
-+# azsupport/ports: no GC log (aZ, 11.11.2026, as for elasticsearch6: writes that
++# azsupport/ports: no GC log (as for elasticsearch6: writes that
 +# were never of use): the tarball has -Xloggc and its options for JDK 8 and
 +# -Xlog:gc*,gc+age=trace,safepoint into the file logs/gc.log (up to 32 files of
 +# 64 MB) for JDK 9 and later; the official port of FreeBSD puts it into
@@ -81,7 +81,7 @@
 +## the shared memory file of the JVM
 +
 +# azsupport/ports: no /tmp/hsperfdata_<user>/<pid>, the file of performance
-+# counters that the JVM maps and keeps writing (aZ, 11.11.2026: nothing in /tmp).
++# counters that the JVM maps and keeps writing (nothing in /tmp).
 +# The cost: jps, jstat and jcmd -l do not see the process; jcmd and jstack with
 +# its process id still work.
 +-XX:+PerfDisableSharedMem
@@ -89,7 +89,7 @@
 +## JNA
 +
 +# azsupport/ports: the native library of JNA from the file of devel/jna, nothing
-+# unpacked or listed in OPENSEARCH_TMPDIR (aZ, 12.11.2026, as for
++# unpacked or listed in OPENSEARCH_TMPDIR (as for
 +# elasticsearch6). The launcher of OpenSearch puts -Djna.nosys=true before
 +# these options (its system options, compiled in): with it alone JNA listed its
 +# temporary directory for old files at every start and unpacked

@@ -2,8 +2,8 @@
 # ubsdtar - the extfs helper of mc for the archives that tar(1) of the base system
 # (bsdtar, libarchive) reads: zip, jar, 7z, rar, ISO 9660 and others, so that they
 # open as a directory without Perl, 7-Zip or unrar. The mc.ext.ini of the package mc
-# of azsupport/ports (misc/mc, files/mc/archives-bsdtar.patch) opens them with it
-# (aZ, 10.11.2026). It reads only (list, copyout); copyin, rm, mkdir and rmdir go to
+# of azsupport/ports (misc/mc, files/mc/archives-bsdtar.patch) opens them with it.
+# It reads only (list, copyout); copyin, rm, mkdir and rmdir go to
 # the helper of mc for the format (uzip, u7z, urar), which needs programs of its own
 # (Perl and zip, 7-Zip, rar).
 
