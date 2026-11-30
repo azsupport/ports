@@ -6,8 +6,11 @@ whose sharp links its static libvips with pkgconf --static, failed with
 30.11.2026; glib-2.0.pc the only one of 685 packages with a library of GCC
 in its Libs). libglib-2.0.so needs none of its symbols (no __atomic_*
 undefined), and on amd64 the atomic operations of 64 bits link without it:
-libatomic now only where they do not. Tested with meson: GCC 13 and clang
-18 on amd64 link them without -latomic, atomic_dep stays empty.
+libatomic now only where they do not. Checked with gcc16 16.2.0 of this
+tree on FreeBSD 15.1 amd64, -static-libgcc and the flags of the builder
+(-O3 -pipe -fno-strict-aliasing -march=x86-64-v3; jail.yml run
+46474927104): the test links without -latomic (NEEDED libc.so.7 only, no
+__atomic_* symbol); the old test, with -latomic, gives NEEDED libatomic.so.1.
 
 --- meson.build.orig
 +++ meson.build
