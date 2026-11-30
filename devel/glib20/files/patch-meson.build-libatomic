@@ -1,0 +1,34 @@
+GLib links libatomic wherever -latomic links, and names it in Libs.private
+of glib-2.0.pc. GCC 16, which builds this port (USES=azgcc), has libatomic
+everywhere; clang and lld of the other ports have none: net-im/rocketchat8,
+whose sharp links its static libvips with pkgconf --static, failed with
+"ld.lld: error: unable to find library -latomic" (branch llvm23,
+30.11.2026; glib-2.0.pc the only one of 685 packages with a library of GCC
+in its Libs). libglib-2.0.so needs none of its symbols (no __atomic_*
+undefined), and on amd64 the atomic operations of 64 bits link without it:
+libatomic now only where they do not. Tested with meson: GCC 13 and clang
+18 on amd64 link them without -latomic, atomic_dep stays empty.
+
+--- meson.build.orig
++++ meson.build
+@@ -2307,8 +2307,19 @@
+   int main (int argc, char ** argv) {
+     return 0;
+   }'''
++# libatomic only where the atomic operations of 64 bits need it: GCC has it
++# everywhere, and with it in Libs.private of glib-2.0.pc a static link of a
++# consumer by a toolchain without it (clang and lld) fails
++atomic64_test_code = '''
++  #include <stdint.h>
++  static uint64_t x;
++  int main (int argc, char ** argv) {
++    __atomic_add_fetch (&x, 1, __ATOMIC_SEQ_CST);
++    return (int) __atomic_load_n (&x, __ATOMIC_SEQ_CST);
++  }'''
+ atomic_dep = []
+-if cc.links(libatomic_test_code, args : '-latomic', name : 'check for -latomic')
++if (not cc.links(atomic64_test_code, name : 'atomic ops of 64 bits without -latomic')
++    and cc.links(libatomic_test_code, args : '-latomic', name : 'check for -latomic'))
+   atomic_dep = cc.find_library('atomic')
+ endif
+ 
