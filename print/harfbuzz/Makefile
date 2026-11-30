@@ -7,7 +7,7 @@
 # utilities, benchmark, documents, introspection, tests. LTO (aZ, 18.11.2026 12:29).
 
 PORTNAME=	harfbuzz
-DISTVERSION=	15.0.0
+DISTVERSION=	15.2.0
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	print
 MASTER_SITES=	https://github.com/${PORTNAME}/${PORTNAME}/releases/download/${DISTVERSION}/
