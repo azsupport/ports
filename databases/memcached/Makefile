@@ -9,7 +9,7 @@
 # system.
 
 PORTNAME=	memcached
-DISTVERSION=	1.6.45
+DISTVERSION=	1.6.46
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	databases
 MASTER_SITES=	http://www.memcached.org/files/
