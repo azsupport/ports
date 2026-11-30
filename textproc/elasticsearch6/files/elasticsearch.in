@@ -33,13 +33,15 @@
 #               of RAM has by default.
 # elasticsearch_java_home (path): Set to %%JAVA_HOME%% by default.
 #               Set it to the root of the JDK to use.
-# elasticsearch_heap (size):     Not set by default: the heap is the -Xms and
-#               -Xmx of jvm.options (31g, for a server with 64 GB of RAM and
-#               more; with less set it, at most half of the RAM). Set it to
-#               the size of the heap of this
-#               server, as -Xmx takes it (512m, 4g, ...): it becomes both -Xms
-#               and -Xmx, after the options of jvm.options, which can then be
-#               the same file on every server. With profiles:
+# elasticsearch_heap (size):     Not set by default: the rc script chooses
+#               the heap, 31g, and 6g on a node that holds no data and runs
+#               no ingest (node.data: false and node.ingest: false in
+#               elasticsearch.yml), at most half of the RAM, which the
+#               profiles that are enabled share; "service elasticsearch heap"
+#               shows it and why. Set it for another size, as -Xmx takes it
+#               (512m, 4g, ...). Either way the heap becomes both -Xms and
+#               -Xmx, after the options of jvm.options, which can then be the
+#               same file on every server. With profiles:
 #               elasticsearch_<profile>_heap.
 # elasticsearch_tmpdir (path):   Set to /tmp/elasticsearch by default.
 #               The temporary directory of Elasticsearch (ES_TMPDIR, its
@@ -63,20 +65,111 @@ load_rc_config ${name}
 : ${elasticsearch_java_home="%%JAVA_HOME%%"}
 : ${elasticsearch_heap=""}
 : ${elasticsearch_tmpdir="/tmp/elasticsearch"}
+_enable_default="${elasticsearch_enable}"
 
 required_files="${elasticsearch_config}/elasticsearch.yml"
 _pidprefix=/var/run/elasticsearch/elasticsearch
 pidfile=${_pidprefix}.pid
 procname=${elasticsearch_java_home}/bin/java
 
-extra_commands="console status"
+extra_commands="console status heap"
 console_cmd=elasticsearch_console
+heap_cmd=elasticsearch_heap_show
 start_precmd=elasticsearch_precmd
 command=%%PREFIX%%/lib/elasticsearch/bin/elasticsearch
 command_args="-d --pidfile=${pidfile}"
 
 export ES_PATH_CONF=${elasticsearch_config}
 export JAVA_HOME=${elasticsearch_java_home}
+
+# elasticsearch_memory_facts <elasticsearch.yml>: "<kind> <lock>": the kind
+# "nodata" for a node that holds no data and runs no ingest (node.data: false
+# and node.ingest: false; or a node.roles of later versions without data,
+# search and ingest), else "data"; the lock "lock" with bootstrap.memory_lock:
+# true, else "nolock". The dotted path of each key from its indentation, so
+# that the nested forms are found too (node: / data: false); comments and lists
+# are passed over but those of node.roles.
+elasticsearch_memory_facts()
+{
+    /usr/bin/awk '
+    function unq(s) {
+        sub(/^[ \t]+/, "", s)
+        sub(/[ \t]+#.*$/, "", s)
+        sub(/[ \t]+$/, "", s)
+        if (s ~ /^".*"$/ || s ~ /^\047.*\047$/)
+            s = substr(s, 2, length(s) - 2)
+        return tolower(s)
+    }
+    {
+        l = $0
+        sub(/\r$/, "", l)
+        if (l ~ /^[ \t]*(#|$)/ || l ~ /^(---|\.\.\.)/)
+            next
+        match(l, /^[ \t]*/)
+        n = RLENGTH
+        r = substr(l, n + 1)
+        if (r ~ /^-([ \t]|$)/) {
+            if (inr && n >= rind)
+                roles = roles " " unq(substr(r, 2))
+            next
+        }
+        inr = 0
+        q = substr(r, 1, 1)
+        if (q == "\"" || q == "\047") {
+            e = index(substr(r, 2), q)
+            if (e == 0)
+                next
+            k = substr(r, 2, e - 1)
+            a = substr(r, e + 2)
+        } else {
+            c = index(r, ":")
+            if (c == 0)
+                next
+            k = substr(r, 1, c - 1)
+            a = substr(r, c)
+        }
+        if (a !~ /^:([ \t]|$)/)
+            next
+        v = substr(a, 2)
+        sub(/[ \t]+$/, "", k)
+        while (d > 0 && ind[d] >= n)
+            d--
+        p = ""
+        for (i = 1; i <= d; i++)
+            p = p key[i] "."
+        p = p k
+        d++
+        ind[d] = n
+        key[d] = k
+        if (p == "node.data")
+            data = unq(v)
+        else if (p == "node.ingest")
+            ingest = unq(v)
+        else if (p == "bootstrap.memory_lock")
+            lock = unq(v)
+        else if (p == "node.roles") {
+            hasr = 1
+            v = unq(v)
+            if (v ~ /^\[/) {
+                gsub(/\[/, "", v)
+                gsub(/\]/, "", v)
+                gsub(/[ \t"\047]/, "", v)
+                gsub(/,/, " ", v)
+                roles = roles " " v
+            } else if (v == "") {
+                inr = 1
+                rind = n
+            }
+        }
+    }
+    END {
+        if (hasr)
+            kind = ((" " roles " ") ~ / (data[a-z_]*|search|ingest) /) ? "data" : "nodata"
+        else
+            kind = (data == "false" && ingest == "false") ? "nodata" : "data"
+        print kind " " ((lock == "true") ? "lock" : "nolock")
+    }' "$1"
+}
 
 # The temporary directory: without ES_TMPDIR bin/elasticsearch-env makes a new
 # /tmp/elasticsearch-<number> at every start (TempDirectory) and nothing removes
@@ -109,6 +202,15 @@ elasticsearch_precmd()
     /usr/bin/install -d -o ${elasticsearch_user} -g ${elasticsearch_group} -m 755 ${pidfile%/*}
     /usr/bin/install -d -o ${elasticsearch_user} -g ${elasticsearch_group} -m 755 /var/db/elasticsearch
     /usr/bin/install -d -o ${elasticsearch_user} -g ${elasticsearch_group} -m 755 /var/log/elasticsearch
+    echo "The heap of Elasticsearch: ${_heap} (${_heap_why})."
+    [ -z "${_lock_warn}" ] || echo "Warning: ${_lock_warn}"
+}
+
+elasticsearch_heap_show()
+{
+    echo "${_heap}: ${_heap_why}"
+    [ -z "${_lock_note}" ] || echo "${_lock_note}"
+    [ -z "${_lock_warn}" ] || echo "Warning: ${_lock_warn}"
 }
 
 elasticsearch_console()
@@ -185,15 +287,98 @@ if [ "x${elasticsearch_props}" != "x" ]; then
     exit 1;
 fi
 
+_facts="data nolock"
+if [ -r "${elasticsearch_config}/elasticsearch.yml" ]; then
+    _facts="$(elasticsearch_memory_facts "${elasticsearch_config}/elasticsearch.yml")"
+fi
+_kind="${_facts% *}"
+_lock="${_facts#* }"
+
 # The heap of this server: -Xms and -Xmx, equal, in ES_JAVA_OPTS, which
 # bin/elasticsearch puts after the options of jvm.options (the JVM takes the last
-# -Xms and -Xmx), so that jvm.options is the same file on every server.
+# -Xms and -Xmx), so that jvm.options is the same file on every server. That of
+# elasticsearch_heap, else 31g, below the cutoff of compressed oops, and 6g on a
+# node that holds no data and runs no ingest: it keeps the state of the cluster
+# and merges the results and aggregations of the searches it coordinates. At
+# most half of the RAM, shared by the profiles that are enabled.
 if [ -n "${elasticsearch_heap}" ]; then
     if ! expr "${elasticsearch_heap}" : '[1-9][0-9]*[kKmMgG]\{0,1\}$' > /dev/null; then
         echo "elasticsearch_heap=\"${elasticsearch_heap}\" is not a size of -Xmx (512m, 4g, ...)"
         exit 1
     fi
-    export ES_JAVA_OPTS="-Xms${elasticsearch_heap} -Xmx${elasticsearch_heap}"
+    _heap="${elasticsearch_heap}"
+    _heap_why="elasticsearch_heap"
+else
+    if [ "${_kind}" = nodata ]; then
+        _mb=6144
+        _heap_why="a node without data and ingest"
+    else
+        _mb=31744
+        _heap_why="a node with data or ingest"
+    fi
+    _n=1
+    if [ -n "${profile}" ] && [ -n "${elasticsearch_profiles}" ]; then
+        _n=0
+        for _p in ${elasticsearch_profiles}; do
+            eval _e="\${elasticsearch_${_p}_enable:-${_enable_default}}"
+            case "${_e}" in
+            [Yy][Ee][Ss]) _n=$((_n + 1)) ;;
+            esac
+        done
+        [ "${_n}" -gt 0 ] || _n=1
+    fi
+    _pm="$(/sbin/sysctl -n hw.physmem 2>/dev/null)"
+    case "${_pm}" in
+    ""|*[!0-9]*) _pm=0 ;;
+    esac
+    _half=$((_pm / 2097152 / _n))
+    if [ "${_half}" -gt 0 ] && [ "${_half}" -lt "${_mb}" ]; then
+        _mb=${_half}
+        if [ "${_n}" -gt 1 ]; then
+            _heap_why="${_heap_why}; half of the RAM for ${_n} profiles"
+        else
+            _heap_why="${_heap_why}; half of the RAM"
+        fi
+    fi
+    if [ $((_mb % 1024)) -eq 0 ]; then
+        _heap="$((_mb / 1024))g"
+    else
+        _heap="${_mb}m"
+    fi
+fi
+export ES_JAVA_OPTS="-Xms${_heap} -Xmx${_heap}"
+
+# bootstrap.memory_lock: true locks the heap, touched whole at the start
+# (-XX:+AlwaysPreTouch), and about 1 GB of the JVM beside it: within what
+# vm.max_user_wired leaves of the pages wired by the processes now, and with
+# security.bsd.unprivileged_mlock=1, else Elasticsearch says that its memory is
+# not locked and a node of a cluster stops at its bootstrap checks.
+_lock_note=""
+_lock_warn=""
+if [ "${_lock}" = lock ]; then
+    case "${_heap}" in
+    *[gG]) _hmb=$((${_heap%?} * 1024)) ;;
+    *[mM]) _hmb=${_heap%?} ;;
+    *[kK]) _hmb=$((${_heap%?} / 1024)) ;;
+    *) _hmb=$((_heap / 1048576)) ;;
+    esac
+    _need=$(((_hmb + 1024) * 256))
+    _max="$(/sbin/sysctl -n vm.max_user_wired 2>/dev/null)"
+    _used="$(/sbin/sysctl -n vm.stats.vm.v_user_wire_count 2>/dev/null)"
+    _unpriv="$(/sbin/sysctl -n security.bsd.unprivileged_mlock 2>/dev/null)"
+    case "${_max}:${_used}" in
+    :*|*:|*[!0-9:]*) ;;
+    *)
+        _free=$((_max - _used))
+        _lock_note="bootstrap.memory_lock: true: ${_need} pages to lock (the heap and 1 GB of the JVM), vm.max_user_wired ${_max} with ${_used} wired now leaves ${_free}"
+        if [ "${_free}" -lt "${_need}" ]; then
+            _lock_warn="${_lock_note}: Elasticsearch will not lock its memory, and a node of a cluster stops at its bootstrap checks; raise it (and in /etc/sysctl.conf): sysctl vm.max_user_wired=$((_used + _need))"
+        fi
+        ;;
+    esac
+    if [ "${_unpriv}" = 0 ]; then
+        _lock_warn="${_lock_warn:+${_lock_warn}; }security.bsd.unprivileged_mlock is 0: the user ${elasticsearch_user} cannot lock memory; set it (and in /etc/sysctl.conf): sysctl security.bsd.unprivileged_mlock=1"
+    fi
 fi
 export ES_TMPDIR="${elasticsearch_tmpdir}"
 

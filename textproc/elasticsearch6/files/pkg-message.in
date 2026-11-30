@@ -14,10 +14,17 @@ sysctl vm.max_user_wired
 
 (pages of 4 KB; above 8400000 for a heap of 31g).
 
-The heap of this server is set in /etc/rc.conf, as -Xmx takes it (-Xms and
--Xmx get the same size). Without it the heap is the 31g of jvm.options,
-which is for a server with 64 GB of RAM and more: with less RAM set it, at
-most half of the RAM (the rest is the cache of the file system):
+The rc script chooses the heap: 31g, and 6g on a node that holds no data
+and runs no ingest (node.data: false and node.ingest: false), at most half
+of the RAM (the rest is the cache of the file system), which the profiles
+that are enabled share. A start says it, and with bootstrap.memory_lock:
+true says when the memory would not be locked, with the sysctl that would
+lock it;
+
+service elasticsearch heap
+
+shows the heap, why, and the lock. Another heap is set in /etc/rc.conf,
+as -Xmx takes it (-Xms and -Xmx get the same size):
 
 elasticsearch_heap="4g"
 
