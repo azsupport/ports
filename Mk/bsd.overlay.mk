@@ -114,16 +114,6 @@ AZSUPPORT_TOOLCHAIN_ENV=	AZSUPPORT_CC=${CC} AZSUPPORT_CXX=${CXX} \
 PKG_NOTES+=	azsupport_cc
 PKG_NOTE_azsupport_cc=	clang${AZSUPPORT_CLANG}
 .    endif
-# The diagnostics of C that the clang of the base system keeps warnings, warnings
-# here too, so that what it builds builds here: implicit function declarations and
-# implicit int (errors by default upstream since clang 16; FreeBSD c3450ad127e9
-# made them warnings again in the base, and devel/llvm-cheri of the official ports
-# was aligned with it, 91f85b5dcc80) and incompatible pointer types (an error by
-# default after clang 19). Run 46360782396 of the branch llvm23: net/libvncserver
-# (send() without <sys/socket.h> in an example) and lang/rust (the xz of the crate
-# lzma-sys) stopped at them, both built with the clang of the base
-CFLAGS+=	-Wno-error=implicit-function-declaration -Wno-error=implicit-int \
-		-Wno-error=incompatible-pointer-types
 _AZSUPPORT_CC_HASH:=	${CC:hash}
 _AZSUPPORT_CXX_HASH:=	${CXX:hash}
 _CCVERSION_${_AZSUPPORT_CC_HASH}=	clang version ${AZSUPPORT_CLANG}.1.0 (devel/llvm${AZSUPPORT_CLANG} of azsupport/ports) Target: x86_64-portbld-freebsd${OSREL}
