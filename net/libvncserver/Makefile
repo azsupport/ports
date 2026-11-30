@@ -13,6 +13,13 @@
 AZSUPPORT_OFFICIAL=	net/libvncserver
 CMAKE_ARGS+=	-DCMAKE_PREFIX_PATH=${AZSUPPORT_LIBS_DIR} \
 		-DCMAKE_LIBRARY_PATH=${AZSUPPORT_PREFIX}/lib
+# Not its examples and tests, which the package does not install (the official port
+# builds them for nothing): clang 23 (devel/llvm23, the branch llvm23, run 46360782396)
+# stopped at examples/server/repeater.c of 0.9.15, which calls send() without
+# <sys/socket.h>: an implicit function declaration, an error by default in clang 16
+# and later, a warning in the clang of the base system (FreeBSD c3450ad127e9), with
+# which it built
+CMAKE_ARGS+=	-DWITH_EXAMPLES:BOOL=OFF -DWITH_TESTS:BOOL=OFF
 
 AZSUPPORT_LIBS=	mozjpeg:libjpeg.so png:libpng16.so
 .include "${.CURDIR:H:H}/Mk/azsupport-libs.mk"
