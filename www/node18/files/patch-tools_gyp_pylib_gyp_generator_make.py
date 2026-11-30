@@ -11,10 +11,13 @@ over the depfile) and counts a missing output as a change; a rule that is not
 forced is as before. Node.js: make install, whose target all makes the build
 again, ran the torque of V8 and the generators of the inspector protocols
 again, and what includes their outputs was compiled again (www/node24 of the
-branch llvm23, 30.11.2026). Tested with GNU make 4.3 and 4.4.1 on a project of
-gyp: a second make does nothing, -j4 too; a newer input or a missing output
-runs the action again. gyp-next 0.22.4 (nodejs/gyp-next, main) has the same
-code.
+branch llvm23, 30.11.2026). Checked on FreeBSD 15.1 amd64 with the gyp of the
+tarball of Node.js 24.22.3 and GNU make 4.4.1 (gmake), on a project of gyp
+with a tool, an action of one output and one of two (jail.yml run
+46475175504): before, every make ran the action again and compiled and
+linked the program again; with this, a second make does nothing, -j4 too,
+and a newer input or a missing output runs the action again. gyp-next
+0.22.4 (nodejs/gyp-next, main) has the same code.
 
 --- tools/gyp/pylib/gyp/generator/make.py.orig
 +++ tools/gyp/pylib/gyp/generator/make.py
