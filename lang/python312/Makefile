@@ -67,11 +67,15 @@ PATCHFILES=	7f936694dbc0dc0dbb07d98fa668776c4e4ca595.patch:-p1 \
 # import; CVE-2025-15366 (gh-143921) and CVE-2025-15367 (gh-143923), the upstream
 # fixes of 3.13 and main that no release of 3.12 has (aZ, 26.11.2026: «ок, остаемся
 # на 3.12», with the fixes carried here): imaplib and poplib reject a CR or LF in a
-# command, which went to the server as another command; see the files
+# command, which went to the server as another command; CVE-2026-103995 (gh-150751,
+# in 3.13 and main) as CentOS Stream 10 carries it for its Python 3.12 (00502,
+# 24.11.2026): http.client refuses a Content-Length or chunk-size outside the grammar
+# of RFC 9112 (a sign, underscores, 0x), which int() took; see the files
 EXTRA_PATCHES=	${.CURDIR}/files/00462-fix-pyssl_seterror-handling-ssl_error_syscall.patch:-p1 \
 		${.CURDIR}/files/gh-134100.patch:-p1 \
 		${.CURDIR}/files/gh-143921-imaplib.patch:-p1 \
-		${.CURDIR}/files/gh-143923-poplib.patch:-p1
+		${.CURDIR}/files/gh-143923-poplib.patch:-p1 \
+		${.CURDIR}/files/00502-cve-2026-103995.patch:-p1
 
 MAINTAINER=	github@azsupport.com
 COMMENT=	Interpreted object-oriented programming language (of azsupport/ports)
