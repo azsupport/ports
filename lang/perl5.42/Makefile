@@ -38,8 +38,10 @@
 AZSUPPORT_OFFICIAL=	lang/perl5.42
 AZSUPPORT_USES=		azgcc
 # the fix of CVE-2026-15534 (the superlinear cache of regexec.c), which 5.42.3 lacks:
-# two upstream commits of blead, as Ubuntu carries them
-EXTRA_PATCHES=	${.CURDIR}/files/patch-CVE-2026-15534
+# two upstream commits of blead, as Ubuntu carries them; that of CVE-2026-40558 (the
+# data channel of Net::FTP in passive mode), of libnet 3.17, as pkgsrc carries it
+EXTRA_PATCHES=	${.CURDIR}/files/patch-CVE-2026-15534 \
+		${.CURDIR}/files/patch-CVE-2026-40558
 
 _AZ_PERL5_DEFAULT!=	sed -n 's/^PERL5_DEFAULT?=[[:space:]]*//p' ${PORTSDIR:U/usr/ports}/Mk/bsd.default-versions.mk 2> /dev/null || :
 .if !empty(_AZ_PERL5_DEFAULT)
