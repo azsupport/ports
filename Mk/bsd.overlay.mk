@@ -153,6 +153,23 @@ CONFIGURE_ENV+=	ac_cv_prog_cc_c23=no
 AZSUPPORT_TOOLCHAIN_ENV+=	ac_cv_prog_cc_c23=no
 .endif
 
+# lld writes its output through mmap, and on tmpfs (the work directories of the builder)
+# a file written so takes its modification time when it is first looked at (stat, exec),
+# not when it was written: a tool a build links and then runs looks newer than what it
+# made, and the next make makes that again. www/node24 of the branch llvm23 (aZ,
+# 30.11.2026): make install (all) ran its generators again (bytecodes-builtins-list.h of
+# V8, node_javascript.cc, the generators linked at 12:46 and 12:39 dated 13:58 and 13:56
+# by the make of the stage) and compiled about 1900 files of V8 and node a second time.
+# --no-mmap-output-file (lld 19 of the base system and lld of devel/llvm<N>): lld writes
+# with write(2), and the time of its output is that of the link. The ports lld links:
+# not those with the ld of the binutils of the ports (USE_BINUTILS: lang/gcc16) or GCC
+# (USE_GCC, Mk/Uses/azgcc.mk), which has no such option.
+.if defined(_POSTMKINCLUDED) && !defined(USE_BINUTILS) && !defined(USE_GCC) && \
+	(empty(USES:Mazgcc) || ${AZSUPPORT_GCC:U} == no) && \
+	empty(LDFLAGS:M-Wl,--no-mmap-output-file)
+LDFLAGS+=	-Wl,--no-mmap-output-file
+.endif
+
 # No manual pages, documentation or info pages in our packages (aZ, 20.11.2026: «и доки и
 # маны мы не юзаем»; DOCS, MAN3 and MANPAGES were off already, but most ports install
 # their manual pages whatever the options, and the package script of postfix chowned the
