@@ -13,5 +13,13 @@
 AZSUPPORT_OFFICIAL=	lang/rust
 OPTIONS_SLAVE=	LTO
 OPTIONS_EXCLUDE=	SOURCES WASM
+# The liblzma of the build (the crate lzma-sys 0.1.20 with xz 5.2) with clock_gettime(),
+# CLOCK_MONOTONIC and pthread_condattr_setclock() on FreeBSD, as the configure of xz
+# finds them: its config.h has them on Solaris alone, and the fallback, gettimeofday(),
+# is not declared with the _POSIX_C_SOURCE 199506L it sets, which clang 23 refuses (run
+# 46360782396 of the branch llvm23; the clang of the base system took it as a warning
+# and called an undeclared function); the vendored crates have no checksums after the
+# post-patch of the official port
+EXTRA_PATCHES+=	${.CURDIR}/files/patch-vendor_lzma-sys-0.1.20_config.h
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
