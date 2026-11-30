@@ -54,7 +54,13 @@ AZSUPPORT_OVERLAY:=	${.PARSEDIR:H}
 # system, for every port but those GCC builds (USES=azgcc with AZSUPPORT_GCC other than
 # no: Mk/Uses/azgcc.mk; USE_GCC) and devel/llvm*, which the clang of the base system
 # builds. In the first pass only, before the USES of the port are read:
-# - CC, CXX and CPP, and a BUILD_DEPENDS on the port of the compiler;
+# - CC, CXX and CPP, and a BUILD_DEPENDS on the port of the compiler; with
+#   WITH_CCACHE_BUILD (www/node24, lang/gcc16: ccache between the runs of the builder),
+#   CC and CXX are the names clang<N> and clang++<N>, which BINARY_ALIAS makes ccache:
+#   the wrappers of ccache (libexec/ccache, first in the PATH: bsd.ccache.mk) serve a
+#   compiler called by its name only, and the full path bypassed them (www/node24 of the
+#   branch llvm23 compiled without ccache: aZ, 30.11.2026); ccache finds clang<N> in the
+#   PATH after its own links;
 # - BINARY_ALIAS (the directory of them is first in the PATH of configure and of the
 #   build) for what builds call by name: cc, c++, cpp, clang and clang++, and ar,
 #   nm, ranlib and ld of LLVM ${AZSUPPORT_CLANG}: the LTO of the ports (WITH_LTO, ThinLTO
@@ -99,14 +105,24 @@ PKG_NOTE_azsupport_cc=	clang${_AZSUPPORT_BASE_CLANG}
 .    endif
 .  elif !(${.CURDIR:H:T} == devel && !empty(.CURDIR:T:Mllvm[0-9]*)) && !defined(USE_GCC) && \
 	(empty(USES:Mazgcc) || ${AZSUPPORT_GCC:U} == no)
-CC=	${LOCALBASE}/bin/clang${AZSUPPORT_CLANG}
-CXX=	${LOCALBASE}/bin/clang++${AZSUPPORT_CLANG}
+_AZSUPPORT_CLANG_CC=	${LOCALBASE}/bin/clang${AZSUPPORT_CLANG}
+_AZSUPPORT_CLANG_CXX=	${LOCALBASE}/bin/clang++${AZSUPPORT_CLANG}
+.    if defined(WITH_CCACHE_BUILD) && !defined(NO_CCACHE) && !defined(NOCCACHE)
+CC=	clang${AZSUPPORT_CLANG}
+CXX=	clang++${AZSUPPORT_CLANG}
+BINARY_ALIAS+=	clang${AZSUPPORT_CLANG}=${CCACHE_BIN:U${LOCALBASE}/bin/ccache} \
+		clang++${AZSUPPORT_CLANG}=${CCACHE_BIN:U${LOCALBASE}/bin/ccache}
+.    else
+CC=	${_AZSUPPORT_CLANG_CC}
+CXX=	${_AZSUPPORT_CLANG_CXX}
+.    endif
 CPP=	${LOCALBASE}/bin/clang-cpp${AZSUPPORT_CLANG}
 BUILD_DEPENDS+=	clang${AZSUPPORT_CLANG}:devel/llvm${AZSUPPORT_CLANG}
-BINARY_ALIAS+=	cc=${CC} c++=${CXX} cpp=${CPP} clang=${CC} clang++=${CXX} \
+BINARY_ALIAS+=	cc=${_AZSUPPORT_CLANG_CC} c++=${_AZSUPPORT_CLANG_CXX} cpp=${CPP} \
+		clang=${_AZSUPPORT_CLANG_CC} clang++=${_AZSUPPORT_CLANG_CXX} \
 		ar=${LOCALBASE}/bin/llvm-ar${AZSUPPORT_CLANG} nm=${LOCALBASE}/bin/llvm-nm${AZSUPPORT_CLANG} \
 		ranlib=${LOCALBASE}/bin/llvm-ranlib${AZSUPPORT_CLANG} ld=${LOCALBASE}/bin/ld.lld${AZSUPPORT_CLANG}
-AZSUPPORT_TOOLCHAIN_ENV=	AZSUPPORT_CC=${CC} AZSUPPORT_CXX=${CXX} \
+AZSUPPORT_TOOLCHAIN_ENV=	AZSUPPORT_CC=${_AZSUPPORT_CLANG_CC} AZSUPPORT_CXX=${_AZSUPPORT_CLANG_CXX} \
 		AZSUPPORT_AR=${LOCALBASE}/bin/llvm-ar${AZSUPPORT_CLANG} \
 		AZSUPPORT_NM=${LOCALBASE}/bin/llvm-nm${AZSUPPORT_CLANG} \
 		AZSUPPORT_RANLIB=${LOCALBASE}/bin/llvm-ranlib${AZSUPPORT_CLANG}
