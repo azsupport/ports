@@ -100,11 +100,21 @@
 # jvm.options, for the vectors of Lucene) and the two of the COMPAT locale
 # provider (-Djava.locale.providers=SPI,COMPAT of its launcher, for its dates).
 # The heap
-# of a server is opensearch_heap of rc.conf (-Xms and -Xmx in
-# OPENSEARCH_JAVA_OPTS, after jvm.options), so that jvm.options is one file for
-# all; without it the heap is the 31g of jvm.options (aZ, 12.11.2026, as for
-# elasticsearch6; the tarball: 1g), below the cutoff of compressed oops near
-# 32 GB: for a server with 64 GB of RAM and more.
+# of a server: -Xms and -Xmx in OPENSEARCH_JAVA_OPTS, after jvm.options, so that
+# jvm.options is one file for all (its 31g, below the cutoff of compressed oops
+# near 32 GB, only for bin/opensearch started by hand; aZ, 12.11.2026, as for
+# elasticsearch6; the tarball: 1g): opensearch_heap of rc.conf when it is set,
+# else the rc script chooses it (aZ, 30.11.2026 10:51: «ставим везде 31 кроме тех
+# где node.data: false node.ingest: false ... там ставим 4 или 6, сам реши»; 10:58:
+# «чтобы я забыл про sysrc opensearch_heap»; 11:01: «переопределение
+# opensearch_heap оставить в rc.d но автоопределение настроек памяти было бы
+# круто»): 31g, and 6g on a node that holds no data and runs no ingest
+# (node.data: false and node.ingest: false, or a node.roles without data, search
+# and ingest), which coordinates searches (the merge of results and aggregations
+# is in its heap); at most half of the RAM, shared by the profiles that are
+# enabled. With bootstrap.memory_lock: true a start says when vm.max_user_wired
+# or security.bsd.unprivileged_mlock would not let it lock its memory, with the
+# sysctl that would; "service opensearch heap" shows the heap, why, and the lock.
 
 PORTNAME=	opensearch
 DISTVERSION=	2.17.1
@@ -362,11 +372,13 @@ post-install:
 	@[ "${JAVA_HOME}" = "${LOCALBASE}/openjdk21" ] && \
 		${GREP} -q 'opensearch_java_home="${LOCALBASE}/openjdk21"' ${WRKDIR}/opensearch || \
 		{ ${ECHO_MSG} "rc.d/opensearch: opensearch_java_home is not ${LOCALBASE}/openjdk21 (JAVA_HOME ${JAVA_HOME})"; ${FALSE}; }
-	@${GREP} -q 'export OPENSEARCH_JAVA_OPTS="-Xms$${opensearch_heap} -Xmx$${opensearch_heap}"' ${WRKDIR}/opensearch && \
+	@${GREP} -q '^export OPENSEARCH_JAVA_OPTS="-Xms$${_heap} -Xmx$${_heap}"$$' ${WRKDIR}/opensearch && \
+		${GREP} -q '_facts="$$(opensearch_memory_facts "$${opensearch_config}/opensearch.yml")"' ${WRKDIR}/opensearch && \
+		${GREP} -q '^    _heap="$${opensearch_heap}"$$' ${WRKDIR}/opensearch && \
 		${GREP} -q '^export OPENSEARCH_TMPDIR="$${opensearch_tmpdir}"$$' ${WRKDIR}/opensearch && \
 		${GREP} -q 'opensearch_security_settings "$${_yml}"' ${WRKDIR}/opensearch && \
 		${SH} -n ${WRKDIR}/opensearch || \
-		{ ${ECHO_MSG} "rc.d/opensearch: no heap of opensearch_heap, no OPENSEARCH_TMPDIR, no check of the settings of the security plugin, or not a script of sh"; ${FALSE}; }
+		{ ${ECHO_MSG} "rc.d/opensearch: no heap of opensearch_heap or of the roles of the node, no OPENSEARCH_TMPDIR, no check of the settings of the security plugin, or not a script of sh"; ${FALSE}; }
 .for f in ${CONFIG_FILES} ${PLUGINS_CONFIG_FILES}
 	${ECHO} "@sample(opensearch,opensearch,640) ${ETCDIR}/${f}.sample" >> ${TMPPLIST}
 .endfor
