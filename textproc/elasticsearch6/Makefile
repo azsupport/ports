@@ -57,11 +57,19 @@
 # change with its source in a comment of the file): -XX:UseAVX=2 for JDK 10 alone
 # (Elastic dropped it in 7.1: fixed in JDK 11; on JDK 17 it warned at every start
 # on a CPU without AVX2), -XX:+ExitOnOutOfMemoryError (7.16), -XX:ReplayDataFile
-# (8.x); the G1 options of 6.8.23 for JDK 14 and later stay. The heap of a server
-# is elasticsearch_heap of rc.conf (-Xms and -Xmx in ES_JAVA_OPTS, after
-# jvm.options), so that jvm.options is one file for all; without it the heap is
-# the 31g of jvm.options (aZ, 12.11.2026; the tarball: 1g), below the cutoff of
-# compressed oops near 32 GB: for a server with 64 GB of RAM and more.
+# (8.x); the G1 options of 6.8.23 for JDK 14 and later stay. The heap of a server:
+# -Xms and -Xmx in ES_JAVA_OPTS, after jvm.options, so that jvm.options is one
+# file for all (its 31g, below the cutoff of compressed oops near 32 GB, only
+# for bin/elasticsearch started by hand; aZ, 12.11.2026; the tarball: 1g):
+# elasticsearch_heap of rc.conf when it is set, else the rc script chooses it,
+# as those of textproc/opensearch217 and opensearch219 (aZ, 30.11.2026 10:51:
+# «ставим везде 31 кроме тех где node.data: false node.ingest: false ... там
+# ставим 4 или 6, сам реши»; 11:11, to the question whether Elasticsearch 6 too:
+# «да»): 31g, and 6g on a node that holds no data and runs no ingest (node.data:
+# false and node.ingest: false); at most half of the RAM, shared by the profiles
+# that are enabled; with bootstrap.memory_lock: true a start says when the
+# memory would not be locked, with the sysctl that would lock it; "service
+# elasticsearch heap" shows the heap, why, and the lock.
 # Three classes of the server built again with our changes (aZ, 27.11.2026 00:39,
 # on the crash of a node by one search request, the review of 12.11.2026): their
 # sources of the tag v6.8.23 of elastic/elasticsearch (files/src, Apache License
@@ -360,10 +368,12 @@ post-install:
 	@[ "${JAVA_HOME}" = "${LOCALBASE}/openjdk21" ] && \
 		${GREP} -q 'elasticsearch_java_home="${LOCALBASE}/openjdk21"' ${WRKDIR}/elasticsearch || \
 		{ ${ECHO_MSG} "rc.d/elasticsearch: elasticsearch_java_home is not ${LOCALBASE}/openjdk21 (JAVA_HOME ${JAVA_HOME})"; ${FALSE}; }
-	@${GREP} -q 'export ES_JAVA_OPTS="-Xms$${elasticsearch_heap} -Xmx$${elasticsearch_heap}"' ${WRKDIR}/elasticsearch && \
+	@${GREP} -q '^export ES_JAVA_OPTS="-Xms$${_heap} -Xmx$${_heap}"$$' ${WRKDIR}/elasticsearch && \
+		${GREP} -q '_facts="$$(elasticsearch_memory_facts "$${elasticsearch_config}/elasticsearch.yml")"' ${WRKDIR}/elasticsearch && \
+		${GREP} -q '^    _heap="$${elasticsearch_heap}"$$' ${WRKDIR}/elasticsearch && \
 		${GREP} -q '^export ES_TMPDIR="$${elasticsearch_tmpdir}"$$' ${WRKDIR}/elasticsearch && \
 		${SH} -n ${WRKDIR}/elasticsearch || \
-		{ ${ECHO_MSG} "rc.d/elasticsearch: no heap of elasticsearch_heap, no ES_TMPDIR, or not a script of sh"; ${FALSE}; }
+		{ ${ECHO_MSG} "rc.d/elasticsearch: no heap of elasticsearch_heap or of the roles of the node, no ES_TMPDIR, or not a script of sh"; ${FALSE}; }
 	${ECHO} "@sample ${ETCDIR}/elasticsearch.yml.sample" >> ${TMPPLIST}
 	${ECHO} "@sample ${ETCDIR}/log4j2.properties.sample" >> ${TMPPLIST}
 	${ECHO} "@sample ${ETCDIR}/jvm.options.sample" >> ${TMPPLIST}
