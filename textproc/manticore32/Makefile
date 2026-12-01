@@ -1,7 +1,7 @@
 # textproc/manticore32 of azsupport/ports (aZ, 16.11.2026: Manticore Search 14 and the
 # current line, one of the two installed; 20.11.2026: «manticore32 уже вышла, так что на
-# неё переходи, а manticore31 удаляем (нигде ещё не ставил)»): Manticore Search 32.1.15 of
-# 27.11.2026, the current line (upstream fixes no older line: a release is a tag of its
+# неё переходи, а manticore31 удаляем (нигде ещё не ставил)»): Manticore Search 32.1.17 of
+# 30.11.2026, the current line (upstream fixes no older line: a release is a tag of its
 # master; after 32.1.6: the permissions of the tables in the HTTP API compatible with
 # Elasticsearch, the NULLs of a JOIN, the terms aggregation of mixed numeric JSON arrays;
 # 32.1.11: the crashes of indexer on the field lengths of an SQL source and of searchd
@@ -11,10 +11,15 @@
 # ORDER BY, applied after full-text, KNN, a join and the deleted rows, no more before
 # them (queries over a secondary index returned fewer rows than matched, or none;
 # #5138), the chunks of bulk_import with the settings, schema and KNN of the table
-# (#5145), a connection both VIP and of Buddy counted once (#5136); cmake/ and the
-# dependencies as in 32.1.6). A slave of textproc/manticore14 (its head says what the build is: Galera, the
+# (#5145), a connection both VIP and of Buddy counted once (#5136); 32.1.16: the version of
+# Buddy alone; 32.1.17 (aZ, 01.12.2026: «занимайся мантикорой», after «подождём ещё пару
+# дней» of 30.11.2026): no more deadlock of searchd between an UPDATE that needs a full
+# search (its second read lock of the table) and a waiting UPDATE of an MVA, string or JSON
+# attribute: a read lock of the same client session goes before the waiting writers
+# (#5132); cmake/ and the dependencies as in 32.1.6).
+# A slave of textproc/manticore14 (its head says what the build is: Galera, the
 # libraries, the patches, the rc.d script with profiles, the sample, the user); here
-# what the line 32 has of its own: cctz 8ca8e32, nlohmann/json 3.12.0 (cmake/ of 32.1.15
+# what the line 32 has of its own: cctz 8ca8e32, nlohmann/json 3.12.0 (cmake/ of 32.1.17
 # is that of 31.0.24), and the API of columnar from its submodule mcl (columnar 28b95bc
 # of 27.11.2026, the tag 14.5.9: the cutoff of the secondary index lost the rows of an
 # IN list of more than eight values or of a range, and let excluded rows pass;
@@ -26,7 +31,7 @@
 # packages, which are of clang and libc++ (Boost.Context and Boost.Filesystem, 45919701720).
 # CRoaring of both lines with the fix for clang 23 (the files/ of textproc/manticore14).
 
-DISTVERSION=	32.1.15
+DISTVERSION=	32.1.17
 PKGNAMESUFFIX=	32
 
 MC_TUPLES=	manticoresoftware:cctz:8ca8e325cb3d8a0b768f7530d0e31a907982c6d4:cctz/freebsd-deps/cctz \
