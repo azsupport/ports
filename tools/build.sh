@@ -255,8 +255,12 @@ AZSUPPORT_TOOLS_OFFICIAL="lang/python3 lang/python312 lang/perl5.42 devel/meson 
 AZSUPPORT_KERNEL_SOURCES="emulators/virtualbox-ose-72"
 # the ports built with no other build beside them (AZSUPPORT_JOBS above 1), for their memory:
 # lang/gcc16, the LTO of its profiledbootstrap («xg++: fatal error: Killed signal
-# terminated program lto1» beside databases/mongodb80 on a free runner, 21.11.2026)
-AZSUPPORT_ALONE="lang/gcc16"
+# terminated program lto1» beside databases/mongodb80 on a free runner, 21.11.2026);
+# for their room in the work directory (a tmpfs of 32 GB in the jails of build-jail.yml):
+# databases/mongodb80, the output of Bazel (lang/rust, www/node18 and databases/mongodb80 at
+# once took 30 of the 32 GB, and emulators/virtualbox-ose-72 beside them filled it: «No
+# space left on device», 01.12.2026)
+AZSUPPORT_ALONE="lang/gcc16 databases/mongodb80"
 
 top="$(cd "$(dirname "$0")/.." && pwd)"
 usage() { sed -n 's/^# \{0,1\}//; 6,16p' "$0" >&2; exit "${1:-2}"; }
