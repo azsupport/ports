@@ -1,0 +1,24 @@
+The -p option in the manual page: the patch-fcgiwrap.8 of the official port (freebsd-ports
+7db71032fc), made again for the text of 1.1.1, which has -p (3a94c23) but no word of it.
+
+--- fcgiwrap.8.orig
++++ fcgiwrap.8
+@@ -42,6 +42,9 @@
+ tests this option may be used. Valid socket_urls include \fIunix:/path/to/unix/socket\fP,
+ \fItcp:dot.ted.qu.ad:port\fP and \fItcp6:[ipv6_addr]:port\fP.
+ .TP
++.B \-p \fIpath\fP
++Restrict execution to the given path. Repeated options will be merged.
++.TP
+ .B \-h
+ Show a help message and exit.
+ 
+@@ -119,3 +122,8 @@
+ This manual page was written by Jordi Mallach <jordi@debian.org>
+ (with contributions by Grzegorz Nosek)
+ for the Debian project (and may be used by others).
++.PP
++The 
++.B \-p
++option was contributed by <takefu@airport.fm> as an addition to the FreeBSD
++port.
