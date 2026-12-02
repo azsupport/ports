@@ -1,0 +1,4 @@
+tbcload, the loader of the byte code of TclPro: it loads the .tbc files that procomp of
+TclPro and tclcompiler made of Tcl scripts (byte code in place of the source). Version 1.7,
+the last open source of it (ActiveState), for Tcl 8.6 of the package tcl86:
+libtbcload1.7.so and its pkgIndex.tcl in lib/tcl8.6/tbcload1.7.
