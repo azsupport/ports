@@ -1652,6 +1652,11 @@ overlay_rev="$(git -C "$top" log -1 --format='%h %s' 2>/dev/null)"
     echo "host:     $(uname -sr), $(cc --version 2>/dev/null | head -n 1)"
     echo "cputype:  $cputype; CFLAGS: $(sed -n 's/^CFLAGS=//p' "$work/make.conf")"
     echo "stamp:    $azsupport_stamp (AZSUPPORT_STAMP: the revision of the packages built in this run)"
+    # what the base of every azsupport_hash is made of: a builder with another world or other
+    # official repositories keeps no package of this one (the VM of build.yml and the jails
+    # of build-jail.yml: the plans 46932499170 and 46932500908 of 02.12.2026 differed in
+    # their base alone, and the VM was to build devel/llvm23 again)
+    echo "base:     $(printf '%s' "$base_hash" | cut -c1-12) (cputype $cputype; world: $( { [ -n "$world" ] && cut -d ' ' -f 1-3 "$world/.az-world" 2> /dev/null; } || echo none); official: $(printf '%s\n' "$off_repos" | awk 'NF { printf "%s%s %s", (n++ ? ", " : ""), $1, $2 }'); tools/make.conf.in; Mk/Scripts, Keywords and Templates of the official tree)"
     echo "pkg:      $(pkg -v 2>/dev/null); the official packages from: $(printf '%s\n' "$off_repos" | awk 'NF {
         printf "%s%s %s%s", (n++ ? ", " : ""), $1, $2, ($2 == $3 ? "" : " (the machine: " $3 ")") }')"
     echo "repo:     $repo ($(npkg "$repo") packages before the run)"
