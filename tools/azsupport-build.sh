@@ -162,7 +162,7 @@ path0="$PATH"
 # clang of devel/llvm<N>, AZSUPPORT_CC of Mk/bsd.overlay.mk): those that tools/lib-bench.sh
 # found at least 2% faster with it, the whole interval of about 95% below zero (aZ,
 # 09.11.2026; lib-bench run 42619158312: expat -12.6%, lcms2 -6.7%, sqlite3 -3.7%), and
-# xxhash, which tools/prog-bench.sh measured (aZ, 17.11.2026; prog-bench run
+# xxhash, which prog-bench measured (aZ, 17.11.2026; prog-bench run
 # 44048576099, xxhsum -b: XXH3_64b -30.3%, XXH128 -31.2%, XXH32 -0.8%, XXH64 0; the
 # checksums of rsync are XXH3 and XXH128); since 27.11.2026 the C libraries it builds
 # clearly faster than clang 23 and the base clang 19 (aZ 08:43: «окей, следуем инфе с
