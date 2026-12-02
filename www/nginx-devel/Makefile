@@ -278,11 +278,15 @@ GH_TUPLE+=	kyprizel:testcookie-nginx-module:de7ca88:testcookie
 # without it the answer had an empty one)
 GH_TUPLE+=	sysadmin-labs:nginx-dav-ext-module:v3.0.1:dav_ext
 .elif ${NGINX_AZ_MODULE:U} == vod
-# nginx-vod-module 1.11.2 of dio-az (02.11.2026), the maintained fork of kaltura that the
-# official www/nginx-devel takes for its option VOD: the line v1.x, not main; with
-# files/extra-patch-vod-parse-utils (a track index of the URI past the track mask, the
-# patch of the official www/nginx-module-vod of 27.11.2026)
-GH_TUPLE+=	dio-az:nginx-vod-module:v1.11.2:vod
+# nginx-vod-module 1.11.3 of dio-az (30.11.2026), the maintained fork of kaltura that the
+# official www/nginx-devel takes for its option VOD: the line v1.x, not main. 1.11.3
+# fixes vulnerabilities (vuxml f7fd710e-ed73-11f1-9b74-3497f65b111b of FreeBSD,
+# 01.12.2026): the paths of multi URLs that went out of their directory (9871e79), a
+# track index of the URI past the track mask (2263625; files/extra-patch-vod-parse-utils
+# of ours until then, the patch of the official www/nginx-module-vod of 27.11.2026), the
+# size of thumbnails capped (313b6bf) and their codec buffers freed before the answer
+# (64fe998), the size of a master playlist with I-frame variants (f685cce)
+GH_TUPLE+=	dio-az:nginx-vod-module:v1.11.3:vod
 .endif
 
 NGINX_VARDIR?=	/var
@@ -632,9 +636,6 @@ post-patch:
 .if ${NGINX_AZ_MODULE:U} == dav-ext
 	@cd ${WRKSRC_dav_ext} && ${PATCH} -s -p0 < ${FILESDIR}/extra-patch-dav-ext-dav-class
 	@cd ${WRKSRC_dav_ext} && ${PATCH} -s -p0 < ${FILESDIR}/extra-patch-dav-ext-propfind-stat
-.endif
-.if ${NGINX_AZ_MODULE:U} == vod
-	@cd ${WRKSRC_vod} && ${PATCH} -s -p0 < ${FILESDIR}/extra-patch-vod-parse-utils
 .endif
 
 # the filters of zstd and brotli in objs/ngx_modules.c, where nginx calls the last one
