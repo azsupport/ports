@@ -210,14 +210,16 @@
 
 set -u
 
-# the official tree the overlay is built over: freebsd-ports main of 26.11.2026 17:45
-# (Prague; the commit the ports news of 26.11.2026 17:30 checked up to: libffi 3.8.2,
-# aZ 26.11.2026 18:31: «с полной пересборкой», the one of clang 23), the commit of
+# the official tree the overlay is built over: freebsd-ports main of 02.12.2026 11:39
+# (Prague; the ports news of 02.12.2026 11:30 checked up to e6c98ac253, then the two
+# commits after it, none of ours: Rack 3.2.9, fontconfig 2.18.4 and SVT-AV1 4.3.1 of
+# their ports; aZ 02.12.2026 11:46: after the hash of Mk/bsd.default-versions.mk by the
+# defaults a port names, «ну конечно так»; 26.11.2026 17:45 before), the commit of
 # azsupport/azsupport/files/deps.conf too. The rule of aZ: the latest version of a port, or a newer release for its
 # security or a serious bug (a take line of deps.conf), so before a build this goes to
 # the latest commit of main (it had stayed at 04.11.2026: apache24 2.4.69 for 2.4.70
 # of 07.11.2026, aZ 10.11.2026)
-ports_commit="7db71032fc225badb995b5c6026a15e8bdfda147"
+ports_commit="f8c5246e242d8f7e119ad25c88342d6ce9957d93"
 ports_url="https://github.com/freebsd/freebsd-ports"
 
 # The build tools a port gets from the official packages of FreeBSD even when this
