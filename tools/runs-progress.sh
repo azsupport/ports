@@ -19,7 +19,8 @@
 # jail of a build server), so its files are read here and not by ssh.
 # The VM: the first host of ~/.ssh/config that answers ssh (vmactions writes it for
 # its VM, "freebsd"). It ends when the VM has given results/rc back to the runner,
-# after 8 hours, or when the job ends (GitHub stops what a job left running). A
+# after 8 hours (23 with RUNS_LOCAL), or when the job ends (GitHub stops what a job
+# left running). A
 # failure here never touches the build: what it could not do goes into the progress
 # report itself, or into its log on the runner.
 
@@ -37,6 +38,10 @@ last=""
 o="-o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=2"
 where="the VM"
 if [ -n "${RUNS_LOCAL:-}" ]; then vm=local; where="this machine"; fi
+# a job in a VM of vmactions runs up to 6 hours, one of build-jail.yml up to 23 (its
+# timeout-minutes, 1380): a build of all the ports in a jail runs longer than 8 hours,
+# and its report stopped at 8 then
+if [ -n "${RUNS_LOCAL:-}" ]; then end=$(( $(date +%s) + 23 * 3600 )); fi
 # on_vm <seconds> <command>: the command where tools/build.sh runs: in the VM by ssh, or
 # here (RUNS_LOCAL)
 on_vm() {
