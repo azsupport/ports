@@ -1,0 +1,16 @@
+The address of the socket of -s zeroed before bind(): its fields the URL does not set
+(sin6_flowinfo and sin6_scope_id of tcp6:, sin_zero of tcp:) are not left to the stack.
+The part of the patch-fcgiwrap.c of the official port (freebsd-ports 7db71032fc) that
+1.1.1 lacks; the rest of it (-p, SIGINT and SIGTERM, the unix socket removed at the exit)
+is upstream since 1.1.0 (3a94c23, 1c81c87, 99aedae, d9c6cf5).
+
+--- fcgiwrap.c.orig
++++ fcgiwrap.c
+@@ -731,6 +731,7 @@
+ 		struct sockaddr_in6 sa_in6;
+ 	} sa;
+ 
++	memset(&sa, 0, sizeof(sa));
+ 	if (!strncmp(p, "unix:", sizeof("unix:") - 1)) {
+ 		p += sizeof("unix:") - 1;
+ 

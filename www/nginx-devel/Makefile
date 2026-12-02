@@ -257,11 +257,13 @@ GH_TUPLE+=	openresty:ngx_devel_kit:v0.3.6:ndk \
 # counters of a node freed and cleared with it (b8ebf46, 1588db1)
 GH_TUPLE+=	vozlt:nginx-module-vts:128ccd2:vts
 .elif ${NGINX_AZ_MODULE:U} == cache-purge
-# ngx_cache_purge 3.0.4 of nginx-modules, the version of the official
-# www/nginx-module-cache-purge (its one patch is for freenginx alone); its copies of the
-# proxy, fastcgi, scgi and uwsgi configuration structures match those of nginx 1.31.8
-# up to cache_key (host_set of its copy is host_value of nginx 1.31.8, both 8 bytes)
-GH_TUPLE+=	nginx-modules:ngx_cache_purge:3.0.4:cache_purge
+# ngx_cache_purge 4.0.2 of nginx-modules (aZ, 02.12.2026: «переходим»), the version of
+# the official www/nginx-module-cache-purge: the configuration of proxy from the
+# ngx_http_proxy_module.h nginx exports since 1.29.4, its copies of the fastcgi, scgi and
+# uwsgi configuration structures match those of nginx 1.31.10; a missing entry
+# is 200 no_match (412 before), JSON the default response; partial keys (a trailing *),
+# purge_all, its background queue, status, generation keys and REFRESH opt-in
+GH_TUPLE+=	nginx-modules:ngx_cache_purge:4.0.2:cache_purge
 .elif ${NGINX_AZ_MODULE:U} == testcookie
 # testcookie at de7ca88 (14.11.2026), with the fixes of that day: two heap buffer
 # overflows (#87), a read past the query (#90), the request body discarded before the
