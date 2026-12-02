@@ -91,7 +91,9 @@
 #   build reads, tools/check-tree.sh), of the files of the official tree it reads (its
 #   makefiles there, Mk/Uses/*.mk of its USES, a MASTERDIR there; not Mk/bsd.sites.mk,
 #   where distfiles are fetched from, nor Mk/bsd.licenses.db.mk: its own licenses
-#   instead, as make -V has them), the level and tools/make.conf.in,
+#   instead, as make -V has them; of Mk/bsd.default-versions.mk only the values of the
+#   default versions its makefiles name, as make -V has them: aZ, 02.12.2026), the
+#   level and tools/make.conf.in,
 #   and of the hash of each port of this tree it needs to build (so a change of a port
 #   builds again what needs it to build), of one it takes only to run the name of its
 #   package (aZ, 24.11.2026 15:47: "чтобы по каждому чиху все не пересобиралось"), of the
@@ -444,6 +446,12 @@ ports_head="$(git -C "$ports" rev-parse HEAD 2>/dev/null || echo unknown)"
 # the real paths of the work and of the official tree: their files are not of a port
 workr="$(cd "$work" && pwd -P)"
 portsr="$(cd "$ports" && pwd -P)"
+# the variables the official Mk/bsd.default-versions.mk sets that a port reads: LOCALBASE and
+# the default versions (<NAME>_DEFAULT); make -V gives their values for each port (line 28
+# of its info), and the azsupport_hash of a port takes the values of those its makefiles
+# name, not that file whole (port_files: aZ, 02.12.2026)
+dv_names="$(sed -n -E 's/^[[:space:]]*([A-Z][A-Z0-9_]*_DEFAULT)[[:space:]]*[:?]?=.*/\1/p' "$portsr/Mk/bsd.default-versions.mk" 2> /dev/null |
+    LC_ALL=C sort -u | tr '\n' ' ')LOCALBASE"
 
 # --- the make.conf of the run --------------------------------------------------------
 # WRKDIRPREFIX by its real path: bsdcpio of COPYTREE_BIN and COPYTREE_SHARE (bsd.port.mk)
@@ -750,7 +758,8 @@ tool_official() {
 # 16 .MAKE.MAKEFILES, 17 AZSUPPORT_HASH_NOT_FOR_DEPENDENTS, 18 AZSUPPORT_HASH_LIBS, 19 FLAVOR,
 # 20 AZSUPPORT_STATIC_LIBS, 21 EXTRA_PATCHES, 22 AZSUPPORT_PREFIX, 23 AZSUPPORT_STATIC, 24 AZSUPPORT_HASH_FILES,
 # 25 AZSUPPORT_PORT_CACHE, 26 LICENSE_COMB, 27 its licenses as the official bsd.licenses.db.mk
-# has them: <license>|<name>|<groups>|<permissions> each); our
+# has them: <license>|<name>|<groups>|<permissions> each, 28 the values of the variables of
+# bsd.default-versions.mk, dv_names: <name>=<value> each, its spaces as +); our
 # dependencies into $q/deps/<key> (all kinds), those it needs to build (FETCH_,
 # EXTRACT_, PATCH_, BUILD_, LIB_ or PKG_DEPENDS: not only to run) into $q/bdeps/<key>, and
 # $q/rdeps/<key> (LIB_ and RUN_DEPENDS: what pkg add of its package needs), the
@@ -770,6 +779,7 @@ port_info() {
             -V AZSUPPORT_HASH_NOT_FOR_DEPENDENTS -V AZSUPPORT_HASH_LIBS -V FLAVOR -V AZSUPPORT_STATIC_LIBS -V EXTRA_PATCHES \
             -V AZSUPPORT_PREFIX -V AZSUPPORT_STATIC -V AZSUPPORT_HASH_FILES -V AZSUPPORT_PORT_CACHE -V LICENSE_COMB \
             -V '${LICENSE:@l@${l}|${_LICENSE_NAME_${l}}|${_LICENSE_GROUPS_${l}}|${_LICENSE_PERMS_${l}}@}' \
+            -V "\${:U$dv_names:@v@\${v}=\${\${v}:ts+}@}" \
             > "$q/info/$_k" 2> "$q/info/$_k.err" || [ -z "$(sed -n 1p "$q/info/$_k")" ]; then
         echo "make -V failed: $(grep . "$q/info/$_k.err" | head -n 1)" > "$q/info/$_k.bad"
         return 1
@@ -846,6 +856,21 @@ tools_named_mk() {
 files_in() {
     find "$1" -type f 2> /dev/null | awk -v d="$1" 'index(substr($0, length(d) + 1), "/work/") == 0'
 }
+# dv_used <key>: "<name>=<value> ..." of the variables of bsd.default-versions.mk (dv_names)
+# that the makefiles the port reads name (but that file, whose loop names every default:
+# the identifiers of their text, comments too), with their values of make -V (line 28 of
+# its info); "none" when they name none, nothing when make -V gave no values
+dv_used() {
+    _dvv="$(sed -n 28p "$q/info/$1" 2> /dev/null)"
+    case "$_dvv" in *=*) ;; *) return 0 ;; esac
+    grep -E '/(Makefile[^/]*|[^/]*\.mk)$' "$q/read-$1" | grep -v -x -F "$portsr/Mk/bsd.default-versions.mk" > "$q/dvf-$1"
+    # the makefiles of Mk/ of both trees by $q/dvmk, the others read here
+    awk 'FILENAME == ARGV[1] { k[$1] = 1; next } !($1 in k)' "$q/dvmk" "$q/dvf-$1" | while read -r _f; do cat "$_f"; done 2> /dev/null |
+        grep -o -E '[A-Za-z0-9_]+' | LC_ALL=C sort -u > "$q/dvw-$1"
+    awk 'FILENAME == ARGV[1] { f[$1] = 1; next } ($1 in f) { for (i = 2; i <= NF; i++) print $i }' "$q/dvf-$1" "$q/dvmk" >> "$q/dvw-$1"
+    printf '%s\n' "$_dvv" | tr ' ' '\n' | awk -F= 'FILENAME == ARGV[1] { w[$0] = 1; next }
+        NF > 1 && ($1 in w) { printf "%s%s", (n++ ? " " : ""), $0 } END { print (n ? "" : "none") }' "$q/dvw-$1" -
+}
 port_files() {
     _k="$(key "$1")"
     {
@@ -887,11 +912,21 @@ port_files() {
         printf 'f %s %s\n' "${_f#"$topr"/}" "$(hfile "$_f")"
     done
     # the official files ("o freebsd-ports/<path>": the hashes of Mk/ once, $q/ohashes)
-    # and the licenses ("l <LICENSE_COMB> <licenses>")
+    # and the licenses ("l <LICENSE_COMB> <licenses>"); of Mk/bsd.default-versions.mk the
+    # values of its variables the makefiles of the port name (dv_used; aZ, 02.12.2026: a
+    # default of another language, or of another architecture, changed by a new pin builds
+    # nothing of ours again), its whole hash as hashes were made before 02.12.2026 into
+    # $q/dvp-<key> (hash_port: the prev hash)
+    _dv="$(dv_used "$_k")"
     awk 'FILENAME == ARGV[1] { h[$1] = $2; next } { print $0, (($0 in h) ? h[$0] : "-") }' "$q/ohashes" "$q/ofiles-$_k" |
         while read -r _f _h; do
             [ "$_h" != - ] || _h="$(hfile "$_f")"
-            printf 'o freebsd-ports/%s %s\n' "${_f#"$portsr"/}" "$_h"
+            if [ "$_f" = "$portsr/Mk/bsd.default-versions.mk" ] && [ -n "$_dv" ]; then
+                printf 'o freebsd-ports/%s %s\n' "${_f#"$portsr"/}" "$_h" > "$q/dvp-$_k"
+                printf 'o freebsd-ports/%s %s\n' "${_f#"$portsr"/}" "$_dv"
+            else
+                printf 'o freebsd-ports/%s %s\n' "${_f#"$portsr"/}" "$_h"
+            fi
         done
     _ls="$(sed -n 27p "$q/info/$_k")"
     [ -z "$_ls" ] || printf 'l %s %s\n' "$(sed -n 26p "$q/info/$_k")" "$_ls"
@@ -1226,6 +1261,12 @@ off_repos="$(pkg -vv 2> /dev/null | awk '
     r && /^ *enabled *: *(yes|true)/ && n != "" && tolower(u) ~ /[\/.]pkg\.freebsd\.org\// {
         m = u; sub(/\/quarterly$/, "/latest", u); print n, u, m }')"
 find "$portsr/Mk" -type f -name '*.mk' | LC_ALL=C sort | while read -r f; do echo "$f $(hfile "$f")"; done > "$q/ohashes"
+# the names of dv_names each makefile of Mk/ of both trees has (once, for dv_used): its path, the names
+find "$portsr/Mk" "$topr/Mk" -type f -name '*.mk' 2> /dev/null | LC_ALL=C sort | while read -r f; do
+    printf '%s' "$f"
+    grep -o -E '[A-Za-z0-9_]+' "$f" | LC_ALL=C sort -u | awk -v n=" $dv_names " 'index(n, " " $0 " ") { printf " %s", $0 }'
+    echo
+done > "$q/dvmk"
 off_hash="$( (cd "$portsr" && find Mk/Scripts Keywords Templates -type f 2> /dev/null | LC_ALL=C sort |
     while read -r f; do echo "$f $(hfile "$f")"; done) | hin)"
 base_hash="$({ echo "freebsd-ports files $off_hash"; echo "cputype $cputype"; echo "builder chroot"
@@ -1233,7 +1274,7 @@ base_hash="$({ echo "freebsd-ports files $off_hash"; echo "cputype $cputype"; ec
     printf '%s\n' "$off_repos" | awk 'NF { printf "%s%s %s", (n++ ? ", " : "official "), $1, $2 } END { if (n) print "" }'
     cat "$top/tools/make.conf.in"; } | hin)"
 base_hash_old="$({ echo "freebsd-ports $ports_head"; echo "cputype $cputype"; echo "builder chroot"; cat "$top/tools/make.conf.in"; } | hin)"
-mkdir -p "$q/dhash" "$q/hash-old" "$q/dhash-old" "$q/azcov" "$q/uncov" "$q/abifail" "$q/ccpath"
+mkdir -p "$q/dhash" "$q/hash-old" "$q/dhash-old" "$q/hash-prev" "$q/dhash-prev" "$q/azcov" "$q/uncov" "$q/abifail" "$q/ccpath"
 : > "$res/cc-path-check.txt"
 : > "$q/legacy"
 : > "$res/hashes.txt"
@@ -1308,16 +1349,25 @@ azsupport_dep() {
 }
 # hash_same <key> <origin> <azsupport_hash of its package in the repository>: true when that
 # package is of the port as it is: the same azsupport_hash; or the hash it would have had as
-# hashes were made before 24.11.2026 (the old hash of this run, $q/hash-old: then its
+# hashes were made before 02.12.2026 (the whole Mk/bsd.default-versions.mk: the prev hash
+# of this run, $q/hash-prev) or before 24.11.2026 (the old hash, $q/hash-old): then its
 # line "<level> <origin> <that hash> <the azsupport_hash now>" goes into $q/legacy, for
-# tools/azsupport-hash-legacy.txt), or such a line of tools/azsupport-hash-legacy.txt (so that a new
-# pin, which changes the old hashes, does not build those packages again); hs_how: which
+# tools/azsupport-hash-legacy.txt; or such a line of tools/azsupport-hash-legacy.txt (so that a new
+# pin, which changes the prev and old hashes, does not build those packages again), also one
+# whose hash of the port is its prev hash (a line of 24.11.2026: its line of now goes into
+# $q/legacy); hs_how: which
 hash_same() {
     hs_how=""
     [ -n "$3" ] && [ "$3" != - ] || return 1
     hs_new="$(cat "$q/hash/$1" 2> /dev/null)"
     [ -n "$hs_new" ] || return 1
     [ "$3" = "$hs_new" ] && return 0
+    hs_prev="$(cat "$q/hash-prev/$1" 2> /dev/null)"
+    if [ -n "$hs_prev" ] && [ "$3" = "$hs_prev" ]; then
+        hs_how=" (as azsupport_hash was made before 02.12.2026)"
+        echo "$cputype $2 $3 $hs_new" >> "$q/legacy"
+        return 0
+    fi
     if [ "$3" = "$(cat "$q/hash-old/$1" 2> /dev/null)" ]; then
         hs_how=" (as azsupport_hash was made before 24.11.2026)"
         echo "$cputype $2 $3 $hs_new" >> "$q/legacy"
@@ -1325,7 +1375,13 @@ hash_same() {
     fi
     if [ -f "$top/tools/azsupport-hash-legacy.txt" ] && awk -v c="$cputype" -v o="$2" -v a="$3" -v b="$hs_new" \
             '$1 == c && $2 == o && $3 == a && $4 == b { f = 1; exit } END { exit !f }' "$top/tools/azsupport-hash-legacy.txt"; then
-        hs_how=" (its azsupport_hash before 24.11.2026, tools/azsupport-hash-legacy.txt)"
+        hs_how=" (its azsupport_hash of before, tools/azsupport-hash-legacy.txt)"
+        return 0
+    fi
+    if [ -n "$hs_prev" ] && [ -f "$top/tools/azsupport-hash-legacy.txt" ] && awk -v c="$cputype" -v o="$2" -v a="$3" -v b="$hs_prev" \
+            '$1 == c && $2 == o && $3 == a && $4 == b { f = 1; exit } END { exit !f }' "$top/tools/azsupport-hash-legacy.txt"; then
+        hs_how=" (its azsupport_hash before 24.11.2026, tools/azsupport-hash-legacy.txt with the hash of before 02.12.2026)"
+        echo "$cputype $2 $3 $hs_new" >> "$q/legacy"
         return 0
     fi
     return 1
@@ -1338,11 +1394,15 @@ hash_port() {
     # the ports of this tree it needs: one it needs to build by its hash for the ports
     # that need it, one it takes only to run by the name of its package (nothing of the
     # package changes with it; aZ, 24.11.2026); the lines of the old hash beside
-    : > "$q/dl-$h_k"; : > "$q/dlo-$h_k"
+    : > "$q/dl-$h_k"; : > "$q/dlo-$h_k"; : > "$q/dlp-$h_k"
     for h_d in $(LC_ALL=C sort -u "$q/deps/$h_k"); do
         if [ "$h_d" = azsupport/azsupport ]; then
             azsupport_dep "$h_k" > "$q/dlaz-$h_k"
             cat "$q/dlaz-$h_k" >> "$q/dl-$h_k"; cat "$q/dlaz-$h_k" >> "$q/dlo-$h_k"
+            # the prev hash: the hash of all of azsupport (when it is taken) as made before
+            awk -v n="$(cat "$q/dhash/azsupport_azsupport" 2> /dev/null || echo none)" \
+                -v p="$(cat "$q/dhash-prev/azsupport_azsupport" 2> /dev/null || echo none)" \
+                '$1 == "dep" && $2 == "azsupport/azsupport" && NF == 3 && $3 == n { $3 = p } { print }' "$q/dlaz-$h_k" >> "$q/dlp-$h_k"
             continue
         fi
         h_dk="$(key "$h_d")"
@@ -1355,13 +1415,16 @@ hash_port() {
         case "$h_d" in
             lang/gcc[0-9][0-9]|devel/llvm[0-9][0-9])
                 h_pn="$(sed -n 1p "$q/info/$h_dk" 2> /dev/null)"
-                echo "tool $h_d ${h_pn%-*}" >> "$q/dl-$h_k" ;;
+                echo "tool $h_d ${h_pn%-*}" >> "$q/dl-$h_k"
+                echo "tool $h_d ${h_pn%-*}" >> "$q/dlp-$h_k" ;;
             *)
                 if grep -qxF "$h_d" "$q/bdeps/$h_k"; then
                     echo "dep $h_d $(cat "$q/dhash/$h_dk" 2>/dev/null || echo none)" >> "$q/dl-$h_k"
+                    echo "dep $h_d $(cat "$q/dhash-prev/$h_dk" 2>/dev/null || echo none)" >> "$q/dlp-$h_k"
                 else
                     h_pn="$(sed -n 1p "$q/info/$h_dk" 2> /dev/null)"
                     echo "run $h_d ${h_pn%-*}" >> "$q/dl-$h_k"
+                    echo "run $h_d ${h_pn%-*}" >> "$q/dlp-$h_k"
                 fi ;;
         esac
     done
@@ -1382,6 +1445,25 @@ hash_port() {
     } > "$q/dhash/$h_k.in"
     hin < "$q/hash/$h_k.in" > "$q/hash/$h_k"
     hin < "$q/dhash/$h_k.in" > "$q/dhash/$h_k"
+    # the prev hash (before 02.12.2026): the same with the whole hash of
+    # Mk/bsd.default-versions.mk ($q/dvp-<key>) and the prev hashes of what it needs
+    if [ -s "$q/dvp-$h_k" ]; then
+        awk 'FILENAME == ARGV[1] { l = $0; next } $1 == "o" && $2 == "freebsd-ports/Mk/bsd.default-versions.mk" { print l; next } { print }' \
+            "$q/dvp-$h_k" "$q/pf-$h_k" > "$q/pfp-$h_k"
+    else
+        cp "$q/pf-$h_k" "$q/pfp-$h_k"
+    fi
+    {
+        echo "base $base_hash"
+        awk -v d="$h_o/" 'FILENAME == ARGV[1] { x[$1] = 1; next }
+            ($2 in x) && substr($2, 1, length(d)) != d { next } { print }' "$q/nfd-$h_k" "$q/pfp-$h_k"
+        cat "$q/dlp-$h_k"
+    } | hin > "$q/hash-prev/$h_k"
+    {
+        echo "base $base_hash"
+        awk 'FILENAME == ARGV[1] { x[$1] = 1; next } !($2 in x) { print }' "$q/nfd-$h_k" "$q/pfp-$h_k"
+        cat "$q/dlp-$h_k"
+    } | hin > "$q/dhash-prev/$h_k"
     # the old hash: its files of this tree only ("f"), the base with the official commit
     {
         echo "base $base_hash_old"
@@ -2650,12 +2732,12 @@ if [ -s "$q/timeskip" ]; then
     } > "$res/time-limit"
     say "the time of this run was over: $(sed -n 1p "$res/time-limit") (results/time-limit)"
 fi
-# the packages kept by their azsupport_hash as it was made before 24.11.2026 (hash_same):
+# the packages kept by their azsupport_hash as it was made before 02.12.2026 or 24.11.2026 (hash_same):
 # results/hash-legacy.txt, the lines for tools/azsupport-hash-legacy.txt (in the summary of a
 # plan, AZSUPPORT_PLAN, each as "legacy <level> <origin> <that hash> <the azsupport_hash now>")
 LC_ALL=C sort -u "$q/legacy" > "$res/hash-legacy.txt"
 if [ -s "$res/hash-legacy.txt" ]; then
-    echo "old azsupport_hash: $(wc -l < "$res/hash-legacy.txt" | tr -d ' ') packages of the repository kept by their azsupport_hash as it was made before 24.11.2026 (results/hash-legacy.txt, tools/azsupport-hash-legacy.txt)" >> "$sum"
+    echo "old azsupport_hash: $(wc -l < "$res/hash-legacy.txt" | tr -d ' ') packages of the repository kept by their azsupport_hash as it was made before 02.12.2026 or 24.11.2026 (results/hash-legacy.txt, tools/azsupport-hash-legacy.txt)" >> "$sum"
     [ "$plan" = 1 ] && sed 's/^/legacy /' "$res/hash-legacy.txt" >> "$sum"
 fi
 # the packages that link libraries of azsupport their azsupport_hash does not take (azsupport_cover_check)
