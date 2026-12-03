@@ -5,8 +5,11 @@
 # resty/http_connect.lua takes to_hex of resty.string when it loads, and
 # require "resty.http" fails without it (servers-test.sh, run 43768809488 of
 # 15.11.2026). Without lua-resty-openssl, which only the mTLS of resty.http takes and
-# the scripts of aZ do not use: resty.http logs a warning of it (level warn) when a
-# worker loads it.
+# the scripts of aZ do not use. resty.http said so at the warn level, with a
+# traceback, each time nginx loaded it: at every start, reload and nginx -t (aZ,
+# 03.12.2026: «ну оно же дичь спамит»); the notice is at the debug level now
+# (files/patch-lib_resty_http__connect.lua), which our nginx-devel does not log, and a
+# connect with a client certificate still returns the error of the missing module.
 
 PORTNAME=	lua-resty-http
 DISTVERSIONPREFIX=v
