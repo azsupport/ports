@@ -529,7 +529,9 @@ Names and origins as the ports, files at the paths of the ports:
   `-lua` and `-lua-stream`. LuaJIT a port of this tree: the official port on v2.1-20261107
   of OpenResty, ahead of its v2.1-20250826 (aZ, 16.11.2026); lua-resty-core and
   lua-resty-lrucache the official ports as they are (`Mk/azsupport-official.mk`); lua-resty-http the official port with the run
-  dependency on `www/lua-resty-string` (0.19, a port of this tree) it misses; lua-vips
+  dependency on `www/lua-resty-string` (0.19, a port of this tree) it misses, and its notice of the missing
+  lua-resty-openssl at the debug level; `www/lua-resty-http-openssl` the same with `security/lua-resty-openssl`
+  (the official port as it is) for its mTLS, one of the two installs; lua-vips
   (`graphics/lua51-vips`, on the libvips of `graphics/vips`) and lbase64
   (`converters/lua51-base64`) ports of this tree in the place of luarocks; not built:
   inspect, patch, lua-fs-module, luasocket (the scripts of aZ do not need them). Tested by

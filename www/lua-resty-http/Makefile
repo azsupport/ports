@@ -10,6 +10,9 @@
 # 03.12.2026: «ну оно же дичь спамит»); the notice is at the debug level now
 # (files/patch-lib_resty_http__connect.lua), which our nginx-devel does not log, and a
 # connect with a client certificate still returns the error of the missing module.
+# With it: www/lua-resty-http-openssl, this port (its MASTERDIR) with the run
+# dependency on security/lua-resty-openssl, for the mTLS (aZ, 03.12.2026: «на всякий
+# случай»); one of the two installs.
 
 PORTNAME=	lua-resty-http
 DISTVERSIONPREFIX=v
@@ -27,6 +30,13 @@ LICENSE_FILE=	${WRKSRC}/LICENSE
 
 RUN_DEPENDS=	luajit-openresty>=2.1:lang/luajit-openresty \
 		lua-resty-string>0:www/lua-resty-string
+
+.if ${PKGNAMESUFFIX:U} == "-openssl"
+RUN_DEPENDS+=	lua-resty-openssl>0:security/lua-resty-openssl
+CONFLICTS_INSTALL=	lua-resty-http
+.else
+CONFLICTS_INSTALL=	lua-resty-http-openssl
+.endif
 
 USE_GITHUB=	yes
 GH_ACCOUNT=	ledgetech

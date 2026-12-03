@@ -506,7 +506,9 @@
   `-lua-stream`. LuaJIT — порт этого дерева: официальный порт на v2.1-20261107 OpenResty,
   новее его v2.1-20250826 (aZ, 16.11.2026); lua-resty-core и lua-resty-lrucache —
   официальные порты как есть (`Mk/azsupport-official.mk`); lua-resty-http — официальный порт с недостающей ему зависимостью
-  `www/lua-resty-string` (0.19, порт этого дерева); lua-vips (`graphics/lua51-vips`, на libvips из
+  `www/lua-resty-string` (0.19, порт этого дерева) и сообщением об отсутствии lua-resty-openssl на уровне debug;
+  `www/lua-resty-http-openssl` — он же с `security/lua-resty-openssl` (официальный порт как есть) для mTLS, ставится
+  один из двух; lua-vips (`graphics/lua51-vips`, на libvips из
   `graphics/vips`) и lbase64 (`converters/lua51-base64`) — порты этого дерева вместо
   luarocks; не собираются: inspect, patch, lua-fs-module, luasocket (скриптам aZ не
   нужны). Проверки в `servers-test.sh`: LuaJIT и resty.core в nginx, base64, resty.http,
