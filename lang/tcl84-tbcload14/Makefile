@@ -76,15 +76,20 @@ post-extract:
 	@${TAR} -xzf ${WRKDIR}/tbcload-20061030cvs.tgz -C ${WRKDIR}
 
 # the tests with tclsh8.4 and the package of the build directory (TCLSH_ENV without the
-# library of Tcl of TCL_SRC_DIR, as in lang/tcl84-tbcload); their summary in the log
+# library of Tcl of TCL_SRC_DIR), as in lang/tcl84-tbcload: a failure of a test cmpRead-*
+# stops the build, but cmpRead-2.2: it wants an image of format 2 refused, which tbcload
+# reads on Tcl 8.4 since 2002 (ChangeLog 2002-09-30: the format follows the interpreter).
+# The check run 47093907032: 279 tests, 267 passed, 4 skipped, 8 failed: cmpRead-2.2 and
+# interp-1.2, 1.7, 1.8, 1.9, 20.45, 20.47, 20.48 (tests of the interp command of Tcl)
 post-build:
 	@(cd ${WRKSRC} && ${SETENV} ${MAKE_ENV} ${MAKE_CMD} ${MAKE_ARGS} test \
 	    TCLSH_ENV="LC_ALL=C TCLLIBPATH=${WRKSRC}" TESTFLAGS="-verbose e") > ${WRKDIR}/tests.log 2>&1 || :
 	@${CAT} ${WRKDIR}/tests.log
 	@t=$$(${SED} -n -E 's/^all\.tcl:[[:space:]]+Total[[:space:]]+([0-9]+).*/\1/p' ${WRKDIR}/tests.log); \
-	f=$$(${SED} -n -E 's/^==== (cmpRead-[^ ]+) .* FAILED$$/\1/p' ${WRKDIR}/tests.log | ${TR} '\n' ' '); \
+	f=$$(${SED} -n -E 's/^==== (cmpRead-[^ ]+) .* FAILED$$/\1/p' ${WRKDIR}/tests.log | ${GREP} -v -x -e cmpRead-2.2 | ${TR} '\n' ' '); \
 	if [ -z "$$t" ] || [ "$$t" -lt 50 ]; then ${ECHO_MSG} "tbcload: the tests did not run (total: $${t:-none})"; exit 1; fi; \
-	${ECHO_MSG} "tbcload: $$t tests with Tcl $$(${ECHO_CMD} 'puts [info patchlevel]' | ${LOCALBASE}/bin/tclsh${TBCLOAD_TCL}), failed: $${f:-none}"
+	if [ -n "$$f" ]; then ${ECHO_MSG} "tbcload: tests failed: $$f"; exit 1; fi; \
+	${ECHO_MSG} "tbcload: $$t tests with Tcl $$(${ECHO_CMD} 'puts [info patchlevel]' | ${LOCALBASE}/bin/tclsh${TBCLOAD_TCL}): of its own (cmpRead-*) none failed but cmpRead-2.2"
 
 post-install:
 	${STRIP_CMD} ${STAGEDIR}${PREFIX}/${_TBCLOAD_DIR}/libtbcload${TBCLOAD_V}.so
