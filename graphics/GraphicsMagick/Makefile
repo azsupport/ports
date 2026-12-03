@@ -15,7 +15,7 @@
 # tree (our ports link each other's shared libraries: aZ, 10.11.2026).
 
 PORTNAME=	GraphicsMagick
-PORTVERSION=	1.3.49
+PORTVERSION=	1.3.50
 PORTEPOCH=	1
 CATEGORIES=	graphics
 # the distfiles are those of the official port (its make fetch in post-fetch)
