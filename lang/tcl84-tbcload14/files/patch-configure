@@ -1,0 +1,33 @@
+The patch of Fedora for tbcload 1.4, as it is: tbcload-1.4-configure.patch of the source RPM
+tbcload-1.4-6.20061030cvs.el4 of EPEL 4 (the same in tbcload-1.4-5.20061030cvs.fc8 of Fedora 8,
+SHA-256 29fd0f247484cab2a9d8c39c220c696533c1e6eaee67cdbf38abc33382240a89). configure has a quote
+too many in its line for MP-RAS, and sh of FreeBSD stops there ("Syntax error: Unterminated
+quoted string"); the other part, ${libdir} and /usr/lib64 among the places of tclConfig.sh,
+does nothing here (--with-tcl).
+Origin: vendor, Fedora (the package of Wart <wart at kobold.org>, 31.10.2006)
+
+--- configure.orig	2006-10-31 21:10:39.000000000 -0800
++++ configure	2006-10-31 21:12:24.000000000 -0800
+@@ -1505,10 +1505,12 @@
+ 
+ 	    # check in a few common install locations
+ 	    if test x"${ac_cv_c_tclconfig}" = x ; then
+-		for i in `ls -d ${exec_prefix}/lib 2>/dev/null` \
++		for i in `ls -d ${libdir} 2>/dev/null` \
++		        `ls -d ${exec_prefix}/lib 2>/dev/null` \
+ 			`ls -d ${prefix}/lib 2>/dev/null` \
+ 			`ls -d /usr/local/lib 2>/dev/null` \
+ 			`ls -d /usr/contrib/lib 2>/dev/null` \
++			`ls -d /usr/lib64 2>/dev/null` \
+ 			`ls -d /usr/lib 2>/dev/null` \
+ 			; do
+ 		    if test -f "$i/tclConfig.sh" ; then
+@@ -7051,7 +7053,7 @@
+ 	    # results, and the version is kept in special file).
+ 
+ 	    if test -r /etc/.relid -a "X`uname -n`" = "X`uname -s`" ; then
+-		system=MP-RAS-`awk '{print }' /etc/.relid'`
++		system=MP-RAS-`awk '{print }' /etc/.relid`
+ 	    fi
+ 	    if test "`uname -s`" = "AIX" ; then
+ 		system=AIX-`uname -v`.`uname -r`
