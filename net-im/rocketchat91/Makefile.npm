@@ -32,8 +32,15 @@ RC_NPM_SERVER=	@babel/parser:7.25.0 \
 # same major version is taken as in range. Then the modules their new versions need where
 # the bundle has none in their range: under the module that needs them, as npm would put
 # them. The files of a module replaced go, its node_modules stays. The fixes out of range
-# wait for aZ (rocketchat/2026-12-03-npm-audit-9.1.0.md, rows 1 to 17; the uuid 8 -> 11 of
-# meteor/inter-process-messaging too).
+# (rocketchat/2026-12-03-npm-audit-9.1.0.md, rows 1 to 18; aZ, 03.12.2026 21:20, on rows 1 to
+# 9 and 12: «так, логично или лучше можно?»): rows 1 to 10 and 12 below, after those in range;
+# row 14, file-type 16.5.4 (17 and newer: ESM alone, another API), by the check of 21.3.1 in
+# files/; not taken: 11 decode-uri-component (only query-string needs it, and only the client
+# packages livechat and api-client call that; 0.5.1 is ESM alone), 13 tar (only the commands
+# install and package of node-pre-gyp load it, at the build), 15 and 16 glob and minimatch of
+# archiver-utils (the patterns are those of the code of the exports, not of a user), 17 and 18
+# uuid 8.3.2 (the advisory is about v3, v5 and v6 with a buffer; sockjs and
+# inter-process-messaging call v4 alone).
 RC_NPM_FIX=
 # cross-spawn 7.0.6 -> 7.1.0: GHSA-ghv9-86vm-4v8m (critical)
 RC_NPM_FIX+=	cross-spawn:cross-spawn:7.1.0
@@ -64,6 +71,9 @@ RC_NPM_FIX+=	meteor/logging/node_modules/@babel/runtime:@babel/runtime:7.26.10
 RC_NPM_FIX+=	meteor/webapp/node_modules/body-parser/node_modules/qs:qs:6.16.1
 RC_NPM_FIX+=	meteor/webapp/node_modules/express/node_modules/qs:qs:6.16.1
 RC_NPM_FIX+=	meteor/webapp/node_modules/qs:qs:6.16.1
+# dompurify 3.4.17 -> 3.4.18: GHSA-qm7q-q8h9-jg8q (moderate; in the advisory database since the
+# audit of 20:20, the run of rocketchat/tools/npm-audit.cjs of 21:35)
+RC_NPM_FIX+=	dompurify:dompurify:3.4.18
 # @tootallnate/once 2.0.0 -> 2.0.1: GHSA-vpq2-c234-7xj6 (low)
 RC_NPM_FIX+=	@tootallnate/once:@tootallnate/once:2.0.1
 # i18next-http-backend 4.0.2 -> 4.0.4: GHSA-9jhj-wvmw-cfx5 GHSA-3cmx-xjww-583x (low)
@@ -84,6 +94,53 @@ RC_NPM_FIX+=	meteor/webapp/node_modules/compression/node_modules/bytes:bytes:3.1
 RC_NPM_FIX+=	meteor/webapp/node_modules/compression/node_modules/negotiator:negotiator:0.6.4
 RC_NPM_FIX+=	meteor/webapp/node_modules/compression/node_modules/on-headers:on-headers:1.1.0
 RC_NPM_FIX+=	meteor/webapp/node_modules/compression/node_modules/safe-buffer:safe-buffer:5.2.1
+
+# out of the ranges of the modules that need them (above: rows 1 to 10 and 12)
+# websocket-driver 0.7.5 -> 0.8.2 of ddp-server, the websocket of DDP of every client (sockjs ->
+# faye-websocket -> websocket-driver; sockjs itself loads none of it, faye-websocket 0.11.4 takes
+# >=0.5.1, its API the same; the 0.8.2 of socket-stream-client above): GHSA-c4gv-fww2-jp3r
+# GHSA-v36f-rjg3-3v46 GHSA-9g4r-f5gq-qjrr GHSA-7487-9gcw-9w8w GHSA-v674-7268-hvqh GHSA-j7r2-xppq-m353 (critical)
+RC_NPM_FIX+=	meteor/ddp-server/node_modules/websocket-driver:websocket-driver:0.8.2
+RC_NPM_FIX+=	meteor/ddp-server/node_modules/websocket-driver/node_modules/websocket-extensions:websocket-extensions:0.3.0
+# openpgp 5.11.1 -> 5.11.3 (nodemailer-openpgp: 5.11.1): GHSA-8qff-qr5q-5pr8 (high)
+RC_NPM_FIX+=	meteor/email/node_modules/openpgp:openpgp:5.11.3
+# ws 8.21.3 -> 8.23.0 (@rocket.chat/ddp-server, apps/meteor: ~8.21.3): GHSA-37g9-w4hg-h9qr (high)
+RC_NPM_FIX+=	ws:ws:8.23.0
+# zod 4.3.6 -> 4.6.6 (@rocket.chat/core-typings, federation-sdk, apps/meteor: ~4.3.6): GHSA-mrhx-c7xc-m3w5 (high)
+RC_NPM_FIX+=	zod:zod:4.6.6
+# @hono/node-server 2.1.5 -> 2.1.6 (@rocket.chat/http-router, apps/meteor: 2.1.5): GHSA-jpvv-r467-5p4w
+# GHSA-qv5m-9pm6-hqp3 (moderate)
+RC_NPM_FIX+=	@hono/node-server:@hono/node-server:2.1.6
+# hono 4.13.13 -> 4.13.16 (@rocket.chat/http-router, apps/meteor: 4.13.13): GHSA-4m76-xfj5-7975
+# GHSA-h7mg-cq63-vhpq GHSA-46wx-v44x-9hh2 GHSA-4h7h-rv7c-7m2v GHSA-3gg2-335m-rxc6 (moderate)
+RC_NPM_FIX+=	hono:hono:4.13.16
+# fast-xml-parser 5.6.0 and 5.5.11 (that of is-svg, which checks the SVG of uploads) -> 5.12.1:
+# GHSA-474x-hrwr-fgx4 GHSA-gh4j-gqv2-49f6 GHSA-7cfw-w2rf-f3jc (moderate); the modules 5.12.1
+# needs, under each (rocketchat/tools/npm-deps.cjs)
+RC_NPM_FIX+=	fast-xml-parser:fast-xml-parser:5.12.1
+RC_NPM_FIX+=	fast-xml-parser/node_modules/strnum:strnum:2.5.1
+RC_NPM_FIX+=	fast-xml-parser/node_modules/strnum/node_modules/anynum:anynum:1.0.1
+RC_NPM_FIX+=	fast-xml-parser/node_modules/is-unsafe:is-unsafe:2.0.3
+RC_NPM_FIX+=	fast-xml-parser/node_modules/xml-naming:xml-naming:0.3.1
+RC_NPM_FIX+=	fast-xml-parser/node_modules/fast-xml-builder:fast-xml-builder:1.3.2
+RC_NPM_FIX+=	fast-xml-parser/node_modules/@nodable/entities:@nodable/entities:3.1.0
+RC_NPM_FIX+=	fast-xml-parser/node_modules/path-expression-matcher:path-expression-matcher:1.6.2
+RC_NPM_FIX+=	is-svg/node_modules/fast-xml-parser:fast-xml-parser:5.12.1
+RC_NPM_FIX+=	is-svg/node_modules/fast-xml-parser/node_modules/strnum:strnum:2.5.1
+RC_NPM_FIX+=	is-svg/node_modules/fast-xml-parser/node_modules/strnum/node_modules/anynum:anynum:1.0.1
+RC_NPM_FIX+=	is-svg/node_modules/fast-xml-parser/node_modules/is-unsafe:is-unsafe:2.0.3
+RC_NPM_FIX+=	is-svg/node_modules/fast-xml-parser/node_modules/xml-naming:xml-naming:0.3.1
+RC_NPM_FIX+=	is-svg/node_modules/fast-xml-parser/node_modules/fast-xml-builder:fast-xml-builder:1.3.2
+RC_NPM_FIX+=	is-svg/node_modules/fast-xml-parser/node_modules/@nodable/entities:@nodable/entities:3.1.0
+RC_NPM_FIX+=	is-svg/node_modules/fast-xml-parser/node_modules/path-expression-matcher:path-expression-matcher:1.6.2
+# node-forge 1.4.2 -> 1.4.4 (@parse/node-apn: 1.4.0): GHSA-6889-vf6x-f3g5 GHSA-w4xr-hqv8-ch44
+# GHSA-j8rw-jp99-435v GHSA-6cv4-p8m7-4r25 GHSA-w73w-hhm4-q25p (moderate)
+RC_NPM_FIX+=	node-forge:node-forge:1.4.4
+# cookie 0.4.1 -> 0.7.2 of the webapp of Meteor (cookie-parser 1.4.6: 0.4.1), as for 8.9.1:
+# GHSA-pxg6-pf52-xh8x (low)
+RC_NPM_FIX+=	meteor/webapp/node_modules/cookie:cookie:0.7.2
+# on-headers 1.0.2 -> 1.1.0 of the webapp of Meteor (compression 1.7.4: ~1.0.2): GHSA-76c9-3jph-rj3q (low)
+RC_NPM_FIX+=	meteor/webapp/node_modules/on-headers:on-headers:1.1.0
 
 # nodemailer of the email of Meteor: 8.0.3 (GHSA-p6gq-j5cr-w38f and more; no fixed 8.x) ->
 # 10.3.1, the version of the nodemailer of Rocket.Chat 9.1.0 itself, as aZ took 10 for 8.9.1
