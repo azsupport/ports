@@ -86,19 +86,31 @@
 # and the others run by hand leave none either), and the rc script sets
 # OPENSEARCH_TMPDIR to the one /tmp/opensearch (opensearch_tmpdir of rc.conf),
 # made anew at each start, where every start made a new
-# /tmp/opensearch-<number> (TempDirectory; the named pipe of bash for the
-# filter of bin/opensearch is made there too; bin/opensearch started by hand
+# /tmp/opensearch-<number> (TempDirectory; bin/opensearch started by hand
 # makes it for its user); no archives of old logs: the log files of the
 # tarball stay as they are, each rolled at its size alone and the rolled file
 # deleted at once (files/log4j2-rollover.properties; the tarball: the server
 # logs every day, compressed, kept up to 2 GB). The fatal error files of the
-# JVM in /var/log/opensearch, as the deb and rpm of OpenSearch. The warnings
-# JDK 21 prints at each start for what OpenSearch 2.17 sets itself are taken out
-# of the stderr of bin/opensearch, nothing else (as for elasticsearch6): the
-# four lines about System::setSecurityManager (it calls it), the one of the
-# incubator module jdk.incubator.vector (--add-modules of the 20-: line of its
+# JVM in /var/log/opensearch, as the deb and rpm of OpenSearch. What a start
+# prints, bin/opensearch and the JVM (the descriptors 1 and 2 it is started
+# with), goes into the console log of the rc script,
+# /var/log/opensearch/opensearch-console.log (opensearch-console.<profile>.log
+# with profiles), written anew at each start, and not to the terminal, with
+# no process beside the JVM for it (as for elasticsearch6): the warnings JDK
+# 21 prints at each start for what OpenSearch 2.17 sets itself, the four lines
+# about System::setSecurityManager (it calls it), the one of the incubator
+# module jdk.incubator.vector (--add-modules of the 20-: line of its
 # jvm.options, for the vectors of Lucene) and the two of the COMPAT locale
-# provider (-Djava.locale.providers=SPI,COMPAT of its launcher, for its dates).
+# provider (-Djava.locale.providers=SPI,COMPAT of its launcher, for its
+# dates), an error of the start, and what the JVM itself writes there while it
+# runs. "service opensearch console" runs it on the terminal.
+# Until 03.12.2026 a bash and a grep beside the JVM took those warnings out
+# of its stderr through a named pipe of bash, and they ran for as long as the
+# JVM did: OpenSearch 2.x started with -d closes System.out and System.err
+# once it has started (Bootstrap), but LogConfigurator has put streams into
+# log4j in their place by then, so the descriptors 1 and 2 of the JVM stay
+# open until it ends, and the pipe with them (aZ, 03.12.2026: «почему grep
+# остаётся висеть запущенным? это же костыль»).
 # The heap
 # of a server: -Xms and -Xmx in OPENSEARCH_JAVA_OPTS, after jvm.options, so that
 # jvm.options is one file for all (its 31g, below the cutoff of compressed oops
@@ -265,8 +277,9 @@ post-patch:
 	@! ${GREP} -v '^#' ${WRKSRC}/config/jvm.options | ${GREP} -q -i -e 'jna' -e '%%' || \
 		{ ${ECHO_MSG} "config/jvm.options: JNA or %% there: $$(${GREP} -v '^#' ${WRKSRC}/config/jvm.options | ${GREP} -i -e 'jna' -e '%%' | ${TR} '\n' ' ')"; ${FALSE}; }
 	# files/patch-config_jvm.options: the paths, and what it sets; the two lines
-	# for JDK 18 and later and 20 and later, which JDK 21 takes and whose
-	# warnings bin/opensearch takes out, and no other line of a version past 17
+	# for JDK 18 and later and 20 and later, which JDK 21 takes (their warnings
+	# go into the console log of the rc script), and no other line of a version
+	# past 17
 	@! ${GREP} -q '^[0-9:-]*-XX:[+]*HeapDump' ${WRKSRC}/config/jvm.options && \
 		${GREP} -q '^-XX:+ExitOnOutOfMemoryError$$' ${WRKSRC}/config/jvm.options && \
 		${GREP} -q '^-XX:ErrorFile=/var/log/opensearch/hs_err_pid%p\.log$$' ${WRKSRC}/config/jvm.options && \
@@ -313,10 +326,9 @@ post-patch:
 		${GREP} -q '^OPENSEARCH_JAVA_OPTS="-Xms4m -Xmx64m -XX:+UseSerialGC -XX:-UsePerfData \$${OPENSEARCH_JAVA_OPTS}"$$' opensearch-cli && \
 		${GREP} -q '^    JAVA="${JAVA_HOME}/bin/java"$$' opensearch-env && \
 		${GREP} -q '^  OPENSEARCH_TMPDIR=/tmp/opensearch$$' opensearch && \
-		${GREP} -q '^export TMPDIR="\$$OPENSEARCH_TMPDIR"$$' opensearch && \
-		[ "$$(${GREP} -c 'opensearch_jdk_warnings' opensearch)" = 3 ] && \
+		! ${GREP} -q -e '>(' -e '^export TMPDIR=' opensearch && \
 		! ${GREP} -q -e 'launchers\.TempDirectory' -e '/usr/local/bin/java' ${BINS} || \
-		{ ${ECHO_MSG} "bin: not the JVMs this port gives -XX:-UsePerfData, the java of opensearch-env, or the TempDirectory of bin/opensearch is not replaced: $$(${GREP} -h -e '"\$$JAVA"' -e 'TempDirectory' -e 'bin/java' ${BINS} | ${TR} '\n' '|')"; ${FALSE}; }
+		{ ${ECHO_MSG} "bin: not the JVMs this port gives -XX:-UsePerfData, the java of opensearch-env, the TempDirectory of bin/opensearch is not replaced, or bin/opensearch filters its output (a process substitution): $$(${GREP} -h -e '"\$$JAVA"' -e 'TempDirectory' -e 'bin/java' ${BINS} | ${TR} '\n' '|')"; ${FALSE}; }
 	# config/log4j2.properties: that of the tarball, which has to be the one this was
 	# written for (its appenders and loggers), with its lines continued by a
 	# backslash joined, and files/log4j2-rollover.properties in place of its lines
@@ -377,8 +389,9 @@ post-install:
 		${GREP} -q '^    _heap="$${opensearch_heap}"$$' ${WRKDIR}/opensearch && \
 		${GREP} -q '^export OPENSEARCH_TMPDIR="$${opensearch_tmpdir}"$$' ${WRKDIR}/opensearch && \
 		${GREP} -q 'opensearch_security_settings "$${_yml}"' ${WRKDIR}/opensearch && \
+		[ "$$(${GREP} -c '^[[:space:]]*command_args="-d --pidfile=\$${pidfile} > \$${_consolelog} 2>&1"$$' ${WRKDIR}/opensearch)" = 2 ] && \
 		${SH} -n ${WRKDIR}/opensearch || \
-		{ ${ECHO_MSG} "rc.d/opensearch: no heap of opensearch_heap or of the roles of the node, no OPENSEARCH_TMPDIR, no check of the settings of the security plugin, or not a script of sh"; ${FALSE}; }
+		{ ${ECHO_MSG} "rc.d/opensearch: no heap of opensearch_heap or of the roles of the node, no OPENSEARCH_TMPDIR, no check of the settings of the security plugin, no console log of a start (with profiles too), or not a script of sh"; ${FALSE}; }
 .for f in ${CONFIG_FILES} ${PLUGINS_CONFIG_FILES}
 	${ECHO} "@sample(opensearch,opensearch,640) ${ETCDIR}/${f}.sample" >> ${TMPPLIST}
 .endfor

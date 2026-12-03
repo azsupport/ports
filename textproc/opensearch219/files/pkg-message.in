@@ -85,6 +85,16 @@ curl -s -X PUT -H 'Content-Type: application/json' http://127.0.0.1:9200/_cluste
 Its temporary directory is /tmp/opensearch, made anew at each start
 (opensearch_tmpdir in /etc/rc.conf for another place).
 
+What a start prints, the warnings JDK 21 prints for what OpenSearch sets
+itself and an error of the start, goes into
+/var/log/opensearch/opensearch-console.log (with profiles:
+opensearch-console.<profile>.log), written anew at each start, and not
+to the terminal; nothing runs beside the JVM for it.
+
+service opensearch console
+
+runs it on the terminal.
+
 When running within a jail, it's highly advisable to set:
 
 enforce_statfs = 1

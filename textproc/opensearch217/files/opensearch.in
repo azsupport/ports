@@ -50,6 +50,15 @@
 #               opensearch_user with mode 0700. With profiles:
 #               opensearch_<profile>_tmpdir, one for each profile that runs.
 #
+# What bin/opensearch and the JVM print, the warnings JDK 21 prints at each
+# start for what OpenSearch 2.x sets itself and an error of the start, goes
+# into /var/log/opensearch/opensearch-console.log (with profiles:
+# opensearch-console.<profile>.log), written anew at each start by the user of
+# OpenSearch, and not to the terminal; no process runs beside the JVM for it.
+# The JVM keeps that file as its stdout and stderr while it runs; OpenSearch
+# itself logs into its path.logs. "service opensearch console" runs it on the
+# terminal.
+#
 # This package has no security plugin (connections without
 # TLS and without passwords): a start with a setting of that plugin in
 # opensearch.yml (plugins.security.*, such as plugins.security.disabled: true,
@@ -76,6 +85,7 @@ _enable_default="${opensearch_enable}"
 required_files="${opensearch_config}/opensearch.yml"
 _pidprefix=/var/run/opensearch/opensearch
 pidfile=${_pidprefix}.pid
+_consolelog=/var/log/opensearch/opensearch-console.log
 procname=${opensearch_java_home}/bin/java
 
 extra_commands="console status heap"
@@ -83,7 +93,7 @@ console_cmd=opensearch_console
 heap_cmd=opensearch_heap_show
 start_precmd=opensearch_precmd
 command=%%PREFIX%%/lib/opensearch/bin/opensearch
-command_args="-d --pidfile=${pidfile}"
+command_args="-d --pidfile=${pidfile} > ${_consolelog} 2>&1"
 
 export OPENSEARCH_PATH_CONF=${opensearch_config}
 export JAVA_HOME=${opensearch_java_home}
@@ -300,7 +310,8 @@ if [ -n "$2" ]; then
         eval opensearch_heap="\${opensearch_${profile}_heap:-${opensearch_heap}}"
         eval opensearch_tmpdir="\${opensearch_${profile}_tmpdir:-${opensearch_tmpdir}}"
         pidfile="${_pidprefix}.${profile}.pid"
-	command_args="-d --pidfile=${pidfile}"
+        _consolelog="/var/log/opensearch/opensearch-console.${profile}.log"
+	command_args="-d --pidfile=${pidfile} > ${_consolelog} 2>&1"
 	echo "===> opensearch profile: ${profile}"
     else
         echo "$0: extra argument ignored"
