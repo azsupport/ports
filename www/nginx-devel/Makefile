@@ -52,7 +52,10 @@
 # of azsupport/azsupport), and www/nginx-devel-vod (nginx-vod-module of the fork
 # dio-az, its line v1.x at v1.11.2: HLS and DASH out of MP4 on the fly; aZ, 19.11.2026:
 # «давай ветку VOD: v1.11.2 тянуть, main точно не надо раз там выпилили фичи»: main
-# took out HLS AES-128, the muxed tracks of MP4, HDS and MSS). The core is built
+# took out HLS AES-128, the muxed tracks of MP4, HDS and MSS), and
+# www/nginx-devel-modsecurity3 (ModSecurity 3: the connector ModSecurity-nginx on
+# libmodsecurity of security/modsecurity3; aZ, 03.12.2026 16:30: «нужно добавить к
+# nginx-devel модуль mod_security, начинай сейчас, это срочно»). The core is built
 # --with-compat and with --modules-path, so that a module built apart from it loads into
 # it (nginx loads only a module of its own version: the slaves depend on the core of
 # the same version, and they change together, both reading version.mk).
@@ -233,7 +236,8 @@ CPE_PRODUCT=	nginx_open_source
 AZSUPPORT_WATCH=	www/nginx-module-brotli www/nginx-module-cache-purge \
 			www/nginx-module-dav-ext www/nginx-module-geoip2 \
 			www/nginx-module-headers-more www/nginx-module-lua \
-			www/nginx-module-lua-stream www/nginx-module-ndk \
+			www/nginx-module-lua-stream www/nginx-module-modsecurity3 \
+			www/nginx-module-ndk \
 			www/nginx-module-passenger www/nginx-module-vod \
 			www/nginx-module-vts www/nginx-module-zstd
 
@@ -289,6 +293,16 @@ GH_TUPLE+=	sysadmin-labs:nginx-dav-ext-module:v3.0.1:dav_ext
 # size of thumbnails capped (313b6bf) and their codec buffers freed before the answer
 # (64fe998), the size of a master playlist with I-frame variants (f685cce)
 GH_TUPLE+=	dio-az:nginx-vod-module:v1.11.3:vod
+.elif ${NGINX_AZ_MODULE:U} == modsecurity3
+# ModSecurity-nginx at 8de0e0e (25.11.2026), its master, not at b7cf44e (26.09.2026) as
+# the official www/nginx-module-modsecurity3: the fixes since, an intervention of the
+# rules (a deny) final under "satisfy any" (d61d45e: at b7cf44e, whose handler is in the
+# access phase, allow, auth_basic or auth_request let a request the rules denied
+# through, the logs saying it was denied) and returned under "satisfy all" (a8387a2), the
+# context checked in the handler of the request body (d839e90) and a new transaction
+# checked (5b9bac6), create_ctx() returns NULL when it fails (1c69c23), the NUL of the
+# Server header not given to the library (165d47e)
+GH_TUPLE+=	owasp-modsecurity:ModSecurity-nginx:8de0e0e:modsecurity3
 .endif
 
 NGINX_VARDIR?=	/var
@@ -512,6 +526,16 @@ NGINX_AZ_OBJS=	ngx_http_dav_ext_module.so
 # of vod_mode remote, aZ, 19.11.2026)
 CONFIGURE_ARGS+=	--add-dynamic-module=${WRKSRC_vod}
 NGINX_AZ_OBJS=	ngx_http_vod_module.so
+. elif ${NGINX_AZ_MODULE} == modsecurity3
+# ModSecurity 3: modsecurity, modsecurity_rules_file, modsecurity_rules,
+# modsecurity_rules_remote, modsecurity_transaction_id and modsecurity_use_error_log, on
+# libmodsecurity of security/modsecurity3 (aZ, 03.12.2026: «модуль mod_security»); no
+# rules in it: modsecurity.conf.sample of security/modsecurity3 sets the engine, the rules
+# (the OWASP CRS or others) are those of the server
+CONFIGURE_ARGS+=	--add-dynamic-module=${WRKSRC_modsecurity3}
+CONFIGURE_ENV+=	MODSECURITY_INC=${LOCALBASE}/include MODSECURITY_LIB=${LOCALBASE}/lib
+LIB_DEPENDS+=	libmodsecurity.so:security/modsecurity3
+NGINX_AZ_OBJS=	ngx_http_modsecurity_module.so
 . elif ${NGINX_AZ_MODULE} == passenger
 # Ruby and Rack applications under nginx (passenger_enabled; aZ, 20.11.2026:
 # «nginx-devel-passenger нужен обязательно»): the module of the release above, its

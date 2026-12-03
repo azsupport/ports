@@ -1,0 +1,19 @@
+[
+{ type: install
+  message: <<EOM
+Load the module in the main context of nginx.conf:
+
+load_module /usr/local/libexec/nginx/ngx_http_modsecurity_module.so;
+
+and turn it on where it is to work (http, server or location), with its rules:
+
+modsecurity on;
+modsecurity_rules_file /usr/local/etc/modsecurity/modsecurity.conf;
+
+/usr/local/etc/modsecurity/modsecurity.conf (of modsecurity3, made from
+modsecurity.conf.sample) sets the engine: with SecRuleEngine DetectionOnly it logs and
+denies nothing until it is On. The rules, the OWASP CRS or others, are included after it
+(Include lines in that file).
+EOM
+}
+]
