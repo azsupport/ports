@@ -106,7 +106,7 @@ Names and origins as the ports, files at the paths of the ports:
 | `php56-composer` … `php84-composer` | `devel/php56-composer` … `devel/php84-composer` | Composer 2.11.2 (for PHP 5.6 2.2.32, its LTS line) as `bin/composerXY`, which runs it with `bin/phpXY`: one for each PHP, side by side |
 | `bind920`, `bind-tools` | `dns/bind920`, `dns/bind-tools` | BIND 9.20: the DNS server `named` with TCP Fast Open, no GSSAPI, DNSTAP, LMDB and statistics channels; dig, host, nslookup, delv, nsupdate and the DNSSEC tools, with IDN |
 | `unbound` | `dns/unbound` | Unbound 1.26.2, the validating, recursive and caching DNS resolver, in the place of local_unbound of the base system (aZ, 20.11.2026): the resolver of the server itself, with ECDSA, libevent, threads and TCP Fast Open; the rc.d script unbound |
-| `vips` | `graphics/vips` | libvips 8.18 for the Lua scripts of nginx that convert images on the fly: JPEG (mozjpeg), PNG, WebP, HEIC (load), AVIF (load and save), GIF, with ICC profiles, EXIF and SIMD (Highway); `vips`, `vipsthumbnail`, `vipsheader`, `vipsedit` |
+| `vips` | `graphics/vips` | libvips 8.19 for the Lua scripts of nginx that convert images on the fly: JPEG (mozjpeg), PNG, WebP, HEIC (load), AVIF (load and save), GIF, with ICC profiles, EXIF and SIMD (Highway); `vips`, `vipsthumbnail`, `vipsheader`, `vipsedit` |
 | `glib`, `libexif`, `cgif`, `libimagequant`, `highway` | `devel/glib20`, `graphics/libexif`, `graphics/cgif`, `graphics/libimagequant`, `devel/highway` | the libraries of `vips` (GLib of `mc` too, libimagequant of the libgd of azsupport too: LIQ, the palette of `imagegif()` and `imagetruecolortopalette()` of PHP 5.6 to 8.4; GPLv3 or later): GLib 2.90 shared, without introspection, NLS, documents and manual pages, on libffi, libintl and libiconv of azsupport and PCRE2 of `pcre2`; the others the official ports as they are (libexif without NLS). The packages on GLib (`vips`, `cairo`, `harfbuzz`, `pango`, `librsvg2-rust`, `fusefs-sshfs`) without the official `gettext-runtime` that `USE_GNOME=glib20` adds (aZ, 26.11.2026: none of them but `vips` links a libintl, and `vips` that of azsupport) |
 | `rocketchat8` | `net-im/rocketchat8` | Rocket.Chat 8.9.1, the Meteor bundle on our node24 (`/usr/local/www/rocketchat8`, rc script `rocketchat8`, the user `rocketchat`), its npm modules checked against the advisory database of npm and fixed as aZ agreed, every native module built here (sharp on a libvips 8.18.7 of its own, static in it) |
 | `tiff`, `harfbuzz`, `fribidi`, `pixman`, `cairo`, `pango`, `librsvg2-rust`, `libultrahdr` | `graphics/tiff`, `print/harfbuzz`, `converters/fribidi`, `x11/pixman`, `graphics/cairo`, `x11-toolkits/pango`, `graphics/librsvg2-rust`, `graphics/libultrahdr` | the libraries of the libvips of sharp in `rocketchat8` that `vips` does not take (TIFF, text, SVG, Ultra HDR), shared, with the options of sharp-libvips: no X11, documents, NLS, tests, introspection, tools |
@@ -571,23 +571,22 @@ Names and origins as the ports, files at the paths of the ports:
   and libevent of azsupport, OpenSSL of the base system. `unbound` with the rc.d script unbound of the official port
   (unbound_enable, profiles, unbound-anchor before the start), `/usr/local/etc/unbound`
   with unbound.conf.sample.
-- **`graphics/vips`**: libvips 8.18 (aZ, 11.11.2026: for a Lua script of nginx that
+- **`graphics/vips`**: libvips 8.19 (aZ, 11.11.2026: for a Lua script of nginx that
   converts images on the fly) with aZ's formats: JPEG (mozjpeg), PNG (libpng), WebP,
   HEIC/AVIF (libheif of azsupport: both loaded, AVIF saved with SVT-AV1), GIF (load built in, save with cgif and
   libimagequant), with ICC profiles (lcms2), EXIF (libexif) and SIMD (Highway; ORC, the
   other choice, only without Highway). No TIFF, SVG, PDF, JPEG XL, ImageMagick or
   GraphicsMagick, text, FFTW and the other official options; not the loaders of
-  Analyze, Radiance and PPM, the deprecated vips7 API, the C++ API, the static library,
-  the manual pages and the translations. mozjpeg, png, webp, libheif, lcms2 and expat
+  Analyze, Radiance, PPM and QOI, the deprecated vips7 API, the C++ API, the static
+  library, the manual pages and the translations. mozjpeg, png, webp, libheif, lcms2 and expat
   of azsupport; glib, libexif, cgif, libimagequant and highway of their ports of this tree; zlib
   of the base system. For images of the web, `VIPS_BLOCK_UNTRUSTED=1` in the environment
   of nginx (`env VIPS_BLOCK_UNTRUSTED=1;` in the main context of nginx.conf; the message
-  of the package says so) keeps libvips from its untrusted loaders. With the fixes of
-  the 8.18 branch after 8.18.7, until 8.18.8 ([`files/patch-*`](graphics/vips/files),
-  each with its commit): the total height of animated GIF, WebP and HEIF (an int
-  overflow into a wrong size), the input profile of `icc_import` (used after free),
-  LZW codes across sub-blocks of GIF, PNGs of libpng 1.6.0 to 1.6.2, HEIC photos of
-  more than 256 items.
+  of the package says so) keeps libvips from its untrusted loaders. Updated here when
+  libvips has a new release, not after the official port (aZ, 03.12.2026: as ImageMagick
+  and FFmpeg): 8.19.0 (30.11.2026; the official port 8.18.7) with its DoS checks on by
+  default (`VIPS_UNLIMITED` turns them off), APNG in pngload and pngsave, the overflow of
+  `invert` and the margin check of `affine` fixed.
 - **`net-im/rocketchat8`** (aZ, 18.11.2026): Rocket.Chat 8.9.1, the Meteor bundle of
   Rocket.Chat (`rocket.chat-8.9.1.tgz`) on `www/node24`, in `/usr/local/www/rocketchat8`,
   run by the rc script `rocketchat8` as the user `rocketchat` with the environment of
