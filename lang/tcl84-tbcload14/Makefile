@@ -8,11 +8,13 @@
 # Proc structures), the archive tbcload-20061030cvs.tgz of the source RPM of Fedora EPEL 4
 # (tbcload-1.4-6.20061030cvs.el4, the last of it), the same archive as in the one of Fedora
 # 8 (SHA-256 8a127cb1e218767bba781283c24ac24c8a5a4fec87fc52625dd65d7742bfa76d in both;
-# jail.yml 47088317134). The patch of Fedora (configure: the lib64 of Linux, a quote of
-# MP-RAS) is not needed here: --with-tcl says where tclConfig.sh is.
+# jail.yml 47088317134). With the patch of Fedora of the same source RPM, as it is
+# (EXTRA_PATCHES): configure has a quote too many in a line for MP-RAS, and sh of FreeBSD
+# stops there ("Syntax error: Unterminated quoted string"; the check run 47089261385); its
+# other part, the lib64 of Linux among the places of tclConfig.sh, does nothing here.
 # Built as lang/tcl84-tbcload (its comments say what each part is for): against the
 # internals of Tcl 8.4 (include/tcl8.4/generic of lang/tcl84), by GCC 16 of the ports, C
-# of gnu17, the tests of tbcload after the build; the source as it is, no patch.
+# of gnu17, the tests of tbcload after the build; the C as it is, no patch of ours.
 # libtbcload1.4.so and its pkgIndex.tcl in lib/tcl8.4/tbcload1.4, beside tbcload1.7 of
 # lang/tcl84-tbcload: with both installed, "package require tbcload" takes 1.7, the
 # highest; 1.4 is loaded by its path (load .../libtbcload1.4.so, or "package ifneeded
@@ -47,6 +49,7 @@ RUN_DEPENDS=	tclsh${TBCLOAD_TCL}:lang/tcl${TBCLOAD_TCL:S/.//}
 # the source RPM holds the archive of the CVS (and the spec and the patch of Fedora):
 # tar takes it apart (libarchive reads RPM), then the archive (post-extract)
 WRKSRC=		${WRKDIR}/tbcload-20061030cvs
+EXTRA_PATCHES=	${WRKDIR}/tbcload-1.4-configure.patch
 
 USES=		gmake
 # GCC of the ports for the C, at build time only (Mk/Uses/azgcc.mk)
