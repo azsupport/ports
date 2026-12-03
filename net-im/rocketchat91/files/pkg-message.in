@@ -1,0 +1,25 @@
+[
+{ type: install
+  message: <<EOM
+Rocket.Chat 9.1 is in %%WWWDIR%% (owned by root), run by the rc script
+rocketchat91 as the user %%USERS%% with the environment of
+%%PREFIX%%/etc/rocketchat91.conf (its sample: rocketchat91.conf.sample):
+NAME=value lines, not run as sh, root:wheel 600; its output goes to
+/var/log/rocketchat91.log.
+
+It needs MongoDB 8.0 (databases/mongodb80, here or on another host) as a
+replica set. In %%LOCALBASE%%/etc/mongodb.conf:
+
+  replication:
+    replSetName: rs01
+
+then, once mongod runs with it: mongosh --eval 'rs.initiate()'
+
+  sysrc rocketchat91_enable=YES
+  service rocketchat91 start
+
+The DDP transport of uWebSockets.js (DDP_TRANSPORT=uws) has no FreeBSD
+build: the default one, sockjs, is used.
+EOM
+}
+]
