@@ -1,22 +1,16 @@
 --- bin/elasticsearch.orig
 +++ bin/elasticsearch
-@@ -29,6 +29,43 @@
+@@ -29,6 +29,32 @@
  fi
  
  cd "$ES_HOME"
 +
-+# azsupport/ports: JDK 17 and later warn of System::setSecurityManager, which
-+# Elasticsearch calls at its start (4 lines on stderr), and JDK 21 of the COMPAT
-+# locale provider of jvm.options (2 lines: that of the logger, with the date, and
-+# the warning); those lines go, the rest of stderr stays
-+es_jdk_warnings() {
-+  grep --line-buffered -v -E '^WARNING: (A terminally deprecated method in java\.lang\.System has been called|System::setSecurityManager has been called by org\.elasticsearch\.|Please consider reporting this to the maintainers of org\.elasticsearch\.|System::setSecurityManager will be removed in a future release|COMPAT locale provider will be removed in a future release)|^[^ ].* sun\.util\.locale\.provider\.LocaleProviderAdapter <clinit>$' >&2
-+}
-+# The temporary directory. The rc script makes it anew at each start and gives
-+# it to the user of Elasticsearch; started by hand, ES_TMPDIR is the same
-+# /tmp/elasticsearch (bin/elasticsearch-env), which may not be there, or may be
-+# that of the server: made here for the user who starts it, and no start in a
-+# directory that is not this user's own (/tmp is writable by everyone).
++# azsupport/ports: the temporary directory. The rc script makes it anew at
++# each start and gives it to the user of Elasticsearch; started by hand,
++# ES_TMPDIR is the same /tmp/elasticsearch (bin/elasticsearch-env), which may
++# not be there, or may be that of the server: made here for the user who
++# starts it, and no start in a directory that is not this user's own (/tmp is
++# writable by everyone).
 +if [ ! -e "$ES_TMPDIR" ] && [ ! -L "$ES_TMPDIR" ]; then
 +  if ! mkdir -m 0700 "$ES_TMPDIR"; then
 +    echo "the temporary directory $ES_TMPDIR could not be made: set ES_TMPDIR to a directory of yours" >&2
@@ -27,11 +21,6 @@
 +  echo "the temporary directory $ES_TMPDIR is not a directory of the user `id -un` (that of the server, if it runs: `ls -ld "$ES_TMPDIR" 2> /dev/null`): set ES_TMPDIR to a directory of yours" >&2
 +  exit 1
 +fi
-+# bash makes the named pipe of ">(...)" below in TMPDIR, /tmp without it
-+# (/tmp/sh-np.<random>, where /dev/fd is not mounted), and nothing removes it:
-+# in the temporary directory of Elasticsearch instead, which the rc script makes
-+# anew at each start
-+export TMPDIR="$ES_TMPDIR"
 +# azsupport/ports: JNA of devel/jna of azsupport, the dependency of this
 +# package: its native library from the file of that package,
 +# lib/jna/libjnidispatch.so (nothing unpacked or listed in ES_TMPDIR, no
@@ -44,26 +33,21 @@
  # manual parsing to find out, if process should be detached
  if ! echo $* | grep -E '(^-d |-d$| -d |--daemonize$|--daemonize )' > /dev/null; then
    exec \
-@@ -40,7 +77,10 @@
+@@ -39,6 +65,8 @@
+     -Des.distribution.flavor="$ES_DISTRIBUTION_FLAVOR" \
      -Des.distribution.type="$ES_DISTRIBUTION_TYPE" \
      -cp "$ES_CLASSPATH" \
 +    -Djna.boot.library.path=%%LOCALBASE%%/lib/jna \
 +    -Djna.nounpack=true \
      org.elasticsearch.bootstrap.Elasticsearch \
--    "$@"
-+    "$@" \
-+    2> >(es_jdk_warnings)
+     "$@"
  else
-   exec \
-     "$JAVA" \
-@@ -52,7 +92,9 @@
+@@ -50,6 +78,8 @@
+     -Des.distribution.flavor="$ES_DISTRIBUTION_FLAVOR" \
+     -Des.distribution.type="$ES_DISTRIBUTION_TYPE" \
      -cp "$ES_CLASSPATH" \
 +    -Djna.boot.library.path=%%LOCALBASE%%/lib/jna \
 +    -Djna.nounpack=true \
      org.elasticsearch.bootstrap.Elasticsearch \
      "$@" \
--    <&- &
-+    <&- 2> >(es_jdk_warnings) &
-   retval=$?
-   pid=$!
-   [ $retval -eq 0 ] || exit $retval
+     <&- &

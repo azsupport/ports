@@ -50,6 +50,15 @@
 #               elasticsearch_user with mode 0700. With profiles:
 #               elasticsearch_<profile>_tmpdir, one for each profile that runs.
 #
+# What a start prints, bin/elasticsearch and the JVM until Elasticsearch has
+# started and closes its stdout and stderr (the warnings of the JDK about
+# System::setSecurityManager and the COMPAT locale provider, an error of the
+# start), goes into /var/log/elasticsearch/elasticsearch-console.log (with
+# profiles: elasticsearch-console.<profile>.log), written anew at each start by
+# the user of Elasticsearch, and not to the terminal; no process runs beside
+# the JVM for it. Elasticsearch itself logs into its path.logs. "service
+# elasticsearch console" runs it on the terminal.
+#
 . /etc/rc.subr
 
 name=elasticsearch
@@ -70,6 +79,7 @@ _enable_default="${elasticsearch_enable}"
 required_files="${elasticsearch_config}/elasticsearch.yml"
 _pidprefix=/var/run/elasticsearch/elasticsearch
 pidfile=${_pidprefix}.pid
+_consolelog=/var/log/elasticsearch/elasticsearch-console.log
 procname=${elasticsearch_java_home}/bin/java
 
 extra_commands="console status heap"
@@ -77,7 +87,7 @@ console_cmd=elasticsearch_console
 heap_cmd=elasticsearch_heap_show
 start_precmd=elasticsearch_precmd
 command=%%PREFIX%%/lib/elasticsearch/bin/elasticsearch
-command_args="-d --pidfile=${pidfile}"
+command_args="-d --pidfile=${pidfile} > ${_consolelog} 2>&1"
 
 export ES_PATH_CONF=${elasticsearch_config}
 export JAVA_HOME=${elasticsearch_java_home}
@@ -234,7 +244,8 @@ if [ -n "$2" ]; then
         eval elasticsearch_heap="\${elasticsearch_${profile}_heap:-${elasticsearch_heap}}"
         eval elasticsearch_tmpdir="\${elasticsearch_${profile}_tmpdir:-${elasticsearch_tmpdir}}"
         pidfile="${_pidprefix}.${profile}.pid"
-	command_args="-d --pidfile=${pidfile}"
+        _consolelog="/var/log/elasticsearch/elasticsearch-console.${profile}.log"
+	command_args="-d --pidfile=${pidfile} > ${_consolelog} 2>&1"
 	echo "===> elasticsearch profile: ${profile}"
     else
         echo "$0: extra argument ignored"

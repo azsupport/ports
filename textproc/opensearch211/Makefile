@@ -37,6 +37,12 @@
 # without the search request slowlog (10 files rolled, 12 in 2.17.1);
 # bin/opensearch reads the password of the keystore from its console alone
 # (2.17.1 also from KEYSTORE_PASSWORD). No jar of the bundle is replaced.
+#
+# What a start prints goes into the console log of the rc script,
+# /var/log/opensearch/opensearch-console.log, as for textproc/opensearch217
+# (whose head says why); 2.11.1 on JDK 21 prints the warnings of
+# System::setSecurityManager and of the COMPAT locale provider there (no
+# jdk.incubator.vector: its line of jvm.options is for JDK 20 alone).
 
 PORTNAME=	opensearch
 DISTVERSION=	2.11.1
@@ -174,9 +180,9 @@ post-patch:
 	@! ${GREP} -v '^#' ${WRKSRC}/config/jvm.options | ${GREP} -q -i -e 'jna' -e '%%' || \
 		{ ${ECHO_MSG} "config/jvm.options: JNA or %% there: $$(${GREP} -v '^#' ${WRKSRC}/config/jvm.options | ${GREP} -i -e 'jna' -e '%%' | ${TR} '\n' ' ')"; ${FALSE}; }
 	# files/patch-config_jvm.options: the paths, and what it sets; the line for
-	# JDK 18 and later, which JDK 21 takes and whose warnings bin/opensearch takes
-	# out, that for JDK 20 alone (20:, the bundle's), and no other line of a
-	# version past 17
+	# JDK 18 and later, which JDK 21 takes (its warnings go into the console log
+	# of the rc script), that for JDK 20 alone (20:, the bundle's), and no other
+	# line of a version past 17
 	@! ${GREP} -q '^[0-9:-]*-XX:[+]*HeapDump' ${WRKSRC}/config/jvm.options && \
 		${GREP} -q '^-XX:+ExitOnOutOfMemoryError$$' ${WRKSRC}/config/jvm.options && \
 		${GREP} -q '^-XX:ErrorFile=/var/log/opensearch/hs_err_pid%p\.log$$' ${WRKSRC}/config/jvm.options && \
@@ -223,10 +229,9 @@ post-patch:
 		${GREP} -q '^OPENSEARCH_JAVA_OPTS="-Xms4m -Xmx64m -XX:+UseSerialGC -XX:-UsePerfData \$${OPENSEARCH_JAVA_OPTS}"$$' opensearch-cli && \
 		${GREP} -q '^    JAVA="${JAVA_HOME}/bin/java"$$' opensearch-env && \
 		${GREP} -q '^  OPENSEARCH_TMPDIR=/tmp/opensearch$$' opensearch && \
-		${GREP} -q '^export TMPDIR="\$$OPENSEARCH_TMPDIR"$$' opensearch && \
-		[ "$$(${GREP} -c 'opensearch_jdk_warnings' opensearch)" = 3 ] && \
+		! ${GREP} -q -e '>(' -e '^export TMPDIR=' opensearch && \
 		! ${GREP} -q -e 'launchers\.TempDirectory' -e '/usr/local/bin/java' ${BINS} || \
-		{ ${ECHO_MSG} "bin: not the JVMs this port gives -XX:-UsePerfData, the java of opensearch-env, or the TempDirectory of bin/opensearch is not replaced: $$(${GREP} -h -e '"\$$JAVA"' -e 'TempDirectory' -e 'bin/java' ${BINS} | ${TR} '\n' '|')"; ${FALSE}; }
+		{ ${ECHO_MSG} "bin: not the JVMs this port gives -XX:-UsePerfData, the java of opensearch-env, the TempDirectory of bin/opensearch is not replaced, or bin/opensearch filters its output (a process substitution): $$(${GREP} -h -e '"\$$JAVA"' -e 'TempDirectory' -e 'bin/java' ${BINS} | ${TR} '\n' '|')"; ${FALSE}; }
 	# config/log4j2.properties: that of the tarball, which has to be the one this was
 	# written for (its appenders and loggers), with its lines continued by a
 	# backslash joined, and files/log4j2-rollover.properties in place of its lines
@@ -287,8 +292,9 @@ post-install:
 		${GREP} -q '^    _heap="$${opensearch_heap}"$$' ${WRKDIR}/opensearch && \
 		${GREP} -q '^export OPENSEARCH_TMPDIR="$${opensearch_tmpdir}"$$' ${WRKDIR}/opensearch && \
 		${GREP} -q 'opensearch_security_settings "$${_yml}"' ${WRKDIR}/opensearch && \
+		[ "$$(${GREP} -c '^[[:space:]]*command_args="-d --pidfile=\$${pidfile} > \$${_consolelog} 2>&1"$$' ${WRKDIR}/opensearch)" = 2 ] && \
 		${SH} -n ${WRKDIR}/opensearch || \
-		{ ${ECHO_MSG} "rc.d/opensearch: no heap of opensearch_heap or of the roles of the node, no OPENSEARCH_TMPDIR, no check of the settings of the security plugin, or not a script of sh"; ${FALSE}; }
+		{ ${ECHO_MSG} "rc.d/opensearch: no heap of opensearch_heap or of the roles of the node, no OPENSEARCH_TMPDIR, no check of the settings of the security plugin, no console log of a start (with profiles too), or not a script of sh"; ${FALSE}; }
 .for f in ${CONFIG_FILES} ${PLUGINS_CONFIG_FILES}
 	${ECHO} "@sample(opensearch,opensearch,640) ${ETCDIR}/${f}.sample" >> ${TMPPLIST}
 .endfor

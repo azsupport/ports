@@ -11,8 +11,15 @@
 # (as Elasticsearch 7.17 on those); JDK 24 and later have no Security Manager at
 # all, so 21 is the last LTS it runs on. The four lines of the warning of the JDK
 # about setSecurityManager and the two of JDK 21 about the COMPAT locale provider
-# (which jvm.options keeps: the date formats of 6.x) are taken out of the stderr
-# of bin/elasticsearch, nothing else (aZ, 11.11.2026). The rc script runs it on
+# (which jvm.options keeps: the date formats of 6.x) are not on the terminal (aZ,
+# 11.11.2026): the rc script puts what a start prints, bin/elasticsearch and the
+# JVM until Elasticsearch has started and closes its stdout and stderr, into
+# /var/log/elasticsearch/elasticsearch-console.log, written anew at each start,
+# with no process beside the JVM for it. Until 03.12.2026 a bash and a grep took
+# them out of its stderr through a named pipe of bash: the grep ended once
+# Elasticsearch closed its stderr, but the bash stayed as a zombie of the JVM,
+# which does not reap it (aZ, 03.12.2026, of the same filter of OpenSearch:
+# «это же костыль»). The rc script runs it on
 # OpenJDK 21 without elasticsearch_java_home in rc.conf: USES=java with
 # JAVA_VERSION 21 gives it ${LOCALBASE}/openjdk21 (the official port had USE_JAVA,
 # which the framework of today no longer knows; aZ had to set
@@ -46,9 +53,8 @@
 # elasticsearch-plugin and the others run by hand leave none either, aZ,
 # 12.11.2026), and the rc script sets ES_TMPDIR to the one
 # /tmp/elasticsearch (elasticsearch_tmpdir of rc.conf), made anew at each start,
-# where every run of a script made a new /tmp/elasticsearch-<number> (the
-# named pipe of bash for the filter of bin/elasticsearch is made there too;
-# bin/elasticsearch-env has that directory as its default with no JVM to make
+# where every run of a script made a new /tmp/elasticsearch-<number>
+# (bin/elasticsearch-env has that directory as its default with no JVM to make
 # one, and bin/elasticsearch started by hand makes it for its user); no
 # archives of old logs: the log files of the tarball stay as they are, each rolled
 # at its size alone and the rolled file deleted at once
@@ -260,12 +266,11 @@ post-patch:
 		${GREP} -q '^-Dlog4j2\.formatMsgNoLookups=true$$' ${WRKSRC}/config/jvm.options && \
 		${GREP} -q '^-Xms31g$$' ${WRKSRC}/config/jvm.options && ${GREP} -q '^-Xmx31g$$' ${WRKSRC}/config/jvm.options || \
 		{ ${ECHO_MSG} "config/jvm.options: not the options of files/patch-config_jvm.options"; ${FALSE}; }
-	@[ "$$(${GREP} -c 'es_jdk_warnings' ${WRKSRC}/bin/elasticsearch)" = 3 ] && \
+	@! ${GREP} -q -e '>(' -e '^export TMPDIR=' ${WRKSRC}/bin/elasticsearch && \
 		${GREP} -q '^18-:-Djava\.security\.manager=allow$$' ${WRKSRC}/config/jvm.options && \
 		${GREP} -q '^9-:-Djava\.locale\.providers=COMPAT$$' ${WRKSRC}/config/jvm.options && \
 		! ${GREP} -q 'BiasedLocking' ${WRKSRC}/config/jvm.options && \
-		${GREP} -q '^  if ! mkdir -m 0700 "\$$ES_TMPDIR"; then$$' ${WRKSRC}/bin/elasticsearch && \
-		${GREP} -q '^export TMPDIR="\$$ES_TMPDIR"$$' ${WRKSRC}/bin/elasticsearch
+		${GREP} -q '^  if ! mkdir -m 0700 "\$$ES_TMPDIR"; then$$' ${WRKSRC}/bin/elasticsearch
 	# No JVM of the scripts leaves /tmp/hsperfdata_<user>: -XX:-UsePerfData for the
 	# small ones (the check of the Java version of bin/elasticsearch-env, the parser of
 	# jvm.options of bin/elasticsearch), for the tools (the ES_JAVA_OPTS of
@@ -372,8 +377,9 @@ post-install:
 		${GREP} -q '_facts="$$(elasticsearch_memory_facts "$${elasticsearch_config}/elasticsearch.yml")"' ${WRKDIR}/elasticsearch && \
 		${GREP} -q '^    _heap="$${elasticsearch_heap}"$$' ${WRKDIR}/elasticsearch && \
 		${GREP} -q '^export ES_TMPDIR="$${elasticsearch_tmpdir}"$$' ${WRKDIR}/elasticsearch && \
+		[ "$$(${GREP} -c '^[[:space:]]*command_args="-d --pidfile=\$${pidfile} > \$${_consolelog} 2>&1"$$' ${WRKDIR}/elasticsearch)" = 2 ] && \
 		${SH} -n ${WRKDIR}/elasticsearch || \
-		{ ${ECHO_MSG} "rc.d/elasticsearch: no heap of elasticsearch_heap or of the roles of the node, no ES_TMPDIR, or not a script of sh"; ${FALSE}; }
+		{ ${ECHO_MSG} "rc.d/elasticsearch: no heap of elasticsearch_heap or of the roles of the node, no ES_TMPDIR, no console log of a start (with profiles too), or not a script of sh"; ${FALSE}; }
 	${ECHO} "@sample ${ETCDIR}/elasticsearch.yml.sample" >> ${TMPPLIST}
 	${ECHO} "@sample ${ETCDIR}/log4j2.properties.sample" >> ${TMPPLIST}
 	${ECHO} "@sample ${ETCDIR}/jvm.options.sample" >> ${TMPPLIST}

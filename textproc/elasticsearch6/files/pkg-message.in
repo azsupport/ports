@@ -39,6 +39,16 @@ the dated slow and audit logs, gc.log*) stay until removed by hand.
 Its temporary directory is /tmp/elasticsearch, made anew at each start
 (elasticsearch_tmpdir in /etc/rc.conf for another place).
 
+What a start prints, the warnings of the JDK about setSecurityManager
+and the COMPAT locale provider and an error of the start, goes into
+/var/log/elasticsearch/elasticsearch-console.log (with profiles:
+elasticsearch-console.<profile>.log), written anew at each start, and
+not to the terminal; nothing runs beside the JVM for it.
+
+service elasticsearch console
+
+runs it on the terminal.
+
 !!! PLUGINS NOTICE !!!
 
 ElasticSearch plugins should only be installed via the elasticsearch-plugin
