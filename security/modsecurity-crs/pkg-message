@@ -1,0 +1,21 @@
+[
+{ type: install
+  message: <<EOM
+OWASP CRS is in /usr/local/etc/modsecurity/crs. To use it with ModSecurity
+(modsecurity3, nginx-devel-modsecurity3), include it after the engine settings, at
+the end of /usr/local/etc/modsecurity/modsecurity.conf:
+
+Include /usr/local/etc/modsecurity/crs/crs-setup.conf
+Include /usr/local/etc/modsecurity/crs/plugins/*-config.conf
+Include /usr/local/etc/modsecurity/crs/plugins/*-before.conf
+Include /usr/local/etc/modsecurity/crs/rules/*.conf
+Include /usr/local/etc/modsecurity/crs/plugins/*-after.conf
+
+crs-setup.conf (paranoia level, anomaly thresholds, allowed methods and types) and
+the exclusions of rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf and
+rules/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf are yours and kept over updates;
+the rules themselves are replaced by each update. With SecRuleEngine DetectionOnly
+in modsecurity.conf the rules only log; SecRuleEngine On makes them block.
+EOM
+}
+]
