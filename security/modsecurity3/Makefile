@@ -2,11 +2,12 @@
 # of the pinned commit of tools/build.sh, distinfo, pkg-descr and pkg-plist):
 # libmodsecurity 3.0.17, the engine of www/nginx-devel-modsecurity3 (aZ, 03.12.2026 16:30:
 # «нужно добавить к nginx-devel модуль mod_security, начинай сейчас, это срочно»), on the
-# libraries nginx-devel loads already: libxml2, libmaxminddb and curl of azsupport
+# libraries nginx-devel loads already: libxml2 and libmaxminddb of azsupport
 # (Mk/azsupport-libs.mk; the official port takes those of textproc/libxml2 and
 # net/libmaxminddb: two copies of a library in the process of nginx, whose core has geoip2
-# on the libmaxminddb of azsupport), PCRE2 of devel/pcre2 (that of nginx) and YAJL of
-# devel/yajl (JSON bodies). As the official port: without LMDB (collections in memory),
+# on the libmaxminddb of azsupport), the libcurl.so of ftp/curl (the one shared libcurl of
+# our ports: azsupport has its curl static only), PCRE2 of devel/pcre2 (that of nginx) and
+# YAJL of devel/yajl (JSON bodies). As the official port: without LMDB (collections in memory),
 # ssdeep and Lua; and without GeoIP 1, which it would take if it found it. Each library
 # named (--with-...=yes): one not found stops the configure.
 
@@ -25,7 +26,8 @@ WWW=		https://www.modsecurity.org/
 LICENSE=	APACHE20
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
-LIB_DEPENDS=	libpcre2-8.so:devel/pcre2 \
+LIB_DEPENDS=	libcurl.so:ftp/curl \
+		libpcre2-8.so:devel/pcre2 \
 		libyajl.so:devel/yajl
 
 USES=		cpe gmake libtool pkgconfig:build
@@ -34,7 +36,7 @@ CPE_VENDOR=	owasp
 
 USE_LDCONFIG=	yes
 
-AZSUPPORT_LIBS=	libxml2:libxml2.so libmaxminddb:libmaxminddb.so curl:libcurl.so
+AZSUPPORT_LIBS=	libxml2:libxml2.so libmaxminddb:libmaxminddb.so
 .include "${.CURDIR:H:H}/Mk/azsupport-libs.mk"
 
 GNU_CONFIGURE=	yes
