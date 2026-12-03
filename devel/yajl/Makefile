@@ -19,6 +19,11 @@ USE_GITHUB=	yes
 GH_ACCOUNT=	lloyd
 
 CFLAGS+=	-g -O0
+# PIE (03.12.2026, hardening-check: json_reformat and json_verify EXEC), as net/3proxy:
+# Mk/Features/pie.mk gives a cmake port -DCMAKE_POSITION_INDEPENDENT_CODE alone, and CMake
+# links a program with -pie only after check_pie_supported() under the policy CMP0083
+CFLAGS+=	-fPIE -fPIC
+LDFLAGS+=	-pie
 
 USE_LDCONFIG=	yes
 USES=		cmake cpe
