@@ -16,19 +16,21 @@
 # highway of the ports of this tree (devel/glib20, graphics/libexif, graphics/cgif,
 # graphics/libimagequant, devel/highway: aZ, 11.11.2026); zlib of the base system.
 # pkg-message: VIPS_BLOCK_UNTRUSTED for nginx.
-# libvips 8.18.8 (27.11.2026) ahead of the official port (8.18.7), for the fixes of
-# the loaders we build (rule of 04.11.2026): it has those of the 8.18 branch this
-# port carried as patches after 8.18.7 (the total height of animated GIF, WebP and
-# HEIF, the ICC profile of icc_import, LZW of libnsgif, PNGs of libpng 1.6.0 to
-# 1.6.2, the item limit of HEIF; the dimension check of heifload compares the page
-# height now, not the width twice) and the bounds and overflow checks of abs,
-# invertlut, mosaic and histogram, vips_temp_name() with one substitution only. No
-# patches of ours.
+# libvips 8.19.0 (30.11.2026), ahead of the official port (8.18.7): libvips is updated
+# here when its new release is out, not after the official port (aZ, 03.12.2026 17:53:
+# «vips не жди этого порта, как и ImageMagick и ffmpeg сами обновляем если есть новая
+# версия»). Of 8.19 for the formats we build: DoS checks on by default (VIPS_UNLIMITED,
+# --vips-unlimited turn them off), APNG in pngload and pngsave, cLLI and CICP metadata,
+# the overflow of invert, the margin check of affine, the sums of convi in 128 bits, the
+# mutex of the cache invalidation, fail_on passed by thumbnail to the loaders. Its new
+# QOI loader and saver are not built (-Dqoi=false: not of the formats of aZ), nor its
+# manual pages, translations and tests (-Dman=false -Dpo=false -Dtests=false, options of
+# 8.19). No patches of ours.
 # Every library through a .pc of the work with only its own headers (the include
 # directories of azsupport and of /usr/local have others: GNU iconv.h, libintl.h ...).
 
 PORTNAME=	vips
-PORTVERSION=	8.18.8
+PORTVERSION=	8.19.0
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	graphics
 MASTER_SITES=	https://github.com/libvips/libvips/releases/download/v${PORTVERSION}/
@@ -80,10 +82,14 @@ MESON_ARGS=	--default-library=shared \
 		-Ddocs=false \
 		-Dexamples=false \
 		-Dintrospection=disabled \
+		-Dman=false \
 		-Dmodules=disabled \
 		-Dnsgif=true \
+		-Dpo=false \
 		-Dppm=false \
+		-Dqoi=false \
 		-Dradiance=false \
+		-Dtests=false \
 		-Dvapi=false \
 		-Dcgif=enabled \
 		-Dexif=enabled \
@@ -201,10 +207,6 @@ pre-configure:
 		'gdbus_codegen=$${bindir}/gdbus-codegen' \
 		'Name: GIO' 'Description: gio of the official port' "Version: $$v" 'Requires: glib-2.0 gobject-2.0' \
 		'Libs: -L${WRKDIR}/vips/lib -lgio-2.0' "Cflags: $$g" > ${WRKDIR}/vips/pc/gio-2.0.pc
-
-# the manual pages and the translations out (vips without NLS)
-post-install:
-	@${RM} -r ${STAGEDIR}${PREFIX}/share/man/man1/vips* ${STAGEDIR}${PREFIX}/share/locale
 
 .include <bsd.port.mk>
 

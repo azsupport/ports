@@ -105,7 +105,7 @@
 | `php56-composer` … `php84-composer` | `devel/php56-composer` … `devel/php84-composer` | Composer 2.11.2 (для PHP 5.6 — 2.2.32, его LTS-линия) как `bin/composerXY`, который запускает его через `bin/phpXY`: по одному на каждый PHP, рядом друг с другом |
 | `bind920`, `bind-tools` | `dns/bind920`, `dns/bind-tools` | BIND 9.20: DNS-сервер `named` с TCP Fast Open, без GSSAPI, DNSTAP, LMDB и каналов статистики; dig, host, nslookup, delv, nsupdate и утилиты DNSSEC, с IDN |
 | `unbound` | `dns/unbound` | Unbound 1.26.2 — валидирующий рекурсивный кеширующий DNS-резолвер, вместо local_unbound базы (aZ, 20.11.2026): резолвер самого сервера, с ECDSA, libevent, потоками и TCP Fast Open; скрипт rc.d unbound |
-| `vips` | `graphics/vips` | libvips 8.18 для скриптов Lua в nginx, перекодирующих картинки на лету: JPEG (mozjpeg), PNG, WebP, HEIC (чтение), AVIF (чтение и запись), GIF, с ICC-профилями, EXIF и SIMD (Highway); `vips`, `vipsthumbnail`, `vipsheader`, `vipsedit` |
+| `vips` | `graphics/vips` | libvips 8.19 для скриптов Lua в nginx, перекодирующих картинки на лету: JPEG (mozjpeg), PNG, WebP, HEIC (чтение), AVIF (чтение и запись), GIF, с ICC-профилями, EXIF и SIMD (Highway); `vips`, `vipsthumbnail`, `vipsheader`, `vipsedit` |
 | `glib`, `libexif`, `cgif`, `libimagequant`, `highway` | `devel/glib20`, `graphics/libexif`, `graphics/cgif`, `graphics/libimagequant`, `devel/highway` | библиотеки `vips` (GLib — и `mc`, libimagequant — и libgd из azsupport: LIQ, палитра `imagegif()` и `imagetruecolortopalette()` PHP 5.6–8.4; GPLv3 или новее): GLib 2.90 разделяемая, без introspection, NLS, документации и man-страниц, на libffi, libintl и libiconv из azsupport и PCRE2 из `pcre2`; остальные — официальные порты как есть (libexif без NLS). Пакеты на GLib (`vips`, `cairo`, `harfbuzz`, `pango`, `librsvg2-rust`, `fusefs-sshfs`) — без официального `gettext-runtime`, который добавляет `USE_GNOME=glib20` (aZ, 26.11.2026: никто из них, кроме `vips`, не линкует libintl, а `vips` — тот, что из azsupport) |
 | `dejavu` | `x11-fonts/dejavu` | шрифты DejaVu 2.37 (буквы аватаров `rocketchat8`, текст ImageMagick и Java), официальный порт с `USES=fonts:fc` (aZ, 26.11.2026): fc-cache из fontconfig для работы и при установке, без mkfontscale (X11) |
 | `qt-faststart` | `multimedia/qt-faststart` | qt-faststart (атом moov в начало MP4), возвращён для совместимости: официальный порт удалён 30.06.2022 |
@@ -543,22 +543,22 @@
   документации. expat и libevent из azsupport, OpenSSL базы. `unbound` со скриптом rc.d unbound
   официального порта (unbound_enable, профили, unbound-anchor перед запуском),
   `/usr/local/etc/unbound` с unbound.conf.sample.
-- **`graphics/vips`**: libvips 8.18 (aZ, 11.11.2026: для скрипта Lua в nginx,
+- **`graphics/vips`**: libvips 8.19 (aZ, 11.11.2026: для скрипта Lua в nginx,
   перекодирующего картинки на лету) с форматами aZ: JPEG (mozjpeg), PNG (libpng), WebP,
   HEIC/AVIF (libheif из azsupport: оба читаются, AVIF пишется через SVT-AV1), GIF (чтение встроенное, запись через cgif и
   libimagequant), с ICC-профилями (lcms2), EXIF (libexif) и SIMD (Highway; ORC — другой
   вариант, только без Highway). Без TIFF, SVG, PDF, JPEG XL, ImageMagick и
   GraphicsMagick, текста, FFTW и прочих официальных опций; без загрузчиков Analyze,
-  Radiance и PPM, устаревшего API vips7, C++-API, статической библиотеки, man-страниц и
+  Radiance, PPM и QOI, устаревшего API vips7, C++-API, статической библиотеки, man-страниц и
   переводов. mozjpeg, png, webp, libheif, lcms2 и expat из azsupport; glib, libexif, cgif,
   libimagequant и highway из их портов этого дерева; zlib базы. Для картинок из веба —
   `VIPS_BLOCK_UNTRUSTED=1` в окружении nginx (`env VIPS_BLOCK_UNTRUSTED=1;` в основном
   контексте nginx.conf; об этом говорит и сообщение пакета): libvips не
-  берёт недоверенные загрузчики. С исправлениями ветки 8.18 после 8.18.7, до выхода
-  8.18.8 ([`files/patch-*`](graphics/vips/files), в каждом — его коммит): полная высота
-  анимированных GIF, WebP и HEIF (переполнение int в неверный размер), входной профиль
-  `icc_import` (использование после освобождения), коды LZW через подблоки GIF, PNG из
-  libpng 1.6.0–1.6.2, фото HEIC больше чем из 256 элементов.
+  берёт недоверенные загрузчики. Обновляется здесь с выходом новой версии libvips, не
+  дожидаясь официального порта (aZ, 03.12.2026: как ImageMagick и FFmpeg): 8.19.0
+  (30.11.2026; официальный порт — 8.18.7) — проверки от DoS включены по умолчанию
+  (`VIPS_UNLIMITED` их выключает), APNG в pngload и pngsave, исправлены переполнение
+  `invert` и проверка полей `affine`.
 - **`multimedia/qt-faststart`**: `bin/qt-faststart` из `tools/qt-faststart.c` FFmpeg 9.1
   (public domain): официальный порт удалён 30.06.2022 (то же делает ffmpeg `-movflags
   +faststart`); оставлен для совместимости, пока нужен (aZ, 10.11.2026).
