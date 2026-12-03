@@ -1,0 +1,96 @@
+# Makefile.npm of net-im/rocketchat91: the npm modules the port takes from registry.npmjs.org
+# (RC_NPM_SERVER: <name>:<version>; RC_NPM_FIX: <its directory under
+# programs/server/npm/node_modules>:<name>:<version>).
+#
+# RC_NPM_SERVER: the modules of programs/server, its npm-shrinkwrap.json without the ones
+# for development; underscore 1.13.8 in the place of the 1.13.7 of the shrinkwrap
+# (GHSA-qpx9-hpmf-5gmw, high; the bundle itself has 1.13.8; aZ, 18.11.2026 14:10: a fix
+# of the same major version).
+RC_NPM_SERVER=	@babel/parser:7.25.0 \
+		@meteorjs/reify:0.25.4 \
+		@types/estree:1.0.9 \
+		@types/semver:7.5.8 \
+		acorn:8.18.0 \
+		asap:2.0.6 \
+		estree-walker:2.0.2 \
+		is-reference:1.2.1 \
+		lru-cache:6.0.0 \
+		magic-string:0.25.9 \
+		periscopic:2.0.3 \
+		promise:8.3.0 \
+		semver:7.6.3 \
+		source-map:0.5.7 \
+		sourcemap-codec:1.4.8 \
+		underscore:1.13.8 \
+		yallist:4.0.0
+
+# RC_NPM_FIX: the modules of the bundle the port replaces, by the advisory database of npm
+# (azsupport/azsupport rocketchat/2026-12-03-npm-audit-9.1.0.md, its script
+# rocketchat/tools/npm-audit.cjs): the fixed versions within the ranges of the modules
+# that need them, as aZ chose for 8.9.1 (18.11.2026 14:10: «а) все 33»); a Meteor package
+# (meteor/*) declares its npm modules in its package.js, not in a package.json: there the
+# same major version is taken as in range. Then the modules their new versions need where
+# the bundle has none in their range: under the module that needs them, as npm would put
+# them. The files of a module replaced go, its node_modules stays. The fixes out of range
+# wait for aZ (rocketchat/2026-12-03-npm-audit-9.1.0.md, rows 1 to 17; the uuid 8 -> 11 of
+# meteor/inter-process-messaging too).
+RC_NPM_FIX=
+# cross-spawn 7.0.6 -> 7.1.0: GHSA-ghv9-86vm-4v8m (critical)
+RC_NPM_FIX+=	cross-spawn:cross-spawn:7.1.0
+RC_NPM_FIX+=	meteor/accounts-password/node_modules/cross-spawn:cross-spawn:7.1.0
+# proxy-addr 2.0.7 -> 2.0.8: GHSA-jqcg-44mw-7w3h (critical)
+RC_NPM_FIX+=	meteor/webapp/node_modules/proxy-addr:proxy-addr:2.0.8
+# websocket-driver 0.7.5 -> 0.8.2 (faye-websocket >=0.5.1): GHSA-c4gv-fww2-jp3r and 5 more (critical)
+RC_NPM_FIX+=	meteor/socket-stream-client/node_modules/websocket-driver:websocket-driver:0.8.2
+# @grpc/grpc-js 1.14.4 -> 1.14.5: GHSA-m9gg-hp2v-232j GHSA-f596-whhp-79r4 (high)
+RC_NPM_FIX+=	@grpc/grpc-js:@grpc/grpc-js:1.14.5
+# body-parser 2.3.0 -> 2.4.0: GHSA-27r3-jxmh-p828 (high)
+RC_NPM_FIX+=	meteor/webapp/node_modules/body-parser:body-parser:2.4.0
+# compression 1.7.4 -> 1.8.2: GHSA-vc2v-76pw-4v95 (high)
+RC_NPM_FIX+=	meteor/webapp/node_modules/compression:compression:1.8.2
+# follow-redirects 1.16.0 -> 1.16.2: GHSA-mrwp-f3q8-3g9p GHSA-q3jh-wrc6-jgq8 GHSA-8r9p-f939-6h3c (high)
+RC_NPM_FIX+=	follow-redirects:follow-redirects:1.16.2
+# tmp 0.2.3 -> 0.2.7: GHSA-52f5-9888-hmc6 GHSA-ph9p-34f9-6g65 (high)
+RC_NPM_FIX+=	meteor/webapp/node_modules/tmp:tmp:0.2.7
+# ws 8.22.1 -> 8.23.0, 7.5.11 -> 7.5.14: GHSA-37g9-w4hg-h9qr (high)
+RC_NPM_FIX+=	@slack/rtm-api/node_modules/ws:ws:8.23.0
+RC_NPM_FIX+=	@slack/socket-mode/node_modules/ws:ws:7.5.14
+RC_NPM_FIX+=	jsdom/node_modules/ws:ws:8.23.0
+# @babel/runtime 7.20.7 -> 7.26.10: GHSA-968p-4wvh-cqc8 (moderate)
+RC_NPM_FIX+=	meteor/ecmascript-runtime/node_modules/@babel/runtime:@babel/runtime:7.26.10
+RC_NPM_FIX+=	meteor/ecmascript/node_modules/@babel/runtime:@babel/runtime:7.26.10
+RC_NPM_FIX+=	meteor/logging/node_modules/@babel/runtime:@babel/runtime:7.26.10
+# qs 6.15.3 and 6.13.0 -> 6.16.1: GHSA-x5fp-wj9c-mxmx GHSA-4mjr-xmp4-gh2g GHSA-6pq8-jhm2-2vcw and 3 more (moderate)
+RC_NPM_FIX+=	meteor/webapp/node_modules/body-parser/node_modules/qs:qs:6.16.1
+RC_NPM_FIX+=	meteor/webapp/node_modules/express/node_modules/qs:qs:6.16.1
+RC_NPM_FIX+=	meteor/webapp/node_modules/qs:qs:6.16.1
+# @tootallnate/once 2.0.0 -> 2.0.1: GHSA-vpq2-c234-7xj6 (low)
+RC_NPM_FIX+=	@tootallnate/once:@tootallnate/once:2.0.1
+# i18next-http-backend 4.0.2 -> 4.0.4: GHSA-9jhj-wvmw-cfx5 GHSA-3cmx-xjww-583x (low)
+RC_NPM_FIX+=	i18next-http-backend:i18next-http-backend:4.0.4
+# the modules the new versions need (the bundle has none in their range)
+# regenerator-runtime 0.14.1: for @babel/runtime 7.26.10 (^0.14.0; the bundle has 0.13.11)
+RC_NPM_FIX+=	meteor/ecmascript-runtime/node_modules/@babel/runtime/node_modules/regenerator-runtime:regenerator-runtime:0.14.1
+RC_NPM_FIX+=	meteor/ecmascript/node_modules/@babel/runtime/node_modules/regenerator-runtime:regenerator-runtime:0.14.1
+RC_NPM_FIX+=	meteor/logging/node_modules/@babel/runtime/node_modules/regenerator-runtime:regenerator-runtime:0.14.1
+# websocket-extensions 0.3.0: for websocket-driver 0.8.2 (>=0.2.0; the bundle has 0.1.4)
+RC_NPM_FIX+=	meteor/socket-stream-client/node_modules/websocket-driver/node_modules/websocket-extensions:websocket-extensions:0.3.0
+# iconv-lite 0.7.3 and content-type 2.1.0: for body-parser 2.4.0 (^0.7.3, ^2.1.0; the bundle has 0.7.2, 2.0.0)
+RC_NPM_FIX+=	meteor/webapp/node_modules/body-parser/node_modules/iconv-lite:iconv-lite:0.7.3
+RC_NPM_FIX+=	meteor/webapp/node_modules/body-parser/node_modules/content-type:content-type:2.1.0
+# bytes 3.1.2, negotiator 0.6.4, on-headers 1.1.0, safe-buffer 5.2.1: for compression 1.8.2
+# (3.1.2, ~0.6.4, ~1.1.0, 5.2.1; the bundle has 3.0.0, 0.6.3, 1.0.2, 5.1.2)
+RC_NPM_FIX+=	meteor/webapp/node_modules/compression/node_modules/bytes:bytes:3.1.2
+RC_NPM_FIX+=	meteor/webapp/node_modules/compression/node_modules/negotiator:negotiator:0.6.4
+RC_NPM_FIX+=	meteor/webapp/node_modules/compression/node_modules/on-headers:on-headers:1.1.0
+RC_NPM_FIX+=	meteor/webapp/node_modules/compression/node_modules/safe-buffer:safe-buffer:5.2.1
+
+# nodemailer of the email of Meteor: 8.0.3 (GHSA-p6gq-j5cr-w38f and more; no fixed 8.x) ->
+# 10.3.1, the version of the nodemailer of Rocket.Chat 9.1.0 itself, as aZ took 10 for 8.9.1
+# (18.11.2026 15:26: «да» to rows 1 to 4). nodemailer 10 has its CommonJS files in
+# dist/cjs/ (type module, exports), 8 in lib/; Meteor resolved the requires of the bundle
+# to the files of lib/ (the test run 44412931202 of 8.9.1: "Cannot find module
+# .../meteor/email/node_modules/nodemailer/lib/nodemailer.js"): lib/ gets a file per file
+# of dist/cjs/ that requires it, and its package.json (type commonjs)
+RC_NPM_FIX+=	meteor/email/node_modules/nodemailer:nodemailer:10.3.1
+RC_NPM_LIBCJS=	meteor/email/node_modules/nodemailer
