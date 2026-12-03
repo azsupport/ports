@@ -1,0 +1,5 @@
+OWASP CRS (the Core Rule Set) is a set of generic attack detection rules for
+ModSecurity and compatible web application firewalls: SQL injection, cross-site
+scripting, local and remote file inclusion, remote code execution, PHP and Java
+attacks, shells, scanners and protocol violations, scored by anomaly with paranoia
+levels to tune false positives.
