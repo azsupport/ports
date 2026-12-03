@@ -1,9 +1,41 @@
-# sysutils/libtpms of azsupport/ports: the official port as it is (Mk/azsupport-official.mk),
-# libtpms 0.10.2, the emulated TPM of the option TPM of emulators/virtualbox-ose-72 (aZ,
-# 26.11.2026 13:09: «Делаем его самодостаточным — лишние зависимости убираем, нужные
-# собираем у нас.»), on the OpenSSL of the base system (USES=ssl, ssl=base of
-# tools/make.conf.in).
+# sysutils/libtpms of azsupport/ports in the place of the official one (its Makefile at
+# freebsd-ports 3c9affb17b35, pkg-descr, pkg-plist and distinfo): libtpms, the emulated
+# TPM of the option TPM of emulators/virtualbox-ose-72 (aZ, 26.11.2026 13:09: «Делаем
+# его самодостаточным — лишние зависимости убираем, нужные собираем у нас.»), on the
+# OpenSSL of the base system (USES=ssl, ssl=base of tools/make.conf.in). 0.10.3 ahead of
+# the pin of tools/build.sh, which has 0.10.2: a release of the version we have that
+# fixes vulnerabilities (the rule of aZ of 04.11.2026), in what a guest sends to its TPM
+# and what the TPM state loads: CVE-2026-85769 (a read past the buffer of the state
+# being loaded), CVE-2026-6727 (OAEP decoding not in constant time), CVE-2026-6726 (an
+# object not cleared when flushed), GHSA-m5jc-r52r-v223 (the state of SMAC),
+# GHSA-3j28-cv9j-8gmr (the sizes, strings and hash contexts of the state being
+# loaded), GHSA-mj5h-vxqm-vjf9 (an integer overflow by an addition in TPM 1.2),
+# GHSA-q844-94j6-gj2p (the number of the MSA list of TPM 1.2), GHSA-627q-vjcr-3fjj
+# (CBC input not of whole blocks in TPM 1.2), and more checks of commands and state.
+# Back to the official port (Mk/azsupport-official.mk) when the pin has 3c9affb17b35.
 
-AZSUPPORT_OFFICIAL=	sysutils/libtpms
+PORTNAME=	libtpms
+DISTVERSIONPREFIX=	v
+DISTVERSION=	0.10.3
+PORTREVISION=	${AZSUPPORT_STAMP:U0}
+CATEGORIES=	sysutils
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+MAINTAINER=	github@azsupport.com
+COMMENT=	This library provides emulation of a Trusted Platform Module (of azsupport/ports)
+WWW=		https://github.com/stefanberger/libtpms
+
+LICENSE=	LIBTPMS
+LICENSE_NAME=	LibTPMS
+LICENSE_FILE=	${WRKSRC}/LICENSE
+LICENSE_PERMS=	dist-mirror dist-sell pkg-mirror pkg-sell auto-accept
+
+USES=		autoreconf cpe gmake libtool pathfix pkgconfig ssl
+CPE_VENDOR=	libtpms_project
+USE_GITHUB=	yes
+GH_ACCOUNT=	stefanberger
+USE_LDCONFIG=	yes
+GNU_CONFIGURE=	yes
+INSTALL_TARGET=	install-strip
+PLIST_SUB=	DISTVERSION=${DISTVERSION}
+
+.include <bsd.port.mk>
