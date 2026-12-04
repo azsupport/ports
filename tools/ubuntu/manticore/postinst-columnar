@@ -1,0 +1,15 @@
+#!/bin/sh
+# postinst of @PKG@-columnar: searchd loads these libraries when it starts; a searchd that
+# runs takes them after a restart (an upgrade of both packages restarts it in the postinst
+# of @PKG@, which comes first).
+# aZsupport.com, https://azsupport.com
+set -e
+case "$1" in
+    configure)
+        if [ -z "$2" ] && [ -d /run/systemd/system ] &&
+                systemctl -q is-active manticore.service 'manticore@*.service' 2> /dev/null; then
+            echo "@PKG@-columnar: searchd runs: systemctl restart manticore (and manticore@<name>) loads the libraries"
+        fi
+        ;;
+esac
+exit 0
