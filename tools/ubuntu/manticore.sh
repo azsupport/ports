@@ -559,9 +559,13 @@ check_bins() {
         "Manticore $mc_ver "*"(columnar ${col_ver%%-*} "*"(secondary ${col_ver%%-*} "*"(knn ${col_ver%%-*} "*"(embeddings "*) ;;
         *) echo "searchd --version: not Manticore $mc_ver with columnar, secondary, knn ${col_ver%%-*} and embeddings: $v" >> "$res/bins-bad.txt" ;;
     esac
-    for b in indexer indextool; do
-        "$stage$F/bin/$b" --help > "$res/$b-help.txt" 2>&1
-        grep -q "Manticore $mc_ver" "$res/$b-help.txt" || echo "$b --help: not Manticore $mc_ver: $(head -n 1 "$res/$b-help.txt")" >> "$res/bins-bad.txt"
+    # their versions: indexer --version, indextool -v
+    for b in "indexer --version" "indextool -v"; do
+        n="${b%% *}"
+        # shellcheck disable=SC2086
+        MANTICORE_MODULES="$stage$F/share/manticore/modules" "$stage$F/bin/"$b > "$res/$n-version.txt" 2>&1
+        echo "$b: $(head -n 1 "$res/$n-version.txt")" >> "$res/bins.txt"
+        grep -q "^Manticore $mc_ver " "$res/$n-version.txt" || echo "$b: not Manticore $mc_ver: $(head -n 1 "$res/$n-version.txt")" >> "$res/bins-bad.txt"
     done
 }
 
