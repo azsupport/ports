@@ -6,8 +6,7 @@ Elasticsearch, Rocket.Chat, Node.js, Python, Ruby, curl and the rest: <!--n:pack
 **azsupport**, built from this tree, so that nothing is built on a server.
 [README.ru.md](README.ru.md): по-русски.
 
-Not affiliated with the FreeBSD Project. Provided as is, without warranty, by
-[aZsupport.com](https://azsupport.com).
+Not affiliated with the FreeBSD Project. Provided as is, without warranty, by [aZsupport.com](https://azsupport.com).
 
 ## Why
 
