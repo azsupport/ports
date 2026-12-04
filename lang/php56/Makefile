@@ -157,6 +157,10 @@ CONFIGURE_ARGS+=--with-layout=GNU \
 		--datadir=${PREFIX}/share/php${PHP_VER}
 CONFIGURE_ENV=	EXTENSION_DIR=${PREFIX}/lib/php/${PHP_EXT_DIR} \
 		ac_cv_php_xml2_config_path=${AZSUPPORT_XML2_CONFIG}
+# the row "Build Provider" of phpinfo() (PHP_BUILD_PROVIDER of configure, from
+# feature-3-build-provider.patch of azsupport/php-src): AZSUPPORT_VENDOR of
+# Mk/bsd.overlay.mk
+CONFIGURE_ENV+=	PHP_BUILD_PROVIDER="${AZSUPPORT_VENDOR}"
 LDFLAGS+=	-L${AZSUPPORT_PREFIX}/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib
 # PCRE: the shared library of devel/pcre of this tree (aZ, 10.11.2026: our ports
 # link each other's shared libraries), --with-pcre-regex of a directory of the
