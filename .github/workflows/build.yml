@@ -7,7 +7,7 @@ name: Build the packages of the repository azsupport
 # php_checks, installs its packages from the new repository (tools/install-php.sh) and
 # checks them (tools/check-php.sh), then the variants with OpenSSL in the places of their
 # modules (install-php.sh --openssl, CHECK_TAG=openssl check-php.sh) and the other
-# packages of redis, of gd of 5.6, of swoole of 8.1 to 8.4 and openssl-legacy (with
+# packages of redis, of gd of 5.6, of swoole of 8.1 to 8.5 and openssl-legacy (with
 # ssh2 in the same process) one by one (tools/check-variants.sh); installs the
 # programs and libraries from it and tests
 # them (tools/test-programs.sh); and publishes
@@ -25,7 +25,7 @@ name: Build the packages of the repository azsupport
 # "jobs" ports build at once (AZSUPPORT_JOBS of tools/build.sh: waves of the ports whose
 # dependencies are done; 1: one after another, as before), stage after stage: the
 # groups of "ports" separated by ";", or for all of them the order of aZ (11.11.2026):
-# azsupport, then PHP 5.6, 7.4, 8.1, 8.3, 8.2, 8.4 (each with mod_php and its modules), then
+# azsupport, then PHP 5.6, 7.4, 8.1, 8.3, 8.2, 8.4, 8.5 (each with mod_php and its modules), then
 # the rest; with "both", x86-64-v3 first, then x86-64-v2. With "configure_check"
 # each PHP port built is configured once more, with the errors of C of GCC 14+ and
 # clang 16+ as warnings, and compared with its build (AZSUPPORT_CONFIGURE_CHECK of
@@ -45,7 +45,7 @@ on:
         options: [x86-64-v3, x86-64-v2, both]
         default: x86-64-v3
       ports:
-        description: 'Ports to build (category/port, separated by spaces; with the ports of this tree they need), in groups separated by " ; " built one after another; empty: all, azsupport first, then PHP 5.6, 7.4, 8.1, 8.3, 8.2, 8.4, then the rest'
+        description: 'Ports to build (category/port, separated by spaces; with the ports of this tree they need), in groups separated by " ; " built one after another; empty: all, azsupport first, then PHP 5.6, 7.4, 8.1, 8.3, 8.2, 8.4, 8.5, then the rest'
         required: false
         default: ''
       force:

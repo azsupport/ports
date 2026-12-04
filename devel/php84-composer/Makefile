@@ -1,6 +1,6 @@
 # devel/php84-composer: Composer of azsupport/ports for PHP 8.4, in the place of the
 # official devel/php-composer (aZ, 15.11.2026), and the master of
-# devel/php56-composer, php74, php81, php82 and php83: the official port (its
+# devel/php56-composer, php74, php81, php82, php83 and php85: the official port (its
 # modules ctype, filter, intl, mbstring, phar and, by its default CURL, curl; json
 # too for 5.6 and 7.4, where it is a module) with the version of PHP in the names, as
 # our PHP has it (bin/php84): bin/composer84 runs libexec/composer84.phar with
