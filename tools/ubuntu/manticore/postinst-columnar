@@ -2,7 +2,7 @@
 # postinst of @PKG@-columnar: searchd loads these libraries when it starts; a searchd that
 # runs takes them after a restart (an upgrade of both packages restarts it in the postinst
 # of @PKG@, which comes first).
-# aZsupport.com, https://azsupport.com
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 set -e
 case "$1" in
     configure)

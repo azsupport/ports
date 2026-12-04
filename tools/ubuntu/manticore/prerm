@@ -1,7 +1,7 @@
 #!/bin/sh
 # prerm of @PKG@: on removal the searchd of the units stopped and the units disabled, and
 # the config removed when it is still the sample; not on an upgrade (postinst restarts them).
-# aZsupport.com, https://azsupport.com
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 set -e
 c=/usr/local/etc/manticore.conf
 case "$1" in
