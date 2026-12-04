@@ -240,6 +240,11 @@ RC_NPM_FIX+=	webdav/node_modules/axios:axios:0.34.0
 RC_NPM_FIX+=	meteor/webapp/node_modules/cookie:cookie:0.7.2
 
 # The audit of 8.9.2 (04.12.2026, azsupport/azsupport rocketchat/2026-12-04-audit-8.9.2/report.md):
+# Not taken: i18next 23.4.9 of @rocket.chat/onboarding-ui -> 26.3.4 (moderate): the wizard of
+# the first setup runs in the browser, from the client bundle (programs/web.browser) Meteor
+# built, and no code of the server loads onboarding-ui (packages/ui-setup-wizard alone
+# imports it): a copy under programs/server would change nothing (aZ, 04.12.2026 21:43:
+# not taken, with this note).
 # the new fixes in range and in the same major version, by the rule of 18.11.2026; out of the
 # range of sockjs (^0.7.4), websocket-driver 0.8.2 of ddp-server, as for 9.1.0 (03.12.2026: the
 # websocket of DDP of every client), with the websocket-extensions 0.3.0 it needs (>=0.2.0; the
