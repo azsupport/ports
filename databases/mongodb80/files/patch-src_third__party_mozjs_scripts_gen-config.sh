@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/third_party/mozjs/scripts/gen-config.sh.orig
 +++ src/third_party/mozjs/scripts/gen-config.sh
 @@ -7,7 +7,7 @@

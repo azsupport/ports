@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- docs/conf/extra/httpd-autoindex.conf.in.orig	2010-06-15 11:05:13 UTC
 +++ docs/conf/extra/httpd-autoindex.conf.in
 @@ -89,5 +89,5 @@ HeaderName HEADER.html

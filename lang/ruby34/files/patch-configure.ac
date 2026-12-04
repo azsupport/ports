@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- configure.ac.orig	2026-03-11 09:51:47 UTC
 +++ configure.ac
 @@ -1409,7 +1409,7 @@ AC_CHECK_HEADERS(stdatomic.h)

@@ -13,6 +13,7 @@
 # WRKDIRPREFIX and DISTDIR are intentionally not set here.  The sub-make that
 # reads the real port Makefile will pick them up from /etc/make.conf or from the
 # command line, the same as any other port build.
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 
 PORTDIR?=	${.CURDIR}
 BATCH?=		yes

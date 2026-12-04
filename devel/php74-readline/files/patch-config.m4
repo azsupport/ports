@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- config.m4.orig	2019-08-06 06:54:14 UTC
 +++ config.m4
 @@ -3,16 +3,10 @@ PHP_ARG_WITH([libedit],

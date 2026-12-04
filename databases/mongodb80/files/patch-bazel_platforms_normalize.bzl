@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- bazel/platforms/normalize.bzl.orig	2026-08-11 19:14:56 UTC
 +++ bazel/platforms/normalize.bzl
 @@ -18,4 +18,5 @@ OS_TO_PLATFORM_MAP = {

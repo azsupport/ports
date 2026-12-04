@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 FreeBSD has no alloca.h: alloca(3) is in stdlib.h (the patch of the official port
 devel/gearmand, 8c48389f5dc9).
 

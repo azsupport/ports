@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- wddx.c.orig	Sun Jan  1 13:50:16 2006
 +++ wddx.c	Mon Jan 16 12:56:21 2006
 @@ -18,6 +18,10 @@

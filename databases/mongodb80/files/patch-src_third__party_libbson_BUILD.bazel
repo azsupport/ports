@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/third_party/libbson/BUILD.bazel.orig
 +++ src/third_party/libbson/BUILD.bazel
 @@ -37,6 +37,7 @@ mongo_cc_library(

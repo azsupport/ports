@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/plugins/fts-lucene/Makefile.in.orig
 +++ src/plugins/fts-lucene/Makefile.in
 @@ -516,7 +516,7 @@

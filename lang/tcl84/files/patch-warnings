@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 Quiet the noisy "already defined" warning triggered, when building with TCL_THREADS.
 
 --- ../unix/tclUnixPort.h.orig	2012-11-19 16:27:16 UTC

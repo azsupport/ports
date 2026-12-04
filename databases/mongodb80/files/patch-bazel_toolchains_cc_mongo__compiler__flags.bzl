@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- bazel/toolchains/cc/mongo_compiler_flags.bzl.orig	2026-09-29 00:00:00 UTC
 +++ bazel/toolchains/cc/mongo_compiler_flags.bzl
 @@ -77,9 +77,18 @@ def package_specific_linkflag(package_name):

@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- deps/v8/src/codegen/ppc/assembler-ppc.h.orig	2026-09-08 00:10:00 UTC
 +++ deps/v8/src/codegen/ppc/assembler-ppc.h
 @@ -202,6 +202,13 @@ class Assembler : public AssemblerBase {

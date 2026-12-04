@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- clang/lib/Basic/Targets/PPC.h.orig
 +++ clang/lib/Basic/Targets/PPC.h
 @@ -452,7 +452,12 @@

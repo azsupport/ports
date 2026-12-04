@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- /dev/null	2026-09-29 00:00:00 UTC
 +++ src/mongo/platform/stack_locator_freebsd.cpp
 @@ -0,0 +1,62 @@

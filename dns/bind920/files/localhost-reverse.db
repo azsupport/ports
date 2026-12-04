@@ -1,3 +1,4 @@
+; From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 $TTL 3h
 @ SOA localhost. nobody.localhost. 42 1d 12h 1w 3h
 	; Serial, Refresh, Retry, Expire, Neg. cache TTL

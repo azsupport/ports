@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- memcached.c.orig	2025-07-29 01:17:34 UTC
 +++ memcached.c
 @@ -686,7 +686,7 @@ conn *conn_new(const int sfd, enum conn_states init_st

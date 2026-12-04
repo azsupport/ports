@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/postscreen/Makefile.in.orig	2025-09-29 22:35:02 UTC
 +++ src/postscreen/Makefile.in
 @@ -3,13 +3,13 @@ SRCS	= postscreen.c postscreen_dict.c postscreen_dnsbl

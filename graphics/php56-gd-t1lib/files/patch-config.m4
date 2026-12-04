@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- config.m4.orig	2016-09-15 23:02:50.000000000 +0200
 +++ config.m4	2016-09-28 10:10:26.335642000 +0200
 @@ -228,7 +228,7 @@ AC_DEFUN([PHP_GD_T1LIB],[

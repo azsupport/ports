@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- tools/v8_gypfiles/v8.gyp.orig	2023-04-12 04:09:21 UTC
 +++ tools/v8_gypfiles/v8.gyp
 @@ -977,7 +977,7 @@

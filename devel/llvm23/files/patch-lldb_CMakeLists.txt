@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 Disable docs due to issues with auto-generated API docs
 
 --- lldb/CMakeLists.txt.orig

@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- gio/gunixvolume.c.orig	2014-03-20 04:50:45.000000000 +0100
 +++ gio/gunixvolume.c	2014-03-24 20:44:40.000000000 +0100
 @@ -356,9 +356,14 @@

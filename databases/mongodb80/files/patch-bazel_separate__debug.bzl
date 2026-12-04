@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- bazel/separate_debug.bzl.orig
 +++ bazel/separate_debug.bzl
 @@ -561,9 +561,10 @@ def extract_debuginfo_impl(ctx):

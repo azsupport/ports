@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- posix.c.orig	Fri Feb 23 00:40:39 2007
 +++ posix.c	Sun May 13 17:52:27 2007
 @@ -838,7 +838,7 @@

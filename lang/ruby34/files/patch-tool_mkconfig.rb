@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- tool/mkconfig.rb.orig	2024-12-12 01:10:13 UTC
 +++ tool/mkconfig.rb
 @@ -170,8 +170,9 @@ end

@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 automake has warnings, it is ok here.
 
 --- configure.ac.orig	2022-02-09 16:40:14 UTC

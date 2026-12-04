@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- Modules/_ssl.c.orig	2024-12-03 18:42:41 UTC
 +++ Modules/_ssl.c
 @@ -4469,7 +4469,7 @@ set_sni_callback(PySSLContext *self, PyObject *arg, vo

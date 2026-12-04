@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- configure.ac.orig	2024-09-06 00:08:41 UTC
 +++ configure.ac
 @@ -56,19 +56,7 @@ fi

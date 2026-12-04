@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- deps/v8/include/v8config.h.orig	2025-07-15 17:11:17 UTC
 +++ deps/v8/include/v8config.h
 @@ -976,7 +976,7 @@ V8 shared library set USING_V8_SHARED.
