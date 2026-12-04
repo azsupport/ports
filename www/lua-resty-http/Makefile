@@ -12,7 +12,13 @@
 # connect with a client certificate still returns the error of the missing module.
 # With it: www/lua-resty-http-openssl, this port (its MASTERDIR) with the run
 # dependency on security/lua-resty-openssl, for the mTLS (aZ, 03.12.2026: «на всякий
-# случай»); one of the two installs.
+# случай»); one of the two installs. Its mTLS counted the certificates of the client
+# chain with #, which for a table of lua-resty-openssl takes __len only in a LuaJIT
+# built with LUAJIT_ENABLE_LUA52COMPAT (the README of lua-resty-openssl; OpenResty
+# builds it so, our lang/luajit-openresty not): # was 0, and every connect with a client
+# certificate failed «no cert in ssl_client_cert» (test servers of the publications
+# 47224160981 and 47224164221, 04.12.2026); count() of lua-resty-openssl instead, in
+# the same patch (master of lua-resty-http still has #).
 
 PORTNAME=	lua-resty-http
 DISTVERSIONPREFIX=v

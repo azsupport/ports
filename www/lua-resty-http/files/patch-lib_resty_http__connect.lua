@@ -9,3 +9,14 @@
                       mTLS isn't supported without lua-resty-openssl:\n", res)
  end
  
+@@ -201,7 +201,9 @@
+             return nil, "failed to dup the ssl_client_cert: " .. err
+         end
+ 
+-        if #cert_chain < 1 then
++        -- count(), not #: the # of a table takes __len only in a LuaJIT built with
++        -- LUAJIT_ENABLE_LUA52COMPAT (the README of lua-resty-openssl), which ours is not
++        if cert_chain:count() < 1 then
+             return nil, "no cert in ssl_client_cert"
+         end
+ 
