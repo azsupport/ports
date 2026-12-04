@@ -1,7 +1,7 @@
 # devel/php84-ioncube of azsupport/ports (aZ, 20.11.2026: the ionCube Loader for our
 # PHP, as the distributions package it): the ionCube Loader 15.5.1 (18.09.2026) for
 # PHP 8.4, and the master of php56-ioncube, php74-ioncube, php81-ioncube,
-# php82-ioncube and php83-ioncube (each sets PHP_VER). The loaders are ionCube's
+# php82-ioncube, php83-ioncube and php85-ioncube (each sets PHP_VER). The loaders are ionCube's
 # binaries for FreeBSD as they are (ioncube_loaders_fre_11_x86-64, stripped by
 # ionCube; NO_BUILD): built on FreeBSD 11, they call stat@FBSD_1.0 and fstat@FBSD_1.0
 # of libc, which need COMPAT_FREEBSD11 in the kernel (GENERIC has it). As the
