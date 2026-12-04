@@ -15,7 +15,7 @@
 # other packages of this tree) and no headers of the libraries of BIND (nothing
 # here builds against them); the rest as the official one: the rc script named,
 # /usr/local/etc/namedb with named.conf.sample, the user bind of the base system.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	bind
 DISTVERSION=	9.20.31

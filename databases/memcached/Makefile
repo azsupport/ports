@@ -7,7 +7,7 @@
 # without TLS, which the official one has on FreeBSD; databases/memcached-openssl
 # (PKGNAMESUFFIX -openssl, the same files) has it, on the OpenSSL of the base
 # system.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	memcached
 DISTVERSION=	1.6.46
