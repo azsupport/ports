@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 ONNX Runtime optional: EMBEDDINGS_ONNX (ON, as upstream builds it) downloads the
 static ONNX Runtime and turns on the cargo feature onnx; the port builds with it OFF
 (upstream has ONNX Runtime for Linux, macOS and Windows only).

@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 ort optional, under the feature onnx (download-ort turns it on).
 
 --- embeddings/Cargo.toml.orig

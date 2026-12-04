@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 libx264 takes 8-bit 4:2:0 in the limited range only (yuv420p, nv12, nv21), what
 browsers play. Without it, an upload in 10 bit (HEVC of a phone), in 4:2:2
 (MJPEG of a camera) or in 4:4:4 (a screen recording) becomes H.264 High 10,

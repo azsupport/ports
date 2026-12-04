@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 concat demuxer only with -f concat: no read_probe, so that a file whose content
 is a concat script (an upload named video.mp4) is not taken for one and cannot
 make FFmpeg read the files it names. The conversion script joins with -f concat.

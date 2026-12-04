@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 --- vendor/github.com/actions-oss/act-cli/pkg/container/host_environment.go.orig
 +++ vendor/github.com/actions-oss/act-cli/pkg/container/host_environment.go
 @@ -13,6 +13,7 @@

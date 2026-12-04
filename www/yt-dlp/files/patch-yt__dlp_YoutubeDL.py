@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 - the default JavaScript runtime of the API (YoutubeDL without js_runtimes) is node
   (www/node24, which www/py-yt-dlp-ejs runs with), not deno, as on the command line
 

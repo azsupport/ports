@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 One Vary line (aZ, 22.11.2026: «объединить все vary комбинации которые приходят и которые
 надо ставить в один», «все там фильтровать в плане символов и длинны хеадера и буферов»):
 the Vary lines of a response (of an upstream, of add_header) and the "Accept-Encoding" of

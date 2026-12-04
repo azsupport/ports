@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 galera and wsrep-API from the sources of the port (GALERA_SOURCE_DIR and
 WSREP_SOURCE_DIR, distfiles of the port): no download and no checksum of a zip of
 GitHub (cmake/galera-local.cmake.in, from files/).

@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 pg_config --cc and the view pg_config name the cc of the base system (azsupport/ports,
 27.11.2026): the clang of devel/llvm<N> (Mk/bsd.overlay.mk, USES=llvm) and the GCC of
 lang/gcc<N> are build dependencies of the ports only, a server has neither, and

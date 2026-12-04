@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 The _avx2 and _avx512 builds (ExternalProjects of the same source, with dependencies
 built for them in caches of their own): the build type and the sources of the
 dependencies (FETCHCONTENT_*) of the port passed on, so that they download nothing.

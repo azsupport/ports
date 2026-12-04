@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 - the default JavaScript runtime of the command line is node (www/node24, which
   www/py-yt-dlp-ejs runs with), not deno, which the repository azsupport does not have:
   --js-runtimes adds a runtime to it, --no-js-runtimes clears it

@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 The DAV module of nginx as a dynamic module: its block of auto/modules for
 HTTP_DAV=DYNAMIC too (see patch-auto_options). Its place in the order of the modules
 (ngx_module_order: after gzip_static, before autoindex) goes with it.

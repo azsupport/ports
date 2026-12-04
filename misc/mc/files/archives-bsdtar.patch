@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 Description: zip, jar, 7z, rar and ISO 9660 open with the extfs helper ubsdtar (tar of the base system, libarchive) instead of uzip (Perl), u7z (7-Zip), urar (rar) and iso9660 (xorriso); their views (F3) fall back to tar -tvf
 Origin: azsupport/ports misc/mc (aZ, 10.11.2026), after the patches of the port
 

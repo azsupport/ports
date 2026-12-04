@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 gyp, its make generator: an action of several outputs ran at every make. Its
 rule runs for an intermediate file the outputs depend on, and do_cmd, which
 decides whether to run the command, keeps the command line in the depfile of

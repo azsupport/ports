@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 Users with NT passwords (NT:, of mycrypt without a salt) without TLS too, as in
 0.9.5 of the official port: without TLS 0.9.7 and later skip them when reading
 the config and do not check them, though the NT hash is the MD4 of src/libs,

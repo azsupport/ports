@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 ICU 75 and later (ICU 76 of the package azsupport) need C++17. PHP 7.4 asks for C++11,
 and its -std=c++11 comes after CXXFLAGS on the command line (USES=compiler:c++17-lang
 of the Makefile), so it won (build.yml 42519391339: no template is_convertible_v in

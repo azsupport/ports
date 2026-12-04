@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 lib/mount_bsd.c: the length of sysctlbyname() a size_t, as sysctl(3) has it.
 init_backgrounded() passed the address of an unsigned int, so the kernel read
 and wrote 8 bytes at that of 4 (on amd64: the length it read took 4 bytes of

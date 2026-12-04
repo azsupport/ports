@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 mysqlnd of PHP 5.6 includes this header of its own by its path in the source
 tree (ext/mysqlnd/), which a build of the module alone (phpize in ext/mysqlnd)
 does not have: the header next to it, as mysqlnd of PHP 7.0 and later includes

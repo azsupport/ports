@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 brotli_static on as gzip_static on (aZ, 22.11.2026: every combination of the
 static modules and the filters checked):
 - the gzip filter left to gzip: for a client that takes br the module set

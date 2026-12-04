@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 OpenSSL: upstream links the static libraries (OPENSSL_USE_STATIC_LIBS ON);
 the port links the shared OpenSSL of the base system (-DOPENSSL_USE_STATIC_LIBS=OFF),
 so that the updates of the base system reach searchd.

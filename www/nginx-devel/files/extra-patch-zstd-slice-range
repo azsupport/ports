@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 A response the slice filter puts together for a request with a Range is not
 compressed (aZ, 22.11.2026: «делай»; found by the review of that day, and so in nginx
 1.31.9 with its own gzip alone). A compression filter turns the ranges off for the

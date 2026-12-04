@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 The whole union_sockaddr to getsockname(), getpeername(), recvfrom() and recvmsg(),
 not its member struct sockaddr (azsupport/ports, 27.11.2026): with _FORTIFY_SOURCE=2
 the <ssp/socket.h> of FreeBSD checks the length of the address against

@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 The tarball of azsupport/php-src bundles imagick in ext/imagick and includes its
 imagemagick.m4 from the top of the tree; the port runs phpize in ext/imagick, where
 that path is not there (gm4: cannot open ext/imagick/imagemagick.m4, build.yml

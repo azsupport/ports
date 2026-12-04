@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 cmake_minimum_required ( VERSION 3.17 )
 
 # galera of the FreeBSD port of azsupport/ports: its sources and those of wsrep-API

@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 The accurate DCT at every quality. ImageMagick wrote a JPEG of -quality 90 or less with the
 fast integer DCT of the library (JDCT_IFAST), the least accurate one, and took the accurate
 one (JDCT_ISLOW) only above 90. With mozjpeg the fast DCT costs bytes at the same quality:

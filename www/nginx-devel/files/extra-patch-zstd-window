@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 The memory of a response by its length (aZ, 22.11.2026), the length a hint to zstd
 and not a promise. ZSTD_initCStream(cstream, level) took the window of the level
 whatever the response, and the context had the memory of it: at level 3 (libzstd

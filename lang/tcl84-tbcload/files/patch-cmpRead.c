@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 --- cmpRead.c.orig	2021-04-12 00:00:00 UTC
 +++ cmpRead.c
 @@ -14,6 +14,7 @@
