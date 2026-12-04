@@ -6,11 +6,17 @@
 # fixes of the JIT on x86 and x64 among them (math.floor()/ceil(), the store
 # forwarding of s2l), of FFI string buffers and of the parser. Of the official
 # patches the PowerPC ones (src/jit/bcsave.lua, src/vm_ppc.dasc) are out: this
-# release has them.
+# release has them. v2.1-20261117, the LuaJIT of OpenResty 1.31.9.1 (22.11.2026; the
+# official 2.1-20261023 at f8c5246e), updated by us with the set of the newest release
+# of OpenResty (aZ, 04.12.2026 01:27: «я вот думаю что lua* порты надо самим обновлять
+# как ффмпег и имеджмегик»): after v2.1-20261107 the 9 commits of LuaJIT 2.1 of
+# freebsd/upstream.conf of azsupport/php-src (the overflow check of FFI array
+# initializers, casts of FFI pointers, the nesting level of the ternary operator, the
+# paths of #line of DynASM); the patches of files/ apply as they are.
 
 PORTNAME=	luajit
 DISTVERSIONPREFIX=	v
-DISTVERSION=	2.1-20261107
+DISTVERSION=	2.1-20261117
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	lang
 PKGNAMESUFFIX=	-openresty
