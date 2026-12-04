@@ -8,7 +8,7 @@
 # the modules of aZ's servers (their httpd.conf; cgi and env as well; headers for
 # the Header lines of their .htaccess files), as shared modules, with prefork the
 # only MPM, a module too.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	apache24
 PORTVERSION=	2.4.71

@@ -24,7 +24,7 @@
 # /usr/local/azsupport/lib, alone in a directory of the work with .pc files of their own (as
 # mail/postfix: no other header or library of /usr/local/azsupport); libedit of the base
 # system for psql.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME?=	postgresql
 DISTVERSION?=	18.7

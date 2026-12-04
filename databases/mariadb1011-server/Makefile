@@ -27,7 +27,7 @@
 # test suite (lib/mysql/plugin/test_pam_modules/pam_mariadb_mtr.so) is installed only
 # with INSTALL_MYSQLTESTDIR since 10.11.20 (plugin/auth_pam/testing/CMakeLists.txt),
 # which this port leaves empty, so it is out of the plist.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME?=	mariadb
 PORTVERSION=	10.11.20
