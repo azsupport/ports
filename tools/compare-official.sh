@@ -75,14 +75,14 @@ err() { printf '%s: %s\n' "$me" "$*" >&2; }
 die() { err "$*"; exit 2; }
 note() { printf '%s: %s\n' "$me" "$*" >&2; }
 
-[ $# -ge 1 ] && [ $# -le 2 ] || die "usage: sh tools/compare-official.sh <php version: 5.6 7.4 8.1 8.2 8.3 8.4> [<git ref of this tree>]"
+[ $# -ge 1 ] && [ $# -le 2 ] || die "usage: sh tools/compare-official.sh <php version: 5.6 7.4 8.1 8.2 8.3 8.4 8.5> [<git ref of this tree>]"
 V="$(printf '%s' "$1" | tr -d .)"
 ref="${2:-}"
 
 # The base commits of the PHP versions (php-src freebsd/targets.conf has them
 # short; the full ones: azsupport ports/freebsd/README.md), in the order of the
 # versions (the nearest higher version of the PORTS-SPEC rule is the next one)
-VERSIONS="56 74 81 82 83 84"
+VERSIONS="56 74 81 82 83 84 85"
 base_commit() {
     case "$1" in
     56) echo d2c06ef5efae04d669797eca655404f0cba5a24b ;;
@@ -91,6 +91,7 @@ base_commit() {
     82) echo 438e512499a99559cf18ba9119dc3a534af3b2a4 ;;
     83) echo eb0100f974b604825fd8aee7656233586e1f3827 ;;
     84) echo 1a235373d2661c911465f1ad1f50b5f0e2a1ba42 ;;
+    85) echo b786be424cfd33727daedcac70916d83bcbcbc85 ;;
     *) return 1 ;;
     esac
 }
@@ -121,7 +122,7 @@ pecl_candidates() { # <category> <module>
     esac
 }
 
-commit="$(base_commit "$V")" || die "no PHP version $1 (5.6 7.4 8.1 8.2 8.3 8.4)"
+commit="$(base_commit "$V")" || die "no PHP version $1 (5.6 7.4 8.1 8.2 8.3 8.4 8.5)"
 [ -n "${OFFICIAL_COMMIT:-}" ] && commit="$OFFICIAL_COMMIT"
 VD="${V%?}.${V#?}"
 command -v git > /dev/null 2>&1 || die "no git (the official tree is read with git)"
