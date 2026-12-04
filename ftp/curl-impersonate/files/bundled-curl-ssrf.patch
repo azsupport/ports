@@ -1,0 +1,98 @@
+Description: CVE-2026-144579: the SSRF protection of the redirects in the safe mode
+ (CURLFOLLOW_SAFE, allow_redirects="safe" of curl_cffi) took 0.0.0.0/8 and the IPv4
+ addresses inside IPv6 (::ffff:0:0/96 mapped, ::/96 with :: and ::1, 64:ff9b::/96
+ NAT64) for outside ones, so a redirect to 0.0.0.0 or ::ffff:127.0.0.1 still reached
+ the loopback services and the metadata of a cloud: is_internal_ip() of the patch of
+ curl-impersonate takes them as internal (curl_cffi 0.15.0 to 0.17.0, curl-impersonate
+ 2.3.3 and its main of 04.12.2026 have no fix).
+Origin: azsupport, on the patches/curl.patch of curl-impersonate 2.3.3 (lib/cf-socket.c).
+ Appended to patches/curl.patch by the port, after its own hunk of lib/cf-socket.c.
+
+--- a/lib/cf-socket.c
++++ b/lib/cf-socket.c
+@@ -1182,42 +1182,61 @@
+   return CURLE_OK;
+ }
+ 
++static bool is_internal_ipv4(unsigned int addr)
++{
++  /* 0.0.0.0/8: "this network"; a connect to 0.0.0.0 reaches the host
++     itself (CVE-2026-144579) */
++  if((addr >> 24) == 0)
++    return TRUE;
++  /* 127.0.0.0/8 */
++  if((addr >> 24) == 127)
++    return TRUE;
++  /* 10.0.0.0/8 */
++  if((addr >> 24) == 10)
++    return TRUE;
++  /* 172.16.0.0/12 */
++  if((addr >> 20) == 0xac1) /* 172.16-31 */
++    return TRUE;
++  /* 192.168.0.0/16 */
++  if((addr >> 16) == 0xc0a8)
++    return TRUE;
++  /* 169.254.0.0/16 */
++  if((addr >> 16) == 0xa9fe)
++    return TRUE;
++  return FALSE;
++}
++
+ static bool is_internal_ip(const char *ip, int family)
+ {
+   if(family == AF_INET) {
+     unsigned int addr;
+     if(1 != curlx_inet_pton(AF_INET, ip, &addr))
+       return FALSE;
+-    addr = ntohl(addr);
+-    /* 127.0.0.0/8 */
+-    if((addr >> 24) == 127)
+-      return TRUE;
+-    /* 10.0.0.0/8 */
+-    if((addr >> 24) == 10)
+-      return TRUE;
+-    /* 172.16.0.0/12 */
+-    if((addr >> 20) == 0xac1) /* 172.16-31 */
+-      return TRUE;
+-    /* 192.168.0.0/16 */
+-    if((addr >> 16) == 0xc0a8)
+-      return TRUE;
+-    /* 169.254.0.0/16 */
+-    if((addr >> 16) == 0xa9fe)
+-      return TRUE;
++    return is_internal_ipv4(ntohl(addr));
+   }
+ #ifdef USE_IPV6
+   else if(family == AF_INET6) {
+     unsigned char addr[16];
++    static const unsigned char compat[12] = {
++      0,0,0,0, 0,0,0,0, 0,0,0,0
++    };
++    static const unsigned char mapped[12] = {
++      0,0,0,0, 0,0,0,0, 0,0,0xff,0xff
++    };
++    static const unsigned char nat64[12] = {
++      0,0x64,0xff,0x9b, 0,0,0,0, 0,0,0,0
++    };
+     if(1 != curlx_inet_pton(AF_INET6, ip, addr))
+       return FALSE;
+-    /* ::1/128 */
+-    {
+-      static const unsigned char loopback[16] = {
+-        0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1
+-      };
+-      if(!memcmp(addr, loopback, 16))
+-        return TRUE;
+-    }
++    /* an IPv4 address inside ::/96 (:: and ::1 among them), ::ffff:0:0/96
++       (mapped) and 64:ff9b::/96 (NAT64): the rules of IPv4
++       (CVE-2026-144579) */
++    if(!memcmp(addr, compat, 12) || !memcmp(addr, mapped, 12) ||
++       !memcmp(addr, nat64, 12))
++      return is_internal_ipv4(((unsigned int)addr[12] << 24) |
++                              ((unsigned int)addr[13] << 16) |
++                              ((unsigned int)addr[14] << 8) |
++                              (unsigned int)addr[15]);
+     /* fc00::/7 - unique local */
+     if((addr[0] & 0xfe) == 0xfc)
+       return TRUE;
