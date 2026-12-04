@@ -8,6 +8,20 @@ Elasticsearch, Rocket.Chat, Node.js, Python, Ruby, curl and the rest: <!--n:pack
 
 Not affiliated with the FreeBSD Project. Provided as is, without warranty, by [aZsupport.com](https://azsupport.com).
 
+## Contents
+
+- [Why](#why)
+- [What you get](#what-you-get)
+- [Quick start](#quick-start)
+- [What it is](#what-it-is)
+- [The packages](#the-packages)
+- [The ports](#the-ports)
+- [The layout of PHP on a server](#the-layout-of-php-on-a-server)
+- [A server and the repository azsupport](#a-server-and-the-repository-azsupport)
+- [How it is built](#how-it-is-built)
+- [The rules of the ports](#the-rules-of-the-ports)
+- [Credits and licenses](#credits-and-licenses)
+
 ## Why
 
 The official FreeBSD packages are made for every machine: the baseline amd64 processor, the quarterly branch, the
@@ -52,17 +66,6 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
 
 `azsupport-ports.sh --repo` takes the level of the processor, installs the key of the repository and writes
 `/usr/local/etc/pkg/repos/azsupport.conf`; the same [by hand](#a-server-and-the-repository-azsupport).
-
-## Contents
-
-- [What it is](#what-it-is)
-- [The packages](#the-packages)
-- [The ports](#the-ports)
-- [The layout of PHP on a server](#the-layout-of-php-on-a-server)
-- [A server and the repository azsupport](#a-server-and-the-repository-azsupport)
-- [How it is built](#how-it-is-built)
-- [The rules of the ports](#the-rules-of-the-ports)
-- [Credits and licenses](#credits-and-licenses)
 
 ## What it is
 
