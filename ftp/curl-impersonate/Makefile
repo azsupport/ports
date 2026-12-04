@@ -28,7 +28,10 @@
 # - the fixes these lack (files/bundled-*.patch): nghttp2 CVE-2026-27135 (upstream
 #   943b64c and 5c7df8f of 1.68.1, as RHEL 10 and Debian 13 carry them), ngtcp2
 #   CVE-2026-40170 (upstream 708a764 of 1.22.1: qlog, which curl writes with QLOGDIR),
-#   and in curl the conncache fix of ftp/curl (upstream ef6b17c, after 8.23.0). The end
+#   in curl the conncache fix of ftp/curl (upstream ef6b17c, after 8.23.0), and
+#   CVE-2026-144579 (the SSRF protection of the redirects in the safe mode let
+#   0.0.0.0 and the IPv4 addresses inside IPv6 through: bundled-curl-ssrf.patch, ours,
+#   no fix upstream on 04.12.2026; ftp/py-curl-cffi 0.17.0 links this library). The end
 #   of the ALPN selection without the HTTPS record (curl 228bd15, curl-impersonate
 #   e600127) and an empty value in the h3 settings string taken as a QUIC transport
 #   parameter of length zero (ec2a2317f14f), which this port carried on 2.3.2, are in
@@ -129,6 +132,7 @@ post-patch:
 	${CP} ${FILESDIR}/bundled-nghttp2.patch ${WRKSRC}/patches/nghttp2.patch
 	${CAT} ${FILESDIR}/bundled-ngtcp2.patch >> ${WRKSRC}/patches/ngtcp2.patch
 	${CAT} ${FILESDIR}/bundled-curl.patch >> ${WRKSRC}/patches/curl.patch
+	${CAT} ${FILESDIR}/bundled-curl-ssrf.patch >> ${WRKSRC}/patches/curl.patch
 
 # the headers of c-ares, brotli, zstd, libidn2 and libpsl of azsupport and of zlib of the base
 # system alone in a directory of the work: no other header of azsupport or of /usr/include (the
