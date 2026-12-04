@@ -1,0 +1,3 @@
+The FastCGI Process Manager (FPM) of PHP 8.5 of azsupport/php-src: sbin/php85-fpm, its
+configuration in etc/php85 and the rc.d script php85_fpm, with the profiles of
+php85-profile; php.ini and the modules are those of php85.

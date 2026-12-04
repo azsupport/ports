@@ -1,0 +1,9 @@
+OpenSwoole with OpenSSL: the module openswoole of php85-openswoole built
+with the OpenSSL of the base system (its SSL and TLS: SWOOLE_SSL, HTTPS,
+WSS), with php85-mysqlnd-openssl instead of php85-mysqlnd; its ini comes
+with its line commented out, as that of php85-openswoole. The same files
+as php85-openswoole: install one of the two.
+
+PECL openswoole for php85 of azsupport/ports, built from ext/openswoole
+of the release tarball of azsupport/php-src, which bundles it:
+lib/php/20240924/openswoole.so, loaded by its ini in etc/php85/conf.d.
