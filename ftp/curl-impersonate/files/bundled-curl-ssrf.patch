@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 Description: CVE-2026-144579: the SSRF protection of the redirects in the safe mode
  (CURLFOLLOW_SAFE, allow_redirects="safe" of curl_cffi) took 0.0.0.0/8 and the IPv4
  addresses inside IPv6 (::ffff:0:0/96 mapped, ::/96 with :: and ::1, 64:ff9b::/96

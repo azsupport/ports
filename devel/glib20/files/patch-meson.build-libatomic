@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 GLib links libatomic wherever -latomic links, and names it in Libs.private
 of glib-2.0.pc. GCC 16, which builds this port (USES=azgcc), has libatomic
 everywhere; clang and lld of the other ports have none: net-im/rocketchat8,

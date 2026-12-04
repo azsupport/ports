@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 One Vary line (aZ, 22.11.2026): see patch-src_http_ngx__http__core__module.c.
 
 No "Server" line of nginx itself (aZ, 22.11.2026): NGX_HTTP_AZ_SERVER, 1 unless the

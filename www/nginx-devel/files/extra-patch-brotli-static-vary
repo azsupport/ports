@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 brotli_static on set the Vary flag before it looked for the .br file, so with
 gzip_vary on every answer of the location had "Vary: Accept-Encoding", images and
 videos without a .br among them (a copy for each Accept-Encoding in a cache): the

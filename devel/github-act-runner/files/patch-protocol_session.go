@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 --- protocol/session.go.orig
 +++ protocol/session.go
 @@ -210,6 +210,10 @@

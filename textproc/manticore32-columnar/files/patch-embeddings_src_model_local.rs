@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 The ONNX model (OnnxEmbeddingModel, its session) only with the feature onnx; without
 it a model with ONNX weights only gives an error that says so.
 

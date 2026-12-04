@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 The default config of the programs: /usr/local/etc/manticore.conf (aZ, 16.11.2026),
 not /usr/local/etc/manticoresearch/manticore.conf.
 

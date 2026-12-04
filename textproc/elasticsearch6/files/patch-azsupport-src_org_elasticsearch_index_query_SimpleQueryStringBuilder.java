@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 Description: a simple query string nested too deeply is a request error (400), not the end of the node: simple_query_string with 15000 nested brackets took its parser past the end of the stack; the StackOverflowError reached the handler of uncaught errors, which ends the node.
 Origin: azsupport; Elasticsearch 8.19.19 does the same (https://github.com/elastic/elasticsearch/pull/152385), its code is not under the Apache License 2.0 of 6.8.23, so this one is ours
 

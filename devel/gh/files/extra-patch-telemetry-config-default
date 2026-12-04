@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 Description: the default of the config option telemetry "disabled", not "enabled":
  the patch of Fedora (extra-patch-telemetry-opt-in) takes "enabled" for an opt-in, and
  with no telemetry in the config file gh takes the default of the option, so without

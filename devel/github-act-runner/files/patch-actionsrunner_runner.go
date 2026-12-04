@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 --- actionsrunner/runner.go.orig
 +++ actionsrunner/runner.go
 @@ -150,6 +150,7 @@

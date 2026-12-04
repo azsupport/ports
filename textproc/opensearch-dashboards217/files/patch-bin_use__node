@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 --- bin/use_node.orig	2026-11-12 12:00:00 UTC
 +++ bin/use_node
 @@ -45,7 +45,8 @@
