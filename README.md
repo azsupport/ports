@@ -1,10 +1,11 @@
 # azsupport/ports
 
+**English** · [Русский](README.ru.md)
+
 **FreeBSD 15 packages for production servers: fresh, hardened, tested and built for the processor.**
 PHP 5.6 to 8.4 with all their extensions, nginx with Lua and its modules, FFmpeg, ImageMagick, OpenSearch,
 Elasticsearch, Rocket.Chat, Node.js, Python, Ruby, curl and the rest: <!--n:packages-->703 packages<!--/n--> in the signed pkg repository
 **azsupport**, built from this tree, so that nothing is built on a server.
-[README.ru.md](README.ru.md): по-русски.
 
 Not affiliated with the FreeBSD Project. Provided as is, without warranty, by [aZsupport.com](https://azsupport.com).
 
