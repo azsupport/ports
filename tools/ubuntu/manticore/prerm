@@ -1,0 +1,20 @@
+#!/bin/sh
+# prerm of @PKG@: on removal the searchd of the units stopped and the units disabled, and
+# the config removed when it is still the sample; not on an upgrade (postinst restarts them).
+# aZsupport.com, https://azsupport.com
+set -e
+c=/usr/local/etc/manticore.conf
+case "$1" in
+    remove)
+        if [ -d /run/systemd/system ]; then
+            systemctl stop manticore.service 'manticore@*.service' || :
+        fi
+        u="$(cd /etc/systemd/system 2> /dev/null && ls -d -- */manticore@*.service 2> /dev/null | sed 's|.*/||' | sort -u | tr '\n' ' ')"
+        # shellcheck disable=SC2086
+        systemctl disable manticore.service $u > /dev/null 2>&1 || :
+        if [ -f "$c" ] && cmp -s "$c" "$c.sample"; then
+            rm -f "$c"
+        fi
+        ;;
+esac
+exit 0
