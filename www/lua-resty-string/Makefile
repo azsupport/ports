@@ -4,6 +4,7 @@
 # www/lua-resty-http needs: its resty/http_connect.lua takes to_hex of resty.string
 # when it loads, and require "resty.http" fails without it (servers-test.sh, run
 # 43768809488 of 15.11.2026).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	lua-resty-string
 DISTVERSIONPREFIX=	v

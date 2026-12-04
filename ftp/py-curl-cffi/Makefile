@@ -7,6 +7,7 @@
 # 0.17.x (yt_dlp/networking/_curlcffi.py; its release builds pin 0.17.0). Its
 # dependencies as the official port has them: py312-cffi and py312-certifi official
 # packages, py312-wheel ours.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	ftp/py-curl-cffi
 

@@ -86,6 +86,7 @@
 # nodejs/node 554fff40f0) fixes the check of header values in its SIMD code of
 # arm64 (NEON) and WebAssembly; the C and SSE4.2 code of amd64 parses as 9.4.3
 # does, the llhttp of www/llhttp (a differential fuzzing of the two, 12.11.2026).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	node
 PORTVERSION=	${NODEJS_PORTVERSION}

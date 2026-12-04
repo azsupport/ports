@@ -3,6 +3,7 @@
 # PHP 5.6 instead of the one the fork bundles, the only user of PCRE1 here (aZ,
 # 10.11.2026). Its defaults: JIT, STACK_RECURSION, pcretest without line editing;
 # with one fix the release lacks (files/patch-name-table).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	devel/pcre
 # the name table of a compiled pattern initialised (Fedora's fix; no release of

@@ -7,6 +7,7 @@
 # share/php83/fpm/status.html; the rc.d script php83_fpm (php83_fpm_enable, the
 # profiles of php83-profile: php83_fpm_profiles). php.ini and the modules are those of
 # php83, which it needs.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 CATEGORIES=	www devel
 

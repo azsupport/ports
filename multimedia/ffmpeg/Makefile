@@ -12,6 +12,7 @@
 # (files/ffmpeg-nonfree.conf, --enable-nonfree; AZSUPPORT_FFMPEG_ENV below), one ffmpeg in the
 # place of a separate nonfree port (aZ, 16.11.2026: the nonfree part goes when he moves
 # to open libraries, within a month); its package is published on his responsibility.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	ffmpeg
 DISTVERSION=	9.1

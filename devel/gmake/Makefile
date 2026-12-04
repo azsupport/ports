@@ -5,6 +5,7 @@
 # build tool (AZSUPPORT_TOOLS_OFFICIAL of tools/build.sh), so this port builds nothing else
 # again; the ports that run with it (RUN_DEPENDS of www/npm-node18 and www/npm-node24:
 # node-gyp) get this one.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	devel/gmake
 

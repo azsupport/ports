@@ -14,6 +14,7 @@
 # 1: enabled. A module of PHP NN also names apache24 when libexec/apache24/libphp<NN>.so
 # is there (phpNN-apache). Nothing is printed when no such service is enabled. The
 # sandbox of pkg (capsicum): it reads files of the root of pkg only, runs nothing.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 description: "the commands that restart the services of the packages of azsupport of this transaction"
 path_glob: [ "/usr/local/share/azsupport/services/*" ]
 trigger: {

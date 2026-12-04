@@ -2,6 +2,7 @@
 # azsupport-services), a name a line: each rc.d script; php_fpm<NN> for the modules of PHP NN
 # (etc/php<NN>/conf.d, lib/php/<API>); nginx for libexec/nginx; apache24 for
 # libexec/apache24 (its modules, mod_php<NN>). p: the prefix with a slash at its end.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 BEGIN {
 	api["20131226"] = "56"; api["20190902"] = "74"; api["20210902"] = "81"
 	api["20220829"] = "82"; api["20230831"] = "83"; api["20240924"] = "84"

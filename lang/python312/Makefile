@@ -45,6 +45,7 @@
 # The version is that of the official port: Mk/Uses/python.mk reads its
 # Makefile.version after the one here, which (with distinfo and pkg-plist) is of
 # that version; the port says IGNORE when the official tree is at another one.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	python
 DISTVERSION=	${PYTHON_DISTVERSION}

@@ -55,6 +55,7 @@
 # lib/libcurl-impersonate.so, bin/curl-impersonate-config,
 # libdata/pkgconfig/libcurl-impersonate.pc), so that ftp/py-curl-cffi, the official port
 # as it is (ours: Mk/azsupport-official.mk), builds on it.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	curl-impersonate
 DISTVERSIONPREFIX=	v

@@ -8,6 +8,7 @@
 # the official default. Makefile.options is the file of the official port at the
 # pinned commit, as it is: the official Makefile includes it from ${.CURDIR}, the
 # directory of this port.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 # files/extra-patch-libopendkim_dkim.c-d-tag: the check of "d=" of upstream after 2.10.3
 # (14d54524e0a9), as Debian carries it (the patches of the distributions reviewed on

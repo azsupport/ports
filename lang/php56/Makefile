@@ -94,6 +94,7 @@
 # first), PORTREVISION, CATEGORIES?=, MASTER_SITES, DISTNAME (without
 # DISTVERSION), DIST_SUBDIR, distinfo (through MASTERDIR), MAINTAINER, WWW,
 # LICENSE, USES (azgcc cpe tar:xz), PHP_VER (56) and AZSUPPORT_XML2_CONFIG.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	php56
 DISTVERSION?=	5.6.40

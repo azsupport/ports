@@ -11,6 +11,7 @@
 # libssh2 of azsupport for the options off; OpenSSL and zlib of the base system (the
 # official one takes libxml2 and sqlite3 of the ports). With the fix of openSUSE for
 # IOFile::getLine() (files/patch-src_IOFile.cc; aZ, 16.11.2026).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	aria2
 PORTVERSION=	1.37.0

@@ -32,6 +32,7 @@
 #
 # A profile name and a module name are [a-z0-9_]+. AZSUPPORT_PHP_PREFIX takes the
 # place of %%PREFIX%% (for tests only).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 v=%%PHP_VER%%

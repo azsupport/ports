@@ -4,6 +4,7 @@
 # desktop; 12.11.2026: on 21, the one JDK of this tree): JAVA_VERSION 21, and
 # bin/ant runs its java by default (there is no javavmwrapper, so no
 # /usr/local/bin/java; JAVACMD still chooses another).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	devel/apache-ant
 JAVA_VERSION=	21

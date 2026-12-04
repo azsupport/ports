@@ -3,6 +3,7 @@
 # net/rclone (its build with cmount). With the fix of libfuse #571 that 2.9.9 lacks
 # (aZ, 16.11.2026): files/patch-lib_fuse.c (EXTRA_PATCHES, after the patches of the
 # official port).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	filesystems/fusefs-libs
 # and the length of sysctlbyname() of lib/mount_bsd.c a size_t, not an unsigned

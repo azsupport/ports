@@ -25,6 +25,7 @@
 # 19, run 45900388811: GCC 16 -5.1%, clang 23 -2.1% by the median, GCC 16 faster than clang
 # 23 by 3.1%, clear in 2 of 2. libunbound.so by libtool, which leaves the -pie of LDFLAGS
 # out of the link of a shared library.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	unbound
 DISTVERSION=	1.26.2

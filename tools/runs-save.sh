@@ -34,6 +34,7 @@
 # last minutes: the packages work/queue/made-* names, from the files the VM gave back.
 # A failure here never touches the build: it goes into the log of this script (build.yml
 # shows its end) and the package is tried again the next time.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 part="${1:?usage: sh tools/runs-save.sh <part> [<minutes>]}"

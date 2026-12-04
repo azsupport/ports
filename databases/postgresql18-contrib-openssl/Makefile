@@ -2,6 +2,7 @@
 # azsupport/ports with the OpenSSL of the base system: pgcrypto and sslinfo too
 # (databases/postgresql18-contrib: the rest); with the client
 # postgresql18-client-openssl; one of the two.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 COMMENT=	The contrib utilities from the PostgreSQL distribution, with OpenSSL (of azsupport/ports)
 

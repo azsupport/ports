@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/tcl.sh: the group tcl of tools/prog-bench.sh (sourced by it): Tcl 8.6.18,
 # the last release of Tcl 8.6, as lang/tcl86 builds it (the official port of the pinned
 # freebsd-ports f8c5246e24: its distinfo, its five patches from raw.githubusercontent.com,

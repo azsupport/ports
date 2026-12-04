@@ -13,6 +13,7 @@
 # every name has an address that answers, 1 otherwise (the caller tries again); what it
 # finds goes to the output. The chroots of tools/build.sh copy /etc, so their pkg takes
 # the same addresses.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 hosts="pkgmir.geo.freebsd.org"
 for t in $(host -t SRV _https._tcp.pkg.FreeBSD.org 2> /dev/null |

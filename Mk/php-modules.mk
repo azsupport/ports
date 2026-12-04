@@ -17,6 +17,7 @@
 # loads conf.d in the order of the names), where the rule of php.mk (20 for a
 # module that needs no other one, 30 with USE_PHP) is not that of ext.conf: the
 # PHP_MOD_PRIO of the official lang/php74/Makefile.ext.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 bcmath_DEPENDS=		math/php${PHP_VER}-bcmath
 bz2_DEPENDS=		archivers/php${PHP_VER}-bz2

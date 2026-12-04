@@ -7,6 +7,7 @@
 # path /usr/local/azsupport/lib). The official Makefile assigns BUILD_DEPENDS,
 # LIB_DEPENDS and RUN_DEPENDS, so after it: libffi of azsupport to build and to run, no
 # devel/libffi. post-stage checks what the extension links.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	devel/py-cffi
 

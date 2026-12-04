@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 #
 # Mk/azsupport-cc-names.sh: the compilers of the build, named in the text files of a
 # package, named as those of the base system: cc, c++ and cpp, and ar, nm, ranlib and ld,

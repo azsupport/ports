@@ -3,6 +3,7 @@
 # server of the I/O logs of other hosts) and SSL (TLS for that server only) (aZ,
 # 10.11.2026); with the fixes of CVE-2026-96512 (11.11.2026), CVE-2026-35535 and of
 # @includedir (12.11.2026).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	security/sudo
 OPTIONS_EXCLUDE=	AUDIT LOGSRVD NLS SSL

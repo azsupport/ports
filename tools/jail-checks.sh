@@ -76,6 +76,7 @@
 # outputs of the tests to results/tests/ (private: only to azsupport/azsupport); this
 # script prints nothing of a test but its name and outcome.
 # Exit status: 0 every check passed (or its FAIL does not keep the publish), 1 not.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 top="$(cd "$(dirname "$0")/.." && pwd -P)"

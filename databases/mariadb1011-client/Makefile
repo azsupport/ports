@@ -1,6 +1,7 @@
 # databases/mariadb1011-client: the client of the MariaDB 10.11 of azsupport/ports
 # (databases/mariadb1011-server: the options, the libraries of our ports, the
 # socket /tmp/mysql.sock), in the place of the official one (aZ, 10.11.2026).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	mariadb
 PKGNAMESUFFIX=	1011-client

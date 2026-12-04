@@ -4,6 +4,7 @@
 # into a directory of the application (bundle config set path), and bundler/setup,
 # through which Phusion Passenger loads an application with a Gemfile (aZ,
 # 20.11.2026). No options.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	sysutils/rubygem-bundler
 

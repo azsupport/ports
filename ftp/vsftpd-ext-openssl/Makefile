@@ -3,6 +3,7 @@
 # system) and RC_SCRIPT, as the package vsftpd-ext-openssl (the official port
 # names it vsftpd-ext-ssl); the same files as vsftpd-ext (aZ, 10.11.2026), the
 # same fixes (12.11.2026).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	ftp/vsftpd-ext
 PKGNAMESUFFIX=	-openssl

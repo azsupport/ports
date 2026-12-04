@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/tbcload.sh: the group tbcload of tools/prog-bench.sh (sourced by it):
 # tbcload 1.7 (lang/tcl86-tbcload: lib/tbcload of ActiveState/teapot at da0dc90) built by each
 # compiler as the port builds it (its patches; TEA: no -O2 of its own after the CFLAGS,

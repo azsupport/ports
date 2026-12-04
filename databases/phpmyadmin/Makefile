@@ -8,6 +8,7 @@
 # dependency: our phpXY-mysqli and phpXY-mysqli-openssl install the same mysqli.so,
 # one of the two goes with it. One phpMyAdmin on a server: each package installs into
 # www/phpMyAdmin (CONFLICTS_INSTALL of the official port).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	databases/phpmyadmin
 PHP_VER=	56

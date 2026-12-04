@@ -26,6 +26,7 @@
 #   the .pc of GLib) and its run path (its directory has no hints of ldconfig).
 #
 # Only the ports that include it read this file: a change of it builds them again.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_LIBS_DIR=		${WRKDIR}/azsupport-libs
 AZSUPPORT_LIBS_PKG_CONFIG_LIBDIR=	${AZSUPPORT_LIBS_DIR}/pkgconfig:${WRKDIR}/.pkgconfig:${LOCALBASE}/libdata/pkgconfig:${LOCALBASE}/share/pkgconfig:/usr/libdata/pkgconfig

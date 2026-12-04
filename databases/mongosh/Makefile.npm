@@ -10,6 +10,7 @@
 # GHSA-g3hv-75wg-m249), with path-scurry 3.0.0 (glob 14) and
 # @isaacs/nonrecursive-glob-match 1.1.0 (minimatch 11): none of the modules in the
 # advisory database of npm (19.11.2026).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 MONGOSH_NPM=	.:mongosh:2.14.3 \
 		node_modules/@mongosh/cli-repl:@mongosh/cli-repl:2.14.3 \

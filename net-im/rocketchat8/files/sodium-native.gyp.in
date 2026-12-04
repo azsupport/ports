@@ -1,6 +1,7 @@
 # The node-gyp build of sodium-native of net-im/rocketchat8 in the place of its CMake
 # one, which fetches libsodium from git at build time: binding.c and its extensions,
 # with the libsodium the port builds (static, PIC), as its CMakeLists.txt does.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 {
   'targets': [
     {

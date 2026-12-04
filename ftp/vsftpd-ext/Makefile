@@ -4,6 +4,7 @@
 # of CVE-2021-3618, CVE-2026-119567, CVE-2026-119568, CVE-2015-1419 (the rest of it)
 # and of deny_file, and that of Debian for PAM modules that start processes
 # (12.11.2026).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	ftp/vsftpd-ext
 OPTIONS_SLAVE=	RC_SCRIPT

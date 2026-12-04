@@ -13,6 +13,7 @@
 # (Debian, as Gentoo has them), options=no-timeout of "chassis bootparam" (Debian,
 # files/patch-chassis-bootparam), and the time of a timestamp of "sel get", which
 # printed its date twice (upstream after 1.8.19, as Ubuntu; files/extra-patch-*).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	ipmitool
 PORTVERSION=	1.8.19

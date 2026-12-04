@@ -5,6 +5,7 @@
 # jansson; aZ: «да, выключить»). With two fixes of upstream after 0.96 (see the
 # files): CVE-2026-14461, a buffer overrun of the ASN lookup (as Debian carries it),
 # and no privileged source port of the UDP probes of the setuid mtr-packet.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 FLAVOR=		nox11
 AZSUPPORT_OFFICIAL=	net/mtr
