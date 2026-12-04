@@ -956,23 +956,63 @@ jobs:
           # 44530940378, 19.11.2026: the publish stopped halfway through the old files, the
           # release left without some packages its catalog names), and the file may be gone
           # all the same: again up to five times, done once the release has it no more
+          rid="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .id)"
+          # the files of the release with their ids, one list: a file away is then one
+          # request (gh release delete-asset fetched the release again for each one)
+          assets_of() {
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$rid/assets?per_page=100" \
+              --jq '.[] | "\(.id) \(.name)"' < /dev/null > "$AZSUPPORT_RUNS_STATE/release-assets.txt"
+          }
           drop_asset() {
             for t in 1 2 3 4 5; do
-              gh release delete-asset "$tag" "$1" --repo "$GITHUB_REPOSITORY" -y && return 0
-              gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep -qxF "$1" || return 0
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$1" < /dev/null > /dev/null && return 0
+              gh api "repos/$GITHUB_REPOSITORY/releases/assets/$1" < /dev/null > /dev/null 2>&1 || return 0
               sleep $((t * 10))
             done
-            echo "::warning title=publish::$1 not deleted from $tag"
+            echo "::warning title=publish::$2 not deleted from $tag"
             return 1
           }
-          have="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name')"
+          # the requests of the API of GitHub the token has left of its hour, against those
+          # the publish needs: one that runs out of them halfway leaves the release broken
+          # (run 47235783338 of build-jail.yml, 04.12.2026: the publish of x86-64-v3 took the
+          # old files of its release away, then got HTTP 403 "API rate limit exceeded for
+          # installation" after 440 of its 447 packages, the publish of x86-64-v2 having
+          # spent the hour, and left the old catalog with 445 of its packages gone). So the
+          # old files go away only with twice what the publish needs left (the other level
+          # publishes in the same hour), at most the whole hour; else it waits for the reset.
+          api_wait() {
+            while :; do
+              l="$(gh api rate_limit --jq '.resources.core | "\(.limit) \(.remaining) \(.reset)"' < /dev/null 2> /dev/null)" || l=""
+              # shellcheck disable=SC2086
+              set -- "$1" $l
+              if [ $# -ne 4 ]; then
+                echo "::warning title=publish::no rate limit of the API of GitHub (gh api rate_limit): the publish goes on"
+                return 0
+              fi
+              [ "$1" -le "$2" ] || echo "::warning title=publish::the publish needs about $1 requests of the API of GitHub, more than the $2 of an hour"
+              w=$(($1 * 2)); [ "$w" -le "$2" ] || w="$2"
+              if [ "$3" -ge "$w" ]; then
+                echo "the API of GitHub: $3 of the $2 requests of the hour left, the publish needs about $1"
+                return 0
+              fi
+              s=$(($4 - $(date +%s) + 30)); [ "$s" -ge 30 ] || s=30
+              echo "the API of GitHub: $3 of the $2 requests of the hour left, the publish needs about $1 and keeps as many for the other level: it waits $s s, past the reset"
+              sleep "$s"
+            done
+          }
+          assets_of || { echo "::error title=publish::no list of the files of the release $tag: not published"; exit 1; }
+          have="$(awk '{ print $2 }' "$AZSUPPORT_RUNS_STATE/release-assets.txt")"
           nhave="$(printf '%s\n' "$have" | grep -c . || :)"
           nnew="$(ls "$dir" | while read -r f; do printf '%s\n' "$have" | grep -qxF "$f" || echo "$f"; done | grep -c . || :)"
+          nold="$(printf '%s\n' "$have" | while read -r a; do [ -z "$a" ] || [ -e "$dir/$a" ] || echo "$a"; done | grep -c . || :)"
+          # a request for each old file away, for each new file up and for the release
+          # fetched for each batch of 20, the catalog and the lists of the files
+          api_wait $((nold + nnew + nnew / 20 + 50))
           if [ $((nhave + nnew)) -gt 1000 ]; then
             echo "the release has $nhave files and lacks $nnew of this repository: over 1000, its old files away first"
-            for a in $have; do
-              [ -e "$dir/$a" ] || drop_asset "$a" || :
-            done
+            while read -r id a; do
+              [ -e "$dir/$a" ] || drop_asset "$id" "$a" || :
+            done < "$AZSUPPORT_RUNS_STATE/release-assets.txt"
           fi
           # the packages first, the catalog of pkg repo last (the files that are not
           # <name>-<version>.pkg), then away with what the repository has no more.
@@ -982,7 +1022,6 @@ jobs:
           # went over the 1000 requests an hour of GITHUB_TOKEN (run 44624023922,
           # 19.11.2026: 617 packages uploaded again for 11 new ones, then HTTP 403 "API
           # rate limit exceeded for installation" once the catalog was up)
-          rid="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .id)"
           gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$rid/assets?per_page=100" \
             --jq '.[] | "\(.name) \(.digest)"' > "$AZSUPPORT_RUNS_STATE/release-digests.txt"
           pk="$(ls "$dir" | grep -E '^[^/]+-[0-9][^/]*\.pkg$' | while read -r f; do
@@ -1014,9 +1053,10 @@ jobs:
           # shellcheck disable=SC2046
           up_batch $(ls -d "$dir"/* | grep -v -E '/[^/]+-[0-9][^/]*\.pkg$') ||
             { echo "::error title=publish::the catalog not uploaded"; exit 1; }
-          for a in $(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name'); do
-            [ -e "$dir/$a" ] || drop_asset "$a" || :
-          done
+          assets_of || :
+          while read -r id a; do
+            [ -e "$dir/$a" ] || drop_asset "$id" "$a" || :
+          done < "$AZSUPPORT_RUNS_STATE/release-assets.txt"
           # every file of the repository is in the release under its own name
           have="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name')"
           for f in $(ls "$dir"); do
