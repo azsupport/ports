@@ -8,7 +8,7 @@
 # same sources with the same flags (aZ, 17.11.2026: which programs besides PHP are faster
 # with GCC; 26.11.2026 20:49: «сделай замер всего для нашего гцц 16.2, для базового цланг
 # и нашего цланг 23 … Все дерево портов наше проверь»). PB_VARIANTS: the variants (default
-# "clang19 clang23 gcc16"; clang19 first, the base of the comparison). The workflow
+# "clang19 clang23 gcc16"; the first is the base of the comparison). The workflow
 # .github/workflows/prog-bench.yml runs it in a FreeBSD VM, a job per group.
 #
 # tools/prog-bench.sh <group> build <variant>: only the builds of the group by one
@@ -31,6 +31,14 @@
 #            for C (GCC 15 and later default to C23), -fno-semantic-interposition (for C++ too:
 #            with -fPIC GCC would not inline the exported functions); it assembles and links
 #            with the binutils of the ports (USE_BINUTILS of bsd.gcc.mk)
+#   <compiler>-nnpc  clang19-nnpc, clang23-nnpc, gcc16-nnpc: that compiler with the flags below
+#            and those our builds have since 04.12.2026 after them (PB_NNPC_FLAGS, default
+#            -fno-delete-null-pointer-checks -Wformat -Werror=format-security: tools/make.conf.in
+#            and the build scripts of tools/), compared with the variant of the same compiler
+#            without them when that runs too, else with the base (aZ, 04.12.2026 23:34, of
+#            those flags: «может еще стоит замеры сделать? и сравнить со старыми?»). A build of
+#            it that fails is in the report (the lines of format-security of its log too), and
+#            the group goes on without that variant
 # The flags: those of the make.conf of our builds (tools/make.conf.in) for the level
 # x86-64-v3, with the protections of Mk/Features it turns on: -O3 -pipe
 # -fno-strict-aliasing -march=x86-64-v3, SSP_CFLAGS -fstack-protector-strong
@@ -44,10 +52,11 @@
 #   compress  zstd 1.5.7 (zstd -b), lz4 1.11.1 (lz4 -b), xxHash 0.8.4 (xxhsum -b),
 #             brotli 1.2.1 (brotli -q 5, 9, 11 and -d, timed); on 100 MB of the base
 #             system (a tar of /usr/include, /usr/bin and /usr/lib)
-#   redis     Redis 8.2.11: redis-server of each, redis-benchmark of clang19 (-P 16,
+#   redis     Redis 8.2.11: redis-server of each, redis-benchmark of the base (-P 16,
 #             6000000 requests a test: 2000000 took 1 to 2 seconds, spread 13-70%)
 #   postgresql PostgreSQL 18.7: pgbench -S and the TPC-B of pgbench (fsync off), and
-#             a query of generate_series, against the server of each
+#             a query of generate_series (pgbench and psql of the base), against the server
+#             of each
 #   python    Python 3.12.16 as lang/python312 (libpython3.12.so, LTO, no PIE,
 #             _FORTIFY_SOURCE=1): benchmarks of pyperformance (pure Python, --fast)
 #   magick    ImageMagick 7.1.2-35, ImageMagick 6.9.13-60, GraphicsMagick 1.3.49
@@ -63,9 +72,10 @@
 # the first one turning from round to round), the programs on the last CPU (cpuset), a
 # load generator on the others; nothing else at the same time. The report:
 # results/prog-bench/<group>.md, a table per program (the median of each variant, each
-# against clang19 in %: a minus is faster than clang19, for times and for rates alike; the
-# spread of each), and the raw values. A build that fails is in the report with the end of
-# its log, and the others are measured without it (clang19 failing ends the group).
+# against the base in %, a -nnpc variant against its compiler without the flags: a minus is
+# faster, for times and for rates alike; the spread of each), and the raw values. A build
+# that fails is in the report with the end of its log, and the others are measured without
+# it (the base failing ends the group; in this file's groups any variant but a -nnpc one).
 
 set -u
 group="${1:?usage: $0 <group> [<rounds>] | $0 <group> build <variant>}"
@@ -95,6 +105,21 @@ die() { say "FAIL: $*"; echo "FAIL: $*" >> "$out"; exit 1; }
 bfail() {
     { echo; echo "FAIL: $1, the last 40 lines of ${2##*/}:"; echo '```'; tail -n 40 "$2"; echo '```'; } >> "$out"
     tail -n 40 "$2" >&3
+    # a build of a -nnpc variant (<what> ends with the variant; the flags of PB_NNPC_FLAGS): the
+    # lines of its log of -Werror=format-security (with make -j they are seldom in its end), and
+    # the group goes on without that variant
+    _bv="${1##* }"
+    case "$_bv" in *-nnpc)
+        case " $variants_all " in *" $_bv "*)
+            if [ "$_bv" != "$base" ]; then
+                { echo; echo "the lines of format-security of ${2##*/} ($(grep -c 'format-security' "$2") lines):"; echo '```'
+                    grep -n 'format-security' "$2" | head -n 12 | cut -c1-400; echo '```'; } >> "$out"
+                variants="$(echo " $variants " | sed "s/ $_bv / /" | sed 's/^ *//; s/ *$//')"
+                say "FAIL: $1 (${2##*/}): the group goes on without $_bv"
+                return 1
+            fi ;;
+        esac ;;
+    esac
     die "$1 (${2##*/})"
 }
 ncpu="$(sysctl -n hw.ncpu)"
@@ -103,23 +128,41 @@ others="0-$((last - 1))"
 
 F="-O3 -pipe -fno-strict-aliasing -march=x86-64-v3 -fstack-protector-strong -fstack-clash-protection -fPIE -fPIC -D_FORTIFY_SOURCE=2"
 LF="-pie -Wl,-zrelro -Wl,-znow"
+# the flags of the -nnpc variants, after those of their compiler (the head)
+NNPC="${PB_NNPC_FLAGS:--fno-delete-null-pointer-checks -Wformat -Werror=format-security}"
 if [ "$mode" = build ]; then
     variants_all="$bvariant"
 else
-    variants_all="${PB_VARIANTS:-clang19 clang23 gcc16}"
-    case "$variants_all" in clang19|clang19\ *) ;; *) die "PB_VARIANTS: clang19 first ($variants_all)" ;; esac
+    # shellcheck disable=SC2086
+    variants_all="$(echo ${PB_VARIANTS:-clang19 clang23 gcc16})"
 fi
+for _v in $variants_all; do
+    case "$_v" in clang19|clang23|gcc16|clang19-nnpc|clang23-nnpc|gcc16-nnpc) ;;
+        *) die "PB_VARIANTS: unknown variant $_v (clang19 clang23 gcc16, each also as <compiler>-nnpc)" ;; esac
+done
+# the base of the comparison: the first variant
+base="${variants_all%% *}"
 variants="$variants_all"
+# the compilers of the variants (a -nnpc variant has that of its name)
+compilers="$(for _v in $variants_all; do echo "${_v%-nnpc}"; done | sort -u | tr '\n' ' ')"
+# cmp_of <variant>: the variant it is compared with: a -nnpc variant with its compiler without
+# the flags when that runs too, the others with the base
+cmp_of() {
+    case "$1" in *-nnpc)
+        case " $variants_all " in *" ${1%-nnpc} "*) echo "${1%-nnpc}"; return 0 ;; esac ;;
+    esac
+    echo "$base"
+}
 PATH0="$PATH"
 LLVM23=/usr/local/llvm23/bin
 gcc_bin="$(command -v gcc16 || :)"
 gxx_bin="$(command -v g++16 || :)"
-case " $variants " in *" gcc16 "*)
+case " $compilers " in *" gcc16 "*)
     [ -n "$gcc_bin" ] || die "no gcc16 (pkg install -r azsupport gcc16)"
     [ "$(pkg query %R gcc16 2> /dev/null)" = azsupport ] || die "gcc16 is not of the repository azsupport: $(pkg query '%n-%v of %R' gcc16 2> /dev/null)"
     "$gcc_bin" --version | head -n 1 | grep -q ' 16\.2\.0' || die "gcc16 is not our 16.2.0: $("$gcc_bin" --version | head -n 1)" ;;
 esac
-case " $variants " in *" gcc16 "*)
+case " $compilers " in *" gcc16 "*)
     # -pie for programs only: GCC takes the -pie of LDFLAGS after -shared and links a shared
     # object as a program (lang/python312: "Scrt1.o: undefined reference to `main'"); clang
     # leaves it out with -shared (IsPIE of its FreeBSD.cpp), and the libtool of PHP does not
@@ -132,7 +175,7 @@ case " $variants " in *" gcc16 "*)
     done
     gcc_bin="$W/bin-gcc16/gcc16" gxx_bin="$W/bin-gcc16/g++16" ;;
 esac
-case " $variants " in *" clang23 "*)
+case " $compilers " in *" clang23 "*)
     [ -x "$LLVM23/clang" ] || die "no clang23 (pkg install -r azsupport llvm23)"
     # ours, as the ports are built by: not the official package of the same release (the
     # clang 23 of the measurements until 02.12.2026)
@@ -146,6 +189,9 @@ esac
 # set_cc <variant>: CC, CXX, CPP, the flags and the PATH of the variant in the environment
 set_cc() {
     case "$1" in
+    *-nnpc)
+        set_cc "${1%-nnpc}"
+        export CFLAGS="$CFLAGS $NNPC" CXXFLAGS="$CXXFLAGS $NNPC" ;;
     clang19)
         unset AR NM RANLIB
         export PATH="$PATH0" CC=cc CXX=c++ CPP=cpp CFLAGS="$F" CXXFLAGS="$F" LDFLAGS="$LF" ;;
@@ -201,19 +247,28 @@ cfg_keep() {
     sed -n -E -e 's/^#define ([A-Za-z0-9_]+)$/\1/p' -e 's/^#define ([A-Za-z0-9_]+)[[:space:]]+(.*)$/\1 \2/p' \
         -e 's/^\/\* #undef ([A-Za-z0-9_]+) \*\/$/\1 (undef)/p' "$3" | sort -u > "$W/cfg/$1-$2"
 }
-# cfg_diff: a note per program and variant whose configure found otherwise than for clang19
-# (Python 3.12 sets the flags of LTO for a CC of *clang* or *gcc* alone; bash 5.3 by clang19
+# cfg_diff: a note per program and variant whose configure found otherwise than for the variant
+# it is compared with (cmp_of: the base, or for a -nnpc variant its compiler without the flags;
+# Python 3.12 sets the flags of LTO for a CC of *clang* or *gcc* alone; bash 5.3 by clang19
 # took twice the time of the others in ${s//a/b}, 45918232254): the defines that differ, but
-# for those that name the compiler, its flags or the directories of the build
+# for those that name the compiler, its flags or the directories of the build; for a -nnpc
+# variant also when they do not differ (its -Werror=format-security could fail a test of
+# configure)
 cfg_diff() {
-    for _f in "$W/cfg"/*-clang19; do
-        [ -f "$_f" ] || continue
-        _p="${_f##*/}"; _p="${_p%-clang19}"
-        for _v in clang23 gcc16; do
-            [ -f "$W/cfg/$_p-$_v" ] || continue
-            _d="$(diff "$_f" "$W/cfg/$_p-$_v" | grep -v -E '/pb/|clang|gcc|g\+\+|c\+\+|-O[0-9s]|-march|-std=|"cc[ "]|-W[a-z]|-f[a-z]|-pie|-static' |
-                sed -n -E -e 's/^< (.*)/clang19 \1/p' -e "s/^> (.*)/$_v \\1/p" | head -n 40 | tr '\n' ';' | sed -e 's/;$//' -e 's/;/; /g')"
-            [ -z "$_d" ] || echo "$_p $_v: its configure found otherwise than for clang19 (its config.h, the compiler and the flags aside): $_d" >> "$W/fails/$group-notes-cfg.md"
+    for _v in $variants_all; do
+        [ "$_v" != "$base" ] || continue
+        _b="$(cmp_of "$_v")"
+        for _f in "$W/cfg"/*-"$_v"; do
+            [ -f "$_f" ] || continue
+            _p="${_f##*/}"; _p="${_p%-"$_v"}"
+            [ -f "$W/cfg/$_p-$_b" ] || continue
+            _d="$(diff "$W/cfg/$_p-$_b" "$_f" | grep -v -E '/pb/|clang|gcc|g\+\+|c\+\+|-O[0-9s]|-march|-std=|"cc[ "]|-W[a-z]|-f[a-z]|-pie|-static' |
+                sed -n -E -e "s/^< (.*)/$_b \\1/p" -e "s/^> (.*)/$_v \\1/p" | head -n 40 | tr '\n' ';' | sed -e 's/;$//' -e 's/;/; /g')"
+            if [ -n "$_d" ]; then
+                echo "$_p $_v: its configure found otherwise than for $_b (its config.h, the compiler and the flags aside): $_d" >> "$W/fails/$group-notes-cfg.md"
+            else
+                case "$_v" in *-nnpc) echo "$_p $_v: its configure found the same as for $_b ($(wc -l < "$_f" | tr -d ' ') defines of its config.h, the compiler and the flags aside)" >> "$W/fails/$group-notes-cfg.md" ;; esac
+            fi
         done
     done
 }
@@ -340,23 +395,28 @@ report() {
         echo "# prog-bench: $group"
         echo
         echo "FreeBSD $(uname -r), $(sysctl -n hw.model), $ncpu CPUs; rounds $rounds, medians;"
-        echo "variants: $variants_all; the base of the comparison: clang19."
-        echo "flags: $F; LDFLAGS $LF (gcc16: and -std=gnu17 for C, -fno-semantic-interposition, -static-libgcc, -static-libstdc++ for C++; -pie left out of a link with -shared, as clang does); a group or a program with flags of its own (as its port) says so"
+        echo "variants: $variants_all; the base of the comparison: $base$(case " $variants_all " in *-nnpc*) echo "; a <compiler>-nnpc variant against <compiler> when that ran" ;; esac)."
+        echo "flags: $F; LDFLAGS $LF (gcc16: and -std=gnu17 for C, -fno-semantic-interposition, -static-libgcc, -static-libstdc++ for C++; -pie left out of a link with -shared, as clang does)$(case " $variants_all " in *-nnpc*) echo "; the -nnpc variants: and $NNPC" ;; esac); a group or a program with flags of its own (as its port) says so"
         echo
-        echo "compiler clang19: $(cc --version | head -n 1) — the cc of the base system; its linker: ${_ld19:-?}"
-        case " $variants_all " in *" clang23 "*)
-            echo "compiler clang23: $("$LLVM23/clang" --version | head -n 1) — ours: the package $(pkg query %n-%v llvm23 2> /dev/null) of the repository azsupport ($(pkg query %R llvm23 2> /dev/null); the release azsupport-fbsd15-amd64v3 of azsupport/ports), as Mk/bsd.overlay.mk: its ld.lld ($("$LLVM23/ld.lld" --version | head -n 1)), llvm-ar, llvm-nm and llvm-ranlib by the names ld, ar, nm and ranlib" ;;
-        esac
-        case " $variants_all " in *" gcc16 "*)
-            _gld="$("$gcc_bin" -print-prog-name=ld)"
-            echo "compiler gcc16: $("$gcc_bin" --version | head -n 1) — ours: the package $(pkg query %n-%v gcc16 2> /dev/null) of the repository azsupport ($(pkg query %R gcc16 2> /dev/null); the release azsupport-fbsd15-amd64v3 of azsupport/ports), as Mk/Uses/azgcc.mk; its linker: $_gld ($("$_gld" --version 2> /dev/null | head -n 1))" ;;
-        esac
+        # a line per variant: its compiler, the package and its repository (a -nnpc variant: its flags too)
+        for _v in $variants_all; do
+            _x=""; case "$_v" in *-nnpc) _x="; with $NNPC after the flags" ;; esac
+            case "${_v%-nnpc}" in
+            clang19)
+                echo "compiler $_v: $(cc --version | head -n 1) — the cc of the base system (FreeBSD $(uname -r), not a package); its linker: ${_ld19:-?}$_x" ;;
+            clang23)
+                echo "compiler $_v: $("$LLVM23/clang" --version | head -n 1) — ours: the package $(pkg query %n-%v llvm23 2> /dev/null) of the repository azsupport ($(pkg query %R llvm23 2> /dev/null); the release azsupport-fbsd15-amd64v3 of azsupport/ports), as Mk/bsd.overlay.mk: its ld.lld ($("$LLVM23/ld.lld" --version | head -n 1)), llvm-ar, llvm-nm and llvm-ranlib by the names ld, ar, nm and ranlib$_x" ;;
+            gcc16)
+                _gld="$("$gcc_bin" -print-prog-name=ld)"
+                echo "compiler $_v: $("$gcc_bin" --version | head -n 1) — ours: the package $(pkg query %n-%v gcc16 2> /dev/null) of the repository azsupport ($(pkg query %R gcc16 2> /dev/null); the release azsupport-fbsd15-amd64v3 of azsupport/ports), as Mk/Uses/azgcc.mk; its linker: $_gld ($("$_gld" --version 2> /dev/null | head -n 1))$_x" ;;
+            esac
+        done
         echo
         echo "packages of the repository azsupport: $(pkg query -a '%R %n-%v' 2> /dev/null | awk '$1 == "azsupport" { printf "%s ", $2 }')"
         echo
         echo "packages of FreeBSD (the repository azsupport has none of that name; those of the base system aside): $(pkg query -a '%R %n-%v' 2> /dev/null | awk '$1 != "azsupport" && $1 != "FreeBSD-base" && $2 !~ /^FreeBSD-/ { printf "%s ", $2 }')"
         echo
-        echo "<variant> against clang19: a minus is faster than clang19 (for times and for rates); spread <variant>: (max - min) / median of its rounds;"
+        echo "<variant> against <variant>: a minus is faster (for times and for rates); spread <variant>: (max - min) / median of its rounds;"
         echo "units: s (seconds, lower is better), s5 (seconds of five runs), MBps (MB/s), MiBps (MiB/s), rps (requests/s),"
         echo "tps (transactions/s), qps (queries/s), ops (operations/s)."
         if [ -n "$(ls "$W/fails" 2> /dev/null | grep "^$group-")" ]; then
@@ -368,18 +428,19 @@ report() {
             echo
             echo "## $p"
             echo
-            rest_v="${variants_all#clang19}"
+            rest_v="$(echo " $variants_all " | sed "s/ $base / /")"
             h="| benchmark | unit |"; l="|---|---|"
             for v in $variants_all; do h="$h $v |"; l="$l--:|"; done
-            for v in $rest_v; do h="$h $v against clang19 |"; l="$l--:|"; done
+            for v in $rest_v; do h="$h $v against $(cmp_of "$v") |"; l="$l--:|"; done
             for v in $variants_all; do h="$h spread $v |"; l="$l--:|"; done
             echo "$h"; echo "$l"
             ls "$raw" | awk -F '|' -v p="$p" '$1 == p { print $2 "|" $3 "|" $4 }' | sort -u | while IFS= read -r b; do
                 n="${b%%|*}"; rest="${b#*|}"; u="${rest%%|*}"; d="${rest#*|}"
-                a="$(median "$raw/$p|$n|$u|$d|clang19" 2> /dev/null)"
-                row="| $n | $u | ${a:--} |"; pcts=""; sps="$(spread "$raw/$p|$n|$u|$d|clang19" 2> /dev/null) |"
+                a0="$(median "$raw/$p|$n|$u|$d|$base" 2> /dev/null)"
+                row="| $n | $u | ${a0:--} |"; pcts=""; sps="$(spread "$raw/$p|$n|$u|$d|$base" 2> /dev/null) |"
                 for v in $rest_v; do
                     g="$(median "$raw/$p|$n|$u|$d|$v" 2> /dev/null)"
+                    a="$(median "$raw/$p|$n|$u|$d|$(cmp_of "$v")" 2> /dev/null)"
                     pct="$(awk -v a="${a:-0}" -v g="${g:-0}" -v d="$d" 'BEGIN {
                         if (a == 0 || g == 0) { print "-"; exit }
                         if (d == "lower") x = (g / a - 1) * 100; else x = (a / g - 1) * 100
@@ -474,7 +535,7 @@ g_redis() {
         say "redis $v: $(cc_of "$W/src/redis-$v/src/redis-server")"
     done
     export PATH="$PATH0"
-    rb="$W/src/redis-clang19/src/redis-benchmark"
+    rb="$W/src/redis-$base/src/redis-benchmark"
     tests="set,get,incr,lpush,rpush,lpop,rpop,sadd,hset,spop,zadd,lrange_100,mset"
     for r in $(seq 1 "$rounds"); do
         say "redis: round $r of $rounds"
@@ -503,15 +564,16 @@ g_postgresql() {
         unpack postgresql-18.7.tar.bz2 "$W/src/pg-$v"
         (cd "$W/src/pg-$v" && ./configure --prefix="$W/pg-$v" --without-icu --without-readline \
             --without-zlib --without-zstd --without-lz4 --without-openssl CC="$CC" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" &&
-            gmake -j"$ncpu" && gmake install) > "$W/b-pg-$v.log" 2>&1 || bfail "postgresql $v" "$W/b-pg-$v.log"
+            gmake -j"$ncpu" && gmake install) > "$W/b-pg-$v.log" 2>&1 || { bfail "postgresql $v" "$W/b-pg-$v.log"; continue; }
+        cfg_keep postgresql "$v" "$W/src/pg-$v/src/include/pg_config.h"
         say "postgresql $v: $(cc_of "$W/pg-$v/bin/postgres")"
         rm -rf "$W/pgdata-$v"; mkdir -p "$W/pgdata-$v" "$W/pgrun"; chown pb "$W/pgdata-$v" "$W/pgrun"; chmod 755 "$W"
         su -m pb -c "$W/pg-$v/bin/initdb -D $W/pgdata-$v -E UTF8 --no-locale" > "$W/initdb-$v.log" 2>&1 ||
             bfail "initdb $v" "$W/initdb-$v.log"
     done
     export PATH="$PATH0"
-    pgb="$W/pg-clang19/bin/pgbench"
-    psql="$W/pg-clang19/bin/psql"
+    pgb="$W/pg-$base/bin/pgbench"
+    psql="$W/pg-$base/bin/psql"
     q="SELECT count(*), sum(i % 7), avg(i::numeric) FROM generate_series(1, 20000000) AS i"
     for r in $(seq 1 "$rounds"); do
         say "postgresql: round $r of $rounds"
@@ -544,7 +606,7 @@ py_one() {
     # the LTO of clang23 and gcc16). clang19 as clang (of the base system), the llvm-ar of
     # each clang named; what configure took is said in the report
     _pycc="$CC" _pyar=""
-    case "$_v" in
+    case "${_v%-nnpc}" in
     clang19) _pycc=clang; for _pyar in /usr/bin/llvm-ar /usr/bin/ar; do [ ! -x "$_pyar" ] || break; done ;;
     clang23) _pyar="$LLVM23/llvm-ar" ;;
     esac
@@ -560,7 +622,8 @@ py_one() {
         env OPT= ac_cv_prog_cc_g=no LLVM_AR="$_pyar" ./configure --prefix="$W/py-$_v" --enable-shared --with-lto --with-ensurepip=install \
         CC="$_pycc" CFLAGS="$_cf" CPPFLAGS=-I/usr/local/include LDFLAGS="$_pyl" &&
         env CFLAGS="$_cf" LDFLAGS="$_pyl" gmake -j"$ncpu" && env CFLAGS="$_cf" LDFLAGS="$_pyl" gmake install) \
-        > "$W/b-py-$_v.log" 2>&1 || bfail "python $_v" "$W/b-py-$_v.log"
+        > "$W/b-py-$_v.log" 2>&1 || { bfail "python $_v" "$W/b-py-$_v.log"; return 2; }
+    cfg_keep python "$_v" "$W/src/py-$_v/pyconfig.h"
     echo "python $_v: CC=$_pycc; $(grep -E '^(AR|CONFIGURE_CFLAGS_NODIST|CONFIGURE_LDFLAGS_NODIST)=' "$W/src/py-$_v/Makefile" | sed -e 's/[[:space:]]\{1,\}/ /g' | tr '\n' ';')" >> "$W/fails/python-notes.md"
     say "python $_v: $(cc_of "$W/py-$_v/lib/libpython3.12.so.1.0"); $(tail -n 1 "$W/fails/python-notes.md")"
     # the modules pyperformance and pip need (_sqlite3 is the port databases/py-sqlite3, not built here)
@@ -603,13 +666,15 @@ g_python() {
         # -shared -pie), _FORTIFY_SOURCE=1 (level 2: __chk_fail of the getsockname of
         # <ssp/socket.h> with GCC, the port)
         _pyf="$(echo "$CFLAGS" | sed -e 's/ -fPIE//' -e 's/ -fPIC//' -e 's/-D_FORTIFY_SOURCE=2/-D_FORTIFY_SOURCE=1/')"
-        if ! py_one "$v" "$_pyf" && [ "$v" = gcc16 ]; then
+        # (2: the build failed, of a -nnpc variant: the group goes on without it, bfail)
+        py_one "$v" "$_pyf"; _rc=$?
+        if [ "$_rc" = 1 ] && [ "${v%-nnpc}" = gcc16 ]; then
             # gcc16 once more without _FORTIFY_SOURCE: measured if its pip works so, said
-            say "python gcc16: again without _FORTIFY_SOURCE"
-            if py_one gcc16 "$(echo "$_pyf" | sed -e 's/ -D_FORTIFY_SOURCE=1//')"; then
-                echo "python gcc16: its pip aborts with _FORTIFY_SOURCE=1 (above); measured the build without _FORTIFY_SOURCE" >> "$W/fails/python-notes.md"
+            say "python $v: again without _FORTIFY_SOURCE"
+            if py_one "$v" "$(echo "$_pyf" | sed -e 's/ -D_FORTIFY_SOURCE=1//')"; then
+                echo "python $v: its pip aborts with _FORTIFY_SOURCE=1 (above); measured the build without _FORTIFY_SOURCE" >> "$W/fails/python-notes.md"
             else
-                echo "python gcc16: its pip aborts with _FORTIFY_SOURCE=1 and without it (above): not measured" >> "$W/fails/python-notes.md"
+                echo "python $v: its pip aborts with _FORTIFY_SOURCE=1 and without it (above): not measured" >> "$W/fails/python-notes.md"
             fi
         fi
     done
@@ -664,12 +729,13 @@ g_magick() {
             (cd "$W/src/$k-$v" && ./configure --prefix="$W/$k-$v" --disable-shared --enable-static --without-modules \
                 --disable-openmp --without-magick-plus-plus --without-perl --without-x --disable-docs \
                 CC="$CC" CXX="$CXX" CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" LDFLAGS="$LDFLAGS" && gmake -j"$ncpu" && gmake install) \
-                > "$W/b-$k-$v.log" 2>&1 || bfail "$k $v" "$W/b-$k-$v.log"
+                > "$W/b-$k-$v.log" 2>&1 || { bfail "$k $v" "$W/b-$k-$v.log"; continue; }
+            for _cfh in config/config.h magick/magick_config.h; do cfg_keep "$k" "$v" "$W/src/$k-$v/$_cfh"; done
         done
         say "magick $v: $(cc_of "$W/im7-$v/bin/magick")"
     done
     export PATH="$PATH0"
-    "$W/im7-clang19/bin/magick" -seed 1 -size 4000x3000 plasma:fractal "$W/in.miff" || die "the picture"
+    "$W/im7-$base/bin/magick" -seed 1 -size 4000x3000 plasma:fractal "$W/in.miff" || die "the picture"
     ops="resize50:-resize 50%
 resize200:-resize 200%
 blur:-blur 0x3
@@ -703,14 +769,15 @@ g_vips() {
         # (the loaders of the formats: the benchmarks read and write the format of vips)
         (cd "$W/src/vips-$v" && meson setup _b --prefix="$W/vips-$v" --libdir=lib --buildtype=release \
             -Doptimization=plain --auto-features=disabled -Ddeprecated=false -Dexamples=false \
-            -Dcplusplus=false && ninja -C _b && ninja -C _b install) > "$W/b-vips-$v.log" 2>&1 || bfail "vips $v" "$W/b-vips-$v.log"
+            -Dcplusplus=false && ninja -C _b && ninja -C _b install) > "$W/b-vips-$v.log" 2>&1 || { bfail "vips $v" "$W/b-vips-$v.log"; continue; }
+        cfg_keep vips "$v" "$W/src/vips-$v/_b/config.h"
         say "vips $v: $(cc_of "$W/vips-$v/lib/libvips.so.42")"
     done
     export PATH="$PATH0"
     pbrd
-    V="$W/vips-clang19/bin/vips"
+    V="$W/vips-$base/bin/vips"
     # a picture of 4000x3000, three bands of 8 bits, sRGB
-    L="$W/vips-clang19/lib"
+    L="$W/vips-$base/lib"
     LD_LIBRARY_PATH="$L" "$V" gaussnoise /mnt/pbrd/n.v 4000 3000 --mean 128 --sigma 40 &&
         LD_LIBRARY_PATH="$L" "$V" bandjoin "/mnt/pbrd/n.v /mnt/pbrd/n.v /mnt/pbrd/n.v" /mnt/pbrd/n3.v &&
         LD_LIBRARY_PATH="$L" "$V" cast /mnt/pbrd/n3.v /mnt/pbrd/u.v uchar &&
@@ -774,12 +841,12 @@ run_group() {
         for v in $variants; do g_build "$v"; done
     fi
     export PATH="$PATH0"
-    # a program without the build of clang19 (the base of the comparison) is not measured
+    # a program without the build of the base of the comparison is not measured
     for p in $g_progs; do
-        if ! have "$p" clang19; then
+        if ! have "$p" "$base"; then
             rm -f "$W/ok/$group-$p-"*
-            echo "$p: no build by clang19, the base of the comparison: not measured" >> "$W/fails/$group-notes.md"
-            say "$p: no build by clang19: not measured"
+            echo "$p: no build by $base, the base of the comparison: not measured" >> "$W/fails/$group-notes.md"
+            say "$p: no build by $base: not measured"
         fi
     done
     g_bench
@@ -796,6 +863,10 @@ compress|redis|postgresql|python|magick|vips)
     gf="$top/tools/prog-bench/$group.sh"
     [ -f "$gf" ] || gf="$top/tools/prog-bench/$(echo "$group" | sed -E 's/[0-9]+$//').sh"
     [ -f "$gf" ] || die "unknown group $group (compress redis postgresql python magick vips, or tools/prog-bench/<group>.sh)"
+    # their benchmarks run tools of the builds of clang19 (erlc, smtp-source, git, named...)
+    if [ "$mode" = bench ] && [ -z "${PB_SPLIT:-}" ]; then
+        case " $variants_all " in *" clang19 "*) ;; *) die "the groups of tools/prog-bench/ run tools of the builds of clang19: PB_VARIANTS without clang19 ($variants_all)" ;; esac
+    fi
     # shellcheck disable=SC1090
     . "$gf"
     run_group ;;
