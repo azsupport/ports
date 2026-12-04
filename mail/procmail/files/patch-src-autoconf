@@ -1,3 +1,4 @@
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 src/autoconf of procmail 3.24, regenerated against the snapshot 8b379c4 (27.11.2026):
 - no read of the terminal, the removal of _autotst before the test of realloc and
   /usr/local/bin in the default PATH, as before (the patch of the official port for 3.22);
