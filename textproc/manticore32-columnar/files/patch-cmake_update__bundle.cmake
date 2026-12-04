@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 The flags of the port (those of the make.conf of the build: -O3, the -march of the
 level, the protections of the compiler) for the plain build and for the
 dependencies: upstream adds -march=x86-64-v2 to the plain build after the flags of

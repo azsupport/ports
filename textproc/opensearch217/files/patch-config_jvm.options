@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 --- config/jvm.options.orig
 +++ config/jvm.options
 @@ -19,8 +19,14 @@

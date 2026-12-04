@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 lzma-sys 0.1.20, the liblzma of the build of Rust: clock_gettime(),
 CLOCK_MONOTONIC and pthread_condattr_setclock() on FreeBSD too, as the
 configure of xz finds them there. Its config.h sets _POSIX_C_SOURCE

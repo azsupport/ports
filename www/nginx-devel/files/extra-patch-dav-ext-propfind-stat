@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 dav-ext: a child of a collection that PROPFIND cannot stat (a broken symbolic link, a
 file removed while it lists the collection) is left out of the answer. The fix of 3.0.1
 (arut/nginx-dav-ext-module pull request #56, which FreeBSD and Alpine carry) logs it

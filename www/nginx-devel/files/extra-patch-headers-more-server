@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 more_clear_headers 'Server' with nothing to clear does nothing (aZ, 22.11.2026 21:10:
 «чтобы модуль more_clear_headers лишнюю работу не делал»). The nginx-devel of this tree
 adds no "Server" line of its own (NGX_HTTP_AZ_SERVER 0,

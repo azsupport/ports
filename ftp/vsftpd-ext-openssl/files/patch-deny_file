@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 deny_file: the paths through a denied directory. Ours (azsupport/ports, 12.11.2026),
 not upstream's. The filter of deny_file matches the last component of a path only
 (the whole path, made absolute, for a pattern that starts with "/"), and the second

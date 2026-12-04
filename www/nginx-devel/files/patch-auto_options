@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 The DAV module of nginx as a dynamic module, --with-http_dav_module=dynamic
 (www/nginx-devel-dav; aZ, 18.11.2026: WebDAV for one server, as a module): nginx
 builds it only into the binary. A core of --with-compat defines NGX_HTTP_DAV

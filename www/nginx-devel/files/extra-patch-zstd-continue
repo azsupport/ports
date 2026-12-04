@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 No flush after every buffer of input (aZ, 22.11.2026; found by the review of that
 day). The filter took what ZSTD_compressStream() returns, a hint of the size of the
 next input and never 0, for data left to flush, and called ZSTD_flushStream() after

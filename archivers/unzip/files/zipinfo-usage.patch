@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 zipinfo and unzip -Z without arguments (or with -h) printed their help with four %c
 of the ICONV patch of the official port (files/extra-iconv-patch-unzip.c,
 ZipInfoUsageLine3 of UNIX) and one argument: printf() read past its arguments (bytes of
