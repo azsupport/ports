@@ -90,6 +90,7 @@ pkg() {
         cp -R "$L/share/licenses/azsupport-$rel/$l" "$r$F/share/doc/$n/licenses/$l" || return 1
     done
     {
+        echo "Copyright (c) aZsupport.com, https://azsupport.com: the build and the packaging (BSD-2-Clause)."
         echo "$sum, of azsupport/ports (tools/ubuntu/build.sh, https://github.com/azsupport/ports)"
         echo
         echo "The licence of the program: in $F/share/licenses (its directory); those of the"
@@ -109,6 +110,7 @@ pkg() {
         printf '%s\n' "Section: $sec" "Priority: optional" "Homepage: https://github.com/azsupport/ports" \
             "Description: $sum ($cputype, $os_name)"
         sed -e 's/^$/./' -e 's/^/ /' "$desc"
+        printf ' .\n %s\n' "Built by aZsupport.com, https://azsupport.com."
     } > "$r/DEBIAN/control"
     cat > "$r/DEBIAN/preinst" <<EOF
 #!/bin/sh
