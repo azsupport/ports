@@ -1031,7 +1031,10 @@ What it does, with the logic of poudriere:
   when it is at that commit (`AZSUPPORT_PORTSDIR`: a tree taken as it is, with a warning when
   it is at another commit), this tree as `OVERLAYS` over it;
 - `work/make.conf` from [`tools/make.conf.in`](tools/make.conf.in), the make.conf of
-  aZ's servers in the style of style.Makefile(5) (`CPUTYPE` of the level,
+  aZ's servers and of aZBSD in the style of style.Makefile(5), in three parts
+  (`tools/make-conf.sh`): 1, the world, the kernel and the ports; 2, the world and the
+  kernel only; 3, the ports only, read by `AZBSD_BUILD` (`ports` here; a change of part 3
+  builds the ports again and not the world, of part 2 the world and no port) (`CPUTYPE` of the level,
   `CFLAGS=-O3 -pipe -fno-strict-aliasing`; the protections of the framework, as the base
   system of FreeBSD 15.1 has them and more (aZ, 25.11.2026): `SSP_CFLAGS=-fstack-protector-strong
   -fstack-clash-protection`, `WITH_PIE`, `WITH_RELRO`, `WITH_BIND_NOW`, `WITH_FORTIFY`
@@ -1144,7 +1147,8 @@ files of the directory of another port its build reads, `graphics/ImageMagick6` 
 `imagemagick.conf` and `policy.xml` of `graphics/ImageMagick7`), of the makefiles of
 `Mk/` of this tree it reads
 (`Mk/bsd.overlay.mk`; `Mk/Uses/php.mk` only for the PHP ports), of the official commit,
-the level, `tools/make.conf.in` and the way the builder builds (`builder chroot`: each
+the level, parts 1 and 3 and the paths of `tools/make.conf.in` (not part 2, the world
+and the kernel only, nor the comments) and the way the builder builds (`builder chroot`: each
 port in a chroot of its own; every port was built again once for it, 11.11.2026), and
 of the `azsupport_hash` of each port of this tree it needs (not of a build tool it gets
 official, `AZSUPPORT_TOOLS_OFFICIAL`: the official commit is in its hash already). A port
@@ -1401,8 +1405,8 @@ the CPUs of the servers.
 - Our ports take `PORTREVISION= ${AZSUPPORT_STAMP}`: a change of a port is a new build by
   itself ([Versions and rebuilds](#versions-and-rebuilds)).
 - Packages built with `make package` in a VM now; [poudriere](https://github.com/freebsd/poudriere)
-  later, on a FreeBSD build server: it builds an overlay of its own, and the first part
-  of `tools/make.conf.in` is its make.conf.
+  later, on a FreeBSD build server: it builds an overlay of its own, and parts 1, 2 and 3
+  of `tools/make.conf.in` (`tools/make-conf.sh conf <level>`) are its make.conf.
 
 ## Credits and licenses
 
