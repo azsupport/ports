@@ -1,3 +1,4 @@
+# From upstream ipmitool, as Ubuntu carries it. Distributed by aZsupport.com, https://azsupport.com
 "ipmitool sel get" printed the date of a timestamp twice, not its date and time:
 ipmi_timestamp_date() and ipmi_timestamp_time() both return the one static buffer
 of ipmi_timestamp_fmt(), the second call overwriting the first in one printf.

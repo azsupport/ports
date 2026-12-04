@@ -1,3 +1,4 @@
+# From upstream nghttp2. Distributed by aZsupport.com, https://azsupport.com
 Description: CVE-2026-27135 (GHSA-6933-cjhr-5qg6) for the nghttp2 1.63.0 that
  curl-impersonate builds in (upstream pins 1.64 or lower): after the session is
  terminated, the library kept reading the input, and a malformed frame of the

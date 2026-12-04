@@ -1,3 +1,4 @@
+# From upstream OpenDKIM, as Debian carries it. Distributed by aZsupport.com, https://azsupport.com
 Confirm that the value of "d=" of a signature is a well formed domain name: upstream
 trusteddomainproject/OpenDKIM 14d54524e0a9 (2021-03-16, not in 2.10.3), as Debian carries it
 (cve-2020-12272.patch). Without it a "d=" with other characters goes into the

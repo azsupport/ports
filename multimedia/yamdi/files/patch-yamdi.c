@@ -1,3 +1,4 @@
+# From Debian. Distributed by aZsupport.com, https://azsupport.com
 Origin (azsupport/ports): Debian yamdi 1.9-1 (sid, trixie), https://sources.debian.org/src/yamdi/1.9-1/debian/patches/1010-strn-buffer-overflow.patch/
  -c <creator> of 256 bytes or more: strncpy() left the field without its final NUL, and
  strlen() then read past it (bytes of what follows went into the file); flv is zeroed by

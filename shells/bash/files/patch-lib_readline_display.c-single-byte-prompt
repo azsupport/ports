@@ -1,3 +1,4 @@
+# From Gentoo (the patch of Kerin Millar). Distributed by aZsupport.com, https://azsupport.com
 In a single-byte locale (C, POSIX) the prompt is printed wrong once a short line of
 the history is recalled after one that wrapped, when the prompt has escape
 sequences (PS1 with colours): bash53-017 (readline83-004) replaced the test whether

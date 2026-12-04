@@ -1,3 +1,4 @@
+# From upstream nginx (pull request 1808) and freenginx. Distributed by aZsupport.com, https://azsupport.com
 Gzip: fixed duplicate ngx_pfree() on ctx->preallocated (freenginx 4a31b253 of 20.06.2026,
 released in freenginx 1.31.3; for nginx: pull request 1696 of nginx/nginx, 36b71d06, open,
 18.11.2026): ngx_http_gzip_filter_deflate_end() freed ctx->preallocated and left the

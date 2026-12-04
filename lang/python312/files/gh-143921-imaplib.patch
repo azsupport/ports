@@ -1,3 +1,4 @@
+# From upstream CPython. Distributed by aZsupport.com, https://azsupport.com
 CVE-2025-15366, gh-143921: imaplib rejects NUL, CR and LF in the arguments of a
 command: a CR or LF of an argument ended the command and the rest went to the
 server as another IMAP command. Upstream: main 6262704b134d (GH-143922) and

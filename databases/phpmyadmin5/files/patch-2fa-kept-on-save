@@ -1,3 +1,4 @@
+# From upstream phpMyAdmin. Distributed by aZsupport.com, https://azsupport.com
 The second factor kept when other preferences are saved (phpMyAdmin issue 19900, "two
 factor auth disappears"). UserPreferences::save() writes the whole set of preferences
 of the user, and the settings of a page (PageSettings) and the reset of

@@ -1,3 +1,4 @@
+# From upstream nginx (pull requests 949 and 1005). Distributed by aZsupport.com, https://azsupport.com
 QUIC: ACK frames with ECN counts handled (aZ, 22.11.2026, on the open pull requests
 of nginx that are needed: «бери разобрав их сам, вдруг там говно написали»; pull
 requests 949 and 1005 of nginx/nginx, issue 945; the line is that of both).

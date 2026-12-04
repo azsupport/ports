@@ -1,3 +1,4 @@
+# From Debian. Distributed by aZsupport.com, https://azsupport.com
 Origin (azsupport/ports): Debian unzip 6.0-31, https://sources.debian.org/src/unzip/6.0-31/debian/patches/fix-integer-underflow-csiz-decrypted.patch/
 From: Kamil Dudka <kdudka@redhat.com>
 Date: Tue, 22 Sep 2015 18:52:23 +0200

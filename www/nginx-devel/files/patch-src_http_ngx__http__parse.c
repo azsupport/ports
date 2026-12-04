@@ -1,3 +1,4 @@
+# From freenginx. Distributed by aZsupport.com, https://azsupport.com
 Request body: a limit on chunk extensions and trailer headers (freenginx f3df785649ae of
 Maxim Dounin, 30.03.2024; for nginx: commit c0df646b1 of the
 open pull request 1696 of nginx/nginx, the backport of Elijah Zupancic of F5, 27.08.2026;

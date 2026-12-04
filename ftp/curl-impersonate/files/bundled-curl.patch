@@ -1,3 +1,4 @@
+# From upstream curl. Distributed by aZsupport.com, https://azsupport.com
 
 Description: conncache: an idle HTTP/1.1 connection with input pending is not
  reused (the stray bytes came back as the response to the next request, and

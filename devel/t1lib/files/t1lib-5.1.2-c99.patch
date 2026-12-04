@@ -1,3 +1,4 @@
+# From Gentoo. Distributed by aZsupport.com, https://azsupport.com
 https://src.fedoraproject.org/rpms/t1lib/blob/rawhide/f/t1lib-c99.patch
 
 Add missing parameter types for improved C99 compatibility: implicit

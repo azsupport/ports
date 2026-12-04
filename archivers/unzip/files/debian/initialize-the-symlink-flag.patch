@@ -1,3 +1,4 @@
+# From Debian. Distributed by aZsupport.com, https://azsupport.com
 Origin (azsupport/ports): Debian unzip 6.0-31, https://sources.debian.org/src/unzip/6.0-31/debian/patches/initialize-the-symlink-flag.patch/
 From: Andreas Schwab <schwab@linux-m68k.org>
 Subject: Initialize the symlink flag

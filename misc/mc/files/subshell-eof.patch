@@ -1,3 +1,4 @@
+# From NetBSD pkgsrc. Distributed by aZsupport.com, https://azsupport.com
 Description: the subshell exits (exit or ^D in Ctrl-O) on FreeBSD without "read (subshell_pty...)" and an exit of mc with status 1: the end of file of the pty is how the subshell dies here
 Origin: NetBSD pkgsrc, https://github.com/NetBSD/pkgsrc/blob/6f9f6aaa362dae2d391a90715fe53db6b3a61f96/sysutils/mc/patches/patch-src_subshell_common.c
  (rev. 1.3, 2021), without its hunk that takes /bin/sh for a shell like ash (mc has no

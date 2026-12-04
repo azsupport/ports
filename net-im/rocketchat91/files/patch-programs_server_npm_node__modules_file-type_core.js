@@ -1,3 +1,4 @@
+# From upstream file-type. Distributed by aZsupport.com, https://azsupport.com
 --- programs/server/npm/node_modules/file-type/core.js.orig
 +++ programs/server/npm/node_modules/file-type/core.js
 @@ -1076,6 +1076,11 @@

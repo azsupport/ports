@@ -1,3 +1,4 @@
+# From Gentoo. Distributed by aZsupport.com, https://azsupport.com
 httpoxy (CVE-2016-5385): the Proxy header of a request not passed on as HTTP_PROXY to
 FastCGI, SCGI and uWSGI (Gentoo, www-servers/nginx/files/nginx-httpoxy-mitigation-r1.patch;
 aZ, 16.11.2026); conf/fastcgi.conf, which this port does not install, left out.

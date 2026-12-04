@@ -1,3 +1,4 @@
+# From upstream Midnight Commander. Distributed by aZsupport.com, https://azsupport.com
 Description: a "Reget" (resume) of one file of a copy made the files copied after it lose their beginning: the offset is reset after each file
 Origin: upstream, https://github.com/MidnightCommander/mc/commit/334a9e8102bf0b3b065e5af87841fe34ec5b801a
  (15.08.2026, after 4.8.33; no release has it)

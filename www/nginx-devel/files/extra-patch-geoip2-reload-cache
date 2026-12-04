@@ -1,3 +1,4 @@
+# From Debian. Distributed by aZsupport.com, https://azsupport.com
 ngx_http_geoip2_module and ngx_stream_geoip2_module: the cached lookup result points
 into the memory-mapped database that gave it; after auto_reload closed that database,
 the result was used again for the same address: stale data or a read of unmapped

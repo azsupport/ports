@@ -1,3 +1,4 @@
+# From openSUSE. Distributed by aZsupport.com, https://azsupport.com
 IOFile::getLine() read buf[len - 1] of a line that begins with a NUL byte (len 0):
 a read before the buffer on the stack (stack-buffer-underflow). From openSUSE
 (aria2-Fix-stack-buffer-underflow-in-IOFile-getLine.patch, cc516929944 of Zhai

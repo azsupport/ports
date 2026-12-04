@@ -1,3 +1,4 @@
+# From upstream ipmitool, as Debian carries it. Distributed by aZsupport.com, https://azsupport.com
 "ipmitool chassis bootparam set bootflag ... options=no-timeout" failed on the option
 (the parser took no-timeout for an error). Upstream b67f400 (codeberg pull request 19),
 as Debian carries it (0130-chassis_bootparam.patch, bug 1099886); not in ipmitool

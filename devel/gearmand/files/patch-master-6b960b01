@@ -1,3 +1,4 @@
+# From upstream Gearman. Distributed by aZsupport.com, https://azsupport.com
 Source: the fixes of master of gearman/gearmand after 2.2.0, 2.2.0..6b960b01
 (15.11.2026), the code of these commits without their tests, CI and documents:
   ce6507f0 Close worker connection when the GRAB_JOB reply times out

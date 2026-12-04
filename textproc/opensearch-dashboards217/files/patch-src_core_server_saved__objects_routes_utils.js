@@ -1,3 +1,4 @@
+# From upstream OpenSearch Dashboards. Distributed by aZsupport.com, https://azsupport.com
 --- src/core/server/saved_objects/routes/utils.js.orig	2026-11-12 12:00:00 UTC
 +++ src/core/server/saved_objects/routes/utils.js
 @@ -7,6 +7,7 @@

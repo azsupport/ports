@@ -1,3 +1,4 @@
+# From upstream sshfs. Distributed by aZsupport.com, https://azsupport.com
 Two fixes of sshfs after 3.7.7, from master of libfuse/sshfs (aZ, 16.11.2026: «так
 сделай»; not in a release yet):
 - 8bec61fa94e5 (#407), reject malformed bracketed mount sources: a bracketed IPv6

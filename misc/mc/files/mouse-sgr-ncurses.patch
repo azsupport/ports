@@ -1,3 +1,4 @@
+# From upstream Midnight Commander. Distributed by aZsupport.com, https://azsupport.com
 Description: the mouse with ncurses in terminals whose terminfo has kmous=\E[< (xterm, xterm-256color): mc took KEY_MOUSE for the old X10 mode and misread every click
 Origin: upstream, https://github.com/MidnightCommander/mc/commit/51bfcb948a07a837b26c4e7463ff18b6443233c4
  (17.10.2025, after 4.8.33); Gentoo carries a hack for the same bug,

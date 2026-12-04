@@ -1,3 +1,4 @@
+# From upstream bash, as Gentoo carries it. Distributed by aZsupport.com, https://azsupport.com
 bash 5.3 discarded the saved status of a pid in the table of background pids
 (bgp_delete() in make_child()) for every new child, not only for an asynchronous
 one, which is what goes into that table: the status of a background job or a

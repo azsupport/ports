@@ -1,3 +1,4 @@
+# From Fedora. Distributed by aZsupport.com, https://azsupport.com
 Origin: Fedora, the package gh: 0001-Downstream-only-make-telemetry-sending-opt-in.patch,
 added in its commit d679c3d (24.04.2026, "Make telemetry sending opt in"); the file as
 it is at rawhide 0f14db8f0082e890083d4686141de60f8e2fedd9 (gh 2.104.0):

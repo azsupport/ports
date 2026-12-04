@@ -1,3 +1,4 @@
+# From Intaro (nginx-image-filter-watermark). Distributed by aZsupport.com, https://azsupport.com
 The watermark of the image_filter module of Intaro
 (https://github.com/intaro/nginx-image-filter-watermark, commit 62d1468 of 18.01.2019,
 MIT), in the place of their whole file, which aZ put over that of nginx for years (aZ,

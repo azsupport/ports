@@ -1,3 +1,4 @@
+# From Debian. Distributed by aZsupport.com, https://azsupport.com
 Origin (azsupport/ports): Debian unzip 6.0-31, https://sources.debian.org/src/unzip/6.0-31/debian/patches/can-2026-2034442.patch/
 From: Paul Marquess <paul.marquess@outlook.com>
 Subject: Fix heap buffer overflow WRITE in memextract() STORED path

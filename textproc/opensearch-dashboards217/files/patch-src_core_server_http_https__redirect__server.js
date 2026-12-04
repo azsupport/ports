@@ -1,3 +1,4 @@
+# From upstream OpenSearch Dashboards. Distributed by aZsupport.com, https://azsupport.com
 --- src/core/server/http/https_redirect_server.js.orig	2026-11-12 12:00:00 UTC
 +++ src/core/server/http/https_redirect_server.js
 @@ -56,6 +56,11 @@

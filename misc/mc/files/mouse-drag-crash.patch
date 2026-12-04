@@ -1,3 +1,4 @@
+# From upstream Midnight Commander. Distributed by aZsupport.com, https://azsupport.com
 Description: a click on the line after the last file of a panel took that line for a file (an index past the list), and dragging from there below the panel crashed mc
 Origin: upstream, https://github.com/MidnightCommander/mc/commit/abbd9d59159fd01c7ae79b80626660f7b28acb67
  and https://github.com/MidnightCommander/mc/commit/130d0f043508ffc0a16c638a91c8dde8eac1b0a0 (15.02.2025, after 4.8.33)

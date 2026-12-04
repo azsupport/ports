@@ -1,3 +1,4 @@
+# From upstream bash. Distributed by aZsupport.com, https://azsupport.com
 A command substitution whose last command is run without a fork (the implicit exec
 of $(cmd)) lowered SHLVL first and only then made the exported environment, so a
 shell with many exported variables rebuilt the whole environment for every such

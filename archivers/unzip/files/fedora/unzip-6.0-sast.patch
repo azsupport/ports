@@ -1,3 +1,4 @@
+# From Fedora. Distributed by aZsupport.com, https://azsupport.com
 --- a/envargs.c	2005-03-04 03:23:38.000000000 +0100
 +++ b/envargs.c	2024-11-26 13:17:22.289650230 +0100
 @@ -118,7 +118,7 @@

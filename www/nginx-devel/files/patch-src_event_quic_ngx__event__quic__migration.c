@@ -1,3 +1,4 @@
+# From upstream nginx (pull request 1634). Distributed by aZsupport.com, https://azsupport.com
 QUIC: no use of a path retired while its packet is handled (aZ, 22.11.2026, on the
 open pull requests of nginx: «бери разобрав их сам»; pull request 1634 of nginx/nginx
 of Vadim Zhestikov of F5, 10.08.2026, the three changes of it as they are; read in the

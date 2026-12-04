@@ -1,3 +1,4 @@
+# From Fedora. Distributed by aZsupport.com, https://azsupport.com
 The patch of Fedora for tbcload 1.4, as it is: tbcload-1.4-configure.patch of the source RPM
 tbcload-1.4-6.20061030cvs.el4 of EPEL 4 (the same in tbcload-1.4-5.20061030cvs.fc8 of Fedora 8,
 SHA-256 29fd0f247484cab2a9d8c39c220c696533c1e6eaee67cdbf38abc33382240a89). configure has a quote

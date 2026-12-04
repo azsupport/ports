@@ -1,3 +1,4 @@
+# From Alpine Linux and Gentoo. Distributed by aZsupport.com, https://azsupport.com
 Both fixes of the leaks of yajl_tree_parse(), CVE-2023-33460, as Alpine (main/yajl
 CVE-2023-33460.patch) and Gentoo (yajl-2.1.0-memory-leak.patch) take them: the keys of the
 stack freed with it, and what was parsed freed when yajl_tree_parse() fails (3d65cb0 of

@@ -1,3 +1,4 @@
+# From freenginx. Distributed by aZsupport.com, https://azsupport.com
 Charset: fixed handling of invalid UTF-8 characters (freenginx a25f0e75 of 20.06.2026,
 released in freenginx 1.31.3; CVE-2026-48142): an invalid UTF-8 character split between
 two buffers made ngx_decode_utf8() return an error and a position within the bytes saved

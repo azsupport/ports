@@ -1,3 +1,4 @@
+# From RHEL. Distributed by aZsupport.com, https://azsupport.com
 The ZIP and ZIPOPT variables of the environment: each backslash was removed with
 strcpy() of a string onto itself shifted by one (overlapping strings: undefined
 behaviour; the string functions of the libc of FreeBSD 15 copy in blocks and may
