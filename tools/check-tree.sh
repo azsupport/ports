@@ -33,9 +33,20 @@
 #     (below), read for nothing that goes into a package. A path a script of tools/
 #     makes itself is not seen here (policy.xml next to the conf of
 #     imagemagick-build.sh): the port names it in AZSUPPORT_HASH_FILES too;
-#   - its Makefile has no copyright line of aZsupport.com in its header comment, the
-#     lines at its top that begin with # (copyright below; aZ, 04.12.2026: every port,
-#     a new one too).
+#   - a file of it without a line of aZsupport.com (aZ, 04.12.2026: the link in every
+#     file of every port, a new one too): its Makefile in its header comment, the
+#     lines at its top that begin with #; anywhere in its other makefiles (Makefile*,
+#     *.mk), its pkg-* but pkg-descr and pkg-plist, and every file under files/, but
+#     distinfo, JSON, a binary or empty file and those of the case of crlist() below.
+#     The line is one of three forms (cr_own, cr_mod, cr_from below): a file written
+#     here; a file of the FreeBSD ports changed here; a file of the FreeBSD ports as it
+#     is or a patch of others ("From <its source>. Distributed by aZsupport.com, ...").
+#     A comment in the syntax of the file (a patch: before its first header; a
+#     pkg-message of UCL: inside its array, as create-manifest.sh drops its first and
+#     last line), or a line of text at the end of a file shown as it is (pkg-help, a
+#     pkg-message not of UCL); a document of markdown may end with the line of the
+#     md documents of this tree (cr_md) instead. The same for every file of Mk/ and
+#     Keywords/ (a FAIL line for each).
 #
 # Usage: sh tools/check-tree.sh <official tree>
 #   <official tree>: a checkout of freebsd-ports at the pinned commit (Mk/ and the
@@ -74,9 +85,21 @@ tmp="$(mktemp -d "${TMPDIR:-/tmp}/check-tree.XXXXXX")" || { echo "check-tree: no
 #   databases/mariadb1011-client/pkg-plist: databases/mariadb1011-server puts its lines
 #     into its plist as @comment lines, which pkg leaves out of the package
 xok="azsupport/azsupport/files/deps.conf databases/mariadb1011-client/pkg-plist"
-# the line every Makefile of a port of this tree has in its header comment (its first
-# lines, those that begin with #), as this file has it in its own
+# the line of a Makefile of a port written here, in its header comment (its first lines,
+# those that begin with #), as this file has it in its own
 copyright='# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)'
+# the three forms of the line of aZsupport.com in a file of a port, of Mk/ and of Keywords/
+# (one of them in the header comment of a Makefile): a file written here (cr_own, the
+# text of the line above); a file of the FreeBSD ports changed here (cr_mod, the copyright
+# of the changes alone); a file of the FreeBSD ports as it is ("From the FreeBSD ports
+# (BSD-2-Clause)") or a patch of others (cr_from, an extended regular expression: "From
+# Debian", "From upstream nginx (pull request 1941)"; no licence named, a patch has that
+# of the project it patches): their copyright is not ours. cr_md: the link of the last
+# line of a document of markdown of this tree (the sign of the copyright, then the link)
+cr_own="${copyright#\# }"
+cr_mod='Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)'
+cr_from='From .+[.] Distributed by aZsupport[.]com, https://azsupport[.]com'
+cr_md='[aZsupport.com](https://azsupport.com)'
 trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' INT TERM
 mkdir -p "$tmp/dbdir" "$tmp/wrk"
@@ -102,6 +125,38 @@ fi
 
 nok=0; nfail=0; nign=0
 say() { printf '%s\n' "$*"; }
+# crlist <directory>: the files of a port that carry a line of aZsupport.com anywhere, one
+# a line: its makefiles but its Makefile (its header is checked apart), its pkg-* but
+# pkg-descr and pkg-plist, every file under files/; of Mk/ and Keywords/ every file; not
+# distinfo, JSON, nor these:
+#   azsupport/azsupport/files/curl/*.patch: tools/curl-sync-check.sh compares them byte
+#     for byte with freebsd/curl/ of azsupport/php-src, so the line goes into both at once
+#   sysutils/cpu-microcode-amd/files/LICENSE.amd-ucode: the licence of AMD that the
+#     package installs (LICENSE_FILE), as AMD wrote it
+crlist() {
+    case "$1" in
+    "$top"/Mk | "$top"/Keywords) find "$1" -type f ;;
+    *)  for f in "$1"/Makefile?* "$1"/*.mk "$1"/pkg-*; do [ -f "$f" ] && printf '%s\n' "$f"; done
+        [ -d "$1/files" ] && find "$1/files" -type f ;;
+    esac | while IFS= read -r f; do
+        case "${f##*/}" in distinfo | pkg-descr* | pkg-plist* | *.json) continue ;; esac
+        case "${f#"$top"/}" in
+        azsupport/azsupport/files/curl/*.patch | sysutils/cpu-microcode-amd/files/LICENSE.amd-ucode) continue ;;
+        esac
+        printf '%s\n' "$f"
+    done
+}
+# nocr: of the files named on stdin those of text (not binary, not empty) without a line
+# of aZsupport.com: cr_own, cr_mod or cr_from, or cr_md in a document of markdown
+nocr() {
+    tr '\n' '\0' | xargs -0 -r grep -l -I -e . -- 2> /dev/null | tr '\n' '\0' |
+        xargs -0 -r grep -L -F -e "$cr_own" -e "$cr_mod" -- 2> /dev/null |
+        while IFS= read -r f; do
+            grep -q -E -e "$cr_from" -- "$f" && continue
+            case "$f" in *.md) grep -q -F -e "$cr_md" -- "$f" && continue ;; esac
+            printf '%s\n' "$f"
+        done
+}
 : > "$tmp/names"
 : > "$tmp/pdeps"
 for mk in "$top"/*/*/Makefile; do
@@ -122,9 +177,14 @@ for mk in "$top"/*/*/Makefile; do
     why=""
     [ -n "$pn" ] || why="$why no PKGNAME;"
     [ "$po" = "$o" ] || why="$why PKGORIGIN is ${po:-empty}, not $o;"
-    # the copyright line among the # lines at the top of its Makefile
-    awk -v l="$copyright" '!/^#/ { exit } $0 == l { f = 1; exit } END { exit !f }' "$mk" ||
-        why="$why its Makefile has no copyright line in its header comment (the # lines at its top): add the line \"$copyright\" there;"
+    # the line of aZsupport.com: among the # lines at the top of its Makefile, anywhere in
+    # its other files (crlist)
+    awk -v a="$cr_own" -v b="$cr_mod" -v c="$cr_from" '!/^#/ { exit }
+        index($0, a) || index($0, b) || $0 ~ c { f = 1; exit } END { exit !f }' "$mk" ||
+        why="$why its Makefile has no line of aZsupport.com in its header comment (the # lines at its top): add the line \"$copyright\" there (a Makefile of the FreeBSD ports: cr_mod or cr_from of tools/check-tree.sh);"
+    crlist "$d" | nocr > "$tmp/nocr"
+    nol="$(while IFS= read -r f; do printf '%s ' "${f#"$d"/}"; done < "$tmp/nocr" | sed 's/ *$//')"
+    [ -n "$nol" ] && why="$why files without a line of aZsupport.com (a comment with one of the forms cr_own, cr_mod, cr_from of tools/check-tree.sh): $nol;"
     # the origins of the dependencies: <what>:<origin>[@<flavor>][:<target>]
     nd=0; unknown=""
     for kind in BUILD LIB RUN; do
@@ -233,6 +293,15 @@ for mk in "$top"/*/*/Makefile; do
         nok=$((nok + 1))
     fi
     [ -n "$pn" ] && printf '%s %s\n' "$pn" "$o" >> "$tmp/names"
+done
+# the line of aZsupport.com in every file of Mk/ and Keywords/ of this tree
+for x in "$top"/Mk "$top"/Keywords; do
+    [ -d "$x" ] || continue
+    crlist "$x" | nocr > "$tmp/nocr"
+    while IFS= read -r f; do
+        say "FAIL ${f#"$top"/}: no line of aZsupport.com (a comment with one of the forms cr_own, cr_mod, cr_from of tools/check-tree.sh)"
+        nfail=$((nfail + 1))
+    done < "$tmp/nocr"
 done
 # the same PKGNAME for two ports
 for pn in $(awk '{ print $1 }' "$tmp/names" | sort | uniq -d); do
