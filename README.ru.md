@@ -1,10 +1,11 @@
 # azsupport/ports
 
+[English](README.md) · **Русский**
+
 **Пакеты FreeBSD 15 для боевых серверов: свежие, защищённые, проверенные и собранные под процессор.**
 PHP с 5.6 по 8.4 со всеми расширениями, nginx с Lua и модулями, FFmpeg, ImageMagick, OpenSearch, Elasticsearch,
 Rocket.Chat, Node.js, Python, Ruby, curl и остальное: <!--n:packages-->703 пакета<!--/n--> в подписанном репозитории pkg **azsupport**,
 собранные из этого дерева, — на сервере ничего собирать не нужно.
-[README.md](README.md): по-английски.
 
 Не связано с проектом FreeBSD. Предоставляется как есть, без гарантий, — [aZsupport.com](https://azsupport.com).
 
