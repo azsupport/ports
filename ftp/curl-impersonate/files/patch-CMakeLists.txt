@@ -1,3 +1,4 @@
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 --- CMakeLists.txt.orig	2026-11-27 09:07:02 UTC
 +++ CMakeLists.txt
 @@ -220,6 +220,10 @@ set(_common_cmake_args

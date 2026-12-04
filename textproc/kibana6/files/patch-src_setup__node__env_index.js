@@ -1,3 +1,4 @@
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 --- src/setup_node_env/index.js.orig	2026-11-11 12:00:00 UTC
 +++ src/setup_node_env/index.js
 @@ -19,5 +19,6 @@
