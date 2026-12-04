@@ -16,7 +16,7 @@
 # and the code generator of X86, built Release (-O3 and the CFLAGS of aZ, as the
 # official default). No zstd (LLVM uses it to compress debug sections only: the
 # zstd of the ports was its one library outside the base system).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	llvm
 DISTVERSION=	23.1.6
