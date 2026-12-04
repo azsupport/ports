@@ -5,11 +5,12 @@ name: Build the packages of the repository azsupport in the jails
 # (labels self-hosted, azbuild and the name of the runner). What differs from build.yml:
 # - tools/build.sh runs in the jail itself; each port in its chroot as always, but its
 #   base system is the world of the level of the run (AZSUPPORT_WORLD of tools/build.sh), built
-#   in the jail from the sources of the release (/usr/src, read only) with make.conf and
-#   src.conf of that level (freebsd/<level>/ of the private azsupport/azsupport, secret
+#   in the jail from the sources of the release (/usr/src, read only) with the make.conf of
+#   tools/make.conf.in (tools/make-conf.sh conf <level>, AZBSD_BUILD=world) and the src.conf
+#   of that level (freebsd/<level>/ of the private azsupport/azsupport, secret
 #   RUNS_TOKEN; x86-64-v2, x86-64-v3 and x86-64-v4 alike, each world made only before a
-#   build of its level): the step "The world of the level" builds it again when one of
-#   the three changed
+#   build of its level): the step "The world of the level" builds it again when part 1 or
+#   part 2 of the make.conf, the src.conf or the sources changed
 #   (buildworld, installworld and distribution, then it takes the place of the old one);
 #   the public log says "up to date" or "built" and why, nothing of the files;
 # - the work directory (WRKDIRPREFIX, the chroots, the queue, the packages of the run)
@@ -370,9 +371,10 @@ jobs:
       # from the private azsupport/azsupport (secret RUNS_TOKEN), as in build.yml: the build
       # tests into tools/ (they are in .gitignore here), the distribution files no one may
       # fetch or mirror into distfiles/ (a directory of the jail, never a cache of
-      # GitHub), and make.conf and src.conf of the world of the level (freebsd/<level>/),
-      # into the files of this job: never into the tree, the log or a report
-      - name: The build tests, the private distfiles and the make.conf and src.conf of the world
+      # GitHub), and the src.conf of the world of the level (freebsd/<level>/; its make.conf
+      # is that of tools/make.conf.in), into the files of this job: never into the tree, the
+      # log or a report
+      - name: The build tests, the private distfiles and the src.conf of the world
         env:
           RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
           LEVEL: ${{ matrix.cputype }}
@@ -380,7 +382,7 @@ jobs:
           TESTS: ${{ inputs.tests || 'all' }}
         run: |
           if [ -z "$RUNS_TOKEN" ]; then
-            echo "::error title=world::no RUNS_TOKEN: no make.conf and src.conf of the world of $LEVEL (and no tests)"
+            echo "::error title=world::no RUNS_TOKEN: no src.conf of the world of $LEVEL (and no tests)"
             exit 1
           fi
           case "$TESTS_REF" in
@@ -393,10 +395,10 @@ jobs:
           echo "tests in tools/: $(ls tools/test-programs.sh tools/*-test.sh 2> /dev/null | wc -l | tr -d ' ') scripts"
           ref="$AZSUPPORT_RUNS_STATE/ref"
           mkdir -p "$ref"
-          (umask 077 && tar -xzf "$t" -C "$ref" --strip-components=2 "*/freebsd/$LEVEL/make.conf" "*/freebsd/$LEVEL/src.conf") || :
+          (umask 077 && tar -xzf "$t" -C "$ref" --strip-components=2 "*/freebsd/$LEVEL/src.conf") || :
           (umask 077 && tar -xzf "$t" -C "$ref" --strip-components=2 "*/freebsd/world-obj") 2> /dev/null || :
-          if [ ! -s "$ref/$LEVEL/make.conf" ] || [ ! -s "$ref/$LEVEL/src.conf" ]; then
-            echo "::error title=world::no make.conf and src.conf of $LEVEL in azsupport/azsupport"
+          if [ ! -s "$ref/$LEVEL/src.conf" ]; then
+            echo "::error title=world::no src.conf of $LEVEL in azsupport/azsupport"
             exit 1
           fi
           echo "AZSUPPORT_WORLD_REF=$ref/$LEVEL" >> "$GITHUB_ENV"
@@ -421,12 +423,18 @@ jobs:
 
       # the base system of the chroots of the ports and of the root of the checks: the
       # world of the level (/var/azbuild/world/<level>), built from /usr/src of the jail
-      # (the sources of the release, read only) with make.conf and src.conf of the level.
-      # Its stamp (.az-world: the SHA-256 of the two and of sys/conf/newvers.sh, the date)
-      # differs, or there is none: buildworld (the objects in the cache: the next time only
-      # what changed), installworld and distribution into <level>.new, which then takes its
-      # place. The objects: those of the server where the root of the jail was built
-      # (section 1 of github-runner/README.md of azsupport/azsupport), mounted in the jail
+      # (the sources of the release, read only) with the make.conf of tools/make.conf.in
+      # (tools/make-conf.sh conf <level>; AZBSD_BUILD=world: parts 1 and 2, not part 3, the
+      # ports only) and the src.conf of the level. Its stamp (.az-world: the SHA-256 of what
+      # make reads of part 1 and of part 2, of src.conf and of sys/conf/newvers.sh, then the
+      # date; tools/build.sh takes the hashes of part 1, src.conf and newvers.sh into the base
+      # of every azsupport_hash) differs, or there is none: buildworld, installworld and
+      # distribution into <level>.new, which then takes its place. A change of part 1, of part
+      # 2 or of src.conf (or no stamp of these four) builds the world from nothing
+      # (WITH_CLEAN, src.opts.mk): without META_MODE make sees the time of the files only, and
+      # the objects of before, built with the other flags, would stay; new sources alone
+      # build only what changed. The objects: those of the server where the root of the jail
+      # was built (section 1 of github-runner/README.md of azsupport/azsupport), mounted in the jail
       # at the path they were made at, which freebsd/world-obj of azsupport/azsupport names
       # (read here, never written to the log: no path of a server in this repository), so
       # that make finds them as they were made (their paths are absolute) and buildworld
@@ -441,20 +449,27 @@ jobs:
           ref="$AZSUPPORT_WORLD_REF"; wd=/var/azbuild/world; wl="$wd/$LEVEL"
           [ -d "$wd" ] || { echo "::error title=world::no /var/azbuild/world in the jail"; exit 1; }
           [ -f /usr/src/sys/conf/newvers.sh ] || { echo "::error title=world::no sources of the release in /usr/src"; exit 1; }
-          want="$(sha256 -q "$ref/make.conf") $(sha256 -q "$ref/src.conf") $(sha256 -q /usr/src/sys/conf/newvers.sh)"
-          have="$(sed -n 1p "$wl/.az-world" 2> /dev/null | cut -d ' ' -f 1-3)"
+          mc="$AZSUPPORT_RUNS_STATE/world-$LEVEL.make.conf"
+          sh tools/make-conf.sh conf "$LEVEL" > "$mc" || { echo "::error title=world::no make.conf of $LEVEL (tools/make-conf.sh conf)"; exit 1; }
+          p1="$(sh tools/make-conf.sh part 1 "$LEVEL" | sha256 -q)"; p2="$(sh tools/make-conf.sh part 2 "$LEVEL" | sha256 -q)"
+          want="$p1 $p2 $(sha256 -q "$ref/src.conf") $(sha256 -q /usr/src/sys/conf/newvers.sh)"
+          have="$(sed -n 1p "$wl/.az-world" 2> /dev/null | cut -d ' ' -f 1-4)"
+          clean=""
           if [ "$have" = "$want" ] && [ -x "$wl/bin/sh" ] && [ -f "$wl/usr/lib/crt1.o" ]; then
             echo "world $LEVEL: up to date"
           else
             why=""
             if [ -z "$have" ]; then
-              why="none yet"
+              why="none yet"; clean=1
+            elif [ "$(sed -n 1p "$wl/.az-world" | awk '{ print NF }')" -lt 5 ]; then
+              why="a stamp of before the parts of make.conf"; clean=1
             else
-              set -- $have; h1="$1"; h2="$2"; h3="$3"
+              set -- $have; h1="$1"; h2="$2"; h3="$3"; h4="$4"
               set -- $want
-              [ "$h1" = "$1" ] || why="make.conf changed"
-              [ "$h2" = "$2" ] || why="${why:+$why, }src.conf changed"
-              [ "$h3" = "$3" ] || why="${why:+$why, }src changed"
+              [ "$h1" = "$1" ] || { why="make.conf part 1 changed"; clean=1; }
+              [ "$h2" = "$2" ] || { why="${why:+$why, }make.conf part 2 changed"; clean=1; }
+              [ "$h3" = "$3" ] || { why="${why:+$why, }src.conf changed"; clean=1; }
+              [ "$h4" = "$4" ] || why="${why:+$why, }src changed"
               [ -n "$why" ] || why="incomplete"
             fi
             t0="$(date +%s)"
@@ -476,8 +491,8 @@ jobs:
               rm -rfx "$d"
             done
             mkdir -p "$obj" "$new"
-            mk="make -C /usr/src __MAKE_CONF=$ref/make.conf SRCCONF=$ref/src.conf"
-            if env MAKEOBJDIRPREFIX="$obj" $mk -j"$n" buildworld > "$log" 2>&1 &&
+            mk="make -C /usr/src __MAKE_CONF=$mc SRCCONF=$ref/src.conf AZBSD_BUILD=world"
+            if env MAKEOBJDIRPREFIX="$obj" $mk ${clean:+WITH_CLEAN=yes} -j"$n" buildworld > "$log" 2>&1 &&
               env MAKEOBJDIRPREFIX="$obj" $mk installworld DESTDIR="$new" NO_FSCHG=yes >> "$log" 2>&1 &&
               env MAKEOBJDIRPREFIX="$obj" $mk distribution DESTDIR="$new" NO_FSCHG=yes >> "$log" 2>&1 &&
               [ -x "$new/bin/sh" ] && [ -f "$new/usr/lib/crt1.o" ]; then
@@ -485,7 +500,7 @@ jobs:
               mv "$new" "$wl"
               echo "$want $(date -u +%Y-%m-%dT%H:%MZ)" > "$wl/.az-world"
               if [ -e "$old" ]; then chflags -R 0 "$old" 2> /dev/null || :; rm -rfx "$old"; fi
-              echo "world $LEVEL: built ($why), $(( ($(date +%s) - t0) / 60 )) min"
+              echo "world $LEVEL: built ($why${clean:+; from nothing}), $(( ($(date +%s) - t0) / 60 )) min"
             else
               mkdir -p results/tests && cp "$log" results/tests/
               echo "::error title=world::world $LEVEL: FAIL ($why), $(( ($(date +%s) - t0) / 60 )) min: the log of make goes with the private results of the tests"

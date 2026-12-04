@@ -79,6 +79,7 @@
 #   when it is at that commit), this tree as OVERLAYS over it;
 # - the make.conf of the run from tools/make.conf.in (CPUTYPE of the level, CFLAGS,
 #   JPEG_PORT, OPTIONS_UNSET of aZ, the paths), as __MAKE_CONF: /etc/make.conf is not read;
+#   AZBSD_BUILD=ports in the environment of every make (its part 3, not part 2);
 # - the queue: the ports and those of this tree they need (FETCH_, EXTRACT_, PATCH_,
 #   BUILD_, LIB_, RUN_ and PKG_DEPENDS of make -V, the origins that are ours), each
 #   after those it needs;
@@ -93,7 +94,7 @@
 #   where distfiles are fetched from, nor Mk/bsd.licenses.db.mk: its own licenses
 #   instead, as make -V has them; of Mk/bsd.default-versions.mk only the values of the
 #   default versions its makefiles name, as make -V has them: aZ, 02.12.2026), the
-#   level and tools/make.conf.in,
+#   level and parts 1 and 3 and the paths of tools/make.conf.in,
 #   and of the hash of each port of this tree it needs to build (so a change of a port
 #   builds again what needs it to build), of one it takes only to run the name of its
 #   package (aZ, 24.11.2026 15:47: "чтобы по каждому чиху все не пересобиралось"), of the
@@ -113,7 +114,9 @@
 #   build is an upgrade for pkg; pkg takes a dependency by its name, not its version);
 #   the base of every azsupport_hash: the files of the official tree every build takes
 #   (Mk/Scripts, Keywords, Templates; not its commit: a new pin builds again only the
-#   ports whose files of it changed), the level, tools/make.conf.in and
+#   ports whose files of it changed), the level, parts 1 and 3 and the paths of
+#   tools/make.conf.in (tools/make-conf.sh part; not part 2, the world and the kernel
+#   only, nor the comments) and
 #   the way the builder builds ("builder chroot": each port in a chroot of its own,
 #   11.11.2026: every port built once that way);
 # - after azsupport/azsupport is built in a run, the ABI check of the packages of the repository that
@@ -296,6 +299,7 @@ done
 [ "$(uname -s)" = FreeBSD ] || die "FreeBSD only (the ports framework and pkg)"
 [ "$(id -u)" = 0 ] || die "as root (pkg install and pkg add of the dependencies)"
 [ -f "$top/tools/make.conf.in" ] || die "no $top/tools/make.conf.in"
+sh "$top/tools/make-conf.sh" check > /dev/null || die "tools/make.conf.in is not in its three parts (tools/make-conf.sh check)"
 
 cputype="${AZSUPPORT_CPUTYPE:-x86-64-v3}"
 case "$cputype" in
@@ -468,6 +472,9 @@ sed -e "s|@CPUTYPE@|$cputype|" -e "s|@PORTSDIR@|$ports|" -e "s|@OVERLAYS@|$top|"
     die "cannot write $work/make.conf"
 __MAKE_CONF="$work/make.conf"
 export __MAKE_CONF
+# the ports read parts 1 and 3 of it, not part 2 (the world and the kernel only)
+AZBSD_BUILD=ports
+export AZBSD_BUILD
 cp "$work/make.conf" "$res/make.conf"
 
 # --- helpers ---------------------------------------------------------------------------
@@ -731,7 +738,7 @@ ch_run() {
     if [ "$1" = -l ]; then _lk="$2"; shift 2; fi
     set -- chroot "$c" /usr/bin/env -i HOME=/root USER=root LOGNAME=root SHELL=/bin/sh \
         PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin \
-        __MAKE_CONF="$__MAKE_CONF" ASSUME_ALWAYS_YES=yes NOCLEANDEPENDS=yes AZSUPPORT_CPUTYPE="$cputype" \
+        __MAKE_CONF="$__MAKE_CONF" AZBSD_BUILD=ports ASSUME_ALWAYS_YES=yes NOCLEANDEPENDS=yes AZSUPPORT_CPUTYPE="$cputype" \
         ${AZSUPPORT_CFLAGS+"AZSUPPORT_CFLAGS=$AZSUPPORT_CFLAGS"} ${AZSUPPORT_GCC_SO+"AZSUPPORT_GCC_SO=$AZSUPPORT_GCC_SO"} \
         ${AZSUPPORT_CC_BASE+"AZSUPPORT_CC_BASE=$AZSUPPORT_CC_BASE"} \
         ${AZSUPPORT_GCC_BIN+"AZSUPPORT_GCC_BIN=$AZSUPPORT_GCC_BIN"} ${MAKE_CONF+"MAKE_CONF=$MAKE_CONF"} \
@@ -840,10 +847,13 @@ tree_file() {
 # line) left out. Never tools/build.sh, the builder itself, which no build of a port
 # runs (what of it can change a package is the line "builder ..." of the base of every
 # hash): a script that names it, in a comment too (tools/mc-build.sh, 12.11.2026), put
-# it into the hash of its port, which every change of the builder then built again
+# it into the hash of its port, which every change of the builder then built again.
+# Nor tools/make.conf.in, whose parts 1 and 3 and paths are in that base: whole, through
+# the comments of tools/*-build.sh, it would bring part 2 (the world and the kernel only)
+# into the hash of their ports
 tools_names() {
     grep -o -E '(tools|AZSUPPORT_TOOLS[})]?)/[A-Za-z0-9_.-]+' | sed -E 's#^[^/]*/#tools/#; s/\.+$//' | LC_ALL=C sort -u |
-        grep -v -x 'tools/build\.sh' | while read -r _n; do [ -f "$topr/$_n" ] && echo "$topr/$_n"; done
+        grep -v -x -e 'tools/build\.sh' -e 'tools/make\.conf\.in' | while read -r _n; do [ -f "$topr/$_n" ] && echo "$topr/$_n"; done
 }
 tools_named() {
     [ $# -gt 0 ] || return 0
@@ -1230,12 +1240,15 @@ while read -r l; do say "$l"; done < "$res/stages.txt"
 # repository without manifests (built before 12.11.2026) is built again.
 #
 # The base of every hash: the files of the official tree every build takes (Mk/Scripts,
-# Keywords, Templates), the level, tools/make.conf.in and the way the builder builds
+# Keywords, Templates), the level, what make reads of parts 1 and 3 and of the paths of
+# tools/make.conf.in (tools/make-conf.sh part: not part 2, the world and the kernel only,
+# nor the comments) and the way the builder builds
 # ("builder chroot": each port in a chroot of its own, with only its dependencies; a
 # change of that way that can change the packages changes this line, and every port is
 # built again), and with AZSUPPORT_WORLD the world the chroots run on (its stamp .az-world of
-# build-jail.yml: make.conf, src.conf and the version of the sources it was built of),
-# whose crt*.o and libcompiler_rt.a go into every package. Not the commit of the official tree: the makefiles of it a port reads
+# build-jail.yml: the hashes of part 1 of make.conf, of src.conf and of the version of the
+# sources it was built of; not that of part 2, so that a change of the world and the kernel
+# alone builds no port again), whose crt*.o and libcompiler_rt.a go into every package. Not the commit of the official tree: the makefiles of it a port reads
 # count in its own hash (port_files), so that a new pin builds again only the ports
 # whose makefiles changed (aZ, 24.11.2026 15:47: "чтобы по каждому чиху все не
 # пересобиралось"; the pin of 23.11.2026 built every package again, its Mk/ had changed
@@ -1273,9 +1286,9 @@ done > "$q/dvmk"
 off_hash="$( (cd "$portsr" && find Mk/Scripts Keywords Templates -type f 2> /dev/null | LC_ALL=C sort |
     while read -r f; do echo "$f $(hfile "$f")"; done) | hin)"
 base_hash="$({ echo "freebsd-ports files $off_hash"; echo "cputype $cputype"; echo "builder chroot"
-    [ -z "$world" ] || echo "world $(cut -d ' ' -f 1-3 "$world/.az-world" 2> /dev/null || echo none)"
+    [ -z "$world" ] || echo "world $(cut -d ' ' -f 1,3,4 "$world/.az-world" 2> /dev/null || echo none)"
     printf '%s\n' "$off_repos" | awk 'NF { printf "%s%s %s", (n++ ? ", " : "official "), $1, $2 } END { if (n) print "" }'
-    cat "$top/tools/make.conf.in"; } | hin)"
+    for _p in 1 3 paths; do echo "make.conf part $_p"; sh "$top/tools/make-conf.sh" part "$_p" || echo "make.conf part $_p: none"; done; } | hin)"
 base_hash_old="$({ echo "freebsd-ports $ports_head"; echo "cputype $cputype"; echo "builder chroot"; cat "$top/tools/make.conf.in"; } | hin)"
 mkdir -p "$q/dhash" "$q/hash-old" "$q/dhash-old" "$q/hash-prev" "$q/dhash-prev" "$q/azcov" "$q/uncov" "$q/abifail" "$q/ccpath"
 : > "$res/cc-path-check.txt"
@@ -1651,13 +1664,13 @@ overlay_rev="$(git -C "$top" log -1 --format='%h %s' 2>/dev/null)"
     echo "ports:    freebsd-ports $ports_head${AZSUPPORT_PORTSDIR:+ (AZSUPPORT_PORTSDIR $ports)}"
     echo "overlay:  ${overlay_rev:-?}"
     echo "host:     $(uname -sr), $(cc --version 2>/dev/null | head -n 1)"
-    echo "cputype:  $cputype; CFLAGS: $(sed -n 's/^CFLAGS=//p' "$work/make.conf")"
+    echo "cputype:  $cputype; CFLAGS: $(sed -n -e 's/^CFLAGS=[[:space:]]*//p' -e 's/^CFLAGS+=[[:space:]]*//p' "$work/make.conf" | tr '\n' ' ' | sed 's/ *$//') (parts 1 and 3 of make.conf)"
     echo "stamp:    $azsupport_stamp (AZSUPPORT_STAMP: the revision of the packages built in this run)"
     # what the base of every azsupport_hash is made of: a builder with another world or other
     # official repositories keeps no package of this one (the VM of build.yml and the jails
     # of build-jail.yml: the plans 46932499170 and 46932500908 of 02.12.2026 differed in
     # their base alone, and the VM was to build devel/llvm23 again)
-    echo "base:     $(printf '%s' "$base_hash" | cut -c1-12) (cputype $cputype; world: $( { [ -n "$world" ] && cut -d ' ' -f 1-3 "$world/.az-world" 2> /dev/null; } || echo none); official: $(printf '%s\n' "$off_repos" | awk 'NF { printf "%s%s %s", (n++ ? ", " : ""), $1, $2 }'); tools/make.conf.in; Mk/Scripts, Keywords and Templates of the official tree)"
+    echo "base:     $(printf '%s' "$base_hash" | cut -c1-12) (cputype $cputype; world: $( { [ -n "$world" ] && cut -d ' ' -f 1,3,4 "$world/.az-world" 2> /dev/null; } || echo none); official: $(printf '%s\n' "$off_repos" | awk 'NF { printf "%s%s %s", (n++ ? ", " : ""), $1, $2 }'); parts 1 and 3 and the paths of tools/make.conf.in; Mk/Scripts, Keywords and Templates of the official tree)"
     echo "pkg:      $(pkg -v 2>/dev/null); the official packages from: $(printf '%s\n' "$off_repos" | awk 'NF {
         printf "%s%s %s%s", (n++ ? ", " : ""), $1, $2, ($2 == $3 ? "" : " (the machine: " $3 ")") }')"
     echo "repo:     $repo ($(npkg "$repo") packages before the run)"

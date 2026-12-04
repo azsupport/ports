@@ -1,55 +1,94 @@
-# The make.conf of a run of tools/build.sh: written into <work>/make.conf with the
-# values of the run (the @...@ words) and given to make as __MAKE_CONF, so that the
+# The make.conf of aZBSD and of the builds of this tree. tools/make-conf.sh makes of it the
+# /etc/make.conf of a server and the make.conf of the world of a level (parts 1, 2 and 3,
+# CPUTYPE of the level); tools/build.sh makes of it the make.conf of a run (the whole file
+# with the values of the run, the @...@ words), given to make as __MAKE_CONF, so that the
 # /etc/make.conf of a build server is neither read nor changed.
 #
-# The first part is the make.conf of aZ's servers: the same lines go into the
-# make.conf of poudriere (poudriere.d/make.conf), which sets the paths itself.
-# The style is that of style.Makefile(5) (aZ, 20.11.2026: «сделай читаемое на глаз
-# человека ... по RFC какому-нибудь для подобных конфигов»): VAR= with no space before
-# the =, then one tab (the value in column 9) or, after a longer name, one space; the
-# values sorted; a long list one value a line, each with a trailing backslash, and an
-# empty line after it.
+# What builds again after a change of a part (comments and empty lines are no part of it):
+# part 1, the world of the jails and every port; part 2, the world of the jails only; part
+# 3, every port only (the stamp .az-world of build-jail.yml, the base of the azsupport_hash
+# of tools/build.sh; tools/make-conf.sh part).
+# The style is that of style.Makefile(5): VAR= with no space before the =, then one tab
+# (the value in column 9) or, after a longer name, one space; the values sorted; a long
+# list one value a line, each with a trailing backslash, and an empty line after it.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-# the x86-64 level of the run (x86-64-v3 or x86-64-v2): bsd.cpu.mk makes -march of it
+# == 1. The world, the kernel and the ports ==
+# This file has three parts: 1 for the world, the kernel and the ports, 2 for the world
+# and the kernel only, 3 for the ports only, so that a change of a part builds again only
+# what reads it. Parts 2 and 3 go by AZBSD_BUILD, world or ports: given to make by a build
+# (make -C /usr/src AZBSD_BUILD=world buildworld; a variable of the command line goes
+# into the environment of every make under it), else set below.
+
+# the x86-64 level: bsd.cpu.mk makes -march of it, for the world and the kernel
+# (bsd.opts.mk) and for the ports (sys.mk includes it in a ports tree)
 CPUTYPE?= @CPUTYPE@
-# the framework adds the protections below (Mk/Features); -fno-delete-null-pointer-checks keeps
-# the checks of a pointer against NULL that the optimizer would drop after a dereference, and
-# -Wformat -Werror=format-security stops the build of a printf-like call whose format is not a
-# literal and has no arguments (as Debian and Ubuntu build their packages; the flags of
-# HardenedBSD too)
-CFLAGS=	-O3 -pipe -fno-strict-aliasing -fno-delete-null-pointer-checks -Wformat -Werror=format-security
-# the kernel of the servers (make buildkernel, sys/conf/kern.pre.mk); the ports and the
-# kernel modules of the ports do not read it (sys/conf/kmod.mk)
+# the world (bsd.sys.mk adds its warnings and SSP_CFLAGS) and the ports (the framework
+# adds the protections of part 3, Mk/Features); the kernel has COPTFLAGS of part 2
+CFLAGS=	-O3 -pipe -fno-strict-aliasing
+# the GOT read-only once a program has started (-Wl,-znow): every program and library of
+# the world (bsd.prog.mk and bsd.lib.mk; BIND_NOW of bsd.opts.mk is off by default) and
+# of the ports (Mk/Features/bind_now.mk; a port that breaks with it has BIND_NOW_UNSAFE)
+WITH_BIND_NOW= yes
+
+# AZBSD_BUILD when a build does not give it: world when make reads the mk files of a
+# source tree (make finds the share/mk of the tree it runs in, and its local.sys.env.mk
+# sets SRCTOP before sys.mk reads this file: buildworld, buildkernel, installworld, make
+# in a directory of /usr/src) or runs in the objects of one (a kernel built in its
+# directory); ports in a ports tree (a port, a category or the top: Mk/Uses, as sys.mk
+# tells it). The build of a port in its sources (do-build of bsd.port.mk and the like)
+# reads no make.conf: __MAKE_CONF of WRK_ENV is /nonexistent.
+.if !defined(AZBSD_BUILD)
+.if defined(SRCTOP) || ${.CURDIR:M/usr/obj/*} != ""
+AZBSD_BUILD=	world
+.elif exists(${.CURDIR}/../../Mk/Uses) || exists(${.CURDIR}/../Mk/Uses) || \
+    exists(${.CURDIR}/Mk/Uses)
+AZBSD_BUILD=	ports
+.endif
+.endif
+
+# == 2. The world and the kernel only ==
+.if ${AZBSD_BUILD:U} == "world"
+# the kernel (make buildkernel; sys/conf/kern.pre.mk, which adds -fno-strict-aliasing);
+# not the kernel modules of the ports, whose build reads no make.conf
 COPTFLAGS= -O3 -pipe
+# the kernel of the servers where its config is (a build machine has none)
+.if exists(/usr/src/sys/amd64/conf/az.st)
+KERNCONF= az.st
+.endif
+.endif
+
+# == 3. The ports only ==
+.if ${AZBSD_BUILD:U} == "ports"
+# -fno-delete-null-pointer-checks keeps the checks of a pointer against NULL that the
+# optimizer would drop after a dereference, and -Wformat -Werror=format-security stops the
+# build of a printf-like call whose format is not a literal and has no arguments (as Debian
+# and Ubuntu build their packages; the flags of HardenedBSD too)
+CFLAGS+= -fno-delete-null-pointer-checks -Wformat -Werror=format-security
 # The protections of the ports (Mk/Features/*.mk; a port that breaks with one has
 # <FEATURE>_UNSAFE and goes without it), as tools/*-build.sh have them: those of the base
 # system of FreeBSD 15.1 (share/mk/bsd.sys.mk and bsd.opts.mk: -fstack-protector-strong
-# -fstack-clash-protection, PIE, RELRO), and as Ubuntu builds its packages BIND_NOW (the
-# GOT read-only once a program has started) and _FORTIFY_SOURCE=2 (memcpy, strcpy,
-# sprintf... of libc checked where the compiler knows the size; 2 is the most libc has, the
-# base system has 0 yet) (aZ, 25.11.2026 20:03: «да»). Not -fcf-protection: FreeBSD has no
-# CET for programs. Before: SSP alone, the default of the framework.
+# -fstack-clash-protection, PIE, RELRO), and as Ubuntu builds its packages _FORTIFY_SOURCE=2
+# (memcpy, strcpy, sprintf... of libc checked where the compiler knows the size; 2 is the
+# most libc has). The world has its own: SSP_CFLAGS of the same value, PIE and RELRO on by
+# default, and FORTIFY_SOURCE 0 (its knob is not WITH_FORTIFY). Not -fcf-protection:
+# FreeBSD has no CET for programs.
 SSP_CFLAGS= -fstack-protector-strong -fstack-clash-protection
-WITH_BIND_NOW= yes
 WITH_FORTIFY= yes
 WITH_PIE= yes
 WITH_RELRO= yes
 
-# the ports with USES=jpeg (gd, ImageMagick) take mozjpeg, as on the servers
+# the ports with USES=jpeg (gd, ImageMagick) take mozjpeg
 JPEG_PORT= graphics/mozjpeg
 # The versions fixed, so that neither a move of a default of the pinned tree nor what
 # is installed on a machine changes a port of ours: mysql, the client of our MariaDB
-# 10.11 (databases/mariadb1011-client; the default of the ports is MySQL 8.4), as on
-# the servers (aZ, 15.11.2026); perl5 and ssl, else bsd.default-versions.mk takes the
-# installed perl and an installed OpenSSL of the ports; php, the version of a port
-# with USES=php and no PHP_VER of its own (Mk/Uses/php.mk; aZ, 20.11.2026: «давай
-# лучше 8.3, она более обкатаная»); python and ruby (aZ, 20.11.2026: «дефолтный руби
-# добавляй в наш make.conf как и марию и питон»). It builds every port again, so it
-# goes in with the build runners.
+# 10.11 (databases/mariadb1011-client; the default of the ports is MySQL 8.4); perl5 and
+# ssl, else bsd.default-versions.mk takes the installed perl and an installed OpenSSL of
+# the ports; php, the version of a port with USES=php and no PHP_VER of its own
+# (Mk/Uses/php.mk); python and ruby. It builds every port again, so it goes in with the
+# build runners.
 # llvm: the LLVM of USES=llvm (the JIT of PostgreSQL), of USES=compiler and the compiler
 # of the ports GCC does not build (Mk/bsd.overlay.mk: AZSUPPORT_CLANG), the latest release
-# (aZ, 26.11.2026 16:39)
 DEFAULT_VERSIONS+= llvm=23 mysql=10.11m perl5=5.42 php=8.3 python=3.12 ruby=3.4 ssl=base
 
 BATCH=	yes
@@ -61,8 +100,7 @@ DISABLE_VULNERABILITIES= yes
 # unset below (bsd.options.mk sets OPTIONS_SET, then unsets OPTIONS_UNSET); a port
 # whose group has no GSSAPI_NONE stops at check-config with its message.
 OPTIONS_SET= GSSAPI_NONE
-# DTRACE too (aZ, 11.11.2026): faster, and not needed in production; NLS too (the
-# translations and libintl; aZ, 15.11.2026: off everywhere, from 16.11.2026)
+# DTRACE: faster, and not needed in production; NLS: the translations and libintl
 OPTIONS_UNSET= \
 	CUPS \
 	DBUS \
@@ -80,14 +118,12 @@ OPTIONS_UNSET= \
 	WAYLAND \
 	X11 \
 
-# the kernel of the servers where its config is (az.st of aZ; a build machine has none)
-.if exists(/usr/src/sys/amd64/conf/az.st)
-KERNCONF= az.st
 .endif
 
-# The paths of tools/build.sh. PORT_DBDIR is its own and empty, so that the options
-# saved by make config on a build server (/var/db/ports) do not change a build: only
-# the Makefiles of the ports and the lines above decide.
+# == The paths of tools/build.sh ==
+# Not in the make.conf of a server or of a world. PORT_DBDIR is its own and empty, so that
+# the options saved by make config on a build server (/var/db/ports) do not change a
+# build: only the Makefiles of the ports and the lines above decide.
 PORTSDIR= @PORTSDIR@
 OVERLAYS= @OVERLAYS@
 WRKDIRPREFIX= @WRKDIRPREFIX@
