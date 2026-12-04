@@ -18,11 +18,19 @@
 # builds it so, our lang/luajit-openresty not): # was 0, and every connect with a client
 # certificate failed «no cert in ssl_client_cert» (test servers of the publications
 # 47224160981 and 47224164221, 04.12.2026); count() of lua-resty-openssl instead, in
-# the same patch (master of lua-resty-http still has #).
+# the same patch (master of lua-resty-http still has #). 0.18.0 of 06.07.2026, by the
+# release of the upstream, not after the official port (0.17.2 at f8c5246e; aZ,
+# 04.12.2026 01:27: «я вот думаю что lua* порты надо самим обновлять как ффмпег и
+# имеджмегик»): a POST, PUT or PATCH with a body of nil is an error now («Request body
+# is nil but POST method expects a body»; 0.17.2 sent Content-Length: 0; the GET of
+# resize.lua of aZ is not one), the traceparent header of the request of the client goes
+# into the requests of resty.http in the phases with ngx.var (W3C trace context), the
+# pool name is logged at the debug level only with pool_debug, the Connection header of
+# the answer read without pcall.
 
 PORTNAME=	lua-resty-http
 DISTVERSIONPREFIX=v
-DISTVERSION=	0.17.2
+DISTVERSION=	0.18.0
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	www
 

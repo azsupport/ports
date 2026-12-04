@@ -500,19 +500,24 @@
   как в Debian), — `ssl_certificate_by_lua*` может делать неблокирующий ввод-вывод.
 - **`www/nginx-devel-lua`** и **`www/nginx-devel-stream-lua`** (aZ, 15.11.2026): Lua для
   nginx-devel, только на LuaJIT (стандартного Lua у lua-nginx-module нет):
-  `nginx-devel-lua` — ndk 0.3.6 и lua-nginx-module 0.10.31; `nginx-devel-stream-lua` —
-  stream-lua-nginx-module 0.0.19rc4 с патчем официального порта, на stream из
-  `nginx-devel-stream`. Исходники и суммы — официальных `www/nginx-module-ndk`, `-lua` и
-  `-lua-stream`. LuaJIT — порт этого дерева: официальный порт на v2.1-20261107 OpenResty,
-  новее его v2.1-20250826 (aZ, 16.11.2026); lua-resty-core и lua-resty-lrucache —
-  официальные порты как есть (`Mk/azsupport-official.mk`); lua-resty-http — официальный порт с недостающей ему зависимостью
-  `www/lua-resty-string` (0.19, порт этого дерева) и сообщением об отсутствии lua-resty-openssl на уровне debug;
-  `www/lua-resty-http-openssl` — он же с `security/lua-resty-openssl` (официальный порт как есть) для mTLS, ставится
-  один из двух; lua-vips (`graphics/lua51-vips`, на libvips из
+  `nginx-devel-lua` — ndk 0.3.6 и lua-nginx-module 0.10.32rc8; `nginx-devel-stream-lua` —
+  stream-lua-nginx-module 0.0.20rc4 с патчем официального порта, на stream из
+  `nginx-devel-stream`. Lua для nginx обновляем сами по выходу у апстрима, не дожидаясь
+  портов FreeBSD (aZ, 04.12.2026): ядро — набором последнего релиза OpenResty (1.31.9.1 от
+  22.11.2026: LuaJIT v2.1-20261117, lua-nginx-module 0.10.32rc8, stream-lua-nginx-module
+  0.0.20rc4, lua-resty-core 0.1.35rc3, который сверяет версии этих двух модулей),
+  остальное — по своим релизам. LuaJIT — порт этого дерева: официальный порт на LuaJIT
+  OpenResty; lua-resty-core 0.1.35rc3 — порт этого дерева, lua-resty-lrucache — официальный
+  порт как есть (`Mk/azsupport-official.mk`); lua-resty-http 0.18.0 — с недостающей
+  официальному порту зависимостью `www/lua-resty-string` (0.19, порт этого дерева),
+  сообщением об отсутствии lua-resty-openssl на уровне debug и цепочкой клиента mTLS,
+  посчитанной через count() (наш LuaJIT собран без LUA52COMPAT);
+  `www/lua-resty-http-openssl` — он же с `security/lua-resty-openssl` (1.10.0, порт этого
+  дерева) для mTLS, ставится один из двух; lua-vips (`graphics/lua51-vips`, на libvips из
   `graphics/vips`) и lbase64 (`converters/lua51-base64`) — порты этого дерева вместо
   luarocks; не собираются: inspect, patch, lua-fs-module, luasocket (скриптам aZ не
-  нужны). Проверки в `servers-test.sh`: LuaJIT и resty.core в nginx, base64, resty.http,
-  vips с форматами и опциями resize.lua, Lua в сервере stream.
+  нужны). Проверки в `servers-test.sh`: LuaJIT и resty.core в nginx, base64, resty.http и
+  его mTLS, vips с форматами и опциями resize.lua, Lua в сервере stream.
 - **`www/aria2`** (aZ, 15.11.2026): aria2 1.37.0, официальный порт с LIBXML2 по
   умолчанию и CARES, без STATIC, NLS и документации, без LIBUV, SQLITE и SSH2 (aZ,
   17.11.2026: опрос событий и так kqueue; cookies браузеров и SFTP не нужны, а каждая

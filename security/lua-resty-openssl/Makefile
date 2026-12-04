@@ -1,10 +1,54 @@
-# security/lua-resty-openssl of azsupport/ports: the official port as it is
-# (Mk/azsupport-official.mk), the FFI binding of OpenSSL for the LuaJIT of nginx (by
-# ffi.C, on the OpenSSL of the base system nginx-devel links), which the mTLS of
-# resty.http takes: www/lua-resty-http-openssl depends on it (aZ, 03.12.2026:
-# «добавляй наш в наши порты lua-resty-openssl и lua-resty-http-openssl дополнительно
-# на всякий случай»).
+# security/lua-resty-openssl of azsupport/ports in the place of the official one (its
+# Makefile, pkg-descr and pkg-plist at the official commit f8c5246e, 1.9.0): 1.10.0 of
+# 17.11.2026, by the release of the upstream, not after the FreeBSD port (aZ, 04.12.2026
+# 01:27: «я вот думаю что lua* порты надо самим обновлять как ффмпег и имеджмегик»; the
+# rule of freebsd/upstream.conf of azsupport/php-src). 1.10.0: SM2 keys in pkey, the
+# SSL accessors of lua-resty-core and OpenResty 1.31.8 in auxiliary/nginx.lua (the code
+# before them in the new auxiliary/nginx_legacy.lua), ecdsa and ec; the mTLS of
+# resty.http (pkey.new, x509 check_private_key) is in the test of servers.
 
-AZSUPPORT_OFFICIAL=	security/lua-resty-openssl
+PORTNAME=	lua-resty-openssl
+DISTVERSION=	1.10.0
+PORTREVISION=	${AZSUPPORT_STAMP:U0}
+CATEGORIES=	security
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+MAINTAINER=	github@azsupport.com
+COMMENT=	FFI-based OpenSSL binding for OpenResty / ngx_lua (of azsupport/ports)
+WWW=		https://github.com/fffonion/lua-resty-openssl \
+		https://github.com/azsupport/ports
+
+LICENSE=	BSD2CLAUSE
+
+RUN_DEPENDS=	luajit-openresty>=2.1:lang/luajit-openresty
+
+USES=		ssl
+USE_GITHUB=	yes
+GH_ACCOUNT=	fffonion
+
+NO_ARCH=	yes
+NO_BUILD=	yes
+
+LUA_MODSHAREDIR=${LOCALBASE}/share/lua/5.1
+
+PORTDOCS=	README.md
+
+DOCSDIR=	${PREFIX}/share/doc/lua${LUA_VER_STR}/${PORTNAME}
+
+OPTIONS_DEFINE=	DOCS
+
+do-install:
+	@${MKDIR} ${STAGEDIR}${LUA_MODSHAREDIR}
+	@(cd ${WRKSRC}/lib && ${COPYTREE_SHARE} . ${STAGEDIR}${LUA_MODSHAREDIR} "-name *\.lua")
+
+do-install-DOCS-on:
+	@${MKDIR} ${STAGEDIR}${DOCSDIR}
+	@${INSTALL_DATA} ${WRKSRC}/README.md ${STAGEDIR}${DOCSDIR}
+
+gen-plist:
+	@${FIND} ${WRKSRC}/lib -type f | ${SED} -e 's:${WRKSRC}/lib:share/lua/5.1:g' \
+	    | ${SORT} > pkg-plist.new
+	@${FIND} ${WRKSRC}/lib/resty/openssl -type d | ${SED} -e 's:${WRKSRC}/lib:@dir share/lua/5.1:g' \
+	    | ${SORT} -r >> pkg-plist.new
+
+
+.include <bsd.port.mk>

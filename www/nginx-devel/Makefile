@@ -247,13 +247,16 @@ GH_TUPLE=	google:ngx_brotli:a71f931:brotli \
 		leev:ngx_http_geoip2_module:445df24:geoip2 \
 		sysadmin-labs:nginx-zstd-module:0.1.3:zstd
 .if ${NGINX_AZ_MODULE:U} == lua || ${NGINX_AZ_MODULE:U} == stream-lua
-# ndk, lua-nginx-module and stream-lua-nginx-module: the commits of the official
-# www/nginx-module-ndk, -lua and -lua-stream of the pinned commit; lua-nginx-module with
-# the fix of its master for QUIC under ssl_*_by_lua* (fc90cf4e0ae7, 24.11.2026:
+# ndk, lua-nginx-module and stream-lua-nginx-module: those of OpenResty 1.31.9.1
+# (22.11.2026), the set of its newest release with the lua-resty-core and LuaJIT of this
+# tree, updated by us, not after the official www/nginx-module-ndk, -lua and -lua-stream
+# (0.3.6, 0.10.31, 0.0.19rc4 at f8c5246e; aZ, 04.12.2026 01:27: «я вот думаю что lua*
+# порты надо самим обновлять как ффмпег и имеджмегик»); lua-nginx-module with the fix of
+# its master for QUIC under ssl_*_by_lua* (fc90cf4e0ae7, 24.11.2026, after 0.10.32rc8:
 # files/extra-patch-lua-quic-drain)
 GH_TUPLE+=	openresty:ngx_devel_kit:v0.3.6:ndk \
-		openresty:lua-nginx-module:v0.10.31:lua \
-		openresty:stream-lua-nginx-module:v0.0.19rc4:luastream
+		openresty:lua-nginx-module:v0.10.32rc8:lua \
+		openresty:stream-lua-nginx-module:v0.0.20rc4:luastream
 .elif ${NGINX_AZ_MODULE:U} == vts
 # VTS at 128ccd2 (10.11.2026), not at c382342 (24.05.2025) as the official
 # www/nginx-devel: its fixes since, among them the overCounts of the cache zones in the
@@ -465,11 +468,13 @@ NGINX_AZ_OBJS=	ngx_http_image_filter_module.so
 . elif ${NGINX_AZ_MODULE} == lua
 # ndk and the http lua module, on the LuaJIT of lang/luajit-openresty (lua-nginx-module
 # has no standard Lua), with lua-resty-core, without which it does not start (aZ,
-# 15.11.2026: «давай luajit»)
+# 15.11.2026: «давай luajit»); lua-resty-core 0.1.35 checks for lua-nginx-module 0.10.32
+# and stream-lua-nginx-module 0.0.20 alone, so the version it needs is in the dependency
+# (0.1.35.r0, not 0.1.35: the package of 0.1.35rc3 is 0.1.35.r3, an rc before the release)
 CONFIGURE_ARGS+=	--add-dynamic-module=${WRKSRC_ndk} --add-dynamic-module=${WRKSRC_lua}
 CONFIGURE_ENV+=	LUAJIT_INC=${LOCALBASE}/include/luajit-2.1 LUAJIT_LIB=${LOCALBASE}/lib
 LIB_DEPENDS+=	libluajit-5.1.so:lang/luajit-openresty
-RUN_DEPENDS+=	lua-resty-core>0:www/lua-resty-core
+RUN_DEPENDS+=	lua-resty-core>=0.1.35.r0:www/lua-resty-core
 NGINX_AZ_OBJS=	ndk_http_module.so ngx_http_lua_module.so
 . elif ${NGINX_AZ_MODULE} == stream-lua
 # the stream lua module, built with the stream of nginx-devel-stream (realip, ssl,
@@ -481,7 +486,7 @@ CONFIGURE_ARGS+=	--with-stream=dynamic --with-stream_realip_module \
 CONFIGURE_ENV+=	LUAJIT_INC=${LOCALBASE}/include/luajit-2.1 LUAJIT_LIB=${LOCALBASE}/lib
 USES+=		ssl
 LIB_DEPENDS+=	libluajit-5.1.so:lang/luajit-openresty
-RUN_DEPENDS+=	lua-resty-core>0:www/lua-resty-core \
+RUN_DEPENDS+=	lua-resty-core>=0.1.35.r0:www/lua-resty-core \
 		nginx-devel-lua>=${NGINX_VERSION}:www/nginx-devel-lua \
 		nginx-devel-stream>=${NGINX_VERSION}:www/nginx-devel-stream
 NGINX_AZ_OBJS=	ngx_stream_lua_module.so

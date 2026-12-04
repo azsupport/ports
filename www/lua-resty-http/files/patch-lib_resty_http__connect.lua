@@ -9,7 +9,7 @@
                       mTLS isn't supported without lua-resty-openssl:\n", res)
  end
  
-@@ -201,7 +201,9 @@
+@@ -202,7 +202,9 @@
              return nil, "failed to dup the ssl_client_cert: " .. err
          end
  

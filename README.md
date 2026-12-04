@@ -524,20 +524,25 @@ Names and origins as the ports, files at the paths of the ports:
   I/O.
 - **`www/nginx-devel-lua`** and **`www/nginx-devel-stream-lua`** (aZ, 15.11.2026): Lua
   of nginx-devel, on LuaJIT alone (lua-nginx-module has no standard Lua): `nginx-devel-lua`
-  — ndk 0.3.6 and lua-nginx-module 0.10.31; `nginx-devel-stream-lua` —
-  stream-lua-nginx-module 0.0.19rc4 with the patch of the official port, on the stream of
-  `nginx-devel-stream`. The sources and sums those of the official `www/nginx-module-ndk`,
-  `-lua` and `-lua-stream`. LuaJIT a port of this tree: the official port on v2.1-20261107
-  of OpenResty, ahead of its v2.1-20250826 (aZ, 16.11.2026); lua-resty-core and
-  lua-resty-lrucache the official ports as they are (`Mk/azsupport-official.mk`); lua-resty-http the official port with the run
-  dependency on `www/lua-resty-string` (0.19, a port of this tree) it misses, and its notice of the missing
-  lua-resty-openssl at the debug level; `www/lua-resty-http-openssl` the same with `security/lua-resty-openssl`
-  (the official port as it is) for its mTLS, one of the two installs; lua-vips
+  — ndk 0.3.6 and lua-nginx-module 0.10.32rc8; `nginx-devel-stream-lua` —
+  stream-lua-nginx-module 0.0.20rc4 with the patch of the official port, on the stream of
+  `nginx-devel-stream`. The Lua of nginx is updated by us when its upstreams release, not
+  after the FreeBSD ports (aZ, 04.12.2026): its core as the set of the newest release of
+  OpenResty (1.31.9.1 of 22.11.2026: LuaJIT v2.1-20261117, lua-nginx-module 0.10.32rc8,
+  stream-lua-nginx-module 0.0.20rc4, lua-resty-core 0.1.35rc3, which checks the versions
+  of the two modules), the others by their own releases. LuaJIT a port of this tree: the
+  official port on the LuaJIT of OpenResty; lua-resty-core 0.1.35rc3 a port of this tree,
+  lua-resty-lrucache the official port as it is (`Mk/azsupport-official.mk`); lua-resty-http
+  0.18.0 with the run dependency on `www/lua-resty-string` (0.19, a port of this tree) the
+  official port misses, its notice of the missing lua-resty-openssl at the debug level and
+  the client chain of its mTLS counted with count() (our LuaJIT is built without
+  LUA52COMPAT); `www/lua-resty-http-openssl` the same with `security/lua-resty-openssl`
+  (1.10.0, a port of this tree) for its mTLS, one of the two installs; lua-vips
   (`graphics/lua51-vips`, on the libvips of `graphics/vips`) and lbase64
   (`converters/lua51-base64`) ports of this tree in the place of luarocks; not built:
   inspect, patch, lua-fs-module, luasocket (the scripts of aZ do not need them). Tested by
-  `servers-test.sh`: LuaJIT and resty.core in nginx, base64, resty.http, vips with the
-  savers and options of resize.lua, Lua in a stream server.
+  `servers-test.sh`: LuaJIT and resty.core in nginx, base64, resty.http and its mTLS, vips
+  with the savers and options of resize.lua, Lua in a stream server.
 - **`www/aria2`** (aZ, 15.11.2026): aria2 1.37.0, the official port with LIBXML2 of
   its default and CARES, without STATIC, NLS and the docs, and without LIBUV, SQLITE
   and SSH2 (aZ, 17.11.2026: the event poll is kqueue anyway; the cookies of the
