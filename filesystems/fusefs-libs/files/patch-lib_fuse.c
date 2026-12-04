@@ -1,3 +1,4 @@
+# From upstream libfuse. Distributed by aZsupport.com, https://azsupport.com
 libfuse #571 (Andrew Gaul, 14.12.2020; as Fedora carries it on 2.9.9,
 fuse2-0006-Correct-errno-comparison-571.patch; aZ, 16.11.2026): the poll() of
 fuse_session_loop_remember() (-o remember) compared errno with -EINTR, so a signal

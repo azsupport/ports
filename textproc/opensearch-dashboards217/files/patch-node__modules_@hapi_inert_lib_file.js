@@ -1,3 +1,4 @@
+# From upstream @hapi/inert. Distributed by aZsupport.com, https://azsupport.com
 azsupport/ports: the confinement check of @hapi/inert 7.1.1 (GHSA-rcvq-m9j9-6f4g:
 a sibling directory with the same prefix was taken as inside the confined one).
 --- node_modules/@hapi/inert/lib/file.js.orig	2026-11-12 12:00:00 UTC

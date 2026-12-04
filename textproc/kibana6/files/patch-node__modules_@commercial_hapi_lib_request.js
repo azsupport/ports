@@ -1,3 +1,4 @@
+# From upstream hapi. Distributed by aZsupport.com, https://azsupport.com
 --- node_modules/@commercial/hapi/lib/request.js.orig	2026-11-11 12:00:00 UTC
 +++ node_modules/@commercial/hapi/lib/request.js
 @@ -23,6 +23,7 @@

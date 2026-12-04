@@ -1,3 +1,4 @@
+# From OpenBSD. Distributed by aZsupport.com, https://azsupport.com
 From: OpenBSD archivers/unzip, patches/patch-inflate_c
 Subject: memmove(), not memcpy(), for the copies within the sliding window
  The source and the destination of a copy in the window of inflate.c (the

@@ -1,3 +1,4 @@
+# From upstream fcgiwrap (pull request 44), as Gentoo carries it. Distributed by aZsupport.com, https://azsupport.com
 kill() of the CGI child when a request ends in an error had its arguments swapped:
 kill(SIGTERM, pid) sent the signal numbered pid to the process 15 (or failed), and the
 child was not stopped. Upstream pull request #44 (28.08.2017), as Gentoo carries it

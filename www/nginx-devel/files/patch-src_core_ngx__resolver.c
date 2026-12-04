@@ -1,3 +1,4 @@
+# From upstream nginx (pull request 1858). Distributed by aZsupport.com, https://azsupport.com
 Resolver: the lengths of names limited (aZ, 22.11.2026: «бери разобрав их сам»;
 pull request 1858 of nginx/nginx, its three commits of Sergey Kandaurov, 06.10.2026 and
 08.10.2026, as they are). A label of a name to resolve only had to fit the length

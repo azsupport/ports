@@ -1,3 +1,4 @@
+# From upstream Midnight Commander. Distributed by aZsupport.com, https://azsupport.com
 Description: copies of files clone their blocks where the file system can (FreeBSD: copy_file_range(2) with COPY_FILE_RANGE_CLONE, which ZFS does with block cloning), with an option to turn it off (file_cloning, "Use COW file cloning")
 Origin: upstream, https://github.com/MidnightCommander/mc/commit/aee540f8d4b8503ffd2a3925d5fefc2f33d086a5
  (31.03.2026, after 4.8.33, by PR https://github.com/MidnightCommander/mc/pull/5083; no release has it), backported to the

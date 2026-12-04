@@ -1,3 +1,4 @@
+# From upstream nginx-dav-ext-module (pull request 46), as Alpine Linux carries it. Distributed by aZsupport.com, https://azsupport.com
 dav-ext: with LOCK (a dav_ext_lock_zone), the DAV header of the answer to OPTIONS
 names the classes 1 and 2, "DAV: 1,2", not "2" alone: RFC 4918 (18.2) wants a class 2
 resource to give at least "1" and "2", as Apache mod_dav does. Without a lock zone it

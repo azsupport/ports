@@ -1,3 +1,4 @@
+# From upstream nginx (pull request 1943). Distributed by aZsupport.com, https://azsupport.com
 The request body after an error and after it was discarded (pull request 1943 of
 nginx/nginx; aZ, 23.11.2026: «бери»): see patch-src_http_ngx__http__request__body.c.
 

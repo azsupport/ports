@@ -1,3 +1,4 @@
+# From Fedora. Distributed by aZsupport.com, https://azsupport.com
 diff -up unzip60/extract.c.close unzip60/extract.c
 --- unzip60/extract.c.close	2009-03-14 02:32:52.000000000 +0100
 +++ unzip60/extract.c	2009-11-19 08:17:23.481263496 +0100

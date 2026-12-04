@@ -1,3 +1,4 @@
+# From Debian. Distributed by aZsupport.com, https://azsupport.com
 Origin (azsupport/ports): Debian unzip 6.0-31, https://sources.debian.org/src/unzip/6.0-31/debian/patches/handle-pkware-verification-bit.patch/
 From: "Steven M. Schweda" <sms@antinode.info>
 Subject: Handle the PKWare verification bit of internal attributes

@@ -1,3 +1,4 @@
+# From upstream @hapi/content. Distributed by aZsupport.com, https://azsupport.com
 azsupport/ports: the parser of @hapi/content 6.0.3 (hapijs/content v6.0.3, 06f8c9f8) on
 its 5.0.2, with the @hapi/boom 9 of the bundle (the tests of 6.0.3 pass with it):
 GHSA-36hh-x5p5-jgc8 (parameter smuggling), GHSA-8494-f6mr-cjpv (quadratic

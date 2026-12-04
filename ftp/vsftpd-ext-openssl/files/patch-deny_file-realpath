@@ -1,3 +1,4 @@
+# From Debian. Distributed by aZsupport.com, https://azsupport.com
 deny_file by the real path too: CVE-2015-1419, the part of its fix that vsftpd-ext
 lacks. Ours (azsupport/ports, 12.11.2026) on vsftpd-ext 3.0.3.1 and our
 patch-deny_file, from Debian (sid 3.0.5-1: 0050-CVE-2015-1419.patch of SUSE,

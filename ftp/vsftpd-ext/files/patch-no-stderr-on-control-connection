@@ -1,3 +1,4 @@
+# From openSUSE. Distributed by aZsupport.com, https://azsupport.com
 The client socket was the stderr of the process of a session: what a library vsftpd
 calls into prints there (an NSS module such as NIS, a PAM module, libwrap) went into
 the FTP control connection, confusing the client and showing it the internals of the

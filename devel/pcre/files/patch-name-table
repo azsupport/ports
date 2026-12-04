@@ -1,3 +1,4 @@
+# From Fedora. Distributed by aZsupport.com, https://azsupport.com
 The table of named groups (the name table of the compiled pattern) was not
 initialised after its allocation: add_name() compares the names of the
 entries past their ends (and an entry can grow later), so a pattern with
