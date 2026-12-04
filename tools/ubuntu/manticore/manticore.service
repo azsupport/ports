@@ -2,7 +2,7 @@
 # install: RT mode, on 127.0.0.1 only; data /var/lib/manticore, logs /var/log/manticore).
 # Not enabled on install: systemctl enable --now manticore. More searchd, each with a
 # config of its own: manticore@<name>.service.
-# aZsupport.com, https://azsupport.com
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 [Unit]
 Description=Manticore Search

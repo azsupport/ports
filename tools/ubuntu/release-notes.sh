@@ -11,6 +11,7 @@
 # that another build of the run wrote at the same moment is written again (5 tries).
 #
 # Exit status: 0 written, 1 not (the release or the API), 2 usage.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 [ $# -eq 3 ] && [ -f "$3" ] || { echo "usage: sh tools/ubuntu/release-notes.sh <tag> <part> <file>" >&2; exit 2; }
@@ -66,12 +67,12 @@ while :; do
     i=$((i + 1))
     id="$(gh api "repos/$GH_REPO/releases/tags/$tag" --jq .id)" && [ -n "$id" ] ||
         { echo "release-notes: no release $tag in $GH_REPO"; exit 1; }
-    gh api "repos/$GH_REPO/releases/$id" --jq .body | tr -d '\r' > "$w/body" || exit 1
+    gh api "repos/$GH_REPO/releases/$id" --jq '.body // ""' | tr -d '\r' > "$w/body" || exit 1
     compose "$w/body" "$part" "$w/mine" > "$w/new" || exit 1
     gh api -X PATCH "repos/$GH_REPO/releases/$id" -F "body=@$w/new" -f make_latest=false > /dev/null ||
         { echo "release-notes: PATCH of the release $tag failed"; exit 1; }
     sleep 3
-    gh api "repos/$GH_REPO/releases/$id" --jq .body | tr -d '\r' > "$w/check" || exit 1
+    gh api "repos/$GH_REPO/releases/$id" --jq '.body // ""' | tr -d '\r' > "$w/check" || exit 1
     own "$w/check" "$part" > "$w/got"
     own "$w/mine" ffmpeg > "$w/want"
     if cmp -s "$w/got" "$w/want"; then

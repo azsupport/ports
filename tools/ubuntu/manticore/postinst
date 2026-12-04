@@ -2,7 +2,7 @@
 # postinst of @PKG@: the user manticore and its directories, the config made from
 # manticore.conf.sample when there is none, systemd told of the units. The searchd of the
 # units are not enabled or started on install; an upgrade restarts those that run.
-# aZsupport.com, https://azsupport.com
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 set -e
 c=/usr/local/etc/manticore.conf
 case "$1" in

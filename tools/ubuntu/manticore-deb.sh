@@ -39,6 +39,7 @@
 # azsupport-manticore<line>-columnar-<rel>-amd64-<v3|v2>.deb (rel: ubuntu24, ubuntu22, debian13,
 # debian12) and a .sha256 of each; <results>/debs.txt (dpkg-deb --info of each).
 # Exit status: 0 built, 1 a package failed, 2 usage.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -121,6 +122,7 @@ pkg() {
         echo "usr/local/share/licenses/azsupport-$rel/$l" >> "$work/packaged"
     done
     {
+        echo "Copyright (c) aZsupport.com, https://azsupport.com: the build and the packaging (BSD-2-Clause)."
         echo "$sum, of azsupport/ports (tools/ubuntu/manticore.sh, https://github.com/azsupport/ports)"
         echo
         echo "The licence of the program: in $F/share/licenses (its directory); those of the"
@@ -141,11 +143,12 @@ pkg() {
         printf '%s\n' "Section: database" "Priority: optional" "Homepage: https://github.com/azsupport/ports" \
             "Description: $sum ($cputype, $os_name)"
         sed -e 's/^$/./' -e 's/^/ /' "$desc"
+        printf ' .\n %s\n' "Built by aZsupport.com, https://azsupport.com."
     } > "$r/DEBIAN/control"
     cat > "$r/DEBIAN/preinst" <<EOF
 #!/bin/sh
 # $n of $cputype: a CPU without $cputype would die on the first instruction of it
-# aZsupport.com, https://azsupport.com
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 set -e
 case "\$1" in
     install|upgrade)

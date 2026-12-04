@@ -2,7 +2,7 @@
 # rc.d script of the FreeBSD port: systemctl enable --now manticore@<name>. Its config has
 # ports, data_dir, log and query_log of its own, and pid_file = /run/manticore/<name>.pid
 # (PIDFile of this unit).
-# aZsupport.com, https://azsupport.com
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 [Unit]
 Description=Manticore Search (%i)

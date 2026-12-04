@@ -1,7 +1,7 @@
 #!/bin/sh
 # postrm of @PKG@: systemd told that the units are gone. The data (/var/lib/manticore),
 # the logs (/var/log/manticore), a changed config and the user manticore stay, on a purge too.
-# aZsupport.com, https://azsupport.com
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 set -e
 case "$1" in
     remove|purge)
