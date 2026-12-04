@@ -32,6 +32,19 @@ PKG_NOTES+=	azsupport_hash
 PKG_NOTE_azsupport_hash=	${AZSUPPORT_HASH}
 .endif
 
+# AZSUPPORT_VENDOR: who made the packages of this tree (aZ, 04.12.2026: the copyright
+# with the link https://azsupport.com everywhere, in the packages too), the annotation
+# vendor of every package (pkg info shows it; pkg query '%At %Av') and the build provider
+# of PHP 8.1 to 8.4 (lang/php8*: the row "Build Provider" of phpinfo()). bsd.port.mk gives
+# create-manifest.sh each annotation quoted for the shell (:Q), which writes it into
+# +MANIFEST as a UCL heredoc (<<EOD): the spaces, the parentheses and the colon of the
+# value need no quotes here. Added once, although bsd.port.mk includes this file twice.
+AZSUPPORT_VENDOR?=	aZsupport.com (https://azsupport.com)
+.if empty(PKG_NOTES:Mvendor)
+PKG_NOTES+=	vendor
+PKG_NOTE_vendor=	${AZSUPPORT_VENDOR}
+.endif
+
 # The libraries of ${AZSUPPORT_PREFIX}/lib (azsupport, and the shared ones of ImageMagick7 and
 # GraphicsMagick) count as libraries the packages provide: the framework gives
 # pkg SHLIB_PROVIDE_PATHS_NATIVE from LIB_DIRS (and USE_LDCONFIG), only /lib,
