@@ -1,3 +1,4 @@
+# From OpenBSD. Distributed by aZsupport.com, https://azsupport.com
 ImageMagick 6: WriteImage() returned false, and wrote nothing, when the image
 profiles could not be synchronised with the image (SyncImageProfiles(): a broken
 EXIF or 8BIM profile, as uploaded photos have): since 98153baf2e6 (27.03.2026, "check

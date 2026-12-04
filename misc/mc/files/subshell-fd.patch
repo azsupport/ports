@@ -1,3 +1,4 @@
+# From Debian. Distributed by aZsupport.com, https://azsupport.com
 Description: the pipe of the subshell's working directory is made before its pty, so that its descriptor is more likely below 10, which the precmd of dash, ksh and mksh needs ("pwd >&N")
 Origin: Debian, subshell-fd.patch of mc 3:4.8.33-1+deb13u1 (trixie, urgency high),
  https://sources.debian.org/src/mc/3%3A4.8.33-1%2Bdeb13u1/debian/patches/subshell-fd.patch;

@@ -1,3 +1,4 @@
+# From upstream Node.js. Distributed by aZsupport.com, https://azsupport.com
 tls: match IPv6 hosts against IP-Address SANs: checkServerIdentity() of the fix of
 CVE-2026-48618 (files/suse/cves.patch) took the host through domainToASCII() before
 net.isIP(), which gives '' for an IPv6 literal, so a certificate with the IP-Address

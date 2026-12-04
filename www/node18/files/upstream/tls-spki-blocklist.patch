@@ -1,3 +1,4 @@
+# From upstream Node.js. Distributed by aZsupport.com, https://azsupport.com
 tls: reject chains containing blocked public keys (no CVE of Node.js; Go ships the
 same list as CVE-2026-111943): the SHA-256 of the SubjectPublicKeyInfo of the eight
 eMudhra/emSign intermediates whose private keys were reported compromised in October

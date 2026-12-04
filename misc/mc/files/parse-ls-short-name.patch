@@ -1,3 +1,4 @@
+# From Alpine Linux. Distributed by aZsupport.com, https://azsupport.com
 Description: the parser of "ls -l" lines (extfs listings, ubsdtar among them, FTP, shell links) read before the name when it was one byte long or empty
 Origin: Alpine, https://github.com/alpinelinux/aports/blob/77c6bbe29ea4a9352138b3c974c3926f0ff3635e/main/mc/ticket_4642_parse_ls_vga_fix.patch;
  upstream fixed it otherwise (str_rstrip_eol(): https://github.com/MidnightCommander/mc/commit/ac9a81d9bd369fc6f571850b90a2f534dc03cc8e,

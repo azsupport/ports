@@ -1,3 +1,4 @@
+# From Debian. Distributed by aZsupport.com, https://azsupport.com
 Origin (azsupport/ports): Debian unzip 6.0-32, https://sources.debian.org/src/unzip/6.0-32/debian/patches/harden-parsing-of-up-extra-field.patch/
 From: Paul Marquess <paul.marquess@outlook.com>
 Subject: Harden parsing of "up" extra field

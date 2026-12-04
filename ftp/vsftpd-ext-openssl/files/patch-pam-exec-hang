@@ -1,3 +1,4 @@
+# From Debian. Distributed by aZsupport.com, https://azsupport.com
 Origin (azsupport/ports): Debian vsftpd 3.0.5-1 (sid), https://sources.debian.org/src/vsftpd/3.0.5-1/debian/patches/0080-pam-exec-hang.patch/
  (Red Hat), on vsftpd-ext 3.0.3.1 as it is: the same code. The privileged process of a
  login (two-process model, the default) took any SIGCHLD for the death of its child

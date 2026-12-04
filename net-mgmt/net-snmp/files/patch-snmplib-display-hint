@@ -1,3 +1,4 @@
+# From upstream Net-SNMP. Distributed by aZsupport.com, https://azsupport.com
 sprint_realloc_octet_string() of libnetsnmp, which formats an OCTET STRING with the
 DISPLAY-HINT of its MIB object (snmpget, snmpwalk, snmptable and the others), took
 the width of a numeric field from the hint and read that many bytes even when fewer

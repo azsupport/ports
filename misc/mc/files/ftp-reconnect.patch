@@ -1,3 +1,4 @@
+# From upstream Midnight Commander. Distributed by aZsupport.com, https://azsupport.com
 Description: ftpfs reconnects when the server has closed the control connection (421, an idle timeout) for any command, not only for those that read a reply string
 Origin: upstream, https://github.com/MidnightCommander/mc/commit/1fa329b33e8a062c3a3a8067afd2f943b28336d7
  (10.10.2026, after 4.8.33; no release has it)

@@ -1,3 +1,4 @@
+# From Debian. Distributed by aZsupport.com, https://azsupport.com
 Origin (azsupport/ports): Debian unzip 6.0-31, https://sources.debian.org/src/unzip/6.0-31/debian/patches/can-2026-2034443.patch/
 From: Paul Marquess <paul.marquess@outlook.com>
 Subject: Fix stack out-of-bounds NUL write in EF_SMARTZIP handler [CAN-2026-2034443]

@@ -1,3 +1,4 @@
+# From upstream Wget, as RHEL carries it. Distributed by aZsupport.com, https://azsupport.com
 The handler of SIGHUP (and SIGUSR1), which sends the output of wget to wget-log when
 its terminal goes away, called redirect_output(): malloc() and fopen() in a signal
 handler, which are not async-signal-safe (a signal during a malloc() of wget: a

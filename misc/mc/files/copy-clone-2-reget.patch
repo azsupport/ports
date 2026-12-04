@@ -1,3 +1,4 @@
+# From upstream Midnight Commander. Distributed by aZsupport.com, https://azsupport.com
 Description: a Reget with file cloning on opened the destination without O_WRONLY on a second try ("Bad file descriptor"): the fix of upstream for copy-clone-1.patch
 Origin: upstream, https://github.com/MidnightCommander/mc/commit/4fd670e2be7fe2896fa4123bd173198ee9412a50
  (15.08.2026, after 4.8.33)

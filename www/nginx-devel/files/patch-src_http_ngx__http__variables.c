@@ -1,3 +1,4 @@
+# From freenginx. Distributed by aZsupport.com, https://azsupport.com
 Fixed positional captures with cloned subrequests after non-match (freenginx db50d2c0 of
 14.08.2026, released in freenginx 1.31.4): r->realloc_captures only made a new r->captures,
 which stayed uninitialized when the regular expression did not match, so a positional

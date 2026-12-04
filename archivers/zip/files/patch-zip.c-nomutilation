@@ -1,3 +1,4 @@
+# From openSUSE. Distributed by aZsupport.com, https://azsupport.com
 Origin (azsupport/ports): openSUSE zip 3.0 (Tumbleweed), zip-3.0-nomutilation.patch
  (tbehrens@suse.com, 03.04.2014), the names of the file made those of zip.c. With -j
  (no paths) add_filter() cut the path off each pattern of -i, -x and -R (in2ex() and

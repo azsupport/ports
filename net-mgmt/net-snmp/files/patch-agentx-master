@@ -1,3 +1,4 @@
+# From upstream Net-SNMP. Distributed by aZsupport.com, https://azsupport.com
 AgentX of snmpd: as the master agent, agentx_got_response() closed the session of a
 subagent whose answer failed before it marked the requests delegated to it, and
 closing the session freed them (a use after free); as a subagent, an UNDO of a SET

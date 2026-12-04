@@ -1,3 +1,4 @@
+# From upstream nginx (pull requests 1941 and 1943). Distributed by aZsupport.com, https://azsupport.com
 Upstream: a 101 (Switching Protocols) of a backend taken only where an upgrade is
 under way (aZ, 22.11.2026: «бери разобрав их сам»; pull request 1941 of nginx/nginx,
 its two commits of Vadim Zhestikov of F5, 05.11.2026, after freenginx ee7201216801 of

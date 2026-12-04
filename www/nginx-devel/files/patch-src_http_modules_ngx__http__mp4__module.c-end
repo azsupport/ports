@@ -1,3 +1,4 @@
+# From freenginx. Distributed by aZsupport.com, https://azsupport.com
 Mp4: added and updated sanity checks for "end" handling (freenginx, Maxim Dounin; for
 nginx: pull request 1696 of nginx/nginx, 94f0714d, and 1867, open, 18.11.2026): with
 incorrect data in ngx_http_mp4_crop_stsc_data() trak->end_chunk_samples could be

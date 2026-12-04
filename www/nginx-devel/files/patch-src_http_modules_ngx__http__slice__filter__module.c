@@ -1,3 +1,4 @@
+# From upstream nginx (pull requests 1966, 1611 and 1942). Distributed by aZsupport.com, https://azsupport.com
 Slice filter: the length of a slice response checked (aZ, 22.11.2026, on the open
 pull requests of nginx: «бери разобрав их сам, вдруг там говно написали»; pull request
 1966 of nginx/nginx of Vadim Zhestikov of F5, 11.11.2026, as it is). The filter took a

@@ -1,3 +1,4 @@
+# From openSUSE. Distributed by aZsupport.com, https://azsupport.com
 bash53-019 (commit 549639c) made legal_variable_starter() and legal_variable_char() of
 general.h index sh_syntaxtab[] directly, without the (unsigned char) cast of the
 macros of syntax.h: parameter_brace_expand() of subst.c passes a signed char, so a
