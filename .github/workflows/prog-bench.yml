@@ -13,6 +13,10 @@
 # own report). split: groups whose builds take a VM each (jobs build: a group and a
 # variant, tools/prog-bench.sh <group> build <variant>, the builds as an artifact), then
 # measured in one VM (jobs measure), as one VM must measure all three.
+# variants: those of the groups (PB_VARIANTS of tools/prog-bench.sh; empty: clang19 clang23
+# gcc16; the first is the base of the comparison; <compiler>-nnpc: that compiler with the flags
+# of our builds since 04.12.2026, -fno-delete-null-pointer-checks -Wformat
+# -Werror=format-security, against it), and of the builds of the split groups.
 name: prog-bench
 
 on:
@@ -31,7 +35,7 @@ on:
         required: false
         default: ''
       variants:
-        description: 'The variants of the split groups built in this run (clang19 clang23 gcc16; default: all three, none with from_run); with from_run, over its builds'
+        description: 'The variants (clang19 clang23 gcc16, each also <compiler>-nnpc; the first is the base): of the groups (default: the three), and of the split groups built in this run (default: the three, none with from_run; with from_run, over its builds)'
         required: false
         default: ''
       measure:
@@ -69,7 +73,7 @@ jobs:
         run: |
           if [ -n "$PB_VARIANTS" ]; then vs="$PB_VARIANTS"; elif [ -n "$PB_FROM" ]; then vs=""; else vs="clang19 clang23 gcc16"; fi
           for v in $vs; do
-            case " clang19 clang23 gcc16 " in *" $v "*) ;; *) echo "unknown variant $v (clang19 clang23 gcc16)"; exit 1 ;; esac
+            case " clang19 clang23 gcc16 " in *" ${v%-nnpc} "*) ;; *) echo "unknown variant $v (clang19 clang23 gcc16, each also <compiler>-nnpc)"; exit 1 ;; esac
           done
           # shellcheck disable=SC2086
           {
@@ -101,10 +105,11 @@ jobs:
         env:
           PB_GROUP: ${{ matrix.group }}
           PB_ROUNDS: ${{ inputs.rounds }}
+          PB_VARIANTS: ${{ inputs.variants }}
         with:
           release: ${{ inputs.release }}
           mem: 12288
-          envs: 'PB_GROUP PB_ROUNDS'
+          envs: 'PB_GROUP PB_ROUNDS PB_VARIANTS'
           # The packages as a server of ours has them (README.md: a server and the repository
           # azsupport): the repository azsupport of the level x86-64-v3 with priority 100 over
           # that of FreeBSD, so a package both have is ours (the compilers llvm23 and gcc16,
