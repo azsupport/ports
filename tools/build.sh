@@ -10,7 +10,7 @@
 #                 this tree they need; none: every <category>/<port> with a Makefile
 #   ";"           between groups of them: stages, each built after the one before it
 #                 (with the ports it needs that no stage before it has); none, for
-#                 every port: azsupport, then PHP 5.6, 7.4, 8.1, 8.3, 8.2, 8.4 (each with
+#                 every port: azsupport, then PHP 5.6, 7.4, 8.1, 8.3, 8.2, 8.4, 8.5 (each with
 #                 mod_php and its modules), then the rest (the order of aZ, 11.11.2026)
 #   --force       build every port of the queue, also those whose package with the
 #                 same azsupport_hash is in the repository already
@@ -1097,8 +1097,8 @@ ch_deps() {
 # the stages: the ports asked for in groups separated by ";", each group (with the
 # ports of this tree it needs that no group before it has) built after the one before
 # it; without ports the order of aZ (11.11.2026: "Первым делом ... azsupport, на php 5.6, 7.4,
-# 8.1, 8.3, 8.2, 8.4 - в таком порядке"): azsupport, then each PHP version (its core, mod_php
-# and modules), then the other ports. $q/groups: "<group> <origin>"
+# 8.1, 8.3, 8.2, 8.4 - в таком порядке"; 8.5 after 8.4, 04.12.2026): azsupport, then each PHP
+# version (its core, mod_php and modules), then the other ports. $q/groups: "<group> <origin>"
 : > "$q/groups"
 g=1
 for o in "$@"; do
@@ -1110,7 +1110,7 @@ if [ $# -eq 0 ]; then
     all_ports > "$q/all.txt"
     g=1
     grep -qxF azsupport/azsupport "$q/all.txt" && { echo "1 azsupport/azsupport" >> "$q/groups"; g=2; }
-    for v in 56 74 81 83 82 84; do
+    for v in 56 74 81 83 82 84 85; do
         grep -E "^(lang/php$v|www/mod_php$v|[^/]+/php$v-.*)\$" "$q/all.txt" | sed "s#^#$g #" > "$q/g.txt"
         [ -s "$q/g.txt" ] || continue
         cat "$q/g.txt" >> "$q/groups"; g=$((g + 1))
