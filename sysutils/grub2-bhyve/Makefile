@@ -2,6 +2,7 @@
 # (Mk/azsupport-official.mk), the grub loader of bhyve for the guests booted by grub (Linux
 # and others), for sysutils/vm-bhyve (aZ, 19.11.2026). Built with the GCC of the
 # official packages (a build tool only).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	sysutils/grub2-bhyve
 # no _FORTIFY_SOURCE (WITH_FORTIFY of tools/make.conf.in): grub declares memset, memcpy and

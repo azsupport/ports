@@ -5,6 +5,7 @@
 # devel/autoconf runs with it. The builds of this tree take the official package as
 # their build tool (AZSUPPORT_TOOLS_OFFICIAL of tools/build.sh), so this port builds
 # nothing else again; devel/autoconf, which runs with it, gets this one.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	devel/autoconf-switch
 

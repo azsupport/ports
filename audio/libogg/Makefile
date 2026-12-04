@@ -4,6 +4,7 @@
 # самодостаточным — лишние зависимости убираем, нужные собираем у нас.»: every run
 # dependency of a package of the repository is a package of it). DOCS off
 # (tools/make.conf.in).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	audio/libogg
 

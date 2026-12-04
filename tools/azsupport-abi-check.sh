@@ -20,6 +20,7 @@
 # are left out.
 # Exit status: 0 every package passed, 1 one failed, 2 usage or a package of azsupport that
 # could not be read.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 [ $# -ge 3 ] || { echo "usage: sh tools/azsupport-abi-check.sh <old azsupport package> <new azsupport package> <work dir> <package>..." >&2; exit 2; }

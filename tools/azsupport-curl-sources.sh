@@ -31,6 +31,7 @@
 # a release file that cannot be downloaded is taken from the distfile cache of
 # FreeBSD (distcache.freebsd.org). Needs curl, tar (bsdtar, or GNU tar with xz,
 # gzip, zstd and lzip), patch and python3.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -eu
 files="${AZSUPPORT_FILESDIR:-$(cd "$(dirname "$0")/.." && pwd)/azsupport/azsupport/files}"

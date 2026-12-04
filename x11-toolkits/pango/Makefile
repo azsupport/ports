@@ -7,6 +7,7 @@
 # (devel/glib20); no Xft, libthai, sysprof, utilities and tools (pango-view,
 # pango-list, pango-segmentation), documents, manual pages, examples, introspection,
 # tests. LTO (aZ, 18.11.2026 12:29).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	pango
 DISTVERSION=	1.58.2

@@ -8,6 +8,7 @@
 # (NO_EXPAT: only git http-push, the push over WebDAV, needs it), the man pages,
 # the user git_daemon and the rc.d script of git daemon; so that it takes no
 # package but our curl and pcre2.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	git
 DISTVERSION=	2.56.1

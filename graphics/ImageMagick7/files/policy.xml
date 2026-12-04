@@ -36,6 +36,7 @@
   - limits: images up to 20000 pixels wide and high (a 200 MP photo is 16320
     wide), up to 128 MP of pixels in memory (more goes to disk), 1 GiB of memory,
     2 GiB of mapped files, 4 GiB of disk, 512 frames, 2 threads, 120 seconds.
+    Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 -->
 <policymap>
   <policy domain="resource" name="thread" value="2"/>

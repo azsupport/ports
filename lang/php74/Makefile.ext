@@ -95,6 +95,7 @@
 #   and openswoole, whose C++ keeps the base clang, and imagick and gmagick,
 #   whose configure links the OpenMP runtime of the compiler (AZSUPPORT_GCC=no in
 #   their rules).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 COMMENT=	The ${PHP_MODNAME} shared extension for php
 

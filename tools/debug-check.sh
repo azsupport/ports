@@ -18,6 +18,7 @@
 #
 # tools/build.sh runs it on the packages of each port it builds (results/debug-check.txt);
 # .github/workflows/build.yml makes the line "debug: OK|FAIL" of results/checks.txt of it.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 [ $# -gt 0 ] || { echo "usage: $0 <package>..." >&2; exit 2; }
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/debug-check.XXXXXX")" || exit 2

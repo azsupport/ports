@@ -39,6 +39,7 @@
 # missed every redisAsync* (build runs 44301381623 and 44307117115, 18.11.2026).
 # MAKE=gmake for the lto-wrapper of GCC: it runs the parallel part of the link
 # (LTRANS) by $MAKE, else by make, which is BSD make here.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	redis
 DISTVERSION=	8.2.11

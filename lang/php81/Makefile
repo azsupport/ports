@@ -63,6 +63,7 @@
 # PORTREVISION, CATEGORIES?=, MASTER_SITES, DISTNAME (without DISTVERSION),
 # DIST_SUBDIR, distinfo (through MASTERDIR), MAINTAINER, WWW, LICENSE, USES
 # (azgcc compiler:c11 cpe gnome pkgconfig tar:xz) and PHP_VER (81).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	php81
 DISTVERSION?=	8.1.34

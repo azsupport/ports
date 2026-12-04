@@ -33,6 +33,7 @@
 #   alloca.h on FreeBSD), as the official port had it;
 # - not built: the tests, examples, benchmarks and the programs of the docs
 #   (noinst_PROGRAMS); no static library; the manual pages with MANPAGES.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME?=	gearmand
 DISTVERSION=	2.2.0

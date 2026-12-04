@@ -29,6 +29,7 @@
 # (rel: ubuntu24, ubuntu22, debian13, debian12) and a .sha256 of each; <results>/debs.txt
 # (dpkg-deb --info of each).
 # Exit status: 0 built, 1 a package failed, 2 usage.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -115,6 +116,7 @@ pkg() {
     cat > "$r/DEBIAN/preinst" <<EOF
 #!/bin/sh
 # $n of $cputype: a CPU without $cputype would die on the first instruction of it
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 set -e
 case "\$1" in
     install|upgrade)

@@ -13,6 +13,7 @@
 # builds it against the shared tree of azsupport (run path /usr/local/azsupport/lib: our ports link
 # each other's shared libraries, aZ 10.11.2026) and keeps the programs
 # (AZSUPPORT_IM_PART=bin). It conflicts with ImageMagick7 and ImageMagick67 (their files).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	ImageMagick
 DISTVERSION=	6.9.13-61

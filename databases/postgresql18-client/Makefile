@@ -4,6 +4,7 @@
 # psql by the libedit of the base system (its readline headers in /usr/include/edit),
 # not the official devel/libedit or devel/readline; the man pages only with MANPAGES
 # (off, as everywhere: no docbook to build them).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	postgresql
 

@@ -20,6 +20,7 @@
 # --force-change too; "file-flags" of --version after "crtimes" as before; not the
 # first lines of rsync.1 (its date and prefix only). Built with it on Linux:
 # --version and --help say file-flags and --force-change.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	rsync
 DISTVERSION=	3.5.2

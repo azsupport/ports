@@ -62,6 +62,7 @@
 #
 # Exit status: 0 built and checked, 1 the build or a check failed, the libraries
 # are not there, or this CPU cannot run the level, 2 usage.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 # A build as from a shell. The make of the port that runs this script leaves its

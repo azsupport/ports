@@ -18,6 +18,7 @@
 #   cargo feature onnx is off (EMBEDDINGS_ONNX=OFF, files/patch-*: ort optional), so
 #   such a model gives an error; safetensors and GGUF models (candle) and the APIs of
 #   OpenAI, Voyage and Jina work.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 DISTVERSION=	14.5.9
 PKGNAMESUFFIX=	32-columnar

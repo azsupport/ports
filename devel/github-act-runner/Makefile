@@ -2,6 +2,7 @@
 # (Mk/azsupport-official.mk), github-act-runner, the self-hosted runner of GitHub Actions
 # in Go (aZ, 20.11.2026: the builds in a jail of FreeBSD; actions/runner of GitHub
 # has no FreeBSD build): a static binary (CGO_ENABLED=0 of the official port).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	devel/github-act-runner
 # with WITH_PIE of tools/make.conf.in USES=go builds with -buildmode=pie, which needs cgo

@@ -5,6 +5,7 @@
 # files/extra-patch-NetworkPkg_UefiPxeBcDxe-icmp: CVE-2026-97631, an ICMP error packet
 # overflowing a buffer of the PXE boot (upstream 560ed9b5b146, after edk2-stable202608;
 # the patch as Fedora carries it on 202608, it applies to 202508 as it is).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	sysutils/edk2
 EXTRA_PATCHES=	${.CURDIR}/files/extra-patch-NetworkPkg_UefiPxeBcDxe-icmp:-p1

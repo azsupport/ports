@@ -10,6 +10,7 @@
 # two, never the literal path, and do not define them (aZ, 08.11.2026: the
 # prefix is /usr/local/azsupport). Lazy assignments, so that a port may use them in its
 # Makefile before this file is read (no := and no .if on them in a port).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 # azsupport: the category of our own ports that have no place in the official tree
 VALID_CATEGORIES+=	azsupport

@@ -2,6 +2,7 @@
 # the colour quantisation of graphics/vips (GIF and palette PNG) and of the libgd of
 # azsupport (LIQ: imagegif() and imagetruecolortopalette() of PHP 7.4 to 8.4; aZ,
 # 11.11.2026), linked by azsupport (tools/azsupport-build.sh). GPLv3 or later.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	graphics/libimagequant
 

@@ -35,6 +35,7 @@
 # curl-version.txt, curl-bins.txt); the summary is printed at the end.
 #
 # Exit status: 0 built and checked, 1 the build or a check failed, 2 usage.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 # A build as from a shell. The make of the port that runs this script leaves its

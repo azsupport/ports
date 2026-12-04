@@ -25,6 +25,7 @@
 # FreeBSD /bin/sh and its base utilities (tar of libarchive reads the zstd of the catalog;
 # GNU tar with zstd does too); the catalog is read with awk (one JSON object a line).
 # Exit status: 0 (also with a WARN), 2 when the catalog cannot be read or a wrong call.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 [ $# -eq 1 ] || { echo "usage: sh tools/repo-deps-check.sh <repository directory | packagesite.yaml>" >&2; exit 2; }

@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench.sh <group> [<rounds>]: the speed of programs of this tree built by
 # the base clang (clang19, as our ports built them until 26.11.2026), by clang 23
 # (clang23, as Mk/bsd.overlay.mk builds them since: devel/llvm23) and by our GCC 16

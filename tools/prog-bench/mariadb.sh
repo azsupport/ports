@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/mariadb.sh: the group mariadb of tools/prog-bench.sh (sourced by it).
 # MariaDB 10.11.20 (databases/mariadb1011-server, the tarball of its distinfo), the server
 # with the engines of our port that the benchmarks use (InnoDB, Aria, MyISAM), the others

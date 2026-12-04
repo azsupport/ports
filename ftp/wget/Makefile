@@ -8,6 +8,7 @@
 # (--with-included-libunistring); iconv that of libc. Without NLS, NTLM, OPIE
 # (the S/KEY logins of FTP: aZ, 19.11.2026, never used), Metalink, the man page
 # (MANPAGES of the make.conf of the servers) and the info page.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	wget
 DISTVERSION=	1.25.0

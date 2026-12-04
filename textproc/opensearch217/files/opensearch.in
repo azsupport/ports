@@ -64,6 +64,7 @@
 # opensearch.yml (plugins.security.*, such as plugins.security.disabled: true,
 # or the old opendistro_security.*) is refused, with the lines to remove;
 # OpenSearch itself would stop at them as unknown settings.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 #
 . /etc/rc.subr
 

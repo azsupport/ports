@@ -101,6 +101,7 @@
 #   AZSUPPORT_GCC=no (pkg info -A; tools/check-php.sh).
 #
 # MAINTAINER: github@azsupport.com
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 .if !defined(_INCLUDE_USES_AZGCC_MK)
 _INCLUDE_USES_AZGCC_MK=	yes

@@ -4,6 +4,7 @@
 # зависимости убираем, нужные собираем у нас.»): SOCKS on (the default: PySocks of
 # net/py-pysocks); BROTLI, H2 and ZSTD off (the defaults: yt-dlp decodes brotli with
 # archivers/py-brotli itself).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	net/py-urllib3
 

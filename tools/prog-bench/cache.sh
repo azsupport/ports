@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/cache.sh: the group cache of tools/prog-bench.sh (sourced by it).
 #
 # memcached 1.6.45 (databases/memcached, its distinfo) as the port: libevent of the packages

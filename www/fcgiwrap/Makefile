@@ -13,6 +13,7 @@
 # arguments swapped; upstream pull request #44, as Gentoo carries it), the address of the
 # socket zeroed before bind() (of the official patch of fcgiwrap.c), -p in the manual page.
 # Back to the official port (Mk/azsupport-official.mk) when the pin has 1.1.1.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	fcgiwrap
 PORTVERSION=	1.1.1

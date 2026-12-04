@@ -7,6 +7,7 @@
 # share/php56/fpm/status.html; the rc.d script php56_fpm (php56_fpm_enable, the
 # profiles of php56-profile: php56_fpm_profiles). php.ini and the modules are those of
 # php56, which it needs.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 CATEGORIES=	www devel
 

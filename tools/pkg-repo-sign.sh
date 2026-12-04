@@ -22,6 +22,7 @@
 # and in <log> says what was done ("pkg repo: signed ..." / "pkg repo: not signed
 # ..." / "pkg repo failed: ..."). Exit: 0 done; 1 pkg repo failed, the key is not
 # an RSA key, or the signature does not verify.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 usage="usage: sh tools/pkg-repo-sign.sh <directory> <log>"
 dir="${1:?$usage}"

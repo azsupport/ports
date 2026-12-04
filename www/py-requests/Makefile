@@ -7,6 +7,7 @@
 # builds of this tree take the official package as their build tool
 # (AZSUPPORT_TOOLS_OFFICIAL of tools/build.sh: databases/mongodb80), so this port builds
 # again only www/yt-dlp, which runs with it.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	www/py-requests
 

@@ -3,6 +3,7 @@
 # 15.11.2026: «мне надо чтобы через lua модуль работали модули которые я сам компилю»),
 # in the place of «luarocks54 --lua-version=5.1 install base64 --tree=/usr/local»: its
 # file where luarocks put it (share/lua/5.1), for LuaJIT (its bit library).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	base64
 DISTVERSIONPREFIX=	v

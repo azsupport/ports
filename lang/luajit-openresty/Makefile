@@ -13,6 +13,7 @@
 # freebsd/upstream.conf of azsupport/php-src (the overflow check of FFI array
 # initializers, casts of FFI pointers, the nesting level of the ternary operator, the
 # paths of #line of DynASM); the patches of files/ apply as they are.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	luajit
 DISTVERSIONPREFIX=	v

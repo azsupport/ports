@@ -4,6 +4,7 @@
 # MariaDB, wget; nginx later), one copy in memory for them all (aZ, 10.11.2026).
 # Its defaults: JIT, the static libraries too, pcre2test without line editing; with
 # the fix of GHSA-9qww-pwc4-77qq (files/patch-GHSA-9qww-pwc4-77qq).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	devel/pcre2
 # GHSA-9qww-pwc4-77qq: the backward scans of pcre2_dfa_match() and of the JIT \X

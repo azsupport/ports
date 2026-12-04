@@ -29,6 +29,7 @@
 # The pid file is read from the config (pid_file of searchd); the directories
 # of the default config (/var/db/manticore, /var/log/manticore,
 # /var/run/manticore) are made for the user.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 . /etc/rc.subr
 

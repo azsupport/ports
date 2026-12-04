@@ -29,6 +29,7 @@
 #   of the native library, under this name) and lib/jna/libjnidispatch.so are the
 #   one built here, which links the libffi of azsupport by its run path and nothing of
 #   X11; the package needs azsupport only.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	jna
 PORTREVISION=	${AZSUPPORT_STAMP:U0}

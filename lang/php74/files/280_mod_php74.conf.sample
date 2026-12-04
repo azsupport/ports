@@ -1,6 +1,7 @@
 # PHP 7.4 as an Apache module (mod_php74 of azsupport/ports): copy this file to
 # 280_mod_php74.conf in modules.d of the Apache instance that is to load it
 # (one PHP module per instance), then restart that instance.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 LoadModule php7_module libexec/apache24/libphp74.so
 <IfModule php7_module>
     <FilesMatch "\.php$">

@@ -3,6 +3,7 @@
 # option helpers, as www/mod_php84 there). The module is libphp74.so (see
 # lang/php74/Makefile), so it conflicts with no module of PHP of another version, only
 # with the official mod_php74 (the same files: CONFLICTS_INSTALL).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 CATEGORIES=	www devel
 PKGNAMEPREFIX=	mod_

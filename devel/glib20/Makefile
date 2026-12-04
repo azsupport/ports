@@ -30,6 +30,7 @@
 # the gcc16 of Mk/Uses/azgcc.mk leaves it out there. files/patch-gio_gsocket.c: getsockname() and
 # getpeername() of GSocket given the whole union of the address, which _FORTIFY_SOURCE=2
 # of the base system checks, with GCC, by the 16 bytes of its member struct sockaddr.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	glib
 DISTVERSION=	2.90.2

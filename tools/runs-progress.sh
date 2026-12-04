@@ -23,6 +23,7 @@
 # left running). A
 # failure here never touches the build: what it could not do goes into the progress
 # report itself, or into its log on the runner.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 part="${1:?usage: sh tools/runs-progress.sh <part> [<minutes>]}"

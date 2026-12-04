@@ -9,6 +9,7 @@
 # (azsupport builds it with --enable-load-extension, as databases/sqlite3). The source is
 # Python of the official tree (the distinfo of its lang/python3XX; for py312 the
 # same as that of our lang/python312).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	sqlite3
 DISTVERSION=	${PYTHON_DISTVERSION}

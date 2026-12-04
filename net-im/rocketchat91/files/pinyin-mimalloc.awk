@@ -7,6 +7,7 @@
 #   mimalloc = "0.1"                       -> { version = "0.1", features = [...] }
 #   mimalloc = { version = "0.1" }         -> { version = "0.1", features = [...] }
 #   mimalloc = { ..., features = ["x"] }   -> features = ["local_dynamic_tls", "x"]
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 /^mimalloc[[:space:]]*=/ && !/local_dynamic_tls/ {
 	if ($0 ~ /=[[:space:]]*"[^"]*"[[:space:]]*$/) {
 		sub(/=[[:space:]]*/, "= { version = ")

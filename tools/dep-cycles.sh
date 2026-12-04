@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 #
 # dep-cycles.sh - the cycles among the ports of this tree, as tools/build.sh takes their
 # dependencies: a port needs the packages of the ports of this tree that its FETCH_,

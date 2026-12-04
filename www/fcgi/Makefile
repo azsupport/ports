@@ -1,6 +1,7 @@
 # www/fcgi of azsupport/ports: the official port as it is (Mk/azsupport-official.mk), the
 # package fcgi-devkit, FastCGI 2.4.7: the libfcgi of www/fcgiwrap (aZ, 20.11.2026:
 # the dependencies of our ports in our ports, not packages of FreeBSD).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	www/fcgi
 

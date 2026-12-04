@@ -45,6 +45,7 @@
 # bin/curl-config; both print "-lcurl" with the libraries of the system libcurl
 # needs, the -L for <prefix>/lib is added by config.m4 to LDFLAGS (no run path into
 # the build tree). A rerun with the same sources and flags keeps the build.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"

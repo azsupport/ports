@@ -76,6 +76,7 @@
 # Exit status: 0 everything built, 1 a library failed (the others are still
 # built where they can be) or this CPU cannot run the level, 2 usage, or
 # AZSUPPORT_PREFIX is not free for a full build.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 # A build as from a shell. The make of the port that runs this script leaves its

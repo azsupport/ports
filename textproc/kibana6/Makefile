@@ -57,6 +57,7 @@
 # modules follow Array.sort, stable since V8 7.0; the same with MD4 and with MD5):
 # their pages were compared in Chrome with those of Kibana on its own Node.js 10,
 # as were the answers of its API.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	kibana
 PORTVERSION=	6.8.23
