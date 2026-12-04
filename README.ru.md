@@ -166,6 +166,7 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
 | `qt-faststart`<br>`multimedia/qt-faststart` | qt-faststart (атом moov в начало MP4), возвращён для совместимости: официальный порт удалён 30.06.2022 |
 | `yt-dlp`<br>`www/yt-dlp` | yt-dlp последнего релиза GitHub, а не версии официального порта (aZ, 12.11.2026): [`yt-dlp-update.yml`](.github/workflows/yt-dlp-update.yml) смотрит раз в 6 часов, сам берёт новый релиз в порт (и его `yt-dlp-ejs`), собирает и публикует, когда больше ничего не отличается от релиза ([yt-dlp из GitHub](#yt-dlp-из-github)); с нашим `ffmpeg` и, опцией IMPERSONATE (включена по умолчанию, aZ, 16.11.2026), нашим `py312-curl-cffi` для `--impersonate`; JavaScript-рантайм по умолчанию — node из `node24` (два наших патча: yt-dlp включает только deno; aZ, 26.11.2026), его пакеты Python — из этого дерева (ниже) |
 | `py312-yt-dlp-ejs`, `py312-brotli`, `py312-certifi`, `py312-mutagen`, `py312-pycryptodomex`, `py312-requests`, `py312-charset-normalizer`, `py312-idna`, `py312-pysocks`, `py312-urllib3`, `py312-websockets`, `py312-cffi`, `py312-pycparser`<br>`www/py-yt-dlp-ejs`, `archivers/py-brotli`, `security/py-certifi`, `audio/py-mutagen`, `security/py-pycryptodomex`, `www/py-requests`, `textproc/py-charset-normalizer`, `dns/py-idna`, `net/py-pysocks`, `net/py-urllib3`, `devel/py-websockets`, `devel/py-cffi`, `devel/py-pycparser` | пакеты Python для `yt-dlp` и `py312-curl-cffi` на нашем `python312` (aZ, 26.11.2026: «Делаем его самодостаточным — лишние зависимости убираем, нужные собираем у нас.»): официальные порты как есть ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)), `py312-brotli` — на brotli, `py312-cffi` — на libffi из azsupport, requests и urllib3 — с SOCKS (PySocks); `py312-yt-dlp-ejs` — наш: скрипты yt-dlp-ejs 0.8.0 уже собранными, как они лежат в wheel на PyPI (официальный порт собирает их с deno и выполняет им же; aZ, 26.11.2026 13:40), выполняет их node из `node24` |
+| `gallery-dl`<br>`www/gallery-dl` | gallery-dl последнего релиза GitHub, а не версии официального порта (aZ, 04.12.2026), как `yt-dlp`: [`gallery-dl-update.yml`](.github/workflows/gallery-dl-update.yml) смотрит раз в 6 часов, сам берёт новый релиз в порт (его sdist с PyPI, с SHA-256, которую даёт PyPI), собирает и публикует, когда больше ничего не отличается от релиза ([gallery-dl из GitHub](#gallery-dl-из-github)); в остальном — официальный порт как есть, системный файл конфигурации — `/usr/local/etc/gallery-dl.conf`, на наших `python312`, `py312-requests` и `py312-sqlite3` (выше) |
 | `node24`, `node24-npm`, `node24-yarn`, `node24-corepack`<br>`www/node24`, `www/npm-node24`, `www/yarn-node24`, `www/corepack-node24` | Node.js 24.22.3 (для yt-dlp, Kibana 6 и OpenSearch Dashboards 2.17 и 2.19; выпуск безопасности от 11.11.2026, новее официального порта с 24.22.2) с npm, Yarn 1 и corepack: `node` на brotli, c-ares, ICU, nghttp2, libuv, zstd и SQLite из azsupport, OpenSSL (с хранилищем сертификатов базы) и zlib базы и библиотеках ниже; без DTrace; npm и Yarn — официальные порты как есть, corepack — наш (node24-corepack: 0.36 работает только на Node 22 и 24, у Node 18 — node18-corepack; один из двух) |
 | `node18`, `node18-npm`, `node18-yarn`, `node18-corepack`<br>`www/node18`, `www/npm-node18`, `www/yarn-node18`, `www/corepack-node18` | Node.js 18.20.8, последний 18.x (конец поддержки 30.04.2025), для старого проекта, снова в портах (официальный порт удалён 2025-09-03), с npm 10.9.10 и corepack 0.33.0 (последние для Node 18) и Yarn 1.22.19 (тот же, что `node24-yarn`): `node` на brotli, c-ares, ICU, nghttp2 и libuv из azsupport, llhttp 9.4.3 из `www/llhttp`, OpenSSL и zlib базы; исправления уязвимостей после конца поддержки — как их несёт SUSE для своего nodejs18 18.20.8 (SLE 15 SP4 LTSS; с llhttp 9) и, перенесённые на 18, исправления из выпусков безопасности Node.js 22 и 24 за октябрь и ноябрь 2026 (dns, http.Agent, tls.checkServerIdentity, https.Agent, zlib, crypto в снимках запуска; исправления кода TLS и HTTP/2, в том числе серверного; промежуточные сертификаты eMudhra/emSign со скомпрометированными ключами отвергаются в любой цепочке), с undici 6.29.1 из Node.js 22.23.4 вместо 5.29.0 (список, а также что не взято и почему, — в `www/node18/Makefile`); у npm — исправление CVE-2026-9496 (из pacote 21.5.1) в обоих его pacote и brace-expansion 2.1.8, ip-address 10.7.6, picomatch 4.0.7 и postcss-selector-parser 7.1.8 из реестра npm вместо встроенных в него 2.0.2, 10.1.0, 4.0.3 и 7.1.1 (их 17 CVE, а также не взятые CVE glob, minimatch и sigstore, исправленные только в новой основной версии, — в `www/npm-node18/Makefile`); один из `node18` и `node24`, вместе с их npm, yarn и corepack (`pkg install node18 node18-npm node18-yarn` убирает те, что от node24; не вместе с `kibana6`, которому нужен node24) |
 | `libada`, `llhttp`, `nbytes`, `libnghttp3`, `libngtcp2`, `simdjson`, `uvwasi`, `hdr_histogram`<br>`devel/libada`, `www/llhttp`, `www/nbytes`, `www/libnghttp3`, `net/libngtcp2`, `devel/simdjson`, `devel/uvwasi`, `graphics/hdr_histogram` | библиотеки, которые Node.js встраивает, портами этого дерева (aZ, 11.11.2026): официальные порты как есть, `uvwasi` — наш, на libuv из azsupport, `libada` — наш: ada 4.1.1, новее официальной 3.4.4 (aZ, 16.11.2026: 4.0.0, та, что в Node.js 24.22.3; 22.11.2026: 4.1.1, её исправления памяти) |
@@ -645,6 +646,15 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
   GitHub](#yt-dlp-из-github)). Тесты после установки:
   `tools/ytdlp-test.sh` (HLS-поток с локального сервера, который
   наш ffmpeg собирает в MP4, как качают граберы).
+- **`www/gallery-dl`**: пакет `gallery-dl` вместо официального: официальный порт как есть
+  (aZ, 04.12.2026), на последнем релизе gallery-dl (экстракторы сайтов меняются с каждым
+  релизом), на нашем `python312` с нашими `www/py-requests` и `databases/py-sqlite3`;
+  системный файл конфигурации — `/usr/local/etc/gallery-dl.conf` (post-patch официального
+  порта), исходник — sdist с PyPI (в релизах GitHub файлов нет). Его релиз следует релизам
+  GitHub, а не официальному порту: новый сам попадает в порт, собирается и публикуется
+  ([gallery-dl из GitHub](#gallery-dl-из-github)). Тесты после установки:
+  `tools/gallerydl-test.sh` (загрузка с локального сервера в каталог из системного файла
+  конфигурации, архив загрузок на SQLite).
 - **`lang/perl5.42`**: пакет `perl5` (`/usr/local/bin/perl`) вместо официального (aZ,
   11.11.2026: наши Perl и Python под именами пакетов FreeBSD, чтобы с ними работали пакеты
   `p5-*` из репозитория FreeBSD): официальный порт как есть — Perl 5.42.3, версия по
@@ -910,6 +920,12 @@ yt-dlp: его пакеты Python и `node24` тоже есть в репози
 
 ```sh
 pkg install -r azsupport yt-dlp
+```
+
+gallery-dl — тоже на пакетах Python из репозитория (aZ, 04.12.2026):
+
+```sh
+pkg install -r azsupport gallery-dl
 ```
 
 `ffmpeg` собран с кодировщиком AAC `libfdk_aac` (`--enable-nonfree`, для форматов
@@ -1280,6 +1296,42 @@ main — это релиз с кэшем прошлого прогона, опу
 
 Отчёт: сводка прогона и ветка `runs` azsupport/azsupport (`ports-yt-dlp-update/`), когда он
 что-то сделал, ждёт или упал. Своих секретов нет: пуш и сборка — токеном прогона.
+
+### gallery-dl из GitHub
+
+[`gallery-dl-update.yml`](.github/workflows/gallery-dl-update.yml), «gallery-dl at the
+latest release of GitHub»: раз в 6 часов на main (03:23, 09:23, 15:23 и 21:23 UTC) и вручную —
+https://github.com/azsupport/ports/actions/workflows/gallery-dl-update.yml, кнопка **Run
+workflow**. gallery-dl следует релизам github.com/mikf/gallery-dl (они повторяют релизы его
+основного репозитория codeberg.org/mikf/gallery-dl), а не версии официального порта (aZ,
+04.12.2026);
+[`tools/gallerydl-update.sh`](tools/gallerydl-update.sh):
+
+- последний релиз (не черновик и не пре-релиз) против `DISTVERSION` порта `www/gallery-dl`;
+  предупреждение, если на PyPI версия новее этого релиза;
+- более новый: его sdist с PyPI, `gallery_dl-<версия>.tar.gz` (в релизах GitHub файлов нет),
+  с SHA-256 и размером, которые даёт JSON PyPI для этой версии, — проверяются после
+  скачивания; в нём — версия, сборка setuptools, то, что правит post-patch порта (системный
+  файл конфигурации — в `/usr/local/etc`), и объявленные зависимости против зависимостей
+  порта: то, чего порт взять не может, останавливает обновление (коммита нет, отчёт
+  показывает почему); `DISTVERSION` и `distinfo`;
+- порты проверяются `make -V` ([`tools/check-tree-ci.sh`](tools/check-tree-ci.sh)), один
+  коммит aZ пушится в main токеном прогона;
+- сборка, когда в релизах нет этого gallery-dl: `build-jail.yml` из main для
+  `www/gallery-dl`, оба уровня, `publish` с `publish_only` (как у yt-dlp выше); не пока
+  прогон `build-jail.yml` из main в очереди или идёт (запустит следующая проверка), не снова
+  после того, как запущенный им прогон прошёл, и не после трёх упавших. Свои прогоны он
+  узнаёт по времени: прогоны бота GitHub Actions, созданные, пока шёл прогон
+  `gallery-dl-update.yml` (прогоны `yt-dlp-update.yml` — того же бота).
+
+| Вход | Что делает |
+|---|---|
+| `dry_run` | обновление с его проверками, дифф его коммита и сборка, которую он запустил бы: ничего не пушится и не запускается (прогон другой ветки — всегда такой) |
+| `pretend` | тест, с `dry_run`: `www/gallery-dl` считается этой версии, чтобы последний релиз был обновлением |
+
+Отчёт: сводка прогона и ветка `runs` azsupport/azsupport (`ports-gallery-dl-update/`), когда
+он что-то сделал, ждёт, предупреждает или упал. Своих секретов нет: пуш и сборка — токеном
+прогона.
 
 ### Библиотеки и программы с GCC
 
