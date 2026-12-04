@@ -32,7 +32,10 @@
 #     which has to name files or directories of this tree; but the two files of xok
 #     (below), read for nothing that goes into a package. A path a script of tools/
 #     makes itself is not seen here (policy.xml next to the conf of
-#     imagemagick-build.sh): the port names it in AZSUPPORT_HASH_FILES too.
+#     imagemagick-build.sh): the port names it in AZSUPPORT_HASH_FILES too;
+#   - its Makefile has no copyright line of aZsupport.com in its header comment, the
+#     lines at its top that begin with # (copyright below; aZ, 04.12.2026: every port,
+#     a new one too).
 #
 # Usage: sh tools/check-tree.sh <official tree>
 #   <official tree>: a checkout of freebsd-ports at the pinned commit (Mk/ and the
@@ -43,6 +46,7 @@
 #   On Linux the ports see a FreeBSD 15.1 amd64 machine (OPSYS, OSVERSION, ARCH
 #   and the like given to make).
 # Exit status: 0 no FAIL, 1 a FAIL, 2 usage or setup error.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 
@@ -70,6 +74,9 @@ tmp="$(mktemp -d "${TMPDIR:-/tmp}/check-tree.XXXXXX")" || { echo "check-tree: no
 #   databases/mariadb1011-client/pkg-plist: databases/mariadb1011-server puts its lines
 #     into its plist as @comment lines, which pkg leaves out of the package
 xok="azsupport/azsupport/files/deps.conf databases/mariadb1011-client/pkg-plist"
+# the line every Makefile of a port of this tree has in its header comment (its first
+# lines, those that begin with #), as this file has it in its own
+copyright='# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)'
 trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' INT TERM
 mkdir -p "$tmp/dbdir" "$tmp/wrk"
@@ -115,6 +122,9 @@ for mk in "$top"/*/*/Makefile; do
     why=""
     [ -n "$pn" ] || why="$why no PKGNAME;"
     [ "$po" = "$o" ] || why="$why PKGORIGIN is ${po:-empty}, not $o;"
+    # the copyright line among the # lines at the top of its Makefile
+    awk -v l="$copyright" '!/^#/ { exit } $0 == l { f = 1; exit } END { exit !f }' "$mk" ||
+        why="$why its Makefile has no copyright line in its header comment (the # lines at its top): add the line \"$copyright\" there;"
     # the origins of the dependencies: <what>:<origin>[@<flavor>][:<target>]
     nd=0; unknown=""
     for kind in BUILD LIB RUN; do
