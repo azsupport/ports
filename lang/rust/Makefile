@@ -9,6 +9,7 @@
 # package as their build tool (AZSUPPORT_TOOLS_OFFICIAL of tools/build.sh: YJIT of
 # lang/ruby34, graphics/librsvg2-rust and the others), so this port builds nothing
 # else again.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	lang/rust
 OPTIONS_SLAVE=	LTO

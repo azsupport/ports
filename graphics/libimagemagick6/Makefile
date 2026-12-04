@@ -15,6 +15,7 @@
 # graphics/ImageMagick6/files/imagemagick6-*.patch, builds it against the shared
 # tree of azsupport (run path /usr/local/azsupport/lib) and keeps all but the programs
 # (AZSUPPORT_IM_PART=lib).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	libimagemagick
 DISTVERSION=	6.9.13-61

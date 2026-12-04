@@ -5,6 +5,7 @@
 # builds it: JPEG (mozjpeg of azsupport), Deflate (zlib of the base system) and WebP (of azsupport);
 # no JBIG, LERC, libdeflate, LZMA, ZSTD, old JPEG, PixarLog, OpenGL, C++ library,
 # tools, contrib, documents, tests, MDI. LTO (aZ, 18.11.2026 12:29).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	tiff
 DISTVERSION=	4.7.2

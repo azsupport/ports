@@ -7,6 +7,7 @@
 # share/php82/fpm/status.html; the rc.d script php82_fpm (php82_fpm_enable, the
 # profiles of php82-profile: php82_fpm_profiles). php.ini and the modules are those of
 # php82, which it needs.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 CATEGORIES=	www devel
 

@@ -60,6 +60,7 @@
 #   (a test).
 # Exit status: 0 done (an update, or nothing to do), 1 a failure (in the report), 2 a
 # wrong call.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 top="$(cd "$(dirname "$0")/.." && pwd)"

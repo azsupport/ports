@@ -31,6 +31,7 @@
 # that of the repository. The log: results/install-php-<version>.log.
 # Exit status: 0 every package installed from the repository; 1 not; 2 a wrong call;
 # 3 the repository has no php74 (no core of that version).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 top="$(cd "$(dirname "$0")/.." && pwd)"

@@ -16,6 +16,7 @@
 # (aZ, 19.11.2026: «да, и там мониторить апдейды»; the new ones are watched by the
 # rows of ucode-amd of openSUSE and of this port of FreeBSD in freebsd/upstream.conf
 # of azsupport/php-src).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	microcode
 PORTVERSION=	20260926

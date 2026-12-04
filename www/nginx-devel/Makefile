@@ -200,6 +200,7 @@
 # (files/patch-src_event_ngx__event__openssl.c, the patch of OpenResty for nginx 1.31.8,
 # as Debian has it; aZ, 18.11.2026): ssl_certificate_by_lua* of www/nginx-devel-lua can
 # then do non-blocking I/O.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	nginx
 PORTVERSION=	${NGINX_VERSION}

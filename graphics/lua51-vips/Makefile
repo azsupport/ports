@@ -5,6 +5,7 @@
 # --tree=/usr/local»: its files where luarocks put them (share/lua/5.1), on the libvips
 # of graphics/vips of this tree, which it opens with ffi.load (a run dependency);
 # without luaffi-tkl, which only standard Lua needs (LuaJIT has its FFI).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	vips
 DISTVERSIONPREFIX=	v

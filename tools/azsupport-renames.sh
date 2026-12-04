@@ -38,6 +38,7 @@
 # nginx with Passenger: restart them yourself (said at the end).
 #
 # Exit status: 0 done (or nothing to do), 1 a step failed, 2 usage.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 apply=0

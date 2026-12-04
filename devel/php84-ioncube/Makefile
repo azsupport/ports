@@ -18,6 +18,7 @@
 #   "provided that this license is also included"), in share/licenses/<package>/.
 # The tarball of the version (ionCube keeps one per release, as Remi takes it) over
 # the one of the latest release, whose name stays and whose content changes.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	ioncube
 DISTVERSION=	15.5.1

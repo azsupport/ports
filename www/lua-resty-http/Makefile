@@ -27,6 +27,7 @@
 # into the requests of resty.http in the phases with ngx.var (W3C trace context), the
 # pool name is logged at the debug level only with pool_debug, the Connection header of
 # the answer read without pcall.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	lua-resty-http
 DISTVERSIONPREFIX=v

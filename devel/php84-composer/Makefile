@@ -16,6 +16,7 @@
 # fetch-sums.yml on a runner of aZ, 24.11.2026). No openssl module as a dependency, as in the
 # official port: phpXY-openssl or phpXY-openssl-legacy, one of the two, for
 # packagist.org over HTTPS.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	composer
 DISTVERSION?=	2.11.3

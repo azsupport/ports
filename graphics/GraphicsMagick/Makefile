@@ -13,6 +13,7 @@
 # distfiles, distinfo and patches; fetched in post-fetch), narrows its coders and
 # builds it twice: static against the static tree of azsupport, shared against its shared
 # tree (our ports link each other's shared libraries: aZ, 10.11.2026).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	GraphicsMagick
 PORTVERSION=	1.3.50

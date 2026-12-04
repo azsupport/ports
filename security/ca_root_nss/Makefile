@@ -4,6 +4,7 @@
 # base system). NSS 3.134 (aZ, 19.11.2026), copied here from freebsd-ports
 # b64078572ff3 ahead of the pin until then, is that of the pin of 23.11.2026
 # (c833fb1acd60).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	security/ca_root_nss
 

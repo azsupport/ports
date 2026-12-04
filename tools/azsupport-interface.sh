@@ -27,6 +27,7 @@
 # The interface hash of a library: the SHA-256 of its manifest with the hash of each
 # archive left out (its path stays); the content hash: of the whole manifest.
 # Exit status: 0 done, 1 no manifests, 2 usage.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 usage() { sed -n 's/^# \{0,1\}//; 11,26p' "$0" >&2; exit 2; }

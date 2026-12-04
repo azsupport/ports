@@ -13,6 +13,7 @@
 # decoding of 34 .tbc files 5000 times), run 46906498059, Tcl 8.4.20: against the base
 # clang 19 GCC 16 -5.9%, clang 23 -4.1%; GCC 16 faster than clang 23 by 1.9% by the median,
 # in all 5 rounds (in one by 0.1%). SHLIB_LD with -static-libgcc: no NEEDED libgcc_s.so.1.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	tbcload
 PORTVERSION=	1.7

@@ -2,6 +2,7 @@
 # gives its NAME=value lines to node as they are (a value may be in quotes); it does
 # not run this file as sh, nothing in it is expanded. root:wheel 600: only root reads
 # it (node gets the environment, not the file), only root changes it.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 # The address its users open (behind nginx: https://chat.example.org).
 ROOT_URL=http://localhost:3000

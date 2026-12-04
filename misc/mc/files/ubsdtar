@@ -6,6 +6,7 @@
 # It reads only (list, copyout); copyin, rm, mkdir and rmdir go to
 # the helper of mc for the format (uzip, u7z, urar), which needs programs of its own
 # (Perl and zip, 7-Zip, rar).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 TAR="${MC_UBSDTAR_TAR:-/usr/bin/tar}"
 here="$(dirname "$0")"

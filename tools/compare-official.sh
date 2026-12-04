@@ -64,6 +64,7 @@
 #   SRCDIR          the unpacked release tarball of the version, for the patches
 # Exit status: 0 the report was written (differences or not), 2 usage or setup
 # error (no git, a fetch that failed).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 LC_ALL=C

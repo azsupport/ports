@@ -7,6 +7,7 @@
 # did not start there ("Shared object "libgssapi_krb5.so.122" not found, required by
 # "cvs""); anoncvs needs none of it (ssh). Without INFO and EXAMPLES; IPV6 excluded, as
 # officially.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	devel/cvs
 OPTIONS_EXCLUDE=	EXAMPLES INFO IPV6 KERBEROS

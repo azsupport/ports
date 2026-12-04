@@ -10,6 +10,7 @@
 # YAJL of devel/yajl (JSON bodies). As the official port: without LMDB (collections in memory),
 # ssdeep and Lua; and without GeoIP 1, which it would take if it found it. Each library
 # named (--with-...=yes): one not found stops the configure.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	modsecurity
 DISTVERSIONPREFIX=	v

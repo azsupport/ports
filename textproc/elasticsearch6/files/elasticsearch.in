@@ -58,6 +58,7 @@
 # the user of Elasticsearch, and not to the terminal; no process runs beside
 # the JVM for it. Elasticsearch itself logs into its path.logs. "service
 # elasticsearch console" runs it on the terminal.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 #
 . /etc/rc.subr
 

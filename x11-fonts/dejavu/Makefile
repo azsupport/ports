@@ -12,6 +12,7 @@
 # mkfontscale and mkfontdir for the font index of an X server); fc-cache when it
 # installs stays, the trigger of the package fontconfig (share/fonts).
 # No DOCS.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	dejavu
 PORTVERSION=	2.37

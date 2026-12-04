@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/web.sh: the group web of tools/prog-bench.sh (sourced by it): the web
 # servers of this tree, one worker on the last CPU, wrk (3 threads, 64 keep-alive
 # connections, 8 seconds) on the others.

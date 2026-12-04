@@ -10,6 +10,7 @@
 # The object files and the kernel modules (relocatable) are not checked. Exit 1 with
 # each file and what it lacks; with HARDENING_CHECK_WARN=yes the same list, exit 0 (a
 # port whose build is long: the list goes into its log, the package is kept).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/hardening-check.XXXXXX")" || exit 1
 trap 'rm -rf "$tmp"' EXIT

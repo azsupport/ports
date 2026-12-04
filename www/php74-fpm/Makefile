@@ -7,6 +7,7 @@
 # share/php74/fpm/status.html; the rc.d script php74_fpm (php74_fpm_enable, the
 # profiles of php74-profile: php74_fpm_profiles). php.ini and the modules are those of
 # php74, which it needs.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 CATEGORIES=	www devel
 

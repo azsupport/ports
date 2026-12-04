@@ -42,6 +42,7 @@
 # declaration-missing-parameter-type (GCC 14+), and of
 # incompatible-function-pointer-types (clang 16+; GCC has these in
 # incompatible-pointer-types), as far as the compiler knows them (probe).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 me=configure-check

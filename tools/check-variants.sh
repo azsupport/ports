@@ -37,6 +37,7 @@
 # the log of pkg: results/check-variants-<version>.log. PREFIX (/usr/local) can be
 # set.
 # Exit status: 0 no check failed, 1 a check failed, 2 usage.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 usage() { echo "usage: sh tools/check-variants.sh <version>  (7.4, 8.4, ...)" >&2; exit 2; }

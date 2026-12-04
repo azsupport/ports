@@ -15,6 +15,7 @@
 # command line of make (.MAKEFLAGS), which its assignments do not replace;
 # Makefile.options and Makefile.options.desc here include those of the master, which
 # its Makefile reads from ${.CURDIR}.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PKGNAMESUFFIX=	-suexec
 MASTERDIR=	${.CURDIR}/../apache24

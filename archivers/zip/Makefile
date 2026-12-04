@@ -1,5 +1,6 @@
 # archivers/zip of azsupport/ports: the official port (Mk/azsupport-official.mk), with
 # three fixes of openSUSE, RHEL and Gentoo (12.11.2026).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	archivers/zip
 # with -j the patterns of -i, -x and -R lost their paths, so -x 'dir/sub/*'

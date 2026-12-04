@@ -34,6 +34,7 @@
 # than clang 23 by 1.8% by the median, in all 5 rounds; by 2.1% in a shorter run
 # (46904496633), in 4 of its 5 rounds. SHLIB_LD with -static-libgcc (the CC of make is
 # without it): no NEEDED libgcc_s.so.1.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	tbcload
 PORTVERSION=	1.7

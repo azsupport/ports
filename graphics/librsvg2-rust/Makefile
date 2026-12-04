@@ -11,6 +11,7 @@
 # the official port without the four only gif and webp need (color_quant, gif,
 # image-webp, weezl; cargo update of cargo-configure takes them out of Cargo.lock).
 # LTO (aZ, 18.11.2026 12:29): the release profile of the crates with LTO.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	librsvg
 DISTVERSION=	2.63.4

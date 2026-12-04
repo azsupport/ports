@@ -7,6 +7,7 @@
 # ${.CURDIR}/../py-pycryptodome, a directory this tree does not have: this Makefile sets
 # what the slave sets (PORTNAME, CONFLICTS_INSTALL, its distinfo, NAMESPACE), over the
 # master security/py-pycryptodome as AZSUPPORT_OFFICIAL.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	security/py-pycryptodome
 PORTNAME=	pycryptodomex

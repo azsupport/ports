@@ -8,6 +8,7 @@
 # Usage: sh tools/release-drop.sh <release id> [<name for the output>]
 # Environment: GH_TOKEN and GITHUB_REPOSITORY (gh api).
 # Exit status: 0 the release is away, 1 it is not.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 id="${1:?usage: sh tools/release-drop.sh <release id> [<name>]}"

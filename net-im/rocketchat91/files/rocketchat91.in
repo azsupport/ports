@@ -22,6 +22,7 @@
 # rocketchat91_user (str):    the user it runs as (default %%USERS%%)
 # rocketchat91_group (str):   its group (default %%GROUPS%%)
 # rocketchat91_log (path):    its output (default /var/log/rocketchat91.log)
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 . /etc/rc.subr
 

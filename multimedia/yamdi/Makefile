@@ -1,5 +1,6 @@
 # multimedia/yamdi of azsupport/ports: the official port (Mk/azsupport-official.mk), with
 # the fix of Debian for -c (12.11.2026).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	multimedia/yamdi
 # -c <creator> of 256 bytes or more: strncpy() left the field without its final

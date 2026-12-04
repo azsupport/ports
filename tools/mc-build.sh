@@ -45,6 +45,7 @@
 #
 # Exit status: 0 built, 1 a port failed, the libraries of azsupport are not there, the
 # official port has another version, or this CPU cannot run the level, 2 usage.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 # A build as from a shell: the make of the port that runs this script leaves its

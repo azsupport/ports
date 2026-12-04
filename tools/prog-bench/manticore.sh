@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/manticore.sh: the group manticore32 of tools/prog-bench.sh (sourced by it).
 # Manticore Search 32.1.10 (textproc/manticore32 on the master textproc/manticore14: the
 # tarballs of its distinfo, its patches files/patch-*, its post-patch and its CMake

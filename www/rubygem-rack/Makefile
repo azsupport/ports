@@ -2,6 +2,7 @@
 # 3.2.9, which www/rubygem-passenger needs (aZ, 20.11.2026); a port of our own with the
 # official Makefile of freebsd-ports 8214a9433c19 from 02.12.2026 11:22 (3.2.9 ahead of
 # the pin, its five advisories of 20.11.2026) until the pin of 02.12.2026 had it.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	www/rubygem-rack
 

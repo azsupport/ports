@@ -4,6 +4,7 @@
   (graphics/GraphicsMagick/files/delegates.mgk): none. GraphicsMagick runs
   the program of a delegate for a format it has no coder for (Ghostscript,
   fig2dev, html2ps, ...); here it runs none (files/graphicsmagick.conf).
+  Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 -->
 <delegatemap>
 </delegatemap>

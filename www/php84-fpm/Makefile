@@ -7,6 +7,7 @@
 # share/php84/fpm/status.html; the rc.d script php84_fpm (php84_fpm_enable, the
 # profiles of php84-profile: php84_fpm_profiles). php.ini and the modules are those of
 # php84, which it needs.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 CATEGORIES=	www devel
 

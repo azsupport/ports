@@ -13,6 +13,7 @@
 # phpXY-openssl-legacy the same openssl.so, one of each two goes with it (as for
 # devel/php84-composer). One phpMyAdmin on a server: each package installs into
 # www/phpMyAdmin (CONFLICTS_INSTALL of the official port).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	databases/phpmyadmin5
 PHP_VER?=	84

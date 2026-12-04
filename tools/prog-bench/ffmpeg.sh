@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/ffmpeg.sh: the group ffmpeg of tools/prog-bench.sh (sourced by it).
 # FFmpeg 9.1 (multimedia/ffmpeg, the tarball of files/ffmpeg.conf) as tools/ffmpeg-build.sh
 # builds it: static, --enable-pic, LTO (the ar, ranlib and nm of the compiler: those of the

@@ -9,6 +9,7 @@
 # alone, the run path /usr/local/azsupport/lib), the paths of CMake where find_package
 # of PNG and JPEG finds them first (as graphics/tiff), and LIB_DEPENDS without those two
 # after the official Makefile. post-stage checks what it links.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	net/libvncserver
 CMAKE_ARGS+=	-DCMAKE_PREFIX_PATH=${AZSUPPORT_LIBS_DIR} \

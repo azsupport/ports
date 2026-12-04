@@ -5,6 +5,7 @@
 # the Apache module. bin/php83-cgi, for a web server that runs PHP as CGI or FastCGI
 # programs (suexec and mod_fastcgi of Apache); php.ini and the modules are those of
 # php83, which it needs.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 CATEGORIES=	www devel
 

@@ -2,6 +2,7 @@
 # (databases/postgresql18-server: the design), without OpenSSL: all but pgcrypto and
 # sslinfo; postgresql18-contrib-openssl with them, one of the two (aZ, 16.11.2026:
 # «contrib и contrib-openssl»). xml2 on libxml2 and libxslt of azsupport.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	postgresql
 CATEGORIES=	databases

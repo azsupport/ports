@@ -17,6 +17,7 @@
 # and writes every patch that applies again against the release, without offset or
 # fuzz, into deps-take-check/<name>-<version>/ (what azsupport/azsupport/files/deps/<name>-<version>/
 # would carry). Exit status: 0 every patch applies, 1 one does not, 2 usage.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 top="$(pwd)"

@@ -11,6 +11,7 @@
 #
 # Usage: sh tools/azsupport-plist.sh <stagedir> <prefix>
 # Exit status: 0 the list printed, 1 no files there, 2 usage.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 [ $# -eq 2 ] || { echo "usage: sh tools/azsupport-plist.sh <stagedir> <prefix>" >&2; exit 2; }

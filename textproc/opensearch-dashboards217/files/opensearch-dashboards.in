@@ -25,6 +25,7 @@
 # plugin): a configuration with a setting of it (%%OSD_CONFIG_OUT%%) is refused at
 # the start, as OpenSearch Dashboards would stop at its start on it ("Unknown
 # configuration key(s)").
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 . /etc/rc.subr
 

@@ -19,6 +19,7 @@
 # OpenBSD e15a21e7ab and Homebrew 630681b6ea have it) and the pkg-plist
 # (bin/screen-5.0.3); the patches of the official port apply to 5.0.3 as to 5.0.2.
 # Back to the official port as it is once it has 5.0.3 or later.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	sysutils/screen
 OPTIONS_EXCLUDE=	NCURSES_DEFAULT NCURSES_PORT

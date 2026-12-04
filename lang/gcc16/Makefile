@@ -50,6 +50,7 @@
 # azsupport/azsupport) build with this one (aZ, 18.11.2026: «а) ... да, давай так»; the
 # official package of lang/gcc16, AZSUPPORT_TOOLS_OFFICIAL of tools/build.sh, until
 # 26.11.2026).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	gcc
 PORTVERSION=	16.2.0

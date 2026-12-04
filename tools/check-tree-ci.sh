@@ -15,6 +15,7 @@
 # Environment: RUNNER_TEMP, the work directory (default: a temporary directory).
 # Exit status: that of tools/check-tree.sh (0 no FAIL, 1 a FAIL, 2 its usage or
 # setup), 2 when there is no bmake or no official tree.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 release="${1:?usage: sh tools/check-tree-ci.sh <FreeBSD release> <x86-64 level>}"

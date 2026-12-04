@@ -8,6 +8,7 @@
 # system, which validates DNSSEC itself, over UDP and TCP (dns.resolver), and DNS over
 # HTTPS and QUIC and trio are of no use to it, while they would take py-cryptography,
 # py-aioquic and the stack of httpx (py-h2, py-httpcore2, py-httpx2) and py-trio.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	dns/py-dnspython
 OPTIONS_EXCLUDE=	DNSSEC DOH DOQ TRIO

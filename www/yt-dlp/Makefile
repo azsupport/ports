@@ -32,6 +32,7 @@
 # yt-dlp-update.yml runs every 6 hours (the SHA-256 of yt-dlp.tar.gz that of the
 # API of GitHub and of the SHA2-256SUMS of the release), with a commit to main and
 # a build of this port.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	yt-dlp
 DISTVERSION=	2026.11.23

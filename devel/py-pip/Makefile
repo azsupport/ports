@@ -6,6 +6,7 @@
 # so not the patch-setup.py of the official port, which took the scripts pip3 and
 # pip3.X out): the script pip3 taken out of pyproject.toml, so that the package
 # has the files of the official one (bin/pip; concurrent: bin/pip-3.12).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	pip
 PORTVERSION=	26.3

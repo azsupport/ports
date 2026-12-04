@@ -5,6 +5,7 @@
 # help files of its help command), without the flavor tiny; its command line on the
 # readline of azsupport (/usr/local/azsupport/lib, our ports link each other's shared libraries: aZ,
 # 10.11.2026), not the package of devel/readline the official USES=readline takes.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	calc
 PORTVERSION=	2.17.0.2

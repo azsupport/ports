@@ -6,6 +6,7 @@
 # share/examples/vm-bhyve: vm init copies their default.conf into .templates of
 # vm_dir, and vm create without -t takes it; EXAMPLES is off in the make.conf of the
 # builds, so it is an OPTIONS_SLAVE here).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	sysutils/vm-bhyve
 OPTIONS_SLAVE=	BHYVE_FIRMWARE EXAMPLES GRUB2_BHYVE TMUX

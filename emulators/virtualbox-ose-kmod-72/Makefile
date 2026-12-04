@@ -10,6 +10,7 @@
 # ${.CURDIR}/../virtualbox-ose-72/files, which here is the directory of our port of
 # that origin (it has none), so PATCHDIR is given on the command line of make
 # (.MAKEFLAGS), which the assignment of the official Makefile does not replace.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 # The package virtualbox72-kmod (aZ, 21.11.2026: the name with the version, as
 # php84): PKGBASE and PKGNAME as in emulators/virtualbox-ose-72; it conflicts with

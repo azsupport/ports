@@ -88,6 +88,7 @@
 # too deeply (3000 and 15000 brackets) a request error, 400, where the
 # StackOverflowError of the parser of Lucene ended the node. Our own code: what
 # Elastic did in 7.17, 8.x and 9.x is not under the Apache License 2.0.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	elasticsearch
 PORTVERSION=	6.8.23

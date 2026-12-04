@@ -22,6 +22,7 @@
 #
 # Exit status: 0 the same; 1 a difference (what differs, and what to copy);
 # 2 no fork to compare with.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 top="$(pwd)"

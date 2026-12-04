@@ -20,6 +20,7 @@
 # azsupport/azsupport). C alone (C++ only for DirectWrite of Windows), no OpenMP. meson hands
 # the -pie of LDFLAGS to the link of the libraries, which GCC would link as programs:
 # the gcc16 of Mk/Uses/azgcc.mk leaves it out there.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	cairo
 DISTVERSION=	1.18.6

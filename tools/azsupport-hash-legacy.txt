@@ -13,6 +13,7 @@
 # x86-64-v3 and 679 of x86-64-v2, all but fcgiwrap and the 12 of nginx-devel, which were
 # to be built; the lines of 24.11.2026 (646 of x86-64-v3) counted no more: those packages
 # had been built again.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 x86-64-v2 archivers/lzo2 795792b09dd4467df6642aea78e604faa17b466f69a3f2d9c50c0462f123c793 4d91552a53023ca4a06e26e48d5a1b9c3229a655a124198600374a32327e54ba
 x86-64-v2 archivers/php56-bz2 2959917da7cfde162b4b09a6b56aa8b7c060082beb619cc9ab5cb4ea6d255d8b 47b309f47f6f04ad7c77eea0bf8dca816d6f0779fdbd77427a8353db79a2ad46
 x86-64-v2 archivers/php56-phar a4242bfc2e31a4d3cacb2c83869c832d5a8a8d71e425e9fefba8af0b47137fcb c148ffc4f196df0ab7cac3d22d8324e677b3bb94d599623599efc38b2be82cd4

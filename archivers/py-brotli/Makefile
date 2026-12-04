@@ -8,6 +8,7 @@
 # LIB_DEPENDS and MAKE_ENV, so after it: libbrotlicommon of azsupport to build, no
 # archivers/brotli, and the PKG_CONFIG_LIBDIR of Mk/azsupport-libs.mk in MAKE_ENV (the
 # build of the wheel). post-stage checks what the extension links.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	archivers/py-brotli
 

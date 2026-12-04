@@ -4,6 +4,7 @@
 # of FreeBSD:15:amd64/latest the builds take their tools from had not caught up with it
 # (13Z0 run 44467738766, 19.11.2026: azsupport/azsupport failed, "depends on package:
 # automake>=1.20"); a build tool only, no server needs it.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	devel/automake
 

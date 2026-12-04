@@ -1,5 +1,6 @@
 # devel/rubygem-logger of azsupport/ports: the official port (Mk/azsupport-official.mk), logger
 # 1.7.0, which www/rubygem-passenger needs (aZ, 20.11.2026).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	devel/rubygem-logger
 

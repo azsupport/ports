@@ -23,6 +23,7 @@
 # name of this one, ports; workflow: the name of its file without .yml), a header
 # (run, commit, inputs, steps, time) and the report.
 # A failure here never fails the run: it ends in a warning.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 rep="${1:?usage: sh tools/runs-report.sh <report.md> <part>}"

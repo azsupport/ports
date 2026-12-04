@@ -31,6 +31,7 @@
 # textproc/libxslt) are not linked, and
 # /usr/local/azsupport/lib in the run path of every program and library of VirtualBox after
 # its own directory. post-stage checks what they link.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 # The package virtualbox72 (aZ, 21.11.2026: the name with the version, as php84):
 # PKGBASE, and PKGNAME on the command line of make (.MAKEFLAGS), as the PKGNAME= of

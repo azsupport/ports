@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/net.sh: the group net of tools/prog-bench.sh (sourced by it): the clients
 # and the proxy of this tree against an nginx of the packages (3 workers on the other CPUs;
 # HTTP on 8081, HTTPS with HTTP/2 on 8443, a certificate of its own).

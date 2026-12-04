@@ -20,6 +20,7 @@
 # The azsupport_hash of the port (tools/build.sh): its Makefile and this file, the
 # official files by the commit of the official tree. Only these ports read this
 # file: a change of it builds them again, nothing else.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 MASTERDIR=	${PORTSDIR:U/usr/ports}/${AZSUPPORT_OFFICIAL}
 .MAKEFLAGS:	PORTREVISION=${AZSUPPORT_STAMP:U0}

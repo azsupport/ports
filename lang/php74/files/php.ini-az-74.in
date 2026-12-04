@@ -15,6 +15,7 @@
 @comment session.sid_bits_per_character.
 
 ; --- azsupport: defaults of PHP 7.4, on top of php.ini-production above ---
+; Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 [PHP]
 expose_php = Off
 short_open_tag = On

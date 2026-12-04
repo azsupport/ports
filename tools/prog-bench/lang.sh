@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/lang.sh: the group lang of tools/prog-bench.sh (sourced by it): the
 # interpreters of this tree (Python: the group python), each benchmark a script of its own,
 # on the last CPU, its own time (without the start of the interpreter) or the time of the run.

@@ -13,6 +13,7 @@
 # of azsupport and dropped by the --as-needed of meson, as it dropped the libintl of
 # the official package before. The targets of bsd.port.mk read LIB_DEPENDS when they
 # run, so it goes out after the include.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	filesystems/sshfs
 EXTRA_PATCHES=	${.CURDIR}/files/patch-sshfs.c

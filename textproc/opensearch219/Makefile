@@ -198,6 +198,7 @@
 # that are enabled; with bootstrap.memory_lock: true a start says when the
 # memory would not be locked, with the sysctl that would lock it; "service
 # opensearch heap" shows the heap, why, and the lock.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	opensearch
 DISTVERSION=	2.19.8

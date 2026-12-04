@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/erlang.sh: the group erlang of tools/prog-bench.sh (sourced by it).
 # Erlang/OTP 28.5.0.9 (lang/erlang-runtime28: the official port, its distinfo) with its
 # options here: kernel poll (kqueue), OpenSSL of the base system, sharing-preserving, no

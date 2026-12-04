@@ -60,6 +60,7 @@
 #   libsplashscreen, libawt_headless there; the package needs azsupport only.
 # The flags of make.conf are not those of the JDK (its configure ignores CFLAGS):
 # its own, and its JIT compiles for the CPU it runs on.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	openjdk
 DISTVERSIONPREFIX=	jdk-

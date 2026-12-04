@@ -5,6 +5,7 @@
 # library harfbuzz alone, as sharp-libvips builds it: FreeType (of azsupport) and GLib (of
 # devel/glib20); no GObject, ICU, Cairo, Graphite, chafa, subset, raster, vector, GPU,
 # utilities, benchmark, documents, introspection, tests. LTO (aZ, 18.11.2026 12:29).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	harfbuzz
 DISTVERSION=	15.2.0

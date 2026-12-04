@@ -6,6 +6,7 @@
 # of OpenResty, not after the FreeBSD ports (aZ, 04.12.2026 01:27: «я вот думаю что lua*
 # порты надо самим обновлять как ффмпег и имеджмегик»; the rule of freebsd/upstream.conf
 # of azsupport/php-src). The files of lib/ the same as in 0.1.34rc3.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	lua-resty-core
 DISTVERSIONPREFIX=	v

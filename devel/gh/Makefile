@@ -10,6 +10,7 @@
 #   (ours): the patch of Fedora takes the default "enabled" of the option for an
 #   opt-in, so without this one gh would still send it where nobody chose it.
 # Turning it on: gh config set telemetry enabled, or GH_TELEMETRY=1.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	devel/gh
 EXTRA_PATCHES=	${.CURDIR}/files/extra-patch-telemetry-opt-in:-p1 \

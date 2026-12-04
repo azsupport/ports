@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/mail.sh: the group mail of tools/prog-bench.sh (sourced by it).
 #
 # Dovecot 2.3.21.1 (mail/dovecot, its distinfo) with the patches of the port (files/patch-*)

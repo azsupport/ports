@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 #
 # tools/cc-path-check.sh <package>...: the packages whose text files name the compilers of
 # the build (27.11.2026): clang of devel/llvm<N> (Mk/bsd.overlay.mk: <LOCALBASE>/bin/clang<N>,

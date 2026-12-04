@@ -28,6 +28,7 @@
 # 8.19). No patches of ours.
 # Every library through a .pc of the work with only its own headers (the include
 # directories of azsupport and of /usr/local have others: GNU iconv.h, libintl.h ...).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	vips
 PORTVERSION=	8.19.0

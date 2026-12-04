@@ -13,6 +13,7 @@
 # GHSA-q844-94j6-gj2p (the number of the MSA list of TPM 1.2), GHSA-627q-vjcr-3fjj
 # (CBC input not of whole blocks in TPM 1.2), and more checks of commands and state.
 # Back to the official port (Mk/azsupport-official.mk) when the pin has 3c9affb17b35.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	libtpms
 DISTVERSIONPREFIX=	v

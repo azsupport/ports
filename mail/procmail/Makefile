@@ -25,6 +25,7 @@
 # -fpermissive, as the base clang 19 has them (its build stopped without it, 45930853611;
 # initmake compiles with -std=gnu89 when the compiler takes it); its make takes no CC of
 # configure, so -static-libgcc in LDFLAGS (no NEEDED libgcc_s.so.1, as Mk/Uses/azgcc.mk).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	procmail
 DISTVERSION=	3.24.20260812

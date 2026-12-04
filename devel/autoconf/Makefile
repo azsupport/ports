@@ -6,6 +6,7 @@
 # their build tool (AZSUPPORT_TOOLS_OFFICIAL of tools/build.sh: phpize of every PHP
 # module, USES=autoreconf), so this port builds again only devel/automake, which runs
 # with it and gets this one (and with automake the ports that build with it).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	devel/autoconf
 

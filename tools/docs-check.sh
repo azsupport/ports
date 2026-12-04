@@ -15,6 +15,7 @@
 # tools/build.sh runs it on every package of the repository it writes
 # (results/docs-check.txt); .github/workflows/build.yml makes the line "docs: OK|FAIL"
 # of results/checks.txt of it, a FAIL keeps the run from being published.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 [ $# -gt 0 ] || { echo "usage: sh tools/docs-check.sh <package>..." >&2; exit 2; }
 

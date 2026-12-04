@@ -5,6 +5,7 @@
 # (c833fb1acd60). 4.18 has upstream cc005b7 (a user name or password of more than 255
 # bytes of an HTTP proxy in the configuration overflowed a buffer), the extra patch of
 # 4.17 here before.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	net/proxychains-ng
 

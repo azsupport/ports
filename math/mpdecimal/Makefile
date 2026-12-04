@@ -10,6 +10,7 @@
 # environment of configure: the last one counts). Its Makefiles link libmpdec.so with the -pie
 # of LDFLAGS, which GCC would make a program: the gcc16 of Mk/Uses/azgcc.mk leaves it out there
 # (clang++ leaves it out of libmpdec++.so itself).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	math/mpdecimal
 AZSUPPORT_USES=	azgcc

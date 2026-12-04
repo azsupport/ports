@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/dns.sh: the group dns of tools/prog-bench.sh (sourced by it).
 #
 # Unbound 1.26.2 (dns/unbound, its distinfo) with the options of the port: ECDSA, libevent,

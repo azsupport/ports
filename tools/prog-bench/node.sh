@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/node.sh: the groups node24 and node18 of tools/prog-bench.sh (sourced by
 # it). Node.js 24.22.3 (www/node24) and 18.20.8 (www/node18), the tarballs of nodejs.org of
 # their distinfo, built by each variant as `out/Release/node`: the OpenSSL (with the CA store)

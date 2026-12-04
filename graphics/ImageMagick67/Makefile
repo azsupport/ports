@@ -10,6 +10,7 @@
 # programs). The script builds each ImageMagick into a stage of its own (it starts
 # the stage of the one it builds anew); the package has the programs of both
 # (AZSUPPORT_IM_PART=bin).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	ImageMagick
 IM6_VERSION=	6.9.13-61

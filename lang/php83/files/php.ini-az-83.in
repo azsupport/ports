@@ -18,6 +18,7 @@
 @comment the file (SUB_FILES drops them).
 
 ; --- azsupport: defaults of PHP 8.3, on top of php.ini-production above ---
+; Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 [PHP]
 expose_php = Off
 short_open_tag = On

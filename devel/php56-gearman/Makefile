@@ -1,5 +1,6 @@
 # PECL gearman of ext/gearman of the release tarball of azsupport/php-src:
 # its version there (php-src freebsd/pecl.conf)
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 DISTVERSION=	1.1.2
 CATEGORIES=	devel
 

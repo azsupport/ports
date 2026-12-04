@@ -12,6 +12,7 @@
 # The conf and the policy here are those of graphics/ImageMagick6, ImageMagick67,
 # libimagemagick6 and libimagemagick7 too. It conflicts with ImageMagick6 and
 # ImageMagick67 (aZ, 14.11.2026), whose ImageMagick 7 is this one.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	ImageMagick
 DISTVERSION=	7.1.2-36

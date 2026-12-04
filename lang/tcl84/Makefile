@@ -17,6 +17,7 @@
 # itself (no -pie of the framework) and links libtcl84.so.1 by ${CC} -shared, the CC of
 # configure with -static-libgcc (Mk/Uses/azgcc.mk); tclConfig.sh names cc
 # (Mk/azsupport-cc-names.sh).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	tcl
 PORTVERSION=	8.4.20

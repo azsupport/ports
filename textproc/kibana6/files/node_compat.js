@@ -32,6 +32,7 @@
  * 5. No warnings of deprecated APIs (fs.R_OK, new Buffer(), url.parse() and more
  *    in the modules of 2019), as Node.js 10 had none: bin/kibana and the rc script
  *    run node with --no-warnings, bin/kibana-keystore and bin/kibana-plugin do not.
+ * Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
  */
 'use strict';
 

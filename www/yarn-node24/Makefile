@@ -1,5 +1,6 @@
 # www/yarn-node24 of azsupport/ports: the official port (Mk/azsupport-official.mk), Yarn 1
 # of our www/node24 (aZ, 11.11.2026), with bin/yarn (HADOOPCOMPAT off).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	www/yarn-node24
 

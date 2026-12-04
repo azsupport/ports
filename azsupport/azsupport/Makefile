@@ -131,6 +131,7 @@
 # test the installed packages, with samples made by the official packages
 # before ours are installed (the builder runs them, tools/azsupport-test.sh the link
 # tests of build-az.sh).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	azsupport
 PORTVERSION=	20261108

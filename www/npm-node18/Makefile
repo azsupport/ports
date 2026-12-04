@@ -50,6 +50,7 @@
 # npm 12.2.2 of npm-node24 has none of these but glob and minimatch (pacote 22.0.1,
 # brace-expansion 5.0.12, ip-address 10.7.5, picomatch and postcss-selector-parser
 # without an advisory).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	npm
 PORTVERSION=	10.9.10

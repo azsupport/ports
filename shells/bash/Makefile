@@ -12,6 +12,7 @@
 # program and links a shared object as one (Scrt1.o: undefined reference to main; clang
 # leaves -pie out with -shared); bash itself stays a PIE. Makefile.inc, bash.pc and bashbug
 # name cc (Mk/azsupport-cc-names.sh).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	shells/bash
 OPTIONS_EXCLUDE=	NLS

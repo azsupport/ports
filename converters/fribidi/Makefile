@@ -8,6 +8,7 @@
 # (docs/compiler-choice/decision.md of azsupport/azsupport); C alone, no OpenMP. meson hands
 # the -pie of LDFLAGS to the link of libfribidi too, which GCC would link as a program:
 # the gcc16 of Mk/Uses/azgcc.mk leaves it out there (bin/fribidi stays PIE).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	converters/fribidi
 AZSUPPORT_USES=	azgcc

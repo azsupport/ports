@@ -7,6 +7,7 @@
 # configuration: etc/mongosh.conf of the prefix first (mongosh on FreeBSD reads
 # /etc/mongosh.conf only), its sample with forceDisableTelemetry: true (aZ, 19.11.2026:
 # no telemetry).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	mongosh
 DISTVERSION=	2.14.3

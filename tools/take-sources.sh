@@ -24,6 +24,7 @@
 #
 # The report goes to report.md for tools/runs-report.sh. Exit status 0: every
 # source gave the file of the take line; 1 otherwise; 2 usage.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 top="$(pwd)"
