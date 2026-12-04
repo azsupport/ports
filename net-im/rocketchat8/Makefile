@@ -1,17 +1,20 @@
 # net-im/rocketchat8 of azsupport/ports (there is no official port of Rocket.Chat): the
 # server of Rocket.Chat 8 as Rocket.Chat builds it, the Meteor bundle
-# rocket.chat-8.9.1.tgz (aZ, 18.11.2026 13:18: «сделай ещё порт rocketchat8», as he
+# rocket.chat-8.9.2.tgz (aZ, 18.11.2026 13:18: «сделай ещё порт rocketchat8», as he
 # installs it on Linux: the bundle, npm install --omit=dev in programs/server), on the
-# node24 of this tree (8.9.1 asks for node >=24.15.0 <25), its database MongoDB 8.0 of
+# node24 of this tree (8.9.2, as 8.9.1, is built with node 24.15.0), its database MongoDB 8.0 of
 # databases/mongodb80 as a replica set, here or on another host (not a dependency).
 # What the port does:
-# - the npm modules of the bundle at the versions 8.9.1 was built and tested with (aZ,
+# - the npm modules of the bundle at the versions 8.9.2 was built and tested with (aZ,
 #   13:40: no npm audit fix --force), all of them checked against the advisory database
 #   of npm (azsupport/azsupport rocketchat/2026-11-18-npm-audit-8.9.1.md), but the
 #   fixes aZ agreed to (14:10), with the modules they need: RC_NPM_FIX of Makefile.npm;
 # - the modules of programs/server from their tarballs: RC_NPM_SERVER of Makefile.npm
 #   (npm install --omit=dev would add the node-gyp and node-pre-gyp of its package.json,
 #   which only rebuild the native modules: here the port builds them);
+# - file-type 16.5.4, which the image service runs on uploads, with the check of
+#   file-type 21.3.1 against an endless loop (files/patch-*: 17 and newer are ESM
+#   alone), as for rocketchat91 (04.12.2026; GHSA-5v7r-6r5c-r473);
 # - every native module built here from its source; the bundle has those of Linux,
 #   Windows, macOS and Android, all removed: argon2 and bcrypt of accounts-password,
 #   bcrypt, isolated-vm (its thread suspension and CPU clock of Linux for FreeBSD too),
@@ -43,7 +46,7 @@
 #   log /var/log/rocketchat8.log (aZ, 13:44: «а) ... ок»).
 
 PORTNAME=	rocketchat
-DISTVERSION=	8.9.1
+DISTVERSION=	8.9.2
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	net-im www
 MASTER_SITES=	https://cdn-download.rocket.chat/build/:bundle \
