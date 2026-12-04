@@ -72,9 +72,10 @@ RC_NPM_FIX+=	meteor/logging/node_modules/@babel/runtime:@babel/runtime:7.26.10
 RC_NPM_FIX+=	meteor/webapp/node_modules/body-parser/node_modules/qs:qs:6.16.1
 RC_NPM_FIX+=	meteor/webapp/node_modules/express/node_modules/qs:qs:6.16.1
 RC_NPM_FIX+=	meteor/webapp/node_modules/qs:qs:6.16.1
-# dompurify 3.4.17 -> 3.4.18: GHSA-qm7q-q8h9-jg8q (moderate; in the advisory database since the
-# audit of 20:20, the run of rocketchat/tools/npm-audit.cjs of 21:35)
-RC_NPM_FIX+=	dompurify:dompurify:3.4.18
+# dompurify 3.4.17 -> 3.5.0: GHSA-qm7q-q8h9-jg8q (moderate; in the advisory database since the
+# audit of 20:20, the run of rocketchat/tools/npm-audit.cjs of 21:35; 3.4.18 then) and
+# GHSA-hrxw-jjj6-2g2j, which hits 3.4.18 (the audit of 04.12.2026, rocketchat/2026-12-04-audit-9.1.0)
+RC_NPM_FIX+=	dompurify:dompurify:3.5.0
 # @tootallnate/once 2.0.0 -> 2.0.1: GHSA-vpq2-c234-7xj6 (low)
 RC_NPM_FIX+=	@tootallnate/once:@tootallnate/once:2.0.1
 # i18next-http-backend 4.0.2 -> 4.0.4: GHSA-9jhj-wvmw-cfx5 GHSA-3cmx-xjww-583x (low)
