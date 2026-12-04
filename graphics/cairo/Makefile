@@ -19,7 +19,7 @@
 # found cairo 7.0% faster with it than with clang 23 (docs/compiler-choice/decision.md of
 # azsupport/azsupport). C alone (C++ only for DirectWrite of Windows), no OpenMP. meson hands
 # the -pie of LDFLAGS to the link of the libraries, which GCC would link as programs:
-# Mk/azsupport-gcc-pie.mk leaves it out there.
+# the gcc16 of Mk/Uses/azgcc.mk leaves it out there.
 
 PORTNAME=	cairo
 DISTVERSION=	1.18.6
@@ -93,7 +93,6 @@ post-install:
 	cd ${STAGEDIR}${PREFIX} && ${FIND} include lib libdata \( -type f -o -type l \) | \
 		${SORT} >> ${TMPPLIST}
 
-.include "${.CURDIR:H:H}/Mk/azsupport-gcc-pie.mk"
 .include <bsd.port.mk>
 
 # No devel/gettext-runtime (aZ, 26.11.2026 13:09: «Делаем его самодостаточным — лишние
