@@ -144,7 +144,7 @@ opt="${AZSUPPORT_CFLAGS:--O3 -pipe}"
 opt="$(printf '%s\n' $opt | grep -v -e '^-march=' -e '^-fPIC$' | tr '\n' ' ' | sed 's/ *$//')"
 # as tools/azsupport-build.sh and tools/ffmpeg-build.sh: the level, the two protections, and
 # position independent code (FFmpeg adds -fPIC itself: --enable-pic)
-ffcflags="$opt -march=$cputype -fstack-protector-strong -fno-strict-aliasing"
+ffcflags="$opt -march=$cputype -fstack-protector-strong -fno-strict-aliasing -fno-delete-null-pointer-checks -Wformat -Werror=format-security"
 # RELRO and BIND_NOW of ffmpeg, ffprobe and magick (the GCC of Debian does not pass them)
 ldhard="-Wl,-z,relro,-z,now"
 # on Debian also the other defaults of the GCC of Ubuntu 24.04, which that of Debian does

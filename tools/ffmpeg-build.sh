@@ -115,7 +115,7 @@ opt="${AZSUPPORT_CFLAGS:-$(mc_get CFLAGS)}"
 opt="$(printf '%s\n' ${opt:--O3 -pipe} | grep -v -e '^-march=' -e '^-fPIC$' | tr '\n' ' ' | sed 's/ *$//')"
 level="${cputype#x86-64-}"
 # FFmpeg adds -fPIC itself (--enable-pic).
-ffcflags="$opt -march=$cputype -fstack-protector-strong -fstack-clash-protection -D_FORTIFY_SOURCE=2 -fno-strict-aliasing"
+ffcflags="$opt -march=$cputype -fstack-protector-strong -fstack-clash-protection -fno-delete-null-pointer-checks -Wformat -Werror=format-security -D_FORTIFY_SOURCE=2 -fno-strict-aliasing"
 # the compiler of the port (Mk/bsd.overlay.mk: clang of devel/llvm<N>, AZSUPPORT_TOOLCHAIN_ENV),
 # the cc of the base system without it
 export CC="${AZSUPPORT_CC:-cc}" CXX="${AZSUPPORT_CXX:-c++}"
