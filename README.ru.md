@@ -1,9 +1,56 @@
 # azsupport/ports
 
-Порты FreeBSD от aZ (azsupport.com): оверлей дерева портов FreeBSD, из которого
-собираются пакеты его репозитория pkg **azsupport** для его серверов на FreeBSD 15
-(amd64), чтобы на серверах ничего не собиралось.
-[README.md](README.md): то же по-английски.
+**Пакеты FreeBSD 15 для боевых серверов: свежие, защищённые, проверенные и собранные под процессор.**
+PHP с 5.6 по 8.4 со всеми расширениями, nginx с Lua и модулями, FFmpeg, ImageMagick, OpenSearch, Elasticsearch,
+Rocket.Chat, Node.js, Python, Ruby, curl и остальное: 703 пакета в подписанном репозитории pkg **azsupport**,
+собранные из этого дерева, — на сервере ничего собирать не нужно.
+[README.md](README.md): по-английски.
+
+## Зачем
+
+Официальные пакеты FreeBSD собраны для любой машины: под базовый процессор amd64, из квартальной ветки, с опциями по
+умолчанию. Боевому серверу нужно больше:
+
+- **Версии, на которых работают его приложения.** PHP 5.6, 7.4 и 8.1 из портов FreeBSD ушли (в дереве на 03.12.2026 —
+  PHP 8.2–8.6), как и Elasticsearch 6, Kibana 6, OpenSearch 2.11 и 2.17, Node.js 18 и Rocket.Chat.
+- **Исправления уязвимостей сразу после выхода** — и для версий, которые апстрим больше не поддерживает.
+- **Все защиты, какие даёт компилятор.** Фреймворк портов по умолчанию включает только защиту стека
+  (`_DEFAULT_WITH_FEATURES= ssp` в [`Mk/bsd.port.mk`](https://github.com/freebsd/freebsd-ports/blob/main/Mk/bsd.port.mk));
+  PIE, RELRO, BIND_NOW и `_FORTIFY_SOURCE` — на усмотрение того, кто собирает.
+- **Скорость** — от процессора сервера и от компилятора, который лучше подходит коду.
+- **Проверка пакетов вместе**, установленных как на сервере, до того как обновление до него дойдёт.
+
+## Что вы получаете
+
+| | |
+|---|---|
+| **703 пакета, два уровня процессора** | каждый пакет — для x86-64-v3 (AVX2, BMI2, FMA) и для x86-64-v2; у 367 нет аналога в официальных портах, 24 новее официального порта |
+| **PHP 5.6, 7.4, 8.1, 8.2, 8.3 и 8.4 рядом** | пакет на каждое расширение, у каждой версии свои каталоги и свой php-fpm, все на одном сервере ([раскладка](#раскладка-php-на-сервере)); исходники [azsupport/php-src](https://github.com/azsupport/php-src) с исправлениями безопасности каждой версии, для версий после конца поддержки — бэкпорты Remi Collet |
+| **Быстрее PHP** | сборка GCC 16: `Zend/bench.php` и `micro_bench.php` на 33–44% быстрее, чем с clang базовой системы, у PHP 7.4 и на 36–38% у 8.3 без OPcache ([как](#библиотеки-и-программы-с-gcc)) |
+| **Исправления сверх версии** | 158 CVE закрыто патчами поверх выпусков, из которых собраны пакеты; 51 595 патчей 25 других систем к 233 нашим портам (Debian, Ubuntu, Fedora и пересборки RHEL, SUSE, Gentoo, Alpine, Arch, Void, OpenBSD, pkgsrc и другие) сверены с нашими |
+| **Защищены** | каждый порт — с PIE, RELRO, BIND_NOW, `_FORTIFY_SOURCE=2`, `-fstack-protector-strong` и `-fstack-clash-protection`: из 2174 ELF-файлов репозитория у 98% есть RELRO и у 90% BIND_NOW, 83% программ — PIE |
+| **Проверено до публикации** | публикация ставит свои пакеты так, как их поставит сервер, и прогоняет 31 набор тестов; один набор серверов — 466 проверок (nginx с модулями и Lua, PHP, базы данных, почта, поиск, Rocket.Chat); один провал — и ничего не публикуется |
+| **Под присмотром каждый день** | выпуски апстримов, трекеры уязвимостей и патчи дистрибутивов — по каждому порту |
+| **Свои библиотеки** | библиотеки сборок — в `/usr/local/azsupport`, программы находят их по вшитому пути: пакеты официального репозитория работают рядом |
+| **Путь назад** | каждая публикация сохраняет снимок всего репозитория (31 последний), и сервер возвращается на него одной строкой своего `azsupport.conf` ([как](#сервер-и-репозиторий-azsupport)) |
+| **Легче картинки, верные цвета** | FFmpeg 9.1 и ImageMagick 7.1.2 на mozjpeg: при том же качестве JPEG на 6,5% меньше, чем с libjpeg-turbo (медиана по 24 фото); точный DCT; превью прямо из кадра видео и в его цветах; строгая политика ImageMagick и только нужные форматы |
+
+Цифры — на 04.12.2026.
+
+## Быстрый старт
+
+От root на сервере с FreeBSD 15 (amd64):
+
+```sh
+fetch https://github.com/azsupport/php-src/releases/download/azsupport-ports/azsupport-ports.sh
+sh azsupport-ports.sh --repo
+pkg install -r azsupport php84 php84-fpm nginx-devel
+```
+
+`azsupport-ports.sh --repo` сам выбирает уровень процессора, ставит ключ репозитория и пишет
+`/usr/local/etc/pkg/repos/azsupport.conf`; то же [вручную](#сервер-и-репозиторий-azsupport).
+
+## Содержание
 
 - [Что это](#что-это)
 - [Пакеты](#пакеты)
@@ -68,7 +115,7 @@
 
 | Пакет | Origin | Что |
 |---|---|---|
-| `azsupport` | `azsupport/azsupport` | библиотеки сборок в `/usr/local/azsupport`: `lib` (разделяемые, с run path `/usr/local/azsupport/lib`, без ldconfig), `lib/pkgconfig`, `include`, `bin` (`pkg-config`, `*-config`), с ними линкуется каждый пакет; статические — в `/usr/local/azsupport/static`, только для особых сборок `azsupport-menu.sh`. OpenSSL, zlib и bzip2 — из базовой системы |
+| `azsupport` | `azsupport/azsupport` | библиотеки сборок в `/usr/local/azsupport`: `lib` (разделяемые, с run path `/usr/local/azsupport/lib`, без ldconfig), `lib/pkgconfig`, `include`, `bin` (`pkg-config`, `*-config`), с ними линкуется каждый пакет; статические — в `/usr/local/azsupport/static`, только для особых сборок `azsupport-ports.sh`. OpenSSL, zlib и bzip2 — из базовой системы |
 | `curl` | `ftp/curl` | `bin/curl` и `libcurl.so.4`, вместо пакета порта, с SCP и SFTP (libssh2 из azsupport, без старых алгоритмов SSH: MAC на MD5, 3DES, RC4, Blowfish, CAST; так же у `ssh2` PHP и SFTP в `mc`); его `libcurl.so.4` — libcurl всех пакетов (модуль curl PHP, git) |
 | `curl-impersonate` | `ftp/curl-impersonate` | curl-impersonate 2.3.2, сборка из исходников: `curl-impersonate` и обёртки `curl_<браузер>` (рукопожатия TLS, HTTP/2 и HTTP/3 Chrome, Edge, Firefox, Safari и Tor Browser), `libcurl-impersonate.so` (для `py-curl-cffi`; не libcurl остальных пакетов); BoringSSL, nghttp2 1.63.0, nghttp3 и ngtcp2 внутри неё (с патчами апстрима под браузеры), c-ares, brotli, zstd, libidn2 (IDN) и libpsl (PSL) из azsupport, zlib базы |
 | `py312-curl-cffi` | `ftp/py-curl-cffi` | curl_cffi 0.17.0 для нашего `python312`, на `libcurl-impersonate.so` из `curl-impersonate`: имперсонация `yt-dlp` (`--impersonate`); официальный порт как есть, с `py312-cffi` и `py312-certifi` этого дерева (ниже) |
@@ -200,7 +247,7 @@
 - Не собираются: модули, которым нужна библиотека портов (enchant, imap, ldap, odbc,
   pdf, pdo_dblib, pdo_firebird, pdo_odbc, pdo_pgsql, pgsql, pspell, snmp).
 - Особая сборка (статический PHP, опции конкретного сервера) — не порт здесь: её делает
-  `azsupport-menu.sh` из [azsupport/php-src](https://github.com/azsupport/php-src).
+  `azsupport-ports.sh` из [azsupport/php-src](https://github.com/azsupport/php-src).
 
 ## Порты
 
@@ -211,7 +258,7 @@
   каждый пакет: наши порты линкуются с разделяемыми библиотеками друг друга, без
   статических и встроенных копий того, что есть в другом нашем порту (aZ, 10.11.2026);
   и `/usr/local/azsupport/static` (статические, position independent), только для статических
-  сборок PHP из `azsupport-menu.sh`; у каждого свой
+  сборок PHP из `azsupport-ports.sh`; у каждого свой
   `bin/pkg-config`, `VERSIONS` в `share/doc/azsupport`, лицензии в `LICENSES/`. Собирается
   прямо в `/usr/local/azsupport` своего chroot (от root, `NEED_ROOT`) и пакует это дерево.
   Зависимостей нет.
@@ -260,7 +307,7 @@
   `/usr/local/azsupport/libexec/ImageMagick-6/bin`: имена те же), `etc/ImageMagick-6` и
   `etc/ImageMagick-7` с нашей policy, которую читают библиотеки; у ImageMagick 7 ещё его
   статические библиотеки и `MagickWand-config` в `/usr/local/azsupport/static`, для статического
-  imagick из `azsupport-menu.sh`. Только JPEG, PNG, WebP, GIF, HEIC и AVIF; ImageMagick 6 с
+  imagick из `azsupport-ports.sh`. Только JPEG, PNG, WebP, GIF, HEIC и AVIF; ImageMagick 6 с
   исправлением, которое несёт OpenBSD, для картинки с испорченным профилем EXIF или
   8BIM: 6.9.13-60 её вовсе не записывал
   ([`files/imagemagick6-write-profiles.patch`](graphics/ImageMagick6/files/imagemagick6-write-profiles.patch),
@@ -285,7 +332,7 @@
   `libGraphicsMagickWand` (префикс символов `Gm`) в `/usr/local/azsupport`, с
   `GraphicsMagick-config`, с ними же линкуется gmagick в PHP
   (`--with-gmagick=/usr/local/azsupport`); статические библиотеки — в `/usr/local/azsupport/static`,
-  для статического gmagick из `azsupport-menu.sh`. Сборка и работа: azsupport.
+  для статического gmagick из `azsupport-ports.sh`. Сборка и работа: azsupport.
 - **`misc/mc`**: пакет `mc` вместо официального: Midnight Commander с редактором,
   subshell, кодировками и SFTP, без X11, переводов и Aspell
   ([`misc/mc/files/mc.conf`](misc/mc/files/mc.conf): что и почему), собирает его
@@ -736,7 +783,7 @@ azsupport/php-src; SHA-256
 `2620217e69f7bf680f4e78d51fd2135bb55dbd8709fa0b78cd217975a801c4e6`).
 
 На сервере от root репозиторий записывает
-[`azsupport-menu.sh`](https://github.com/azsupport/php-src/blob/master/README.ru.md#azsupport-menush-пакеты-и-что-войдёт-в-php)
+[`azsupport-ports.sh`](https://github.com/azsupport/php-src/blob/master/README.ru.md#azsupport-portssh-пакеты-и-что-войдёт-в-php)
 из azsupport/php-src: x86-64-v3, если `cc -march=native` знает у процессора AVX2, BMI2,
 FMA, F16C, LZCNT и MOVBE, иначе x86-64-v2; открытый ключ — в
 `/usr/local/etc/pkg/keys/azsupport.pub`, репозиторий — в `/usr/local/etc/pkg/repos/azsupport.conf`,
@@ -744,8 +791,8 @@ FMA, F16C, LZCNT и MOVBE, иначе x86-64-v2; открытый ключ — �
 что выше):
 
 ```sh
-fetch https://github.com/azsupport/php-src/releases/download/azsupport-menu/azsupport-menu.sh
-sh azsupport-menu.sh --repo
+fetch https://github.com/azsupport/php-src/releases/download/azsupport-ports/azsupport-ports.sh
+sh azsupport-ports.sh --repo
 ```
 
 То же вручную, для x86-64-v3 (для x86-64-v2 — `amd64-v2` в адресе); `sha256` должен

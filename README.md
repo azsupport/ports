@@ -1,9 +1,57 @@
 # azsupport/ports
 
-FreeBSD ports of aZ (azsupport.com): an overlay of the FreeBSD ports tree, from
-which the packages of his pkg repository **azsupport** are built for his FreeBSD 15
-servers (amd64), so that nothing is built on the servers.
-[README.ru.md](README.ru.md): the same in Russian.
+**FreeBSD 15 packages for production servers: fresh, hardened, tested and built for the processor.**
+PHP 5.6 to 8.4 with all their extensions, nginx with Lua and its modules, FFmpeg, ImageMagick, OpenSearch,
+Elasticsearch, Rocket.Chat, Node.js, Python, Ruby, curl and the rest: 703 packages in the signed pkg repository
+**azsupport**, built from this tree, so that nothing is built on a server.
+[README.ru.md](README.ru.md): по-русски.
+
+## Why
+
+The official FreeBSD packages are made for every machine: the baseline amd64 processor, the quarterly branch, the
+default options. A production server needs more:
+
+- **The versions its applications run.** PHP 5.6, 7.4 and 8.1 are gone from the FreeBSD ports (its tree of
+  03.12.2026 has PHP 8.2 to 8.6), and so are Elasticsearch 6, Kibana 6, OpenSearch 2.11 and 2.17, Node.js 18 and
+  Rocket.Chat.
+- **Security fixes as soon as they are out**, for the versions their upstream no longer supports too.
+- **All the hardening a compiler gives.** The ports framework turns on only the stack protector by default
+  (`_DEFAULT_WITH_FEATURES= ssp` in [`Mk/bsd.port.mk`](https://github.com/freebsd/freebsd-ports/blob/main/Mk/bsd.port.mk));
+  PIE, RELRO, BIND_NOW and `_FORTIFY_SOURCE` are left to whoever builds.
+- **Speed** from the processor a server has and from the compiler that suits the code.
+- **The packages tested together**, installed as on a server, before an update reaches it.
+
+## What you get
+
+| | |
+|---|---|
+| **703 packages, two processor levels** | every package for x86-64-v3 (AVX2, BMI2, FMA) and for x86-64-v2; 367 of them have no counterpart in the official ports, 24 are newer than the official port |
+| **PHP 5.6, 7.4, 8.1, 8.2, 8.3 and 8.4 side by side** | one package per extension, each version in its own directories and with its own php-fpm, all on one server ([the layout](#the-layout-of-php-on-a-server)); the sources of [azsupport/php-src](https://github.com/azsupport/php-src) with the security fixes of every version, for the versions past their end of life the backports of Remi Collet |
+| **Faster PHP** | built with GCC 16: `Zend/bench.php` and `micro_bench.php` 33–44% faster than with the clang of the base system for PHP 7.4, 36–38% for 8.3 without OPcache ([how](#the-libraries-and-programs-with-gcc)) |
+| **Fixes beyond the version** | 158 CVEs closed by patches on top of the releases the packages are built from; 51,595 patches of 25 other systems for 233 of our ports (Debian, Ubuntu, Fedora and the RHEL rebuilds, SUSE, Gentoo, Alpine, Arch, Void, OpenBSD, pkgsrc and others) compared with ours |
+| **Hardened** | every port with PIE, RELRO, BIND_NOW, `_FORTIFY_SOURCE=2`, `-fstack-protector-strong` and `-fstack-clash-protection`: of the 2,174 ELF files of the repository 98% have RELRO and 90% BIND_NOW, 83% of the programs are PIE |
+| **Tested before it is published** | a publication installs its packages as a server would and runs 31 test suites; the one of the servers alone makes 466 checks (nginx with its modules and Lua, PHP, databases, mail, search, Rocket.Chat); one failure, and nothing is published |
+| **Watched every day** | the releases of the upstreams, the security trackers and the patches of the distributions, port by port |
+| **Its own libraries** | the libraries of the builds in `/usr/local/azsupport`, found by the run path: the packages of the official repository keep working next to them |
+| **A way back** | every publication keeps a snapshot of the whole repository (the newest 31), and a server goes back to one with a line of its `azsupport.conf` ([how](#a-server-and-the-repository-azsupport)) |
+| **Lighter pictures, true colours** | FFmpeg 9.1 and ImageMagick 7.1.2 on mozjpeg: at the same quality a JPEG is 6.5% smaller than with libjpeg-turbo (the median of 24 photos); the accurate DCT; thumbnails straight from the frame of a video, in its colours; a strict policy of ImageMagick and only the formats that are needed |
+
+The numbers are of 04.12.2026.
+
+## Quick start
+
+As root on a FreeBSD 15 server (amd64):
+
+```sh
+fetch https://github.com/azsupport/php-src/releases/download/azsupport-ports/azsupport-ports.sh
+sh azsupport-ports.sh --repo
+pkg install -r azsupport php84 php84-fpm nginx-devel
+```
+
+`azsupport-ports.sh --repo` takes the level of the processor, installs the key of the repository and writes
+`/usr/local/etc/pkg/repos/azsupport.conf`; the same [by hand](#a-server-and-the-repository-azsupport).
+
+## Contents
 
 - [What it is](#what-it-is)
 - [The packages](#the-packages)
@@ -68,7 +116,7 @@ Names and origins as the ports, files at the paths of the ports:
 
 | Package | Origin | What |
 |---|---|---|
-| `azsupport` | `azsupport/azsupport` | the libraries of the builds in `/usr/local/azsupport`: `lib` (shared, with the run path `/usr/local/azsupport/lib`, no ldconfig), `lib/pkgconfig`, `include`, `bin` (`pkg-config`, `*-config`), which every package links; the static ones in `/usr/local/azsupport/static` only for the special builds of `azsupport-menu.sh`. OpenSSL, zlib and bzip2 are those of the base system |
+| `azsupport` | `azsupport/azsupport` | the libraries of the builds in `/usr/local/azsupport`: `lib` (shared, with the run path `/usr/local/azsupport/lib`, no ldconfig), `lib/pkgconfig`, `include`, `bin` (`pkg-config`, `*-config`), which every package links; the static ones in `/usr/local/azsupport/static` only for the special builds of `azsupport-ports.sh`. OpenSSL, zlib and bzip2 are those of the base system |
 | `curl` | `ftp/curl` | `bin/curl` and `libcurl.so.4`, in the place of the package of the port, with SCP and SFTP (libssh2 of azsupport, without the old algorithms of SSH: the MACs on MD5, 3DES, RC4, Blowfish, CAST; so are `ssh2` of PHP and the SFTP of `mc`); its `libcurl.so.4` is the libcurl of every package (the PHP module curl, git) |
 | `curl-impersonate` | `ftp/curl-impersonate` | curl-impersonate 2.3.2, built from source: `curl-impersonate` and the wrappers `curl_<browser>` (the TLS, HTTP/2 and HTTP/3 handshakes of Chrome, Edge, Firefox, Safari and Tor Browser), `libcurl-impersonate.so` (for `py-curl-cffi`; not the libcurl of the other packages); BoringSSL, nghttp2 1.63.0, nghttp3 and ngtcp2 inside it (patched by upstream for the browsers), c-ares, brotli, zstd, libidn2 (IDN) and libpsl (PSL) of azsupport, zlib of the base system |
 | `py312-curl-cffi` | `ftp/py-curl-cffi` | curl_cffi 0.17.0 for our `python312`, on the `libcurl-impersonate.so` of `curl-impersonate`: the impersonation of `yt-dlp` (`--impersonate`); the official port as it is, with `py312-cffi` and `py312-certifi` of this tree (below) |
@@ -206,7 +254,7 @@ Names and origins as the ports, files at the paths of the ports:
 - Not built: the modules that need a library of the ports (enchant, imap, ldap, odbc,
   pdf, pdo_dblib, pdo_firebird, pdo_odbc, pdo_pgsql, pgsql, pspell, snmp).
 - A special build (a static PHP, the options of a server of its own) is not a port
-  here: `azsupport-menu.sh` of [azsupport/php-src](https://github.com/azsupport/php-src) makes it.
+  here: `azsupport-ports.sh` of [azsupport/php-src](https://github.com/azsupport/php-src) makes it.
 
 ## The ports
 
@@ -216,7 +264,7 @@ Names and origins as the ports, files at the paths of the ports:
   (shared, SONAME and run path `/usr/local/azsupport/lib`, no ldconfig), which every package
   links: our ports link each other's shared libraries, never a static or bundled copy
   of a library another of our ports has (aZ, 10.11.2026); and `/usr/local/azsupport/static`
-  (static, position independent), only for the static PHP builds of `azsupport-menu.sh`;
+  (static, position independent), only for the static PHP builds of `azsupport-ports.sh`;
   `bin/pkg-config` of each,
   `VERSIONS` in `share/doc/azsupport`, the licences in `LICENSES/`. It builds into
   `/usr/local/azsupport` of its chroot (as root, `NEED_ROOT`) and packages that tree.
@@ -268,7 +316,7 @@ Names and origins as the ports, files at the paths of the ports:
   `/usr/local/azsupport/libexec/ImageMagick-6/bin`: the same names), `etc/ImageMagick-6` and
   `etc/ImageMagick-7` with our policy, which the libraries read; ImageMagick 7 also its
   static libraries and `MagickWand-config` in `/usr/local/azsupport/static`, for the static
-  imagick of `azsupport-menu.sh`. JPEG, PNG, WebP, GIF, HEIC and AVIF only; ImageMagick 6 with
+  imagick of `azsupport-ports.sh`. JPEG, PNG, WebP, GIF, HEIC and AVIF only; ImageMagick 6 with
   the fix OpenBSD carries for an image with a broken EXIF or 8BIM profile, which
   6.9.13-60 did not write at all ([`files/imagemagick6-write-profiles.patch`](graphics/ImageMagick6/files/imagemagick6-write-profiles.patch),
   ImageMagick6 issue 427). JPEG with the accurate DCT of mozjpeg at every quality, where
@@ -291,7 +339,7 @@ Names and origins as the ports, files at the paths of the ports:
   its place (`files/graphicsmagick.conf`). `gm` links its shared `libGraphicsMagick` and
   `libGraphicsMagickWand` (symbol prefix `Gm`) in `/usr/local/azsupport`, with
   `GraphicsMagick-config`, which gmagick of PHP links too (`--with-gmagick=/usr/local/azsupport`);
-  its static libraries in `/usr/local/azsupport/static`, for a static gmagick of `azsupport-menu.sh`.
+  its static libraries in `/usr/local/azsupport/static`, for a static gmagick of `azsupport-ports.sh`.
   Build and run: azsupport.
 - **`misc/mc`**: the package `mc` in the place of the official one: Midnight Commander
   with the editor, the subshell, the charsets and SFTP, without X11, translations and
@@ -804,7 +852,7 @@ aZ; [`keys/azsupport.pub`](keys/azsupport.pub) is its public key (the same key a
 azsupport/php-src; SHA-256
 `2620217e69f7bf680f4e78d51fd2135bb55dbd8709fa0b78cd217975a801c4e6`).
 
-On a server, as root, [`azsupport-menu.sh`](https://github.com/azsupport/php-src#azsupport-menush-the-packages-and-what-goes-into-php)
+On a server, as root, [`azsupport-ports.sh`](https://github.com/azsupport/php-src#azsupport-portssh-the-packages-and-what-goes-into-php)
 of azsupport/php-src writes the repository: x86-64-v3 when `cc -march=native` has AVX2,
 BMI2, FMA, F16C, LZCNT and MOVBE, else x86-64-v2; the public key into
 `/usr/local/etc/pkg/keys/azsupport.pub`, the repository into
@@ -812,8 +860,8 @@ BMI2, FMA, F16C, LZCNT and MOVBE, else x86-64-v2; the public key into
 and why, and the SHA-256 of the key (the one above):
 
 ```sh
-fetch https://github.com/azsupport/php-src/releases/download/azsupport-menu/azsupport-menu.sh
-sh azsupport-menu.sh --repo
+fetch https://github.com/azsupport/php-src/releases/download/azsupport-ports/azsupport-ports.sh
+sh azsupport-ports.sh --repo
 ```
 
 The same by hand, for x86-64-v3 (for x86-64-v2: `amd64-v2` in the address); `sha256`
