@@ -1,0 +1,62 @@
+# Sets the About of the public repositories of azsupport: the description, the website and
+# the topics (aZ, 04.12.2026: Claude sets them for every repository, with more topics). The
+# token of a workflow cannot change the settings of a repository, and Claude's sandbox may
+# not either (its proxy refuses them), so the fine-grained token ABOUT_TOKEN of aZ, with
+# the Administration permission of these repositories, does it here. A repository at most
+# 20 topics, each of lowercase letters, digits and hyphens, at most 50 characters; the
+# description at most 350 characters. The topics are replaced, not added to.
+
+name: About of the repositories
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  about:
+    runs-on: [self-hosted, azlight]
+    steps:
+      - name: Set the description, the website and the topics
+        env:
+          GH_TOKEN: ${{ secrets.ABOUT_TOKEN }}
+        run: |
+          set -u
+          set -f
+          rc=0
+          about() {
+            repo="$1" description="$2" homepage="$3"
+            shift 3
+            if ! gh api -X PATCH "repos/$repo" -f "description=$description" -f "homepage=$homepage" \
+                --jq '"\(.full_name): \(.description) | \(.homepage)"'; then
+              echo "::error title=$repo::the description and the website not set"
+              rc=1
+            fi
+            names=
+            for t do names="$names -f names[]=$t"; done
+            if ! gh api -X PUT "repos/$repo/topics" $names \
+                --jq '"\(.names | length) topics: \(.names | join(" "))"'; then
+              echo "::error title=$repo::the topics not set"
+              rc=1
+            fi
+          }
+          about azsupport/ports \
+            'FreeBSD 15 ports overlay and its signed pkg repository azsupport for amd64 (x86-64-v3, v2): hardened builds checked for PIE, RELRO and BIND_NOW, tested before release. PHP 5.6, 7.4 and 8.1 to 8.4 as ports (a package per module) with security backports, curl, FFmpeg, ImageMagick 6 and 7, GraphicsMagick, yt-dlp, nginx with Lua, OpenSearch and more' \
+            https://azsupport.com \
+            freebsd freebsd-ports freebsd15 pkg package-repository binary-packages php php-fpm php56 \
+            legacy-php security-patches backports hardening ffmpeg imagemagick nginx luajit curl \
+            opensearch x86-64-v3
+          about azsupport/php-src \
+            'PHP 5.6, 7.4 and 8.1 to 8.4 for FreeBSD: security fixes for every branch, the end-of-life ones included, release tarballs with the patches of the FreeBSD ports, bundled PECL extensions, curl and PCRE2, and azsupport-ports.sh, the setup script for servers' \
+            https://azsupport.com \
+            php php-src freebsd php56 php74 php81 php82 php83 php84 legacy-php end-of-life \
+            security-patches backports cve php-fpm pecl release-tarballs freebsd-ports server-setup \
+            openssl3
+          about azsupport/deb \
+            'FFmpeg and ImageMagick 7 for Ubuntu 22.04 and 24.04 and Debian 12 and 13: current releases with the fixes the distributions lack, NVIDIA NVENC, NVDEC and CUDA, in a signed apt repository for amd64 (x86-64-v3, v2)' \
+            https://deb.azsupport.dev \
+            apt apt-repository deb debian ubuntu ffmpeg imagemagick imagemagick7 nvenc cuda \
+            video-transcoding image-processing security-patches backports x86-64-v3 ubuntu2204 \
+            ubuntu2404 debian12 debian13 binary-packages
+          exit "$rc"
