@@ -129,8 +129,6 @@ say() { printf '%s\n' "$*"; }
 # a line: its makefiles but its Makefile (its header is checked apart), its pkg-* but
 # pkg-descr and pkg-plist, every file under files/; of Mk/ and Keywords/ every file; not
 # distinfo, JSON, nor these:
-#   azsupport/azsupport/files/curl/*.patch: tools/curl-sync-check.sh compares them byte
-#     for byte with freebsd/curl/ of azsupport/php-src, so the line goes into both at once
 #   sysutils/cpu-microcode-amd/files/LICENSE.amd-ucode: the licence of AMD that the
 #     package installs (LICENSE_FILE), as AMD wrote it
 crlist() {
@@ -141,7 +139,7 @@ crlist() {
     esac | while IFS= read -r f; do
         case "${f##*/}" in distinfo | pkg-descr* | pkg-plist* | *.json) continue ;; esac
         case "${f#"$top"/}" in
-        azsupport/azsupport/files/curl/*.patch | sysutils/cpu-microcode-amd/files/LICENSE.amd-ucode) continue ;;
+        sysutils/cpu-microcode-amd/files/LICENSE.amd-ucode) continue ;;
         esac
         printf '%s\n' "$f"
     done
