@@ -36,7 +36,7 @@ default options. A production server needs more:
 | **A way back** | every publication keeps a snapshot of the whole repository (<!--n:snapshots-->the newest 31<!--/n-->), and a server goes back to one with a line of its `azsupport.conf` ([how](#a-server-and-the-repository-azsupport)) |
 | **Lighter pictures, true colours** | FFmpeg 9.1 and ImageMagick 7.1.2 on mozjpeg: at the same quality a JPEG is 6.5% smaller than with libjpeg-turbo (the median of 24 photos); the accurate DCT; thumbnails straight from the frame of a video, in its colours; a strict policy of ImageMagick and only the formats that are needed |
 
-The numbers come from <!--n:asof-->04.12.2026<!--/n-->; they are counted anew with each publication and each review of the ports.
+The numbers come from <!--n:asof-->our database of the ports of 04.12.2026, the tests of the publication of 04.12.2026 and the audit of the ELF files of the packages of 26.11.2026<!--/n-->; they are counted anew with each publication and each review of the ports.
 
 ## Quick start
 
