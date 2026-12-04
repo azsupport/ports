@@ -105,7 +105,9 @@ missing() {
 
 # put <directory> <tag of the snapshot> <notes>: a release with every file of the
 # directory, checked by name and digest (three tries for what did not go up); one of
-# that tag with another catalog is not touched
+# that tag with another catalog is not touched. The notes: a paragraph on one line (GitHub
+# draws the notes of a release as a comment, a line break of the text is a break on the
+# page), the copyright of aZsupport.com the last line
 put() {
     local_files "$1" > "$w/local"
     [ -s "$w/local" ] || { say "no files in $1"; return 1; }
@@ -118,7 +120,8 @@ put() {
         fi
         say "$2 is there already: what it lacks goes up"
     else
-        gh release create "$2" --repo "$repo" --title "$2" --notes "$3" --target main --latest=false > /dev/null ||
+        gh release create "$2" --repo "$repo" --title "$2" --target main --latest=false \
+            --notes "$(printf '%s\n\n%s' "$3" '© [aZsupport.com](https://azsupport.com)')" > /dev/null ||
             { say "$2 was not made"; return 1; }
     fi
     # again after 1, 5 and 15 minutes for what did not go up: a limit of GitHub on the
