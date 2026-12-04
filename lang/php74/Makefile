@@ -76,6 +76,7 @@
 # each module, and includes bsd.port.options.mk and bsd.port.pre.mk itself.
 # Mk/Uses/php.mk of the overlay builds, installs and registers the module (see
 # its head).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	php74
 DISTVERSION?=	7.4.33

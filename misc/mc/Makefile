@@ -18,6 +18,7 @@
 # subshell (aZ, 12.11.2026); each says where from,
 # what and why. mc-build.sh applies them after the patches of the official port, in
 # the order of their names.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	mc
 DISTVERSION=	4.8.33

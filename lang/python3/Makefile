@@ -3,6 +3,7 @@
 # the files of python3.12, and the dependency on python312, our lang/python3XX of
 # PYTHON_DEFAULT. A build that needs only python3 to run its tools (azsupport/azsupport,
 # ftp/curl) takes the official package (tools/build.sh).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	lang/python3
 

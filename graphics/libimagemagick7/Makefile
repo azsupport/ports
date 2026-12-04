@@ -13,6 +13,7 @@
 # release of the take line of imagemagick.conf (a distfile of this port), builds it
 # twice, static against the static tree of azsupport, shared against its shared tree (run
 # path /usr/local/azsupport/lib), and keeps all but the programs (AZSUPPORT_IM_PART=lib).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	libimagemagick
 DISTVERSION=	7.1.2-36

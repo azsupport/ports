@@ -41,6 +41,7 @@
 #   3000: files/UIDs and files/GIDs, as textproc/manticore14) by the rc script
 #   rocketchat8 (daemon(8)), with the environment of /usr/local/etc/rocketchat8.conf, the
 #   log /var/log/rocketchat8.log (aZ, 13:44: «а) ... ок»).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	rocketchat
 DISTVERSION=	8.9.1

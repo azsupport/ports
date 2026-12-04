@@ -16,6 +16,7 @@
 # tcl.m4): the -pie of the LDFLAGS once more after -shared, a program for GCC (Scrt1.o:
 # undefined reference to main, the build of 02.12.2026); the gcc16 of Mk/Uses/azgcc.mk leaves it
 # out there, tclsh8.6 stays a PIE. tclConfig.sh names cc (Mk/azsupport-cc-names.sh).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	lang/tcl86
 AZSUPPORT_USES=		azgcc

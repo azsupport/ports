@@ -3,6 +3,7 @@
 # azsupport/ports (see its head), with TLS on the OpenSSL of the base system: the
 # library of the modules phpXY-gearman and of the tools of both servers (gearmand,
 # gearmand-openssl); a machine with PHP only needs no server (aZ, 16.11.2026).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	libgearman
 COMMENT=	Gearman client library and tools (of azsupport/ports)

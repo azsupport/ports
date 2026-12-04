@@ -35,6 +35,7 @@
 # - not built: ODBC and PostgreSQL sources of indexer, the tests; the libraries
 #   columnar, secondary and knn (with embeddings): textproc/manticore14-columnar;
 #   Buddy (aZ, 16.11.2026: after his check).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	manticore
 DISTVERSION?=	14.7.6

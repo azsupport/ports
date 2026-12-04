@@ -35,6 +35,7 @@
 #   3000: files/UIDs and files/GIDs, the user of rocketchat8) by the rc script
 #   rocketchat91 (daemon(8)), with the environment of /usr/local/etc/rocketchat91.conf, the
 #   log /var/log/rocketchat91.log; rocketchat8 and rocketchat91 can be installed together.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	rocketchat
 DISTVERSION=	9.1.0

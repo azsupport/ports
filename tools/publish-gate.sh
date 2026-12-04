@@ -24,6 +24,7 @@
 # Exit status: 0 the repository differs from the release by packages of those origins
 # alone: publish; 3 it does not differ: nothing to publish; 1 something else differs,
 # or there is no release yet: no publish; 2 a wrong call, or the API failed.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 [ $# -ge 3 ] || { echo "usage: sh tools/publish-gate.sh <repository> <release tag> <origin>..." >&2; exit 2; }

@@ -10,6 +10,7 @@
 # Usage: sh tools/report.sh [<results>]    (default: results/ of the tree)
 # REPORT_TITLE: the title of the summary (default "azsupport/ports").
 # Exit status: 0 the build and every check passed, 1 otherwise.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 top="$(cd "$(dirname "$0")/.." && pwd)"

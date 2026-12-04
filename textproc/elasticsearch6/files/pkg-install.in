@@ -6,6 +6,7 @@
 # the dependency: another one in its place (the official package, of the same
 # name and version, has no lib/jna) is a conflict, and the install of this
 # package stops.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 case "$2" in
 PRE-INSTALL)

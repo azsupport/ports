@@ -3,6 +3,7 @@
 # azsupport/azsupport/Makefile). Each of
 # them includes this file before bsd.port.mk; AZSUPPORT_PREFIX (/usr/local/azsupport),
 # AZSUPPORT_STATIC (/usr/local/azsupport/static) and AZSUPPORT_STAMP come from Mk/bsd.overlay.mk.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 MAINTAINER=	github@azsupport.com
 

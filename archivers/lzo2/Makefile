@@ -6,6 +6,7 @@
 # base system (llvm-strip) writes a stripped copy in the place of the link and leaves the
 # library liblzo2.so.2.0.0 as it was, not stripped (build run 45834704428: the debug check
 # of tools/debug-check.sh failed). post-stage: the library stripped, the link again.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	archivers/lzo2
 

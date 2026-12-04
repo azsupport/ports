@@ -28,6 +28,7 @@
 # 1.2.1 are those of azsupport, and its llhttp 9.4.4 fixes the SIMD code of arm64 and
 # WebAssembly only, so www/llhttp 9.4.3 parses as it does on amd64 (see
 # www/node18/Makefile).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	node
 PORTVERSION=	${NODEJS_PORTVERSION}

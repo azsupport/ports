@@ -4,6 +4,7 @@
 # (our ports link each other's shared libraries, aZ 10.11.2026: nginx will take
 # the same one), so that it takes no package but azsupport (the official one takes
 # net/libmaxminddb); for the Apache of this tree (www/apache24).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	mod_maxminddb
 PORTVERSION=	1.3.0

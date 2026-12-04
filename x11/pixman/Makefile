@@ -3,6 +3,7 @@
 # конечно» — the libraries sharp needs that we do not have as ports of this tree
 # become ours, shared, with the options of sharp-libvips: no OpenMP, no tests). LTO
 # (aZ, 18.11.2026 12:29).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	x11/pixman
 OPTIONS_EXCLUDE=	OPENMP TEST

@@ -30,6 +30,7 @@
 # in /usr/local/etc/pkg/repos/azsupport.conf (README.md, "A server and the repository azsupport").
 # Exit status: 0 done, or nothing to do; 1 failed (before: then nothing is to be
 # published, the release as it is would be lost); 2 a wrong call.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 usage() {

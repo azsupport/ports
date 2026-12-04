@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/misc.sh: the group misc of tools/prog-bench.sh (sourced by it): the small
 # programs of this tree with a load of their own, each with the patches of its port.
 #

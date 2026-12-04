@@ -7,6 +7,7 @@
 # rc.d script of www/apache24: a profile is another configuration of the same
 # PHP, the directory %%PREFIX%%/etc/php82-<profile> (php82-profile --create
 # <profile>), run as an instance of its own.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 # PROVIDE: php82_fpm
 # REQUIRE: LOGIN

@@ -1,6 +1,7 @@
 # Manticore Search: the config of searchd (and of indexer and indextool: their
 # default config). RT mode (tables made with CREATE TABLE in data_dir); listens on
 # this machine only. https://manual.manticoresearch.com/Server_settings/Searchd
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 searchd {
     listen = 127.0.0.1:9312

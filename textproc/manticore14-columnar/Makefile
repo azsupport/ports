@@ -21,6 +21,7 @@
 #   the plain build with the -march of the level (upstream: x86-64-v2; the builds with
 #   AVX keep theirs) — files/patch-cmake_*; the embeddings with opt-level 3 (upstream:
 #   "z", for size); the modules stripped.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	manticore
 DISTVERSION?=	9.0.0

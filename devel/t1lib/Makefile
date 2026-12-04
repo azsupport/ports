@@ -7,6 +7,7 @@
 # CVE-2011-1553 and CVE-2011-1554 (crafted Type 1 fonts), the format strings of
 # its messages, and C99 declarations; in the order of Gentoo (that of
 # CVE-2011-1552 changes lines of that of CVE-2011-0764).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	devel/t1lib
 OPTIONS_EXCLUDE=	X11 DOCS

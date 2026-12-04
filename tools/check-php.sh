@@ -97,6 +97,7 @@
 # (/usr/local/azsupport), AZSUPPORT_GCC (the version of GCC, else that of Mk/Uses/azgcc.mk) and
 # DISTDIR (distfiles/ of this tree) can be set.
 # Exit status: 0 no check failed, 1 a check failed, 2 usage.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 

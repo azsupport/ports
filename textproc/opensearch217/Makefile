@@ -127,6 +127,7 @@
 # enabled. With bootstrap.memory_lock: true a start says when vm.max_user_wired
 # or security.bsd.unprivileged_mlock would not let it lock its memory, with the
 # sysctl that would; "service opensearch heap" shows the heap, why, and the lock.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	opensearch
 DISTVERSION=	2.17.1

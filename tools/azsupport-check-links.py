@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 """check-deps-links.py - look for missing libraries in the static link lines of
 the static tree of azsupport (/usr/local/azsupport/static, tools/build-deps.sh) or
 of an extracted /usr/local/phpdeps bundle of before.

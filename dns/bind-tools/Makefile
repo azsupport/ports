@@ -4,6 +4,7 @@
 # BIND_TOOLS_SLAVE part: the options, the libraries of our ports, the version);
 # aZ's options there: IDN (libidn2 of azsupport) on, DNSTAP, FIXED_RRSET and LARGE_FILE
 # off, no GSSAPI.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 MASTERDIR=	${.CURDIR}/../bind920
 

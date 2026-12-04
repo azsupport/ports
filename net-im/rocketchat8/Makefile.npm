@@ -6,6 +6,7 @@
 # for development; underscore 1.13.8 in the place of the 1.13.7 of the shrinkwrap
 # (GHSA-qpx9-hpmf-5gmw, high; the bundle itself has 1.13.8; aZ, 18.11.2026 14:10: a fix
 # of the same major version).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 RC_NPM_SERVER=	@babel/parser:7.25.0 \
 		@meteorjs/reify:0.25.4 \
 		@types/estree:1.0.9 \

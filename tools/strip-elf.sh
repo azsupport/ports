@@ -9,6 +9,7 @@
 # The object files (relocatable) keep their symbols. The strip of STRIP_CMD of the
 # environment of the port, else strip. A file with more hard links (the programs of
 # git) is stripped once, into a copy written back into it: the links stay one file.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 s="${STRIP_CMD:-strip}"
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/strip-elf.XXXXXX")" || exit 1

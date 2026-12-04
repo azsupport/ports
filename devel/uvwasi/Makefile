@@ -3,6 +3,7 @@
 # (aZ, 11.11.2026: the libraries that Node.js bundles as ports of this tree; our
 # ports link each other's shared libraries), not on devel/libuv: the WASI of
 # www/node24.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	uvwasi
 PORTVERSION=	0.0.23

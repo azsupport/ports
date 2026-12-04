@@ -3,6 +3,7 @@
 # it conflicts with no module of PHP of another version, only with the official
 # mod_php84 (the same files: CONFLICTS_INSTALL). PHP_PORT for the WARNING of the
 # master, as mod_php74.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 CATEGORIES=	www devel
 PKGNAMEPREFIX=	mod_

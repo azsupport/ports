@@ -8,6 +8,7 @@
 # same package/ tree; its SHA-512 that of the registry). corepack runs the package
 # manager a project names (packageManager of its package.json: yarn 2 and later,
 # pnpm), which it downloads on its first use.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	corepack
 PORTVERSION=	0.33.0

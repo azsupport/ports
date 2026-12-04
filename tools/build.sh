@@ -207,6 +207,7 @@
 # Exit status: 0 every port of the queue built or kept (AZSUPPORT_PLAN: or to be built) and the
 # repository signed (or unsigned without a key), or a dry run; 1 otherwise, 2 a wrong
 # call.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 

@@ -96,6 +96,7 @@
 # Not built, as for 7.4: enchant, imap, ldap, odbc, pdo_dblib, pdo_firebird,
 # pdo_odbc, pdo_pgsql, pgsql, pspell, snmp, and of 5.6 interbase, mssql,
 # recode and sybase_ct (a library of the ports: firebird, freetds, recode).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 COMMENT=	The ${PHP_MODNAME} shared extension for php
 

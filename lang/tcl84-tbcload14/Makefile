@@ -20,6 +20,7 @@
 # highest; 1.4 is loaded by its path (load .../libtbcload1.4.so, or "package ifneeded
 # tbcload 1.3 [list load ...]" before the .tbc asks for it, as the configurations of
 # TclPro had it).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	tbcload
 PORTVERSION=	${TBCLOAD_V}.20061030

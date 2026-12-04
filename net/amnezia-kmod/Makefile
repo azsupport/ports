@@ -5,6 +5,7 @@
 # module for GENERIC and the kernel az.st of aZ (a module built outside the kernel
 # has SMP, MAC and VIMAGE, which az.st has, and needs crypto, which az.st has
 # built in); a new release of FreeBSD, a new build.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	net/amnezia-kmod
 

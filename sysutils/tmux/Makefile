@@ -7,6 +7,7 @@
 # of the base system. Without UTF8PROC (the widths of the characters from wcwidth() of
 # the libc of FreeBSD; the distributions take utf8proc for macOS alone), the static
 # libevent of LIBEVENT_STATIC (libevent of azsupport), DOCS and EXAMPLES.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	tmux
 PORTVERSION=	3.8

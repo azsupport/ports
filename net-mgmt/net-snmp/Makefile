@@ -18,6 +18,7 @@
 # of the index parsing of the VACM of snmpd, the read past a value formatted with a
 # DISPLAY-HINT in libnetsnmp (the tools), the use after free and the state transition
 # of AgentX.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	net-mgmt/net-snmp
 OPTIONS_SLAVE=	MFD_REWRITES

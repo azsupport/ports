@@ -16,6 +16,7 @@
 # The builds of this tree that need the binutils only to build (USE_BINUTILS of
 # USES=azgcc) count the official package in their hashes (AZSUPPORT_TOOLS_OFFICIAL of
 # tools/build.sh), so this port builds again only lang/gcc16, which runs with it.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	devel/binutils
 

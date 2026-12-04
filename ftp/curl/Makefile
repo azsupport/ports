@@ -18,6 +18,7 @@
 # -static-libgcc, as the CC of its configure, and the flags of GCC of tools/azsupport-build.sh
 # (libtool hands no -pie to the link of libcurl.so: bin/curl alone is PIE). The static
 # libcurl.a of azsupport/azsupport, for the PHP of the servers, keeps the compiler of that port.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	curl
 PORTVERSION=	8.23.0

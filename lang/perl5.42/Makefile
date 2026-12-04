@@ -34,6 +34,7 @@
 # make perl5.42 (-Dversiononly, no bin/perl) instead of perl5. DEFAULT_VERSIONS: the
 # framework refuses PERL5_DEFAULT set by a port (bsd.default-versions.mk, build.yml
 # 43022784709).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	lang/perl5.42
 AZSUPPORT_USES=		azgcc

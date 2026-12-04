@@ -2,6 +2,7 @@
 # freebsd-ports 6002588334a9. The module is libphp81.so (see lang/php81/Makefile), so
 # it conflicts with no module of PHP of another version, only with the official
 # mod_php81 (the same files: CONFLICTS_INSTALL).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 CATEGORIES=	www devel
 PKGNAMEPREFIX=	mod_

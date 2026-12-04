@@ -6,6 +6,7 @@
 # 24.15.0 and later, so Node 18 has a corepack of its own). corepack runs the package
 # manager a project names (packageManager of its package.json: yarn 2 and later,
 # pnpm), which it downloads on its first use.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	corepack
 PORTVERSION=	0.36.0

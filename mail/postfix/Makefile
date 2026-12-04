@@ -12,6 +12,7 @@
 # databases/mariadb1011-client (mysql=10.11m of tools/make.conf.in; the official one takes icu, pcre2, libtlsrpt and
 # the MySQL 8.4 client of the ports); the OpenSSL of the base system. No flavors:
 # postfix-mysql is a slave port, as the variants of our other ports.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	postfix
 DISTVERSION=	3.11.8
