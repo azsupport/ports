@@ -8,9 +8,10 @@
 # pages too, which our packages leave out: Mk/bsd.overlay.mk) and pkg-descr. Its
 # dependencies to run are ports of this tree: www/py-requests and databases/py-sqlite3
 # on our lang/python312; to build it, devel/py-wheel of this tree and the official
-# py-setuptools. The source is the sdist of PyPI alone: the releases of
-# github.com/mikf/gallery-dl, which mirror those of its home codeberg.org/mikf/gallery-dl,
-# have had no sdist since 1.32.0, whose URL the official port names still.
+# py-setuptools (and py-build and py-installer of USE_PYTHON=pep517). The source is the
+# sdist of PyPI alone: the releases of github.com/mikf/gallery-dl, which mirror those of
+# its home codeberg.org/mikf/gallery-dl, have had no sdist since 1.32.0, whose URL the
+# official port names still.
 # A new release: DISTVERSION and distinfo by tools/gallerydl-update.sh, which the
 # workflow gallery-dl-update.yml runs every 6 hours (the latest release of GitHub; the
 # SHA-256 of the sdist that of the JSON of PyPI for the version), with a commit to main
