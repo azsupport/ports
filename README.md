@@ -2,7 +2,7 @@
 
 **FreeBSD 15 packages for production servers: fresh, hardened, tested and built for the processor.**
 PHP 5.6 to 8.4 with all their extensions, nginx with Lua and its modules, FFmpeg, ImageMagick, OpenSearch,
-Elasticsearch, Rocket.Chat, Node.js, Python, Ruby, curl and the rest: 703 packages in the signed pkg repository
+Elasticsearch, Rocket.Chat, Node.js, Python, Ruby, curl and the rest: <!--n:packages-->703 packages<!--/n--> in the signed pkg repository
 **azsupport**, built from this tree, so that nothing is built on a server.
 [README.ru.md](README.ru.md): по-русски.
 
@@ -25,18 +25,18 @@ default options. A production server needs more:
 
 | | |
 |---|---|
-| **703 packages, two processor levels** | every package for x86-64-v3 (AVX2, BMI2, FMA) and for x86-64-v2; 367 of them have no counterpart in the official ports, 24 are newer than the official port |
+| **<!--n:packages-->703 packages<!--/n-->, two processor levels** | every package for x86-64-v3 (AVX2, BMI2, FMA) and for x86-64-v2; <!--n:ours_only-->367 of them have<!--/n--> no counterpart in the official ports, <!--n:newer-->24 are<!--/n--> newer than the official port |
 | **PHP 5.6, 7.4, 8.1, 8.2, 8.3 and 8.4 side by side** | one package per extension, each version in its own directories and with its own php-fpm, all on one server ([the layout](#the-layout-of-php-on-a-server)); the sources of [azsupport/php-src](https://github.com/azsupport/php-src) with the security fixes of every version, for the versions past their end of life the backports of Remi Collet |
 | **Faster PHP** | built with GCC 16: `Zend/bench.php` and `micro_bench.php` 33–44% faster than with the clang of the base system for PHP 7.4, 36–38% for 8.3 without OPcache ([how](#the-libraries-and-programs-with-gcc)) |
-| **Fixes beyond the version** | 158 CVEs closed by patches on top of the releases the packages are built from; 51,595 patches of 25 other systems for 233 of our ports (Debian, Ubuntu, Fedora and the RHEL rebuilds, SUSE, Gentoo, Alpine, Arch, Void, OpenBSD, pkgsrc and others) compared with ours |
-| **Hardened** | every port with PIE, RELRO, BIND_NOW, `_FORTIFY_SOURCE=2`, `-fstack-protector-strong` and `-fstack-clash-protection`: of the 2,174 ELF files of the repository 98% have RELRO and 90% BIND_NOW, 83% of the programs are PIE |
-| **Tested before it is published** | a publication installs its packages as a server would and runs 31 test suites; the one of the servers alone makes 466 checks (nginx with its modules and Lua, PHP, databases, mail, search, Rocket.Chat); one failure, and nothing is published |
+| **Fixes beyond the version** | <!--n:cves_patched-->158 CVEs closed<!--/n--> by patches on top of the releases the packages are built from; <!--n:foreign_seen-->51,595 patches<!--/n--> of <!--n:foreign_systems-->25 other systems<!--/n--> for <!--n:foreign_ports-->233 of our ports<!--/n--> (Debian, Ubuntu, Fedora and the RHEL rebuilds, SUSE, Gentoo, Alpine, Arch, Void, OpenBSD, pkgsrc and others) compared with ours |
+| **Hardened** | every port with PIE, RELRO, BIND_NOW, `_FORTIFY_SOURCE=2`, `-fstack-protector-strong` and `-fstack-clash-protection`: of the <!--n:elf_files-->2,174 ELF files<!--/n--> of the repository <!--n:relro_pct-->98%<!--/n--> have RELRO and <!--n:bind_now_pct-->90%<!--/n--> BIND_NOW, <!--n:pie_pct-->83%<!--/n--> of the programs are PIE |
+| **Tested before it is published** | a publication installs its packages as a server would and runs <!--n:test_suites-->31 test suites<!--/n-->; the one of the servers alone makes <!--n:servers_checks-->466 checks<!--/n--> (nginx with its modules and Lua, PHP, databases, mail, search, Rocket.Chat); one failure, and nothing is published |
 | **Watched every day** | the releases of the upstreams, the security trackers and the patches of the distributions, port by port |
 | **Its own libraries** | the libraries of the builds in `/usr/local/azsupport`, found by the run path: the packages of the official repository keep working next to them |
-| **A way back** | every publication keeps a snapshot of the whole repository (the newest 31), and a server goes back to one with a line of its `azsupport.conf` ([how](#a-server-and-the-repository-azsupport)) |
+| **A way back** | every publication keeps a snapshot of the whole repository (<!--n:snapshots-->the newest 31<!--/n-->), and a server goes back to one with a line of its `azsupport.conf` ([how](#a-server-and-the-repository-azsupport)) |
 | **Lighter pictures, true colours** | FFmpeg 9.1 and ImageMagick 7.1.2 on mozjpeg: at the same quality a JPEG is 6.5% smaller than with libjpeg-turbo (the median of 24 photos); the accurate DCT; thumbnails straight from the frame of a video, in its colours; a strict policy of ImageMagick and only the formats that are needed |
 
-The numbers are of 04.12.2026.
+The numbers come from <!--n:asof-->04.12.2026<!--/n-->; they are counted anew with each publication and each review of the ports.
 
 ## Quick start
 
@@ -899,7 +899,7 @@ nothing needs any more (pkg says so if something still does).
 
 Each publish also keeps the whole repository, its catalog and every package, as a
 release of its own that does not change: `azsupport-fbsd15-amd64-v3-<YYYYMMDD>-<HHMM>` (UTC,
-the time of the publish; `-v2-` for x86-64-v2), the newest 31 of each level
+the time of the publish; `-v2-` for x86-64-v2), <!--n:snapshots_last-->the newest 31<!--/n--> of each level
 ([releases](https://github.com/azsupport/ports/releases),
 [`tools/release-snapshot.sh`](tools/release-snapshot.sh)); the release itself has only
 the packages of its catalog, as GitHub keeps at most 1000 files in a release. A server
@@ -1272,7 +1272,7 @@ branch `runs` of azsupport/azsupport) and publishes: the packages first, the cat
 last, then away with what the repository has no more. Only a signed catalog is
 published. Before that the release as it is becomes a snapshot when none has its catalog
 yet, after it the repository just published becomes the snapshot
-`azsupport-fbsd15-amd64-<level>-<YYYYMMDD>-<HHMM>`, the newest 31 of each level kept
+`azsupport-fbsd15-amd64-<level>-<YYYYMMDD>-<HHMM>`, <!--n:snapshots_last-->the newest 31<!--/n--> of each level kept
 ([`tools/release-snapshot.sh`](tools/release-snapshot.sh); a server and the repository
 azsupport, above). The packages each run built are saved as they come into the draft release
 `wip-<level>-<branch>-<run>-<attempt>` ([`tools/runs-save.sh`](tools/runs-save.sh)); the
