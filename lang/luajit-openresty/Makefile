@@ -51,8 +51,9 @@ GH_ACCOUNT=	openresty
 GH_PROJECT=	luajit2
 
 LUAJIT_VERSION=	2.1
-# the committer time of the tag (its .relver in the archive)
-LUAJIT_SOVERSION=	2.1.1793955606
+# the committer time of the tag (its .relver in the archive), new with each DISTVERSION:
+# git log -1 --format=%ct <tag> (check 47249307617, 04.12.2026: the one of v2.1-20261107 left)
+LUAJIT_SOVERSION=	2.1.1794898267
 
 PLIST_SUB+=	VERSION=${LUAJIT_VERSION} SOVERSION=${LUAJIT_SOVERSION}
 
