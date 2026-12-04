@@ -78,7 +78,7 @@ opt="$(printf '%s\n' ${opt:--O3 -pipe} | grep -v -e '^-march=' -e '^-fPIC$' | tr
 # ftp/curl: GCC of lang/gcc<N> with -static-libgcc, USES=azgcc, since 27.11.2026), the cc of the
 # base system without it
 export CC="${AZSUPPORT_CC:-cc}" CXX="${AZSUPPORT_CXX:-c++}"
-export CFLAGS="$opt -march=$cputype -fstack-protector-strong -fstack-clash-protection -D_FORTIFY_SOURCE=2 -fno-strict-aliasing -fPIC"
+export CFLAGS="$opt -march=$cputype -fstack-protector-strong -fstack-clash-protection -fno-delete-null-pointer-checks -Wformat -Werror=format-security -D_FORTIFY_SOURCE=2 -fno-strict-aliasing -fPIC"
 export CXXFLAGS="$CFLAGS"
 # GCC as gcc_env of tools/azsupport-build.sh and Mk/Uses/azgcc.mk have it: -std=gnu17 (the C of
 # clang 19; GCC 15 and later default to C23), -fno-semantic-interposition (with -fPIC GCC would
