@@ -1,0 +1,303 @@
+name: The checks of the packages of a level in the jails, without a build
+
+# The checks of PHP and the tests of the programs (tools/jail-checks.sh, whose head says
+# how they go; the tests are those of the private azsupport/azsupport, secret RUNS_TOKEN)
+# on a runner of a jail of a build server, in two ways:
+# - the second part of the checks of a run of build-jail.yml (its input split_checks):
+#   that run starts this workflow with the input handoff, the name of the directory of
+#   the server where the two meet (/var/azbuild/cache/checks/<run>-<attempt>-<level>:
+#   the request of the build, the claim, the results), on the second runner of its
+#   server (azcheck<N>: a jail of its own beside the jail of the build, with its own
+#   network stack; the repository of the level and its world read only there). Its tests
+#   go at the same time as those of the build; the build waits for them and publishes
+#   after both. A run that finds no request, or a part taken already, ends at once;
+# - every check of the repository of main of a level as it is, no build (no handoff):
+#   every version of PHP, every test, or those of the inputs. What only this finds: a
+#   package that did not change broken by a new official package it needs (the runs of
+#   build-jail.yml with tests "changed" test only what is new). Its report goes to the
+#   branch runs of azsupport/azsupport (ports-checks-jail/<date>/<run>-<level>.md, the
+#   outputs of the tests beside it), and what it found of the tests into the state of
+#   the tests of the level (ports-tests-state/<level>.txt), which those runs read.
+#   Never builds, never publishes, writes nothing to the repository of the level.
+# The log, the summary and the artifacts of this public repository get the names and
+# the outcomes of the tests only.
+# Started by build-jail.yml, or by hand: Actions, "The checks of the packages of a level
+# in the jails, without a build".
+
+run-name: ${{ inputs.handoff && format('checks {0}', inputs.handoff) || format('checks of the repository ({0})', inputs.cputype || 'x86-64-v3, x86-64-v2') }}
+
+on:
+  # no schedule yet: every check of the repository of both levels once a day comes with
+  # the second runners (azcheck<N>), so that it takes no runner of the builds
+  workflow_dispatch:
+    inputs:
+      cputype:
+        description: 'x86-64 level (the repository of main of that level on its server)'
+        type: choice
+        options: [x86-64-v3, x86-64-v2, x86-64-v4, both]
+        default: x86-64-v3
+      runner:
+        description: 'The runner: build (azbuild1 for x86-64-v3 and x86-64-v4, azbuild2 for x86-64-v2: the jail of the builds), check (azcheck1, azcheck2: the second jail of the same servers), or a label'
+        required: false
+        default: 'build'
+      tests:
+        description: 'The tests: all, changed (those of the packages new against the release, those that changed and those that failed last), or names of tests'
+        required: false
+        default: 'all'
+      php_checks:
+        description: 'PHP versions to install and check: all (every core phpXY of the repository), none, or versions ("7.4 8.1")'
+        required: false
+        default: 'all'
+      tests_ref:
+        description: 'The branch of azsupport/azsupport the tests are taken from'
+        required: false
+        default: 'main'
+      release:
+        description: 'FreeBSD release (the release of the level the repository is compared with)'
+        required: false
+        default: '15.1'
+      handoff:
+        description: 'Set by a run of build-jail.yml (split_checks): the directory of the two parts of its checks, <run>-<attempt>-<level>; empty: the checks of the repository'
+        required: false
+        default: ''
+      sha:
+        description: 'With handoff: the commit of the run of build-jail.yml'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  # the runs of build-jail.yml that wait for a runner (the schedule gives way to them)
+  actions: read
+
+defaults:
+  run:
+    shell: bash -e {0}
+
+jobs:
+  checks:
+    # by build-jail.yml or by hand, and by the schedule: never by another event
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' }}
+    runs-on: ${{ fromJSON(format('["self-hosted", "{0}"]', (inputs.runner == 'build' || inputs.runner == '') && (matrix.cputype == 'x86-64-v2' && 'azbuild2' || 'azbuild1') || inputs.runner == 'check' && (matrix.cputype == 'x86-64-v2' && 'azcheck2' || 'azcheck1') || inputs.runner)) }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        cputype: ${{ (inputs.cputype == 'both' || inputs.cputype == '') && fromJSON('["x86-64-v3", "x86-64-v2"]') || fromJSON(format('["{0}"]', inputs.cputype)) }}
+    name: checks (${{ matrix.cputype }})
+    steps:
+      # the files of this job, the root of its checks, and with handoff the request of the
+      # build: none here, nothing to do (the steps after see no file "go")
+      - name: The start of the job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEVEL: ${{ matrix.cputype }}
+          HANDOFF: ${{ inputs.handoff }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          st="${RUNNER_TEMP:-/tmp}/azsupport-checks-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$LEVEL"
+          mkdir -p "$st"
+          echo "AZSUPPORT_RUNS_STATE=$st" >> "$GITHUB_ENV"
+          # the root of the checks: of a second part its own, not that of the job of the
+          # build (the same path in a jail of its own; another on a runner of the same jail)
+          echo "AZSUPPORT_CR=/var/azbuild/work/check-$LEVEL${HANDOFF:+-part2}" >> "$GITHUB_ENV"
+          if [ ! -d /var/azbuild/work ] || [ ! -d /var/azbuild/world ] || [ ! -d /var/azbuild/cache/repo ]; then
+            echo "::error title=jail::no /var/azbuild/work, /var/azbuild/world or /var/azbuild/cache/repo: this runner is not a jail of a build server"
+            exit 1
+          fi
+          echo "the jail: $(freebsd-version -u), $(cpuset -g -p $$ | sed -n '1s/^[^:]*: *//p' | tr ',' '\n' | grep -c .) cores"
+          if [ -n "$HANDOFF" ]; then
+            case "$HANDOFF" in
+              *[!0-9a-z-]*) echo "::error title=checks::not a directory of the two parts: the input handoff"; exit 1 ;;
+            esac
+            case "$SHA" in
+              *[!0-9a-f]*|'') echo "::error title=checks::the input sha is not a commit"; exit 1 ;;
+            esac
+            if [ -f "/var/azbuild/cache/checks/$HANDOFF/request" ] && [ ! -e "/var/azbuild/cache/checks/$HANDOFF/claim" ]; then
+              : > "$st/go"
+            else
+              echo "::notice title=checks::no request $HANDOFF here, or its part is taken: nothing to do (the build does the part itself)"
+            fi
+          elif [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            # by the schedule this job took a runner of the builds: a run of build-jail.yml
+            # that waits for one goes first, the checks of the repository another day
+            n="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build-jail.yml/runs?per_page=30" \
+              --jq '[.workflow_runs[] | select(.status == "queued" or .status == "pending" or .status == "requested" or .status == "waiting")] | length' 2> /dev/null || echo 0)"
+            case "$n" in ''|*[!0-9]*) n=0 ;; esac
+            if [ "$n" = 0 ]; then
+              : > "$st/go"
+            else
+              echo "::notice title=checks::$n runs of build-jail.yml wait for a runner: the checks of the repository by the schedule give way to them (by hand: this workflow, any time)"
+            fi
+          else
+            : > "$st/go"
+          fi
+
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+
+      # the tests of azsupport/azsupport into tools/ (they are in .gitignore here): with
+      # handoff those of the commit the build has (its request), else those of the branch of
+      # the input tests_ref; their commit and their files for tools/jail-checks.sh, and
+      # with tests "changed" the state of the tests of the level
+      - name: The tests of azsupport/azsupport
+        env:
+          RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
+          LEVEL: ${{ matrix.cputype }}
+          HANDOFF: ${{ inputs.handoff }}
+          TESTS_REF: ${{ inputs.tests_ref || 'main' }}
+          TESTS: ${{ inputs.tests || 'all' }}
+        run: |
+          [ -f "$AZSUPPORT_RUNS_STATE/go" ] || { echo "nothing to do"; exit 0; }
+          if [ -z "$RUNS_TOKEN" ]; then
+            echo "::error title=tests::no RUNS_TOKEN: no tests"
+            exit 1
+          fi
+          ref="$TESTS_REF"
+          if [ -n "$HANDOFF" ]; then
+            ref="$(sed -n 's/^tests_commit=//p' "/var/azbuild/cache/checks/$HANDOFF/request" | head -n 1)"
+          fi
+          case "$ref" in
+            ''|*[!A-Za-z0-9._/-]*) echo "::error title=tests::not a branch or a commit of azsupport/azsupport for the tests"; exit 1 ;;
+          esac
+          t="$AZSUPPORT_RUNS_STATE/azsupport-tests.tgz"
+          curl -fsSL --retry 5 --retry-all-errors -H "Authorization: Bearer $RUNS_TOKEN" -H "Accept: application/vnd.github+json" \
+            -o "$t" "https://api.github.com/repos/azsupport/azsupport/tarball/$ref"
+          tar -xzf "$t" -C tools --strip-components=3 '*/tests/ports/*'
+          echo "tests in tools/: $(ls tools/test-programs.sh tools/*-test.sh 2> /dev/null | wc -l | tr -d ' ') scripts"
+          (gzip -dc "$t" | git get-tar-commit-id > "$AZSUPPORT_RUNS_STATE/tests-commit.txt") 2> /dev/null || :
+          (tar -tzf "$t" '*/tests/ports/*' | sed -n 's#^[^/]*/tests/ports/##p' | grep -v '/$' | grep . | LC_ALL=C sort > "$AZSUPPORT_RUNS_STATE/tests-files.txt") 2> /dev/null || :
+          rm -f "$t"
+          if [ -z "$HANDOFF" ] && [ "$TESTS" = changed ]; then
+            AZSUPPORT_CPUTYPE="$LEVEL" sh tools/jail-checks.sh state-fetch || :
+          fi
+
+      # without handoff: the world of the level (the base system of the root of the checks;
+      # never built here: build-jail.yml builds it), the repository of main of the level,
+      # and the files of the release of the level, which the repository is compared with
+      - name: The world, the repository and the release of the level
+        if: ${{ inputs.handoff == '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEVEL: ${{ matrix.cputype }}
+          RELEASE: ${{ inputs.release || '15.1' }}
+        run: |
+          [ -f "$AZSUPPORT_RUNS_STATE/go" ] || { echo "nothing to do"; exit 0; }
+          wl="/var/azbuild/world/$LEVEL"; r="/var/azbuild/cache/repo/main/$LEVEL"
+          if [ ! -x "$wl/bin/sh" ] || [ ! -f "$wl/.az-world" ]; then
+            echo "::error title=world::no world of $LEVEL in this jail (a build of build-jail.yml of that level makes it)"
+            exit 1
+          fi
+          if [ ! -f "$r/meta.conf" ]; then
+            echo "::error title=repository::no repository of main of $LEVEL with a catalog in this jail"
+            exit 1
+          fi
+          echo "AZSUPPORT_WORLD=$wl" >> "$GITHUB_ENV"
+          echo "AZSUPPORT_REPO=$r" >> "$GITHUB_ENV"
+          echo "the world of $LEVEL of $(awk '{ print $NF }' "$wl/.az-world"); the repository: $(ls "$r" | wc -l | tr -d ' ') files"
+          major="${RELEASE%%.*}"
+          sh tools/jail-checks.sh release-list "azsupport-fbsd$major-amd64-${LEVEL#x86-64-}" || :
+
+      # tools/jail-checks.sh: with handoff the second part of the checks of the build (its
+      # exit status is that of the job), else every check of the repository: what failed
+      # goes into results/rc, and a step after fails the job on it
+      - name: The checks
+        id: checks
+        env:
+          AZSUPPORT_CPUTYPE: ${{ matrix.cputype }}
+          AZSUPPORT_HANDOFF: ${{ inputs.handoff }}
+          AZSUPPORT_SHA: ${{ inputs.sha }}
+          AZSUPPORT_TESTS: ${{ inputs.tests || 'all' }}
+          AZSUPPORT_PHP_CHECKS: ${{ inputs.php_checks || 'all' }}
+          AZSUPPORT_TESTS_REF: ${{ inputs.tests_ref || 'main' }}
+          AZSUPPORT_RUNNER: ${{ runner.name || inputs.runner }}
+        run: |
+          [ -f "$AZSUPPORT_RUNS_STATE/go" ] || { echo "nothing to do"; exit 0; }
+          if [ -n "$AZSUPPORT_HANDOFF" ]; then
+            sh tools/jail-checks.sh part
+            exit $?
+          fi
+          set +e
+          rc=0
+          sh tools/jail-checks.sh full || rc=$?
+          mkdir -p results
+          cat results/checks.txt 2> /dev/null
+          echo "$rc" > results/rc
+          echo "results/rc: $rc"
+          exit 0
+
+      # results/tests/ (the outputs of the tests): into the branch runs of the private
+      # azsupport/azsupport as one archive, then away from results/, as in build-jail.yml
+      - name: The results of the tests, to azsupport/azsupport
+        if: ${{ always() && inputs.handoff == '' }}
+        continue-on-error: true
+        env:
+          RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
+          PART: ${{ matrix.cputype }}
+        run: |
+          [ -d results/tests ] || { echo "no results/tests: no test ran"; exit 0; }
+          a="${GITHUB_RUN_ID}-${PART}-tests.tar.xz"
+          tar -cJf "$AZSUPPORT_RUNS_STATE/$a" -C results tests
+          mv results/tests "$AZSUPPORT_RUNS_STATE/tests"
+          if [ -z "$RUNS_TOKEN" ]; then
+            echo "::warning title=test results::no RUNS_TOKEN: the results of the tests are not kept"
+            exit 0
+          fi
+          day="$(date -u +%Y-%m-%d)"
+          w="$AZSUPPORT_RUNS_STATE/runs-tests"
+          timeout 600 git clone -q --depth 1 --filter=blob:none --no-checkout --branch runs --single-branch \
+            "https://x-access-token:${RUNS_TOKEN}@github.com/azsupport/azsupport.git" "$w"
+          git -C "$w" sparse-checkout set --no-cone "/ports-checks-jail/$day/"
+          timeout 600 git -C "$w" checkout -q runs
+          mkdir -p "$w/ports-checks-jail/$day"
+          cp "$AZSUPPORT_RUNS_STATE/$a" "$w/ports-checks-jail/$day/$a"
+          git -C "$w" add "ports-checks-jail/$day/$a"
+          git -C "$w" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "ports-checks-jail $PART: the results of the tests of run $GITHUB_RUN_ID"
+          i=0
+          until timeout 300 git -C "$w" push -q origin HEAD:runs; do
+            i=$((i + 1)); [ $i -lt 10 ] || { echo "::warning title=test results::push to azsupport/azsupport failed"; exit 0; }
+            sleep $((i * 3))
+            timeout 600 git -C "$w" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              pull -q --rebase origin runs || :
+          done
+          echo "the results of the tests: azsupport/azsupport, branch runs, ports-checks-jail/$day/$a"
+
+      # what the run found of the tests (those that passed, with their files and packages;
+      # those that failed) into the state of the tests of the level
+      - name: The state of the tests, to azsupport/azsupport
+        if: ${{ always() && inputs.handoff == '' }}
+        continue-on-error: true
+        env:
+          RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
+          AZSUPPORT_CPUTYPE: ${{ matrix.cputype }}
+        run: sh tools/jail-checks.sh state-push
+
+      - name: Report
+        id: report
+        if: ${{ always() && inputs.handoff == '' }}
+        run: |
+          [ -f "$AZSUPPORT_RUNS_STATE/go" ] || { echo "nothing to do"; exit 0; }
+          summary="${GITHUB_STEP_SUMMARY:-/dev/null}"
+          export GITHUB_STEP_SUMMARY="$PWD/report.md"
+          : > report.md
+          rc=0
+          sh tools/report.sh results || rc=1
+          cat report.md >> "$summary"
+          r="$(cat results/rc 2> /dev/null || echo 'none: the checks gave no results/rc')"
+          echo "results/rc: $r"
+          [ "$r" = 0 ] || rc=1
+          exit $rc
+
+      - name: Report to azsupport/azsupport
+        if: ${{ always() && inputs.handoff == '' }}
+        continue-on-error: true
+        env:
+          RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
+          RUNS_INPUTS: cputype=${{ matrix.cputype }} runner=${{ inputs.runner }} tests=${{ inputs.tests }} php_checks=${{ inputs.php_checks }} tests_ref=${{ inputs.tests_ref }} release=${{ inputs.release }}
+          RUNS_STEPS: checks=${{ steps.checks.outcome }} report=${{ steps.report.outcome }}
+          PART: ${{ matrix.cputype }}
+        run: |
+          [ -f "$AZSUPPORT_RUNS_STATE/go" ] || { echo "nothing to do"; exit 0; }
+          sh tools/runs-report.sh report.md "$PART"

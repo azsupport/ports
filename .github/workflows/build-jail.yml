@@ -31,7 +31,15 @@ name: Build the packages of the repository azsupport in the jails
 #   (the VM of build.yml: 4 builds of make -j 4 in 12 GB);
 # - a job has up to 23 hours (GITHUB_TOKEN lasts 24): no port starts after 18, the
 #   builds still going stop at 19; the next run goes on as in build.yml;
-# - the progress report (tools/runs-progress.sh, RUNS_LOCAL) reads the files here.
+# - the progress report (tools/runs-progress.sh, RUNS_LOCAL) reads the files here;
+# - the checks of PHP and the tests can go another way than one after another in this
+#   job (aZ, 03.12.2026: 35 of the 57 minutes of a run that built nothing), by
+#   tools/jail-checks.sh, whose head says how: the input split_checks, two parts at once,
+#   the second in a run of checks-jail.yml on the second runner of the same server
+#   (azcheck<N> beside azbuild<N>; none there: this job does both); the input tests,
+#   "changed": only the tests of the packages new against the release and the tests that
+#   changed (every test: checks-jail.yml, once a day), or the names of the tests to run
+#   (a check of a branch: never published). Without them, as before.
 # Started by hand: Actions, "Build the packages of the repository azsupport in the jails".
 
 on:
@@ -103,6 +111,22 @@ on:
         description: 'PHP versions to install and check (tools/install-php.sh, tools/check-php.sh) also when this run neither built nor took from a draft a package of theirs (separated by spaces, e.g. "7.4 8.1"; all: every core phpXY of the repository)'
         required: false
         default: ''
+      tests:
+        description: 'The tests of the programs: all (every test), changed (those of the packages new against the release, those that changed and those that failed last: tools/jail-checks.sh), or the names of the tests to run (separated by spaces: a check, never published)'
+        required: false
+        default: 'all'
+      split_checks:
+        description: 'The checks in two parts at once: the tests of Elasticsearch, Kibana and OpenSearch on the second runner of the same server (azcheck1 beside azbuild1, azcheck2 beside azbuild2), the others here; no such runner: all here'
+        type: boolean
+        default: false
+      check_runner:
+        description: 'With split_checks: the label of the runner of the second part, when it is not azcheck<N> of azbuild<N>'
+        required: false
+        default: ''
+      tests_ref:
+        description: 'The branch of azsupport/azsupport the tests are taken from (a change of the tests not yet in its main)'
+        required: false
+        default: 'main'
 
 permissions:
   contents: write
@@ -352,14 +376,19 @@ jobs:
         env:
           RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
           LEVEL: ${{ matrix.cputype }}
+          TESTS_REF: ${{ inputs.tests_ref || 'main' }}
+          TESTS: ${{ inputs.tests || 'all' }}
         run: |
           if [ -z "$RUNS_TOKEN" ]; then
             echo "::error title=world::no RUNS_TOKEN: no make.conf and src.conf of the world of $LEVEL (and no tests)"
             exit 1
           fi
+          case "$TESTS_REF" in
+            ''|*[!A-Za-z0-9._/-]*) echo "::error title=tests::not a branch of azsupport/azsupport: $TESTS_REF (the input tests_ref)"; exit 1 ;;
+          esac
           t="$AZSUPPORT_RUNS_STATE/azsupport-tests.tgz"
           curl -fsSL --retry 5 --retry-all-errors -H "Authorization: Bearer $RUNS_TOKEN" -H "Accept: application/vnd.github+json" \
-            -o "$t" "https://api.github.com/repos/azsupport/azsupport/tarball/main"
+            -o "$t" "https://api.github.com/repos/azsupport/azsupport/tarball/$TESTS_REF"
           tar -xzf "$t" -C tools --strip-components=3 '*/tests/ports/*'
           echo "tests in tools/: $(ls tools/test-programs.sh tools/*-test.sh 2> /dev/null | wc -l | tr -d ' ') scripts"
           ref="$AZSUPPORT_RUNS_STATE/ref"
@@ -380,7 +409,15 @@ jobs:
             mv -f "$f" "distfiles/$n"
             echo "private distfile: $n ($(wc -c < "distfiles/$n" | tr -d ' ') bytes)"
           done
+          # for tools/jail-checks.sh (the inputs tests and split_checks): the commit of the
+          # tests and their files, and with tests "changed" the state of the tests of the
+          # level (the branch runs of azsupport/azsupport)
+          (gzip -dc "$t" | git get-tar-commit-id > "$AZSUPPORT_RUNS_STATE/tests-commit.txt") 2> /dev/null || :
+          (tar -tzf "$t" '*/tests/ports/*' | sed -n 's#^[^/]*/tests/ports/##p' | grep -v '/$' | grep . | LC_ALL=C sort > "$AZSUPPORT_RUNS_STATE/tests-files.txt") 2> /dev/null || :
           rm -f "$t"
+          if [ "$TESTS" = changed ] && [ -f tools/jail-checks.sh ]; then
+            AZSUPPORT_CPUTYPE="$LEVEL" sh tools/jail-checks.sh state-fetch || :
+          fi
 
       # the base system of the chroots of the ports and of the root of the checks: the
       # world of the level (/var/azbuild/world/<level>), built from /usr/src of the jail
@@ -481,6 +518,20 @@ jobs:
           daemon -f -p "$AZSUPPORT_RUNS_STATE/runs-progress.pid" -o "$AZSUPPORT_RUNS_STATE/runs-progress.log" sh tools/runs-progress.sh "$PART" 10
           echo "tools/runs-progress.sh: every 10 minutes"
 
+      # with the input tests "changed": the files of the release of the level and their
+      # SHA-256, as the API has them, by which tools/jail-checks.sh tells the packages of the
+      # repository that are new (those a publish would upload); no list: every test
+      - name: The files of the release, for the tests of the new packages
+        if: ${{ inputs.tests == 'changed' && !inputs.plan }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release }}
+          CPUTYPE: ${{ matrix.cputype }}
+        run: |
+          major="${RELEASE%%.*}"
+          sh tools/jail-checks.sh release-list "azsupport-fbsd$major-amd64-${CPUTYPE#x86-64-}"
+
       # tools/build.sh in the jail, then the checks as in the VM of build.yml, each in the
       # root of the checks (cr_up: the world of the level read only, a copy of /etc, /var
       # of BSD.var.dist, an empty /usr/local, devfs, the cache of pkg, this tree, the
@@ -499,9 +550,18 @@ jobs:
           AZSUPPORT_PLAN: ${{ inputs.plan && '1' || '' }}
           AZSUPPORT_PHP_CHECKS: ${{ inputs.php_checks }}
           AZSUPPORT_TESTS_NONBLOCKING: ${{ inputs.tests_nonblocking }}
+          AZSUPPORT_TESTS: ${{ inputs.tests || 'all' }}
+          AZSUPPORT_SPLIT_CHECKS: ${{ inputs.split_checks && '1' || '' }}
+          AZSUPPORT_CHECK_RUNNER: ${{ inputs.check_runner }}
+          AZSUPPORT_TESTS_REF: ${{ inputs.tests_ref || 'main' }}
+          AZSUPPORT_RUNNER: ${{ runner.name || (inputs.runner == 'level' || inputs.runner == '') && (matrix.cputype == 'x86-64-v2' && 'azbuild2' || 'azbuild1') || inputs.runner }}
+          AZSUPPORT_RUN_TOKEN: ${{ inputs.split_checks && github.token || '' }}
           PKG_SIGNING_KEY: ${{ secrets.PKG_SIGNING_KEY }}
         run: |
           set +e
+          # the token of the run (split_checks: the run of checks-jail.yml) for
+          # tools/jail-checks.sh alone: out of the environment before the build
+          ght="${AZSUPPORT_RUN_TOKEN:-}"; unset AZSUPPORT_RUN_TOKEN
           kf="$AZSUPPORT_RUNS_STATE/azsupport-pkg-key.b64"
           CR="$AZSUPPORT_CR"
           ws="$(pwd -P)"
@@ -596,6 +656,13 @@ jobs:
             echo "plan (AZSUPPORT_PLAN): no checks and no tests (results/plan.txt)" >> results/checks.txt
           elif [ -f results/time-limit ]; then
             echo "time limit: no checks and no tests, the next run goes on ($(head -n 1 results/time-limit); results/time-limit)" >> results/checks.txt
+          elif { [ "${AZSUPPORT_TESTS:-all}" != all ] || [ -n "${AZSUPPORT_SPLIT_CHECKS:-}" ]; } && [ -f tools/jail-checks.sh ]; then
+            # the tests of a plan (the input tests) or the checks in two parts at once (the
+            # input split_checks): tools/jail-checks.sh, which makes the root of the checks
+            # and tears it down itself
+            r=0
+            GH_TOKEN="$ght" sh tools/jail-checks.sh build || r=$?
+            [ "$r" = 0 ] || rc=1
           elif ! cr_up; then
             echo "checks: FAIL (no root of the checks)" >> results/checks.txt
             rc=1
@@ -672,7 +739,10 @@ jobs:
           r=0
           if [ -f tools/test-programs.sh ]; then
             mkdir -p results/tests
-            cr_run "sh tools/test-programs.sh --repo '$crepo'" > results/tests/test-programs.out 2>&1 || r=$?
+            # a run of some of the ports only (the input ports) says so to the tests: they
+            # leave out what its repository has not instead of failing on it (the root of
+            # the checks gets no variable of the job but those named, cr_run)
+            cr_run "AZSUPPORT_TESTS_PARTIAL=${AZSUPPORT_PORTS:+1} sh tools/test-programs.sh --repo '$crepo'" > results/tests/test-programs.out 2>&1 || r=$?
           else
             echo "programs: SKIP (no tools/test-programs.sh: the tests of azsupport/azsupport were not fetched)" >> results/checks.txt
           fi
@@ -768,6 +838,18 @@ jobs:
           done
           echo "the results of the tests: azsupport/azsupport, branch runs, ports-build-jail/$day/$a"
 
+      # with the input tests or split_checks, in a run of main: what the run found of the
+      # tests (those that passed, with their files and packages; those that failed) into
+      # the state of the tests of the level, ports-tests-state/<level>.txt of the branch
+      # runs of azsupport/azsupport, which the runs with tests "changed" read
+      - name: The state of the tests, to azsupport/azsupport
+        if: ${{ always() && (inputs.split_checks || (inputs.tests != 'all' && inputs.tests != '')) }}
+        continue-on-error: true
+        env:
+          RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
+          AZSUPPORT_CPUTYPE: ${{ matrix.cputype }}
+        run: sh tools/jail-checks.sh state-push
+
       - name: Report
         id: report
         if: always()
@@ -796,7 +878,7 @@ jobs:
       # packages of the same SHA-256 not uploaded again
       - name: Publish
         id: publish
-        if: ${{ success() && inputs.publish && !inputs.plan && github.ref == 'refs/heads/main' }}
+        if: ${{ success() && inputs.publish && !inputs.plan && github.ref == 'refs/heads/main' && (inputs.tests == 'all' || inputs.tests == 'changed' || inputs.tests == '') }}
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ inputs.release }}
@@ -977,7 +1059,7 @@ jobs:
         continue-on-error: true
         env:
           RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
-          RUNS_INPUTS: release=${{ inputs.release }} cputype=${{ matrix.cputype }} runner=${{ inputs.runner }} ports=${{ inputs.ports }} force=${{ inputs.force }} jobs=${{ inputs.jobs }} make_jobs=${{ inputs.make_jobs }} configure_check=${{ inputs.configure_check }} plan=${{ inputs.plan }} fork_ref=${{ inputs.fork_ref }} publish=${{ inputs.publish }} publish_only=${{ inputs.publish_only }} drafts=${{ inputs.drafts }}
+          RUNS_INPUTS: release=${{ inputs.release }} cputype=${{ matrix.cputype }} runner=${{ inputs.runner }} ports=${{ inputs.ports }} force=${{ inputs.force }} jobs=${{ inputs.jobs }} make_jobs=${{ inputs.make_jobs }} configure_check=${{ inputs.configure_check }} plan=${{ inputs.plan }} fork_ref=${{ inputs.fork_ref }} publish=${{ inputs.publish }} publish_only=${{ inputs.publish_only }} drafts=${{ inputs.drafts }} tests=${{ inputs.tests }} split_checks=${{ inputs.split_checks }}
           RUNS_STEPS: build=${{ steps.build.outcome }} outcome=${{ steps.outcome.outcome }} report=${{ steps.report.outcome }} publish=${{ steps.publish.outcome }}
           PART: ${{ matrix.cputype }}
         run: sh tools/runs-report.sh report.md "$PART"
@@ -1001,6 +1083,10 @@ jobs:
           IN_PUBLISH_ONLY: ${{ inputs.publish_only }}
           IN_CONT: ${{ inputs.continuation }}
           IN_DRAFTS: ${{ inputs.drafts }}
+          IN_TESTS: ${{ inputs.tests || 'all' }}
+          IN_SPLIT: ${{ inputs.split_checks }}
+          IN_CHECK_RUNNER: ${{ inputs.check_runner }}
+          IN_TESTS_REF: ${{ inputs.tests_ref || 'main' }}
           LEVEL: ${{ matrix.cputype }}
         run: |
           [ -f results/time-limit ] || { echo "the time of this run was enough: no next run"; exit 0; }
@@ -1022,7 +1108,8 @@ jobs:
           gh workflow run build-jail.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
             -f release="$IN_RELEASE" -f cputype="$cp" -f runner="$IN_RUNNER" -f ports="$IN_PORTS" -f force=false \
             -f jobs="$IN_JOBS" -f make_jobs="$IN_MAKE_JOBS" -f configure_check="$IN_CCHECK" -f plan=false -f fork_ref="$IN_FORK_REF" \
-            -f publish="$IN_PUBLISH" -f publish_only="$IN_PUBLISH_ONLY" -f drafts="$IN_DRAFTS" -f continuation="$((n + 1))"
+            -f publish="$IN_PUBLISH" -f publish_only="$IN_PUBLISH_ONLY" -f drafts="$IN_DRAFTS" -f continuation="$((n + 1))" \
+            -f tests="$IN_TESTS" -f split_checks="$IN_SPLIT" -f check_runner="$IN_CHECK_RUNNER" -f tests_ref="$IN_TESTS_REF"
           echo "the next run: build-jail.yml, cputype $cp, continuation $((n + 1))" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
           if [ "$IN_CPUTYPE" = both ] && [ "$LEVEL" = x86-64-v3 ]; then
             echo "x86-64-v3 goes on in the next run: this run stops, so that x86-64-v2 does not start before it"
