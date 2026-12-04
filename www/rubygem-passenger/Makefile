@@ -11,7 +11,7 @@
 # - our gems: ruby34-etc, -logger, -rack, -rackup and -rake of this tree, on lang/ruby34;
 # - CFLAGS and LDFLAGS of the framework to rake too, not CXXFLAGS alone: PassengerAgent a
 #   PIE with BIND_NOW (26.11.2026), checked by tools/hardening-check.sh.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	passenger
 PORTVERSION=	6.2.2

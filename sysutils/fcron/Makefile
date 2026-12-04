@@ -6,7 +6,7 @@
 # the others did is done by post-patch on the texts of 3.4.1, whose lines moved: the
 # readline search of configure without libedit, the default paths of /var in
 # fcron.conf.5 and fcrontab.1, pam_loginuid (Linux) out of files/fcron.pam.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	fcron
 PORTVERSION=	3.4.1

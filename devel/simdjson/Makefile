@@ -8,7 +8,7 @@
 # libsimdjson.so.38 (36 before: www/node24 is built again with it); the test data of
 # simdjson-data at the commit 5.3.0 names in dependencies/CMakeLists.txt, the same as
 # for 5.1.1.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	simdjson
 DISTVERSIONPREFIX=	v

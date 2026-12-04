@@ -3,7 +3,7 @@
 # YAJL 2.1.0, the JSON parser security/modsecurity3 reads request bodies with (aZ,
 # 03.12.2026: ModSecurity for www/nginx-devel), with the fix of CVE-2023-33460 that the
 # official port has not (files/patch-src_yajl__tree.c, its head says from where).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	yajl
 PORTVERSION=	2.1.0

@@ -15,7 +15,7 @@
 # port, as the variants of our other ports. The security fixes of 2.3 after 2.3.21.1
 # as Ubuntu noble and RHEL 10 apply them to their 2.3.21 (aZ, 16.11.2026: the patches
 # on 2.3.21.1): see DOVECOT_CVE_PATCHES.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	dovecot
 DISTVERSION=	2.3.21.1

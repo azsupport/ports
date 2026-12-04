@@ -6,7 +6,7 @@
 # www/npm-node18 (its Makefile says why): the RUN_DEPENDS on node of www/node18 and
 # the prefix node18- written here. node18-yarn and node24-yarn, one of the two
 # (CONFLICTS_INSTALL, the same files).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	yarn
 DISTVERSIONPREFIX=	v

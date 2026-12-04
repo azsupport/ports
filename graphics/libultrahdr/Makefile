@@ -5,7 +5,7 @@
 # official port on mozjpeg of azsupport (not USES=jpeg), with what sharp-libvips sets: no
 # examples (ultrahdr_app), UHDR_ENABLE_HEIF off, the largest dimension 65500; the shared
 # library alone (no static one). LTO (aZ, 18.11.2026 12:29).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	libultrahdr
 PORTVERSION=	2.0.2

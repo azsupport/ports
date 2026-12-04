@@ -26,7 +26,7 @@
 #   system; the allocator of the system (jemalloc of libc), libunwind off (its copy in
 #   MongoDB is for Linux alone: the backtraces with execinfo of the base system), as the
 #   official port.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	mongodb
 DISTVERSIONPREFIX=	r

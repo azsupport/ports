@@ -12,7 +12,7 @@
 # lang/gcc14 the official port takes (USE_GCC: the compiler, gmp, mpfr, mpc and the
 # binutils on a server); libgcc_s.so.1, libtinfow, libcam, libthr and libm of the base
 # system.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	arcconf
 DISTVERSION=	5.12.00.${BUILD}

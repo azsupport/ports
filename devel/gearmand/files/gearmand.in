@@ -28,7 +28,7 @@
 #				--ssl-key ...).
 # gearmand_user (str):		Set to %%USERS%% by default.
 # gearmand_group (str):		Set to %%GROUPS%% by default.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 . /etc/rc.subr
 

@@ -35,7 +35,7 @@
 # getsockname(), getpeername(), recvfrom() and recvmsg() of ext/socket given the whole
 # union_sockaddr, which _FORTIFY_SOURCE=2 of the base system checks, with GCC, by the 16 bytes
 # of its member struct sockaddr: each of these calls would end in __chk_fail() (27.11.2026).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	ruby
 PORTVERSION=	${RUBY_DISTVERSION}
