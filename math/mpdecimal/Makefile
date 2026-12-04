@@ -8,7 +8,7 @@
 # docs/compiler-choice/decision.md of azsupport/azsupport): the CXX of configure, and so its
 # LDXX (CONFIGURE_ENV comes after the CXX of the framework, g++ of bsd.gcc.mk, in the
 # environment of configure: the last one counts). Its Makefiles link libmpdec.so with the -pie
-# of LDFLAGS, which GCC would make a program: Mk/azsupport-gcc-pie.mk leaves it out there
+# of LDFLAGS, which GCC would make a program: the gcc16 of Mk/Uses/azgcc.mk leaves it out there
 # (clang++ leaves it out of libmpdec++.so itself).
 
 AZSUPPORT_OFFICIAL=	math/mpdecimal
@@ -16,5 +16,4 @@ AZSUPPORT_USES=	azgcc
 BUILD_DEPENDS+=	clang${AZSUPPORT_CLANG}:devel/llvm${AZSUPPORT_CLANG}
 CONFIGURE_ENV+=	CXX=${LOCALBASE}/bin/clang++${AZSUPPORT_CLANG}
 
-.include "${.CURDIR:H:H}/Mk/azsupport-gcc-pie.mk"
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"

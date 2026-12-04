@@ -14,11 +14,10 @@
 # of the 5 (all 5 rounds: regexp, string, list, array); expr within the spread. Its shared
 # library is linked by ${CC} ${CFLAGS} ${LDFLAGS} -shared ... ${LDFLAGS} (MAKE_LIB of its
 # tcl.m4): the -pie of the LDFLAGS once more after -shared, a program for GCC (Scrt1.o:
-# undefined reference to main, the build of 02.12.2026); Mk/azsupport-gcc-pie.mk leaves it
+# undefined reference to main, the build of 02.12.2026); the gcc16 of Mk/Uses/azgcc.mk leaves it
 # out there, tclsh8.6 stays a PIE. tclConfig.sh names cc (Mk/azsupport-cc-names.sh).
 
 AZSUPPORT_OFFICIAL=	lang/tcl86
 AZSUPPORT_USES=		azgcc
 
-.include "${.CURDIR:H:H}/Mk/azsupport-gcc-pie.mk"
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"

@@ -27,7 +27,7 @@
 # azsupport/azsupport). C alone: meson asks the C++ compiler for its checks only, no C++ is
 # built, no OpenMP. The programs (gio, gdbus, gsettings ...) PIE as before: meson hands the
 # -pie of LDFLAGS to the link of the libraries too, which GCC would link as programs, and
-# Mk/azsupport-gcc-pie.mk leaves it out there. files/patch-gio_gsocket.c: getsockname() and
+# the gcc16 of Mk/Uses/azgcc.mk leaves it out there. files/patch-gio_gsocket.c: getsockname() and
 # getpeername() of GSocket given the whole union of the address, which _FORTIFY_SOURCE=2
 # of the base system checks, with GCC, by the 16 bytes of its member struct sockaddr.
 
@@ -141,5 +141,4 @@ post-install:
 .endfor
 	${RM} -r ${STAGEDIR}${PREFIX}/libexec/installed-tests
 
-.include "${.CURDIR:H:H}/Mk/azsupport-gcc-pie.mk"
 .include <bsd.port.mk>

@@ -7,12 +7,11 @@
 # lib-bench3.sh of 26.11.2026 found it 2.1% faster with it than with clang 23
 # (docs/compiler-choice/decision.md of azsupport/azsupport); C alone, no OpenMP. meson hands
 # the -pie of LDFLAGS to the link of libfribidi too, which GCC would link as a program:
-# Mk/azsupport-gcc-pie.mk leaves it out there (bin/fribidi stays PIE).
+# the gcc16 of Mk/Uses/azgcc.mk leaves it out there (bin/fribidi stays PIE).
 
 AZSUPPORT_OFFICIAL=	converters/fribidi
 AZSUPPORT_USES=	azgcc
 OPTIONS_EXCLUDE=	TEST
 WITH_LTO=	yes
 
-.include "${.CURDIR:H:H}/Mk/azsupport-gcc-pie.mk"
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"

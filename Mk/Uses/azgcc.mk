@@ -12,8 +12,8 @@
 # Mk/azsupport-official.mk: AZSUPPORT_USES=azgcc, Mk/bsd.overlay.mk); and so the C
 # libraries (aZ, 27.11.2026 10:07: «да»): devel/glib20, graphics/cairo, ftp/curl, and
 # converters/fribidi and math/mpdecimal (its libmpdec; AZSUPPORT_USES=azgcc).
-# Mk/azsupport-gcc-pie.mk for a build that hands the -pie of LDFLAGS to the link of a shared
-# library (meson): GCC would make it a program. With _FORTIFY_SOURCE=2 the <ssp/socket.h> of
+# A build that hands the -pie of LDFLAGS to the link of a shared library (meson) gets it left
+# out there by the wrappers below: GCC would make it a program. With _FORTIFY_SOURCE=2 the <ssp/socket.h> of
 # the base system checks the length of an address by __builtin_object_size(address, 1), which
 # GCC takes for the member of a union (struct sockaddr, 16 bytes), clang through the inline
 # functions of the header for the whole object: getsockname() and the like given a member of
@@ -73,6 +73,22 @@
 #   7.4 within the spread), the CLI the same (an executable: no
 #   interposition); php-src tools/bench.sh, run 42623798085. Nothing of PHP
 #   replaces a function of libphp at load time;
+# - the protections of every link, whatever the build does with LDFLAGS: gcc${AZSUPPORT_GCC}
+#   and g++${AZSUPPORT_GCC} (the names bsd.gcc.mk gives CC and CXX, which configure and the
+#   build find by their PATH) are wrappers in BINARY_LINKDIR, first in that PATH, of those
+#   of lang/gcc${AZSUPPORT_GCC}: -fPIE for a compile with no -f[no-]pic or -f[no-]pie of
+#   its own, -Wl,-z,relro -Wl,-z,now before the flags of a link (a -z norelro or -z lazy of
+#   its own after them wins; none with -r), -pie for the link of a program (not -shared,
+#   -static, -r, -nostdlib, -nostartfiles, -no-pie), and -pie out of a link with -shared:
+#   GCC links the library as a program then ("Scrt1.o: undefined reference to `main'"; meson
+#   and some Makefiles hand the -pie of LDFLAGS to it; the shared objects of prog-bench run
+#   45892530935). The GNU ld of the binutils, with which GCC links, gives no RELRO by default
+#   and GCC no PIE, where clang and lld of the base system give both: lang/perl5.42,
+#   lang/tcl84 and lang/ruby34, whose links take no LDFLAGS, lost RELRO (perl5, tcl84) and
+#   PIE (ruby34) when they moved to GCC 16 (the audit of the packages of 04.12.2026 against
+#   26.11.2026; aZ 04.12.2026 20:14: «конечно чини и сделай так чтобы не повторялось в
+#   будущем и с другими портами и новыми»; the test hardening of the publication checks
+#   every package against the last one);
 # - -std=gnu17 (USE_CSTD, unless the port has one): GCC 15 and later default
 #   to C23, which PHP 7.4 does not build with; gnu17 is the default of the base
 #   clang, so the C is that of the builds with clang;
@@ -123,5 +139,33 @@ CONFIGURE_ENV+=	CC="${CC} -static-libgcc"
 USE_CSTD?=	gnu17
 STRIPBIN=	${STRIP_CMD}
 .export-env STRIPBIN
+_USES_configure+=	165:azgcc-wrappers
+azgcc-wrappers:
+	@${MKDIR} ${BINARY_LINKDIR}
+.    for _t in gcc g++
+	@${PRINTF} '%s\n' '#!/bin/sh' \
+		'# ${_t}${AZSUPPORT_GCC} of lang/gcc${AZSUPPORT_GCC} with the protections of a link (Mk/Uses/azgcc.mk)' \
+		'c= s= n= r= p=' \
+		'for a do' \
+		'    case "$$a" in' \
+		'    -c|-S|-E|-M|-MM) c=1 ;;' \
+		'    -shared) s=1 ;;' \
+		'    -r) r=1 ;;' \
+		'    -static|-static-pie|-nostdlib|-nostartfiles|-no-pie|-nopie) n=1 ;;' \
+		'    -fpic|-fPIC|-fpie|-fPIE|-fno-pic|-fno-PIC|-fno-pie|-fno-PIE|-mcmodel=*) p=1 ;;' \
+		'    esac' \
+		'done' \
+		'if [ -n "$$s" ]; then' \
+		'    for a do shift; [ "$$a" = -pie ] || set -- "$$@" "$$a"; done' \
+		'fi' \
+		'f=' \
+		'[ -n "$$p" ] || f=-fPIE' \
+		'if [ -z "$$c" ] && [ -z "$$r" ]; then' \
+		'    f="$$f -Wl,-z,relro -Wl,-z,now"' \
+		'    [ -n "$$s" ] || [ -n "$$n" ] || f="$$f -pie"' \
+		'fi' \
+		'exec ${LOCALBASE}/bin/${_t}${AZSUPPORT_GCC} $$f "$$@"' > ${BINARY_LINKDIR}/${_t}${AZSUPPORT_GCC}
+	@${CHMOD} 755 ${BINARY_LINKDIR}/${_t}${AZSUPPORT_GCC}
+.    endfor
 .  endif
 .endif
