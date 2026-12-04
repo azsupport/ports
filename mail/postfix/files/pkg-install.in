@@ -1,4 +1,5 @@
 #!/bin/sh
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 # If the POSTFIX_DEFAULT_MTA environment variable is set to YES, it
 # will make the port/package use defaults which make postfix replace

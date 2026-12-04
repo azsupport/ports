@@ -1,3 +1,4 @@
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 The curl patch of curl-impersonate 2.3.3 with the CMake targets OpenSSL::SSL and
 OpenSSL::Crypto made for BoringSSL when it has none (as before). The empty value of a
 QUIC transport parameter of the h3 settings string (ec2a2317f14f), which this file

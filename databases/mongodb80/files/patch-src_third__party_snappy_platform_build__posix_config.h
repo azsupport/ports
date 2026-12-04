@@ -1,3 +1,4 @@
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 --- src/third_party/snappy/platform/build_posix/config.h.orig
 +++ src/third_party/snappy/platform/build_posix/config.h
 @@ -44,13 +44,25 @@

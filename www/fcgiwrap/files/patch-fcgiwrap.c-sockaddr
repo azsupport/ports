@@ -1,3 +1,4 @@
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 The address of the socket of -s zeroed before bind(): its fields the URL does not set
 (sin6_flowinfo and sin6_scope_id of tcp6:, sin_zero of tcp:) are not left to the stack.
 The part of the patch-fcgiwrap.c of the official port (freebsd-ports 7db71032fc) that
