@@ -56,6 +56,7 @@
 #   AZSUPPORT_OUT       where the packages go (default: the current directory)
 #
 # Exit status: 0 built, 1 a part failed or a check of the files, 2 usage.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -113,13 +114,16 @@ R="$work/rust"
 ncpu="$(nproc 2>/dev/null || echo 2)"
 
 say() { printf '[ubuntu/manticore %s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
+copyright="# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)"
 
 opt="${AZSUPPORT_CFLAGS:--O3 -pipe}"
 # shellcheck disable=SC2086
 opt="$(printf '%s\n' $opt | grep -v -e '^-march=' -e '^-fPIC$' | tr '\n' ' ' | sed 's/ *$//')"
-# as tools/ubuntu/build.sh: the level and the two protections; on Debian the defaults of the
-# GCC of Ubuntu 24.04 that the GCC of Debian has not
-cflags="$opt -march=$cputype -fstack-protector-strong -fno-strict-aliasing"
+# as tools/ubuntu/build.sh: the level, the protections (-fno-delete-null-pointer-checks, and
+# -Wformat -Werror=format-security: a printf-like call whose format is not a literal and has no
+# arguments stops the build, as tools/make.conf.in builds the ports); on Debian the defaults of
+# the GCC of Ubuntu 24.04 that the GCC of Debian has not
+cflags="$opt -march=$cputype -fstack-protector-strong -fno-strict-aliasing -fno-delete-null-pointer-checks -Wformat -Werror=format-security"
 [ "$os_id" != debian ] || cflags="$cflags -D_FORTIFY_SOURCE=3 -fstack-clash-protection -fcf-protection"
 ldhard="-Wl,-z,relro,-z,now"
 export CC=gcc CXX=g++
@@ -472,10 +476,14 @@ b_stage() {
     rm -rf "${stage:?}/var" "$stage/run" "$stage$F/etc/manticoresearch" || return 1
     d="$stage$F/share/manticore"
     mkdir -p "$stage$F/etc" "$d/modules" "$d/jieba" "$d/icu" "$stage$F/share/man/man1" || return 1
-    # the sample of the port, with the paths of Linux and the copyright line after its head
+    # the sample of the port, with the paths of Linux; the line of aZsupport.com after its head
+    # where the port has none
     sed -e 's|/var/db/manticore|/var/lib/manticore|g' -e 's|/var/run/manticore|/run/manticore|g' \
         "$port/files/manticore.conf.sample" |
-        awk '!d && !/^#/ { print "# aZsupport.com, https://azsupport.com"; d = 1 } { print }' > "$stage$F/etc/manticore.conf.sample" || return 1
+        awk -v cr="$copyright" -v have="$(grep -c 'aZsupport\.com' "$port/files/manticore.conf.sample")" \
+            'have == 0 && !d && !/^#/ { print cr; d = 1 } { print }' > "$stage$F/etc/manticore.conf.sample" || return 1
+    grep -q 'aZsupport\.com, https://azsupport\.com' "$stage$F/etc/manticore.conf.sample" ||
+        { echo "== manticore.conf.sample: no line of aZsupport.com"; return 1; }
     grep -q -e '/var/db/' -e '/var/run/' "$stage$F/etc/manticore.conf.sample" &&
         { echo "== manticore.conf.sample: a path of FreeBSD left: $(grep -e '/var/db/' -e '/var/run/' "$stage$F/etc/manticore.conf.sample")"; return 1; }
     c="$work/manticore-cache/$(uname -s | tr 'A-Z' 'a-z')-$(uname -m)"
