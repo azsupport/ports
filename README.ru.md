@@ -961,7 +961,9 @@ env AZSUPPORT_CONFIGURE_CHECK=1 sh tools/build.sh --force
   переиспользуется, когда оно на этом коммите (`AZSUPPORT_PORTSDIR`: дерево берётся как есть,
   с предупреждением, если оно на другом коммите), это дерево — `OVERLAYS` поверх него;
 - `work/make.conf` из [`tools/make.conf.in`](tools/make.conf.in) — make.conf серверов
-  aZ в стиле style.Makefile(5) (`CPUTYPE` уровня, `CFLAGS=-O3 -pipe -fno-strict-aliasing`,
+  aZ и aZBSD в стиле style.Makefile(5), в трёх частях (`tools/make-conf.sh`): 1 — мир, ядро
+  и порты; 2 — только мир и ядро; 3 — только порты, их читает `AZBSD_BUILD` (здесь `ports`;
+  правка части 3 пересобирает порты, а не мир, части 2 — мир, а не порты) (`CPUTYPE` уровня, `CFLAGS=-O3 -pipe -fno-strict-aliasing`,
   защиты фреймворка — как в базе FreeBSD 15.1 и больше (aZ, 25.11.2026):
   `SSP_CFLAGS=-fstack-protector-strong -fstack-clash-protection`, `WITH_PIE`, `WITH_RELRO`,
   `WITH_BIND_NOW`, `WITH_FORTIFY` (`-D_FORTIFY_SOURCE=2`), те же флаги в `tools/*-build.sh`; без
@@ -1068,7 +1070,8 @@ env AZSUPPORT_CONFIGURE_CHECK=1 sh tools/build.sh --force
 `policy.xml` из `graphics/ImageMagick7`), makefile из `Mk/` этого дерева, которые он
 читает (`Mk/bsd.overlay.mk`;
 `Mk/Uses/php.mk` — только у портов PHP), официального коммита, уровня,
-`tools/make.conf.in` и способа сборки (`builder chroot`: каждый порт в своём chroot; ради
+частей 1 и 3 и путей `tools/make.conf.in` (не части 2, только мира и ядра, и не
+комментариев) и способа сборки (`builder chroot`: каждый порт в своём chroot; ради
 этого все порты один раз пересобраны, 11.11.2026), и `azsupport_hash` каждого порта этого
 дерева, который ему нужен (но не инструмента сборки, который он получает официальным,
 `AZSUPPORT_TOOLS_OFFICIAL`: официальный коммит уже в его хеше). Порт, чей пакет в репозитории
@@ -1314,7 +1317,8 @@ main — это релиз с кэшем прошлого прогона, опу
   сборка ([Версии и пересборки](#версии-и-пересборки)).
 - Пакеты сейчас собираются `make package` в ВМ;
   [poudriere](https://github.com/freebsd/poudriere) — потом, на сборочном сервере
-  FreeBSD: он собирает оверлей сам, а первая часть `tools/make.conf.in` — его make.conf.
+  FreeBSD: он собирает оверлей сам, а части 1, 2 и 3 `tools/make.conf.in`
+  (`tools/make-conf.sh conf <уровень>`) — его make.conf.
 
 ## Авторы и лицензии
 
