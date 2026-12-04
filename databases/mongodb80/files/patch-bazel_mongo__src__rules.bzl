@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- bazel/mongo_src_rules.bzl.orig	2026-08-11 19:14:56 UTC
 +++ bazel/mongo_src_rules.bzl
 @@ -269,6 +269,9 @@ def force_includes_hdr(package_name, name):

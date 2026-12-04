@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- Documentation/Makefile.orig	2025-06-16 05:42:57 UTC
 +++ Documentation/Makefile
 @@ -144,11 +144,11 @@ DOC_MAN7 = $(patsubst %.adoc,%.7,$(filter $(MAN_FILTER

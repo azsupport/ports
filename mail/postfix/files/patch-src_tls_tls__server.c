@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/tls/tls_server.c.orig	2020-07-25 23:49:16 UTC
 +++ src/tls/tls_server.c
 @@ -502,7 +502,9 @@ TLS_APPL_STATE *tls_server_init(const TLS_SERVER_INIT_

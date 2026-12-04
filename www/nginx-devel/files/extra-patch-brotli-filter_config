@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- filter/config.orig	2023-10-09 06:44:27 UTC
 +++ filter/config
 @@ -42,33 +42,16 @@ ngx_module_name=ngx_http_brotli_filter_module

@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- gio/gunixmount.c.orig	2014-09-21 13:00:08.875162804 +0200
 +++ gio/gunixmount.c	2014-09-21 13:00:14.327163623 +0200
 @@ -353,12 +353,17 @@

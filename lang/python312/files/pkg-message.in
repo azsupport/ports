@@ -1,4 +1,5 @@
 [
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 { type: install
   message: <<EOM
 Note that some standard Python modules are provided as separate ports

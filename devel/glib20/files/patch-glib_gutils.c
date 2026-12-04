@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- glib/gutils.c.orig	2020-12-17 11:47:11 UTC
 +++ glib/gutils.c
 @@ -2500,7 +2500,7 @@ g_build_system_data_dirs (void)

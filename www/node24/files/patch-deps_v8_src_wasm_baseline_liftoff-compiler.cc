@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- deps/v8/src/wasm/baseline/liftoff-compiler.cc.orig	2026-09-08 00:10:01 UTC
 +++ deps/v8/src/wasm/baseline/liftoff-compiler.cc
 @@ -1140,6 +1140,7 @@ class LiftoffCompiler {

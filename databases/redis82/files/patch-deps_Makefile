@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- deps/Makefile.orig	2025-08-04 11:05:03 UTC
 +++ deps/Makefile
 @@ -110,7 +110,7 @@ else

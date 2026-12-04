@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 Enable support for .init_array and .fini_array, which FreeBSD supports
 since commit 83aa9cc00c2d83d05a0efe7a1496d8aab4a153bb in the src
 repository.

@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- phar.c.orig	2016-06-22 01:50:40 UTC
 +++ phar.c
 @@ -3630,7 +3630,7 @@ static const zend_module_dep phar_deps[]

@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- bazel/install_rules/install_rules.bzl.orig	2026-08-11 19:14:56 UTC
 +++ bazel/install_rules/install_rules.bzl
 @@ -103,7 +103,8 @@ def get_constraints(ctx):

@@ -1,4 +1,5 @@
 [
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 { type: install
   message: <<EOM
 Refer to the cpu-microcode-rc installation notes to enable AMD microcode

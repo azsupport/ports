@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- include/libiberty.h.orig	2026-04-30 08:33:28 UTC
 +++ include/libiberty.h
 @@ -217,7 +217,7 @@ extern int mkstemps(char *, int);

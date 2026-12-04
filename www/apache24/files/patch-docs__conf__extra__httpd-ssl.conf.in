@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- docs/conf/extra/httpd-ssl.conf.in.orig	2015-05-27 18:59:59 UTC
 +++ docs/conf/extra/httpd-ssl.conf.in
 @@ -124,8 +124,8 @@ SSLSessionCacheTimeout  300

@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- support/apxs.in.orig	2013-12-26 18:01:53 UTC
 +++ support/apxs.in
 @@ -636,7 +636,13 @@ if ($opt_i or $opt_e) {

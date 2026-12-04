@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 # Original upstream implementation:
 #   https://jira.mongodb.org/browse/SERVER-81797
 # Attempt to upstream this patch:

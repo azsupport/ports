@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- docs/conf/extra/httpd-userdir.conf.in.orig	2011-06-06 21:40:41 UTC
 +++ docs/conf/extra/httpd-userdir.conf.in
 @@ -9,6 +9,8 @@

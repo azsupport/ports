@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/Makefile.orig	2025-08-04 11:05:03 UTC
 +++ src/Makefile
 @@ -67,7 +67,7 @@ endif

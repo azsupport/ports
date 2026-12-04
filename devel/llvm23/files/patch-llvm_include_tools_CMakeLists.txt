@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- llvm/tools/CMakeLists.txt.orig
 +++ llvm/tools/CMakeLists.txt
 @@ -29,7 +29,6 @@

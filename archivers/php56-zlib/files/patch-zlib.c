@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- zlib.c.orig	2016-06-22 01:50:40 UTC
 +++ zlib.c
 @@ -977,6 +977,7 @@ static PHP_MSHUTDOWN_FUNCTION(zlib)

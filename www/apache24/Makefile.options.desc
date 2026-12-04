@@ -1,6 +1,7 @@
 # vim: syntax=make ts=8 noet
 # =====================================
 # OPTIONS HEADING
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 PROXY_DESC=			Build enabled PROXY modules
 SESSION_DESC=			Build enabled SESSION modules
 DEFAULT_MPM_DESC=		The default MPM module

@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- Makefile.frag.orig	2020-03-23 21:54:17 UTC
 +++ Makefile.frag
 @@ -1,5 +1,5 @@

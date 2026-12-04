@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- common.gypi.orig	2023-09-18 05:18:10 UTC
 +++ common.gypi
 @@ -426,7 +426,7 @@

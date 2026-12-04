@@ -1,2 +1,3 @@
 #!/bin/sh
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 rm -rf %%MRTG_RUNDIR%% 
