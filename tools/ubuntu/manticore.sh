@@ -383,6 +383,11 @@ b_manticore_src() {
 # layout is that of the packages of Manticore)
 b_manticore() {
     d="$ms/freebsd-deps"
+    # the programs export their symbols (CMAKE_ENABLE_EXPORTS of upstream, for the plugins):
+    # not those of the libraries of $P, which would stand in for the libraries of the system
+    # that a library loaded with them takes (the zstd of the libcrypto of Debian 13 and of
+    # libcurl, run 47435411300)
+    LDFLAGS="$ldhard -Wl,--exclude-libs=libzstd.a:libexpat.a:libicuuc.a:libicudata.a" \
     COLUMNAR_LOCATOR="SOURCE_DIR $d/columnar" CMAKE_POLICY_VERSION_MINIMUM=3.5 \
     cmake -S "$ms" -B "$mb" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$F" -DDISTR=azsupport \
         -DBUILD_TESTING=OFF \
@@ -547,6 +552,12 @@ check_bins() {
     for m in libgalera_manticore lib_manticore_columnar lib_manticore_columnar_avx2 lib_manticore_secondary \
         lib_manticore_secondary_avx2 lib_manticore_knn lib_manticore_knn_avx2 lib_manticore_knn_embeddings; do
         [ -f "$stage$F/share/manticore/modules/$m.so" ] || echo "share/manticore/modules/$m.so: missing" >> "$res/bins-bad.txt"
+    done
+    # the libraries of $P inside the programs, not exported by them (--exclude-libs)
+    for b in searchd indexer; do
+        x="$(readelf --dyn-syms -W "$stage$F/bin/$b" | awk '$7 != "UND" { print $8 }' |
+            grep -E '^(ZSTD_|ZDICT_|XML_|u_[A-Za-z_]+_[0-9]+$|ucol_|ubrk_|icudt)' | head -n 5 | tr '\n' ' ')"
+        [ -z "$x" ] || echo "$b exports symbols of zstd, expat or ICU: $x" >> "$res/bins-bad.txt"
     done
     # what searchd says of itself and of the libraries of columnar (they run on this CPU:
     # the check above; the _avx2 ones where it has AVX2)
