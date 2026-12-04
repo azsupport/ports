@@ -29,6 +29,9 @@
 #     and BIND_NOW (-Wl,-z,relro,-z,now), libgalera too; on Debian also the defaults of
 #     the GCC of Ubuntu 24.04 (-D_FORTIFY_SOURCE=3, -fstack-clash-protection,
 #     -fcf-protection), as there;
+#   - after the patches of the ports, those of tools/ubuntu/manticore/<line>-<tree>-*.patch,
+#     what GCC needs and the clang of the port does not: 14-columnar-knn-quantizer.patch (the
+#     fix of upstream 4277f4a, in the columnar of the line 32: an __m256i kept in an __m256);
 #   - the embeddings with the Rust of lang/rust (1.99.1, from static.rust-lang.org), the
 #     crates of their Cargo.lock from crates.io and git (cargo checks their sums), with
 #     -C target-cpu of the level;
@@ -259,12 +262,16 @@ gh_tuples() {
         gh_fetch "$d_" "$a_" "$p_" "$g_" "$s_/$sub_" || return 1
     done
 }
-# port_patches <port> <source tree>: files/patch-* of the port (-p0, as the ports framework)
+# port_patches <port> <source tree> [<patches of Linux>...]: files/patch-* of the port (-p0,
+# as the ports framework), then those of tools/ubuntu/manticore/<line>-<tree>-*.patch (what
+# the GCC of Linux needs and the clang of the port does not: a fix of upstream after the
+# release, each with its origin on top)
 port_patches() {
-    for p_ in "$1"/files/patch-*; do
+    pp_="$1"; ps_="$2"; shift 2
+    for p_ in "$pp_"/files/patch-* "$@"; do
         [ -f "$p_" ] || continue
         echo "== ${p_#"$tree/"}"
-        patch -p0 -N -s -d "$2" < "$p_" || { echo "== ${p_##*/} does not apply"; return 1; }
+        patch -p0 -N -s -d "$ps_" < "$p_" || { echo "== ${p_##*/} does not apply"; return 1; }
     done
 }
 
@@ -360,7 +367,7 @@ b_manticore_src() {
     gh_fetch "$port/distinfo" "$mc_acc" "$mc_proj" "$mc_ver" "$ms" || return 1
     # shellcheck disable=SC2086
     gh_tuples "$port/distinfo" "$ms" $mc_tuples || return 1
-    port_patches "$port" "$ms" || return 1
+    port_patches "$port" "$ms" "$here"/manticore/"$line"-manticore-*.patch || return 1
     # the post-patch of the port: the version in src/sphinxversion.h.in, galera from the
     # sources here, RE2 patched by the patch of Manticore (is_patched.txt: done)
     sed -i "s|^#define VERNUMBERS \"0\\.0\\.0\"\$|#define VERNUMBERS \"$mc_ver\"|" "$ms/src/sphinxversion.h.in" &&
@@ -405,8 +412,10 @@ b_manticore() {
         -DFETCHCONTENT_SOURCE_DIR_ROARING="$d/roaring" \
         -DFETCHCONTENT_SOURCE_DIR_STEMMER="$d/stemmer" \
         -DFETCHCONTENT_SOURCE_DIR_UNI-ALGO="$d/uni-algo" || return 1
-    # what cmake found: zstd and expat linked (not loaded), libcurl and MySQL loaded
-    grep -E '^(DL_[A-Z]+|[A-Z]+_LIB|WITH_[A-Z_]+|ICU_UC_LIBRARY_RELEASE|ZSTD_LINK_LIBRARIES|EXPAT_LIBRARY|Boost_DIR|OPENSSL_SSL_LIBRARY):' "$mb/CMakeCache.txt" | sort
+    # what cmake found: zstd and expat linked (not loaded), libcurl and MySQL loaded; into the
+    # summary (b_cmake_facts)
+    grep -E '^(DL_[A-Z]+|[A-Z]+_LIB|WITH_[A-Z_]+|ICU_UC_LIBRARY_RELEASE|ZSTD_LINK_LIBRARIES|EXPAT_LIBRARY|Boost_DIR|OPENSSL_SSL_LIBRARY):' "$mb/CMakeCache.txt" |
+        sort | tee "$res/manticore-cmake.txt"
     CMAKE_POLICY_VERSION_MINIMUM=3.5 cmake --build "$mb" -j "$ncpu" || return 1
     DESTDIR="$stage" cmake --install "$mb" --strip
 }
@@ -419,7 +428,7 @@ b_columnar_src() {
     gh_fetch "$cport/distinfo" "$col_acc" "$col_proj" "$col_tag" "$cs" || return 1
     # shellcheck disable=SC2086
     gh_tuples "$cport/distinfo" "$cs" $col_tuples || return 1
-    port_patches "$cport" "$cs" || return 1
+    port_patches "$cport" "$cs" "$here"/manticore/"$line"-columnar-*.patch || return 1
     sed -i "s|^project ( columnar VERSION 0\\.0\\.0 )|project ( columnar VERSION ${col_ver%%-*} )|" "$cs/CMakeLists.txt" &&
         grep -q "^project ( columnar VERSION ${col_ver%%-*} )" "$cs/CMakeLists.txt" ||
         { echo "== columnar: no project VERSION ${col_ver%%-*} in CMakeLists.txt"; return 1; }
@@ -573,8 +582,8 @@ manifest() {
         awk '!/^#/ && NF >= 5 { printf "  %-12s %-8s %s sha256 %s\n", $1, $2, $3, $4 }' "$conf"
         echo "The crates of the embeddings (Cargo.lock): $(wc -l < "$work/crates.txt"), in share/licenses/manticore$line-columnar/crates.txt"
         echo
-        echo "Patches (those of the ports, -p0):"
-        for p in "$port"/files/patch-* "$cport"/files/patch-*; do
+        echo "Patches (those of the ports, then those of Linux, -p0):"
+        for p in "$port"/files/patch-* "$cport"/files/patch-* "$here"/manticore/"$line"-*.patch; do
             [ -f "$p" ] && echo "  ${p#"$tree/"}: $(head -n 1 "$p" | cut -c 1-140)"
         done
         echo "  and the post-patch of the ports: VERNUMBERS $mc_ver, columnar VERSION ${col_ver%%-*}, RE2 with libre2.patch of Manticore"
@@ -594,6 +603,7 @@ rc=0
 for p in rust zstd expat icu xxhash oniguruma manticore_src manticore columnar_src columnar stage; do
     if ! part "$p" "b_$p"; then rc=1; break; fi
 done
+[ ! -s "$res/manticore-cmake.txt" ] || sed 's/^/cmake:    /' "$res/manticore-cmake.txt" >> "$res/summary.txt"
 if [ "$rc" = 0 ]; then
     manifest
     check_bins
