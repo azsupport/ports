@@ -111,8 +111,10 @@ bfail() {
     case "$_bv" in *-nnpc)
         case " $variants_all " in *" $_bv "*)
             if [ "$_bv" != "$base" ]; then
-                { echo; echo "the lines of format-security of ${2##*/} ($(grep -c 'format-security' "$2") lines):"; echo '```'
-                    grep -n 'format-security' "$2" | head -n 12 | cut -c1-400; echo '```'; } >> "$out"
+                # the diagnostics ([-Werror=format-security] of GCC, [-Werror,-Wformat-security] of
+                # clang), not the command lines with the flag
+                { echo; echo "the errors of format-security in ${2##*/} ($(grep -c -E '\[-W[^]]*format-security\]' "$2") lines):"; echo '```'
+                    grep -n -B 2 -E '\[-W[^]]*format-security\]' "$2" | head -n 36 | cut -c1-400; echo '```'; } >> "$out"
                 variants="$(echo " $variants " | sed "s/ $_bv / /" | sed 's/^ *//; s/ *$//')"
                 say "FAIL: $1 (${2##*/}): the group goes on without $_bv"
                 return 1
