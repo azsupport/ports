@@ -37,7 +37,9 @@
 #    Not while a run of build-jail.yml of main is queued or running (a new run in its
 #    concurrency group would cancel a pending one; the next check starts it), not again
 #    after a run it started for the same commit of the ports runs or succeeded, nor
-#    after 3 of them failed.
+#    after 3 of them failed. Its runs are the runs of github-actions[bot] created while a
+#    run of yt-dlp-update.yml went: gallery-dl-update.yml and the next runs build-jail.yml
+#    starts itself are of that bot too.
 #
 # Usage: sh tools/ytdlp-update.sh [--dry-run] [--pretend <version>] [--pretend-ejs <version>]
 #   --dry-run          the update with its checks, the diff of its commit and the build
@@ -213,8 +215,20 @@ build_check() {
         [(.id | tostring), .status, (.conclusion // ""), (.created_at | fromdateiso8601 | tostring),
          (.triggering_actor.login // .actor.login // "")] | join("|")' > "$w/runs" 2> "$w/err" ||
         { warn "the runs of build-jail.yml: the API failed ($(tail -n 1 "$w/err")): no build now, the next check"; return 0; }
+    # the runs of this workflow on main: created (s)|ended (s; empty while it goes)
+    if ! gh api "repos/$repo/actions/workflows/yt-dlp-update.yml/runs?branch=main&per_page=100" --jq '.workflow_runs[] |
+        [(.created_at | fromdateiso8601 | tostring), (if .status == "completed" then (.updated_at | fromdateiso8601 | tostring) else "" end)] | join("|")' \
+        > "$w/own" 2> "$w/err"; then
+        warn "the runs of yt-dlp-update.yml: the API failed ($(tail -n 1 "$w/err")): no build now, the next check"
+        return 0
+    fi
     busy="$(awk -F'|' '$2 != "completed" { print $1 " (" $2 ")"; exit }' "$w/runs")"
-    mine="$(awk -F'|' -v s="$since" '$5 == "github-actions[bot]" && $4 >= s' "$w/runs")"
+    # its runs: those of the bot after the last change of the ports, created while a run of
+    # this workflow went (to its end and 2 minutes more): gallery-dl-update.yml and the next
+    # runs of build-jail.yml start runs as the same bot
+    mine="$(awk -F'|' -v s="$since" -v now="$(date +%s)" '
+        FILENAME == ARGV[1] { n++; b[n] = $1; e[n] = ($2 == "" ? now : $2) + 120; next }
+        $5 == "github-actions[bot]" && $4 >= s { for (i = 1; i <= n; i++) if ($4 >= b[i] && $4 <= e[i]) { print; next } }' "$w/own" "$w/runs")"
     ok="$(printf '%s\n' "$mine" | awk -F'|' '$2 == "completed" && $3 == "success" { print $1; exit }')"
     nmine="$(printf '%s\n' "$mine" | grep -c '|')"
     burl="${GITHUB_SERVER_URL:-https://github.com}/$repo/actions/runs"
@@ -392,6 +406,9 @@ else
     sh tools/check-tree-ci.sh "$release" x86-64-v3 > "$w/check-tree.log" 2>&1
 fi
 rc=$?
+# tools/check-tree-ci.sh writes its lines into check-tree.txt of the tree too: back as it is
+# committed, so that a pull --rebase below finds no change
+git checkout -q -- check-tree.txt 2> /dev/null
 for o in www/yt-dlp www/py-yt-dlp-ejs; do
     l="$(grep -E "^[A-Z]+ +$o:" "$w/check-tree.log")"
     [ -n "$l" ] && line "- tools/check-tree.sh: $l"
