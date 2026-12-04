@@ -1,0 +1,38 @@
+#!/bin/sh
+# postinst of @PKG@: the user manticore and its directories, the config made from
+# manticore.conf.sample when there is none, systemd told of the units. The searchd of the
+# units are not enabled or started on install; an upgrade restarts those that run.
+# aZsupport.com, https://azsupport.com
+set -e
+c=/usr/local/etc/manticore.conf
+case "$1" in
+    configure)
+        getent group manticore > /dev/null || groupadd --system manticore
+        getent passwd manticore > /dev/null ||
+            useradd --system --gid manticore --home-dir /var/lib/manticore --no-create-home \
+                --shell /usr/sbin/nologin --comment "Manticore Search" manticore
+        install -d -o manticore -g manticore -m 750 /var/lib/manticore /var/log/manticore
+        if [ ! -e "$c" ]; then
+            cp "$c.sample" "$c"
+            echo "@PKG@: $c made from $c.sample"
+        fi
+        if [ -d /run/systemd/system ]; then
+            systemctl daemon-reload || :
+            [ -z "$2" ] || systemctl try-restart manticore.service 'manticore@*.service' || :
+        fi
+        if [ -z "$2" ]; then
+            cat <<'EOM'
+Manticore Search @LINE@ (searchd) in /usr/local:
+- the config: /usr/local/etc/manticore.conf (made from manticore.conf.sample: RT mode, on
+  127.0.0.1 only; data /var/lib/manticore, logs /var/log/manticore);
+- the service: systemctl enable --now manticore (more searchd: manticore@<name>, each
+  with /usr/local/etc/manticore-<name>.conf and pid_file /run/manticore/<name>.pid);
+- the columnar storage, secondary indexes and vector search (KNN, auto embeddings):
+  apt-get install @PKG@-columnar;
+- Buddy (fuzzy search, autocomplete, SHOW QUERIES and more) is not packaged: searchd logs
+  "[BUDDY] ... disabled" and works without it.
+EOM
+        fi
+        ;;
+esac
+exit 0

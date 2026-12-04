@@ -1,0 +1,37 @@
+# searchd of @PKG@ with /usr/local/etc/manticore.conf (made from manticore.conf.sample on
+# install: RT mode, on 127.0.0.1 only; data /var/lib/manticore, logs /var/log/manticore).
+# Not enabled on install: systemctl enable --now manticore. More searchd, each with a
+# config of its own: manticore@<name>.service.
+# aZsupport.com, https://azsupport.com
+
+[Unit]
+Description=Manticore Search
+Documentation=https://manual.manticoresearch.com/ man:searchd(1)
+After=network.target remote-fs.target nss-lookup.target
+
+[Service]
+Type=forking
+User=manticore
+Group=manticore
+RuntimeDirectory=manticore
+RuntimeDirectoryPreserve=yes
+StateDirectory=manticore
+StateDirectoryMode=0750
+LogsDirectory=manticore
+LogsDirectoryMode=0750
+# PIDFile is the pid_file of the config: with another one the start would wait for it
+ExecStartPre=/bin/grep -Eq "^[[:space:]]*pid_file[[:space:]]*=[[:space:]]*/run/manticore/searchd[.]pid[[:space:]]*$$" /usr/local/etc/manticore.conf
+ExecStart=/usr/local/bin/searchd --config /usr/local/etc/manticore.conf
+ExecStop=/usr/local/bin/searchd --config /usr/local/etc/manticore.conf --stopwait
+ExecReload=/bin/kill -HUP $MAINPID
+PIDFile=/run/manticore/searchd.pid
+KillMode=process
+KillSignal=SIGTERM
+SendSIGKILL=no
+Restart=on-failure
+TimeoutStartSec=infinity
+LimitNOFILE=65536
+LimitMEMLOCK=infinity
+
+[Install]
+WantedBy=multi-user.target

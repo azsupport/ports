@@ -1,0 +1,37 @@
+# One more searchd of @PKG@, with /usr/local/etc/manticore-<name>.conf, as a profile of the
+# rc.d script of the FreeBSD port: systemctl enable --now manticore@<name>. Its config has
+# ports, data_dir, log and query_log of its own, and pid_file = /run/manticore/<name>.pid
+# (PIDFile of this unit).
+# aZsupport.com, https://azsupport.com
+
+[Unit]
+Description=Manticore Search (%i)
+Documentation=https://manual.manticoresearch.com/ man:searchd(1)
+After=network.target remote-fs.target nss-lookup.target
+
+[Service]
+Type=forking
+User=manticore
+Group=manticore
+RuntimeDirectory=manticore
+RuntimeDirectoryPreserve=yes
+StateDirectory=manticore
+StateDirectoryMode=0750
+LogsDirectory=manticore
+LogsDirectoryMode=0750
+# PIDFile is the pid_file of the config: with another one the start would wait for it
+ExecStartPre=/bin/grep -Eq "^[[:space:]]*pid_file[[:space:]]*=[[:space:]]*/run/manticore/%i[.]pid[[:space:]]*$$" /usr/local/etc/manticore-%i.conf
+ExecStart=/usr/local/bin/searchd --config /usr/local/etc/manticore-%i.conf
+ExecStop=/usr/local/bin/searchd --config /usr/local/etc/manticore-%i.conf --stopwait
+ExecReload=/bin/kill -HUP $MAINPID
+PIDFile=/run/manticore/%i.pid
+KillMode=process
+KillSignal=SIGTERM
+SendSIGKILL=no
+Restart=on-failure
+TimeoutStartSec=infinity
+LimitNOFILE=65536
+LimitMEMLOCK=infinity
+
+[Install]
+WantedBy=multi-user.target

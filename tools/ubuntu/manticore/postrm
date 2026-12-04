@@ -1,0 +1,13 @@
+#!/bin/sh
+# postrm of @PKG@: systemd told that the units are gone. The data (/var/lib/manticore),
+# the logs (/var/log/manticore), a changed config and the user manticore stay, on a purge too.
+# aZsupport.com, https://azsupport.com
+set -e
+case "$1" in
+    remove|purge)
+        if [ -d /run/systemd/system ]; then
+            systemctl daemon-reload || :
+        fi
+        ;;
+esac
+exit 0
