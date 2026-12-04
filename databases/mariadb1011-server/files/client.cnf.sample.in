@@ -1,5 +1,6 @@
 # Options specific to client applications, see
 # https://mariadb.com/kb/en/configuring-mariadb-with-option-files/#client-option-groups
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 # Options specific to all client programs
 [client]

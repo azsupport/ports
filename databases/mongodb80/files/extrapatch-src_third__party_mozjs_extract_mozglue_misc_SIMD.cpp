@@ -1,3 +1,4 @@
+# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 The AVX2 variants of memchr of SpiderMonkey by the x86-64 level of the build, not
 by the CPU at run time (aZ, 18.11.2026: «а зачем нам делать автоматический вариант
 если у нас и так две сборки будут v2 и v3?»): with -march=x86-64-v3 (__AVX2__)
