@@ -505,7 +505,7 @@ cmd_build() {
             echo "run=${GITHUB_RUN_ID:-0}"; echo "attempt=${GITHUB_RUN_ATTEMPT:-1}"; echo "level=$level"
             echo "ref=${GITHUB_REF_NAME:-}"; echo "sha=${GITHUB_SHA:-}"
             echo "repo=$repo_real"; echo "world=$AZSUPPORT_WORLD"
-            echo "world_stamp=$(cut -d ' ' -f 1-3 "$AZSUPPORT_WORLD/.az-world" 2> /dev/null)"
+            echo "world_stamp=$(sed -n '1s/ [^ ]*$//p' "$AZSUPPORT_WORLD/.az-world" 2> /dev/null)"
             echo "tests_commit=$tc"; echo "tests=$run2"; echo "partial=${AZSUPPORT_PORTS:+1}"
         } > "$H/request.new" && mv "$H/request.new" "$H/request" &&
             gh workflow run checks-jail.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
@@ -614,7 +614,7 @@ cmd_part() {
     names="$(val tests)"
     tpart="AZSUPPORT_TESTS_PARTIAL=$(val partial | tr -cd 1) "
     if [ ! -f "$crepo/meta.conf" ] || [ ! -x "$AZSUPPORT_WORLD/bin/sh" ] ||
-        [ "$(cut -d ' ' -f 1-3 "$AZSUPPORT_WORLD/.az-world" 2> /dev/null)" != "$(val world_stamp)" ]; then
+        [ "$(sed -n '1s/ [^ ]*$//p' "$AZSUPPORT_WORLD/.az-world" 2> /dev/null)" != "$(val world_stamp)" ]; then
         echo "::error title=checks::the repository or the world of the level of $hn is not in this jail as the build has it: the build takes the part itself"
         return 1
     fi
