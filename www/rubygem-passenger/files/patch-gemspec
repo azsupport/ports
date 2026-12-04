@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 % sed -i .orig 's|"src/cxx_supportlib/vendor-copy/utf8[^"]*".freeze, ||g' passenger.gemspec
 
 --- passenger.gemspec.orig	2026-11-12 17:10:11 UTC

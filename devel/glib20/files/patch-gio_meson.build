@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- gio/meson.build.orig	2025-04-03 14:38:51 UTC
 +++ gio/meson.build
 @@ -971,7 +971,7 @@ else

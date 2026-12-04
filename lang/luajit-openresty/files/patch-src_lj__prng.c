@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/lj_prng.c.orig	2021-11-17 04:07:33 UTC
 +++ src/lj_prng.c
 @@ -109,6 +109,7 @@ static PRGR libfunc_rgr;

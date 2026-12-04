@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 Index: modules/md/md_crypt.c
 --- modules/md/md_crypt.c.orig
 +++ modules/md/md_crypt.c

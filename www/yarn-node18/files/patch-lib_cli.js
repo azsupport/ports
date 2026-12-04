@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- lib/cli.js.orig	2020-03-09 15:51:47 UTC
 +++ lib/cli.js
 @@ -56939,10 +56939,10 @@ function getRcConfigForFolder(cwd) {

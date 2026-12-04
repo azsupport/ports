@@ -5,6 +5,7 @@
 // understand the hairy details of how DNS works.  Even with
 // simple mistakes, you can break connectivity for affected parties,
 // or cause huge amounts of useless Internet traffic.
+// From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 
 options {
 	// All file and path names are relative to the chroot directory,

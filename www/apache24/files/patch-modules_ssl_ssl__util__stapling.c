@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- modules/ssl/ssl_util_stapling.c.orig	2017-07-06 21:11:28 UTC
 +++ modules/ssl/ssl_util_stapling.c
 @@ -91,7 +91,7 @@ static X509 *stapling_get_issuer(modssl_

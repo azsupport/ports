@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/lj_ccallback.c.orig	2021-11-17 04:07:33 UTC
 +++ src/lj_ccallback.c
 @@ -20,6 +20,7 @@

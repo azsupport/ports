@@ -13,6 +13,7 @@
 # OpenBSD regex       REGEX
 # pyyaml tests        MIT
 # md5 contributions   PD
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 
 LICENSE=	BSD3CLAUSE LLVM LLVM2 MIT PD REGEX
 LICENSE_COMB=	multi

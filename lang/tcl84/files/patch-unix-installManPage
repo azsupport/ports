@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- installManPage.orig	2013-01-15 15:25:35.000000000 +0100
 +++ installManPage	2013-01-15 15:25:50.000000000 +0100
 @@ -52,7 +52,7 @@

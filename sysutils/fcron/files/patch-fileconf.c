@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 We don't need to fflush the file, since it is opened read-only.
 
 --- fileconf.c.orig	2016-06-26 17:42:39 UTC

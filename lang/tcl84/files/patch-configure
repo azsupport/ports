@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- configure.orig	2013-05-28 17:05:26.000000000 +0200
 +++ configure	2013-06-03 14:49:34.000000000 +0200
 @@ -2589,7 +2589,7 @@

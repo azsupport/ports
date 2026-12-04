@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- support/envvars-std.in.orig	2012-03-08 16:10:51 UTC
 +++ support/envvars-std.in
 @@ -26,3 +26,10 @@ fi

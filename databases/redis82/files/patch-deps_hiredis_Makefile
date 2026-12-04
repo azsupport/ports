@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- deps/hiredis/Makefile.orig	2025-08-04 11:05:03 UTC
 +++ deps/hiredis/Makefile
 @@ -15,7 +15,7 @@ HIREDIS_SONAME=$(shell grep HIREDIS_SONAME hiredis.h |

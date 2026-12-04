@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- bazel/platforms/local_config_platform.bzl.orig	2026-08-11 19:14:56 UTC
 +++ bazel/platforms/local_config_platform.bzl
 @@ -18,8 +18,10 @@ def _setup_local_config_platform(ctx):

@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- compiler-rt/lib/profile/InstrProfilingPlatformLinux.c.orig
 +++ compiler-rt/lib/profile/InstrProfilingPlatformLinux.c
 @@ -17,6 +17,10 @@

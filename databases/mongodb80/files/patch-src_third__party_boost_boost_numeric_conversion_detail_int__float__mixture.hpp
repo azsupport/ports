@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/third_party/boost/boost/numeric/conversion/detail/int_float_mixture.hpp.orig	2026-10-24 21:11:49 UTC
 +++ src/third_party/boost/boost/numeric/conversion/detail/int_float_mixture.hpp
 @@ -16,15 +16,15 @@

@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 # https://github.com/abseil/abseil-cpp/commit/ded2ec077d911de647d47ab48ef3a8e24a1fb64a
 # https://github.com/abseil/abseil-cpp/issues/1587
 --- src/third_party/abseil-cpp/dist/absl/time/internal/cctz/src/time_zone_format.cc.orig	2024-07-23 13:17:01 UTC

@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- Modules/_hashopenssl.c.orig	2024-12-03 18:42:41 UTC
 +++ Modules/_hashopenssl.c
 @@ -44,7 +44,9 @@

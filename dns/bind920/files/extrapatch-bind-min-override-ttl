@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 Add the override-cache-ttl feature.
 
 --- bin/named/config.c.orig	2026-11-06 10:59:36 UTC

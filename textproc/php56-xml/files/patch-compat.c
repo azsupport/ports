@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- compat.c.orig	Tue Jul 20 10:55:02 2004
 +++ compat.c	Tue Jul 20 10:55:55 2004
 @@ -16,6 +16,10 @@

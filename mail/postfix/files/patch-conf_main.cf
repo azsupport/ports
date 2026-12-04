@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- conf/main.cf.orig	2026-05-04 12:49:28 UTC
 +++ conf/main.cf
 @@ -691,4 +691,4 @@ meta_directory = /etc/postfix

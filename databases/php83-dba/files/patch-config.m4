@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- config.m4.orig	2023-11-07 20:02:05 UTC
 +++ config.m4
 @@ -387,6 +387,14 @@ if test "$PHP_DB4" != "no"; then

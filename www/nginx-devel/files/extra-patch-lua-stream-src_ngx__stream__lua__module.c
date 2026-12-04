@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/ngx_stream_lua_module.c.orig	2026-10-18 16:01:57 UTC
 +++ src/ngx_stream_lua_module.c
 @@ -948,7 +948,7 @@ ngx_stream_lua_merge_srv_conf(ngx_conf_t *cf, void *pa

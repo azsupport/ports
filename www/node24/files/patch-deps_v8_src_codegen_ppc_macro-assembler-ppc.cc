@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- deps/v8/src/codegen/ppc/macro-assembler-ppc.cc.orig	2026-09-08 00:10:00 UTC
 +++ deps/v8/src/codegen/ppc/macro-assembler-ppc.cc
 @@ -257,6 +257,7 @@ void MacroAssembler::Call(Register targe

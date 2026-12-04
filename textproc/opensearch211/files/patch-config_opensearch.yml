@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- config/opensearch.yml.orig	2021-07-02 23:22:08 UTC
 +++ config/opensearch.yml
 @@ -31,10 +31,12 @@

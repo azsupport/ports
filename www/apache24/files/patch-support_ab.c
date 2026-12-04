@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- support/ab.c.orig	2017-05-28 21:15:41 UTC
 +++ support/ab.c
 @@ -197,6 +197,14 @@ typedef STACK_OF(X509) X509_STACK_TYPE;

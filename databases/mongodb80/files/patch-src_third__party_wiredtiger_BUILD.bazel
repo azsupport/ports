@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/third_party/wiredtiger/BUILD.bazel.orig
 +++ src/third_party/wiredtiger/BUILD.bazel
 @@ -54,6 +54,7 @@ WT_CCFLAGS = [

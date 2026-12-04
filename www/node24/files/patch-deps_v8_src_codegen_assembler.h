@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- deps/v8/src/codegen/assembler.h.orig	2026-09-08 00:10:00 UTC
 +++ deps/v8/src/codegen/assembler.h
 @@ -383,9 +383,10 @@ class V8_EXPORT_PRIVATE AssemblerBase :

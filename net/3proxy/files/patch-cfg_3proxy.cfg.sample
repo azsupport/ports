@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- cfg/3proxy.cfg.sample.orig
 +++ cfg/3proxy.cfg.sample
 @@ -30,15 +30,15 @@

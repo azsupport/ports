@@ -1,6 +1,7 @@
 # Derived from the default /etc/crontab for FreeBSD
 # See fcrontab(5) for syntax and semantics
 #
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 SHELL=/bin/sh
 PATH=/etc:/bin:/sbin:/usr/bin:/usr/sbin
 HOME=/var/log

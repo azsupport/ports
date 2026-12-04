@@ -11,4 +11,5 @@
 # Maintainers can also include instructions how to 
 # use the module (instead pkg-message).
 #
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 

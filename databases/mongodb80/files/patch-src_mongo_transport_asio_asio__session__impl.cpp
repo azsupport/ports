@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/mongo/transport/asio/asio_session_impl.cpp.orig	2026-09-29 00:00:00 UTC
 +++ src/mongo/transport/asio/asio_session_impl.cpp
 @@ -270,7 +270,7 @@ CommonAsioSession::CommonAsioSession(GenericSocket soc

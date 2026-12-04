@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 Description: Fix soensor reading
 Author: mareedu srinivasa rao
 Origin: upstream, https://sourceforge.net/p/ipmitool/bugs/490/

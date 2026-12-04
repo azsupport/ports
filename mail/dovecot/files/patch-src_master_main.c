@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/master/main.c.orig	2019-12-04 09:31:27 UTC
 +++ src/master/main.c
 @@ -866,6 +866,8 @@ int main(int argc, char *argv[])

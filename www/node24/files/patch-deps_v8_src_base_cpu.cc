@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- deps/v8/src/base/cpu.cc.orig	2026-09-08 00:10:00 UTC
 +++ deps/v8/src/base/cpu.cc
 @@ -23,6 +23,10 @@

@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 Replace fdatasync() with fsync() because FreeBSD doesn't have fdatasync().
 
 --- save.c.orig	2016-06-26 15:02:48 UTC

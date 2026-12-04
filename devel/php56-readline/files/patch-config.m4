@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- config.m4.orig	2013-08-20 06:46:43.000000000 +0200
 +++ config.m4	2013-08-27 16:01:29.000000000 +0200
 @@ -5,13 +5,8 @@

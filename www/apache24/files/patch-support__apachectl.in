@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- support/apachectl.in.orig	2012-02-01 03:47:28 UTC
 +++ support/apachectl.in
 @@ -43,6 +43,7 @@ ARGV="$@"

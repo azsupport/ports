@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- ext-src/php_swoole_private.h.orig	2022-07-12 01:57:52 UTC
 +++ ext-src/php_swoole_private.h
 @@ -905,7 +905,7 @@ static sw_inline zend_bool sw_zend_is_callable_at_fram

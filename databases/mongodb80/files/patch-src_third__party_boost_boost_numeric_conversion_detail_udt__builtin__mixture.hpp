@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/third_party/boost/boost/numeric/conversion/detail/udt_builtin_mixture.hpp.orig	2026-10-24 21:41:44 UTC
 +++ src/third_party/boost/boost/numeric/conversion/detail/udt_builtin_mixture.hpp
 @@ -15,15 +15,15 @@

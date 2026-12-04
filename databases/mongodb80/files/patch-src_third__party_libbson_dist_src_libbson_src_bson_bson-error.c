@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/third_party/libbson/dist/src/libbson/src/bson/bson-error.c.orig	2024-07-04 10:59:36 UTC
 +++ src/third_party/libbson/dist/src/libbson/src/bson/bson-error.c
 @@ -130,7 +130,7 @@ bson_strerror_r (int err_code,                    /* I

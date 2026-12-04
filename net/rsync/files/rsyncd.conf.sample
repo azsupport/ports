@@ -1,5 +1,6 @@
 # rsyncd.conf - Example file, see rsyncd.conf(5)
 #
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 
 # Set this if you want to stop rsync daemon with rc.d scripts
 pid file = /var/run/rsyncd.pid

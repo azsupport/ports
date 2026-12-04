@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- deps/openssl/openssl_no_asm.gypi.orig	2025-05-06 12:36:29 UTC
 +++ deps/openssl/openssl_no_asm.gypi
 @@ -46,7 +46,7 @@

@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 Ignore the enclosed Pod-Parser in favour of textproc/p5-Pod-Parser,
 avoiding pointless conflicts with p5 packages
 

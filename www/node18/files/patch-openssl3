@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/crypto/crypto_util.cc.orig	2023-04-12 04:09:19 UTC
 +++ src/crypto/crypto_util.cc
 @@ -195,10 +195,12 @@ void InitCryptoOnce() {

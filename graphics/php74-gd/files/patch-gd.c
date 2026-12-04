@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- gd.c.orig	2019-08-06 06:54:09 UTC
 +++ gd.c
 @@ -73,7 +73,7 @@ static int le_gd, le_gd_font;

@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/plugins/fts-lucene/SnowballFilter.h.orig	2020-08-12 12:20:41 UTC
 +++ src/plugins/fts-lucene/SnowballFilter.h
 @@ -8,7 +8,7 @@

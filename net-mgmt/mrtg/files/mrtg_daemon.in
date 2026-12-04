@@ -1,4 +1,5 @@
 #!/bin/sh
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 
 # PROVIDE: mrtg_daemon
 # REQUIRE: DAEMON bsnmpd snmpd

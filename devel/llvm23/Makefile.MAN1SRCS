@@ -1,3 +1,5 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+
 LLVM_MAN1SRCS= \
 	clang-tblgen.1 \
 	dsymutil.1 \

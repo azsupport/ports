@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- config.m4.orig	2014-04-29 08:04:30.000000000 +0000
 +++ config.m4	2014-05-15 08:04:00.883004682 +0000
 @@ -61,11 +61,9 @@ if test "$PHP_XMLRPC" != "no"; then

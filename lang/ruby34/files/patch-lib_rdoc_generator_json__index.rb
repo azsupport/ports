@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- lib/rdoc/generator/json_index.rb.orig	2023-05-12 09:25:10 UTC
 +++ lib/rdoc/generator/json_index.rb
 @@ -178,7 +178,7 @@ class RDoc::Generator::JsonIndex

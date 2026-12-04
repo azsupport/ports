@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- common.mk.orig	2024-12-12 01:10:13 UTC
 +++ common.mk
 @@ -487,17 +487,17 @@ install-all: pre-install-all do-install-all post-insta

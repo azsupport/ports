@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- glib/glib-unix.c.orig	2024-03-07 21:35:05 UTC
 +++ glib/glib-unix.c
 @@ -55,6 +55,11 @@

@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- cmake/uvwasi.pc.in.orig	2024-05-02 20:17:00 UTC
 +++ cmake/uvwasi.pc.in
 @@ -1,7 +1,7 @@ libdir=@CMAKE_INSTALL_FULL_LIBDIR@

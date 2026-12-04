@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- bazel/config/BUILD.bazel.orig	2026-08-11 19:14:56 UTC
 +++ bazel/config/BUILD.bazel
 @@ -234,6 +234,30 @@ config_setting(

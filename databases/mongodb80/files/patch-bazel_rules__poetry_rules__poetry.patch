@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- bazel/rules_poetry/rules_poetry.patch.orig
 +++ bazel/rules_poetry/rules_poetry.patch
 @@ -10,3 +10,167 @@ index 0000000..c09945f

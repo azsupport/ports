@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- clang/tools/clang-format/clang-format-sublime.py.orig
 +++ clang/tools/clang-format/clang-format-sublime.py
 @@ -18,7 +18,7 @@

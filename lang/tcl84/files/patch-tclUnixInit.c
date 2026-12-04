@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- tclUnixInit.c.orig	2012-11-19 16:27:16 UTC
 +++ tclUnixInit.c
 @@ -268,14 +268,6 @@ TclpInitPlatform()

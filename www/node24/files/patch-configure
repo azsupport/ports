@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- configure.orig	2026-10-20 18:39:32 UTC
 +++ configure
 @@ -4,6 +4,7 @@ _=[ 'exec' '/bin/sh' '-c' '''

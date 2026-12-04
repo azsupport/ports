@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- deps/hiredis/net.c.orig	2025-08-04 11:05:03 UTC
 +++ deps/hiredis/net.c
 @@ -185,14 +185,34 @@ int redisKeepAlive(redisContext *c, int interval) {

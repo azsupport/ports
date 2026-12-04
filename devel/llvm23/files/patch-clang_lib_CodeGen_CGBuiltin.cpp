@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- clang/lib/CodeGen/CGBuiltin.cpp.orig
 +++ clang/lib/CodeGen/CGBuiltin.cpp
 @@ -228,7 +228,7 @@

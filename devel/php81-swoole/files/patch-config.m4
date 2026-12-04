@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- config.m4.orig	2026-11-08 20:46:51 UTC
 +++ config.m4
 @@ -428,7 +428,7 @@ if test "$PHP_SWOOLE" != "no"; then

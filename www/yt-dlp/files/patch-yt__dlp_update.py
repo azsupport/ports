@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 - this patch prevents -U from updating yt-dlp - it makes it "unrecognized"
 
 --- yt_dlp/update.py.orig	2025-11-12 00:51:24 UTC

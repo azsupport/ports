@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 Only select the "tools" part of bind for building.
 
 --- Makefile.am.orig	2023-12-02 10:13:03 UTC

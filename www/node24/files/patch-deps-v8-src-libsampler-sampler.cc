@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- deps/v8/src/libsampler/sampler.cc.orig	2025-05-06 12:36:30 UTC
 +++ deps/v8/src/libsampler/sampler.cc
 @@ -520,6 +520,10 @@ void SignalHandler::FillRegisterState(void* context, R

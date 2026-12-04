@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/third_party/IntelRDFPMathLib20U1/BUILD.bazel.orig
 +++ src/third_party/IntelRDFPMathLib20U1/BUILD.bazel
 @@ -31,6 +31,10 @@ INTEL_RDFP_MATHLIB_DEFINES = [
