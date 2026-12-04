@@ -66,13 +66,14 @@ KERNCONF= az.st
 # and Ubuntu build their packages; the flags of HardenedBSD too)
 CFLAGS+= -fno-delete-null-pointer-checks -Wformat -Werror=format-security
 # The protections of the ports (Mk/Features/*.mk; a port that breaks with one has
-# <FEATURE>_UNSAFE and goes without it), as tools/*-build.sh have them: those of the base
-# system of FreeBSD 15.1 (share/mk/bsd.sys.mk and bsd.opts.mk: -fstack-protector-strong
-# -fstack-clash-protection, PIE, RELRO), and as Ubuntu builds its packages _FORTIFY_SOURCE=2
-# (memcpy, strcpy, sprintf... of libc checked where the compiler knows the size; 2 is the
-# most libc has). The world has its own: SSP_CFLAGS of the same value, PIE and RELRO on by
-# default, and FORTIFY_SOURCE 0 (its knob is not WITH_FORTIFY). Not -fcf-protection:
-# FreeBSD has no CET for programs.
+# <FEATURE>_UNSAFE and goes without it), as tools/*-build.sh have them:
+# -fstack-protector-strong -fstack-clash-protection, PIE and RELRO, and as Ubuntu builds its
+# packages _FORTIFY_SOURCE=2 (memcpy, strcpy, sprintf... of libc checked where the compiler
+# knows the size; 2 is the most libc has). The world has its own (bsd.sys.mk, bsd.opts.mk):
+# PIE and RELRO on, FORTIFY_SOURCE 0 (its knob is not WITH_FORTIFY) and SSP_CFLAGS
+# -fstack-protector-strong alone (bsd.compiler.mk of 15.1 finds no stackclash in clang on
+# amd64), so that SSP_CFLAGS in part 1 would give the world -fstack-clash-protection too.
+# Not -fcf-protection: FreeBSD has no CET for programs.
 SSP_CFLAGS= -fstack-protector-strong -fstack-clash-protection
 WITH_FORTIFY= yes
 WITH_PIE= yes
