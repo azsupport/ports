@@ -1,3 +1,4 @@
+# From upstream Midnight Commander. Distributed by aZsupport.com, https://azsupport.com
 Description: the %cd actions of mc.ext.ini (archives: tar, zip, 7z, rar, ISO...) copied the path into a static buffer of 1 KB without a bound: a GString instead
 Origin: upstream, https://github.com/MidnightCommander/mc/commit/694c66817ae106e3cadf8f3c22e9fea6530df93b
  (22.03.2026, after 4.8.33; no release has it), backported to the code of 4.8.33

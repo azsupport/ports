@@ -1,3 +1,4 @@
+# From Debian, as Gentoo carries it. Distributed by aZsupport.com, https://azsupport.com
 A stack buffer overflow of "ipmitool tsol": buff, which takes what was read into
 out_buff (IPMI_BUF_SIZE * 8), had IPMI_BUF_SIZE + 4 bytes. Debian 101_fix_buf_overflow
 (Ubuntu bug 633054), as Gentoo carries it

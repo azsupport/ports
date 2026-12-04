@@ -1,3 +1,4 @@
+# From upstream lua-nginx-module. Distributed by aZsupport.com, https://azsupport.com
 lua-nginx-module: a QUIC connection no longer drained and freed under
 ssl_client_hello_by_lua* and ssl_certificate_by_lua* (commit fc90cf4e0ae7 of
 openresty/lua-nginx-module master, 24.11.2026; aZ, 24.11.2026 20:26: «сейчас

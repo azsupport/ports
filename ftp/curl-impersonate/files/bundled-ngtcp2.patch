@@ -1,3 +1,4 @@
+# From upstream ngtcp2. Distributed by aZsupport.com, https://azsupport.com
 
 Description: CVE-2026-40170 (GHSA-f523-465f-8c8f) for the ngtcp2 1.20.0 that
  curl-impersonate builds in (its patch is for that version): the transport

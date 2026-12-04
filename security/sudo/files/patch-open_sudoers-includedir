@@ -1,3 +1,4 @@
+# From upstream sudo, as Debian carries it. Distributed by aZsupport.com, https://azsupport.com
 A file of an @includedir with a ":" in its name was read as a list of paths separated
 by ":" (the regression of sudo 1.9.14, sudo bug #1085): open_sudoers() opens a file
 of an includedir as it is named. The upstream commit ff0b6be (24.01.2026) of

@@ -1,3 +1,4 @@
+# From upstream mtr. Distributed by aZsupport.com, https://azsupport.com
 The UDP probes of mtr-packet (setuid root) take their default source port from
 the PID; one under 1024 is moved above it, so that they never go out of a privileged
 port. Upstream 6a797a5 (07.05.2026, after 0.96), its code without its man page.

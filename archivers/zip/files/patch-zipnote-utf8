@@ -1,3 +1,4 @@
+# From Gentoo. Distributed by aZsupport.com, https://azsupport.com
 Origin (azsupport/ports): Gentoo app-arch/zip, files/zip-3.0_p16-zipnote-freeze.patch
  (https://github.com/gentoo/gentoo/blob/c0c7b0e260ed0864f91615f6fcf3d4c2d43457f3/app-arch/zip/files/zip-3.0_p16-zipnote-freeze.patch,
  bug 322047), as it is. For an entry with the UTF-8 flag putlocal() and putcentral()

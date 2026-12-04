@@ -1,3 +1,4 @@
+# From upstream nginx (pull request 1948). Distributed by aZsupport.com, https://azsupport.com
 Cache: HTAB as whitespace in the Vary of a response and in the request header lines it
 names (pull request 1948 of nginx/nginx, 614cb95 of Vadim Zhestikov, 06.11.2026, open; not
 in nginx 1.31.9 nor in master 2e8440b of 18.11.2026; "Reported by CERT Polska"; aZ,

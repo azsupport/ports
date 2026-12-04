@@ -1,3 +1,4 @@
+# From upstream OpenSearch Dashboards. Distributed by aZsupport.com, https://azsupport.com
 --- src/core/server/capabilities/routes/resolve_capabilities.js.orig	2026-11-12 12:00:00 UTC
 +++ src/core/server/capabilities/routes/resolve_capabilities.js
 @@ -35,6 +35,9 @@

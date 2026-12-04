@@ -1,3 +1,4 @@
+# From SUSE. Distributed by aZsupport.com, https://azsupport.com
 SUSE's cves.patch of nodejs18 18.20.8 of SUSE Linux Enterprise 15 SP4 LTSS,
 https://api.opensuse.org/public/source/SUSE:SLE-15-SP4:Update/nodejs18.46615/cves.patch
 (Adam Majer <adam.majer@suse.de>, 15.09.2026; its nodejs18.changes lists the CVEs),

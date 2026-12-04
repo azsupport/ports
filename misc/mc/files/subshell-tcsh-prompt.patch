@@ -1,3 +1,4 @@
+# From upstream Midnight Commander. Distributed by aZsupport.com, https://azsupport.com
 Description: the subshell of tcsh keeps the user's prompt (~/.tcshrc, ~/.cshrc) instead of mc's "%n@%m:%~%# "
 Origin: upstream, https://github.com/MidnightCommander/mc/commit/46a26f2188dca040e00badfab413483b02619bbb
  (13.10.2025, after 4.8.33): its tcsh part; the PS1 lines of bash and zsh it also

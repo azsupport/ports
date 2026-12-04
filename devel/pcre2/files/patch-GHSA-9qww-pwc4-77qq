@@ -1,3 +1,4 @@
+# From SUSE. Distributed by aZsupport.com, https://azsupport.com
 GHSA-9qww-pwc4-77qq (CVE-2026-89160): PCRE2 10.48 bounded the backward scans
 over a UTF subject by the start of its checked part in pcre2_match() only.
 pcre2_dfa_match() (its extended grapheme clusters \X, word boundaries and the

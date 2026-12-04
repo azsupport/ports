@@ -1,3 +1,4 @@
+# From freenginx. Distributed by aZsupport.com, https://azsupport.com
 HTTP/3: no reuse of the connection of a stream while the stream is reset (freenginx
 d9fe808c1841 of Maxim Dounin, 02.06.2024; for nginx: commit e9abcb601 of the open pull
 request 1696 of nginx/nginx, the backport of Elijah Zupancic of F5; aZ, 22.11.2026: «бери»).

@@ -1,3 +1,4 @@
+# From Angie. Distributed by aZsupport.com, https://azsupport.com
 mp4_limit_rate and mp4_limit_rate_after of Angie (aZ, 17.11.2026: «замена стандартного
 mp4 модуля на его файл из agnie ... там есть крутые фичи из nginx plus по ограничению
 скорости»), the directives of the mp4 module of NGINX Plus: the rate of the response

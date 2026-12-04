@@ -1,3 +1,4 @@
+# From Fedora. Distributed by aZsupport.com, https://azsupport.com
 diff --git a/extract.c b/extract.c
 index eeb2f57..a0a4929 100644
 --- a/extract.c

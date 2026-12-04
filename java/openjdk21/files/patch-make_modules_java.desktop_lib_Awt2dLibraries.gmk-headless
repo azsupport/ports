@@ -1,3 +1,4 @@
+# From upstream OpenJDK. Distributed by aZsupport.com, https://azsupport.com
 --- make/modules/java.desktop/lib/Awt2dLibraries.gmk.orig	2026-10-27 21:45:31 UTC
 +++ make/modules/java.desktop/lib/Awt2dLibraries.gmk
 @@ -110,6 +110,10 @@

@@ -1,3 +1,4 @@
+# From OpenResty. Distributed by aZsupport.com, https://azsupport.com
 SSL: the callback of SSL_CTX_set_cert_cb() may yield (the patch of OpenResty for
 nginx 1.31.8, patches/nginx/1.31.8/nginx-1.31.8-ssl_cert_cb_yield.patch of
 https://github.com/openresty/openresty at 1779c93, 07.11.2026; Debian and Ubuntu carry

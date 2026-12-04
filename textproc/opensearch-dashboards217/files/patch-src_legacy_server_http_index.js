@@ -1,3 +1,4 @@
+# From upstream OpenSearch Dashboards. Distributed by aZsupport.com, https://azsupport.com
 --- src/legacy/server/http/index.js.orig	2026-11-12 12:00:00 UTC
 +++ src/legacy/server/http/index.js
 @@ -51,6 +51,13 @@

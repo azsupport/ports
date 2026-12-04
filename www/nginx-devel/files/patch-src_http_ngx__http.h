@@ -1,3 +1,4 @@
+# From freenginx. Distributed by aZsupport.com, https://azsupport.com
 Request body: a limit on chunk extensions and trailer headers (aZ, 22.11.2026): see
 patch-src_http_ngx__http__parse.c.
 
