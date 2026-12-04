@@ -14,6 +14,7 @@
 ; 
 ; FORMERLY NS.INTERNIC.NET 
 ;
+; From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 .                        3600000      NS    A.ROOT-SERVERS.NET.
 A.ROOT-SERVERS.NET.      3600000      A     198.41.0.4
 A.ROOT-SERVERS.NET.      3600000      AAAA  2001:503:ba3e::2:30

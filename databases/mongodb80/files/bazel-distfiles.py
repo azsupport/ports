@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 """Print BAZEL_DISTFILES and BAZEL_NPM_DISTFILES for the port Makefile.
 
 Usage: bazel-distfiles.py CACHE REGISTRY DISTINFO SEARCHDIR... \\

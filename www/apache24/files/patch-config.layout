@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- config.layout.orig	2012-04-17 14:01:41 UTC
 +++ config.layout
 @@ -257,17 +257,17 @@

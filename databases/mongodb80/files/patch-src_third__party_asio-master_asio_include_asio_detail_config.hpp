@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/third_party/asio-master/asio/include/asio/detail/config.hpp.orig	2026-09-29 00:00:00 UTC
 +++ src/third_party/asio-master/asio/include/asio/detail/config.hpp
 @@ -881,12 +881,15 @@

@@ -13,3 +13,4 @@ following commands:
  % postconf -A (SASL support in the SMTP+LMTP client)
  % postconf smtpd_sasl_type (show default SASL)
 
+From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com

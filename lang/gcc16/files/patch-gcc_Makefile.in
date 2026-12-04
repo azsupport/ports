@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- gcc/Makefile.in.orig	2024-02-25 22:32:27 UTC
 +++ gcc/Makefile.in
 @@ -671,6 +671,8 @@ libsubdir = $(libdir)/gcc/$(real_target_noncanonical)/

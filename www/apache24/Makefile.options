@@ -5,6 +5,7 @@
 #
 # Required modules without OPTION:
 #   UNIXD LOG_CONFIG
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 
 
 # mod_proxy_html and xml2enc depending on libxml2

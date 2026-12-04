@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 Exclude the "tools" from building and installing.
 
 --- bin/Makefile.am.orig	2024-05-03 07:23:28 UTC

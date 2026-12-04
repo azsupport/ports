@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 """Add files to a content addressable Bazel repository cache.
 
 Usage: bazel-cache-add.py CACHE [PATH ...] [--npm FILE URL ...]

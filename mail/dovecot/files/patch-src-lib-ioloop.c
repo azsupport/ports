@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/lib/ioloop.c.orig	2024-08-31 16:00:42.168389000 +0200
 +++ src/lib/ioloop.c	2024-08-31 16:04:14.978513000 +0200
 @@ -18,6 +18,7 @@

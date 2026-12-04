@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- MODULE.bazel.orig
 +++ MODULE.bazel
 @@ -78,11 +78,9 @@ single_version_override(

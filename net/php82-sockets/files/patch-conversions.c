@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- conversions.c.orig	2022-06-11 20:21:26 UTC
 +++ conversions.c
 @@ -1309,11 +1309,6 @@ static const field_descriptor descriptors_ucred[] = {

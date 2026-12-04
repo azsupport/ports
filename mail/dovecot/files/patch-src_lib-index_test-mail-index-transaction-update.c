@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/lib-index/test-mail-index-transaction-update.c.orig	2022-06-14 06:55:03 UTC
 +++ src/lib-index/test-mail-index-transaction-update.c
 @@ -6,6 +6,7 @@

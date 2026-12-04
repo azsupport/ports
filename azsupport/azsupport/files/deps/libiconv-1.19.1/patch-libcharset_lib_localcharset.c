@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- libcharset/lib/localcharset.c.orig	2020-04-04 12:50:22 UTC
 +++ libcharset/lib/localcharset.c
 @@ -95,6 +95,7 @@ static const struct table_entry alias_table[] =

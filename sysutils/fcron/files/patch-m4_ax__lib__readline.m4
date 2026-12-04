@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- m4/ax_lib_readline.m4.orig	2013-01-01 17:47:31 UTC
 +++ m4/ax_lib_readline.m4
 @@ -65,7 +65,7 @@ AC_DEFUN([AX_LIB_READLINE], [

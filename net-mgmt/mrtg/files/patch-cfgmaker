@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- bin/cfgmaker.orig	2022-01-19 10:25:15 UTC
 +++ bin/cfgmaker
 @@ -175,7 +175,7 @@ sub InterfaceInfo($$$$$) {

@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/rateup.c.orig	2022-01-19 10:25:16 UTC
 +++ src/rateup.c
 @@ -49,11 +49,6 @@

@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- src/mkreleasehdr.sh.orig	2024-06-06 11:03:20 UTC
 +++ src/mkreleasehdr.sh
 @@ -1,6 +1,6 @@

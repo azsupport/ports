@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 libc++ on FreeBSD always uses PathScale libcxxrt and cannot change to
 LLVM libc++abi without breaking backward compatibility. Besides, mixing
 different C++ ABIs is not supported unless subset via DT_FILTER.

@@ -4,6 +4,7 @@
 # "libclang_rt." (e.g., asan.a -> libclang_rt.asan.a).
 #
 # RT_LIBS_<arch> - full name of other runtimes.
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 
 RT_ARCHES=
 

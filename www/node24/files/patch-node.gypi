@@ -1,3 +1,4 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
 --- node.gypi.orig	2025-05-06 12:36:33 UTC
 +++ node.gypi
 @@ -376,6 +376,9 @@
