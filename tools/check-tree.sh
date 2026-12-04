@@ -78,8 +78,9 @@ mkdir -p "$tmp/dbdir" "$tmp/wrk"
 # (PORT_DBDIR empty), the work directories out of the trees. On Linux the include
 # path of make has the Mk of the official tree (for <bsd.port.mk>), and the machine
 # is the FreeBSD 15.1 amd64 of the VM; make.conf through __MAKE_CONF (FreeBSD's
-# sys.mk reads it) and, on Linux, through a sys.mk of ours that reads it.
-set -- PORTSDIR="$off" OVERLAYS="$top" PORT_DBDIR="$tmp/dbdir" WRKDIRPREFIX="$tmp/wrk" __MAKE_CONF="$mc"
+# sys.mk reads it) and, on Linux, through a sys.mk of ours that reads it; AZBSD_BUILD=ports:
+# its parts 1 and 3 (tools/make.conf.in), as in the builds.
+set -- PORTSDIR="$off" OVERLAYS="$top" PORT_DBDIR="$tmp/dbdir" WRKDIRPREFIX="$tmp/wrk" __MAKE_CONF="$mc" AZBSD_BUILD=ports
 if [ "$os" != FreeBSD ]; then
     mkdir -p "$tmp/mk"
     printf '%s\n' '# sys.mk of check-tree.sh: what the ports framework takes from the sys.mk of' \

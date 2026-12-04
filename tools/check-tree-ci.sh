@@ -7,7 +7,8 @@
 # 43038380715 and those of the branches stopped here); the official tree at the
 # commit pinned in tools/build.sh, sparse (Mk/, Templates/, Keywords/ and the
 # Makefiles, *.mk and distinfo of every port); the make.conf of the builder for the
-# level (the first part of tools/make.conf.in). Its lines go to the screen and into
+# level (parts 1, 2 and 3 of tools/make.conf.in: tools/make-conf.sh conf; the ports read
+# parts 1 and 3, AZBSD_BUILD=ports of tools/check-tree.sh). Its lines go to the screen and into
 # check-tree.txt of the tree (tools/report.sh reads it).
 #
 # Usage: sh tools/check-tree-ci.sh <FreeBSD release> <x86-64 level>
@@ -58,6 +59,6 @@ if ! { git -C "$off" init -q &&
     echo "::error title=check-tree::no official tree at $commit"
     exit 2
 fi
-sed -n '1,/^# The paths of tools\/build.sh/p' "$top/tools/make.conf.in" | sed "s|@CPUTYPE@|$cputype|" > "$tmp/make.conf"
+sh "$top/tools/make-conf.sh" conf "$cputype" > "$tmp/make.conf" || { echo "::error title=check-tree::tools/make.conf.in: no make.conf of $cputype (tools/make-conf.sh)"; exit 2; }
 { MAKE_CONF="$tmp/make.conf" sh "$top/tools/check-tree.sh" "$off" 2>&1; echo "$?" > "$tmp/check-tree.rc"; } | tee "$top/check-tree.txt"
 exit "$(cat "$tmp/check-tree.rc")"
