@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 --- native/Makefile.orig	2024-03-29 21:57:29 UTC
 +++ native/Makefile
 @@ -296,12 +296,25 @@

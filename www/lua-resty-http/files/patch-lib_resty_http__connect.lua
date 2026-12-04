@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 --- lib/resty/http_connect.lua.orig
 +++ lib/resty/http_connect.lua
 @@ -18,7 +18,7 @@

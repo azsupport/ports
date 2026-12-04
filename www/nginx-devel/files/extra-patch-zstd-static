@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 ngx_http_zstd_static_module of nginx-zstd-module (sysadmin-labs 0.1.3) back (aZ,
 22.11.2026: all three static modules, .zst before .br), as a module of its own
 (--add-module=<module>/static after ngx_brotli in the Makefile: its handler is

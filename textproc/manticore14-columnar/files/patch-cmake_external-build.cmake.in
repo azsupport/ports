@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 The dependencies (FastPFOR, streamvbyte) built once, in Release, with no debug:
 upstream builds each twice, RelWithDebInfo (-O2 -g) and Debug (no optimization),
 unless DISTR_BUILD is set, and the Release build of the port linked their Debug

@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 Description: the lines mc itself sends to a subshell of tcsh (its init, the cd that follows the panels, the commands of the user menu) stay out of the history of tcsh, in memory and in ~/.history; what the user types stays
 Origin: azsupport/ports (aZ, 12.11.2026), after the tickets of upstream
  https://github.com/MidnightCommander/mc/issues/2104 and https://github.com/MidnightCommander/mc/issues/3063 (bash and zsh skip mc's commands by their

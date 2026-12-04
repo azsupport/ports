@@ -1,4 +1,5 @@
 [
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 { type: install
   message: <<EOM
 php.ini: %%PREFIX%%/etc/php%%PHP_VER%%/php.ini is php.ini-production with the defaults of azsupport at its end (the block "azsupport: defaults"); errors go to /var/log/php%%PHP_VER%%_error.log (made at install for www, mode 666, when missing).

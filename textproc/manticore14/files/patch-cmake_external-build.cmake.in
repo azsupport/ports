@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 The dependencies built once, of the build type of the port (Release): upstream builds
 each twice (RelWithDebInfo and Debug) when DISTR_BUILD is not set, and DISTR_BUILD
 turns on the PostgreSQL source and more.

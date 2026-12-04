@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 No more than sendfile_max_chunk bytes of input compressed in one iteration of the
 event loop (aZ, 23.11.2026 00:11, on pull request 1808 of nginx/nginx, which is of the
 gzip filter alone: «ну значит надо брать и делать для zstd и brotli»). A large response

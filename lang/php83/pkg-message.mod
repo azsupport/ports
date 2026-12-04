@@ -1,4 +1,5 @@
 [
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 { type: install
   message: <<EOM
 The Apache module of PHP 8.3 is libexec/apache24/libphp83.so; it is not

@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 The embeddings built by cmake (BUILD_EMBEDDINGS_LOCALLY): the name of the library
 set before cmake/build_embeddings.cmake uses it (it renamed lib.so to lib_.so and
 failed); the library lib_manticore_knn_embeddings.so, as searchd loads it.

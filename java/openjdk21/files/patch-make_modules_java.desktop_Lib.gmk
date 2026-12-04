@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 --- make/modules/java.desktop/Lib.gmk.orig	2026-10-27 21:45:31 UTC
 +++ make/modules/java.desktop/Lib.gmk
 @@ -40,8 +40,9 @@

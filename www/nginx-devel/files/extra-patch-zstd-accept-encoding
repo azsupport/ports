@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 q-values of Accept-Encoding (aZ, 22.11.2026): "zstd;q=0" was taken as an
 acceptance, as "zstd" first in the header was without a look at what follows it.
 Now as nginx takes "gzip" (ngx_http_gzip_ok, ngx_http_gzip_accept_encoding and

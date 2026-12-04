@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 --- ZendAccelerator.c.orig	2026-11-21 07:20:00 UTC
 +++ ZendAccelerator.c
 @@ -1035,6 +1035,18 @@

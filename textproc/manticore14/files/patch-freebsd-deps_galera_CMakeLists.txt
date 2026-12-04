@@ -1,3 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 Boost 1.89+: no library and no CMake config of Boost.System (header-only since 1.69):
 the headers of Boost only. The asio 1.10.8 that galera bundles (Boost.Asio of 1.92 is
 too new for it) includes boost/regex/v4/match_flags.hpp for its Boost.Regex overloads,
