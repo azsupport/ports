@@ -8,6 +8,7 @@ case "$1" in
     remove)
         if [ -d /run/systemd/system ]; then
             systemctl stop manticore.service 'manticore@*.service' || :
+            systemctl disable --now manticore-logrotate.timer > /dev/null 2>&1 || :
         fi
         u="$(cd /etc/systemd/system 2> /dev/null && ls -d -- */manticore@*.service 2> /dev/null | sed 's|.*/||' | sort -u | tr '\n' ' ')"
         # shellcheck disable=SC2086
