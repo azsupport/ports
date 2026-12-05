@@ -13,6 +13,8 @@
 #                                       the manual pages of searchd, indexer and indextool;
 #                                       /usr/local/lib/systemd/system/manticore.service and
 #                                       manticore@.service (tools/ubuntu/manticore/);
+#                                       /etc/logrotate.d/manticore (tools/ubuntu/manticore/logrotate;
+#                                       a conffile: weekly, 10 kept, USR1 to searchd);
 #                                       /usr/local/share/licenses/manticore<line>/
 #   azsupport-manticore<line>-columnar  /usr/local/share/manticore/modules/lib_manticore_columnar,
 #                                       _secondary, _knn (each plain and _avx2) and
@@ -61,7 +63,7 @@ main="azsupport-manticore$line"
 col="$main-columnar"
 [ -x "$L/bin/searchd" ] && [ -f "$L/share/manticore/modules/lib_manticore_columnar.so" ] ||
     { echo "ubuntu/manticore-deb: no $L/bin/searchd or modules/lib_manticore_columnar.so (tools/ubuntu/manticore.sh first)" >&2; exit 2; }
-for f in manticore.service manticore@.service postinst prerm postrm postinst-columnar; do
+for f in manticore.service manticore@.service logrotate postinst prerm postrm postinst-columnar; do
     [ -f "$files/$f" ] || { echo "ubuntu/manticore-deb: no $files/$f" >&2; exit 2; }
 done
 [ -f "$cache" ] || { echo "ubuntu/manticore-deb: no $cache" >&2; exit 2; }
@@ -114,6 +116,9 @@ pkg() {
         for u_ in manticore.service manticore@.service; do
             sed "s|@PKG@|$main|g" "$files/$u_" > "$r$F/lib/systemd/system/$u_" && chmod 644 "$r$F/lib/systemd/system/$u_" || return 1
         done
+        mkdir -p "$r/etc/logrotate.d" || return 1
+        sed "s|@PKG@|$main|g" "$files/logrotate" > "$r/etc/logrotate.d/manticore" && chmod 644 "$r/etc/logrotate.d/manticore" || return 1
+        echo /etc/logrotate.d/manticore > "$r/DEBIAN/conffiles" || return 1
     fi
     cp "$res/VERSIONS" "$r$F/share/doc/$n/VERSIONS" || return 1
     for l in $libs; do
