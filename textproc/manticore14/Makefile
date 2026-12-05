@@ -9,7 +9,8 @@
 #   default path of the programs), its sample manticore.conf.sample: a script (#!/bin/sh)
 #   printing searchd, indexer and the tables of etc/manticore.d/*.conf (plain mode; RT mode
 #   set only in it, as its comment says; root:manticore, the directory 750, the files 640;
-#   aZ, 05.12.2026), on 127.0.0.1 only (9312 binary
+#   aZ, 05.12.2026); the logs every day at 00:00, 14 kept, USR1 to searchd
+#   (etc/newsyslog.conf.d/manticore.conf; aZ, 05.12.2026), on 127.0.0.1 only (9312 binary
 #   API, 9306 MySQL, 9308 HTTP), binlog /var/db/manticore,
 #   logs /var/log/manticore, pid /var/run/manticore; the user manticore (UID 9306);
 # - Galera (replication: CREATE CLUSTER; aZ, 16.11.2026): the module
@@ -194,6 +195,8 @@ pre-configure:
 post-install:
 	@${RM} -r ${STAGEDIR}${PREFIX}/etc/manticoresearch ${STAGEDIR}/var
 	${INSTALL_DATA} ${FILESDIR}/manticore.conf.sample ${STAGEDIR}${PREFIX}/etc/manticore.conf.sample
+	@${MKDIR} ${STAGEDIR}${PREFIX}/etc/newsyslog.conf.d
+	${INSTALL_DATA} ${FILESDIR}/newsyslog.conf ${STAGEDIR}${PREFIX}/etc/newsyslog.conf.d/manticore.conf.sample
 	@${MKDIR} ${STAGEDIR}${PREFIX}/etc/manticore.d
 	@${MKDIR} ${STAGEDIR}${DATADIR}/modules ${STAGEDIR}${DATADIR}/jieba
 	${INSTALL_LIB} ${WRKDIR}/manticore-cache/freebsd-amd64/galera/lib/libgalera_manticore.so* \

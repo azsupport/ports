@@ -66,6 +66,7 @@ col="$main-columnar"
     { echo "ubuntu/manticore-deb: no $L/bin/searchd or modules/lib_manticore_columnar.so (tools/ubuntu/manticore.sh first)" >&2; exit 2; }
 for f in manticore.service manticore@.service manticore-logrotate.service manticore-logrotate.timer logrotate.conf postinst prerm postrm postinst-columnar; do
     [ -f "$files/$f" ] || { echo "ubuntu/manticore-deb: no $files/$f" >&2; exit 2; }
+    grep -q 'aZsupport\.com, https://azsupport\.com' "$files/$f" || { echo "ubuntu/manticore-deb: no line of aZsupport.com in $files/$f" >&2; exit 2; }
 done
 [ -f "$cache" ] || { echo "ubuntu/manticore-deb: no $cache" >&2; exit 2; }
 work="$(mktemp -d "${TMPDIR:-/tmp}/azsupport-manticore-deb.XXXXXX")" || exit 1
