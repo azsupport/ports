@@ -5,8 +5,9 @@
 Manticore Search %%MC_LINE%% (searchd):
 
 - the config: %%PREFIX%%/etc/manticore.conf (a copy of manticore.conf.sample, a
-  script: the tables in %%PREFIX%%/etc/manticore.d/*.conf, which only root may
-  write; RT mode: see its comment; on 127.0.0.1 only);
+  script: the tables in %%PREFIX%%/etc/manticore.d/*.conf, root:manticore, the
+  directory 750, the files 640, only root writes them; RT mode: see its comment;
+  on 127.0.0.1 only);
 - the service: sysrc manticore_enable=YES; service manticore start
   (several searchd: manticore_profiles="a b", one config each,
   %%PREFIX%%/etc/manticore-a.conf ...);

@@ -117,7 +117,7 @@ pkg() {
         for u_ in manticore.service manticore@.service manticore-logrotate.service manticore-logrotate.timer; do
             sed "s|@PKG@|$main|g" "$files/$u_" > "$r$F/lib/systemd/system/$u_" && chmod 644 "$r$F/lib/systemd/system/$u_" || return 1
         done
-        mkdir -p "$r$F/etc/logrotate.d" "$r$F/etc/manticore.d" && chmod 755 "$r$F/etc/manticore.d" || return 1
+        mkdir -p "$r$F/etc/logrotate.d" "$r$F/etc/manticore.d" && chmod 750 "$r$F/etc/manticore.d" || return 1
         sed "s|@PKG@|$main|g" "$files/logrotate.conf" > "$r$F/etc/logrotate.d/manticore" && chmod 644 "$r$F/etc/logrotate.d/manticore" || return 1
         echo "$F/etc/logrotate.d/manticore" > "$r/DEBIAN/conffiles" || return 1
     fi
@@ -204,8 +204,8 @@ sources, no Buddy.
 
 The config $F/etc/manticore.conf is made from manticore.conf.sample on
 install: a script printing searchd, indexer and the tables of
-$F/etc/manticore.d/*.conf, which only root may write (RT mode: see its
-comment), on 127.0.0.1 only (9312, 9306 MySQL, 9308 HTTP), binlog
+$F/etc/manticore.d/*.conf (root:manticore, the directory 750, the files 640;
+RT mode: see its comment), on 127.0.0.1 only (9312, 9306 MySQL, 9308 HTTP), binlog
 /var/lib/manticore, logs /var/log/manticore, the user manticore. The service:
 systemctl enable --now manticore; more searchd, each with a config of its own:
 manticore@<name>. The columnar storage, secondary indexes and vector search:
