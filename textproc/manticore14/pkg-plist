@@ -5,6 +5,7 @@ bin/searchd
 bin/spelldump
 bin/wordbreaker
 @sample etc/manticore.conf.sample
+@dir etc/manticore.d
 include/manticore/sphinxudf.h
 %%DATADIR%%/jieba/hmm_model.utf8
 %%DATADIR%%/jieba/idf.utf8
