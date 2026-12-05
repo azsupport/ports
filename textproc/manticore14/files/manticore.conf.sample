@@ -2,8 +2,10 @@
 # Manticore Search: the config of searchd, indexer and indextool (their default config).
 # A config that starts with #! is run, and what it prints is the config: searchd and
 # indexer below, then the tables and sources of /usr/local/etc/manticore.d/*.conf (plain
-# mode). Only root may write there: a source with xmlpipe_command, tsvpipe_command or
-# csvpipe_command makes indexer run that command as its user.
+# mode). manticore.d and this config: owner root, group manticore; the directory 750, the
+# files 640: only root may write there, as a source with xmlpipe_command, tsvpipe_command
+# or csvpipe_command makes indexer run that command as its user. searchd runs this file
+# with /bin/sh, so it needs no execute bit.
 # RT mode (tables made with CREATE TABLE, none in the config) is set only here: data_dir
 # instead of binlog_path, and no files in manticore.d (with data_dir searchd refuses
 # tables in the config). https://manual.manticoresearch.com/Server_settings/Searchd
