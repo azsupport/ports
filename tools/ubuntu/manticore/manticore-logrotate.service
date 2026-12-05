@@ -1,0 +1,12 @@
+# manticore-logrotate.service of @PKG@: /usr/local/etc/logrotate.d/manticore with its own
+# state file; started every day at 00:00 by manticore-logrotate.timer
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+[Unit]
+Description=Rotation of the logs of Manticore Search
+Documentation=man:logrotate(8)
+ConditionPathExists=/usr/sbin/logrotate
+ConditionPathExists=/usr/local/etc/logrotate.d/manticore
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/logrotate -s /var/lib/logrotate/manticore.status /usr/local/etc/logrotate.d/manticore

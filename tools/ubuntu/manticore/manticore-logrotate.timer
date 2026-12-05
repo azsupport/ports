@@ -1,0 +1,13 @@
+# manticore-logrotate.timer of @PKG@: the logs of Manticore Search rotated every day at 00:00
+# (also after a boot that missed it); enabled by the package
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+[Unit]
+Description=Daily rotation of the logs of Manticore Search at 00:00
+
+[Timer]
+OnCalendar=*-*-* 00:00:00
+AccuracySec=1s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

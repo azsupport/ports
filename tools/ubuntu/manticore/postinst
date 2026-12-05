@@ -19,6 +19,7 @@ case "$1" in
         if [ -d /run/systemd/system ]; then
             systemctl daemon-reload || :
             [ -z "$2" ] || systemctl try-restart manticore.service 'manticore@*.service' || :
+            systemctl enable --now manticore-logrotate.timer > /dev/null 2>&1 || :
         fi
         if [ -z "$2" ]; then
             cat <<'EOM'
