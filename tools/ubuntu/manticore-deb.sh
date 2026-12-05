@@ -13,8 +13,9 @@
 #                                       the manual pages of searchd, indexer and indextool;
 #                                       /usr/local/lib/systemd/system/manticore.service and
 #                                       manticore@.service (tools/ubuntu/manticore/);
-#                                       /etc/logrotate.d/manticore (tools/ubuntu/manticore/logrotate;
-#                                       a conffile: weekly, 10 kept, USR1 to searchd);
+#                                       /usr/local/etc/logrotate.d/manticore (a conffile) and
+#                                       manticore-logrotate.service and .timer: every day at
+#                                       00:00, 14 kept, USR1 to searchd (tools/ubuntu/manticore/);
 #                                       /usr/local/share/licenses/manticore<line>/
 #   azsupport-manticore<line>-columnar  /usr/local/share/manticore/modules/lib_manticore_columnar,
 #                                       _secondary, _knn (each plain and _avx2) and
@@ -63,7 +64,7 @@ main="azsupport-manticore$line"
 col="$main-columnar"
 [ -x "$L/bin/searchd" ] && [ -f "$L/share/manticore/modules/lib_manticore_columnar.so" ] ||
     { echo "ubuntu/manticore-deb: no $L/bin/searchd or modules/lib_manticore_columnar.so (tools/ubuntu/manticore.sh first)" >&2; exit 2; }
-for f in manticore.service manticore@.service logrotate postinst prerm postrm postinst-columnar; do
+for f in manticore.service manticore@.service manticore-logrotate.service manticore-logrotate.timer logrotate.conf postinst prerm postrm postinst-columnar; do
     [ -f "$files/$f" ] || { echo "ubuntu/manticore-deb: no $files/$f" >&2; exit 2; }
 done
 [ -f "$cache" ] || { echo "ubuntu/manticore-deb: no $cache" >&2; exit 2; }
@@ -113,12 +114,12 @@ pkg() {
     for f in "$@"; do echo "$f"; done >> "$work/packaged"
     if [ "$n" = "$main" ]; then
         mkdir -p "$r$F/lib/systemd/system" || return 1
-        for u_ in manticore.service manticore@.service; do
+        for u_ in manticore.service manticore@.service manticore-logrotate.service manticore-logrotate.timer; do
             sed "s|@PKG@|$main|g" "$files/$u_" > "$r$F/lib/systemd/system/$u_" && chmod 644 "$r$F/lib/systemd/system/$u_" || return 1
         done
-        mkdir -p "$r/etc/logrotate.d" || return 1
-        sed "s|@PKG@|$main|g" "$files/logrotate" > "$r/etc/logrotate.d/manticore" && chmod 644 "$r/etc/logrotate.d/manticore" || return 1
-        echo /etc/logrotate.d/manticore > "$r/DEBIAN/conffiles" || return 1
+        mkdir -p "$r$F/etc/logrotate.d" || return 1
+        sed "s|@PKG@|$main|g" "$files/logrotate.conf" > "$r$F/etc/logrotate.d/manticore" && chmod 644 "$r$F/etc/logrotate.d/manticore" || return 1
+        echo "$F/etc/logrotate.d/manticore" > "$r/DEBIAN/conffiles" || return 1
     fi
     cp "$res/VERSIONS" "$r$F/share/doc/$n/VERSIONS" || return 1
     for l in $libs; do
@@ -176,7 +177,7 @@ EOF
     done
     chmod 755 "$r"/DEBIAN/p*
     for s in "$r"/DEBIAN/p*; do sh -n "$s" || { echo "== $n: ${s##*/} is not sh"; return 1; }; done
-    (cd "$r" && find usr -type f -exec md5sum {} + | LC_ALL=C sort -k 2) > "$r/DEBIAN/md5sums" || return 1
+    (cd "$r" && find usr -type f ! -path usr/local/etc/logrotate.d/manticore -exec md5sum {} + | LC_ALL=C sort -k 2) > "$r/DEBIAN/md5sums" || return 1
     f="$n-$rel-amd64-$level.deb"
     dpkg-deb --root-owner-group -Zxz --build "$r" "$out/$f" > /dev/null || { echo "== $n: dpkg-deb --build failed"; return 1; }
     (cd "$out" && sha256sum "$f" > "$f.sha256") || return 1
@@ -227,7 +228,7 @@ usr/local/share/manticore/stopwords usr/local/share/manticore/jieba usr/local/sh
 usr/local/share/manticore/tzdata usr/local/share/manticore/modules/libgalera_manticore.so
 usr/local/share/licenses/manticore$line"
 # shellcheck disable=SC2086
-pkg "$main" "$mver" "tzdata, passwd" "$recs" "manticore, manticore-server, manticore-server-core, manticore-tools, manticore-bin, sphinxsearch$(for o in $others; do printf ', %s' "$o"; done)" \
+pkg "$main" "$mver" "tzdata, passwd" "${recs:+$recs, }logrotate" "manticore, manticore-server, manticore-server-core, manticore-tools, manticore-bin, sphinxsearch$(for o in $others; do printf ', %s' "$o"; done)" \
     "postinst=postinst prerm=prerm postrm=postrm" \
     "icu xxhash zstd expat re2 snowball cctz CRoaring uni-algo nlohmann-json cppjieba limonp galera wsrep-API boost" \
     "Manticore Search $mver, with Galera" "$work/main.desc" $mfiles || rc=1
