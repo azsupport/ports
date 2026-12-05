@@ -24,8 +24,9 @@ case "$1" in
         if [ -z "$2" ]; then
             cat <<'EOM'
 Manticore Search @LINE@ (searchd) in /usr/local:
-- the config: /usr/local/etc/manticore.conf (made from manticore.conf.sample: RT mode, on
-  127.0.0.1 only; data /var/lib/manticore, logs /var/log/manticore);
+- the config: /usr/local/etc/manticore.conf (made from manticore.conf.sample, a script: the
+  tables in /usr/local/etc/manticore.d/*.conf, which only root may write; RT mode: see its
+  comment; on 127.0.0.1 only; logs /var/log/manticore);
 - the service: systemctl enable --now manticore (more searchd: manticore@<name>, each
   with /usr/local/etc/manticore-<name>.conf and pid_file /run/manticore/<name>.pid);
 - the columnar storage, secondary indexes and vector search (KNN, auto embeddings):

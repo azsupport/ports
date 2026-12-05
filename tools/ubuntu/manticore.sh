@@ -486,6 +486,7 @@ b_stage() {
         { echo "== manticore.conf.sample: no line of aZsupport.com"; return 1; }
     grep -q -e '/var/db/' -e '/var/run/' "$stage$F/etc/manticore.conf.sample" &&
         { echo "== manticore.conf.sample: a path of FreeBSD left: $(grep -e '/var/db/' -e '/var/run/' "$stage$F/etc/manticore.conf.sample")"; return 1; }
+    chmod 755 "$stage$F/etc/manticore.conf.sample" || return 1
     c="$work/manticore-cache/$(uname -s | tr 'A-Z' 'a-z')-$(uname -m)"
     g="$(ls "$c"/galera/lib/libgalera_manticore.so* 2>/dev/null | head -n 1)"
     [ -n "$g" ] || { echo "== no $c/galera/lib/libgalera_manticore.so"; return 1; }
