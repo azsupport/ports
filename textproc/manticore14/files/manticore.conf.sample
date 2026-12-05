@@ -1,8 +1,15 @@
-# Manticore Search: the config of searchd (and of indexer and indextool: their
-# default config). RT mode (tables made with CREATE TABLE in data_dir); listens on
-# this machine only. https://manual.manticoresearch.com/Server_settings/Searchd
+#!/bin/sh
+# Manticore Search: the config of searchd, indexer and indextool (their default config).
+# A config that starts with #! is run, and what it prints is the config: searchd and
+# indexer below, then the tables and sources of /usr/local/etc/manticore.d/*.conf (plain
+# mode). Only root may write there: a source with xmlpipe_command, tsvpipe_command or
+# csvpipe_command makes indexer run that command as its user.
+# RT mode (tables made with CREATE TABLE, none in the config) is set only here: data_dir
+# instead of binlog_path, and no files in manticore.d (with data_dir searchd refuses
+# tables in the config). https://manual.manticoresearch.com/Server_settings/Searchd
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
+cat <<'EOF'
 searchd {
     listen = 127.0.0.1:9312
     listen = 127.0.0.1:9306:mysql
@@ -10,5 +17,17 @@ searchd {
     log = /var/log/manticore/searchd.log
     query_log = /var/log/manticore/query.log
     pid_file = /var/run/manticore/searchd.pid
-    data_dir = /var/db/manticore
+    binlog_path = /var/db/manticore
+    # RT mode: this line instead of binlog_path, and manticore.d without files
+    # data_dir = /var/db/manticore
 }
+
+indexer {
+    mem_limit = 1024M
+}
+EOF
+
+for f in /usr/local/etc/manticore.d/*.conf; do
+    [ -f "$f" ] && cat "$f"
+done
+exit 0

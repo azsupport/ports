@@ -6,8 +6,10 @@
 # - searchd, indexer, indextool, spelldump, wordbreaker; the rc.d script manticore with
 #   profiles (manticore_profiles: a config, pid file and data of its own each, as the
 #   profiles of redis); the config /usr/local/etc/manticore.conf (aZ, 16.11.2026; the
-#   default path of the programs), its sample manticore.conf.sample: RT mode, on
-#   127.0.0.1 only (9312 binary API, 9306 MySQL, 9308 HTTP), data /var/db/manticore,
+#   default path of the programs), its sample manticore.conf.sample: a script (#!/bin/sh)
+#   printing searchd, indexer and the tables of etc/manticore.d/*.conf (plain mode; RT mode
+#   set only in it, as its comment says; aZ, 05.12.2026), on 127.0.0.1 only (9312 binary
+#   API, 9306 MySQL, 9308 HTTP), binlog /var/db/manticore,
 #   logs /var/log/manticore, pid /var/run/manticore; the user manticore (UID 9306);
 # - Galera (replication: CREATE CLUSTER; aZ, 16.11.2026): the module
 #   share/manticore/modules/libgalera_manticore.so of the galera and wsrep-API of
@@ -191,7 +193,8 @@ pre-configure:
 # the directories of the service (pkg-plist)
 post-install:
 	@${RM} -r ${STAGEDIR}${PREFIX}/etc/manticoresearch ${STAGEDIR}/var
-	${INSTALL_DATA} ${FILESDIR}/manticore.conf.sample ${STAGEDIR}${PREFIX}/etc/manticore.conf.sample
+	${INSTALL_SCRIPT} ${FILESDIR}/manticore.conf.sample ${STAGEDIR}${PREFIX}/etc/manticore.conf.sample
+	@${MKDIR} ${STAGEDIR}${PREFIX}/etc/manticore.d
 	@${MKDIR} ${STAGEDIR}${DATADIR}/modules ${STAGEDIR}${DATADIR}/jieba
 	${INSTALL_LIB} ${WRKDIR}/manticore-cache/freebsd-amd64/galera/lib/libgalera_manticore.so* \
 		${STAGEDIR}${DATADIR}/modules/
