@@ -14,5 +14,10 @@ PORTNAME=	pycryptodomex
 CONFLICTS_INSTALL=
 DISTINFO_FILE=	${PORTSDIR:U/usr/ports}/security/py-pycryptodomex/distinfo
 NAMESPACE=	Cryptodome
+# the message of the official port, with the line of aZsupport.com: pkg-message here
+# (identical but for that line); a file of run time only, not in the hash of the ports
+# that need this one to build (www/yt-dlp; tools/build.sh)
+PKGMESSAGE=	${.CURDIR}/pkg-message
+AZSUPPORT_HASH_NOT_FOR_DEPENDENTS=	${.CURDIR}/pkg-message
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
