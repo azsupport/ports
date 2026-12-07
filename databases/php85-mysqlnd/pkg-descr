@@ -8,5 +8,5 @@ module of its own here (a part of the core in the official lang/php85).
 
 The module mysqlnd of PHP 8.5 for php85 of azsupport/ports, which
 installs side by side with the other versions of PHP:
-lib/php/20240924/mysqlnd.so, loaded by its ini in etc/php85/conf.d, its
+lib/php/20250925/mysqlnd.so, loaded by its ini in etc/php85/conf.d, its
 headers in include/php85/php/ext/mysqlnd.
