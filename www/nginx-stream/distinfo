@@ -1,0 +1,5 @@
+TIMESTAMP = 1796663122
+SHA256 (nginx-1.31.10.tar.gz) = a9b690957fca84abdae8a9b52d66b1bb459282d7f01fe4b94b498ed8e977bdb3
+SIZE (nginx-1.31.10.tar.gz) = 1388715
+SHA256 (leev-ngx_http_geoip2_module-445df24_GH0.tar.gz) = f19985b13e4095168a60aab5a1b29940ff586bf7571c61aa70ca7cd2f807850c
+SIZE (leev-ngx_http_geoip2_module-445df24_GH0.tar.gz) = 8889

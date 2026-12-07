@@ -10,5 +10,10 @@ COMMENT=	Phusion Passenger module for nginx (of azsupport/ports)
 # configure ("relocation R_X86_64_64 cannot be used against local symbol", run
 # 45702768445); the module is a shared object, position independent anyway
 PIE_UNSAFE=	the rake of Passenger builds libev without -fPIE
+# The archive of the module (the distinfo here, www/nginx/Makefile): Phusion
+# Passenger 6.2.2, the release of the version of www/rubygem-passenger, so that
+# the module and the agent it starts are of one version (the official
+# www/nginx-module-passenger, its sources for the official nginx, is 6.2.0)
+NGINX_AZ_PASSENGER=	6.2.2
 MASTERDIR=	${.CURDIR}/../nginx
 .include "${MASTERDIR}/Makefile"

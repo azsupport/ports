@@ -223,10 +223,7 @@ CATEGORIES=	www
 MASTER_SITES=	https://nginx.org/download/
 DISTFILES=	${DISTNAME}${EXTRACT_SUFX}
 .if ${NGINX_AZ_MODULE:U} == passenger
-# Phusion Passenger 6.2.2: the release of the version of www/rubygem-passenger, so that
-# the module and the agent it starts are of one version (the official
-# www/nginx-module-passenger, its sources for the official nginx, is 6.2.0)
-NGINX_AZ_PASSENGER=	6.2.2
+# Phusion Passenger: NGINX_AZ_PASSENGER of www/nginx-passenger, its archive in its distinfo
 MASTER_SITES+=	https://github.com/phusion/passenger/releases/download/release-${NGINX_AZ_PASSENGER}/:passenger
 DISTFILES+=	passenger-${NGINX_AZ_PASSENGER}.tar.gz:passenger
 .endif
@@ -262,78 +259,28 @@ AZSUPPORT_WATCH=	www/nginx-module-brotli www/nginx-module-cache-purge \
 			www/nginx-module-passenger www/nginx-module-vod \
 			www/nginx-module-vts www/nginx-module-zstd
 
+# The archives: those of the core, nginx and the third-party modules built into it (brotli,
+# headers-more, geoip2, zstd), in distinfo here; a module package has its own distinfo
+# (DISTINFO_FILE below): the archive of nginx and those of its module, which its Makefile
+# names (NGINX_AZ_GH_TUPLE, NGINX_AZ_PASSENGER), with the patches of the module in its
+# files/ (NGINX_AZ_PATCHES), so that a new version of a module changes its directory alone
+# and builds its package alone, while a new nginx changes them all (aZ, 07.12.2026 19:43).
+# After a new nginx: make makesum here, then sh tools/nginx-distinfo.sh writes the lines of
+# its archive (and of geoip2 into that of www/nginx-stream) into the distinfo of each module.
+# geoip2: its http module in the core, its stream module in www/nginx-stream, one commit
+NGINX_AZ_GEOIP2=	leev:ngx_http_geoip2_module:445df24:geoip2
+.if !defined(NGINX_AZ_MODULE)
 USE_GITHUB=	nodefault
 GH_TUPLE=	google:ngx_brotli:a71f931:brotli \
 		openresty:headers-more-nginx-module:v0.42:headers_more \
-		leev:ngx_http_geoip2_module:445df24:geoip2 \
+		${NGINX_AZ_GEOIP2} \
 		sysadmin-labs:nginx-zstd-module:0.1.3:zstd
-.if ${NGINX_AZ_MODULE:U} == lua || ${NGINX_AZ_MODULE:U} == stream-lua
-# ndk, lua-nginx-module and stream-lua-nginx-module: those of OpenResty 1.31.9.1
-# (22.11.2026), the set of its newest release with the lua-resty-core and LuaJIT of this
-# tree, updated by us, not after the official www/nginx-module-ndk, -lua and -lua-stream
-# (0.3.6, 0.10.31, 0.0.19rc4 at f8c5246e; aZ, 04.12.2026 01:27: «я вот думаю что lua*
-# порты надо самим обновлять как ффмпег и имеджмегик»); lua-nginx-module with the fix of
-# its master for QUIC under ssl_*_by_lua* (fc90cf4e0ae7, 24.11.2026, after 0.10.32rc8:
-# files/extra-patch-lua-quic-drain)
-GH_TUPLE+=	openresty:ngx_devel_kit:v0.3.6:ndk \
-		openresty:lua-nginx-module:v0.10.32rc8:lua \
-		openresty:stream-lua-nginx-module:v0.0.20rc4:luastream
-.elif ${NGINX_AZ_MODULE:U} == vts
-# VTS at 128ccd2 (10.11.2026), not at c382342 (24.05.2025) as the official
-# www/nginx-devel: its fixes since, among them the overCounts of the cache zones in the
-# JSON in the wrong order (cc73da6: every value of them shifted) and the status code
-# counters of a node freed and cleared with it (b8ebf46, 1588db1)
-GH_TUPLE+=	vozlt:nginx-module-vts:128ccd2:vts
-.elif ${NGINX_AZ_MODULE:U} == cache-purge
-# ngx_cache_purge 4.0.2 of nginx-modules (aZ, 02.12.2026: «переходим»), the version of
-# the official www/nginx-module-cache-purge: the configuration of proxy from the
-# ngx_http_proxy_module.h nginx exports since 1.29.4, its copies of the fastcgi, scgi and
-# uwsgi configuration structures match those of nginx 1.31.10; a missing entry
-# is 200 no_match (412 before), JSON the default response; partial keys (a trailing *),
-# purge_all, its background queue, status, generation keys and REFRESH opt-in
-GH_TUPLE+=	nginx-modules:ngx_cache_purge:4.0.2:cache_purge
-.elif ${NGINX_AZ_MODULE:U} == testcookie
-# testcookie at de7ca88 (14.11.2026), with the fixes of that day: two heap buffer
-# overflows (#87), a read past the query (#90), the request body discarded before the
-# refresh page (#89), $testcookie_set of a whitelisted client (#95); the FreeBSD tree has
-# it only for Angie (www/angie-module-testcookie), at 7d263d43, before them
-GH_TUPLE+=	kyprizel:testcookie-nginx-module:de7ca88:testcookie
-.elif ${NGINX_AZ_MODULE:U} == dav-ext
-# nginx-dav-ext-module 3.0.1 of sysadmin-labs (01.11.2026), the maintained fork of arut
-# 3.0.0 (17.12.2018, the last of arut) that the official www/nginx-module-dav-ext takes:
-# 3.0.0 with the pull requests #62 (PROPFIND lists the files whose names begin with a
-# dot, only . and .. are left out) and #56 (a child it cannot stat no longer fails the
-# whole PROPFIND); with files/extra-patch-dav-ext-dav-class (#46, as Alpine: DAV: 1,2
-# with LOCK) and extra-patch-dav-ext-propfind-stat (the entry of that child taken back:
-# without it the answer had an empty one)
-GH_TUPLE+=	sysadmin-labs:nginx-dav-ext-module:v3.0.1:dav_ext
-.elif ${NGINX_AZ_MODULE:U} == vod
-# nginx-vod-module 1.11.3 of dio-az (30.11.2026), the maintained fork of kaltura that the
-# official www/nginx-devel takes for its option VOD: the line v1.x, not main. 1.11.3
-# fixes vulnerabilities (vuxml f7fd710e-ed73-11f1-9b74-3497f65b111b of FreeBSD,
-# 01.12.2026): the paths of multi URLs that went out of their directory (9871e79), a
-# track index of the URI past the track mask (2263625; files/extra-patch-vod-parse-utils
-# of ours until then, the patch of the official www/nginx-module-vod of 27.11.2026), the
-# size of thumbnails capped (313b6bf) and their codec buffers freed before the answer
-# (64fe998), the size of a master playlist with I-frame variants (f685cce)
-GH_TUPLE+=	dio-az:nginx-vod-module:v1.11.3:vod
-.elif ${NGINX_AZ_MODULE:U} == modsecurity3
-# ModSecurity-nginx at 80e8c64 (07.12.2026), its master, not at b7cf44e (26.09.2026) as
-# the official www/nginx-module-modsecurity3: the fixes since, an intervention of the
-# rules (a deny) final under "satisfy any" (d61d45e: at b7cf44e, whose handler is in the
-# access phase, allow, auth_basic or auth_request let a request the rules denied
-# through, the logs saying it was denied) and returned under "satisfy all" (a8387a2), the
-# context checked in the handler of the request body (d839e90) and a new transaction
-# checked (5b9bac6), create_ctx() returns NULL when it fails (1c69c23), the NUL of the
-# Server header not given to the library (165d47e); and since 8de0e0e (25.11.2026, ours
-# until 07.12.2026) no transaction for a subrequest, which shares the pool of the main
-# request and took its transaction (6efc199: with auth_request the headers of the auth
-# subrequest went to phase 3 as those of the response, whose own were never inspected;
-# with log_subrequest phase 5 and the audit log ran twice), the output of SSI and
-# addition subrequests kept in memory, so that phase 4 inspects an included static file
-# sent by sendfile too (3ab4c22), intervention.url freed when the headers are already
-# sent (80e8c64: leaked on each such request)
-GH_TUPLE+=	owasp-modsecurity:ModSecurity-nginx:80e8c64:modsecurity3
+.elif ${NGINX_AZ_MODULE} == stream
+USE_GITHUB=	nodefault
+GH_TUPLE=	${NGINX_AZ_GEOIP2}
+.elif !empty(NGINX_AZ_GH_TUPLE)
+USE_GITHUB=	nodefault
+GH_TUPLE=	${NGINX_AZ_GH_TUPLE}
 .endif
 
 NGINX_VARDIR?=	/var
@@ -477,6 +424,8 @@ RUN_DEPENDS+=	nginx>=${NGINX_VERSION},${NGINX_AZ_EPOCH}:www/nginx
 ALL_TARGET=	modules
 PLIST=		${.CURDIR}/pkg-plist
 PKGMESSAGE=	${.CURDIR}/pkg-message
+# the archives of the package (above): the distinfo of its directory
+DISTINFO_FILE=	${.CURDIR}/distinfo
 . if ${NGINX_AZ_MODULE} == stream
 # stream with realip, ssl and ssl_preread, and the stream part of geoip2 (its http part
 # is in the core)
@@ -661,6 +610,7 @@ post-patch:
 		s!%%PREFIX%%!${PREFIX}!; \
 		s!%%NGINX_ERRORLOG%%!${NGINX_ERRORLOG}!' \
 		${WRKSRC}/conf/nginx.conf
+.if !defined(NGINX_AZ_MODULE)
 	@cd ${WRKSRC_brotli} && ${PATCH} -s -p0 < ${FILESDIR}/extra-patch-brotli-filter_config
 # brotli_static: Vary only where a .br file is, as gzip_static (from Debian; aZ, 16.11.2026),
 # and there also for the client that does not take br; the gzip filter left to gzip (aZ,
@@ -675,9 +625,6 @@ post-patch:
 # headers-more: more_clear_headers 'server' with nothing to clear does nothing (aZ,
 # 22.11.2026): this nginx adds no Server line of its own (-DNGX_HTTP_AZ_SERVER=0)
 	@cd ${WRKSRC_headers_more} && ${PATCH} -s -p0 < ${FILESDIR}/extra-patch-headers-more-server
-# geoip2: the cached lookup result reset at a reload of the database (from Debian; aZ,
-# 16.11.2026), the http module and that of stream
-	@cd ${WRKSRC_geoip2} && ${PATCH} -s -p0 < ${FILESDIR}/extra-patch-geoip2-reload-cache
 	@${REINPLACE_CMD} 's!%%PREFIX%%!${WRKDIR}/azsupport!g' ${WRKSRC_brotli}/filter/config
 # zstd (aZ, 22.11.2026): the static module out of the config of the module (a module of
 # its own, above), the length as a hint and the capped window, the q-values of
@@ -688,16 +635,17 @@ post-patch:
 .for p in config window accept-encoding header-next static continue slice-range yield
 	@cd ${WRKSRC_zstd} && ${PATCH} -s -p0 < ${FILESDIR}/extra-patch-zstd-${p}
 .endfor
-.if ${NGINX_AZ_MODULE:U} == lua || ${NGINX_AZ_MODULE:U} == stream-lua
-	@cd ${WRKSRC_lua} && ${PATCH} -s -p0 < ${FILESDIR}/extra-patch-lua-quic-drain
 .endif
-.if ${NGINX_AZ_MODULE:U} == stream-lua
-	@cd ${WRKSRC_luastream} && ${PATCH} -s -p0 < ${FILESDIR}/extra-patch-lua-stream-src_ngx__stream__lua__module.c
+.if !defined(NGINX_AZ_MODULE) || ${NGINX_AZ_MODULE:U} == stream
+# geoip2: the cached lookup result reset at a reload of the database (from Debian; aZ,
+# 16.11.2026), the http module and that of stream
+	@cd ${WRKSRC_geoip2} && ${PATCH} -s -p0 < ${FILESDIR}/extra-patch-geoip2-reload-cache
 .endif
-.if ${NGINX_AZ_MODULE:U} == dav-ext
-	@cd ${WRKSRC_dav_ext} && ${PATCH} -s -p0 < ${FILESDIR}/extra-patch-dav-ext-dav-class
-	@cd ${WRKSRC_dav_ext} && ${PATCH} -s -p0 < ${FILESDIR}/extra-patch-dav-ext-propfind-stat
-.endif
+# the patches of a module package: NGINX_AZ_PATCHES of its Makefile, <the source of its
+# GH_TUPLE>:<a file of the files/ of its directory>, in their order
+.for p in ${NGINX_AZ_PATCHES}
+	@cd ${WRKSRC_${p:C/:.*//}} && ${PATCH} -s -p0 < ${.CURDIR}/files/${p:C/^[^:]*://}
+.endfor
 
 # the filters of zstd and brotli in objs/ngx_modules.c, where nginx calls the last one
 # first: that of zstd after that of brotli, or a client of "zstd, br" would get br

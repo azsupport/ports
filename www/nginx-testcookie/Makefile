@@ -6,6 +6,12 @@
 
 NGINX_AZ_MODULE=	testcookie
 COMMENT=	Cookie challenge module for nginx (of azsupport/ports)
+# The archive of the module (the distinfo here, www/nginx/Makefile):
+# testcookie at de7ca88 (14.11.2026), with the fixes of that day: two heap buffer
+# overflows (#87), a read past the query (#90), the request body discarded before the
+# refresh page (#89), $testcookie_set of a whitelisted client (#95); the FreeBSD tree has
+# it only for Angie (www/angie-module-testcookie), at 7d263d43, before them
+NGINX_AZ_GH_TUPLE=	kyprizel:testcookie-nginx-module:de7ca88:testcookie
 MASTERDIR=	${.CURDIR}/../nginx
 
 .include "${MASTERDIR}/Makefile"

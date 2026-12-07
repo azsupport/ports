@@ -1,0 +1,5 @@
+TIMESTAMP = 1796663122
+SHA256 (nginx-1.31.10.tar.gz) = a9b690957fca84abdae8a9b52d66b1bb459282d7f01fe4b94b498ed8e977bdb3
+SIZE (nginx-1.31.10.tar.gz) = 1388715
+SHA256 (sysadmin-labs-nginx-dav-ext-module-v3.0.1_GH0.tar.gz) = 04ab320549b1b5c85f57226d6d02d924c46b517f13ec74f9d718f0d6ff0c7cb2
+SIZE (sysadmin-labs-nginx-dav-ext-module-v3.0.1_GH0.tar.gz) = 35843
