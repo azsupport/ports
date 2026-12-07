@@ -2,5 +2,5 @@ PCNTL: process control (fork, signals, wait) for the CLI.
 
 The module pcntl of PHP 8.5 for php85 of azsupport/ports, which
 installs side by side with the other versions of PHP:
-lib/php/20240924/pcntl.so, loaded by its ini in etc/php85/conf.d, its
+lib/php/20250925/pcntl.so, loaded by its ini in etc/php85/conf.d, its
 headers in include/php85/php/ext/pcntl.

@@ -6,4 +6,4 @@ serialized data.
 
 PECL igbinary for php85 of azsupport/ports, built from ext/igbinary of
 the release tarball of azsupport/php-src, which bundles it:
-lib/php/20240924/igbinary.so, loaded by its ini in etc/php85/conf.d.
+lib/php/20250925/igbinary.so, loaded by its ini in etc/php85/conf.d.

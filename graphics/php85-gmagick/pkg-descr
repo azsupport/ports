@@ -3,7 +3,7 @@ GraphicsMagick of the package GraphicsMagick in /usr/local/azsupport.
 
 PECL gmagick for php85 of azsupport/ports, built from ext/gmagick of
 the release tarball of azsupport/php-src, which bundles it:
-lib/php/20240924/gmagick.so. Off by default: imagick and gmagick must
+lib/php/20250925/gmagick.so. Off by default: imagick and gmagick must
 not be loaded into one PHP (GraphicsMagick and ImageMagick have the
 same function names), so its ini in etc/php85/conf.d comes with its
 line commented out, and the installation makes the CLI profile gmagick

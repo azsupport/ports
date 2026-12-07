@@ -9,4 +9,4 @@ See also: https://github.com/php-memcached-dev/php-memcached
 
 PECL memcached for php85 of azsupport/ports, built from ext/memcached
 of the release tarball of azsupport/php-src, which bundles it:
-lib/php/20240924/memcached.so, loaded by its ini in etc/php85/conf.d.
+lib/php/20250925/memcached.so, loaded by its ini in etc/php85/conf.d.

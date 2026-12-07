@@ -17,4 +17,4 @@ php85-mysqlnd or php85-mysqlnd-openssl.
 
 PECL swoole for php85 of azsupport/ports, built from ext/swoole of the
 release tarball of azsupport/php-src, which bundles it:
-lib/php/20240924/swoole.so, loaded by its ini in etc/php85/conf.d.
+lib/php/20250925/swoole.so, loaded by its ini in etc/php85/conf.d.
