@@ -10,7 +10,7 @@
 # official ports of the Python packages as they are (Mk/azsupport-official.mk) and
 # www/py-yt-dlp-ejs, ours (the scripts of the wheel of PyPI, no deno). IMPERSONATE (aZ,
 # 16.11.2026: on by default): the browser impersonation of --impersonate with
-# py-curl-cffi of our ftp/py-curl-cffi on our ftp/curl-impersonate; yt-dlp 2026.11.23
+# py-curl-cffi of our ftp/py-curl-cffi on our ftp/curl-impersonate; yt-dlp 2026.12.06
 # takes curl_cffi 0.5.10 and 0.10 through 0.17 (yt_dlp/networking/_curlcffi.py).
 # The JavaScript runtime (the challenges of YouTube, the scripts of yt-dlp-ejs): node
 # of www/node24, the package node24, which py-yt-dlp-ejs runs with (aZ, 26.11.2026
@@ -42,8 +42,8 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	yt-dlp
-AZSUPPORT_UPSTREAM_VERSION=	2026.11.23
-PORTVERSION=	261123
+AZSUPPORT_UPSTREAM_VERSION=	2026.12.06
+PORTVERSION=	261206
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	www
 MASTER_SITES=	https://github.com/${PORTNAME}/${PORTNAME}/releases/download/${AZSUPPORT_UPSTREAM_VERSION}/
