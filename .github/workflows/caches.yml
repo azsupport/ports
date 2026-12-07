@@ -8,7 +8,7 @@
 # goes into the summary of the run and, as a report, into the branch runs of the
 # private azsupport/azsupport (tools/runs-report.sh: ports-caches/<date>/...).
 # Started by hand: Actions, "The caches of the Actions", "Run workflow", or
-#   gh api -X POST repos/azsupport/ports/actions/workflows/caches.yml/dispatches -f ref=main
+#   gh api -X POST repos/azsupport/ports/actions/workflows/caches.yml/dispatches -F return_run_details=true -f ref=main
 #   ... -f 'inputs[delete]=gone'   the caches of branches that no longer exist deleted too
 name: The caches of the Actions
 
