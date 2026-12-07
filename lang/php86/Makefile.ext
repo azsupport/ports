@@ -25,7 +25,7 @@
 #   mb_regex_*() would give E_DEPRECATED and go with PHP 9. aZ, 07.12.2026:
 #   «выключай и запиши где-то почему». 8.5 and before keep their option REGEX on;
 # - the patches of the official slaves as they are (files/ of phar, zlib, dba,
-#   readline, imagick7 and xml: those of 8.5, the official 8.6 has the same);
+#   dom, readline, imagick7 and xml: those of 8.5, the official 8.6 has the same);
 # - IGNORE_WITH_PHP that of the official lang/php86.
 #
 # The modules, by the priority of their ini (ext-<NN>-<module>.ini): session 18,
