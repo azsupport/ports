@@ -121,7 +121,7 @@ jobs:
             echo 'FreeBSD-ports: { url: "https://pkg.FreeBSD.org/${ABI}/latest" }' > /usr/local/etc/pkg/repos/FreeBSD.conf
             fetch -o /usr/local/etc/pkg/keys/azsupport.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azsupport.pub
             [ "$(sha256 -q /usr/local/etc/pkg/keys/azsupport.pub)" = 2620217e69f7bf680f4e78d51fd2135bb55dbd8709fa0b78cd217975a801c4e6 ]
-            echo 'azsupport: { url: "https://github.com/azsupport/ports/releases/download/azsupport-fbsd15-amd64-v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azsupport.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azsupport.conf
+            echo 'azsupport: { url: "https://github.com/azsupport/ports/releases/download/azsupport-fbsd15-amd64v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azsupport.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azsupport.conf
             env ASSUME_ALWAYS_YES=yes pkg update -f
             env ASSUME_ALWAYS_YES=yes pkg install -y llvm23 gcc16 binutils gmake cmake-core ninja meson pkgconf curl python3 libffi glib expat perl5 bison
             # what the image of the VM had installed before (glib and pcre2 of its sshfs) and what an
@@ -186,7 +186,7 @@ jobs:
             echo 'FreeBSD-ports: { url: "https://pkg.FreeBSD.org/${ABI}/latest" }' > /usr/local/etc/pkg/repos/FreeBSD.conf
             fetch -o /usr/local/etc/pkg/keys/azsupport.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azsupport.pub
             [ "$(sha256 -q /usr/local/etc/pkg/keys/azsupport.pub)" = 2620217e69f7bf680f4e78d51fd2135bb55dbd8709fa0b78cd217975a801c4e6 ]
-            echo 'azsupport: { url: "https://github.com/azsupport/ports/releases/download/azsupport-fbsd15-amd64-v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azsupport.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azsupport.conf
+            echo 'azsupport: { url: "https://github.com/azsupport/ports/releases/download/azsupport-fbsd15-amd64v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azsupport.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azsupport.conf
             env ASSUME_ALWAYS_YES=yes pkg update -f
             env ASSUME_ALWAYS_YES=yes pkg install -y llvm23 gcc16 binutils gmake cmake-core ninja meson pkgconf curl python3 libffi glib expat perl5 bison
             # what the image of the VM had installed before (glib and pcre2 of its sshfs) and what an
@@ -285,7 +285,7 @@ jobs:
             echo 'FreeBSD-ports: { url: "https://pkg.FreeBSD.org/${ABI}/latest" }' > /usr/local/etc/pkg/repos/FreeBSD.conf
             fetch -o /usr/local/etc/pkg/keys/azsupport.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azsupport.pub
             [ "$(sha256 -q /usr/local/etc/pkg/keys/azsupport.pub)" = 2620217e69f7bf680f4e78d51fd2135bb55dbd8709fa0b78cd217975a801c4e6 ]
-            echo 'azsupport: { url: "https://github.com/azsupport/ports/releases/download/azsupport-fbsd15-amd64-v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azsupport.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azsupport.conf
+            echo 'azsupport: { url: "https://github.com/azsupport/ports/releases/download/azsupport-fbsd15-amd64v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azsupport.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azsupport.conf
             env ASSUME_ALWAYS_YES=yes pkg update -f
             env ASSUME_ALWAYS_YES=yes pkg install -y llvm23 gcc16 binutils gmake cmake-core ninja meson pkgconf curl python3 libffi glib expat perl5 bison
             # what the image of the VM had installed before (glib and pcre2 of its sshfs) and what an

@@ -13,8 +13,8 @@ name: ubuntu
 # azsupport/azsupport (secret RUNS_TOKEN; their output only into its branch runs, here
 # only "test <name>: OK|FAIL"; the samples made with the ffmpeg and the ImageMagick of
 # the system), and published (input publish, on main) as the releases
-# azsupport-<ubuntu24|ubuntu22|debian13|debian12>-amd64-<v3|v2> of this repository:
-#   https://github.com/azsupport/ports/releases/download/azsupport-ubuntu24-amd64-v3/azsupport-ubuntu24-amd64-v3.tar.xz
+# azsupport-<ubuntu24|ubuntu22|debian13|debian12>-amd64<v3|v2> of this repository:
+#   https://github.com/azsupport/ports/releases/download/azsupport-ubuntu24-amd64v3/azsupport-ubuntu24-amd64v3.tar.xz
 # On the runners of GitHub (our runners are FreeBSD jails): Ubuntu on the runner of its
 # release (ubuntu-24.04, ubuntu-22.04), Debian in a container of its release (debian:13,
 # debian:12) on ubuntu-24.04.
@@ -47,7 +47,7 @@ on:
         required: false
         default: 'both'
       publish:
-        description: 'Publish the archives and packages (releases azsupport-<ubuntu24|ubuntu22|debian13|debian12>-amd64-<level>) when built and tested (main only)'
+        description: 'Publish the archives and packages (releases azsupport-<ubuntu24|ubuntu22|debian13|debian12>-amd64<level>) when built and tested (main only)'
         type: boolean
         default: false
       ffmpeg_lto:
@@ -202,8 +202,8 @@ jobs:
           # our packages, with apt (their Depends and preinst), in the place of the archive
           l="${AZSUPPORT_CPUTYPE#x86-64-}"
           r="$AZSUPPORT_REL"
-          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q "./azsupport-ffmpeg-$r-amd64-$l.deb" \
-            "./azsupport-imagemagick7-$r-amd64-$l.deb" > results/tests/apt-az.log 2>&1 ||
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q "./azsupport-ffmpeg-$r-amd64$l.deb" \
+            "./azsupport-imagemagick7-$r-amd64$l.deb" > results/tests/apt-az.log 2>&1 ||
             { echo "::error title=tests::apt-get install of azsupport-ffmpeg and azsupport-imagemagick7 failed"; tail -n 5 results/tests/apt-az.log; exit 1; }
           dpkg -s azsupport-ffmpeg azsupport-imagemagick7 | grep -E '^(Package|Status|Version):'
           rc=0
@@ -309,12 +309,12 @@ jobs:
           retention-days: 14
           path: |
             ubuntu-results/
-            azsupport-${{ matrix.system.rel }}-amd64-*.tar.xz
-            azsupport-${{ matrix.system.rel }}-amd64-*.tar.xz.sha256
-            azsupport-*-${{ matrix.system.rel }}-amd64-*.deb
-            azsupport-*-${{ matrix.system.rel }}-amd64-*.deb.sha256
+            azsupport-${{ matrix.system.rel }}-amd64v*.tar.xz
+            azsupport-${{ matrix.system.rel }}-amd64v*.tar.xz.sha256
+            azsupport-*-${{ matrix.system.rel }}-amd64v*.deb
+            azsupport-*-${{ matrix.system.rel }}-amd64v*.deb.sha256
 
-      # the release azsupport-<ubuntu24|ubuntu22|debian13|debian12>-amd64-<level>: the archive, the packages and their
+      # the release azsupport-<ubuntu24|ubuntu22|debian13|debian12>-amd64<level>: the archive, the packages and their
       # .sha256 in the place of those before (the same addresses), VERSIONS (with the
       # commit of the build) as its notes, the part of FFmpeg (tools/ubuntu/release-notes.sh:
       # that of Manticore kept); never the latest release of the repository. Its
@@ -330,10 +330,10 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           r="$AZSUPPORT_REL"
-          tag="azsupport-$r-amd64-${AZSUPPORT_CPUTYPE#x86-64-}"
+          tag="azsupport-$r-amd64${AZSUPPORT_CPUTYPE#x86-64-}"
           a="$tag.tar.xz"
-          dff="azsupport-ffmpeg-$r-amd64-${AZSUPPORT_CPUTYPE#x86-64-}.deb"
-          dim="azsupport-imagemagick7-$r-amd64-${AZSUPPORT_CPUTYPE#x86-64-}.deb"
+          dff="azsupport-ffmpeg-$r-amd64${AZSUPPORT_CPUTYPE#x86-64-}.deb"
+          dim="azsupport-imagemagick7-$r-amd64${AZSUPPORT_CPUTYPE#x86-64-}.deb"
           {
             # a paragraph on one line: GitHub draws the notes of a release as a comment, a line break of the
             # text is a break on the page
@@ -458,7 +458,7 @@ jobs:
           r="$AZSUPPORT_REL"
           : > results/checks.txt
           if sudo env AZSUPPORT_RESULTS="$PWD/results/tests/manticore14" sh tools/manticore-deb-test.sh \
-              "./azsupport-manticore14-$r-amd64-$l.deb" "./azsupport-manticore14-columnar-$r-amd64-$l.deb" \
+              "./azsupport-manticore14-$r-amd64$l.deb" "./azsupport-manticore14-columnar-$r-amd64$l.deb" \
               > results/tests/manticore14.log 2>&1; then s=OK; else s=FAIL; fi
           sudo chown -R "$(id -u):$(id -g)" results
           echo "test manticore14: $s" | tee -a results/checks.txt
@@ -539,8 +539,8 @@ jobs:
           retention-days: 14
           path: |
             ubuntu-results/
-            azsupport-manticore14*-${{ matrix.system.rel }}-amd64-*.deb
-            azsupport-manticore14*-${{ matrix.system.rel }}-amd64-*.deb.sha256
+            azsupport-manticore14*-${{ matrix.system.rel }}-amd64v*.deb
+            azsupport-manticore14*-${{ matrix.system.rel }}-amd64v*.deb.sha256
 
       # into the release of the system and level (that of FFmpeg and ImageMagick 7): the two
       # packages and their .sha256 in the place of those before, the part manticore14 of its
@@ -554,9 +554,9 @@ jobs:
         run: |
           r="$AZSUPPORT_REL"
           l="${AZSUPPORT_CPUTYPE#x86-64-}"
-          tag="azsupport-$r-amd64-$l"
-          dm="azsupport-manticore14-$r-amd64-$l.deb"
-          dc="azsupport-manticore14-columnar-$r-amd64-$l.deb"
+          tag="azsupport-$r-amd64$l"
+          dm="azsupport-manticore14-$r-amd64$l.deb"
+          dc="azsupport-manticore14-columnar-$r-amd64$l.deb"
           {
             # a paragraph on one line (a line break of the text is a break on the page)
             echo "Manticore Search 14 of this repository for $AZSUPPORT_LABEL (amd64, $AZSUPPORT_CPUTYPE): tools/ubuntu/manticore.sh, run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID, commit $GITHUB_SHA."

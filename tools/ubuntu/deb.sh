@@ -25,7 +25,7 @@
 #
 # Usage: sh tools/ubuntu/deb.sh <stage> <x86-64-v3|x86-64-v2> <out> <results> <system>
 #   <system>: ubuntu24.04, ubuntu22.04, debian13 or debian12 (ID and VERSION_ID of os-release)
-# Files: <out>/azsupport-ffmpeg-<rel>-amd64-<v3|v2>.deb, azsupport-imagemagick7-<rel>-amd64-<v3|v2>.deb
+# Files: <out>/azsupport-ffmpeg-<rel>-amd64<v3|v2>.deb, azsupport-imagemagick7-<rel>-amd64<v3|v2>.deb
 # (rel: ubuntu24, ubuntu22, debian13, debian12) and a .sha256 of each; <results>/debs.txt
 # (dpkg-deb --info of each).
 # Exit status: 0 built, 1 a package failed, 2 usage.
@@ -135,7 +135,7 @@ exit 0
 EOF
     chmod 755 "$r/DEBIAN/preinst"
     (cd "$r" && find usr -type f -exec md5sum {} + | LC_ALL=C sort -k 2) > "$r/DEBIAN/md5sums" || return 1
-    f="$n-$rel-amd64-$level.deb"
+    f="$n-$rel-amd64$level.deb"
     dpkg-deb --root-owner-group -Zxz --build "$r" "$out/$f" > /dev/null || { echo "== $n: dpkg-deb --build failed"; return 1; }
     (cd "$out" && sha256sum "$f" > "$f.sha256") || return 1
     {

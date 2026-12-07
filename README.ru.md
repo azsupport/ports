@@ -115,7 +115,7 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
   sqlite3, expat, lcms2 и xxhash из azsupport, Python 3.12 и Redis 8.2 — тоже на GCC
   ([Библиотеки и программы с GCC](#библиотеки-и-программы-с-gcc)).
 - PHP 5.6, 7.4, 8.1, 8.2, 8.3, 8.4 и 8.5, под x86-64-v3 и x86-64-v2 (процессор без AVX2 —
-  релиз `azsupport-fbsd15-amd64-v2`).
+  релиз `azsupport-fbsd15-amd64v2`).
 
 ## Пакеты
 
@@ -793,8 +793,8 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
 
 ## Сервер и репозиторий azsupport
 
-Репозиторий — это файлы релиза `azsupport-fbsd15-amd64-v3` этого репозитория
-(`azsupport-fbsd15-amd64-v2` для процессора без AVX2). Его каталог подписан ключом aZ;
+Репозиторий — это файлы релиза `azsupport-fbsd15-amd64v3` этого репозитория
+(`azsupport-fbsd15-amd64v2` для процессора без AVX2). Его каталог подписан ключом aZ;
 [`keys/azsupport.pub`](keys/azsupport.pub) — его открытый ключ (тот же ключ, что
 [`freebsd/azsupport.pub`](https://github.com/azsupport/php-src/blob/master/freebsd/azsupport.pub) в
 azsupport/php-src; SHA-256
@@ -813,28 +813,45 @@ fetch https://github.com/azsupport/php-src/releases/download/azsupport-ports/azs
 sh azsupport-ports.sh --repo
 ```
 
-То же вручную, для x86-64-v3 (для x86-64-v2 — `amd64-v2` в адресе); `sha256` должен
+То же вручную, для x86-64-v3 (для x86-64-v2 — `amd64v2` в адресе); `sha256` должен
 показать SHA-256 выше:
 
 ```sh
 mkdir -p /usr/local/etc/pkg/repos /usr/local/etc/pkg/keys
 fetch -o /usr/local/etc/pkg/keys/azsupport.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azsupport.pub
 sha256 /usr/local/etc/pkg/keys/azsupport.pub
-printf '%s\n' 'azsupport: { url: "https://github.com/azsupport/ports/releases/download/azsupport-fbsd15-amd64-v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azsupport.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azsupport.conf
+printf '%s\n' 'azsupport: { url: "https://github.com/azsupport/ports/releases/download/azsupport-fbsd15-amd64v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azsupport.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azsupport.conf
 pkg update -r azsupport
 ```
+
+### Сервер с именами до 07.12.2026
+
+До 07.12.2026 релизы назывались `azsupport-fbsd15-amd64-v3` и `azsupport-fbsd15-amd64-v2`;
+с тех пор архитектура и её уровень — одно слово, `amd64v3` и `amd64v2`, как Ubuntu называет свои
+варианты (aZ, 07.12.2026). Релизы старых имён остаются как были и больше не публикуются. Сервер
+переходит на новое имя так (url релиза; закреплённый на снимке остаётся на нём):
+
+```sh
+sed -i '' 's#/releases/download/azsupport-fbsd15-amd64-\(v[0-9]\)"#/releases/download/azsupport-fbsd15-amd64\1"#' /usr/local/etc/pkg/repos/azsupport.conf
+pkg update -f -r azsupport
+```
+
+В тот же день версии-даты получили год двумя цифрами (`azsupport` 20261108 — это 261108, `procmail`
+3.24.20260812 — 3.24.260812, `yt-dlp` 2026.11.23 — 261123, остальные — в таблице портов): pkg видит их
+более низкими версиями, поэтому такой пакет на сервере ставится заново один раз,
+`pkg install -f -y <пакет>` (`pkg upgrade` более низкую версию не берёт).
 
 ### Сервер репозитория az
 
 До 25.11.2026 репозиторий, его пакет библиотек и его релизы назывались az:
 `/usr/local/etc/pkg/repos/az.conf` с `keys/az.pub`, пакет `az` в `/usr/local/az`, релизы
 `az-fbsd15-amd64-v3` и `-v2` (aZ, 25.11.2026: «надо бренд продвигать»). Ключ тот же. Сервер
-az переходит на azsupport так (в его `az.conf` — url релиза, не снимка; `-v2` остаётся `-v2`):
+az переходит на azsupport так (в его `az.conf` — url релиза, не снимка; `-v2` переходит на `amd64v2`):
 
 ```sh
 fetch -o /usr/local/etc/pkg/keys/azsupport.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azsupport.pub
 sha256 /usr/local/etc/pkg/keys/azsupport.pub
-sed -e 's#^az:#azsupport:#' -e 's#/az-fbsd15-#/azsupport-fbsd15-#' -e 's#keys/az\.pub#keys/azsupport.pub#' /usr/local/etc/pkg/repos/az.conf > /usr/local/etc/pkg/repos/azsupport.conf
+sed -e 's#^az:#azsupport:#' -e 's#/az-fbsd15-amd64-\(v[0-9]\)#/azsupport-fbsd15-amd64\1#' -e 's#keys/az\.pub#keys/azsupport.pub#' /usr/local/etc/pkg/repos/az.conf > /usr/local/etc/pkg/repos/azsupport.conf
 rm /usr/local/etc/pkg/repos/az.conf /usr/local/etc/pkg/keys/az.pub
 pkg update -f -r azsupport
 pkg upgrade -r azsupport
@@ -846,8 +863,8 @@ pkg delete az
 не нужен (pkg скажет, если он ещё чему-то нужен).
 
 Каждая публикация ещё и сохраняет весь репозиторий — каталог и все пакеты — релизом,
-который потом не меняется: `azsupport-fbsd15-amd64-v3-<ГГММДДЧЧММ>` (UTC, время публикации;
-`-v2-` для x86-64-v2; до 07.12.2026 — `-<ГГГГММДД>-<ЧЧММ>`), <!--n:snapshots_last-->последние 31<!--/n--> на каждый уровень
+который потом не меняется: `azsupport-fbsd15-amd64v3-<ГГММДДЧЧММ>` (UTC, время публикации;
+`amd64v2-` для x86-64-v2; до 07.12.2026 — `azsupport-fbsd15-amd64-v3-<ГГГГММДД>-<ЧЧММ>`), <!--n:snapshots_last-->последние 31<!--/n--> на каждый уровень
 ([релизы](https://github.com/azsupport/ports/releases),
 [`tools/release-snapshot.sh`](tools/release-snapshot.sh)); в самом релизе — только пакеты
 его каталога: GitHub держит в релизе не больше 1000 файлов. Сервер возвращается к снимку
@@ -855,7 +872,7 @@ pkg delete az
 они там, и более старые версии тоже:
 
 ```sh
-sed -i '' 's#/releases/download/azsupport-fbsd15-amd64-v3[^"]*"#/releases/download/azsupport-fbsd15-amd64-v3-2612050120"#' /usr/local/etc/pkg/repos/azsupport.conf
+sed -i '' 's#/releases/download/azsupport-fbsd15-amd64-*v3[^"]*"#/releases/download/azsupport-fbsd15-amd64v3-2612050120"#' /usr/local/etc/pkg/repos/azsupport.conf
 pkg update -f -r azsupport
 pkg upgrade -f -r azsupport
 ```
@@ -863,7 +880,7 @@ pkg upgrade -f -r azsupport
 и обратно к релизу:
 
 ```sh
-sed -i '' 's#/releases/download/azsupport-fbsd15-amd64-v3[^"]*"#/releases/download/azsupport-fbsd15-amd64-v3"#' /usr/local/etc/pkg/repos/azsupport.conf
+sed -i '' 's#/releases/download/azsupport-fbsd15-amd64-*v3[^"]*"#/releases/download/azsupport-fbsd15-amd64v3"#' /usr/local/etc/pkg/repos/azsupport.conf
 pkg update -f -r azsupport
 pkg upgrade -r azsupport
 ```
@@ -1199,7 +1216,7 @@ https://github.com/azsupport/ports/actions/workflows/build.yml, кнопка
 
 Он берёт репозиторий прошлого прогона (actions/cache, сохраняется и тогда, когда прогон
 упал, чтобы прогон, упавший на PHP, оставил `azsupport` и библиотеки) и файлы релиза
-`azsupport-fbsd15-amd64-<уровень>`, проверяет порты `make -V` против разреженного официального
+`azsupport-fbsd15-amd64<уровень>`, проверяет порты `make -V` против разреженного официального
 дерева на раннере ([`tools/check-tree.sh`](tools/check-tree.sh), bmake: FAIL
 останавливает прогон там), сверяет curl пакета azsupport с curl PHP из azsupport/php-src
 ([`tools/curl-sync-check.sh`](tools/curl-sync-check.sh): строки данных
@@ -1218,7 +1235,7 @@ https://github.com/azsupport/ports/actions/workflows/build.yml, кнопка
 и публикует: сначала пакеты, каталог последним, потом убирает то, чего в репозитории
 больше нет. Публикуется только подписанный каталог. Перед этим релиз, каким он есть,
 становится снимком, если ни у одного снимка ещё нет его каталога, после — только что
-опубликованный репозиторий становится снимком `azsupport-fbsd15-amd64-<уровень>-<ГГММДДЧЧММ>`,
+опубликованный репозиторий становится снимком `azsupport-fbsd15-amd64<уровень>-<ГГММДДЧЧММ>`,
 хранятся <!--n:snapshots_last-->последние 31<!--/n--> на каждый уровень ([`tools/release-snapshot.sh`](tools/release-snapshot.sh);
 сервер и репозиторий azsupport — выше). Пакеты, собранные прогоном, сохраняются по мере сборки
 в черновик релиза `wip-<уровень>-<ветка>-<прогон>-<попытка>`
