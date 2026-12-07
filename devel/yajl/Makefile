@@ -19,7 +19,10 @@ LICENSE=	ISCL
 USE_GITHUB=	yes
 GH_ACCOUNT=	lloyd
 
-CFLAGS+=	-g -O0
+# -O0 of the official port kept, its -g not (07.12.2026, tools/debug-check.sh of the full
+# rebuild: lib/libyajl_s.a with debug information; strip of install/strip takes it from the
+# programs and the shared library only)
+CFLAGS+=	-O0
 # PIE (03.12.2026, hardening-check: json_reformat and json_verify EXEC), as net/3proxy:
 # Mk/Features/pie.mk gives a cmake port -DCMAKE_POSITION_INDEPENDENT_CODE alone, and CMake
 # links a program with -pie only after check_pie_supported() under the policy CMP0083
