@@ -15,7 +15,7 @@ name: The distinfo of a new release
 # a report of its own
 # (<run>-list.md).
 # Started by hand: Actions, "The distinfo of a new release", "Run workflow", or
-# gh api -X POST repos/azsupport/ports/actions/workflows/distinfo.yml/dispatches
+# gh api -X POST repos/azsupport/ports/actions/workflows/distinfo.yml/dispatches -F return_run_details=true
 #   -f ref=main -f 'inputs[files]=<name>=<url>' -f 'inputs[sums]=<url>'
 on:
   workflow_dispatch:
