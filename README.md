@@ -676,7 +676,7 @@ Names and origins as the ports, files at the paths of the ports:
   (FreeType, GLib; no subset, raster, vector, GPU, Cairo, ICU, utilities); FriBidi
   1.0.18 and pixman 0.46.4 (the official ports, no OpenMP); Cairo 1.18.6 (FreeType,
   fontconfig, PNG, pixman, GLib; no zlib, so no PDF, PostScript and script surfaces,
-  no X11); Pango 1.58.2 (Cairo, HarfBuzz, FriBidi, fontconfig; no Xft, libthai, tools);
+  no X11); Pango 1.59.0 (Cairo, HarfBuzz, FriBidi, fontconfig; no Xft, libthai, tools);
   librsvg 2.63.4 (Cairo, Pango, libxml2; no GIF and WebP in an SVG, PDF, PostScript,
   AVIF, gdk-pixbuf, rsvg-convert); libultrahdr 2.0.2 (mozjpeg; no examples). FreeType,
   fontconfig, libpng, mozjpeg, WebP, libxml2 of azsupport, each with its own headers

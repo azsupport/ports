@@ -6,11 +6,15 @@
 # fontconfig (of azsupport), HarfBuzz (print/harfbuzz), FriBidi (converters/fribidi), GLib
 # (devel/glib20); no Xft, libthai, sysprof, utilities and tools (pango-view,
 # pango-list, pango-segmentation), documents, manual pages, examples, introspection,
-# tests. LTO (aZ, 18.11.2026 12:29).
+# tests. LTO (aZ, 18.11.2026 12:29). 1.59.0 (05.12.2026) as the official port since
+# freebsd-ports 839ff1e7bd: out-of-bounds writes of the log attributes driven by attribute
+# byte ranges not checked (#901, AISLE-2026-0117-00021), the fixed feature buffer of
+# HarfBuzz overflowed by letter-spacing attributes in shaping (#902,
+# AISLE-2026-0117-00017), pango_parse_stretch() read an uninitialised width (#907).
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	pango
-DISTVERSION=	1.58.2
+DISTVERSION=	1.59.0
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	x11-toolkits
 MASTER_SITES=	GNOME
