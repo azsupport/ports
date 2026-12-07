@@ -156,7 +156,7 @@ Names and origins as the ports, files at the paths of the ports:
 | `postfix`, `postfix-mysql`<br>`mail/postfix`, `mail/postfix-mysql` | Postfix 3.11.7 with the options of aZ: EAI (SMTPUTF8, the ICU of azsupport), PCRE2 of `pcre2`, TLS (the OpenSSL of the base system) and TLSRPT (`libtlsrpt`); no LMDB, CDB, blocklistd, LDAP, Cyrus SASL; the variant with the MySQL maps (the client of `mariadb1011-client`); one of the two; the package installs `/usr/local/etc/mail/mailer.conf` (Postfix for `sendmail`, `mailq` and `newaliases` of mailwrapper) when there is none, and leaves one that is there as it is (aZ, 19.11.2026) |
 | `dovecot`, `dovecot-mysql`<br>`mail/dovecot`, `mail/dovecot-mysql` | Dovecot 2.3.21.1, the branch 2.3 as long as upstream supports it, with the options of aZ: no GSSAPI, LDAP, libwrap, FTS, Lua, LZ4; zstd of azsupport; the variant with the SQL driver of MySQL; one of the two; the security fixes after 2.3.21.1 of Ubuntu noble and RHEL 10 |
 | `redis82`, `redis82-openssl`<br>`databases/redis82`, `databases/redis82-openssl` | Redis 8.2.11 (the line of 8.x with the long support of upstream), without the modules: JEMALLOC on (its own jemalloc: active defragmentation), no TLS; the variant with TLS (the OpenSSL of the base system); one of the two; the configurations of aZ: `redis.conf.sample` (the main cache), `redis-session.conf.sample` (PHP sessions), on 127.0.0.1, without snapshots |
-| `mongodb80`<br>`databases/mongodb80` | MongoDB 8.0.38 Community (the database of Rocket.Chat 8): ThinLTO, `-O3` and the `-march` of the level, the AVX2 of SpiderMonkey by the level (no NOAVX), no debug symbols; the allocator of the system, no libunwind; OpenSSL of the base system, curl of `ftp/curl`; a build the time of a run stopped goes on in the next run (the disk cache of Bazel) |
+| `mongodb80`<br>`databases/mongodb80` | MongoDB 8.0.38 Community (the database of Rocket.Chat 8.9 and 9.1): ThinLTO, `-O3` and the `-march` of the level, the AVX2 of SpiderMonkey by the level (no NOAVX), no debug symbols; the allocator of the system, no libunwind; OpenSSL of the base system, curl of `ftp/curl`; a build the time of a run stopped goes on in the next run (the disk cache of Bazel) |
 | `mongodb-tools`<br>`databases/mongodb-tools` | the MongoDB Database Tools 100.20.1: bsondump, mongodump, mongoexport, mongofiles, mongoimport, mongorestore, mongostat, mongotop; TLS on (crypto/tls of Go), SASL and docs off; GOAMD64 by the level, `-trimpath`, `-s -w` |
 | `nginx-devel`, `nginx-devel-stream`, `nginx-devel-image-filter`, `nginx-devel-lua`, `nginx-devel-stream-lua`, `nginx-devel-vts`, `nginx-devel-cache-purge`, `nginx-devel-testcookie`, `nginx-devel-dav`, `nginx-devel-dav-ext`, `nginx-devel-vod`, `nginx-devel-passenger`, `nginx-devel-modsecurity3`<br>`www/nginx-devel`, `www/nginx-devel-stream`, `www/nginx-devel-image-filter`, `www/nginx-devel-lua`, `www/nginx-devel-stream-lua`, `www/nginx-devel-vts`, `www/nginx-devel-cache-purge`, `www/nginx-devel-testcookie`, `www/nginx-devel-dav`, `www/nginx-devel-dav-ext`, `www/nginx-devel-vod`, `www/nginx-devel-passenger`, `www/nginx-devel-modsecurity3` | nginx 1.31.10 with brotli, headers-more and geoip2 built in (`--with-compat`); stream, image_filter, Lua (LuaJIT), VTS, cache_purge, testcookie, WebDAV (DAV, dav-ext), VOD (nginx-vod-module 1.11.3, HLS and DASH on the fly, without FFmpeg) and Phusion Passenger 6.2.2 (its agent of `ruby34-passenger-nginx`) as packages of their own (`load_module`) |
 | `lua51-vips`, `lua51-base64`<br>`graphics/lua51-vips`, `converters/lua51-base64` | lua-vips 1.1-12 and lbase64 1.5.3 for the LuaJIT of nginx (`share/lua/5.1`) |
@@ -166,10 +166,10 @@ Names and origins as the ports, files at the paths of the ports:
 | `unbound`<br>`dns/unbound` | Unbound 1.26.2, the validating, recursive and caching DNS resolver, in the place of local_unbound of the base system (aZ, 20.11.2026): the resolver of the server itself, with ECDSA, libevent, threads and TCP Fast Open; the rc.d script unbound |
 | `vips`<br>`graphics/vips` | libvips 8.19 for the Lua scripts of nginx that convert images on the fly: JPEG (mozjpeg), PNG, WebP, HEIC (load), AVIF (load and save), GIF, with ICC profiles, EXIF and SIMD (Highway); `vips`, `vipsthumbnail`, `vipsheader`, `vipsedit` |
 | `glib`, `libexif`, `cgif`, `libimagequant`, `highway`<br>`devel/glib20`, `graphics/libexif`, `graphics/cgif`, `graphics/libimagequant`, `devel/highway` | the libraries of `vips` (GLib of `mc` too, libimagequant of the libgd of azsupport too: LIQ, the palette of `imagegif()` and `imagetruecolortopalette()` of PHP 5.6 to 8.4; GPLv3 or later): GLib 2.90 shared, without introspection, NLS, documents and manual pages, on libffi, libintl and libiconv of azsupport and PCRE2 of `pcre2`; the others the official ports as they are (libexif without NLS). The packages on GLib (`vips`, `cairo`, `harfbuzz`, `pango`, `librsvg2-rust`, `fusefs-sshfs`) without the official `gettext-runtime` that `USE_GNOME=glib20` adds (aZ, 26.11.2026: none of them but `vips` links a libintl, and `vips` that of azsupport) |
-| `rocketchat8`<br>`net-im/rocketchat8` | Rocket.Chat 8.9.1, the Meteor bundle on our node24 (`/usr/local/www/rocketchat8`, rc script `rocketchat8`, the user `rocketchat`), its npm modules checked against the advisory database of npm and fixed as aZ agreed, every native module built here (sharp on a libvips 8.18.7 of its own, static in it) |
-| `rocketchat91`<br>`net-im/rocketchat91` | Rocket.Chat 9.1.0 as `rocketchat8` (aZ, 03.12.2026): the Meteor bundle on our node24 (`/usr/local/www/rocketchat91`, rc script `rocketchat91`, the user `rocketchat`), its npm modules checked against the advisory database of npm and fixed within the ranges of the modules that need them, every native module built here (argon2, bcrypt, isolated-vm, deasync, sodium-native, gc-stats, pinyin, esbuild 0.28.2, sharp on a static libvips 8.18.8); MongoDB 8.0 as a replica set |
-| `tiff`, `harfbuzz`, `fribidi`, `pixman`, `cairo`, `pango`, `librsvg2-rust`, `libultrahdr`<br>`graphics/tiff`, `print/harfbuzz`, `converters/fribidi`, `x11/pixman`, `graphics/cairo`, `x11-toolkits/pango`, `graphics/librsvg2-rust`, `graphics/libultrahdr` | the libraries of the libvips of sharp in `rocketchat8` that `vips` does not take (TIFF, text, SVG, Ultra HDR), shared, with the options of sharp-libvips: no X11, documents, NLS, tests, introspection, tools |
-| `dejavu`<br>`x11-fonts/dejavu` | the DejaVu fonts 2.37 (the letters of the avatars of `rocketchat8`, the text of ImageMagick and Java), the official port with `USES=fonts:fc` (aZ, 26.11.2026): fc-cache of fontconfig to run it and when it installs, no mkfontscale (X11) |
+| `rocketchat89`<br>`net-im/rocketchat89` | Rocket.Chat 8.9.2, the Meteor bundle on our node24 (`/usr/local/www/rocketchat89`, rc script `rocketchat89`, the user `rocketchat`; `rocketchat8` until 07.12.2026), its npm modules checked against the advisory database of npm and fixed as aZ agreed, every native module built here (sharp on a libvips 8.18.8 of its own, static in it) |
+| `rocketchat91`<br>`net-im/rocketchat91` | Rocket.Chat 9.1.0 as `rocketchat89` (aZ, 03.12.2026): the Meteor bundle on our node24 (`/usr/local/www/rocketchat91`, rc script `rocketchat91`, the user `rocketchat`), its npm modules checked against the advisory database of npm and fixed within the ranges of the modules that need them, every native module built here (argon2, bcrypt, isolated-vm, deasync, sodium-native, gc-stats, pinyin, esbuild 0.28.2, sharp on a static libvips 8.18.8); MongoDB 8.0 as a replica set |
+| `tiff`, `harfbuzz`, `fribidi`, `pixman`, `cairo`, `pango`, `librsvg2-rust`, `libultrahdr`<br>`graphics/tiff`, `print/harfbuzz`, `converters/fribidi`, `x11/pixman`, `graphics/cairo`, `x11-toolkits/pango`, `graphics/librsvg2-rust`, `graphics/libultrahdr` | the libraries of the libvips of sharp in `rocketchat89` and `rocketchat91` that `vips` does not take (TIFF, text, SVG, Ultra HDR), shared, with the options of sharp-libvips: no X11, documents, NLS, tests, introspection, tools |
+| `dejavu`<br>`x11-fonts/dejavu` | the DejaVu fonts 2.37 (the letters of the avatars of `rocketchat89` and `rocketchat91`, the text of ImageMagick and Java), the official port with `USES=fonts:fc` (aZ, 26.11.2026): fc-cache of fontconfig to run it and when it installs, no mkfontscale (X11) |
 | `qt-faststart`<br>`multimedia/qt-faststart` | qt-faststart (the moov atom of an MP4 first), back for compatibility: the official port expired on 30.06.2022 |
 | `yt-dlp`<br>`www/yt-dlp` | yt-dlp at the latest release of GitHub, not at the version of the official port (aZ, 12.11.2026): [`yt-dlp-update.yml`](.github/workflows/yt-dlp-update.yml) looks every 6 hours, takes a new release into the port by itself (and its `yt-dlp-ejs`), builds it and publishes it when nothing else differs from the release ([yt-dlp from GitHub](#yt-dlp-from-github)); with our `ffmpeg` and, by the option IMPERSONATE (on by default, aZ, 16.11.2026), our `py312-curl-cffi` for `--impersonate`; node of `node24` the JavaScript runtime by default (two patches of ours: yt-dlp enables deno alone; aZ, 26.11.2026), its Python packages of this tree (below) |
 | `py312-yt-dlp-ejs`, `py312-brotli`, `py312-certifi`, `py312-mutagen`, `py312-pycryptodomex`, `py312-requests`, `py312-charset-normalizer`, `py312-idna`, `py312-pysocks`, `py312-urllib3`, `py312-websockets`, `py312-cffi`, `py312-pycparser`<br>`www/py-yt-dlp-ejs`, `archivers/py-brotli`, `security/py-certifi`, `audio/py-mutagen`, `security/py-pycryptodomex`, `www/py-requests`, `textproc/py-charset-normalizer`, `dns/py-idna`, `net/py-pysocks`, `net/py-urllib3`, `devel/py-websockets`, `devel/py-cffi`, `devel/py-pycparser` | the Python packages of `yt-dlp` and `py312-curl-cffi` on our `python312` (aZ, 26.11.2026: «Делаем его самодостаточным — лишние зависимости убираем, нужные собираем у нас.»): the official ports as they are ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)), `py312-brotli` on the brotli and `py312-cffi` on the libffi of azsupport, requests and urllib3 with SOCKS (PySocks); `py312-yt-dlp-ejs` ours: the scripts of yt-dlp-ejs 0.8.0 built, as the wheel of PyPI has them (the official port builds them with deno and runs them with it; aZ, 26.11.2026 13:40), run by node of `node24` |
@@ -654,23 +654,24 @@ Names and origins as the ports, files at the paths of the ports:
   and FFmpeg): 8.19.0 (30.11.2026; the official port 8.18.7) with its DoS checks on by
   default (`VIPS_UNLIMITED` turns them off), APNG in pngload and pngsave, the overflow of
   `invert` and the margin check of `affine` fixed.
-- **`net-im/rocketchat8`** (aZ, 18.11.2026): Rocket.Chat 8.9.1, the Meteor bundle of
-  Rocket.Chat (`rocket.chat-8.9.1.tgz`) on `www/node24`, in `/usr/local/www/rocketchat8`,
-  run by the rc script `rocketchat8` as the user `rocketchat` with the environment of
-  `/usr/local/etc/rocketchat8.conf`, the log `/var/log/rocketchat8.log`; its database
-  MongoDB 8.0 as a replica set. The npm modules at the versions 8.9.1 was built with,
-  checked against the advisory database of npm, with the fixes aZ agreed
-  (`Makefile.npm`). Every native module built here: argon2, bcrypt, isolated-vm,
-  deasync, sodium-native (on libsodium 1.0.22), gc-stats, @napi-rs/pinyin (Rust),
-  esbuild 0.28.1 and 0.28.2 (Go), sharp 0.35.5 on libvips 8.18.7 built in the port with
-  the patches of `graphics/vips`, static in sharp, with the formats of sharp-libvips
-  1.3.4 (JPEG, PNG, WebP, GIF, AVIF and HEIF, TIFF, SVG, text, ICC, EXIF, Ultra HDR, the
-  C++ API) on the shared libraries of azsupport and of this tree; ThinLTO. No binary of
-  another system in the package.
+- **`net-im/rocketchat89`** (aZ, 18.11.2026; `net-im/rocketchat8` until 07.12.2026, named
+  now after the line of Rocket.Chat it builds, as `rocketchat91`: [MOVED](MOVED)): Rocket.Chat
+  8.9.2, the Meteor bundle of Rocket.Chat (`rocket.chat-8.9.2.tgz`) on `www/node24`, in
+  `/usr/local/www/rocketchat89`, run by the rc script `rocketchat89` as the user `rocketchat`
+  with the environment of `/usr/local/etc/rocketchat89.conf`, the log
+  `/var/log/rocketchat89.log`; its database MongoDB 8.0 as a replica set. The npm modules at
+  the versions 8.9.2 was built with, checked against the advisory database of npm, with
+  the fixes aZ agreed (`Makefile.npm`). Every native module built here: argon2, bcrypt,
+  isolated-vm, deasync, sodium-native (on libsodium 1.0.22), gc-stats, @napi-rs/pinyin
+  (Rust), esbuild 0.28.1 and 0.28.2 (Go), sharp 0.35.5 on libvips 8.18.8 built in the port
+  (with the fixes `graphics/vips` carried as patches on 8.18.7), static in sharp, with the
+  formats of sharp-libvips 1.3.4 (JPEG, PNG, WebP, GIF, AVIF and HEIF, TIFF, SVG, text, ICC,
+  EXIF, Ultra HDR, the C++ API) on the shared libraries of azsupport and of this tree;
+  ThinLTO. No binary of another system in the package.
 - **`graphics/tiff`**, **`print/harfbuzz`**, **`converters/fribidi`**, **`x11/pixman`**,
   **`graphics/cairo`**, **`x11-toolkits/pango`**, **`graphics/librsvg2-rust`**,
   **`graphics/libultrahdr`** (aZ, 18.11.2026 16:02): the libraries of the libvips of
-  `rocketchat8` that `graphics/vips` does not take, ours in the place of the official
+  `rocketchat89` and `rocketchat91` that `graphics/vips` does not take, ours in the place of the official
   ports, shared, with the options of sharp-libvips 1.3.4 and LTO: libtiff 4.7.2 (JPEG,
   WebP, Deflate; no JBIG, LERC, libdeflate, LZMA, ZSTD, tools, C++); HarfBuzz 15.0.0
   (FreeType, GLib; no subset, raster, vector, GPU, Cairo, ICU, utilities); FriBidi
@@ -684,7 +685,7 @@ Names and origins as the ports, files at the paths of the ports:
 - **`x11-fonts/dejavu`** (aZ, 18.11.2026 16:35 and 19:58): the DejaVu fonts 2.37 of the
   official port as it is, with what `USES=fonts` adds to run it: fc-cache of
   `x11-fonts/fontconfig`, fc-cache when it installs (without fontconfig the fonts of
-  `openjdk21` failed: no libfontconfig). `rocketchat8` needs them (the sans-serif of the
+  `openjdk21` failed: no libfontconfig). `rocketchat89` and `rocketchat91` need them (the sans-serif of the
   letters of its avatars). `USES=fonts:fc` since 26.11.2026: no mkfontscale, an X11 tool
   (the font index of an X server).
 - **`multimedia/qt-faststart`**: `bin/qt-faststart`, `tools/qt-faststart.c` of FFmpeg
