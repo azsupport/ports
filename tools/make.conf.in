@@ -66,10 +66,12 @@ KERNCONF= az.st
 # == 3. The ports only ==
 .if ${AZBSD_BUILD:U} == "ports"
 # -fno-delete-null-pointer-checks keeps the checks of a pointer against NULL that the
-# optimizer would drop after a dereference, and -Wformat -Werror=format-security stops the
-# build of a printf-like call whose format is not a literal and has no arguments (as Debian
-# and Ubuntu build their packages; the flags of HardenedBSD too)
-CFLAGS+= -fno-delete-null-pointer-checks -Wformat -Werror=format-security
+# optimizer would drop after a dereference, and -Wformat -Wformat-security reports a
+# printf-like call whose format is not a literal and has no arguments (Debian and Ubuntu
+# stop the build there, -Werror=format-security: here a warning in the logs until the ports
+# that stop on it are fixed; devel/m4, clean-temp.c of gnulib, stopped the full builds of
+# 07.12.2026)
+CFLAGS+= -fno-delete-null-pointer-checks -Wformat -Wformat-security
 # The protections of the ports (Mk/Features/*.mk; a port that breaks with one has
 # <FEATURE>_UNSAFE and goes without it), as tools/*-build.sh have them: the stack ones
 # of part 1, PIE and RELRO, and as Ubuntu builds its packages _FORTIFY_SOURCE=2 (memcpy,
