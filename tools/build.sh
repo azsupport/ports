@@ -180,7 +180,7 @@
 # - a NEED_ROOT port (azsupport/azsupport builds into the real prefix and refuses files of a package
 #   there): into the /usr/local/azsupport of its own chroot, as any port;
 # - the repository: one package per origin (of two in <dir> at the start, the newer
-#   version), the new ones in the place of the old ones of the same name or origin,
+#   build: its stamp, else its version), the new ones in the place of the old ones of the same name or origin,
 #   away with the packages of origins this tree has no more, pkg repo, signed and
 #   checked (tools/pkg-repo-sign.sh); <dir> keeps a signed catalog or none: without
 #   the signature (no key, or the key fails) its catalog goes, the packages stay, and
@@ -1520,9 +1520,32 @@ for o in $(cat "$q/queue.txt"); do
     if [ "$wait_az" = 1 ]; then echo "$o" >> "$q/deferred"; else hash_port "$o"; fi
 done
 
+# build_stamp <version>: the revision of a build of this tree, YYMMDDHH (AZSUPPORT_STAMP), of a
+# version of pkg (<version>[_<revision>][,<epoch>]: the revision after the last "_" before the
+# epoch), empty when it has none (revision 0, or one not of 8 digits)
+build_stamp() {
+    _bs="$1"
+    case "${_bs##*,}" in "$_bs" | '' | *[!0-9]*) ;; *) _bs="${_bs%,*}" ;; esac
+    case "$_bs" in *_*) _bs="${_bs##*_}" ;; *) _bs="" ;; esac
+    case "$_bs" in [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) echo "$_bs" ;; *) echo "" ;; esac
+}
+# newer_build <version a> <version b>: ">", "<" or "=" as pkg version -t, by the build: the newer
+# build stamp, whatever the versions (aZ, 07.12.2026: the versions that are dates went from
+# YYYYMMDD to YYMMDD, lower for pkg: azsupport-20261108_26120300 of the release against
+# azsupport-261108_26120712 of a run before); the same stamp, or a version without one: pkg
+# version -t
+newer_build() {
+    _sa="$(build_stamp "$1")"; _sb="$(build_stamp "$2")"
+    if [ -n "$_sa" ] && [ -n "$_sb" ] && [ "$_sa" != "$_sb" ]; then
+        if [ "$_sa" -gt "$_sb" ]; then echo ">"; else echo "<"; fi
+    else
+        pkg version -t "$1" "$2"
+    fi
+}
+
 # the packages of the repository before: name origin azsupport_hash file, one per origin: of
 # two packages of an origin (the repository of the last run and the files of the
-# release, restored together) the newer version stays
+# release, restored together) the newer build stays (newer_build: its stamp, else the version)
 : > "$q/repo-all"
 for f in "$repo"/*.pkg; do
     [ -f "$f" ] || continue
@@ -1537,11 +1560,11 @@ for og in $(awk '{ print $2 }' "$q/repo-all" | LC_ALL=C sort -u); do
     while read -r n o v f; do
         [ "$o" = "$og" ] || continue
         if [ -z "$best" ]; then best="$f"; bv="$v"; bn="$n"; continue; fi
-        if [ "$(pkg version -t "$v" "$bv")" = ">" ]; then
-            say "the repository: $best away ($f of $og is newer)"
+        if [ "$(newer_build "$v" "$bv")" = ">" ]; then
+            say "the repository: $best away ($f of $og is a newer build)"
             rm -f "$repo/$best"; best="$f"; bv="$v"; bn="$n"
         else
-            say "the repository: $f away ($best of $og is newer or the same version)"
+            say "the repository: $f away ($best of $og is a newer build or the same)"
             rm -f "$repo/$f"
         fi
     done < "$q/repo-all"
