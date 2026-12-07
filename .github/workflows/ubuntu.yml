@@ -249,7 +249,8 @@ jobs:
             echo "::warning title=test results::no RUNS_TOKEN: the results of the tests are not kept"
             exit 0
           fi
-          day="$(date -u +%Y-%m-%d)"
+          # the folder of the day: YYMMDD (UTC), as every dated name of azsupport since 07.12.2026
+          day="$(date -u +%y%m%d)"
           w="$RUNNER_TEMP/runs-tests"
           timeout 600 git clone -q --depth 1 --filter=blob:none --no-checkout --branch runs --single-branch \
             "https://x-access-token:${RUNS_TOKEN}@github.com/azsupport/azsupport.git" "$w"
@@ -478,7 +479,8 @@ jobs:
             echo "::warning title=test results::no RUNS_TOKEN: the results of the tests are not kept"
             exit 0
           fi
-          day="$(date -u +%Y-%m-%d)"
+          # the folder of the day: YYMMDD (UTC), as every dated name of azsupport since 07.12.2026
+          day="$(date -u +%y%m%d)"
           w="$RUNNER_TEMP/runs-tests"
           timeout 600 git clone -q --depth 1 --filter=blob:none --no-checkout --branch runs --single-branch \
             "https://x-access-token:${RUNS_TOKEN}@github.com/azsupport/azsupport.git" "$w"

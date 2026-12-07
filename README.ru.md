@@ -846,8 +846,8 @@ pkg delete az
 не нужен (pkg скажет, если он ещё чему-то нужен).
 
 Каждая публикация ещё и сохраняет весь репозиторий — каталог и все пакеты — релизом,
-который потом не меняется: `azsupport-fbsd15-amd64-v3-<ГГГГММДД>-<ЧЧММ>` (UTC, время публикации;
-`-v2-` для x86-64-v2), <!--n:snapshots_last-->последние 31<!--/n--> на каждый уровень
+который потом не меняется: `azsupport-fbsd15-amd64-v3-<ГГММДДЧЧММ>` (UTC, время публикации;
+`-v2-` для x86-64-v2; до 07.12.2026 — `-<ГГГГММДД>-<ЧЧММ>`), <!--n:snapshots_last-->последние 31<!--/n--> на каждый уровень
 ([релизы](https://github.com/azsupport/ports/releases),
 [`tools/release-snapshot.sh`](tools/release-snapshot.sh)); в самом релизе — только пакеты
 его каталога: GitHub держит в релизе не больше 1000 файлов. Сервер возвращается к снимку
@@ -855,7 +855,7 @@ pkg delete az
 они там, и более старые версии тоже:
 
 ```sh
-sed -i '' 's#/releases/download/azsupport-fbsd15-amd64-v3[^"]*"#/releases/download/azsupport-fbsd15-amd64-v3-20261118-0412"#' /usr/local/etc/pkg/repos/azsupport.conf
+sed -i '' 's#/releases/download/azsupport-fbsd15-amd64-v3[^"]*"#/releases/download/azsupport-fbsd15-amd64-v3-2612050120"#' /usr/local/etc/pkg/repos/azsupport.conf
 pkg update -f -r azsupport
 pkg upgrade -f -r azsupport
 ```
@@ -1218,7 +1218,7 @@ https://github.com/azsupport/ports/actions/workflows/build.yml, кнопка
 и публикует: сначала пакеты, каталог последним, потом убирает то, чего в репозитории
 больше нет. Публикуется только подписанный каталог. Перед этим релиз, каким он есть,
 становится снимком, если ни у одного снимка ещё нет его каталога, после — только что
-опубликованный репозиторий становится снимком `azsupport-fbsd15-amd64-<уровень>-<ГГГГММДД>-<ЧЧММ>`,
+опубликованный репозиторий становится снимком `azsupport-fbsd15-amd64-<уровень>-<ГГММДДЧЧММ>`,
 хранятся <!--n:snapshots_last-->последние 31<!--/n--> на каждый уровень ([`tools/release-snapshot.sh`](tools/release-snapshot.sh);
 сервер и репозиторий azsupport — выше). Пакеты, собранные прогоном, сохраняются по мере сборки
 в черновик релиза `wip-<уровень>-<ветка>-<прогон>-<попытка>`

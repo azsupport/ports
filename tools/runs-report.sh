@@ -19,7 +19,7 @@
 #   RUNS_INPUTS  the inputs of the run ("release=15.1 cputype=x86-64-v3 ...")
 #   RUNS_STEPS   the outcomes of its steps ("build=success report=failure ...")
 #   GITHUB_*     as GitHub Actions sets them
-# The file: <repository>-<workflow>/<YYYY-MM-DD>/<run id>-<part>.md (repository: the
+# The file: <repository>-<workflow>/<YYMMDD>/<run id>-<part>.md (repository: the
 # name of this one, ports; workflow: the name of its file without .yml), a header
 # (run, commit, inputs, steps, time) and the report.
 # A failure here never fails the run: it ends in a warning.
@@ -47,7 +47,8 @@ if [ -z "$wf" ] && [ -n "${GITHUB_RUN_ID:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" 
 fi
 [ -n "$wf" ] || wf="run"
 wf="$(printf '%s' "${GITHUB_REPOSITORY:-azsupport/ports}" | sed 's#.*/##')-$wf"
-day="$(date -u +%Y-%m-%d)"
+# the folder of the day: YYMMDD (UTC), as every dated name of azsupport since 07.12.2026
+day="$(date -u +%y%m%d)"
 run="${GITHUB_RUN_ID:-0}"
 file="$wf/$day/$run-$part.md"
 subject="$(git log -1 --format=%s 2>/dev/null)"
@@ -84,7 +85,7 @@ case "$part" in
     *) find "$r/$wf" -name "$run-$part-progress.md" -exec rm -f {} + 2> /dev/null ;;
 esac
 {
-    echo "# $wf — $part — $day"
+    echo "# $wf — $part — $(date -u +%Y-%m-%d)"
     echo
     echo "- run: ${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-azsupport/ports}/actions/runs/$run (attempt ${GITHUB_RUN_ATTEMPT:-1})"
     echo "- commit: ${GITHUB_SHA:-?} $subject"

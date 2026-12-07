@@ -1,7 +1,8 @@
 #!/bin/sh
 # release-snapshot.sh - the repository of pkg of a release of build.yml (azsupport-fbsd15-amd64-v3,
 # azsupport-fbsd15-amd64-v2) kept also as a release of its own for each publish, one that never
-# changes: <tag>-<YYYYMMDD>-<HHMM> (UTC) with the catalog and every package of that
+# changes: <tag>-<YYMMDDHHMM> (UTC; those made before 07.12.2026, when the dates in names
+# took a year of two digits: <tag>-<YYYYMMDD>-<HHMM>) with the catalog and every package of that
 # repository, so that a server goes back to it by the url of its repository azsupport, as a
 # publish takes from the release the packages its repository has no more (aZ, 18.11.2026:
 # «может 31 последних версий будем хранить?», «чуть что я бы переключал индекс
@@ -60,9 +61,11 @@ gh_api() {
     done
 }
 
-# the snapshots of the release $1, newest first (their tags hold the time). 10 releases a
-# page: each release comes with all its files, and 100 a page took GitHub 10 s, its limit
-# (run 45623903407, 25.11.2026: 5 times HTTP 504 with 56 releases; 10 a page: 1-4 s)
+# the snapshots of the release $1, newest first (their tags hold the time: <YYMMDDHHMM>,
+# and <YYYYMMDD>-<HHMM> of those before 07.12.2026, both sorted by the time as YYMMDDHHMM).
+# 10 releases a page: each release comes with all its files, and 100 a page took GitHub
+# 10 s, its limit (run 45623903407, 25.11.2026: 5 times HTTP 504 with 56 releases; 10 a
+# page: 1-4 s)
 snapshots() {
     : > "$w/snaps"
     _p=1
@@ -72,12 +75,14 @@ snapshots() {
         while read -r _d _t; do
             [ "$_d" = false ] || continue
             case "$_t" in
-                "$1"-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9]) echo "$_t" >> "$w/snaps" ;;
+                "$1"-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) echo "${_t##*-} $_t" >> "$w/snaps" ;;
+                "$1"-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9])
+                    _k="${_t#"$1"-}"; _k="${_k#??}"; echo "${_k%-*}${_k#*-} $_t" >> "$w/snaps" ;;
             esac
         done < "$w/page"
         _p=$((_p + 1))
     done
-    LC_ALL=C sort -r "$w/snaps"
+    LC_ALL=C sort -r "$w/snaps" | cut -d' ' -f2
 }
 
 # the files of the release with the tag $1, "<name> <digest> <size>" a line (digest
@@ -170,7 +175,7 @@ before() {
         fi
     fi
     _t="$(gh_api "repos/$repo/releases/tags/$1" --jq '.assets[] | select(.name == "packagesite.pkg") | .updated_at')"
-    _s="$(printf '%s\n' "$_t" | sed -n 's/^\([0-9]\{4\}\)-\([0-9][0-9]\)-\([0-9][0-9]\)T\([0-9][0-9]\):\([0-9][0-9]\).*/\1\2\3-\4\5/p')"
+    _s="$(printf '%s\n' "$_t" | sed -n 's/^[0-9][0-9]\([0-9][0-9]\)-\([0-9][0-9]\)-\([0-9][0-9]\)T\([0-9][0-9]\):\([0-9][0-9]\).*/\1\2\3\4\5/p')"
     [ -n "$_s" ] || { say "no time of the catalog of $1 ($_t)"; return 1; }
     mkdir -p "$w/old"
     gh_api "repos/$repo/releases/tags/$1" --jq '.assets[] | select(.state == "uploaded") | "\(.name) \(.browser_download_url)"' > "$w/urls" ||
@@ -191,7 +196,7 @@ before() {
 
 after() {
     [ -d "$1" ] || { say "no directory $1"; return 1; }
-    _s="$2-$(date -u +%Y%m%d-%H%M)"
+    _s="$2-$(date -u +%y%m%d%H%M)"
     put "$1" "$_s" "The repository of pkg of the release $2 as published at $(date -u '+%Y-%m-%d %H:%M') UTC by run $run (commit ${GITHUB_SHA:-?}). $(howto "$_s")" || return 1
     prune "$2" "$3"
 }
