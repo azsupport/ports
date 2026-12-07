@@ -1361,7 +1361,7 @@ def main():
         with open(a.tests, "w", encoding="utf-8") as fh:
             fh.write("# file\tname\tversion\tas\tnarrowed_vids\tsplit\tadded_vids\n")
             for (fl, name, v), (items, g, sp, ad) in rows.items():
-                fh.write("%s\t%s\t%s\t%s\t%s\t%s\t%s\n" % (fl, name, v, ",".join(items), ",".join(sorted(g)) or "-",
+                fh.write("%s\t%s\t%s\t%s\t%s\t%s\t%s\n" % (fl, name, v, " ".join(items), ",".join(sorted(g)) or "-",
                                                          sp, ",".join(sorted(ad)) or "-"))
     if a.selftest:
         os.makedirs(a.selftest, exist_ok=True)
@@ -1389,14 +1389,14 @@ def main():
             for bb in sb.az:
                 for v in sorted({bb["version"]} | ({sfmt.to_new(bb["version"])} if sfmt and sfmt.to_new(bb["version"]) else set())):
                     items = ["azsupport-%s" % bb["version"]] + ["%s-%s" % pv for pv in bb["libs"].values()]
-                    fh.write("selftest\tazsupport\t%s\t%s\t-\t%s\t-\n" % (v, ",".join(items), sfmt.split if sfmt else "-"))
+                    fh.write("selftest\tazsupport\t%s\t%s\t-\t%s\t-\n" % (v, " ".join(items), sfmt.split if sfmt else "-"))
             for c in sb.changes:
                 for lo, hi in c.get("escape", []):
                     ver, rev, ep = split_version(lo)
                     for v in ("%s_26120800%s" % (ver, ep), "%s_4%s" % (ver, ep)):
                         items = ["%s-%s" % (c["package"], v)] + ["%s-%s" % (x, v) for x in sorted(sb.alias_seen.get(c["package"], ()))]
                         add = c["vid"] if cmp(v, lo) >= 0 and cmp(v, hi) <= 0 else "-"
-                        fh.write("selftest\t%s\t%s\t%s\t-\t-\t%s\n" % (c["package"], v, ",".join(items), add))
+                        fh.write("selftest\t%s\t%s\t%s\t-\t-\t%s\n" % (c["package"], v, " ".join(items), add))
         with open(os.path.join(a.selftest, "changes.tsv"), "w", encoding="utf-8") as fh:
             for c in sb.changes:
                 fh.write("%s\t%s\t%s\t%s\t%s\n" % (c["vid"], c["package"], c["kind"], c["before"], c["after"]))
