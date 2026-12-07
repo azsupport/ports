@@ -7,14 +7,17 @@
 #
 # 1. The latest release of yt-dlp/yt-dlp (releases/latest of the API of GitHub: not a
 #    draft, not a pre-release; the nightly and master builds are the releases of other
-#    repositories) against DISTVERSION of www/yt-dlp.
+#    repositories) against AZSUPPORT_UPSTREAM_VERSION of www/yt-dlp (the release as
+#    yt-dlp names it; PORTVERSION, the version of the package, is its date as YYMMDD:
+#    2026.12.06 is 261206, a hotfix 2026.12.06.1 is 261206.1; aZ, 07.12.2026).
 # 2. A newer one: its yt-dlp.tar.gz, the distfile of the port, with the SHA-256 the API
 #    gives for it and the one of the SHA2-256SUMS of the release (both there agree; one
 #    of them at least); the patches of the port applied to it as the ports framework
 #    applies them (patch -p0 -E --forward, in order) without fuzz: one that applies only
 #    with fuzz is made again from the result, as make makepatch makes it (diff -audp,
 #    the date of the original in UTC); one that does not apply stops the update (no
-#    commit; the report shows why). DISTVERSION and distinfo (TIMESTAMP, SHA256, SIZE).
+#    commit; the report shows why). AZSUPPORT_UPSTREAM_VERSION, PORTVERSION and distinfo
+#    (TIMESTAMP, SHA256, SIZE).
 # 3. yt-dlp-ejs: the version the release pins (yt-dlp-ejs==<version> of its
 #    pyproject.toml, the same as EJS_VERSION of its Makefile and VERSION of
 #    yt_dlp/extractor/youtube/jsc/_builtin/vendor/_info.py: yt-dlp takes the scripts of
@@ -44,8 +47,9 @@
 # Usage: sh tools/ytdlp-update.sh [--dry-run] [--pretend <version>] [--pretend-ejs <version>]
 #   --dry-run          the update with its checks, the diff of its commit and the build
 #                      it would start: nothing pushed or started
-#   --pretend <v>      a test, with --dry-run: www/yt-dlp taken as at <v> (DISTVERSION
-#                      and the paths of distinfo set to <v> first, in this checkout
+#   --pretend <v>      a test, with --dry-run: www/yt-dlp taken as at <v>
+#                      (AZSUPPORT_UPSTREAM_VERSION, PORTVERSION and the paths of
+#                      distinfo set to <v> first, in this checkout
 #                      only), so that the latest release is an update
 #   --pretend-ejs <v>  a test, with --dry-run: www/py-yt-dlp-ejs taken as at <v>
 #                      (DISTVERSION and the paths of distinfo set to <v> first, in this
@@ -130,6 +134,9 @@ warn() {
 newer() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n 1)" = "$1" ]; }
 # mkvar <Makefile> <variable>: its value as written
 mkvar() { sed -n "s/^$2=[[:space:]]*//p" "$1" | head -n 1; }
+# yymmdd <release>: the version of the package of a release of yt-dlp, its date as YYMMDD
+# (2026.12.06: 261206; a hotfix 2026.12.06.1: 261206.1), empty when it is not one
+yymmdd() { printf '%s\n' "$1" | sed -n 's/^[0-9][0-9]\([0-9][0-9]\)\.\([0-9][0-9]\)\.\([0-9][0-9]\)\(\.[0-9][0-9]*\)\{0,1\}$/\1\2\3\4/p'; }
 # setvar <Makefile> <variable> <value>
 setvar() { sed "s/^\($2=[[:space:]]*\).*/\1$3/" "$1" > "$w/setvar" && cat "$w/setvar" > "$1"; }
 sha256f() {
@@ -150,10 +157,11 @@ line ""
 [ "$dry" = 1 ] && line ""
 
 # --- 1. the port and the latest release ---------------------------------------------------
-cur="$(mkvar www/yt-dlp/Makefile DISTVERSION)"
-[ -n "$cur" ] || fail "no DISTVERSION in www/yt-dlp/Makefile"
+cur="$(mkvar www/yt-dlp/Makefile AZSUPPORT_UPSTREAM_VERSION)"
+[ -n "$cur" ] || fail "no AZSUPPORT_UPSTREAM_VERSION in www/yt-dlp/Makefile"
 if [ -n "$pretend" ]; then
-    setvar www/yt-dlp/Makefile DISTVERSION "$pretend"
+    setvar www/yt-dlp/Makefile AZSUPPORT_UPSTREAM_VERSION "$pretend"
+    setvar www/yt-dlp/Makefile PORTVERSION "$(yymmdd "$pretend")"
     sed "s#(yt-dlp/$cur/#(yt-dlp/$pretend/#" www/yt-dlp/distinfo > "$w/di" && cat "$w/di" > www/yt-dlp/distinfo
     git commit -q -m "pretend: www/yt-dlp at $pretend (a test, never pushed)" -- www/yt-dlp || fail "the commit of --pretend failed"
     line "- pretend: www/yt-dlp taken as at $pretend (it is at $cur)"
@@ -180,7 +188,8 @@ say "www/yt-dlp: $cur; the latest release: $tag ($published)"
 build_check() {
     only="www/yt-dlp"
     [ -f www/py-yt-dlp-ejs/Makefile ] && only="$only www/py-yt-dlp-ejs"
-    v="$(mkvar www/yt-dlp/Makefile DISTVERSION)"
+    # the version of the package (PORTVERSION, YYMMDD), as the files of the releases name it
+    v="$(mkvar www/yt-dlp/Makefile PORTVERSION)"
     ev=""; [ -f www/py-yt-dlp-ejs/Makefile ] && ev="$(mkvar www/py-yt-dlp-ejs/Makefile DISTVERSION)"
     major="${release%%.*}"
     if [ "$committed" = 0 ]; then
@@ -334,7 +343,10 @@ for p in www/yt-dlp/files/patch-*; do
     fi
     for f in $(patch_files "$p"); do rm -f "$src/$f.az-orig"; done
 done
-setvar www/yt-dlp/Makefile DISTVERSION "$tag"
+pv="$(yymmdd "$tag")"
+[ -n "$pv" ] || fail "the release $tag: no version of the package (YYMMDD) from it"
+setvar www/yt-dlp/Makefile AZSUPPORT_UPSTREAM_VERSION "$tag"
+setvar www/yt-dlp/Makefile PORTVERSION "$pv"
 {
     echo "TIMESTAMP = $(date +%s)"
     echo "SHA256 (yt-dlp/$tag/yt-dlp.tar.gz) = $sha"
