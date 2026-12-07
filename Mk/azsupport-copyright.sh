@@ -16,9 +16,9 @@
 # its files *.sample, the files of its @sample lines (the first path of each), and those
 # AZSUPPORT_CONFIG_FILES names (patterns of sh, relative to the prefix: the templates of
 # vm-bhyve). Not a regular file (a symbolic link: its target is a file of its own), an
-# empty file, a binary one (a NUL byte), a document (LICENSE*, COPYING*, README* and the
-# like: the licences of Postfix in etc/postfix) and the formats without comments (JSON,
-# certificates, unicode.mapping of ModSecurity): as they are, listed.
+# empty file, a binary one (a NUL byte), a document (*LICENSE*, COPYING*, README* and the
+# like: LICENSE and TLS_LICENSE of Postfix in etc/postfix) and the formats without comments
+# (JSON, certificates, unicode.mapping of ModSecurity): as they are, listed.
 #
 # The syntax of a file, the first that applies:
 #   AZSUPPORT_CONFIG_SYNTAX: "<pattern>:<syntax> ..." of the port (patterns of sh,
@@ -163,7 +163,7 @@ comment() {
 # authors wrote it, a README)
 skipwhy() {
     case "${1##*/}" in
-        LICENSE* | LICENCE* | COPYING* | COPYRIGHT* | NOTICE* | README* | AUTHORS* | ChangeLog*) echo document; return ;;
+        *LICENSE* | *LICENCE* | COPYING* | COPYRIGHT* | NOTICE* | README* | AUTHORS* | ChangeLog*) echo document; return ;;
     esac
     if [ -L "$1" ]; then echo link
     elif [ ! -f "$1" ]; then echo "not-a-file"

@@ -278,7 +278,7 @@ AZSUPPORT_HASH_FILES+=	${AZSUPPORT_OVERLAY}/Mk/azsupport-copyright.sh
 .if !target(azsupport-copyright)
 azsupport-copyright:
 	@${SETENV} AZSUPPORT_CONFIG_SYNTAX=${AZSUPPORT_CONFIG_SYNTAX:Q} AZSUPPORT_CONFIG_FILES=${AZSUPPORT_CONFIG_FILES:Q} \
-		AZSUPPORT_CONFIG_SKIP=${AZSUPPORT_CONFIG_SKIP:Q} \
+		AZSUPPORT_CONFIG_SKIP=${AZSUPPORT_CONFIG_SKIP:Q} TMPDIR=${WRKDIR} \
 		${SH} ${AZSUPPORT_OVERLAY}/Mk/azsupport-copyright.sh stage ${STAGEDIR} ${PREFIX} ${TMPPLIST} \
 		${AZSUPPORT_CONFIG_FROM:Q} ${WRKDIR} > ${WRKDIR}/azsupport-copyright.txt
 	@${SED} -n -E 's/^(unknown|failed) /===>  azsupport-copyright: no line, \1: /p' ${WRKDIR}/azsupport-copyright.txt
