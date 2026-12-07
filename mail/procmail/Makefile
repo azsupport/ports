@@ -2,11 +2,14 @@
 # 20.11.2026: «procmail надо»), at the master of upstream in the place of the 3.22 of
 # the official port (aZ, 21.11.2026: the snapshot of BuGlessRB/procmail at 8b379c4,
 # 12.08.2026: v3.24 and the 13 commits after it, the hardening of its memory safety
-# of 2026 among them; no release after 3.24, so the version 3.24.20260812, after 3.22
-# and before the 3.30 to come), without DOCS and EXAMPLES (tools/make.conf.in). 3.24
-# has the fixes Debian carries on 3.22 and the dropping of the privileges before
-# ~/.procmailrc is opened (Ubuntu bug 407459, 9853eec). Of the patches of the official
-# port for 3.22, those 3.24 still needs, as they are: files/patch-Makefile (the root
+# of 2026 among them; no release after 3.24, so the version 3.24.<YYMMDD of the
+# commit>, 3.24.260812, after 3.22 and before the 3.30 to come; 3.24.20260812 until
+# 07.12.2026, when the dates of the versions of azsupport took a year of two digits: a
+# lower version for pkg, so pkg install -f procmail once where it is installed),
+# without DOCS and EXAMPLES (tools/make.conf.in). 3.24 has the fixes Debian carries on
+# 3.22 and the dropping of the privileges before ~/.procmailrc is opened (Ubuntu bug
+# 407459, 9853eec). Of the patches of the official port for 3.22, those 3.24 still
+# needs, as they are: files/patch-Makefile (the root
 # of the install, LOCKINGTEST without a question, the flags of the ports),
 # files/patch-config.h (ETCRC and ETCRCS under /usr/local/etc, LMTP, the trusted ids,
 # no fcntl locking), files/patch-initmake (CFLAGS and LDFLAGS of the ports) and
@@ -28,7 +31,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	procmail
-DISTVERSION=	3.24.20260812
+DISTVERSION=	3.24.260812
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	mail
 
