@@ -46,7 +46,9 @@
 #     last line), or a line of text at the end of a file shown as it is (pkg-help, a
 #     pkg-message not of UCL); a document of markdown may end with the line of the
 #     md documents of this tree (cr_md) instead. The same for every file of Mk/ and
-#     Keywords/ (a FAIL line for each).
+#     Keywords/, and for the files of a directory that ports share (<category>/<dir>
+#     with a Makefile.common and no Makefile, which their makefiles include:
+#     textproc/manticore) as for those of a port (a FAIL line for each).
 #
 # Usage: sh tools/check-tree.sh <official tree>
 #   <official tree>: a checkout of freebsd-ports at the pinned commit (Mk/ and the
@@ -293,15 +295,23 @@ for mk in "$top"/*/*/Makefile; do
     fi
     [ -n "$pn" ] && printf '%s %s\n' "$pn" "$o" >> "$tmp/names"
 done
-# the line of aZsupport.com in every file of Mk/ and Keywords/ of this tree
-for x in "$top"/Mk "$top"/Keywords; do
+# the line of aZsupport.com in every file of Mk/ and Keywords/ of this tree, and in the
+# files of a directory that ports share (<category>/<dir> with a Makefile.common and no
+# Makefile: their makefiles include it; textproc/manticore), as in those of a port
+{
+    echo "$top/Mk"; echo "$top/Keywords"
+    for c in "$top"/*/*/Makefile.common; do
+        [ -f "$c" ] && [ ! -f "${c%/*}/Makefile" ] && echo "${c%/*}"
+    done
+} > "$tmp/crdirs"
+while IFS= read -r x; do
     [ -d "$x" ] || continue
     crlist "$x" | nocr > "$tmp/nocr"
     while IFS= read -r f; do
         say "FAIL ${f#"$top"/}: no line of aZsupport.com (a comment with one of the forms cr_own, cr_mod, cr_from of tools/check-tree.sh)"
         nfail=$((nfail + 1))
     done < "$tmp/nocr"
-done
+done < "$tmp/crdirs"
 # the same PKGNAME for two ports
 for pn in $(awk '{ print $1 }' "$tmp/names" | sort | uniq -d); do
     say "FAIL $pn: the PKGNAME of $(awk -v n="$pn" '$1 == n { print $2 }' "$tmp/names" | tr '\n' ' ' | sed 's/ *$//')"
