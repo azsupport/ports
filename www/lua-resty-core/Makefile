@@ -1,8 +1,8 @@
 # www/lua-resty-core of azsupport/ports in the place of the official one (its Makefile,
 # pkg-descr and pkg-plist at the official commit f8c5246e, 0.1.34rc3): 0.1.35rc3, the
 # lua-resty-core of OpenResty 1.31.9.1 (22.11.2026), with the lua-nginx-module 0.10.32rc8
-# and stream-lua-nginx-module 0.0.20rc4 of www/nginx-devel it checks the versions of (it
-# stops nginx-devel-lua with any other), updated by us as the set of the newest release
+# and stream-lua-nginx-module 0.0.20rc4 of www/nginx it checks the versions of (it
+# stops nginx-lua with any other), updated by us as the set of the newest release
 # of OpenResty, not after the FreeBSD ports (aZ, 04.12.2026 01:27: «я вот думаю что lua*
 # порты надо самим обновлять как ффмпег и имеджмегик»; the rule of freebsd/upstream.conf
 # of azsupport/php-src). The files of lib/ the same as in 0.1.34rc3.
@@ -15,7 +15,7 @@ PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	www
 
 MAINTAINER=	github@azsupport.com
-# This port must be kept in sync with the Lua modules of www/nginx-devel
+# This port must be kept in sync with the Lua modules of www/nginx
 COMMENT=	New FFI-based Lua API for OpenResty NGINX Lua modules (of azsupport/ports)
 WWW=		https://github.com/openresty/lua-resty-core \
 		https://github.com/azsupport/ports

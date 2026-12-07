@@ -8,3 +8,16 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 #
 net-im/rocketchat8|net-im/rocketchat89|2026-12-07|Named after the line of Rocket.Chat it builds, 8.9, as net-im/rocketchat91: the package, rc script, rc.conf variables, files and directories rocketchat89
+www/nginx-devel|www/nginx|2026-12-07|Renamed: the only nginx of this tree, the mainline
+www/nginx-devel-cache-purge|www/nginx-cache-purge|2026-12-07|Renamed with www/nginx
+www/nginx-devel-dav|www/nginx-dav|2026-12-07|Renamed with www/nginx
+www/nginx-devel-dav-ext|www/nginx-dav-ext|2026-12-07|Renamed with www/nginx
+www/nginx-devel-image-filter|www/nginx-image-filter|2026-12-07|Renamed with www/nginx
+www/nginx-devel-lua|www/nginx-lua|2026-12-07|Renamed with www/nginx
+www/nginx-devel-modsecurity3|www/nginx-modsecurity3|2026-12-07|Renamed with www/nginx
+www/nginx-devel-passenger|www/nginx-passenger|2026-12-07|Renamed with www/nginx
+www/nginx-devel-stream|www/nginx-stream|2026-12-07|Renamed with www/nginx
+www/nginx-devel-stream-lua|www/nginx-stream-lua|2026-12-07|Renamed with www/nginx
+www/nginx-devel-testcookie|www/nginx-testcookie|2026-12-07|Renamed with www/nginx
+www/nginx-devel-vod|www/nginx-vod|2026-12-07|Renamed with www/nginx
+www/nginx-devel-vts|www/nginx-vts|2026-12-07|Renamed with www/nginx

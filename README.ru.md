@@ -62,7 +62,7 @@ Rocket.Chat, Node.js, Python, Ruby, curl и остальное: <!--n:packages--
 ```sh
 fetch https://github.com/azsupport/php-src/releases/download/azsupport-ports/azsupport-ports.sh
 sh azsupport-ports.sh --repo
-pkg install -r azsupport php84 php84-fpm nginx-devel
+pkg install -r azsupport php84 php84-fpm nginx
 ```
 
 `azsupport-ports.sh --repo` сам выбирает уровень процессора, ставит ключ репозитория и пишет
@@ -137,8 +137,8 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
 | `GraphicsMagick`<br>`graphics/GraphicsMagick` | GraphicsMagick (`gm`) с форматами нашего ImageMagick; его библиотеки в `/usr/local/azsupport/lib`, с ними линкуются `gm` и модуль gmagick |
 | `mc`<br>`misc/mc` | Midnight Commander: редактор, subshell, кодировки, SFTP; экран — S-Lang из azsupport (умолчание mc; без 200 мс ESCDELAY ncurses на каждый Esc), GLib из `glib`, libssh2 из azsupport, PCRE2 из `pcre2`; zip, 7z, rar и образы ISO — через `tar` базовой системы (имена zip из Windows — в CP866); исправления mc после 4.8.33 ([`misc/mc/files/*.patch`](misc/mc/files), у каждого — источник): переполнение `%cd` длинным именем в архиве, Reget, портивший следующие файлы копирования, мышь при `TERM=xterm` (Gentoo) и падение при протаскивании, выход из subshell на FreeBSD (NetBSD), своё приглашение tcsh, приглашение с байтами не UTF-8, дескриптор канала subshell (Debian), строки «ls -l» с именами в один байт (Alpine), ftp: переподключение после простоя, пароль из `~/.netrc`; копии, клонирующие блоки на ZFS (`copy_file_range`, upstream #5082); наши: ни одной своей строки mc (его cd, инициализация, меню пользователя) в истории subshell на tcsh |
 | `pcre2`, `pcre`<br>`devel/pcre2`, `devel/pcre` | PCRE2 10.49 и PCRE 8.45, официальные порты: PCRE всех пакетов (PHP, Apache, git, wget, mc, MariaDB; потом nginx) |
-| `modsecurity3`, `yajl`<br>`security/modsecurity3`, `devel/yajl` | libmodsecurity 3.0.17 для `nginx-devel-modsecurity3` (aZ, 03.12.2026) на libxml2 и libmaxminddb из `azsupport` (по одной копии каждой в процессе nginx), libcurl из `ftp/curl` и PCRE2 из `devel/pcre2`, без LMDB, ssdeep, Lua и GeoIP 1; YAJL 2.1.0 (его JSON-тела) с исправлением CVE-2023-33460, которого нет в официальном порту |
-| `modsecurity-crs`<br>`security/modsecurity-crs` | OWASP CRS 4.31.0 — набор правил Core Rule Set для `modsecurity3` и `nginx-devel-modsecurity3` (aZ, 03.12.2026; порта во FreeBSD нет): правила, `crs-setup.conf` и файлы исключений в `/usr/local/etc/modsecurity/crs` (настройки и исключения сохраняются при обновлениях), подключаются из `modsecurity.conf`, как пишет сообщение пакета; его выпуски отслеживает `freebsd/upstream.conf` форка `azsupport/php-src` |
+| `modsecurity3`, `yajl`<br>`security/modsecurity3`, `devel/yajl` | libmodsecurity 3.0.17 для `nginx-modsecurity3` (aZ, 03.12.2026) на libxml2 и libmaxminddb из `azsupport` (по одной копии каждой в процессе nginx), libcurl из `ftp/curl` и PCRE2 из `devel/pcre2`, без LMDB, ssdeep, Lua и GeoIP 1; YAJL 2.1.0 (его JSON-тела) с исправлением CVE-2023-33460, которого нет в официальном порту |
+| `modsecurity-crs`<br>`security/modsecurity-crs` | OWASP CRS 4.31.0 — набор правил Core Rule Set для `modsecurity3` и `nginx-modsecurity3` (aZ, 03.12.2026; порта во FreeBSD нет): правила, `crs-setup.conf` и файлы исключений в `/usr/local/etc/modsecurity/crs` (настройки и исключения сохраняются при обновлениях), подключаются из `modsecurity.conf`, как пишет сообщение пакета; его выпуски отслеживает `freebsd/upstream.conf` форка `azsupport/php-src` |
 | `git`<br>`devel/git` | git без Perl, Python, Tcl/Tk, gettext, man-страниц и git daemon; HTTPS через наш `curl`, `git grep -P` с `pcre2` |
 | `apache24`, `apache24-mod_maxminddb`<br>`www/apache24`, `www/mod_maxminddb` | Apache 2.4 только с prefork и модулями серверов (и cgi, env, headers), без SSL; APR и libmaxminddb из azsupport |
 | `apache24-mod_fastcgi`<br>`www/mod_fastcgi` | модуль FastCGI нашего Apache 2.4 (aZ, 19.11.2026): официальный порт как есть ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)) |
@@ -156,7 +156,7 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
 | `dovecot`, `dovecot-mysql`<br>`mail/dovecot`, `mail/dovecot-mysql` | Dovecot 2.3.21.1, ветка 2.3, пока её поддерживает апстрим, с опциями aZ: без GSSAPI, LDAP, libwrap, FTS, Lua, LZ4; zstd из azsupport; вариант с драйвером SQL для MySQL; ставится один из двух; исправления безопасности после 2.3.21.1 из Ubuntu noble и RHEL 10 |
 | `redis82`, `redis82-openssl`<br>`databases/redis82`, `databases/redis82-openssl` | Redis 8.2.11 (ветка 8.x с долгой поддержкой апстрима), без модулей: JEMALLOC включён (свой jemalloc: активная дефрагментация), без TLS; вариант с TLS (OpenSSL базы); ставится один из двух; конфиги aZ: `redis.conf.sample` (основной кеш), `redis-session.conf.sample` (сессии PHP), на 127.0.0.1, без снимков |
 | `mongodb80`<br>`databases/mongodb80` | MongoDB 8.0.38 Community (база Rocket.Chat 8.9 и 9.1): ThinLTO, `-O3` и `-march` уровня, AVX2 SpiderMonkey по уровню (без NOAVX), без отладочных символов; аллокатор системы, без libunwind; OpenSSL базы, curl из `ftp/curl`; сборка, которую остановило время прогона, продолжается в следующем прогоне (дисковый кэш Bazel) |
-| `nginx-devel`, `nginx-devel-stream`, `nginx-devel-image-filter`, `nginx-devel-lua`, `nginx-devel-stream-lua`, `nginx-devel-vts`, `nginx-devel-cache-purge`, `nginx-devel-testcookie`, `nginx-devel-dav`, `nginx-devel-dav-ext`, `nginx-devel-vod`, `nginx-devel-passenger`, `nginx-devel-modsecurity3`<br>`www/nginx-devel`, `www/nginx-devel-stream`, `www/nginx-devel-image-filter`, `www/nginx-devel-lua`, `www/nginx-devel-stream-lua`, `www/nginx-devel-vts`, `www/nginx-devel-cache-purge`, `www/nginx-devel-testcookie`, `www/nginx-devel-dav`, `www/nginx-devel-dav-ext`, `www/nginx-devel-vod`, `www/nginx-devel-passenger`, `www/nginx-devel-modsecurity3` | nginx 1.31.10, вкомпилены brotli, headers-more и geoip2 (`--with-compat`); stream, image_filter, Lua (LuaJIT), VTS, cache_purge, testcookie, WebDAV (DAV, dav-ext), VOD (nginx-vod-module 1.11.3, HLS и DASH на лету, без FFmpeg) и Phusion Passenger 6.2.2 (его агент — из `ruby34-passenger-nginx`) — отдельными пакетами (`load_module`) |
+| `nginx`, `nginx-stream`, `nginx-image-filter`, `nginx-lua`, `nginx-stream-lua`, `nginx-vts`, `nginx-cache-purge`, `nginx-testcookie`, `nginx-dav`, `nginx-dav-ext`, `nginx-vod`, `nginx-passenger`, `nginx-modsecurity3`<br>`www/nginx`, `www/nginx-stream`, `www/nginx-image-filter`, `www/nginx-lua`, `www/nginx-stream-lua`, `www/nginx-vts`, `www/nginx-cache-purge`, `www/nginx-testcookie`, `www/nginx-dav`, `www/nginx-dav-ext`, `www/nginx-vod`, `www/nginx-passenger`, `www/nginx-modsecurity3` | nginx 1.31.10, ветка mainline (до 07.12.2026 — `nginx-devel*` и `www/nginx-devel*`: [сервер с nginx-devel](#сервер-с-nginx-devel)), вкомпилены brotli, headers-more и geoip2 (`--with-compat`); stream, image_filter, Lua (LuaJIT), VTS, cache_purge, testcookie, WebDAV (DAV, dav-ext), VOD (nginx-vod-module 1.11.3, HLS и DASH на лету, без FFmpeg) и Phusion Passenger 6.2.2 (его агент — из `ruby34-passenger-nginx`) — отдельными пакетами (`load_module`) |
 | `lua51-vips`, `lua51-base64`<br>`graphics/lua51-vips`, `converters/lua51-base64` | lua-vips 1.1-12 и lbase64 1.5.3 для LuaJIT nginx (`share/lua/5.1`) |
 | `aria2`, `aria2-ssh2`<br>`www/aria2`, `www/aria2-ssh2` | aria2 1.37.0: Metalink и XML-RPC (libxml2 из azsupport), асинхронный DNS (c-ares из azsupport), BitTorrent, HTTPS (OpenSSL базы), опрос событий kqueue; без libuv, без SQLite (cookies браузеров), без NLS и статической сборки; SFTP (libssh2 из azsupport) — только в `aria2-ssh2`, ставится один из двух |
 | `php56-composer` … `php85-composer`<br>`devel/php56-composer` … `devel/php85-composer` | Composer 2.11.2 (для PHP 5.6 — 2.2.32, его LTS-линия) как `bin/composerXY`, который запускает его через `bin/phpXY`: по одному на каждый PHP, рядом друг с другом |
@@ -176,7 +176,7 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
 | `node18`, `node18-npm`, `node18-yarn`, `node18-corepack`<br>`www/node18`, `www/npm-node18`, `www/yarn-node18`, `www/corepack-node18` | Node.js 18.20.8, последний 18.x (конец поддержки 30.04.2025), для старого проекта, снова в портах (официальный порт удалён 2025-09-03), с npm 10.9.10 и corepack 0.33.0 (последние для Node 18) и Yarn 1.22.19 (тот же, что `node24-yarn`): `node` на brotli, c-ares, ICU, nghttp2 и libuv из azsupport, llhttp 9.4.3 из `www/llhttp`, OpenSSL и zlib базы; исправления уязвимостей после конца поддержки — как их несёт SUSE для своего nodejs18 18.20.8 (SLE 15 SP4 LTSS; с llhttp 9) и, перенесённые на 18, исправления из выпусков безопасности Node.js 22 и 24 за октябрь и ноябрь 2026 (dns, http.Agent, tls.checkServerIdentity, https.Agent, zlib, crypto в снимках запуска; исправления кода TLS и HTTP/2, в том числе серверного; промежуточные сертификаты eMudhra/emSign со скомпрометированными ключами отвергаются в любой цепочке), с undici 6.29.1 из Node.js 22.23.4 вместо 5.29.0 (список, а также что не взято и почему, — в `www/node18/Makefile`); у npm — исправление CVE-2026-9496 (из pacote 21.5.1) в обоих его pacote и brace-expansion 2.1.8, ip-address 10.7.6, picomatch 4.0.7 и postcss-selector-parser 7.1.8 из реестра npm вместо встроенных в него 2.0.2, 10.1.0, 4.0.3 и 7.1.1 (их 17 CVE, а также не взятые CVE glob, minimatch и sigstore, исправленные только в новой основной версии, — в `www/npm-node18/Makefile`); один из `node18` и `node24`, вместе с их npm, yarn и corepack (`pkg install node18 node18-npm node18-yarn` убирает те, что от node24; не вместе с `kibana6`, которому нужен node24) |
 | `libada`, `llhttp`, `nbytes`, `libnghttp3`, `libngtcp2`, `simdjson`, `uvwasi`, `hdr_histogram`<br>`devel/libada`, `www/llhttp`, `www/nbytes`, `www/libnghttp3`, `net/libngtcp2`, `devel/simdjson`, `devel/uvwasi`, `graphics/hdr_histogram` | библиотеки, которые Node.js встраивает, портами этого дерева (aZ, 11.11.2026): официальные порты как есть, `uvwasi` — наш, на libuv из azsupport, `libada` — наш: ada 4.1.1, новее официальной 3.4.4 (aZ, 16.11.2026: 4.0.0, та, что в Node.js 24.22.3; 22.11.2026: 4.1.1, её исправления памяти) |
 | `python312`, `py312-sqlite3`, `mpdecimal`, `python3`<br>`lang/python312`, `databases/py-sqlite3`, `math/mpdecimal`, `lang/python3` | Python 3.12 — версия Python по умолчанию дерева портов — под именами официальных пакетов (aZ, 11.11.2026), чтобы пакеты `py312-*` репозитория FreeBSD ставились поверх него и работали с ним: опции официального пакета (LTO, PYMALLOC, IPV6), кроме NLS (выключен, как везде: 16.11.2026), libffi, expat и readline из azsupport, OpenSSL, ncurses, zlib, bzip2 и liblzma базы, libmpdec из `mpdecimal` (официальный порт как есть); его модуль sqlite3 — `py312-sqlite3` — на SQLite из azsupport; без gdbm и tkinter; `python3` — официальный метапорт как есть (`bin/python3` и другие ссылки на Python 3.12) |
-| `ruby34`, `ruby34-gems`, `ruby34-bundler`, `ruby34-rake`, `ruby34-etc`, `ruby34-logger`, `ruby34-rack`, `ruby34-rackup`, `ruby34-passenger-nginx`<br>`lang/ruby34`, `devel/ruby-gems`, `sysutils/rubygem-bundler`, `devel/rubygem-rake`, `devel/rubygem-etc`, `devel/rubygem-logger`, `www/rubygem-rack`, `www/rubygem-rackup`, `www/rubygem-passenger` | Ruby 3.4.13 (исправления Regexp и String от 18.11.2026, раньше дерева портов) — версия Ruby по умолчанию дерева портов, под именами официальных пакетов (aZ, 20.11.2026), наш: GMP и YJIT вкл., RDOC выкл., libffi, GMP и libyaml из azsupport, без libunwind; RubyGems 4.0.24, Bundler 4.0.24 (`bundle`; порт Ruby его не ставит) и гемы, нужные Passenger, — официальные порты как есть; Phusion Passenger 6.2.2 для nginx (агент `nginx-devel-passenger`), наш: только вкус nginx, без APR, на libcurl нашего `curl` |
+| `ruby34`, `ruby34-gems`, `ruby34-bundler`, `ruby34-rake`, `ruby34-etc`, `ruby34-logger`, `ruby34-rack`, `ruby34-rackup`, `ruby34-passenger-nginx`<br>`lang/ruby34`, `devel/ruby-gems`, `sysutils/rubygem-bundler`, `devel/rubygem-rake`, `devel/rubygem-etc`, `devel/rubygem-logger`, `www/rubygem-rack`, `www/rubygem-rackup`, `www/rubygem-passenger` | Ruby 3.4.13 (исправления Regexp и String от 18.11.2026, раньше дерева портов) — версия Ruby по умолчанию дерева портов, под именами официальных пакетов (aZ, 20.11.2026), наш: GMP и YJIT вкл., RDOC выкл., libffi, GMP и libyaml из azsupport, без libunwind; RubyGems 4.0.24, Bundler 4.0.24 (`bundle`; порт Ruby его не ставит) и гемы, нужные Passenger, — официальные порты как есть; Phusion Passenger 6.2.2 для nginx (агент `nginx-passenger`), наш: только вкус nginx, без APR, на libcurl нашего `curl` |
 | `gmake`, `pkgconf`, `rust`<br>`devel/gmake`, `devel/pkgconf`, `lang/rust` | GNU make 4.4.1, pkgconf 3.0.9 и Rust 1.99.1 для серверов — ими там собираются расширения гемов (aZ, 20.11.2026): официальные порты как есть ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)), gmake без NLS, pkgconf без документации, Rust с LTO (ThinLTO rustc и его LLVM), без SOURCES, WASM, документации, GDB и PORT_LLVM; сборки дерева берут официальные пакеты этих трёх как инструменты сборки (`AZSUPPORT_TOOLS_OFFICIAL` в [`tools/build.sh`](tools/build.sh)) |
 | `automake`, `autoconf`, `autoconf-switch`, `m4`<br>`devel/automake`, `devel/autoconf`, `devel/autoconf-switch`, `devel/m4` | GNU automake 1.20, autoconf 2.73 (со скриптами autoconf-switch) и m4 1.4.21: официальные порты как есть ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)), без INFO и NLS; automake наш с тех пор, как `Mk/Uses/autoreconf.mk` пина потребовал automake, которого в официальных пакетах ещё не было (19.11.2026), autoconf, autoconf-switch и m4 — то, с чем он работает (aZ, 26.11.2026: «Делаем его самодостаточным — лишние зависимости убираем, нужные собираем у нас.»); сборки дерева берут официальные пакеты этих трёх как инструменты сборки (`AZSUPPORT_TOOLS_OFFICIAL` в [`tools/build.sh`](tools/build.sh): phpize каждого модуля PHP, `USES=autoreconf`), automake — наш |
 | `binutils`<br>`devel/binutils` | GNU binutils 2.44 (с gold) — `as` и `ld` для `gcc16` (aZ, 26.11.2026): официальный порт ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)) во флейворе native, без INFO, ELFU и RELRO, без zstd (сжатие отладочных секций, которых в наших сборках нет; на zstd из azsupport он требовал бы azsupport, который собирается `gcc16`: цикл), zlib базы; сборки дерева берут официальный пакет как инструмент сборки (`AZSUPPORT_TOOLS_OFFICIAL`: `USE_BINUTILS` из `USES=azgcc`) |
@@ -520,16 +520,18 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
   OpenSSL базы, без enterprise-функций; curl из `ftp/curl`. Дисковый кэш Bazel
   (`AZSUPPORT_PORT_CACHE`, ниже) переходит из прогона в прогон: сборка, которую остановило время
   прогона, продолжается в следующем с уже сделанных действий.
-- **`www/nginx-devel`**, **`www/nginx-devel-stream`** и **`www/nginx-devel-image-filter`**
-  (aZ, 15.11.2026): nginx 1.31.10 (24.11.2026; 1.31.9 с 18.11.2026, до него 1.31.8) с семью исправлениями freenginx, которых нет в nginx (gzip, mp4, charset, захваты подзапросов; с 22.11.2026 — предел на расширения чанков и трейлеры в теле запроса, блокировка чтения тела запроса после ошибки, запрет переиспользования соединения потока HTTP/3 при его сбросе: из открытого PR nginx 1696), и headers-more 0.42 (19.11.2026, с исправлением `more_set_input_headers -r`: отсутствующий заголовок из нескольких значений писался через неинициализированный указатель), опции — объединение серверов aZ. Вкомпилены: модули
+- **`www/nginx`**, **`www/nginx-stream`** и **`www/nginx-image-filter`**
+  (aZ, 15.11.2026; до 07.12.2026 — `www/nginx-devel` и его модули, когда aZ убрал `-devel`:
+  единственный nginx этого дерева, ветка mainline, на месте официального `www/nginx` стабильной
+  ветки, его пакет `nginx` с эпохой 4, выше 3 того): nginx 1.31.10 (24.11.2026; 1.31.9 с 18.11.2026, до него 1.31.8) с семью исправлениями freenginx, которых нет в nginx (gzip, mp4, charset, захваты подзапросов; с 22.11.2026 — предел на расширения чанков и трейлеры в теле запроса, блокировка чтения тела запроса после ошибки, запрет переиспользования соединения потока HTTP/3 при его сбросе: из открытого PR nginx 1696), и headers-more 0.42 (19.11.2026, с исправлением `more_set_input_headers -r`: отсутствующий заголовок из нескольких значений писался через неинициализированный указатель), опции — объединение серверов aZ. Вкомпилены: модули
   nginx FILE_AIO, IPV6, THREADS, WWW, HTTP, HTTP_CACHE, HTTP_GZIP_STATIC, HTTP_MP4, HTTP_REALIP,
   HTTP_SECURE_LINK, HTTP_SLICE, HTTP_SSL, HTTP_STATUS (stub_status: его счётчики читает VTS),
   HTTP_SUB, HTTPV2, HTTPV3, а также brotli,
   headers-more и geoip2 (http) — они на всех серверах, и zstd (aZ, 22.11.2026: nginx-zstd-module 0.1.3 форка sysadmin-labs, тот же, что в `www/nginx-module-zstd` FreeBSD: модуль tokers с исправленными зацикливанием воркера на пустом буфере flush, обрезкой ответа на 131072 байтах и потерей последнего буфера; своего zstd нет ни в nginx, ни во freenginx, ни в Angie): в ядре (без `load_module`), в цепочке фильтров раньше brotli (клиент с `zstd, br` получает zstd, с `br, gzip` — br), с длиной ответа, переданной zstd как подсказка, и окном ответа без длины не больше 512 КиБ (на уровне 3 — 1273 КиБ памяти на ответ в 100 КБ вместо 3577; подсказка, а не обещание: поток не обещанной длины zstd обрывает, а `Content-Length` ответа не всегда равен длине тела — gzip и brotli такое тело сжимают целиком), без flush после каждого входного буфера (модуль заканчивал им блок zstd: проксированная страница выходила на 5–9 процентов больше той же страницы с диска, через `sub_filter` — на 20), q-значения Accept-Encoding — как у gzip в nginx (`zstd;q=0` — отказ). Готовые файлы (aZ, 22.11.2026): `gzip_static`, `brotli_static` и `zstd_static`, каждый выключен, пока сервер его не включит, и все ведут себя одинаково: `.zst` раньше `.br` раньше `.gz` среди включённых, принятых клиентом и лежащих рядом с файлом, затем фильтры в том же порядке; `q=0` — отказ; `Vary: Accept-Encoding` (при `gzip_vary`) везде, где лежит готовый файл, и клиенту, который его не берёт; ни один не отнимает фильтр gzip у ответа, который сам не отдал; готовый файл с исходным не сверяется — кто их делает, тот и переделывает при правке. Один `Vary` (aZ, 22.11.2026; патч ядра): строки `Vary` ответа (upstream, `add_header`) и `Accept-Encoding` от `gzip_vary` уходят одной строкой, каждый элемент один раз (nginx дописывал свою строку, не глядя на строки ответа: за upstream со своим `Vary: Accept-Encoding` их было две), переписывается только список имён заголовков (символы token RFC 9110, до 32 элементов и 1024 байт), иначе — как без патча. Два исправления кэша из открытого PR nginx 1948 (CERT Polska): табуляция между элементами `Vary` и `*` среди них. Ответ, который фильтр slice собирает на запрос с `Range`, не сжимается (aZ, 22.11.2026; одинаково gzip nginx, brotli и zstd): сжатым nginx 1.31.9 отдаёт 200 со срезом, в котором начинается диапазон, вместо объекта и тянет ради него все срезы до конца объекта; без сжатия это запрошенный 206. Своей строки `Server` nginx не добавляет (aZ, 22.11.2026; сборка с `-DNGX_HTTP_AZ_SERVER=0`, видно в `nginx -V`): `more_clear_headers 'server'` тогда делать нечего, а `Server` пропущенного backend уходит как раньше. Из открытых PR nginx (aZ, 22.11.2026; каждый прочитан по коду 1.31.9 до взятия): кадры ACK со счётчиками ECN в QUIC обрабатываются (949 и 1005: клиент, который их шлёт, не получал ответа), путь QUIC, снятый во время разбора его пакета, не используется (1634), нет холостого цикла, когда `SSL_write()` ждёт чтения (2004, при `ssl_early_data`), slice сверяет длину ответа среза (1966: от backend, приславшего срез длиннее или короче, лишние или недостающие байты уходили в объект без строки в логе), ответ 101 от backend принимается только при идущем upgrade (1941), длины имён в резолвере (1858); от 23.11.2026 (aZ): контекст подзапроса slice, который `error_page` отправил в именованный location (1611: `$slice_range` там был пуст, и весь объект источника уходил в ответ на месте среза), нет знакового переполнения при `Content-Range` у наибольшего смещения (1942), серия freenginx по телу запроса (1943: что запрос несёт от тела после ошибки его чтения или после того, как тело отброшено; `error_page 413` по HTTP/2 и HTTP/3 и там, где предел действует в её же location; отброшенное тело — это отсутствие тела: проксируемому backend не уходит `Content-Length`, где уходил `Content-Length: 0`, а `$content_length` пуст — `-` в логе — где был заголовок клиента, для каждого запроса, на который nginx отвечает сам через `return`, файлом или страницей ошибки; `r->discard_body` остаётся установленным после отброса, его читает lua-nginx-module: после отброса `ngx.req.set_body_data()`, `set_body_file()`, `init_body()` и `ngx.req.socket()` дают ошибку, а `ngx.req.get_post_args()` — пустую таблицу, как и сказано в его документации). Фильтры сжатия уступают другим соединениям (aZ, 23.11.2026; PR nginx 1808 для gzip, то же в brotli и zstd): за одну итерацию цикла событий сжимается не больше `sendfile_max_chunk` байт ответа (2m, если не задано), а раньше воркер сжимал большой файл целиком и только потом брался за остальные соединения (рядом с файлом в 33 МБ самый медленный малый запрос ждал 258 мс с zstd, 645 с brotli и 938 с gzip, сборка с ASan; с патчами — 41–46, 80–123 и 116–141); выключены: остальные модули nginx
   (в том числе MAIL), NJS, OTEL, Perl, XSLT, GeoIP 1, GSSAPI, VOD и прочие сторонние.
   `--with-compat`: модули, нужные не всем серверам, — отдельные пакеты из того же nginx:
-  `nginx-devel-stream` (stream с realip, ssl и ssl_preread, geoip2 для stream) и
-  `nginx-devel-image-filter` (image_filter), подключаются через `load_module`. OpenSSL
+  `nginx-stream` (stream с realip, ssl и ssl_preread, geoip2 для stream) и
+  `nginx-image-filter` (image_filter), подключаются через `load_module`. OpenSSL
   базы, PCRE2 из `devel/pcre2`, zlib базы; brotli, libzstd, libmaxminddb и libgd — из azsupport.
   Проверки в `servers-test.sh`: brotli; zstd (после `zstd -d` — те же байты, Vary, HTTP/1.1, HTTP/2 и HTTP/3, проксированный ответ, большой без длины, `zstd, br` — zstd, `br, gzip` — br, `gzip` — gzip, `zstd;q=0` — не zstd); `zstd_static`, `brotli_static`, `gzip_static` во всех 8 сочетаниях с фильтрами выключенными, включёнными и одним gzip, страница с готовыми файлами и без, клиенты со всеми наборами кодировок и с `q=0` (480 запросов); один `Vary` по HTTP/1.1, HTTP/2 и HTTP/3; отсутствие `Server` по HTTP/1.1, HTTP/2 и HTTP/3 (страница, 404, `Server` upstream пропущенный и убранный); zstd проксированной страницы не больше, чем той же страницы с диска, тело не той длины, что в `Content-Length`, — целиком; slice с включёнными zstd, brotli и gzip: с `Range` — 206 без сжатия, без `Range` — весь объект сжатым; gzip_static, headers-more, geoip2, прокси stream,
   image_filter. Патчи Debian (aZ, 16.11.2026): `brotli_static` ставит `Vary` только там,
@@ -544,25 +546,25 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
   `_height_from`; github.com/intaro/nginx-image-filter-watermark 62d1468) — на image_filter
   nginx 1.31.8, вывод байт в байт их, без падений их файла (знака нет или он не PNG, пустой
   путь, rotate ниже порогов) и чтения освобождённой памяти (знак в левом верхнем углу);
-  проверка — в `servers-test.sh`. Пакеты модулей от 17.11.2026 (aZ): `nginx-devel-vts`
+  проверка — в `servers-test.sh`. Пакеты модулей от 17.11.2026 (aZ): `nginx-vts`
   (nginx-module-vts 128ccd2: трафик зон server, upstream и кэшей — JSON, Prometheus и HTML-страница),
-  `nginx-devel-cache-purge` (ngx_cache_purge 4.0.2 с 02.12.2026) и `nginx-devel-testcookie`
+  `nginx-cache-purge` (ngx_cache_purge 4.0.2 с 02.12.2026) и `nginx-testcookie`
   (testcookie-nginx-module de7ca88, с исправлениями 14.11.2026 двух переполнений кучи и чтения за
   границей запроса); проверка — в `servers-test.sh`. WebDAV от 18.11.2026 (aZ):
-  `nginx-devel-dav` (модуль DAV самого nginx — PUT, DELETE, MKCOL, COPY, MOVE — собран
+  `nginx-dav` (модуль DAV самого nginx — PUT, DELETE, MKCOL, COPY, MOVE — собран
   динамическим патчем `auto/options` и `auto/modules`: nginx собирает его только в бинарник;
-  ядро с `--with-compat` разбирает его заголовки запроса) и `nginx-devel-dav-ext` (PROPFIND,
+  ядро с `--with-compat` разбирает его заголовки запроса) и `nginx-dav-ext` (PROPFIND,
   OPTIONS, LOCK, UNLOCK: nginx-dav-ext-module 3.0.1 sysadmin-labs, форк, который берёт
   официальный порт, на libxml2 и libxslt из azsupport; с `DAV: 1,2` при настроенном LOCK, как в
   Alpine, и без пустой записи, которую его PROPFIND давал для элемента, к которому нет stat,
   например битой ссылки); проверка — в `servers-test.sh`. От OpenResty (aZ, 18.11.2026):
   SSL-рукопожатие ждёт, когда колбэк сертификата уступает управление (`ssl_cert_cb_yield`,
   как в Debian), — `ssl_certificate_by_lua*` может делать неблокирующий ввод-вывод.
-- **`www/nginx-devel-lua`** и **`www/nginx-devel-stream-lua`** (aZ, 15.11.2026): Lua для
-  nginx-devel, только на LuaJIT (стандартного Lua у lua-nginx-module нет):
-  `nginx-devel-lua` — ndk 0.3.6 и lua-nginx-module 0.10.32rc8; `nginx-devel-stream-lua` —
+- **`www/nginx-lua`** и **`www/nginx-stream-lua`** (aZ, 15.11.2026): Lua для
+  nginx, только на LuaJIT (стандартного Lua у lua-nginx-module нет):
+  `nginx-lua` — ndk 0.3.6 и lua-nginx-module 0.10.32rc8; `nginx-stream-lua` —
   stream-lua-nginx-module 0.0.20rc4 с патчем официального порта, на stream из
-  `nginx-devel-stream`. Lua для nginx обновляем сами по выходу у апстрима, не дожидаясь
+  `nginx-stream`. Lua для nginx обновляем сами по выходу у апстрима, не дожидаясь
   портов FreeBSD (aZ, 04.12.2026): ядро — набором последнего релиза OpenResty (1.31.9.1 от
   22.11.2026: LuaJIT v2.1-20261117, lua-nginx-module 0.10.32rc8, stream-lua-nginx-module
   0.0.20rc4, lua-resty-core 0.1.35rc3, который сверяет версии этих двух модулей),
@@ -858,6 +860,42 @@ pkg update -f -r azsupport
 более низкими версиями, поэтому такой пакет на сервере ставится заново один раз,
 `pkg install -f -y <пакет>` (`pkg upgrade` более низкую версию не берёт).
 
+### Сервер с nginx-devel
+
+nginx этого дерева был `www/nginx-devel` с пакетами `nginx-devel` и `nginx-devel-<модуль>`;
+теперь это `www/nginx` с `nginx` и `nginx-<модуль>` (aZ): тот же nginx, ветка mainline, другой
+ветки здесь нет. `nginx-devel*` в репозитории больше нет, а на новые имена pkg переходит только
+по команде: сервер переименовывает свои пакеты в базе pkg и затем обновляет их на месте, не
+останавливая nginx, со службой, конфигами, пользователем и журналами как были:
+
+```sh
+pkg query -g '%n-%v %o %R' '*nginx-devel*'
+pkg update
+pkg set -y -p -n nginx-devel:nginx
+pkg set -y -p -o www/nginx-devel:www/nginx
+pkg upgrade -y -g 'nginx*'
+pkg query -g '%n-%v %o %R' 'nginx*'
+```
+
+Первая команда показывает, что будет переименовано: в каждой строке должен быть репозиторий
+`azsupport` (пакет другого репозитория с `nginx-devel` в имени переименовался бы тоже — тогда
+остановиться). `pkg set -p -n` заменяет `nginx-devel` на `nginx` в именах установленных пакетов и
+их зависимостей (`nginx-devel-lua` — это `nginx-lua`, и его зависимость — `nginx`), `pkg set -p -o`
+— то же в их происхождении (`www/nginx-devel-lua` — `www/nginx-lua`); ничего не ставится и не
+удаляется. Затем `pkg upgrade` находит пакеты этих имён в `azsupport` — репозитории, из которого
+ставился каждый, — более новыми (`nginx` с эпохой 4) и обновляет их: те же файлы, изменённый
+`nginx.conf` остаётся (файл `@sample`). nginx переходит на новый бинарник без остановки: новый
+мастер с ним, старый уходит, когда закончатся его соединения:
+
+```sh
+service nginx configtest
+service nginx upgrade
+```
+
+Сервер, который не перешёл, держит старые пакеты только до тех пор, пока официальный
+`nginx-devel` FreeBSD не станет новее нашего: тогда `pkg upgrade` поставит его на их место, без
+наших патчей и модулей, а наши пакеты модулей старой версии в него не загрузятся.
+
 ### Сервер репозитория az
 
 До 25.11.2026 репозиторий, его пакет библиотек и его релизы назывались az:
@@ -1000,7 +1038,10 @@ service php74_fpm start
   из публикаций. Запись хотя бы с одной не закрытой нами CVE остаётся как есть.
 - **Наши имена.** Пакет, названный здесь иначе, чем во FreeBSD, получает записи своего имени
   FreeBSD ([`tools/vuxml/aliases.tsv`](tools/vuxml/aliases.tsv)): apache24-phpXY — записи mod_phpXY,
-  phpXY-fpm и phpXY-cgi — записи phpXY, virtualbox72 — записи virtualbox-ose-72, и остальные.
+  phpXY-fpm и phpXY-cgi — записи phpXY, virtualbox72 — записи virtualbox-ose-72, и остальные;
+  наш nginx, ветка mainline, — записи nginx-devel в своей эпохе 4 (`<lt>1.31.10</lt>` для него —
+  `<ge>0,4</ge><lt>1.31.10,4</lt>`), а записи стабильного nginx FreeBSD (эпоха 3) судят только
+  официальный пакет.
 - **Библиотеки в azsupport.** Запись о библиотеке, встроенной в пакет azsupport (curl, libssh2,
   nghttp2, zstd, libxml2 и остальные из `files/deps.conf`), помечает сборки azsupport, чья
   встроенная версия в диапазоне: версии каждой опубликованной сборки читаются из её `VERSIONS`

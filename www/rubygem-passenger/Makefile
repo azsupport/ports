@@ -1,6 +1,6 @@
 # www/rubygem-passenger of azsupport/ports: Phusion Passenger 6.2.2 for nginx, the package
 # ruby34-passenger-nginx (PassengerAgent, passenger-config, its Ruby part), which the
-# module package www/nginx-devel-passenger needs (aZ, 20.11.2026: «nginx-devel-passenger
+# module package www/nginx-passenger needs (aZ, 20.11.2026: «nginx-devel-passenger
 # нужен обязательно. www/rubygem-passenger добавляй если у него к нему зависимость»).
 # The official port (its patches, pkg-descr, pkg-message of nginx) with:
 # - the flavor nginx alone (the Apache module of the flavor apache is not needed: the

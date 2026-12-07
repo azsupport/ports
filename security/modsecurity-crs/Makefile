@@ -1,5 +1,5 @@
 # security/modsecurity-crs: OWASP CRS, the Core Rule Set of the rules of ModSecurity, for
-# security/modsecurity3 and www/nginx-devel-modsecurity3 of azsupport/ports (aZ,
+# security/modsecurity3 and www/nginx-modsecurity3 of azsupport/ports (aZ,
 # 03.12.2026 18:44: «давай как отдельный порт сделаем и собственно будем мониторить их
 # репозиторий на обновления»); FreeBSD has no port of it. The minimal archive of each
 # release of coreruleset/coreruleset (rules, crs-setup.conf.example, the plugin

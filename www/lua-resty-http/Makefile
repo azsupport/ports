@@ -8,7 +8,7 @@
 # the scripts of aZ do not use. resty.http said so at the warn level, with a
 # traceback, each time nginx loaded it: at every start, reload and nginx -t (aZ,
 # 03.12.2026: «ну оно же дичь спамит»); the notice is at the debug level now
-# (files/patch-lib_resty_http__connect.lua), which our nginx-devel does not log, and a
+# (files/patch-lib_resty_http__connect.lua), which our nginx does not log, and a
 # connect with a client certificate still returns the error of the missing module.
 # With it: www/lua-resty-http-openssl, this port (its MASTERDIR) with the run
 # dependency on security/lua-resty-openssl, for the mTLS (aZ, 03.12.2026: «на всякий

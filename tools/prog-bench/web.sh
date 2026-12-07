@@ -4,7 +4,7 @@
 # servers of this tree, one worker on the last CPU, wrk (3 threads, 64 keep-alive
 # connections, 8 seconds) on the others.
 #
-# nginx 1.31.10 (www/nginx-devel, the tarballs of its distinfo) with the patches of the port
+# nginx 1.31.10 (www/nginx, the tarballs of its distinfo) with the patches of the port
 # (files/patch-*; files/extra-patch-brotli-* and -zstd-* on the modules, as its post-patch),
 # brotli (ngx_brotli a71f931) and zstd (nginx-zstd-module 0.1.3 and its static module) built
 # in, zstd before brotli as the port; VOD (nginx-vod-module 1.11.2 of dio-az) a dynamic
@@ -24,7 +24,7 @@
 
 g_progs="nginx apache"
 ngv=1.31.10
-NGF="$top/www/nginx-devel/files"
+NGF="$top/www/nginx/files"
 
 g_need() {
     need pcre2 brotli zstd apr expat
@@ -58,7 +58,7 @@ web_fetch() {
         done
     } > "$W/web-patch.log" 2>&1
     if grep -q FAIL "$W/web-patch.log"; then
-        echo "the patches of the modules of www/nginx-devel: $(grep FAIL "$W/web-patch.log" | tr '\n' ' ')" >> "$W/fails/$group-notes.md"
+        echo "the patches of the modules of www/nginx: $(grep FAIL "$W/web-patch.log" | tr '\n' ' ')" >> "$W/fails/$group-notes.md"
     fi
 }
 
@@ -75,7 +75,7 @@ g_build() {
     done
     if grep -q '^FAIL' "$_b"; then
         say "nginx $_v: patches of the port that do not apply: $(grep '^FAIL' "$_b" | tr '\n' ' ')"
-        [ "$_v" != clang19 ] || echo "the patches of www/nginx-devel that do not apply to $ngv: $(grep '^FAIL' "$_b" | tr '\n' ' ')" >> "$W/fails/$group-notes.md"
+        [ "$_v" != clang19 ] || echo "the patches of www/nginx that do not apply to $ngv: $(grep '^FAIL' "$_b" | tr '\n' ' ')" >> "$W/fails/$group-notes.md"
     fi
     # nginx takes CFLAGS of the environment as they are (no -O of its own, auto/cc/conf) and no
     # LDFLAGS: those of the port in --with-ld-opt
