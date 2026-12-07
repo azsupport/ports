@@ -30,6 +30,11 @@ CFLAGS=	-O3 -pipe -fno-strict-aliasing
 # the world (bsd.prog.mk and bsd.lib.mk; BIND_NOW of bsd.opts.mk is off by default) and
 # of the ports (Mk/Features/bind_now.mk; a port that breaks with it has BIND_NOW_UNSAFE)
 WITH_BIND_NOW= yes
+# the stack protections of the world (bsd.sys.mk adds SSP_CFLAGS where SSP is on; by
+# itself 15.1 gives it -fstack-protector-strong alone: bsd.compiler.mk finds no
+# stackclash in clang on amd64) and of the ports (Mk/Features/ssp.mk); the kernel has
+# its own (sys/conf/kern.mk: -fstack-protector) and does not read it
+SSP_CFLAGS= -fstack-protector-strong -fstack-clash-protection
 
 # AZBSD_BUILD when a build does not give it: world when make reads the mk files of a
 # source tree (make finds the share/mk of the tree it runs in, and its local.sys.env.mk
@@ -66,15 +71,11 @@ KERNCONF= az.st
 # and Ubuntu build their packages; the flags of HardenedBSD too)
 CFLAGS+= -fno-delete-null-pointer-checks -Wformat -Werror=format-security
 # The protections of the ports (Mk/Features/*.mk; a port that breaks with one has
-# <FEATURE>_UNSAFE and goes without it), as tools/*-build.sh have them:
-# -fstack-protector-strong -fstack-clash-protection, PIE and RELRO, and as Ubuntu builds its
-# packages _FORTIFY_SOURCE=2 (memcpy, strcpy, sprintf... of libc checked where the compiler
-# knows the size; 2 is the most libc has). The world has its own (bsd.sys.mk, bsd.opts.mk):
-# PIE and RELRO on, FORTIFY_SOURCE 0 (its knob is not WITH_FORTIFY) and SSP_CFLAGS
-# -fstack-protector-strong alone (bsd.compiler.mk of 15.1 finds no stackclash in clang on
-# amd64), so that SSP_CFLAGS in part 1 would give the world -fstack-clash-protection too.
-# Not -fcf-protection: FreeBSD has no CET for programs.
-SSP_CFLAGS= -fstack-protector-strong -fstack-clash-protection
+# <FEATURE>_UNSAFE and goes without it), as tools/*-build.sh have them: the stack ones
+# of part 1, PIE and RELRO, and as Ubuntu builds its packages _FORTIFY_SOURCE=2 (memcpy,
+# strcpy, sprintf... of libc checked where the compiler knows the size; 2 is the most
+# libc has). The world has its own (bsd.opts.mk): PIE and RELRO on, FORTIFY_SOURCE 0
+# (its knob is not WITH_FORTIFY). Not -fcf-protection: FreeBSD has no CET for programs.
 WITH_FORTIFY= yes
 WITH_PIE= yes
 WITH_RELRO= yes
