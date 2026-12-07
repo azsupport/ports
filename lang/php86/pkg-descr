@@ -1,0 +1,15 @@
+PHP, which stands for "PHP: Hypertext Preprocessor" is a widely-used Open
+Source general-purpose scripting language that is especially suited for
+Web development and can be embedded into HTML.  Its syntax draws upon C,
+Java, and Perl, and is easy to learn.  The main goal of the language is to
+allow web developers to write dynamically generated webpages quickly, but
+you can do much more with PHP.
+
+This is PHP 8.6.0 of https://github.com/azsupport/php-src (the patches of
+the FreeBSD port applied), built as the overlay azsupport/ports. Versions
+side by side: bin/php86, etc/php86 (the ini files of the modules in
+etc/php86/conf.d), phpize86 and the headers in include/php86; the modules
+are the packages php86-<module>, in lib/php/20261112 (OPcache is built into
+PHP 8.6); the FPM and the CGI
+are the packages php86-fpm (sbin/php86-fpm, the rc.d script php86_fpm) and
+php86-cgi (bin/php86-cgi).

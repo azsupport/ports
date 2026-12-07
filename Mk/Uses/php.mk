@@ -149,7 +149,7 @@ DIST_SUBDIR=	PECL
 PHPBASE?=	${LOCALBASE}
 
 # the versions of PHP side by side
-_ALL_PHP_VERSIONS=	56 74 81 82 83 84 85
+_ALL_PHP_VERSIONS=	56 74 81 82 83 84 85 86
 
 # The version of the port first, so that it gets to be the default flavor; for a
 # port with no PHP_VER of its own, PHP_DEFAULT (DEFAULT_VERSIONS+=php=8.3 of
@@ -220,9 +220,14 @@ PHP_EXT_DIR!=	${PHPBASE}/bin/php-config${PHP_VER} --extension-dir | ${SED} -ne '
 
 # The core of the version is not installed yet: what it will have. The module
 # API of each version (the extension dir lib/php/<API>, which our cores set) and
-# the extensions built into the core (those of our cores, 5.6 to 8.5).
+# the extensions built into the core (those of our cores, 5.6 to 8.6).
 .  if empty(PHP_EXT_DIR) || empty(PHP_EXT_INC)
-.    if ${PHP_VER:U} == 85
+.    if ${PHP_VER:U} == 86
+# lang/php86 of the overlay: openssl is a module (php86-openssl), not in the core;
+# OPcache is, as in 8.5 (no module php86-opcache)
+PHP_EXT_DIR=	20261112
+PHP_EXT_INC=	hash json opcache pcre random spl
+.    elif ${PHP_VER:U} == 85
 # lang/php85 of the overlay: openssl is a module (php85-openssl), not in the core;
 # OPcache is (PHP 8.5 builds it in: no module php85-opcache)
 PHP_EXT_DIR=	20250925

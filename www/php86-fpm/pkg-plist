@@ -1,0 +1,4 @@
+sbin/php86-fpm
+@sample etc/php86/php-fpm.conf.default etc/php86/php-fpm.conf
+@sample etc/php86/php-fpm.d/www.conf.default etc/php86/php-fpm.d/www.conf
+share/php86/fpm/status.html

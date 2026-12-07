@@ -1,0 +1,8 @@
+MySQLi: access to MySQL and MariaDB servers, through mysqlnd. With
+php86-mysqlnd; php86-mysqli-openssl is the same for
+php86-mysqlnd-openssl.
+
+The module mysqli of PHP 8.6 for php86 of azsupport/ports, which
+installs side by side with the other versions of PHP:
+lib/php/20240924/mysqli.so, loaded by its ini in etc/php86/conf.d, its
+headers in include/php86/php/ext/mysqli.

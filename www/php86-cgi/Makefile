@@ -1,0 +1,27 @@
+# www/php86-cgi of azsupport/ports: the CGI of PHP 8.6 of azsupport/php-src, a port of its
+# own (aZ, 21.11.2026: «давай еще разделим php-cgi и php-fpm на отдельные порты и
+# соответственно phpXX-cgi phpXX-fpm и подредактируй название rc.d под новые названия
+# в php-fpm»; «тут тоже php84-»): lang/php86 with the SAPI cgi alone (AZSUPPORT_PHP_SAPI), as www/mod_php86 has
+# the Apache module. bin/php86-cgi, for a web server that runs PHP as CGI or FastCGI
+# programs (suexec and mod_fastcgi of Apache); php.ini and the modules are those of
+# php86, which it needs.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+CATEGORIES=	www devel
+
+MAINTAINER=	github@azsupport.com
+
+PHP_PORT=	lang/php86
+MASTERDIR=	${.CURDIR}/../../${PHP_PORT}
+PKGDIR=		${.CURDIR}
+AZSUPPORT_PHP_SAPI=	cgi
+
+OPTIONS_EXCLUDE=	CLI EMBED FPM PHPDBG
+OPTIONS_SLAVE=	CGI
+
+# the package php86-cgi: PKGBASE, and PKGNAME on the command line of make (.MAKEFLAGS),
+# which the PKGNAME= of bsd.port.mk does not replace
+PKGBASE=	php86-cgi
+.MAKEFLAGS:	PKGNAME=php86-cgi-$${PKGVERSION}
+
+.include "${MASTERDIR}/Makefile"

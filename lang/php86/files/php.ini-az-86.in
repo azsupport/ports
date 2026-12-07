@@ -1,0 +1,75 @@
+@comment The defaults of azsupport for PHP 8.6, appended to the php.ini-production of
+@comment the tarball to make etc/php86/php.ini.sample (@sample: pkg copies it
+@comment to php.ini and keeps a changed php.ini), as for 7.4 (the head of
+@comment lang/php74/files/php.ini-az-74.in). The block of 8.4
+@comment (lang/php84/files/php.ini-az-84.in) with the version in its first
+@comment line and in the name of the log; what its head says of 8.4 holds for
+@comment 8.6 (8.6.0): the JIT comes with opcache.jit = disable and is on here,
+@comment session.sid_length and session.sid_bits_per_character stay out (still
+@comment deprecated), and "& ~E_STRICT" changes nothing and raises no
+@comment deprecation (no E_DEPRECATED at the start of 8.6.0 with this block).
+@comment OPcache is built into PHP 8.6 (no module php86-opcache): its lines
+@comment below are read as before. Lines that begin with @comment are not in
+@comment the file (SUB_FILES drops them).
+
+; --- azsupport: defaults of PHP 8.6, on top of php.ini-production above ---
+; Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+[PHP]
+expose_php = Off
+short_open_tag = On
+output_buffering = Off
+memory_limit = 1024M
+max_execution_time = 1800
+max_input_time = 1800
+max_input_vars = 10000
+error_reporting = E_ALL & ~E_DEPRECATED & ~E_STRICT
+display_errors = Off
+display_startup_errors = Off
+html_errors = Off
+log_errors = On
+error_log = /var/log/php%%PHP_VER%%_error.log
+zend.exception_ignore_args = On
+allow_url_include = Off
+upload_max_filesize = 500M
+post_max_size = 512M
+cgi.fix_pathinfo = 0
+date.timezone = UTC
+realpath_cache_size = 4096K
+realpath_cache_ttl = 600
+zlib.output_compression = Off
+
+[Pdo_mysql]
+pdo_mysql.default_socket = /tmp/mysql.sock
+
+[MySQLi]
+mysqli.default_socket = /tmp/mysql.sock
+
+[Session]
+session.save_handler = files
+; redis (php86-redis, redis on its socket); with it gc_probability = 0
+;session.save_handler = redis
+;session.save_path = "unix:///var/run/redis/redis.sock"
+;session.gc_probability = 0
+session.use_strict_mode = 1
+session.use_only_cookies = 1
+session.cookie_httponly = 1
+session.cookie_samesite = Lax
+session.gc_probability = 1
+session.gc_divisor = 1000
+
+[opcache]
+opcache.enable = 1
+opcache.enable_cli = 1
+opcache.memory_consumption = 2048
+opcache.interned_strings_buffer = 256
+opcache.max_accelerated_files = 300000
+opcache.max_wasted_percentage = 10
+opcache.validate_timestamps = 1
+opcache.revalidate_freq = 2
+opcache.enable_file_override = 1
+opcache.validate_permission = 1
+opcache.validate_root = 1
+opcache.huge_code_pages = 1
+; JIT on; to switch it off: opcache.jit = disable
+opcache.jit = tracing
+opcache.jit_buffer_size = 128M
