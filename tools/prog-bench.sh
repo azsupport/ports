@@ -47,8 +47,9 @@
 #            relro -Wl,-zrelro (-Wl,-znorelro in its place: ld.lld makes RELRO unasked), now
 #            -Wl,-znow, fort -D_FORTIFY_SOURCE=2 (1 of python), fmt -Wformat
 #            -Werror=format-security, all: all of them and -fno-delete-null-pointer-checks. A
-#            -xfmt variant whose every program has the .text of <compiler>-nnpc byte for byte
-#            (warnings change no code) is not measured, said in the report; else it is. A build
+#            -xfmt variant whose every program has the code of <compiler>-nnpc (the same
+#            instructions: code_sum; warnings change no code) is not measured, said in the
+#            report; else it is. A build
 #            of a -x variant that fails is as one of a -nnpc variant. The variants of the groups
 #            of this file only (those of tools/prog-bench/ name the compilers alone)
 # The flags: those of the make.conf of our builds (tools/make.conf.in) for the level
@@ -86,7 +87,7 @@
 # results/prog-bench/<group>.md, a table per program (the median of each variant, each
 # against the base in %, a -nnpc variant against its compiler without the flags: a minus is
 # faster, for times and for rates alike; the spread of each), the ELF facts of the builds
-# (PIE, RELRO, BIND_NOW, the imports of SSP and of FORTIFY, the size and the hash of .text),
+# (PIE, RELRO, BIND_NOW, the imports of SSP and of FORTIFY, the size of .text, the hash of its code),
 # and the raw values. A build that fails is in the report with the end of its log, and the
 # others are measured without it (the base failing ends the group; in this file's groups any
 # variant but a -nnpc or -x one).
@@ -259,10 +260,30 @@ set_cc() {
 # system, crt1.o and the like, adds the base clang to every program), and lld (it writes
 # "Linker: LLD <version>" there; GNU ld nothing)
 cc_of() { readelf -p .comment "$1" 2> /dev/null | grep -o -E '((FreeBSD )?clang version|GCC: \([^)]*\)|Linker: LLD) [0-9.]+' | sort -u | tr '\n' ' '; }
+# code_sum <file>: the SHA-256 (16 digits) of its code as objdump disassembles it, without the
+# addresses, the numbers (displacements, immediates, targets) and the names of the symbols: the
+# same for two builds of the same code whose strings differ (the paths of their builds in
+# __FILE__, the prefix of an install), which order the merged strings otherwise and move the
+# addresses in .text (47755531718: the .text of libvips of clang23-xfmt and clang23-nnpc); "?"
+# when there is no disassembly
+code_sum() {
+    _od=objdump; [ -x /usr/local/bin/objdump ] && _od=/usr/local/bin/objdump
+    "$_od" -d --no-show-raw-insn "$1" 2> /dev/null | awk '
+        /^Disassembly of section/ { print; next }
+        /^[0-9a-f]+ <[^>]*>:$/ { print "<fn>"; next }
+        /^ *[0-9a-f]+:/ {
+            l = $0; sub(/^ *[0-9a-f]+:[ \t]*/, "", l); gsub(/<[^>]*>/, "", l)
+            n = split(l, t, /[ \t,()]+/); o = ""
+            for (i = 1; i <= n; i++) if (t[i] != "" && t[i] !~ /^[*]?[$]?-?(0x)?[0-9a-f]*[0-9][0-9a-f]*$/) o = o " " t[i]
+            print o
+        }' > "$W/elf/code.txt"
+    if [ "$(wc -l < "$W/elf/code.txt")" -gt 10 ]; then sha256 -q "$W/elf/code.txt" | cut -c1-16; else echo "?"; fi
+}
 # elf_note <program> <variant> <file>: the ELF facts of a build into $W/elf/<group>, a line
 # each: its type (DYN with an interpreter: PIE; EXEC: no PIE; DYN without one: a library),
 # RELRO (a segment GNU_RELRO), BIND_NOW (DF_BIND_NOW or DF_1_NOW), the imports of SSP
-# (__stack_chk_fail) and of FORTIFY (__*_chk), the size and the SHA-256 of .text (16 digits)
+# (__stack_chk_fail) and of FORTIFY (__*_chk), the size of .text and the hash of its code
+# (code_sum)
 elf_note() {
     [ -f "$3" ] || return 0
     mkdir -p "$W/elf"
@@ -275,16 +296,16 @@ elf_note() {
     _es="$(echo "$_eu" | grep -c -E '(^|[[:space:]])__stack_chk_fail(@|$)')"
     _ef="$(echo "$_eu" | grep -c -E '(^|[[:space:]])__[a-z0-9_]+_chk(@|$)')"
     rm -f "$W/elf/text.bin"
+    _tz="?"
     if objcopy -O binary -j .text "$3" "$W/elf/text.bin" 2> /dev/null && [ -s "$W/elf/text.bin" ]; then
-        _tz="$(wc -c < "$W/elf/text.bin" | tr -d ' ')"; _ts="$(sha256 -q "$W/elf/text.bin" | cut -c1-16)"
-    else
-        _tz="?"; _ts="$(readelf -x .text "$3" 2> /dev/null | sha256 -q | cut -c1-16)"
+        _tz="$(wc -c < "$W/elf/text.bin" | tr -d ' ')"
     fi
+    _ts="$(code_sum "$3")"
     printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "${3#"$W"/}" "${_et:-?}" "$_ei" "$_er" "$_en" \
         "$_es" "$_ef" "$_tz" "$_ts" >> "$W/elf/$group"
 }
-# fmt_drop: a <compiler>-xfmt variant whose every build has the .text of <compiler>-nnpc byte
-# for byte is not measured (the head); what was compared goes into the notes of the report
+# fmt_drop: a <compiler>-xfmt variant whose every build has the code of <compiler>-nnpc
+# (code_sum) is not measured (the head); what was compared goes into the notes of the report
 fmt_drop() {
     for _v in $variants; do
         case "$_v" in *-xfmt) ;; *) continue ;; esac
@@ -298,15 +319,15 @@ fmt_drop() {
             while IFS="$(printf '\t')" read -r _p _vv _x1 _x2 _x3 _x4 _x5 _x6 _x7 _x8 _sum; do
                 [ "$_vv" = "$_v" ] || continue
                 _o="$(awk -F '\t' -v p="$_p" -v v="$_f" '$1 == p && $2 == v { print $11; exit }' "$W/elf/$group")"
-                if [ -n "$_o" ] && [ "$_o" = "$_sum" ]; then _same="$_same $_p"; else _diff="$_diff $_p"; fi
+                if [ -n "$_o" ] && [ "$_o" = "$_sum" ] && [ "$_sum" != "?" ]; then _same="$_same $_p"; else _diff="$_diff $_p"; fi
             done < "$W/elf/$group"
         fi
         if [ -n "$_same" ] && [ -z "$_diff" ]; then
             variants="$(echo " $variants " | sed "s/ $_v / /" | sed 's/^ *//; s/ *$//')"
             dropped="$dropped $_v"
-            echo "$group $_v: the .text of$_same is that of $_f byte for byte (-Wformat -Werror=format-security change no code): built, not measured" >> "$W/fails/$group-notes-fmt.md"
+            echo "$group $_v: the code of$_same is that of $_f, instruction for instruction (code_sum: -Wformat -Werror=format-security change no code): built, not measured" >> "$W/fails/$group-notes-fmt.md"
         else
-            echo "$group $_v: the .text of${_diff:- none of its builds} is not that of $_f${_same:+ (the same:$_same)}: measured" >> "$W/fails/$group-notes-fmt.md"
+            echo "$group $_v: the code of${_diff:- none of its builds} is not that of $_f${_same:+ (the same:$_same)}: measured" >> "$W/fails/$group-notes-fmt.md"
         fi
         say "$(tail -n 1 "$W/fails/$group-notes-fmt.md")"
     done
@@ -532,9 +553,9 @@ report() {
             echo
             echo "## The ELF facts of the builds"
             echo
-            echo "type: DYN with an interpreter is PIE, EXEC is no PIE, DYN without one a library; SSP: the imports of __stack_chk_fail; FORTIFY: the imports of __*_chk; .text: its bytes and the first 16 digits of its SHA-256, \"=\" when it is that of the variant compared with, byte for byte"
+            echo "type: DYN with an interpreter is PIE, EXEC is no PIE, DYN without one a library; SSP: the imports of __stack_chk_fail; FORTIFY: the imports of __*_chk; .text: its bytes; code: the SHA-256 (16 digits) of the disassembly without addresses, numbers and symbols (code_sum), \"=\" when it is that of the variant compared with: the same instructions"
             echo
-            echo "| program | variant | file | type | interpreter | RELRO | BIND_NOW | SSP | FORTIFY | .text bytes | .text SHA-256 |"
+            echo "| program | variant | file | type | interpreter | RELRO | BIND_NOW | SSP | FORTIFY | .text bytes | code |"
             echo "|---|---|---|---|---|---|---|--:|--:|--:|---|"
             awk -F '\t' -v cm="$(for _v in $variants_all; do printf '%s=%s ' "$_v" "$(cmp_of "$_v")"; done)" '
                 BEGIN { n = split(cm, a, " "); for (i = 1; i <= n; i++) { split(a[i], b, "="); c[b[1]] = b[2] } }
