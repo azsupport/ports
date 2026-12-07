@@ -59,7 +59,21 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pkgver  # noqa: E402
 
 RELEASES = "https://github.com/azsupport/ports/releases/download/%s/%s"
-SNAPSHOT = re.compile(r"^(?:az|azsupport)-fbsd\d+-amd64-(v[234])-(\d{8})-(\d{4})$")
+# the snapshot releases of a level: <release>-<YYMMDDHHMM> of azsupport-fbsd<major>-amd64v<N> since
+# 07.12.2026, <release>-<YYYYMMDD>-<HHMM> of azsupport-fbsd<major>-amd64-v<N> (az-... before 25.11.2026)
+SNAPSHOT_NEW = re.compile(r"^azsupport-fbsd\d+-amd64(v[234])-(\d{10})$")
+SNAPSHOT_OLD = re.compile(r"^(?:az|azsupport)-fbsd\d+-amd64-(v[234])-(\d{8})-(\d{4})$")
+
+
+def snapshot(tag):
+    """(level v3|v2, time YYYYMMDDHHMM) of a snapshot tag, or None."""
+    m = SNAPSHOT_NEW.match(tag)
+    if m:
+        return m.group(1), "20" + m.group(2)
+    m = SNAPSHOT_OLD.match(tag)
+    if m:
+        return m.group(1), m.group(2) + m.group(3)
+    return None
 VULN = re.compile(r'<vuln\s+vid="([0-9a-fA-F-]+)"\s*>(.*?)</vuln>', re.S)
 PACKAGE = re.compile(r"<package>(.*?)</package>", re.S)
 NAME = re.compile(r"<name>(.*?)</name>", re.S)
@@ -401,7 +415,7 @@ class Snapshots:
                 break
             if not names:
                 break
-            self.tags += [n for n in names if SNAPSHOT.match(n)]
+            self.tags += [n for n in names if snapshot(n)]
         return self.tags
 
     def version(self, tag, name):
@@ -411,12 +425,10 @@ class Snapshots:
         cat = self.catalog(tag)
         if cat is not None:
             return (cat[name][1] if name in cat else None), tag
-        m = SNAPSHOT.match(tag)
-        if not m:
+        me = snapshot(tag)
+        if not me:
             return None, None
-        later = sorted((SNAPSHOT.match(t).group(2) + SNAPSHOT.match(t).group(3), t) for t in self.list()
-                       if SNAPSHOT.match(t).group(1) == m.group(1) and
-                       SNAPSHOT.match(t).group(2) + SNAPSHOT.match(t).group(3) > m.group(2) + m.group(3))
+        later = sorted((snapshot(t)[1], t) for t in self.list() if snapshot(t)[0] == me[0] and snapshot(t)[1] > me[1])
         for _, t in later:
             cat = self.catalog(t)
             if cat is not None and name in cat:
