@@ -5,8 +5,12 @@
 # devel/autoconf runs with it. The builds of this tree take the official package as
 # their build tool (AZSUPPORT_TOOLS_OFFICIAL of tools/build.sh), so this port builds
 # nothing else again; devel/autoconf, which runs with it, gets this one.
+# The version of the package: the official one with its date as YYMMDD, 20220527 is 220527
+# (AZSUPPORT_DATE_VERSION, Mk/azsupport-official.mk; aZ, 07.12.2026: a lower version for
+# pkg, so pkg install -f once where it is installed).
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	devel/autoconf-switch
+AZSUPPORT_DATE_VERSION=	yes
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
