@@ -10,6 +10,9 @@
 
 AZSUPPORT_OFFICIAL=	sysutils/vm-bhyve
 OPTIONS_SLAVE=	BHYVE_FIRMWARE EXAMPLES GRUB2_BHYVE TMUX
+# the templates of the guests (share/examples/vm-bhyve: EXAMPLES), configuration files of
+# vm-bhyve: the line of aZsupport.com in them too (Mk/azsupport-copyright.sh)
+AZSUPPORT_CONFIG_FILES=	share/examples/vm-bhyve/*
 # the message of the official port, with the line of aZsupport.com: pkg-message here
 # (identical but for that line)
 PKGMESSAGE=	${.CURDIR}/pkg-message

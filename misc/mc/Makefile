@@ -53,6 +53,11 @@ NO_WRKSUBDIR=	yes
 # the version of the official port the script builds, which has to be this one
 AZSUPPORT_MC_ENV=	AZSUPPORT_MC_VERSION=${DISTVERSION}
 
+# its configuration files (etc/mc) are key files of GLib and files of mc, whose comments
+# are #: the line of aZsupport.com (Mk/azsupport-copyright.sh) with #, never the ; that an
+# .ini without comments would get
+AZSUPPORT_CONFIG_SYNTAX=	etc/mc/*:hash
+
 .include "${.CURDIR:H:H}/azsupport/azsupport/Makefile.common"
 
 post-fetch:
