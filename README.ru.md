@@ -100,8 +100,13 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
 - **Исходники PHP**: релизные тарболы форка
   [azsupport/php-src](https://github.com/azsupport/php-src) (для 7.4:
   [`php-7.4.33-fbsd-20261104-397aa202.tar.xz`](https://github.com/azsupport/php-src/releases/download/freebsd-7.4-20261104-397aa202/php-7.4.33-fbsd-20261104-397aa202.tar.xz)),
-  в которых уже есть патчи порта FreeBSD, расширения PECL в `ext/` и PCRE2, которую
-  форк вкладывает в себя: наши порты PHP своих патчей не накладывают. Что форк
+  в которых уже есть патчи порта FreeBSD и PCRE2, которую форк вкладывает в себя: наши
+  порты PHP и его модулей своих патчей не накладывают. Расширений PECL в них нет (aZ,
+  07.12.2026): каждое — порт архива своего релиза на GitHub, `<категория>/phpXY-<имя>`
+  с версией в `Makefile.pecl`, своим `distinfo` и патчами в `files/`, и новый релиз
+  одного пересобирает только его пакеты; сборки PHP форка со встроенными расширениями
+  PECL берут их из этих портов
+  ([`tools/pecl.sh`](https://github.com/azsupport/php-src/blob/master/tools/pecl.sh)). Что форк
   добавляет к PHP: исправления безопасности для каждой версии в тот же день (релизы
   php-src для 8.2–8.6, бэкпорты Remi Collet для 7.4 и 8.1, для 5.6 — они и свои),
   патчи, с которыми старые версии собираются и работают с компиляторами и библиотеками
@@ -222,7 +227,7 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
 | `apache24-phpXY`<br>`www/mod_phpXY` | модуль Apache `libphpXY.so` |
 | `phpXY-fpm`<br>`www/phpXY-fpm` | FastCGI Process Manager `sbin/phpXY-fpm` с rc.d-скриптом `phpXY_fpm` (aZ, 21.11.2026: php-cgi и php-fpm — отдельными пакетами) |
 | `phpXY-cgi`<br>`www/phpXY-cgi` | CGI `bin/phpXY-cgi` (для suexec и mod_fastcgi Apache) |
-| `phpXY-<модуль>`<br>`<категория>/phpXY-<модуль>` | по пакету на модуль (`php84-gd`: `graphics/php84-gd`): модули официальных портов коммита версии и PECL, встроенные в исходники форка, без «pecl»: `phpXY-redis`, `phpXY-igbinary`, `phpXY-memcached`, `phpXY-memcache`, `phpXY-imagick`, `phpXY-gmagick`, `phpXY-mcrypt` (у 5.6 — mcrypt самого PHP), `phpXY-ssh2`, `phpXY-gearman` (libgearman из `libgearman`), с 7.4 — `phpXY-excimer`, с 7.4 по 8.5 — `phpXY-swoole` и `phpXY-openswoole` (их версии — из `freebsd/pecl.conf` форка; swoole для 8.6 пока нет); OPcache — тоже модуль до 8.4 (`phpXY-opcache`; 8.5 и 8.6 встраивают его в ядро), json — до 7.4 (`php74-json`), mysqlnd тоже (`phpXY-mysqlnd`: на нём модули баз данных); `php86-mbstring` — без mbregex (`mb_ereg*()`): 8.6 объявил его устаревшим, его Oniguruma больше не сопровождается (у официального `lang/php86` так же). У 7.4 — 72, у 8.1 — 70, у 8.2–8.4 — 69, у 8.5 — 68, у 8.6 — 65, у 5.6 — 67 (с вариантами, ниже); список одной версии: `pkg search -r azsupport '^php84-'` |
+| `phpXY-<модуль>`<br>`<категория>/phpXY-<модуль>` | по пакету на модуль (`php84-gd`: `graphics/php84-gd`): модули официальных портов коммита версии и PECL, без «pecl»: `phpXY-redis`, `phpXY-igbinary`, `phpXY-memcached`, `phpXY-memcache`, `phpXY-imagick`, `phpXY-gmagick`, `phpXY-mcrypt` (у 5.6 — mcrypt самого PHP), `phpXY-ssh2`, `phpXY-gearman` (libgearman из `libgearman`), с 7.4 — `phpXY-excimer`, с 7.4 по 8.5 — `phpXY-swoole` и `phpXY-openswoole` (каждое — из архива своего релиза на GitHub: `Makefile.pecl`, `distinfo` и `files/` его порта, их берут и его варианты; swoole для 8.6 пока нет); OPcache — тоже модуль до 8.4 (`phpXY-opcache`; 8.5 и 8.6 встраивают его в ядро), json — до 7.4 (`php74-json`), mysqlnd тоже (`phpXY-mysqlnd`: на нём модули баз данных); `php86-mbstring` — без mbregex (`mb_ereg*()`): 8.6 объявил его устаревшим, его Oniguruma больше не сопровождается (у официального `lang/php86` так же). У 7.4 — 72, у 8.1 — 70, у 8.2–8.4 — 69, у 8.5 — 68, у 8.6 — 65, у 5.6 — 67 (с вариантами, ниже); список одной версии: `pkg search -r azsupport '^php84-'` |
 | `phpXY-ioncube`<br>`devel/phpXY-ioncube` | ionCube Loader 15.5.1 для PHP X.Y (с 56 по 85; для 8.6 у ionCube загрузчика пока нет): бинарник ionCube для FreeBSD как есть (`ioncube_loaders_fre_11_x86-64_15.5.1.tar.gz`, собран на FreeBSD 11 — ядру нужен `COMPAT_FREEBSD11`), `lib/php/<API>/ioncube_loader.so`, грузится первым из `etc/phpXY/conf.d/ext-05-ioncube.ini` (раньше `ext-10-opcache.ini`), лицензия ionCube — в `share/licenses/phpXY-ioncube/`; так же его ставят FreeBSD `devel/ioncube`, Remi `php-ioncube-loader` и Arch `php-ioncube_loader` |
 
 - openssl в двух видах, один из двух: `phpXY-openssl` и `phpXY-openssl-legacy` (с
