@@ -1,8 +1,9 @@
-# emulators/virtualbox-ose-72 of azsupport/ports: the official port (Mk/azsupport-official.mk),
-# VirtualBox 7.2 for a server of aZ (20.11.2026), in the flavor nox11 only (the package
-# virtualbox-ose-nox11-72: VBoxManage, VBoxHeadless, VBoxSVC, VBoxBalloonCtrl,
+# emulators/virtualbox72 of azsupport/ports (emulators/virtualbox-ose-72 until 07.12.2026: the
+# directory with the name of the package, aZ): the official emulators/virtualbox-ose-72
+# (Mk/azsupport-official.mk), VirtualBox 7.2 for a server of aZ (20.11.2026), in the flavor
+# nox11 only (the package virtualbox72: VBoxManage, VBoxHeadless, VBoxSVC, VBoxBalloonCtrl,
 # VBoxAutostart, the rc.d scripts vboxheadless and vboxwatchdog), on the kernel modules
-# of emulators/virtualbox-ose-kmod-72. The options of aZ: AIO, TPM, UDPTUNNEL and VNC
+# of emulators/virtualbox72-kmod. The options of aZ: AIO, TPM, UDPTUNNEL and VNC
 # on; PYTHON, R0LOGGING, VBOXIMG, VDE and WEBSERVICE off (the official Makefile sets
 # OPTIONS_EXCLUDE by its flavor, so these are those of the architecture, amd64, the
 # only one of the port); ALSA, DBUS, DEBUG, DOCS, GUESTADDITIONS, NLS, PULSEAUDIO, QT6
@@ -36,8 +37,8 @@
 # The package virtualbox72 (aZ, 21.11.2026: the name with the version, as php84):
 # PKGBASE, and PKGNAME on the command line of make (.MAKEFLAGS), as the PKGNAME= of
 # bsd.port.mk would replace it; PORTNAME stays virtualbox-ose, so the files are where
-# the official port puts them (lib/virtualbox, share/virtualbox-ose) and the origin
-# stays emulators/virtualbox-ose-72. The CONFLICTS_INSTALL of the official port names
+# the official port puts them (lib/virtualbox, share/virtualbox-ose); the origin is the
+# directory, emulators/virtualbox72. The CONFLICTS_INSTALL of the official port names
 # its packages (virtualbox-ose, -legacy, -70, -71, -72 and the -nox11 of each).
 PKGBASE=	virtualbox72
 .MAKEFLAGS:	PKGNAME=virtualbox72-$${PKGVERSION}
@@ -108,3 +109,9 @@ post-stage:
 	[ -z "$$miss" ] && [ -z "$$bad" ]
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+
+# the kernel modules of this tree, emulators/virtualbox72-kmod: the official Makefile names
+# emulators/virtualbox-ose-kmod-72 (RUN_DEPENDS), an origin this tree has no more, so it
+# would be the official package; after the framework, which reads RUN_DEPENDS when it is
+# used (make -V, the targets of the dependencies and of the package)
+RUN_DEPENDS:=	${RUN_DEPENDS:S|:emulators/virtualbox-ose-kmod-72$|:emulators/virtualbox72-kmod|}

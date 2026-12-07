@@ -21,3 +21,6 @@ www/nginx-devel-stream-lua|www/nginx-stream-lua|2026-12-07|Renamed with www/ngin
 www/nginx-devel-testcookie|www/nginx-testcookie|2026-12-07|Renamed with www/nginx
 www/nginx-devel-vod|www/nginx-vod|2026-12-07|Renamed with www/nginx
 www/nginx-devel-vts|www/nginx-vts|2026-12-07|Renamed with www/nginx
+emulators/virtualbox-ose-72|emulators/virtualbox72|2026-12-07|Renamed: the directory with the name of the package, virtualbox72
+emulators/virtualbox-ose-kmod-72|emulators/virtualbox72-kmod|2026-12-07|Renamed: the directory with the name of the package, virtualbox72-kmod
+emulators/virtualbox-ose-additions-72|emulators/virtualbox72-additions|2026-12-07|Renamed: the directory with the name of the package, virtualbox72-additions

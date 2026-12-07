@@ -551,6 +551,8 @@ class Builder:
             for rx, pats, why, epoch in self.alias_rules:
                 m = rx.match(n)
                 if m:
+                    # the why of the row with the groups of our name (emulators/virtualbox\1\2)
+                    why = m.expand(why)
                     if epoch is not None:
                         self.alias_epoch[n] = epoch
                     for pat in pats:

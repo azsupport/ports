@@ -1,6 +1,6 @@
 # sysutils/libtpms of azsupport/ports in the place of the official one (its Makefile at
 # freebsd-ports 3c9affb17b35, pkg-descr, pkg-plist and distinfo): libtpms, the emulated
-# TPM of the option TPM of emulators/virtualbox-ose-72 (aZ, 26.11.2026 13:09: «Делаем
+# TPM of the option TPM of emulators/virtualbox72 (aZ, 26.11.2026 13:09: «Делаем
 # его самодостаточным — лишние зависимости убираем, нужные собираем у нас.»), on the
 # OpenSSL of the base system (USES=ssl, ssl=base of tools/make.conf.in). 0.10.3 ahead of
 # the pin of tools/build.sh, which has 0.10.2: a release of the version we have that
