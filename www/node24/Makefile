@@ -14,7 +14,11 @@
 # goes into the test program cctest only, which is not installed. No DTrace (the
 # configure of Node.js has it off on FreeBSD), JIT on, no documents (DOCS off).
 #
-# Makefile.version and distinfo: 24.22.3 (11.11.2026), ahead of the official port at
+# Makefile.version and distinfo: 24.23.0 (30.11.2026), as the official port since
+# freebsd-ports 9b20a5e3c4 (its distinfo; its files/patch-configure, Python 3.15 in
+# configure, is in 24.23.0 and gone, as there), the other patches as they were, no
+# security fix in it, the libraries it bundles at the versions of 24.22.3. Before it,
+# 24.22.3 (11.11.2026), ahead of the official port at
 # 24.22.2 (freebsd-ports at the pinned commit and main of 12.11.2026), for the
 # security release of Node.js of November 2026 (aZ, 12.11.2026: node patched fully;
 # a newer version for vulnerabilities that touch us): CVE-2026-123828,
