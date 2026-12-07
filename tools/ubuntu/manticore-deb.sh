@@ -33,8 +33,8 @@
 # libraries depend on searchd of the same build (their API). Recommends: the packages of the
 # libraries that searchd and indexer load when used (libcurl: Buddy; the client of MariaDB:
 # the MySQL sources of indexer), by the sonames cmake found. The maintainer scripts and the
-# units: tools/ubuntu/manticore/. Version: that of the port (14.7.6, columnar 9.0.0; 32.1.17,
-# columnar 14.5.9) and the UTC time of the build, yymmddHHMM, as revision, with ~<system>
+# units: tools/ubuntu/manticore/. Version: that of the port (14.7.6, columnar 9.0.0, the last of
+# the line 14) and the UTC time of the build, yymmddHHMM, as revision, with ~<system>
 # (14.7.6-2612042130~ubuntu24.04).
 #
 # Usage: sh tools/ubuntu/manticore-deb.sh <stage> <x86-64-v3|x86-64-v2> <out> <results> <system>
