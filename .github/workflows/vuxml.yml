@@ -18,7 +18,7 @@
 name: vuxml of azsupport
 
 on:
-  # before 03:01 of the time of the servers (Prague), when periodic daily runs pkg audit
+  # 00:41 UTC: before periodic daily runs pkg audit (03:01 local time by default)
   schedule:
     - cron: '41 0 * * *'
   workflow_dispatch:
@@ -170,7 +170,8 @@ jobs:
           gh release edit vuxml --repo "$GITHUB_REPOSITORY" --notes-file "$w/notes.md" > /dev/null
           got="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/vuxml" --jq '.assets[] | select(.name == "vuln.xml.xz") | .digest')"
           [ "$got" = "sha256:$sum" ] || { echo "::error title=vuxml::the release has $got, the file sha256:$sum"; exit 1; }
-          echo "published: $url, sha256 $sum, $(wc -c < "$w/vuln.xml.xz" | tr -d ' ') bytes" | tee -a "$GITHUB_STEP_SUMMARY" > "$w/out/published.txt"
+          echo "$url, sha256 $sum, $(wc -c < "$w/vuln.xml.xz" | tr -d ' ') bytes" > "$w/out/published.txt"
+          echo "published: $(cat "$w/out/published.txt")" | tee -a "$GITHUB_STEP_SUMMARY"
 
       # the report into the branch runs of the private azsupport/azsupport (secret RUNS_TOKEN):
       # the counts, the reference points, every change with its reason, the checks
