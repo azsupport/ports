@@ -1,12 +1,13 @@
 # net-im/rocketchat91 of azsupport/ports (there is no official port of Rocket.Chat): the
 # server of Rocket.Chat 9.1 as Rocket.Chat builds it, the Meteor bundle
 # rocket.chat-9.1.0.tgz (aZ, 03.12.2026 19:49: «вышел Rocket.Chat Release 9.1.0, надо сделать
-# порт rocketchat91»), made as net-im/rocketchat8 (aZ, 18.11.2026: the bundle, npm install
-# --omit=dev in programs/server), on the node24 of this tree (9.1.0 asks for node >=24.15.0
-# <25, the bundle has v24.15.0, Meteor 3.5.2), its database MongoDB 8.0 of databases/mongodb80
-# as a replica set, here or on another host (not a dependency). Of 9.0: LDAP, SAML and
-# Custom OAuth need a premium plan, WebDAV, Gravatar and anonymous writing are gone.
-# What the port does, as rocketchat8:
+# порт rocketchat91»), made as net-im/rocketchat89 (rocketchat8 until 07.12.2026; aZ,
+# 18.11.2026: the bundle, npm install --omit=dev in programs/server), on the node24 of
+# this tree (9.1.0 asks for node >=24.15.0 <25, the bundle has v24.15.0, Meteor 3.5.2),
+# its database MongoDB 8.0 of databases/mongodb80 as a replica set, here or on another
+# host (not a dependency). Of 9.0: LDAP, SAML and Custom OAuth need a premium plan,
+# WebDAV, Gravatar and anonymous writing are gone.
+# What the port does, as rocketchat89:
 # - the npm modules of the bundle at the versions 9.1.0 was built and tested with, all
 #   of them checked against the advisory database of npm (azsupport/azsupport
 #   rocketchat/2026-12-03-npm-audit-9.1.0.md), the fixed versions within the ranges of
@@ -27,14 +28,14 @@
 #   @esbuild/freebsd-x64; uWebSockets.js of ddp-server has no binary (Meteor loads it for
 #   DDP_TRANSPORT=uws only); post-install fails on any binary left that is not of FreeBSD;
 # - sharp 0.35.5 on libvips 8.18.8 built here, static in its module, with the formats of
-#   sharp-libvips 1.3.4, as rocketchat8 (the libraries: below);
+#   sharp-libvips 1.3.4, as rocketchat89 (the libraries: below);
 # - LTO wherever there is one: ThinLTO for the native modules and libsodium, the LTO of
 #   the Cargo.toml of pinyin; the -O3 and -march of the level for the C and C++, the
 #   target-cpu for Rust, GOAMD64 for Go;
 # - in /usr/local/www/rocketchat91, owned by root; run as the user rocketchat (UID and GID
-#   3000: files/UIDs and files/GIDs, the user of rocketchat8) by the rc script
+#   3000: files/UIDs and files/GIDs, the user of rocketchat89) by the rc script
 #   rocketchat91 (daemon(8)), with the environment of /usr/local/etc/rocketchat91.conf, the
-#   log /var/log/rocketchat91.log; rocketchat8 and rocketchat91 can be installed together.
+#   log /var/log/rocketchat91.log; rocketchat89 and rocketchat91 can be installed together.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	rocketchat
