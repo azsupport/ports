@@ -1,4 +1,4 @@
-# textproc/elasticsearch6 of azsupport/ports: Elasticsearch 6.8.23, the last of 6.x
+# textproc/elasticsearch68 of azsupport/ports: Elasticsearch 6.8.23, the last of 6.x
 # (aZ, 11.11.2026: for the legacy sites, which run 6.8.16), back in the ports: the
 # official port went on 2023-01-01, still at 6.8.16 (its last state, of the branch
 # 2022Q4: the rc script with its profiles, the patch of elasticsearch.yml with the
@@ -28,7 +28,7 @@
 # devel/jna of this tree, as the official port: lib/jna.jar a link to its
 # jna.jar, the bundled jna-5.5.0.jar out (aZ linked lib/jna.jar to it by hand
 # after every install of the old package); devel/jna is ours (no X11 and JAWT,
-# the libffi of azsupport), the one jna of a server for elasticsearch6 and
+# the libffi of azsupport), the one jna of a server for elasticsearch68 and
 # opensearch both (aZ, 30.11.2026), and the launcher loads its native library
 # from the file of that package, lib/jna/libjnidispatch.so (aZ, 12.11.2026:
 # -Djna.boot.library.path and -Djna.nounpack, after the options of jvm.options
@@ -88,6 +88,13 @@
 # too deeply (3000 and 15000 brackets) a request error, 400, where the
 # StackOverflowError of the parser of Lucene ended the node. Our own code: what
 # Elastic did in 7.17, 8.x and 9.x is not under the Apache License 2.0.
+# The port and its package were textproc/elasticsearch6 and elasticsearch6 until
+# 07.12.2026, named now after the line of Elasticsearch they follow, 6.8, as
+# textproc/kibana68 (aZ, 07.12.2026 19:06: «у нас же ещё kibana6 с таким названием не
+# полным и elasticsearch6, их тоже в переименование»): PKGNAMESUFFIX alone, so the
+# service elasticsearch, its user and group, the paths of its configuration, data,
+# logs and pid are those of before (MOVED; a server renames its package in the
+# database of pkg: README.md, "A server with elasticsearch6 or kibana6").
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	elasticsearch
@@ -95,7 +102,7 @@ PORTVERSION=	6.8.23
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	textproc java devel
 MASTER_SITES=	https://artifacts.elastic.co/downloads/${PORTNAME}/
-PKGNAMESUFFIX=	6
+PKGNAMESUFFIX=	68
 
 MAINTAINER=	github@azsupport.com
 COMMENT=	Full-text search engine for Java (of azsupport/ports)

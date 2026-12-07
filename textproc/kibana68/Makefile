@@ -1,5 +1,5 @@
-# textproc/kibana6 of azsupport/ports: Kibana 6.8.23, the last of 6.x (aZ, 11.11.2026:
-# for the legacy sites, with textproc/elasticsearch6, at its version), back in the
+# textproc/kibana68 of azsupport/ports: Kibana 6.8.23, the last of 6.x (aZ, 11.11.2026:
+# for the legacy sites, with textproc/elasticsearch68, at its version), back in the
 # ports on the Node.js 24 of this tree, www/node24 (aZ: the latest Node.js of the
 # ports), not on the Node.js 10.24.1 it was made for. The official port went on
 # 2022-03-31 with www/node10, at 6.8.16; this is its last state (branch 2022Q1: the
@@ -57,6 +57,12 @@
 # modules follow Array.sort, stable since V8 7.0; the same with MD4 and with MD5):
 # their pages were compared in Chrome with those of Kibana on its own Node.js 10,
 # as were the answers of its API.
+# The port and its package were textproc/kibana6 and kibana6 until 07.12.2026, named
+# now after the line of Kibana they follow, 6.8, as textproc/elasticsearch68 (aZ,
+# 07.12.2026 19:06): PKGNAMESUFFIX alone, with WWWDIR www/kibana6 as before, so the
+# service kibana, its user and group, the paths of its configuration, data, plugins,
+# log and pid are those of before (MOVED; a server renames its package in the
+# database of pkg: README.md, "A server with elasticsearch6 or kibana6").
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	kibana
@@ -67,7 +73,7 @@ CATEGORIES=	textproc www
 MASTER_SITES=	https://artifacts.elastic.co/downloads/kibana/ \
 		https://registry.npmjs.org/re2/-/:re2 \
 		https://registry.npmjs.org/nan/-/:nan
-PKGNAMESUFFIX=	6
+PKGNAMESUFFIX=	68
 DISTFILES=	${DISTNAME}${EXTRACT_SUFX} \
 		re2-${RE2_VERSION}.tgz:re2 \
 		nan-${NAN_VERSION}.tgz:nan
@@ -117,7 +123,9 @@ USE_RC_SUBR=	${PORTNAME}
 
 CONFLICTS_INSTALL=	kibana kibana[0-9] kibana[0-9][0-9]
 
-WWWDIR=		${PREFIX}/www/${PORTNAME}${PKGNAMESUFFIX}
+# www/kibana6, the directory of the package kibana6 of before: its data and plugins
+# stay where they are (the rc script and pkg-deinstall take it, SUB_LIST)
+WWWDIR=		${PREFIX}/www/${PORTNAME}6
 
 SUB_FILES=	pkg-deinstall pkg-message
 SUB_LIST+=	PKGNAMESUFFIX=${PKGNAMESUFFIX} \

@@ -31,6 +31,8 @@
 ^vsftpd-ext-openssl$	vsftpd-ext	vsftpd-ext with SSL, of ftp/vsftpd-ext
 ^opensearch[0-9]+$	opensearch	one OpenSearch of FreeBSD (textproc/opensearch), ours one a minor release
 ^opensearch-dashboards[0-9]+$	opensearch-dashboards	the same for the Dashboards
+^elasticsearch68$	elasticsearch6 elasticsearch	Elasticsearch 6.8: textproc/elasticsearch6 of FreeBSD (ours textproc/elasticsearch68, the package elasticsearch6 until 07.12.2026), the package elasticsearch before it
+^kibana68$	kibana6 kibana	Kibana 6.8: textproc/kibana6 of FreeBSD (ours textproc/kibana68, the package kibana6 until 07.12.2026), the package kibana before it
 ^elasticsearch([0-9]+)$	elasticsearch\1 elasticsearch	textproc/elasticsearch\1, the package elasticsearch before it
 ^kibana([0-9]+)$	kibana\1 kibana	textproc/kibana\1, the package kibana before it
 ^nginx$	nginx-devel !nginx	the mainline of nginx, www/nginx-devel of FreeBSD (ours was www/nginx-devel until 07.12.2026); nginx of FreeBSD is its stable branch, epoch 3	4
