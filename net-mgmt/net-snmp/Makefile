@@ -31,5 +31,8 @@ EXTRA_PATCHES=	${.CURDIR}/files/patch-CVE-2026-138295:-p1 \
 # net-snmp.conf of newsyslog (NEWSYSLOG, off here); the patches stay those of the
 # official port (PATCHDIR)
 FILESDIR=	${.CURDIR}/files
+# share/snmp/snmpd.conf.example, the sample configuration of snmpd: the line of
+# aZsupport.com in it too (Mk/azsupport-copyright.sh)
+AZSUPPORT_CONFIG_FILES=	share/snmp/snmpd.conf.example
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"

@@ -253,6 +253,37 @@ azsupport-services:
 	done
 .endif
 
+# The line of aZsupport.com in every configuration file of a package (aZ, 07.12.2026 06:49:
+# «правим, все конфиги правим для копирайта, правило», those of the programs too; 06:50: the
+# scripts of the users and groups too). azsupport-copyright, a target of POST_PLIST (990 of the
+# stage: after the install, the rc.d scripts and the add-plist-* targets), runs
+# Mk/azsupport-copyright.sh on the files of the plist under etc/ and /etc, its files *.sample
+# and those of its @sample lines, and on users-groups-install.sh and users-groups-deinstall.sh
+# of create-users-groups (create-manifest puts them into the scripts of the package): a file
+# without a line of aZsupport.com gets "From <AZSUPPORT_CONFIG_FROM>. Distributed by
+# aZsupport.com, https://azsupport.com" in the syntax of its comments (the table of that
+# script), first or after "#!", "<?php" or the XML declaration; those two scripts the line of
+# the FreeBSD ports, whose framework writes them. A port names more files
+# (AZSUPPORT_CONFIG_FILES), the syntax of some (AZSUPPORT_CONFIG_SYNTAX, <pattern>:<syntax>)
+# and files to leave as they are (AZSUPPORT_CONFIG_SKIP), all relative to PREFIX. The report:
+# ${WRKDIR}/azsupport-copyright.txt, a line a file; a file of no known syntax gets no line, is
+# printed and fails the test of the packages; a format without comments (JSON) is listed.
+AZSUPPORT_CONFIG_FROM?=	${PORTNAME}
+.if empty(POST_PLIST:Mazsupport-copyright)
+POST_PLIST+=	azsupport-copyright
+.endif
+.if empty(AZSUPPORT_HASH_FILES:M${AZSUPPORT_OVERLAY}/Mk/azsupport-copyright.sh)
+AZSUPPORT_HASH_FILES+=	${AZSUPPORT_OVERLAY}/Mk/azsupport-copyright.sh
+.endif
+.if !target(azsupport-copyright)
+azsupport-copyright:
+	@${SETENV} AZSUPPORT_CONFIG_SYNTAX=${AZSUPPORT_CONFIG_SYNTAX:Q} AZSUPPORT_CONFIG_FILES=${AZSUPPORT_CONFIG_FILES:Q} \
+		AZSUPPORT_CONFIG_SKIP=${AZSUPPORT_CONFIG_SKIP:Q} \
+		${SH} ${AZSUPPORT_OVERLAY}/Mk/azsupport-copyright.sh stage ${STAGEDIR} ${PREFIX} ${TMPPLIST} \
+		${AZSUPPORT_CONFIG_FROM:Q} ${WRKDIR} > ${WRKDIR}/azsupport-copyright.txt
+	@${SED} -n -E 's/^(unknown|failed) /===>  azsupport-copyright: no line, \1: /p' ${WRKDIR}/azsupport-copyright.txt
+.endif
+
 # The compilers of the build named in the files of the package as those of the base system
 # (27.11.2026): clang of devel/llvm<N> (above) and GCC of lang/gcc<N> (Mk/Uses/azgcc.mk) are
 # build dependencies only, and what a server builds against a package takes the compiler the
