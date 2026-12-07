@@ -1,10 +1,11 @@
-# databases/phpmyadmin5 of azsupport/ports: the official port (Mk/azsupport-official.mk),
-# phpMyAdmin 5.2.3 for PHP 8.4, the package php84-phpmyadmin (aZ, 19.11.2026: the
-# stable line of phpMyAdmin for each PHP of azsupport), and the master of
-# databases/phpmyadmin5-php74, -php81, -php82, -php83 and -php85 (php74-phpmyadmin ...). The
+# databases/php84-phpmyadmin52 of azsupport/ports: the official databases/phpmyadmin5
+# (Mk/azsupport-official.mk), phpMyAdmin 5.2.3 for PHP 8.4, the package php84-phpmyadmin52
+# (aZ, 19.11.2026: the stable line of phpMyAdmin for each PHP of azsupport), and the master
+# of databases/php74-, php81-, php82-, php83- and php85-phpmyadmin52 (php74-phpmyadmin52 ...),
+# which include this Makefile (MASTERDIR is the official port, Mk/azsupport-official.mk). The
 # line 5.2 is for PHP 7.2.5 and later (5.2.3 of 08.10.2025 with the deprecations of
 # PHP 8.4 and 8.5 fixed; with the fixes of vulnerabilities no release has yet, below);
-# PHP 5.6 takes databases/phpmyadmin (4.9.11); 6.0 (PHP 8.2 and later) is not released
+# PHP 5.6 takes databases/php56-phpmyadmin49 (4.9.11); 6.0 (PHP 8.2 and later) is not released
 # yet. The modules of PHP: those the official port requires
 # but mysqli (ctype, filter, iconv, session, xml, xmlwriter), those of its default
 # options (BZ2, GD, MBSTRING, ZIP, ZLIB), and json for PHP 7.4 (a module there).
@@ -13,6 +14,10 @@
 # phpXY-openssl-legacy the same openssl.so, one of each two goes with it (as for
 # devel/php84-composer). One phpMyAdmin on a server: each package installs into
 # www/phpMyAdmin (CONFLICTS_INSTALL of the official port).
+# The ports and their packages were databases/phpmyadmin5 and phpmyadmin5-phpXY, the packages
+# phpXY-phpmyadmin, until 07.12.2026: the directories with the names of the packages, which
+# name the line of phpMyAdmin, 5.2 (aZ, 07.12.2026 19:21; MOVED); www/phpMyAdmin, its
+# config.inc.php, the owners of its files and the ini files of PHP are those of before.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	databases/phpmyadmin5
@@ -25,7 +30,7 @@ USE_PHP+=	json
 # config.inc.php.sample and the message of the official port, with the line of
 # aZsupport.com: files/ of this directory, also for the slaves (identical but for that
 # line)
-FILESDIR=	${.CURDIR:H}/phpmyadmin5/files
+FILESDIR=	${.CURDIR:H}/php84-phpmyadmin52/files
 
 # The fixes of the vulnerabilities of vuxml e6b90d23-d49d-11f1-bae2-3497f65b111b
 # (30.10.2026), which no release of phpMyAdmin has (aZ, 26.11.2026), on the files of
@@ -39,14 +44,14 @@ FILESDIR=	${.CURDIR:H}/phpmyadmin5/files
 # CVE-2026-119562 (SQL injection, Central Columns), which upstream has not fixed.
 # CVE-2026-119561 (WebAuthn of CustomServer) is not in this package: it has
 # web-auth/webauthn-lib, which phpMyAdmin then takes in place of CustomServer. The
-# files of this directory, also for the slaves (${.CURDIR:H}/phpmyadmin5).
-EXTRA_PATCHES=	${.CURDIR:H}/phpmyadmin5/files/patch-CVE-2026-119426 \
-		${.CURDIR:H}/phpmyadmin5/files/patch-CVE-2026-119427 \
-		${.CURDIR:H}/phpmyadmin5/files/patch-CVE-2026-119428 \
-		${.CURDIR:H}/phpmyadmin5/files/patch-CVE-2026-119429 \
-		${.CURDIR:H}/phpmyadmin5/files/patch-2fa-kept-on-save \
-		${.CURDIR:H}/phpmyadmin5/files/patch-CVE-2026-119563 \
-		${.CURDIR:H}/phpmyadmin5/files/patch-CVE-2026-119562
+# files of this directory, also for the slaves (${.CURDIR:H}/php84-phpmyadmin52).
+EXTRA_PATCHES=	${.CURDIR:H}/php84-phpmyadmin52/files/patch-CVE-2026-119426 \
+		${.CURDIR:H}/php84-phpmyadmin52/files/patch-CVE-2026-119427 \
+		${.CURDIR:H}/php84-phpmyadmin52/files/patch-CVE-2026-119428 \
+		${.CURDIR:H}/php84-phpmyadmin52/files/patch-CVE-2026-119429 \
+		${.CURDIR:H}/php84-phpmyadmin52/files/patch-2fa-kept-on-save \
+		${.CURDIR:H}/php84-phpmyadmin52/files/patch-CVE-2026-119563 \
+		${.CURDIR:H}/php84-phpmyadmin52/files/patch-CVE-2026-119562
 
 # patch(1) keeps each file it changes as <file>.orig: those go before the post-patch
 # of the official port lists every file of WRKSRC into the plist, which would install
@@ -55,12 +60,12 @@ post-patch: azsupport-patch-backups
 azsupport-patch-backups:
 	@${FIND} ${WRKSRC} -type f -name '*.orig' -delete
 
-# The packages phpXY-phpmyadmin (aZ, 21.11.2026: the name with the version first, as
-# php84): PKGBASE, and PKGNAME on the command line of make (.MAKEFLAGS), which the
+# The packages phpXY-phpmyadmin52 (aZ, 21.11.2026: the name with the version of PHP first, as
+# php84; 07.12.2026: the line of phpMyAdmin at its end): PKGBASE, and PKGNAME on the command line of make (.MAKEFLAGS), which the
 # PKGNAME= of bsd.port.mk does not replace; the conflicts of the official port and
 # those of our names (one phpMyAdmin).
-PKGBASE=	${PHP_PKGNAMEPREFIX}phpmyadmin
-.MAKEFLAGS:	PKGNAME=$${PHP_PKGNAMEPREFIX}phpmyadmin-$${PKGVERSION} \
-		CONFLICTS_INSTALL="phpMyAdmin-php[0-9][0-9] phpMyAdmin[0-9]-php[0-9][0-9] php[0-9][0-9]-phpmyadmin"
+PKGBASE=	${PHP_PKGNAMEPREFIX}phpmyadmin52
+.MAKEFLAGS:	PKGNAME=$${PHP_PKGNAMEPREFIX}phpmyadmin52-$${PKGVERSION} \
+		CONFLICTS_INSTALL="phpMyAdmin-php[0-9][0-9] phpMyAdmin[0-9]-php[0-9][0-9] php[0-9][0-9]-phpmyadmin php[0-9][0-9]-phpmyadmin[0-9][0-9]"
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"

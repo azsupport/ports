@@ -778,7 +778,7 @@ class Builder:
         info = self.ours.get(name)
         keys = {info["origin"]} if info else set()
         m = re.match(r"^(?:apache24-)?php(\d)(\d)(?:-.*)?$", name)
-        if m and not name.endswith("-phpmyadmin"):
+        if m and not re.search(r"-phpmyadmin(\d\d)?$", name):
             keys.add("php:%s.%s" % (m.group(1), m.group(2)))
         return keys
 
@@ -1292,10 +1292,14 @@ def bundled_vids(changes, name, v):
             any(iv.has(v) for iv in c.get("ivs", []))}
 
 
+# phpMyAdmin 4.9 of ours: php56-phpmyadmin49 (php56-phpmyadmin until 07.12.2026)
+PMA49 = ("php56-phpmyadmin49", "php56-phpmyadmin")
+
+
 def synthetic_more(b):
     """Synthetic entries for the libraries bundled in azsupport (one of a library whose version
     changed among the known builds, one that every build has in range, one that none has) and for
-    an alias with a bound past a revision of FreeBSD and a CVE open for us (php56-phpmyadmin)."""
+    an alias with a bound past a revision of FreeBSD and a CVE open for us (php56-phpmyadmin49)."""
     out = []
     vers = {}
     for bb in b.az:
@@ -1310,10 +1314,13 @@ def synthetic_more(b):
         shapes.append(("libxml2", [("lt", "2.99")], ""))
     if "curl" in vers:
         shapes.append(("curl", [("lt", "8.0")], ""))
-    if "php56-phpmyadmin" in b.ours:
-        v = split_version(b.ours["php56-phpmyadmin"]["versions"].get("x86-64-v3") or
-                          next(iter(b.ours["php56-phpmyadmin"]["versions"].values())))
-        open_cve = next((c for c, rows in b.db.cve.items() if any(r["package"] == "databases/phpmyadmin" and
+    pma = next((n for n in PMA49 if n in b.ours), None)
+    if pma:
+        v = split_version(b.ours[pma]["versions"].get("x86-64-v3") or
+                          next(iter(b.ours[pma]["versions"].values())))
+        # the rows of cve.tsv name its origin, databases/phpmyadmin until 07.12.2026
+        origins = {b.ours[pma]["origin"], "databases/php56-phpmyadmin49", "databases/phpmyadmin"}
+        open_cve = next((c for c, rows in b.db.cve.items() if any(r["package"] in origins and
                                                                     r["status"] == "open" for r in rows)), "")
         if open_cve:
             shapes.append(("phpMyAdmin", [("lt", v[0] + "_5" + v[2])], open_cve))
@@ -1478,7 +1485,7 @@ def main():
         orig = flat[:j] + "\n" + syn + "</vuxml>\n"
         open(os.path.join(a.selftest, "original.xml"), "w", encoding="utf-8").write(orig)
         sb = Builder(a)
-        sb.ours = {n: v for n, v in sb.ours.items() if n in sb.db.formats or n in ("php56-phpmyadmin", "azsupport")}
+        sb.ours = {n: v for n, v in sb.ours.items() if n in sb.db.formats or n in PMA49 + ("azsupport",)}
         sout = sb.run(orig, "synthetic entries for the test of tools/vuxml/build.py")
         open(os.path.join(a.selftest, "vuln.xml"), "w", encoding="utf-8").write(sout)
         sentries = parse(orig)

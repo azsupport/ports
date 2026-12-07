@@ -82,10 +82,10 @@ map="mod_php56:apache24-php56 mod_php74:apache24-php74 mod_php81:apache24-php81 
 mod_php83:apache24-php83 mod_php84:apache24-php84 ap24-mod_fastcgi:apache24-mod_fastcgi
 ap24-mod_maxminddb:apache24-mod_maxminddb npm-node18:node18-npm yarn-node18:node18-yarn
 corepack-node18:node18-corepack npm-node24:node24-npm yarn-node24:node24-yarn
-corepack-node24:node24-corepack phpMyAdmin-php56:php56-phpmyadmin
-phpMyAdmin5-php74:php74-phpmyadmin phpMyAdmin5-php81:php81-phpmyadmin
-phpMyAdmin5-php82:php82-phpmyadmin phpMyAdmin5-php83:php83-phpmyadmin
-phpMyAdmin5-php84:php84-phpmyadmin mtr-nox11:mtr ruby:ruby34 rubygem-etc:ruby34-etc
+corepack-node24:node24-corepack phpMyAdmin-php56:php56-phpmyadmin49
+phpMyAdmin5-php74:php74-phpmyadmin52 phpMyAdmin5-php81:php81-phpmyadmin52
+phpMyAdmin5-php82:php82-phpmyadmin52 phpMyAdmin5-php83:php83-phpmyadmin52
+phpMyAdmin5-php84:php84-phpmyadmin52 mtr-nox11:mtr ruby:ruby34 rubygem-etc:ruby34-etc
 rubygem-logger:ruby34-logger rubygem-rack:ruby34-rack rubygem-rackup:ruby34-rackup
 rubygem-rake:ruby34-rake rubygem-bundler:ruby34-bundler
 rubygem-passenger-nginx:ruby34-passenger-nginx virtualbox-ose-nox11-72:virtualbox72

@@ -1,0 +1,7 @@
+# databases/php83-phpmyadmin52: databases/php84-phpmyadmin52 for PHP 8.3, the package
+# php83-phpmyadmin52 (databases/phpmyadmin5-php83 and php83-phpmyadmin until 07.12.2026: MOVED).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+PHP_VER=	83
+
+.include "${.CURDIR:H}/php84-phpmyadmin52/Makefile"
