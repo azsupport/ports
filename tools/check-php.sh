@@ -41,7 +41,8 @@
 #     directory: root by its key only; stopped at the end): a file written and
 #     one read through ssh2.sftp:// with the SFTP resource in the URL (5.6, ssh2
 #     0.13: "ssh2.sftp://$sftp/...", its "Resource id #N", which
-#     freebsd/pecl/ssh2-0.13.patch of the fork parses; 7.4 and later the number,
+#     security/php56-ssh2/files/patch-ssh2-0.13 parses (freebsd/pecl/ of the fork
+#     until 07.12.2026); 7.4 and later the number,
 #     intval($sftp)) and ssh2_sftp_stat(); curl (phpXY-curl): SCP and SFTP among
 #     the protocols of curl_version() (libcurl.so.4 of the package curl, with
 #     libssh2 of azsupport);
