@@ -87,14 +87,22 @@ jobs:
           echo "$sha" > "$w/db/COMMIT"
           echo "azsupport/azsupport ${sha%"${sha#??????????}"}: $(ls "$w/db" | grep -c tsv) files of db/"
 
+      # the release of a level: azsupport-fbsd15-amd64v<N> since 07.12.2026, the old name
+      # azsupport-fbsd15-amd64-v<N> until the first publish of the new one
       - name: The catalogs of the repository azsupport
         run: |
           w="$RUNNER_TEMP/vuxml"
           for l in v3 v2; do
-            curl -fsSL -m 120 -o "$w/packagesite-$l.pkg" \
-              "https://github.com/$GITHUB_REPOSITORY/releases/download/azsupport-fbsd15-amd64-$l/packagesite.pkg"
+            for r in "azsupport-fbsd15-amd64$l" "azsupport-fbsd15-amd64-$l"; do
+              if curl -fsSL -m 120 -o "$w/packagesite-$l.pkg" \
+                  "https://github.com/$GITHUB_REPOSITORY/releases/download/$r/packagesite.pkg"; then
+                echo "$r" > "$w/release-$l"
+                break
+              fi
+            done
+            [ -s "$w/release-$l" ] || { echo "::error title=vuxml::no catalog of x86-64-$l"; exit 1; }
             tar -xOf "$w/packagesite-$l.pkg" packagesite.yaml > "$w/packagesite-$l.yaml"
-            echo "x86-64-$l: $(grep -c '^{' "$w/packagesite-$l.yaml") packages, packagesite.pkg sha256 $(sha256 -q "$w/packagesite-$l.pkg")"
+            echo "x86-64-$l: $(cat "$w/release-$l"), $(grep -c '^{' "$w/packagesite-$l.yaml") packages, packagesite.pkg sha256 $(sha256 -q "$w/packagesite-$l.pkg")"
           done
 
       - name: Build
@@ -106,7 +114,7 @@ jobs:
           w="$RUNNER_TEMP/vuxml"
           # its messages (they may quote the private data) go to the report only
           # shellcheck disable=SC2086
-          if ! python3 -I tools/vuxml/build.py $SOURCE_ARGS --source "$SOURCE_TEXT" --db "$w/db" \
+          if ! python3 -I -B tools/vuxml/build.py $SOURCE_ARGS --source "$SOURCE_TEXT" --db "$w/db" \
               --catalog "x86-64-v3=$w/packagesite-v3.yaml" --catalog "x86-64-v2=$w/packagesite-v2.yaml" \
               --ports "$GITHUB_WORKSPACE" --snapshots "$w/snap" --out "$w/out/vuln.xml" --original "$w/out/original.xml" \
               --report "$w/out/report.md" --changes "$w/out/changes.tsv" --tests "$w/out/tests.tsv" \
@@ -182,7 +190,7 @@ jobs:
             echo "- source: ${SOURCE_TEXT:-?}"
             echo "- azsupport/azsupport: $(cat "$w/db/COMMIT" 2> /dev/null || echo '?') (db/version-map.tsv, cve.tsv, patches.tsv, port-history.tsv)"
             for l in v3 v2; do
-              [ -f "$w/packagesite-$l.pkg" ] && echo "- catalog x86-64-$l: packagesite.pkg sha256 $(sha256 -q "$w/packagesite-$l.pkg")"
+              [ -f "$w/packagesite-$l.pkg" ] && echo "- catalog x86-64-$l: $(cat "$w/release-$l" 2> /dev/null), packagesite.pkg sha256 $(sha256 -q "$w/packagesite-$l.pkg")"
             done
             echo "- the counts: $(cat "$w/out/counts.txt" 2> /dev/null | tr '\n' ' ')"
             echo "- published: $(cat "$w/out/published.txt" 2> /dev/null || echo 'no')"
