@@ -11,7 +11,7 @@ name: Build the packages of the repository azsupport
 # ssh2 in the same process) one by one (tools/check-variants.sh); installs the
 # programs and libraries from it and tests
 # them (tools/test-programs.sh); and publishes
-# the repository of pkg as the files of the release azsupport-fbsd<major>-amd64-<level>
+# the repository of pkg as the files of the release azsupport-fbsd<major>-amd64<level>
 # of this repository (its address goes into /usr/local/etc/pkg/repos/azsupport.conf of a
 # server, README.md); with publish_only (the runs of yt-dlp-update.yml) only when the
 # repository differs from the release by packages of those ports alone
@@ -166,7 +166,16 @@ jobs:
           CPUTYPE: ${{ matrix.cputype }}
         run: |
           major="${RELEASE%%.*}"
-          tag="azsupport-fbsd$major-amd64-${CPUTYPE#x86-64-}"
+          # the release of the level: azsupport-fbsd<major>-amd64v<N> since 07.12.2026 (aZ: the
+          # architecture and its level as one token, as Ubuntu names its variants); before its first
+          # publish, the one of the old name azsupport-fbsd<major>-amd64-v<N>, which stays as it was
+          tag="azsupport-fbsd$major-amd64${CPUTYPE#x86-64-}"
+          old="azsupport-fbsd$major-amd64-${CPUTYPE#x86-64-}"
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 &&
+            gh release view "$old" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "no release $tag yet: the files of $old, its name before 07.12.2026"
+            tag="$old"
+          fi
           mkdir -p repo
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir repo --skip-existing || echo "::warning title=repository::the files of the release $tag did not all download: the ports whose package is missing are built again"
@@ -898,7 +907,9 @@ jobs:
         run: |
           major="${RELEASE%%.*}"
           level="${CPUTYPE#x86-64-}"
-          tag="azsupport-fbsd$major-amd64-$level"
+          # azsupport-fbsd<major>-amd64v<N> since 07.12.2026 (aZ: «amd64v3 … давай так, ок»; the old
+          # names azsupport-fbsd<major>-amd64-v<N> stay as they were, not published any more)
+          tag="azsupport-fbsd$major-amd64$level"
           dir=repo
           # the servers read the catalog with signature_type pubkey: an unsigned one is not published
           last="$(tail -n 1 results/pkg-repo.log 2>/dev/null)"

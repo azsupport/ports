@@ -1,6 +1,6 @@
 #!/bin/sh
 # tools/ubuntu/release-notes.sh <tag> <part> <file> - the notes of the release <tag> of this
-# repository (azsupport-<system>-amd64-<level>, the workflow ubuntu.yml) with one part of them
+# repository (azsupport-<system>-amd64<level>, the workflow ubuntu.yml) with one part of them
 # set to the text of <file>, the other parts kept: the builds of the workflow (FFmpeg and
 # ImageMagick 7, Manticore Search) publish into the same releases, each its own part. The
 # part ffmpeg is the text outside the marked parts (the notes of FFmpeg and ImageMagick 7,
