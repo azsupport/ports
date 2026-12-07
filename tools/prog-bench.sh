@@ -33,7 +33,8 @@
 #            with the binutils of the ports (USE_BINUTILS of bsd.gcc.mk)
 #   <compiler>-nnpc  clang19-nnpc, clang23-nnpc, gcc16-nnpc: that compiler with the flags below
 #            and those our builds have since 04.12.2026 after them (PB_NNPC_FLAGS, default
-#            -fno-delete-null-pointer-checks -Wformat -Werror=format-security: tools/make.conf.in
+#            -fno-delete-null-pointer-checks -Wformat -Wformat-security, -Werror=format-security
+#            until 23a6940; warnings, the same code: the -xfmt variants: tools/make.conf.in
 #            and the build scripts of tools/), compared with the variant of the same compiler
 #            without them when that runs too, else with the base (aZ, 04.12.2026 23:34, of
 #            those flags: «может еще стоит замеры сделать? и сравнить со старыми?»). A build of
@@ -46,7 +47,8 @@
 #            ssp -fstack-protector-strong, sc -fstack-clash-protection, pie -fPIE -fPIC and -pie,
 #            relro -Wl,-zrelro (-Wl,-znorelro in its place: ld.lld makes RELRO unasked), now
 #            -Wl,-znow, fort -D_FORTIFY_SOURCE=2 (1 of python), fmt -Wformat
-#            -Werror=format-security, all: all of them and -fno-delete-null-pointer-checks. A
+#            -Wformat-security (or -Werror=format-security), all: all of them and
+#            -fno-delete-null-pointer-checks. A
 #            -xfmt variant whose every program has the code of <compiler>-nnpc (the same
 #            instructions: code_sum; warnings change no code) is not measured, said in the
 #            report; else it is. A build
@@ -146,7 +148,8 @@ others="0-$((last - 1))"
 F="-O3 -pipe -fno-strict-aliasing -march=x86-64-v3 -fstack-protector-strong -fstack-clash-protection -fPIE -fPIC -D_FORTIFY_SOURCE=2"
 LF="-pie -Wl,-zrelro -Wl,-znow"
 # the flags of the -nnpc variants, after those of their compiler (the head)
-NNPC="${PB_NNPC_FLAGS:--fno-delete-null-pointer-checks -Wformat -Werror=format-security}"
+# (-Wformat-security a warning, not -Werror=format-security, since 23a6940: as tools/make.conf.in)
+NNPC="${PB_NNPC_FLAGS:--fno-delete-null-pointer-checks -Wformat -Wformat-security}"
 if [ "$mode" = build ]; then
     variants_all="$bvariant"
 else
@@ -189,8 +192,8 @@ less_flags() {
     relro) _le='s/ -Wl,-zrelro / -Wl,-znorelro /g' ;;
     now) _le='s/ -Wl,-znow / /g' ;;
     fort) _le='s/ -D_FORTIFY_SOURCE=[0-9] / /g' ;;
-    fmt) _le='s/ -Wformat / /g; s/ -Werror=format-security / /g' ;;
-    all) _le='s/ -fstack-protector-strong / /g; s/ -fstack-clash-protection / /g; s/ -fPIE / /g; s/ -fPIC / /g; s/ -pie / /g; s/ -Wl,-zrelro / -Wl,-znorelro /g; s/ -Wl,-znow / /g; s/ -D_FORTIFY_SOURCE=[0-9] / /g; s/ -Wformat / /g; s/ -Werror=format-security / /g; s/ -fno-delete-null-pointer-checks / /g' ;;
+    fmt) _le='s/ -Wformat / /g; s/ -Werror=format-security / /g; s/ -Wformat-security / /g' ;;
+    all) _le='s/ -fstack-protector-strong / /g; s/ -fstack-clash-protection / /g; s/ -fPIE / /g; s/ -fPIC / /g; s/ -pie / /g; s/ -Wl,-zrelro / -Wl,-znorelro /g; s/ -Wl,-znow / /g; s/ -D_FORTIFY_SOURCE=[0-9] / /g; s/ -Wformat / /g; s/ -Werror=format-security / /g; s/ -Wformat-security / /g; s/ -fno-delete-null-pointer-checks / /g' ;;
     *) die "less_flags: unknown protection $1" ;;
     esac
     # twice: a flag right after the same flag has lost its space before it to the first one
@@ -693,8 +696,16 @@ g_redis() {
                 --daemonize no > "$W/redis-$v.log" 2>&1 &
             pid=$!
             sleep 2
-            cpuset -l "$others" "$rb" -p 6390 -q -n 6000000 -P 16 -c 50 -t "$tests" --csv 2> /dev/null > "$W/rb.csv"
-            kill "$pid"; wait "$pid" 2> /dev/null
+            if ! kill -0 "$pid" 2> /dev/null; then
+                say "redis $v: redis-server is not running (round $r): $(tail -n 3 "$W/redis-$v.log" | tr '\n' ' ' | cut -c1-300)"
+                continue
+            fi
+            # at most 300 s (a round of a test takes 2 to 5): a server that stops answering
+            # does not hold the group until the time of the job is over
+            if ! timeout 300 cpuset -l "$others" "$rb" -p 6390 -q -n 6000000 -P 16 -c 50 -t "$tests" --csv 2> "$W/rb.err" > "$W/rb.csv"; then
+                say "redis $v: redis-benchmark failed or ran out of 300 s (round $r): $(tail -n 2 "$W/rb.err" | tr '\n' ' ' | cut -c1-200); server: $(tail -n 2 "$W/redis-$v.log" | tr '\n' ' ' | cut -c1-200)"
+            fi
+            kill "$pid" 2> /dev/null; wait "$pid" 2> /dev/null
             # "test","rps",...: a test has spaces in its name ("LRANGE_100 (first 100 elements)")
             tr -d '"' < "$W/rb.csv" | awk -F ',' 'NR > 1 { print $2 "|" $1 }' | while IFS='|' read -r rps t; do
                 record redis "$t" rps higher "$v" "$rps"
