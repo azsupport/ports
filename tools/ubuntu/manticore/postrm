@@ -1,8 +1,18 @@
 #!/bin/sh
 # postrm of @PKG@: systemd told that the units are gone. The data (/var/lib/manticore),
 # the logs (/var/log/manticore), a changed config and the user manticore stay, on a purge too.
+# On a purge /etc/sysctl.d/70-azsupport-manticore.conf (vm.max_map_count, written by postinst)
+# is removed when it is as postinst wrote it (mc_conf, the same sysctl.conf of
+# tools/ubuntu/manticore, put here by manticore-deb.sh) and the other line of Manticore is not
+# installed; the running value stays until a reboot.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 set -e
+mc_f=/etc/sysctl.d/70-azsupport-manticore.conf
+mc_conf() {
+    cat <<'EOC'
+@MAPCOUNT_CONF@
+EOC
+}
 case "$1" in
     remove|purge)
         if [ -d /run/systemd/system ]; then
@@ -10,4 +20,19 @@ case "$1" in
         fi
         ;;
 esac
+if [ "$1" = purge ] && [ -f "$mc_f" ]; then
+    mc_other=""
+    for p_ in azsupport-manticore14 azsupport-manticore32; do
+        [ "$p_" != "@PKG@" ] || continue
+        [ "$(dpkg-query -W -f '${db:Status-Status}' "$p_" 2> /dev/null || :)" != installed ] || mc_other="$p_"
+    done
+    if [ -n "$mc_other" ]; then
+        echo "@PKG@: $mc_f kept: $mc_other is installed"
+    elif mc_conf | cmp -s - "$mc_f"; then
+        rm -f "$mc_f"
+        echo "@PKG@: $mc_f removed (vm.max_map_count stays $(cat /proc/sys/vm/max_map_count 2> /dev/null || echo '?') until a reboot)"
+    else
+        echo "@PKG@: $mc_f kept: it is not as the package wrote it"
+    fi
+fi
 exit 0

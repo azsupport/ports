@@ -33,7 +33,10 @@
 # libraries depend on searchd of the same build (their API). Recommends: the packages of the
 # libraries that searchd and indexer load when used (libcurl: Buddy; the client of MariaDB:
 # the MySQL sources of indexer), by the sonames cmake found. The maintainer scripts and the
-# units: tools/ubuntu/manticore/. Version: that of the port (14.7.6, columnar 9.0.0, the last of
+# units: tools/ubuntu/manticore/; postinst and postrm of azsupport-manticore<line> get the text of
+# tools/ubuntu/manticore/sysctl.conf in the place of the line @MAPCOUNT_CONF@ (the file
+# /etc/sysctl.d/70-azsupport-manticore.conf that postinst writes when vm.max_map_count is less
+# than 262144, not a file of the package, and postrm compares on a purge). Version: that of the port (14.7.6, columnar 9.0.0, the last of
 # the line 14) and the UTC time of the build, yymmddHHMM, as revision, with ~<system>
 # (14.7.6-2612042130~ubuntu24.04).
 #
@@ -68,7 +71,7 @@ main="azsupport-manticore$line"
 col="$main-columnar"
 [ -x "$L/bin/searchd" ] && [ -f "$L/share/manticore/modules/lib_manticore_columnar.so" ] ||
     { echo "ubuntu/manticore-deb: no $L/bin/searchd or modules/lib_manticore_columnar.so (tools/ubuntu/manticore.sh first)" >&2; exit 2; }
-for f in manticore.service manticore@.service manticore-logrotate.service manticore-logrotate.timer logrotate.conf postinst prerm postrm postinst-columnar; do
+for f in manticore.service manticore@.service manticore-logrotate.service manticore-logrotate.timer logrotate.conf postinst prerm postrm postinst-columnar sysctl.conf; do
     [ -f "$files/$f" ] || { echo "ubuntu/manticore-deb: no $files/$f" >&2; exit 2; }
     grep -q 'aZsupport\.com, https://azsupport\.com' "$files/$f" || { echo "ubuntu/manticore-deb: no line of aZsupport.com in $files/$f" >&2; exit 2; }
 done
@@ -178,7 +181,12 @@ exit 0
 EOF
     for s in $scripts; do
         t_="${s%%=*}"
-        sed -e "s|@PKG@|$main|g" -e "s|@LINE@|$line|g" "$files/${s#*=}" > "$r/DEBIAN/$t_" || return 1
+        sed -e "s|@PKG@|$main|g" -e "s|@LINE@|$line|g" -e "/^@MAPCOUNT_CONF@\$/{r $files/sysctl.conf" -e 'd' -e '}' \
+            "$files/${s#*=}" > "$r/DEBIAN/$t_" || return 1
+        if grep -q '^@MAPCOUNT_CONF@$' "$files/${s#*=}"; then
+            grep -qxF "$(tail -n 1 "$files/sysctl.conf")" "$r/DEBIAN/$t_" && ! grep -q '@MAPCOUNT_CONF@' "$r/DEBIAN/$t_" ||
+                { echo "== $n: $t_ without the text of sysctl.conf"; return 1; }
+        fi
     done
     chmod 755 "$r"/DEBIAN/p*
     for s in "$r"/DEBIAN/p*; do sh -n "$s" || { echo "== $n: ${s##*/} is not sh"; return 1; }; done
@@ -214,7 +222,9 @@ RT mode: see its comment), on 127.0.0.1 only (9312, 9306 MySQL, 9308 HTTP), binl
 /var/lib/manticore, logs /var/log/manticore, the user manticore. The service:
 systemctl enable --now manticore; more searchd, each with a config of its own:
 manticore@<name>. The columnar storage, secondary indexes and vector search:
-$col.
+$col. When vm.max_map_count is less than 262144, the install writes
+/etc/sysctl.d/70-azsupport-manticore.conf with 262144 and sets it at once (a
+purge removes the file when unchanged); 262144 or more is left as it is.
 
 Its libraries are inside the programs; built for $cputype.
 EOF

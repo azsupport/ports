@@ -2,11 +2,28 @@
 # postinst of @PKG@: the group and the user manticore, gid and uid 312 when both are free (as
 # on FreeBSD), else ids of the system, with a warning that names who has 312 (both made or
 # neither), and their directories; the config made from manticore.conf.sample when there is
-# none, systemd told of the units. The searchd of the units are not enabled or started on
-# install; an upgrade restarts those that run.
+# none; vm.max_map_count 262144 when the system has less (below); systemd told of the units.
+# The searchd of the units are not enabled or started on install; an upgrade restarts those
+# that run.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 set -e
 c=/usr/local/etc/manticore.conf
+# vm.max_map_count: searchd maps the files of its tables into memory. When the running value is
+# less than 262144 (that of the packages of Manticore Software), the file mc_f (sysctl.conf of
+# tools/ubuntu/manticore, put here by manticore-deb.sh; not a conffile: written only then) is
+# written, or kept when it is there, and its value set at once; where the kernel does not let
+# it be set (a container), a warning. 262144 or more: nothing changed. postrm removes the file
+# on a purge only when it is as written here.
+mc_f=/etc/sysctl.d/70-azsupport-manticore.conf
+mc_want=262144
+mc_conf() {
+    cat <<'EOC'
+@MAPCOUNT_CONF@
+EOC
+}
+mc_read() {
+    sysctl -n vm.max_map_count 2> /dev/null || cat /proc/sys/vm/max_map_count 2> /dev/null
+}
 case "$1" in
     configure)
         if ! getent group manticore > /dev/null || ! getent passwd manticore > /dev/null; then
@@ -43,6 +60,35 @@ case "$1" in
             cp "$c.sample" "$c" && chown root:manticore "$c" && chmod 640 "$c"
             echo "@PKG@: $c made from $c.sample"
         fi
+        mc_have="$(mc_read || :)"
+        case "$mc_have" in
+            ''|*[!0-9]*)
+                echo "@PKG@: WARNING: vm.max_map_count not read: nothing changed (Manticore wants $mc_want or more)" >&2
+                ;;
+            *)
+                if [ "$mc_have" -ge "$mc_want" ]; then
+                    echo "@PKG@: vm.max_map_count is $mc_have ($mc_want or more): nothing changed"
+                else
+                    if [ -e "$mc_f" ]; then
+                        echo "@PKG@: vm.max_map_count is $mc_have, less than $mc_want: $mc_f is there, kept"
+                    else
+                        [ -d /etc/sysctl.d ] || install -d -m 755 /etc/sysctl.d
+                        mc_conf > "$mc_f"
+                        chmod 644 "$mc_f"
+                        echo "@PKG@: vm.max_map_count is $mc_have, less than $mc_want: $mc_f written"
+                    fi
+                    mc_v="$(sed -n 's/^[[:space:]]*vm\.max_map_count[[:space:]]*=[[:space:]]*\([0-9][0-9]*\)[[:space:]]*$/\1/p' "$mc_f" | tail -n 1)"
+                    if [ -n "$mc_v" ] &&
+                            { sysctl -q -w "vm.max_map_count=$mc_v" > /dev/null 2>&1 ||
+                              (printf '%s\n' "$mc_v" > /proc/sys/vm/max_map_count) 2> /dev/null; } &&
+                            [ "$(mc_read || :)" = "$mc_v" ]; then
+                        echo "@PKG@: vm.max_map_count set to $mc_v"
+                    else
+                        echo "@PKG@: WARNING: vm.max_map_count could not be set here (in a container: set vm.max_map_count = $mc_want on its host); it stays $mc_have" >&2
+                    fi
+                fi
+                ;;
+        esac
         if [ -d /run/systemd/system ]; then
             systemctl daemon-reload || :
             [ -z "$2" ] || systemctl try-restart manticore.service 'manticore@*.service' || :
