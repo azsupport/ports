@@ -1,0 +1,3 @@
+The Phusion Passenger module of nginx: Ruby on Rails and other Rack
+applications served by nginx, their processes started and managed by the agent of
+ruby34-passenger-nginx (PassengerAgent).

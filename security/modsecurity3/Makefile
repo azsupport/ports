@@ -1,8 +1,8 @@
 # security/modsecurity3 of azsupport/ports in the place of the official one (its Makefile
 # of the pinned commit of tools/build.sh, distinfo, pkg-descr and pkg-plist):
-# libmodsecurity 3.0.17, the engine of www/nginx-devel-modsecurity3 (aZ, 03.12.2026 16:30:
+# libmodsecurity 3.0.17, the engine of www/nginx-modsecurity3 (aZ, 03.12.2026 16:30:
 # «нужно добавить к nginx-devel модуль mod_security, начинай сейчас, это срочно»), on the
-# libraries nginx-devel loads already: libxml2 and libmaxminddb of azsupport
+# libraries nginx loads already: libxml2 and libmaxminddb of azsupport
 # (Mk/azsupport-libs.mk; the official port takes those of textproc/libxml2 and
 # net/libmaxminddb: two copies of a library in the process of nginx, whose core has geoip2
 # on the libmaxminddb of azsupport), the libcurl.so of ftp/curl (the one shared libcurl of

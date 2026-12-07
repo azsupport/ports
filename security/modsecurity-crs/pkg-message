@@ -3,7 +3,7 @@
 { type: install
   message: <<EOM
 OWASP CRS is in /usr/local/etc/modsecurity/crs. To use it with ModSecurity
-(modsecurity3, nginx-devel-modsecurity3), include it after the engine settings, at
+(modsecurity3, nginx-modsecurity3), include it after the engine settings, at
 the end of /usr/local/etc/modsecurity/modsecurity.conf:
 
 Include /usr/local/etc/modsecurity/crs/crs-setup.conf

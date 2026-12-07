@@ -1,0 +1,28 @@
+[
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+{ type: install
+  message: <<EOM
+This nginx (of azsupport/ports, the mainline of nginx) has brotli, zstd,
+headers-more and geoip2 (for http) built in. The modules only some servers
+use are packages of their own, which install their objects in
+%%PREFIX%%/libexec/nginx:
+
+  nginx-stream        stream (with realip, ssl, ssl_preread) and geoip2
+                      for stream
+  nginx-image-filter  image_filter (with its watermark)
+  nginx-lua           ndk and lua (LuaJIT)
+  nginx-stream-lua    lua for stream
+  nginx-vts           vhost traffic status
+  nginx-cache-purge   cache_purge
+  nginx-testcookie    testcookie
+  nginx-dav           dav (PUT, DELETE, MKCOL, COPY, MOVE)
+  nginx-dav-ext       dav-ext (PROPFIND, OPTIONS, LOCK, UNLOCK)
+  nginx-vod           vod (HLS and DASH out of MP4)
+  nginx-modsecurity3  ModSecurity 3
+  nginx-passenger     Phusion Passenger
+
+Load such a module in the main context of nginx.conf with load_module and
+its full path; each package says its lines when it is installed.
+EOM
+}
+]

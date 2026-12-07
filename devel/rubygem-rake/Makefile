@@ -1,6 +1,6 @@
 # devel/rubygem-rake of azsupport/ports: the official port (Mk/azsupport-official.mk), rake
 # 13.4.2, which www/rubygem-passenger needs to build and to run, and
-# www/nginx-devel-passenger to build (aZ, 20.11.2026).
+# www/nginx-passenger to build (aZ, 20.11.2026).
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	devel/rubygem-rake

@@ -4,11 +4,16 @@
 # applies to our packages whose name matches the extended regular expression of the first, with
 # the same ranges (the same versions as the package of FreeBSD). A match is checked against the
 # version format, the patches and the build stamps of ours as every entry of our names is.
+# The fourth column, when there is one, is the epoch of ours: the ranges are given to it at that
+# epoch and within it (<lt>1.31.10</lt> is <ge>0,4</ge><lt>1.31.10,4</lt>), so that they judge our
+# package alone. A name of the second column with "!" is our own name for another line of the
+# software in FreeBSD: its entries judge the package of FreeBSD alone (their ranges without the
+# versions of our epoch), not ours.
 # Found 07.12.2026 by the origins of our catalog against the catalog of FreeBSD 15 latest
 # (the same origin under another name), and by the ports of ours that split a package of FreeBSD.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 #
-# our name (regex)	names of FreeBSD	why
+# our name (regex)	names of FreeBSD	why	epoch
 ^apache24-php([0-9]+)$	mod_php\1	the Apache module of PHP: mod_phpXY (www/mod_phpXY) in FreeBSD
 ^php([0-9]+)-(fpm|cgi)$	php\1	FPM and CGI: a part of the package phpXY in FreeBSD
 ^apache24-mod_(fastcgi|maxminddb)$	ap24-mod_\1	the same origin, www/mod_\1
@@ -28,3 +33,6 @@
 ^opensearch-dashboards[0-9]+$	opensearch-dashboards	the same for the Dashboards
 ^elasticsearch([0-9]+)$	elasticsearch\1 elasticsearch	textproc/elasticsearch\1, the package elasticsearch before it
 ^kibana([0-9]+)$	kibana\1 kibana	textproc/kibana\1, the package kibana before it
+^nginx$	nginx-devel !nginx	the mainline of nginx, www/nginx-devel of FreeBSD (ours was www/nginx-devel until 07.12.2026); nginx of FreeBSD is its stable branch, epoch 3	4
+# not ours: nginx-<module> (www/nginx-<module>): the versions of the nginx-module-* of FreeBSD are
+# those of the modules, ours those of nginx
