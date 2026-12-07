@@ -4,8 +4,8 @@
 #   1. every version comparison build.py made (its --cmplog) against pkg version -t;
 #   2. every case of its --tests: pkg audit -f <ours> must report for <name>-<version> the vids
 #      that pkg audit -f <original> reports for <name>-<as> (the same version, or for a version
-#      of the new format of version-map.tsv the old version it stands for), but for the vid a
-#      narrowing takes away from our builds with the patch;
+#      of the new format of version-map.tsv the old version it stands for), but for the vids
+#      narrowings take away from our builds with the patches;
 #   3. the same for the synthetic entries of its --selftest (every shape of range for each
 #      package of version-map.tsv): <dir>/original.xml, <dir>/vuln.xml, <dir>/tests.tsv.
 # The table of the cases goes to <out.md>: per package, each version, pkg version -t of it
@@ -60,7 +60,7 @@ check() {
     vids "$_r" "$w/$_l.orig.names" | sort -u > "$w/$_l.orig.vids"
     grep -v '^#' "$_t" | while IFS="$(printf '\t')" read -r _file _name _ver _as _gone _split; do
         _got="$(awk -v k="$_name-$_ver" '$1 == k { print $2 }' "$w/$_l.ours.vids" | sort | tr '\n' ' ')"
-        _want="$(awk -v k="$_name-$_as" -v g="$_gone" '$1 == k && $2 != g { print $2 }' "$w/$_l.orig.vids" | sort | tr '\n' ' ')"
+        _want="$(awk -v k="$_name-$_as" -v g=",$_gone," '$1 == k && index(g, "," $2 ",") == 0 { print $2 }' "$w/$_l.orig.vids" | sort | tr '\n' ' ')"
         _cmp="-"
         [ -n "${_split:-}" ] && [ "$_split" != "-" ] && _cmp="$(pkg version -t "$_ver" "$_split") $_split"
         if [ "$_got" = "$_want" ]; then _ok=OK; else _ok=FAIL; fi
