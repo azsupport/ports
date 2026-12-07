@@ -33,12 +33,21 @@ while IFS="$(printf '\t')" read -r a b r; do
 done < "$cmplog"
 [ "$nbad" -eq 0 ] || bad=1
 
-# vids <file> <list of name-version>: "<name-version> <vid>" a line, as pkg audit -f reports them
+# vids <file> <file of name-version lines>: "<name-version> <vid>" a line, as pkg audit -f
+# reports them. pkg audit keeps one package of a name from its arguments (a hash of their
+# names: the others are not audited), so a call takes one version of each name: as many calls
+# as the most versions of one name.
 vids() {
-    _f="$1"; shift
-    pkg audit -f "$_f" "$@" 2> "$w/audit.err" | awk '
-        / is vulnerable:$/ { cur = $1; next }
-        /WWW: / { v = $NF; sub(/.*\//, "", v); sub(/\.html$/, "", v); if (cur != "") print cur, tolower(v) }'
+    awk '{ n = $0; sub(/-[^-]*$/, "", n); print ++c[n], $0 }' "$2" > "$w/vids.idx"
+    _max="$(awk '$1 > m { m = $1 } END { print m + 0 }' "$w/vids.idx")"
+    _i=1
+    while [ "$_i" -le "$_max" ]; do
+        # shellcheck disable=SC2046
+        pkg audit -f "$1" $(awk -v i="$_i" '$1 == i { print $2 }' "$w/vids.idx") 2>> "$w/audit.err" | awk '
+            / is vulnerable:$/ { cur = $1; next }
+            /WWW: / { v = $NF; sub(/.*\//, "", v); sub(/\.html$/, "", v); if (cur != "") print cur, tolower(v) }'
+        _i=$((_i + 1))
+    done
     return 0
 }
 
@@ -47,10 +56,8 @@ check() {
     _o="$1"; _r="$2"; _t="$3"; _l="$4"
     grep -v '^#' "$_t" | awk -F '\t' '{ print $2 "-" $3 }' | sort -u > "$w/$_l.ours.names"
     grep -v '^#' "$_t" | awk -F '\t' '{ print $2 "-" $4 }' | sort -u > "$w/$_l.orig.names"
-    # shellcheck disable=SC2046
-    vids "$_o" $(cat "$w/$_l.ours.names") | sort -u > "$w/$_l.ours.vids"
-    # shellcheck disable=SC2046
-    vids "$_r" $(cat "$w/$_l.orig.names") | sort -u > "$w/$_l.orig.vids"
+    vids "$_o" "$w/$_l.ours.names" | sort -u > "$w/$_l.ours.vids"
+    vids "$_r" "$w/$_l.orig.names" | sort -u > "$w/$_l.orig.vids"
     grep -v '^#' "$_t" | while IFS="$(printf '\t')" read -r _file _name _ver _as _gone _split; do
         _got="$(awk -v k="$_name-$_ver" '$1 == k { print $2 }' "$w/$_l.ours.vids" | sort | tr '\n' ' ')"
         _want="$(awk -v k="$_name-$_as" -v g="$_gone" '$1 == k && $2 != g { print $2 }' "$w/$_l.orig.vids" | sort | tr '\n' ' ')"
