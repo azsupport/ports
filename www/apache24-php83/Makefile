@@ -2,7 +2,9 @@
 # freebsd-ports eb0100f974b6. The module is libphp83.so (see lang/php83/Makefile), so
 # it conflicts with no module of PHP of another version, only with the official
 # mod_php83 (the same files: CONFLICTS_INSTALL). PHP_PORT for the WARNING of the
-# master, as mod_php74.
+# master, as www/apache24-php74.
+# The directory was www/mod_php83 until 07.12.2026, named now as its package, apache24-php83
+# (aZ, 07.12.2026 19:21; MOVED), as the package was on 22.11.2026 (below).
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 CATEGORIES=	www devel

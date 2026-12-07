@@ -186,7 +186,7 @@
 #   the signature (no key, or the key fails) its catalog goes, the packages stay, and
 #   an unsigned catalog of them in work/repo-unsigned serves the checks of the run
 #   only (never published);
-# - AZSUPPORT_CONFIGURE_CHECK=1: after the build of a PHP port (lang/phpXY, www/mod_phpXY,
+# - AZSUPPORT_CONFIGURE_CHECK=1: after the build of a PHP port (lang/phpXY, www/apache24-phpXY,
 #   a module phpXY-<module>, PECL and clang ones too), whatever its result once its
 #   configure ran, what that configure found is kept (config.log, main/php_config.h
 #   or config.h, the generated Makefile), make configure runs once more in a
@@ -1122,7 +1122,7 @@ if [ $# -eq 0 ]; then
     g=1
     grep -qxF azsupport/azsupport "$q/all.txt" && { echo "1 azsupport/azsupport" >> "$q/groups"; g=2; }
     for v in 56 74 81 83 82 84 85; do
-        grep -E "^(lang/php$v|www/mod_php$v|[^/]+/php$v-.*)\$" "$q/all.txt" | sed "s#^#$g #" > "$q/g.txt"
+        grep -E "^(lang/php$v|www/apache24-php$v|[^/]+/php$v-.*)\$" "$q/all.txt" | sed "s#^#$g #" > "$q/g.txt"
         [ -s "$q/g.txt" ] || continue
         cat "$q/g.txt" >> "$q/groups"; g=$((g + 1))
     done
@@ -2040,9 +2040,10 @@ job_port() {
 }
 
 # --- the configure check (AZSUPPORT_CONFIGURE_CHECK=1) -----------------------------------------
-# php_port <origin>: a port of PHP: a core lang/phpXY, mod_phpXY, a module phpXY-*
+# php_port <origin>: a port of PHP: a core lang/phpXY, its Apache module www/apache24-phpXY
+# (www/mod_phpXY until 07.12.2026), a module phpXY-*
 php_port() {
-    case "$1" in lang/php[0-9][0-9]|www/mod_php[0-9][0-9]|*/php[0-9][0-9]-*) return 0 ;; esac
+    case "$1" in lang/php[0-9][0-9]|www/apache24-php[0-9][0-9]|*/php[0-9][0-9]-*) return 0 ;; esac
     return 1
 }
 # cc_flags <cc>: the permissive flags the compiler takes (tools/configure-check.sh

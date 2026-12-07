@@ -11,7 +11,8 @@
 # slave for the include of dom) were found by CI only.
 #
 # What is compared, one section per port of the report (markdown, to stdout):
-#   - the core lang/phpXY and www/mod_phpXY: the variables (word by word) and the
+#   - the core lang/phpXY and its Apache module (ours www/apache24-phpXY, www/mod_phpXY until
+#     07.12.2026; the official www/mod_phpXY): the variables (word by word) and the
 #     targets of the core part of the Makefile (the official 8.x have the rules
 #     of the modules in the Makefile, 7.4 in Makefile.ext: the part of the
 #     modules outside their blocks is compared as "the common part of the
@@ -206,7 +207,7 @@ else
         || (cd "$top" && find . -type f ! -path './.git/*' | sed 's|^\./||') > "$tmp/ours.all"
     ourname="the working tree of $top"
 fi
-grep -E "^(Mk/|lang/php$V/|www/mod_php$V/|[a-z]+/php$V-[^/]+/)" "$tmp/ours.all" > "$tmp/ours.files"
+grep -E "^(Mk/|lang/php$V/|www/apache24-php$V/|[a-z]+/php$V-[^/]+/)" "$tmp/ours.all" > "$tmp/ours.files"
 while read -r p; do
     mkdir -p "$ours/${p%/*}"
     if [ -n "$ref" ]; then
@@ -527,14 +528,14 @@ comm -12 "$tmp/ocore" "$tmp/ucore" | grep -v -e '^Makefile$' -e '^Makefile.ext$'
 done
 out
 
-# - mod_php
-out "## www/mod_php$V"
+# - the Apache module: ours www/apache24-phpXY, the official www/mod_phpXY
+out "## www/apache24-php$V (the official www/mod_php$V)"
 out
 if off_has "$commit" "www/mod_php$V/Makefile"; then
     off_get "$commit" "www/mod_php$V/Makefile" "$tmp/omod"
-    norm "$tmp/omod" > "$tmp/omod.n"; norm "$ours/www/mod_php$V/Makefile" > "$tmp/umod.n"
+    norm "$tmp/omod" > "$tmp/omod.n"; norm "$ours/www/apache24-php$V/Makefile" > "$tmp/umod.n"
     awk -v oname="the official" -v uname="ours" -v both=1 -f "$tmp/cmpvars.awk" "$tmp/omod.n" "$tmp/umod.n" > "$tmp/r"
-    files_cmp "www/mod_php$V" "www/mod_php$V" "$srcdir" >> "$tmp/r"
+    files_cmp "www/mod_php$V" "www/apache24-php$V" "$srcdir" >> "$tmp/r"
     if [ -s "$tmp/r" ]; then cat "$tmp/r"; out; udiff "$tmp/omod.n" "$tmp/umod.n" | details "Makefile: official -> ours"; else out "same"; fi
 else
     out "no official www/mod_php$V"
