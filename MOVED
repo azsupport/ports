@@ -33,3 +33,10 @@ www/mod_php82|www/apache24-php82|2026-12-07|Renamed: the directory with the name
 www/mod_php83|www/apache24-php83|2026-12-07|Renamed: the directory with the name of the package, apache24-php83
 www/mod_php84|www/apache24-php84|2026-12-07|Renamed: the directory with the name of the package, apache24-php84
 www/mod_php85|www/apache24-php85|2026-12-07|Renamed: the directory with the name of the package, apache24-php85
+databases/phpmyadmin|databases/php56-phpmyadmin49|2026-12-07|Renamed: the directory with the name of the package, php56-phpmyadmin49 (php56-phpmyadmin before: the line of phpMyAdmin, 4.9, at its end)
+databases/phpmyadmin5|databases/php84-phpmyadmin52|2026-12-07|Renamed: the directory with the name of the package, php84-phpmyadmin52 (php84-phpmyadmin before: the line of phpMyAdmin, 5.2, at its end)
+databases/phpmyadmin5-php74|databases/php74-phpmyadmin52|2026-12-07|Renamed with databases/php84-phpmyadmin52: the package php74-phpmyadmin52
+databases/phpmyadmin5-php81|databases/php81-phpmyadmin52|2026-12-07|Renamed with databases/php84-phpmyadmin52: the package php81-phpmyadmin52
+databases/phpmyadmin5-php82|databases/php82-phpmyadmin52|2026-12-07|Renamed with databases/php84-phpmyadmin52: the package php82-phpmyadmin52
+databases/phpmyadmin5-php83|databases/php83-phpmyadmin52|2026-12-07|Renamed with databases/php84-phpmyadmin52: the package php83-phpmyadmin52
+databases/phpmyadmin5-php85|databases/php85-phpmyadmin52|2026-12-07|Renamed with databases/php84-phpmyadmin52: the package php85-phpmyadmin52

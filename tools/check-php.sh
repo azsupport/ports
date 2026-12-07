@@ -538,11 +538,13 @@ done
 
 # Per module package: its ini, the module in php -m
 # the glob matches name-version too: php74-7.4.33_... is the core, not a module;
-# php74-composer is Composer and php74-phpmyadmin phpMyAdmin, not modules (the check of
+# php74-composer is Composer and php74-phpmyadmin52 phpMyAdmin (php74-phpmyadmin until
+# 07.12.2026; php56-phpmyadmin49), not modules (the check of
 # Composer is below); php74-fpm and php74-cgi are SAPIs (checked below, as the module of
 # Apache, apache24-php74)
 pkg query -g '%n' "php$short-*" 2>/dev/null |
     grep -v -x -e "php$short" -e "php$short-static" -e "php$short-composer" -e "php$short-phpmyadmin" \
+        -e "php$short-phpmyadmin49" -e "php$short-phpmyadmin52" \
         -e "php$short-fpm" -e "php$short-cgi" | sort -u > "$tmp/pkgs"
 [ -s "$tmp/pkgs" ] || skip "modules" "no package php$short-<module> installed"
 intl_done=""

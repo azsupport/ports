@@ -26,8 +26,8 @@
 ^virtualbox([0-9])([0-9])$	virtualbox-ose-\1\2 virtualbox-ose-nox11-\1\2 virtualbox-ose virtualbox-ose-nox11	the official emulators/virtualbox-ose-\1\2, which our emulators/virtualbox\1\2 builds
 ^virtualbox([0-9])([0-9])-kmod$	virtualbox-ose-kmod-\1\2 virtualbox-ose-kmod	the official emulators/virtualbox-ose-kmod-\1\2, which our emulators/virtualbox\1\2-kmod builds
 ^virtualbox([0-9])([0-9])-additions$	virtualbox-ose-additions-\1\2 virtualbox-ose-additions-nox11-\1\2 virtualbox-ose-additions-xlibre-\1\2 virtualbox-ose-additions virtualbox-ose-additions-nox11	the official emulators/virtualbox-ose-additions-\1\2, which our emulators/virtualbox\1\2-additions builds
-^php56-phpmyadmin$	phpMyAdmin phpMyAdmin-php*	phpMyAdmin 4.9 (databases/phpmyadmin, flavors phpMyAdmin-phpXY)
-^php(7[0-9]|8[0-9])-phpmyadmin$	phpMyAdmin5 phpMyAdmin5-php* phpMyAdmin	phpMyAdmin 5 (databases/phpmyadmin5, flavors phpMyAdmin5-phpXY)
+^php56-phpmyadmin49$	phpMyAdmin phpMyAdmin-php*	phpMyAdmin 4.9 (databases/phpmyadmin, flavors phpMyAdmin-phpXY; ours databases/php56-phpmyadmin49, php56-phpmyadmin until 07.12.2026)
+^php(7[0-9]|8[0-9])-phpmyadmin52$	phpMyAdmin5 phpMyAdmin5-php* phpMyAdmin	phpMyAdmin 5 (databases/phpmyadmin5, flavors phpMyAdmin5-phpXY; ours databases/phpXY-phpmyadmin52, phpXY-phpmyadmin until 07.12.2026)
 ^vsftpd-ext-openssl$	vsftpd-ext	vsftpd-ext with SSL, of ftp/vsftpd-ext
 ^opensearch[0-9]+$	opensearch	one OpenSearch of FreeBSD (textproc/opensearch), ours one a minor release
 ^opensearch-dashboards[0-9]+$	opensearch-dashboards	the same for the Dashboards
