@@ -551,7 +551,11 @@ Names and origins as the ports, files at the paths of the ports:
   every other third-party module. `--with-compat`: the modules only some servers use
   are packages of their own, built from the same nginx: `nginx-stream` (stream
   with realip, ssl and ssl_preread, and geoip2 for stream) and
-  `nginx-image-filter` (image_filter), loaded by `load_module`. OpenSSL of the base
+  `nginx-image-filter` (image_filter), loaded by `load_module`. A module package has a distinfo
+  of its own, the archive of nginx and those of its module, and the patches of its module in its
+  `files/`, so that a new version of a module builds its package alone, and a new nginx all of
+  them (aZ, 07.12.2026): after `make makesum` in `www/nginx`, `sh tools/nginx-distinfo.sh` writes
+  the lines of the archive of nginx into the distinfo of each module. OpenSSL of the base
   system, PCRE2 of `devel/pcre2`, zlib of the base system; brotli, libzstd, libmaxminddb and
   libgd of azsupport. Tested by `servers-test.sh`: brotli; zstd (the same bytes after `zstd -d`, Vary, HTTP/1.1, HTTP/2 and HTTP/3, a proxied response, a large one without a length, `zstd, br` zstd, `br, gzip` br, `gzip` gzip, `zstd;q=0` not zstd); `zstd_static`, `brotli_static`, `gzip_static` in each of their 8 combinations with the filters off, on and gzip alone, a page with its ready files and one without, clients of every set of the encodings and with `q=0` (480 requests); the one `Vary` line over HTTP/1.1, HTTP/2 and HTTP/3; no `Server` line over HTTP/1.1, HTTP/2 and HTTP/3 (a page, a 404, the `Server` of an upstream passed and cleared); zstd of a proxied page no larger than of the same page from its file, a body that is not of its `Content-Length` whole; slice with zstd, brotli and gzip on: a `Range` a 206 not compressed, no `Range` the whole object compressed; gzip_static, headers-more, geoip2, the
   stream proxy, image_filter. Patches from Debian (aZ, 16.11.2026): `brotli_static` sets

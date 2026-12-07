@@ -531,7 +531,10 @@ pkg install -r azsupport php84 php84-fpm nginx
   (в том числе MAIL), NJS, OTEL, Perl, XSLT, GeoIP 1, GSSAPI, VOD и прочие сторонние.
   `--with-compat`: модули, нужные не всем серверам, — отдельные пакеты из того же nginx:
   `nginx-stream` (stream с realip, ssl и ssl_preread, geoip2 для stream) и
-  `nginx-image-filter` (image_filter), подключаются через `load_module`. OpenSSL
+  `nginx-image-filter` (image_filter), подключаются через `load_module`. У пакета модуля свой
+  distinfo — архив nginx и архивы его модуля, и свои патчи модуля в его `files/`: новая версия
+  модуля пересобирает только его пакет, новый nginx — все (aZ, 07.12.2026); после `make makesum`
+  в `www/nginx` строки архива nginx в distinfo каждого модуля пишет `sh tools/nginx-distinfo.sh`. OpenSSL
   базы, PCRE2 из `devel/pcre2`, zlib базы; brotli, libzstd, libmaxminddb и libgd — из azsupport.
   Проверки в `servers-test.sh`: brotli; zstd (после `zstd -d` — те же байты, Vary, HTTP/1.1, HTTP/2 и HTTP/3, проксированный ответ, большой без длины, `zstd, br` — zstd, `br, gzip` — br, `gzip` — gzip, `zstd;q=0` — не zstd); `zstd_static`, `brotli_static`, `gzip_static` во всех 8 сочетаниях с фильтрами выключенными, включёнными и одним gzip, страница с готовыми файлами и без, клиенты со всеми наборами кодировок и с `q=0` (480 запросов); один `Vary` по HTTP/1.1, HTTP/2 и HTTP/3; отсутствие `Server` по HTTP/1.1, HTTP/2 и HTTP/3 (страница, 404, `Server` upstream пропущенный и убранный); zstd проксированной страницы не больше, чем той же страницы с диска, тело не той длины, что в `Content-Length`, — целиком; slice с включёнными zstd, brotli и gzip: с `Range` — 206 без сжатия, без `Range` — весь объект сжатым; gzip_static, headers-more, geoip2, прокси stream,
   image_filter. Патчи Debian (aZ, 16.11.2026): `brotli_static` ставит `Vary` только там,
