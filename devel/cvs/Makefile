@@ -7,9 +7,13 @@
 # did not start there ("Shared object "libgssapi_krb5.so.122" not found, required by
 # "cvs""); anoncvs needs none of it (ssh). Without INFO and EXAMPLES; IPV6 excluded, as
 # officially.
+# The version of the package: the official one with its date as YYMMDD, 1.20120905 is 1.120905
+# (AZSUPPORT_DATE_VERSION, Mk/azsupport-official.mk; aZ, 07.12.2026: a lower version for
+# pkg, so pkg install -f once where it is installed).
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	devel/cvs
+AZSUPPORT_DATE_VERSION=	yes
 OPTIONS_EXCLUDE=	EXAMPLES INFO IPV6 KERBEROS
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
