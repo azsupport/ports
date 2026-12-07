@@ -4,9 +4,10 @@
 # (tools/ubuntu/manticore-deb.sh) of the apt repository https://deb.azsupport.dev (aZ,
 # 04.12.2026: «и мантикоры14 сделай билд на дебияна и убунты, как с ней разберёшься сделаем
 # для 32»): what the FreeBSD ports textproc/manticore<line> and textproc/manticore<line>-columnar
-# of this tree build, read from them (DISTVERSION, GH_TUPLE, distinfo, files/; the ports of
-# the line 32 are slaves of those of 14: what a slave does not set, its master does, as make
-# reads them), with their patches, their post-patch and their cmake options, built on the
+# of this tree build, read from them (DISTVERSION, GH_TUPLE, distinfo, files/; each port sets
+# its line, then includes what both lines share, textproc/manticore/Makefile.common and
+# textproc/manticore-columnar/Makefile.common: what a port does not set, the common file does,
+# as make reads them), with their patches, their post-patch and their cmake options, built on the
 # release it is for, as tools/ubuntu/build.sh builds FFmpeg (the same flags of the level, the
 # libraries of the package azsupport inside the programs, at the versions of this tree).
 # What the line 32 has of its own comes from its ports too: its tuples (MC_TUPLES: cctz,
@@ -168,16 +169,44 @@ mk_master() {
         *) echo "ubuntu/manticore: MASTERDIR of $1 is not understood here: $m_" >&2; return 1 ;;
     esac
 }
-# pv <port> <variable>: its value as make reads it: that of the Makefile of the port, else
-# that of its master (a slave sets what is its own, then includes the Makefile of its master,
-# whose ?= then sets nothing)
+# mk_files <port>: the makefiles of this tree make reads for it, in that order: its Makefile,
+# the files it includes from the directory above it (.include "${.CURDIR:H}/<dir>/<file>":
+# textproc/manticore/Makefile.common), and the Makefile of its master (MASTERDIR of a slave)
+mk_files() {
+    echo "$1/Makefile"
+    awk '/^\.include[ \t]+"\$\{\.CURDIR:H\}\// { s = $0; sub(/^\.include[ \t]+"\$\{\.CURDIR:H\}\//, "", s); sub(/".*$/, "", s); print s }' \
+        "$1/Makefile" | while read -r i_; do
+        [ -f "${1%/*}/$i_" ] || { echo "ubuntu/manticore: no ${1%/*}/$i_, which $1/Makefile includes" >&2; exit 1; }
+        echo "${1%/*}/$i_"
+    done || return 1
+    m_="$(mk_master "$1")" || return 1
+    [ "$m_" = "$1" ] || echo "$m_/Makefile"
+}
+# pv <port> <variable>: its value as make reads it: that of the first of its makefiles that sets
+# it (mk_files: a port sets what is its line, then includes the common file, which takes it)
 pv() {
-    if mk_has "$1/Makefile" "$2"; then
-        mk_var "$1/Makefile" "$2"
-    else
-        m_="$(mk_master "$1")" || return 1
-        [ "$m_" = "$1" ] || ! mk_has "$m_/Makefile" "$2" || mk_var "$m_/Makefile" "$2"
-    fi
+    for f_ in $(mk_files "$1") ; do
+        if mk_has "$f_" "$2"; then
+            mk_var "$f_" "$2"
+            return 0
+        fi
+    done
+}
+# pexp <port> <value>: a path of make with ${.CURDIR}, ${.CURDIR:H} or a variable of the
+# port at its start, expanded (${MC_COMMON}/files: ${.CURDIR:H}/manticore/files)
+pexp() {
+    case "$2" in
+        '${.CURDIR}/'*) echo "$1/${2#'${.CURDIR}/'}" ;;
+        '${.CURDIR}') echo "$1" ;;
+        '${.CURDIR:H}/'*) echo "${1%/*}/${2#'${.CURDIR:H}/'}" ;;
+        '${'[A-Z]*'}'*)
+            n_="${2#'${'}"; r_="${n_#*'}'}"; n_="${n_%%'}'*}"
+            v_="$(pv "$1" "$n_" | tr -d ' \t')"
+            [ -n "$v_" ] || { echo "ubuntu/manticore: \${$n_} of $1 has no value here" >&2; return 1; }
+            pexp "$1" "$v_$r_" ;;
+        /*) echo "$2" ;;
+        *) echo "ubuntu/manticore: the path $2 of $1 is not understood here" >&2; return 1 ;;
+    esac
 }
 # pwords <port> <variable>: its words, each ${VAR} expanded the same way
 pwords() {
@@ -189,15 +218,14 @@ pwords() {
     done
 }
 # pdir <port> <variable> <name>: FILESDIR, PATCHDIR or DISTINFO_FILE as bsd.port.mk sets them:
-# that of the port (${.CURDIR}/...), else ${MASTERDIR}/<name> (textproc/manticore32 takes the
-# files and patches of textproc/manticore14; the slaves have a distinfo of their own, and
-# textproc/manticore32-columnar its own patches)
+# as its makefiles set it (textproc/manticore/Makefile.common: the files/ of both lines), else
+# ${MASTERDIR}/<name> (the directory of the port, or of its master; each port has its distinfo,
+# and the columnar ports their patches)
 pdir() {
-    v_="$(mk_var "$1/Makefile" "$2" | tr -d ' \t')"
+    v_="$(pv "$1" "$2" | tr -d ' \t')"
     case "$v_" in
         "") m_="$(mk_master "$1")" && echo "$m_/$3" ;;
-        '${.CURDIR}/'*) echo "$1/${v_#'${.CURDIR}/'}" ;;
-        *) echo "ubuntu/manticore: $2 of $1 is not understood here: $v_" >&2; return 1 ;;
+        *) pexp "$1" "$v_" ;;
     esac
 }
 # gh_sum <distinfo> <account> <project> <tag>: the SHA-256 of its distfile
@@ -251,7 +279,9 @@ pfiles="$(pdir "$port" FILESDIR files)" && ppatches="$(pdir "$port" PATCHDIR fil
 for f in "$pdistinfo" "$cdistinfo" "$pfiles/manticore.conf.sample" "$pfiles/galera-local.cmake.in"; do
     [ -f "$f" ] || { echo "ubuntu/manticore: no $f" >&2; exit 2; }
 done
-mmaster="$(mk_master "$port")" && cmaster="$(mk_master "$cport")" || exit 2
+# the files of this tree they are made of (the common makefiles they include), for the manifest
+mfiles="$(mk_files "$port" | sed "s#^$tree/##" | tr '\n' ' ' | sed 's/ *$//')" &&
+    cfiles="$(mk_files "$cport" | sed "s#^$tree/##" | tr '\n' ' ' | sed 's/ *$//')" || exit 2
 
 rm -f "$res"/*.tail "$res/bins-bad.txt"
 : > "$res/summary.txt"
@@ -710,7 +740,7 @@ manifest() {
         echo "CFLAGS and CXXFLAGS: $cflags; LDFLAGS: $ldhard; Rust: $("$R/bin/rustc" --version), -C target-cpu=$cputype, opt-level 3"
         echo "searchd --version: $(head -n 1 "$res/searchd-version.txt")"
         echo
-        echo "Sources: the ports textproc/manticore$line and textproc/manticore$line-columnar (their distinfo$([ "$mmaster" = "$port" ] || echo "; slaves of ${mmaster#"$tree/"} and ${cmaster#"$tree/"}")):"
+        echo "Sources: the ports textproc/manticore$line and textproc/manticore$line-columnar (their distinfo; the makefiles $mfiles $cfiles):"
         printf '  %s/%s %s\n' "$mc_acc" "$mc_proj" "$mc_ver" "$col_acc" "$col_proj" "$col_tag"
         for t in $mc_tuples $col_tuples; do
             a="${t%%:*}"; r="${t#*:}"; p="${r%%:*}"; r="${r#*:}"; echo "  $a/$p ${r%%:*}"

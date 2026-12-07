@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/manticore.sh: the group manticore32 of tools/prog-bench.sh (sourced by it).
-# Manticore Search 32.1.10 (textproc/manticore32 on the master textproc/manticore14: the
-# tarballs of its distinfo, its patches files/patch-*, its post-patch and its CMake
-# arguments): Galera, RE2 and the Snowball stemmers static, ICU, jieba, SSL (the base system),
+# Manticore Search 32.1.10 (textproc/manticore32 with textproc/manticore/Makefile.common:
+# the tarballs of its distinfo, the patches textproc/manticore/files/patch-*, its post-patch
+# and its CMake arguments): Galera, RE2 and the Snowball stemmers static, ICU, jieba, SSL (the base system),
 # zlib, zstd, curl, expat, iconv; ICU, expat, xxHash, zstd and curl of the packages (ours:
 # azsupport and ftp/curl), Boost.Context and Boost.Filesystem the archives of boost-libs (so
 # no PIE, as the port); MySQL off (the sources of indexer here are TSV). prog-bench.yml builds
@@ -17,7 +17,7 @@
 
 g_progs="manticore32"
 mcv=32.1.10
-MCF="$top/textproc/manticore14/files"
+MCF="$top/textproc/manticore/files"
 
 g_need() {
     need boost-libs bison icu expat xxhash zstd
