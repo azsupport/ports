@@ -1455,16 +1455,20 @@ def main():
                     vs.add(with_epoch(v, b.alias_epoch[n]))
                 else:
                     vs.add(v)
+        # a version of the new format of version-map.tsv (a package published since the change of
+        # its format) stands for the old one in the original, whose entries know only that format
+        nf = b.db.formats.get(n)
         for v in sorted(vs):
             g, ad = gone_added(n, v)
             tv = theirs.get(v, with_epoch(v, 0) if n in b.alias_epoch else v)
+            ov, tv = (nf.to_old(v), nf.to_old(tv)) if nf else (v, tv)
             # a name of ours whose package of FreeBSD is another line is not judged by its entries
-            items = ([] if n in b.not_own else ["%s-%s" % (n, v)]) + ["%s-%s" % (x, tv) for x in sources(n)]
+            items = ([] if n in b.not_own else ["%s-%s" % (n, ov)]) + ["%s-%s" % (x, tv) for x in sources(n)]
             cases.append(("published", n, v, items, g, c.get("first") or "-", ad))
     for bb in b.az:
         for v in sorted({bb["version"]} | ({fmt.to_new(bb["version"])} if fmt and fmt.to_new(bb["version"]) else set())):
             g, ad = gone_added("azsupport", v)
-            items = ["azsupport-%s" % bb["version"]] + ["%s-%s" % pv for pv in bb["libs"].values()]
+            items = ["azsupport-%s" % az_old(bb["version"])] + ["%s-%s" % pv for pv in bb["libs"].values()]
             cases.append(("published", "azsupport", v, items, g, fmt.split if fmt else "-", ad))
     if a.tests:
         rows = {}
@@ -1503,7 +1507,8 @@ def main():
             sfmt = sb.db.formats.get("azsupport")
             for bb in sb.az:
                 for v in sorted({bb["version"]} | ({sfmt.to_new(bb["version"])} if sfmt and sfmt.to_new(bb["version"]) else set())):
-                    items = ["azsupport-%s" % bb["version"]] + ["%s-%s" % pv for pv in bb["libs"].values()]
+                    items = ["azsupport-%s" % (sfmt.to_old(bb["version"]) if sfmt else bb["version"])] + \
+                        ["%s-%s" % pv for pv in bb["libs"].values()]
                     fh.write("selftest\tazsupport\t%s\t%s\t-\t%s\t-\n" % (v, " ".join(items), sfmt.split if sfmt else "-"))
             for c in sb.changes:
                 for lo, hi in c.get("escape", []):
