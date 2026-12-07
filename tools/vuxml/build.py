@@ -437,13 +437,19 @@ class Snapshots:
         self.tags = []
         for page in range(1, 60):
             url = "repos/azsupport/ports/releases?per_page=10&page=%d" % page
-            if os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"):
+            # gh (its token), else curl without one; no answer: fewer builds known, so a narrowing
+            # bound only goes up (more of our builds flagged), never down
+            try:
                 r = subprocess.run(["gh", "api", url, "--jq", ".[].tag_name"], capture_output=True, text=True)
                 names = r.stdout.split() if r.returncode == 0 else None
-            else:
+            except OSError:
+                names = None
+            if names is None:
                 r = subprocess.run(["curl", "-fsS", "-m", "60", "https://api.github.com/" + url], capture_output=True, text=True)
                 names = [x["tag_name"] for x in json.loads(r.stdout)] if r.returncode == 0 else None
             if names is None:
+                print("build.py: the releases of azsupport/ports not listed (page %d): the snapshots before are all "
+                      "known" % page, file=sys.stderr)
                 break
             if not names:
                 break
@@ -654,7 +660,8 @@ class Builder:
         gone = []
         for c in log.split():
             rc, d = git(self.a.ports, "show", "%s:%s/distinfo" % (c, port))
-            m = re.search(r"php-[0-9.]+-fbsd-(\d{8})-([0-9a-f]{8})\.tar", d)
+            # the day of the release: YYYYMMDD, YYMMDD since 07.12.2026 (freebsd-5.6-261207-4b327540)
+            m = re.search(r"php-[0-9.]+-fbsd-(\d{8}|\d{6})-([0-9a-f]{8})\.tar", d)
             if not m:
                 continue
             tag = "freebsd-%s-%s-%s" % (branch, m.group(1), m.group(2))
