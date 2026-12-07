@@ -28,7 +28,8 @@ name: Build the packages of the repository azsupport in the jails
 #   this tree, the repository and the work directory at their paths), torn down after
 #   them, so that what they install and start never reaches the jail of the runner;
 # - up to "jobs" ports at once, each with make -j "make_jobs" (MAKE_JOBS_NUMBER of
-#   tools/build.sh): 4 and 4 for the 15 cores and the 24 GB of the processes of the jail
+#   tools/build.sh): 5 and 4 for the 16 threads (Xeon W-2145, 8 cores) and the 32 GB of the
+#   processes of the jail (5 ports at once: aZ 07.12.2026)
 #   (the VM of build.yml: 4 builds of make -j 4 in 12 GB);
 # - a job has up to 23 hours (GITHUB_TOKEN lasts 24): no port starts after 18, the
 #   builds still going stop at 19; the next run goes on as in build.yml;
@@ -71,7 +72,7 @@ on:
       jobs:
         description: 'Ports built at once (AZSUPPORT_JOBS of tools/build.sh, in waves); 1: one after another'
         required: false
-        default: '4'
+        default: '5'
       make_jobs:
         description: 'make -j of each port (MAKE_JOBS_NUMBER of tools/build.sh): jobs times this many processes compile at once'
         required: false
@@ -574,7 +575,7 @@ jobs:
           AZSUPPORT_CPUTYPE: ${{ matrix.cputype }}
           AZSUPPORT_PORTS: ${{ inputs.ports }}
           AZSUPPORT_FORCE: ${{ inputs.force && '1' || '' }}
-          AZSUPPORT_JOBS: ${{ inputs.jobs || '4' }}
+          AZSUPPORT_JOBS: ${{ inputs.jobs || '5' }}
           MAKE_JOBS_NUMBER: ${{ inputs.make_jobs || '4' }}
           AZSUPPORT_CONFIGURE_CHECK: ${{ inputs.configure_check && '1' || '' }}
           AZSUPPORT_PLAN: ${{ inputs.plan && '1' || '' }}
