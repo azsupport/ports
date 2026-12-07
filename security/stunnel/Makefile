@@ -9,6 +9,11 @@
 
 AZSUPPORT_OFFICIAL=	security/stunnel
 OPTIONS_EXCLUDE=	FIPS FORK LIBWRAP UCONTEXT
+# the rc.d script stunnel, its conf.d/00-daemon.conf and the message of the official
+# port, with the line of aZsupport.com: files/ and pkg-message here (identical but for
+# that line)
+FILESDIR=	${.CURDIR}/files
+PKGMESSAGE=	${.CURDIR}/pkg-message
 
 # no bin/stunnel3 (aZ, 23.11.2026: «убирай»): the wrapper of the command line of
 # stunnel 3.x, a Perl script, and Perl is for the build alone (USE_PERL5=build of the

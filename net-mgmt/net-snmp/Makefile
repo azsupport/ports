@@ -26,5 +26,10 @@ OPTIONS_EXCLUDE=	DUMMY NEWSYSLOG PERL PERL_EMBEDDED SMUX
 EXTRA_PATCHES=	${.CURDIR}/files/patch-CVE-2026-138295:-p1 \
 		${.CURDIR}/files/patch-snmplib-display-hint:-p1 \
 		${.CURDIR}/files/patch-agentx-master:-p1
+# the rc.d scripts snmpd and snmptrapd and the message of the official port, with the
+# line of aZsupport.com: files/ here (identical but for that line); not its
+# net-snmp.conf of newsyslog (NEWSYSLOG, off here); the patches stay those of the
+# official port (PATCHDIR)
+FILESDIR=	${.CURDIR}/files
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"

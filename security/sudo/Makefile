@@ -17,6 +17,11 @@ OPTIONS_EXCLUDE=	AUDIT LOGSRVD NLS SSL
 EXTRA_PATCHES=	${.CURDIR}/files/patch-CVE-2026-96512:-p1 \
 		${.CURDIR}/files/patch-CVE-2026-35535:-p1 \
 		${.CURDIR}/files/patch-open_sudoers-includedir:-p1
+# the configuration of PAM of the official port (etc/pam.d/sudo.default), with the line
+# of aZsupport.com: files/ here (identical but for that line); not its rc.d script
+# sudo_logsrvd (LOGSRVD, off here); the patches stay those of the official port
+# (PATCHDIR)
+FILESDIR=	${.CURDIR}/files
 
 # its libsudo_util.so stripped: the official port installs it as it was linked (no
 # debug in our packages, aZ 17.11.2026); defined before the official Makefile, so

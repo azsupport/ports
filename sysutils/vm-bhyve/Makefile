@@ -10,5 +10,8 @@
 
 AZSUPPORT_OFFICIAL=	sysutils/vm-bhyve
 OPTIONS_SLAVE=	BHYVE_FIRMWARE EXAMPLES GRUB2_BHYVE TMUX
+# the message of the official port, with the line of aZsupport.com: pkg-message here
+# (identical but for that line)
+PKGMESSAGE=	${.CURDIR}/pkg-message
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"

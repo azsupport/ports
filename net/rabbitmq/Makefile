@@ -5,5 +5,10 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	net/rabbitmq
+# the rc.d script rabbitmq and the message of the official port, with the line of
+# aZsupport.com: files/ and pkg-message here (identical but for that line); the patch
+# stays that of the official port (PATCHDIR)
+FILESDIR=	${.CURDIR}/files
+PKGMESSAGE=	${.CURDIR}/pkg-message
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"

@@ -18,5 +18,9 @@ EXTRA_PATCHES=	${.CURDIR}/files/extra-patch-libopendkim_dkim.c-d-tag
 OPTIONS_SLAVE=	STOCK_RESOLVER
 OPTIONS_EXCLUDE=	UNBOUND LUA
 WITH_SENDMAIL_PORT=	yes
+# the rc.d script milter-opendkim and the message of the official port (FILTER), with
+# the line of aZsupport.com: files/ here (identical but for that line); the patches
+# stay those of the official port (PATCHDIR)
+FILESDIR=	${.CURDIR}/files
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
