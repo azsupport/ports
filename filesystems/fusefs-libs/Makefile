@@ -11,5 +11,10 @@ AZSUPPORT_OFFICIAL=	filesystems/fusefs-libs
 # files/patch-lib_mount__bsd.c-sysctl
 EXTRA_PATCHES=	${.CURDIR}/files/patch-lib_fuse.c \
 		${.CURDIR}/files/patch-lib_mount__bsd.c-sysctl
+# the message of the official port, with the line of aZsupport.com: pkg-message here
+# (identical but for that line); a file of run time only, not in the hash of the ports
+# that need this one to build (net/rclone; tools/build.sh)
+PKGMESSAGE=	${.CURDIR}/pkg-message
+AZSUPPORT_HASH_NOT_FOR_DEPENDENTS=	${.CURDIR}/pkg-message
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
