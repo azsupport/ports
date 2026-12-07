@@ -3,8 +3,8 @@ name: yt-dlp at the latest release of GitHub
 # www/yt-dlp follows the releases of github.com/yt-dlp/yt-dlp, not the version of
 # the official port (aZ, 12.11.2026: «yt-dl кстати надо подхватывать свежие релизы из
 # гитхаба, а не сидеть на том что в порте»), and its yt-dlp-ejs with it:
-# tools/ytdlp-update.sh every 6 hours on main. A newer release: DISTVERSION and
-# distinfo of www/yt-dlp (the SHA-256 that of the API of GitHub and of the
+# tools/ytdlp-update.sh every 6 hours on main. A newer release: AZSUPPORT_UPSTREAM_VERSION
+# (the release), PORTVERSION (its date as YYMMDD) and distinfo of www/yt-dlp (the SHA-256 that of the API of GitHub and of the
 # SHA2-256SUMS of the release), its patches checked against the new source (one that
 # applies only with fuzz made again), DISTVERSION and distinfo of www/py-yt-dlp-ejs
 # (ours: the wheel of PyPI, node of www/node24) when the release pins a newer one, the
