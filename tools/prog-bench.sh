@@ -39,6 +39,18 @@
 #            those flags: «может еще стоит замеры сделать? и сравнить со старыми?»). A build of
 #            it that fails is in the report (the lines of format-security of its log too), and
 #            the group goes on without that variant
+#   <compiler>-x<protection>  clang23-xssp, gcc16-xpie, clang19-xall...: the flags of
+#            <compiler>-nnpc (those of our builds since 07.12.2026) less one protection,
+#            compared with <compiler>-nnpc when that runs too, else with the base: what each one
+#            costs (the A/B of tools/bench-flags-ab.py of azsupport/azsupport). The protections:
+#            ssp -fstack-protector-strong, sc -fstack-clash-protection, pie -fPIE -fPIC and -pie,
+#            relro -Wl,-zrelro (-Wl,-znorelro in its place: ld.lld makes RELRO unasked), now
+#            -Wl,-znow, fort -D_FORTIFY_SOURCE=2 (1 of python), fmt -Wformat
+#            -Werror=format-security, all: all of them and -fno-delete-null-pointer-checks. A
+#            -xfmt variant whose every program has the .text of <compiler>-nnpc byte for byte
+#            (warnings change no code) is not measured, said in the report; else it is. A build
+#            of a -x variant that fails is as one of a -nnpc variant. The variants of the groups
+#            of this file only (those of tools/prog-bench/ name the compilers alone)
 # The flags: those of the make.conf of our builds (tools/make.conf.in) for the level
 # x86-64-v3, with the protections of Mk/Features it turns on: -O3 -pipe
 # -fno-strict-aliasing -march=x86-64-v3, SSP_CFLAGS -fstack-protector-strong
@@ -73,9 +85,11 @@
 # load generator on the others; nothing else at the same time. The report:
 # results/prog-bench/<group>.md, a table per program (the median of each variant, each
 # against the base in %, a -nnpc variant against its compiler without the flags: a minus is
-# faster, for times and for rates alike; the spread of each), and the raw values. A build
-# that fails is in the report with the end of its log, and the others are measured without
-# it (the base failing ends the group; in this file's groups any variant but a -nnpc one).
+# faster, for times and for rates alike; the spread of each), the ELF facts of the builds
+# (PIE, RELRO, BIND_NOW, the imports of SSP and of FORTIFY, the size and the hash of .text),
+# and the raw values. A build that fails is in the report with the end of its log, and the
+# others are measured without it (the base failing ends the group; in this file's groups any
+# variant but a -nnpc or -x one).
 
 set -u
 group="${1:?usage: $0 <group> [<rounds>] | $0 <group> build <variant>}"
@@ -105,11 +119,11 @@ die() { say "FAIL: $*"; echo "FAIL: $*" >> "$out"; exit 1; }
 bfail() {
     { echo; echo "FAIL: $1, the last 40 lines of ${2##*/}:"; echo '```'; tail -n 40 "$2"; echo '```'; } >> "$out"
     tail -n 40 "$2" >&3
-    # a build of a -nnpc variant (<what> ends with the variant; the flags of PB_NNPC_FLAGS): the
-    # lines of its log of -Werror=format-security (with make -j they are seldom in its end), and
-    # the group goes on without that variant
+    # a build of a -nnpc or -x variant (<what> ends with the variant; the flags of
+    # PB_NNPC_FLAGS): the lines of its log of -Werror=format-security (with make -j they are
+    # seldom in its end), and the group goes on without that variant
     _bv="${1##* }"
-    case "$_bv" in *-nnpc)
+    case "$_bv" in *-nnpc|*-x*)
         case " $variants_all " in *" $_bv "*)
             if [ "$_bv" != "$base" ]; then
                 # the diagnostics ([-Werror=format-security] of GCC, [-Werror,-Wformat-security] of
@@ -139,21 +153,47 @@ else
     variants_all="$(echo ${PB_VARIANTS:-clang19 clang23 gcc16})"
 fi
 for _v in $variants_all; do
-    case "$_v" in clang19|clang23|gcc16|clang19-nnpc|clang23-nnpc|gcc16-nnpc) ;;
-        *) die "PB_VARIANTS: unknown variant $_v (clang19 clang23 gcc16, each also as <compiler>-nnpc)" ;; esac
+    case "$_v" in
+    clang19|clang23|gcc16|clang19-nnpc|clang23-nnpc|gcc16-nnpc) ;;
+    clang19-x*|clang23-x*|gcc16-x*)
+        case "${_v#*-x}" in ssp|sc|pie|relro|now|fort|fmt|all) ;;
+            *) die "PB_VARIANTS: unknown protection of $_v (ssp sc pie relro now fort fmt all)" ;; esac ;;
+    *) die "PB_VARIANTS: unknown variant $_v (clang19 clang23 gcc16, each also as <compiler>-nnpc and <compiler>-x<protection>)" ;;
+    esac
 done
 # the base of the comparison: the first variant
 base="${variants_all%% *}"
 variants="$variants_all"
-# the compilers of the variants (a -nnpc variant has that of its name)
-compilers="$(for _v in $variants_all; do echo "${_v%-nnpc}"; done | sort -u | tr '\n' ' ')"
+# the variants not measured, though built (a -xfmt variant with the code of its -nnpc one)
+dropped=""
+# the compilers of the variants (a -nnpc or -x variant has that of its name)
+compilers="$(for _v in $variants_all; do echo "${_v%%-*}"; done | sort -u | tr '\n' ' ')"
 # cmp_of <variant>: the variant it is compared with: a -nnpc variant with its compiler without
-# the flags when that runs too, the others with the base
+# the flags, a -x variant with <compiler>-nnpc, when that runs too; the others with the base
 cmp_of() {
-    case "$1" in *-nnpc)
+    case "$1" in
+    *-nnpc)
         case " $variants_all " in *" ${1%-nnpc} "*) echo "${1%-nnpc}"; return 0 ;; esac ;;
+    *-x*)
+        case " $variants_all " in *" ${1%%-*}-nnpc "*) echo "${1%%-*}-nnpc"; return 0 ;; esac ;;
     esac
     echo "$base"
+}
+# less_flags <protection> <flags>: the flags without that protection (the head: the -x variants)
+less_flags() {
+    case "$1" in
+    ssp) _le='s/ -fstack-protector-strong / /g' ;;
+    sc) _le='s/ -fstack-clash-protection / /g' ;;
+    pie) _le='s/ -fPIE / /g; s/ -fPIC / /g; s/ -pie / /g' ;;
+    relro) _le='s/ -Wl,-zrelro / -Wl,-znorelro /g' ;;
+    now) _le='s/ -Wl,-znow / /g' ;;
+    fort) _le='s/ -D_FORTIFY_SOURCE=[0-9] / /g' ;;
+    fmt) _le='s/ -Wformat / /g; s/ -Werror=format-security / /g' ;;
+    all) _le='s/ -fstack-protector-strong / /g; s/ -fstack-clash-protection / /g; s/ -fPIE / /g; s/ -fPIC / /g; s/ -pie / /g; s/ -Wl,-zrelro / -Wl,-znorelro /g; s/ -Wl,-znow / /g; s/ -D_FORTIFY_SOURCE=[0-9] / /g; s/ -Wformat / /g; s/ -Werror=format-security / /g; s/ -fno-delete-null-pointer-checks / /g' ;;
+    *) die "less_flags: unknown protection $1" ;;
+    esac
+    # twice: a flag right after the same flag has lost its space before it to the first one
+    echo " $2 " | sed -e "$_le" -e "$_le" | sed -e 's/^ *//' -e 's/ *$//'
 }
 PATH0="$PATH"
 LLVM23=/usr/local/llvm23/bin
@@ -194,6 +234,11 @@ set_cc() {
     *-nnpc)
         set_cc "${1%-nnpc}"
         export CFLAGS="$CFLAGS $NNPC" CXXFLAGS="$CXXFLAGS $NNPC" ;;
+    *-x*)
+        set_cc "${1%%-*}-nnpc"
+        CFLAGS="$(less_flags "${1#*-x}" "$CFLAGS")" CXXFLAGS="$(less_flags "${1#*-x}" "$CXXFLAGS")"
+        LDFLAGS="$(less_flags "${1#*-x}" "$LDFLAGS")"
+        export CFLAGS CXXFLAGS LDFLAGS ;;
     clang19)
         unset AR NM RANLIB
         export PATH="$PATH0" CC=cc CXX=c++ CPP=cpp CFLAGS="$F" CXXFLAGS="$F" LDFLAGS="$LF" ;;
@@ -214,6 +259,58 @@ set_cc() {
 # system, crt1.o and the like, adds the base clang to every program), and lld (it writes
 # "Linker: LLD <version>" there; GNU ld nothing)
 cc_of() { readelf -p .comment "$1" 2> /dev/null | grep -o -E '((FreeBSD )?clang version|GCC: \([^)]*\)|Linker: LLD) [0-9.]+' | sort -u | tr '\n' ' '; }
+# elf_note <program> <variant> <file>: the ELF facts of a build into $W/elf/<group>, a line
+# each: its type (DYN with an interpreter: PIE; EXEC: no PIE; DYN without one: a library),
+# RELRO (a segment GNU_RELRO), BIND_NOW (DF_BIND_NOW or DF_1_NOW), the imports of SSP
+# (__stack_chk_fail) and of FORTIFY (__*_chk), the size and the SHA-256 of .text (16 digits)
+elf_note() {
+    [ -f "$3" ] || return 0
+    mkdir -p "$W/elf"
+    _et="$(readelf -h "$3" 2> /dev/null | sed -n -E 's/^ *Type: *([A-Z]+).*/\1/p' | head -n 1)"
+    _eph="$(readelf -l "$3" 2> /dev/null)"
+    _ei=no; echo "$_eph" | grep -q -w INTERP && _ei=yes
+    _er=no; echo "$_eph" | grep -q -w GNU_RELRO && _er=yes
+    _en=no; readelf -d "$3" 2> /dev/null | grep -q -E 'BIND_NOW|[[:space:]]NOW([[:space:]]|$)' && _en=yes
+    _eu="$(nm -D -u "$3" 2> /dev/null)"
+    _es="$(echo "$_eu" | grep -c -E '(^|[[:space:]])__stack_chk_fail(@|$)')"
+    _ef="$(echo "$_eu" | grep -c -E '(^|[[:space:]])__[a-z0-9_]+_chk(@|$)')"
+    rm -f "$W/elf/text.bin"
+    if objcopy -O binary -j .text "$3" "$W/elf/text.bin" 2> /dev/null && [ -s "$W/elf/text.bin" ]; then
+        _tz="$(wc -c < "$W/elf/text.bin" | tr -d ' ')"; _ts="$(sha256 -q "$W/elf/text.bin" | cut -c1-16)"
+    else
+        _tz="?"; _ts="$(readelf -x .text "$3" 2> /dev/null | sha256 -q | cut -c1-16)"
+    fi
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "${3#"$W"/}" "${_et:-?}" "$_ei" "$_er" "$_en" \
+        "$_es" "$_ef" "$_tz" "$_ts" >> "$W/elf/$group"
+}
+# fmt_drop: a <compiler>-xfmt variant whose every build has the .text of <compiler>-nnpc byte
+# for byte is not measured (the head); what was compared goes into the notes of the report
+fmt_drop() {
+    for _v in $variants; do
+        case "$_v" in *-xfmt) ;; *) continue ;; esac
+        _f="${_v%-xfmt}-nnpc"
+        _same="" _diff=""
+        case " $variants " in *" $_f "*) ;; *)
+            echo "$group $_v: not against $_f (not a variant, or its build failed): measured" >> "$W/fails/$group-notes-fmt.md"
+            continue ;;
+        esac
+        if [ -f "$W/elf/$group" ]; then
+            while IFS="$(printf '\t')" read -r _p _vv _x1 _x2 _x3 _x4 _x5 _x6 _x7 _x8 _sum; do
+                [ "$_vv" = "$_v" ] || continue
+                _o="$(awk -F '\t' -v p="$_p" -v v="$_f" '$1 == p && $2 == v { print $11; exit }' "$W/elf/$group")"
+                if [ -n "$_o" ] && [ "$_o" = "$_sum" ]; then _same="$_same $_p"; else _diff="$_diff $_p"; fi
+            done < "$W/elf/$group"
+        fi
+        if [ -n "$_same" ] && [ -z "$_diff" ]; then
+            variants="$(echo " $variants " | sed "s/ $_v / /" | sed 's/^ *//; s/ *$//')"
+            dropped="$dropped $_v"
+            echo "$group $_v: the .text of$_same is that of $_f byte for byte (-Wformat -Werror=format-security change no code): built, not measured" >> "$W/fails/$group-notes-fmt.md"
+        else
+            echo "$group $_v: the .text of${_diff:- none of its builds} is not that of $_f${_same:+ (the same:$_same)}: measured" >> "$W/fails/$group-notes-fmt.md"
+        fi
+        say "$(tail -n 1 "$W/fails/$group-notes-fmt.md")"
+    done
+}
 
 # need <package>...: packages the group needs: those of the repository azsupport where it
 # has them (its priority in the VM, as on a server), else those of FreeBSD; the report
@@ -397,13 +494,17 @@ report() {
         echo "# prog-bench: $group"
         echo
         echo "FreeBSD $(uname -r), $(sysctl -n hw.model), $ncpu CPUs; rounds $rounds, medians;"
-        echo "variants: $variants_all; the base of the comparison: $base$(case " $variants_all " in *-nnpc*) echo "; a <compiler>-nnpc variant against <compiler> when that ran" ;; esac)."
-        echo "flags: $F; LDFLAGS $LF (gcc16: and -std=gnu17 for C, -fno-semantic-interposition, -static-libgcc, -static-libstdc++ for C++; -pie left out of a link with -shared, as clang does)$(case " $variants_all " in *-nnpc*) echo "; the -nnpc variants: and $NNPC" ;; esac); a group or a program with flags of its own (as its port) says so"
+        echo "variants: $variants_all; the base of the comparison: $base$(case " $variants_all " in *-nnpc*) echo "; a <compiler>-nnpc variant against <compiler> when that ran" ;; esac)$(case " $variants_all " in *-x*) echo "; a <compiler>-x<protection> variant (the flags of <compiler>-nnpc less that protection) against <compiler>-nnpc when that ran" ;; esac)${dropped:+; built, not measured:$dropped}."
+        echo "flags: $F; LDFLAGS $LF (gcc16: and -std=gnu17 for C, -fno-semantic-interposition, -static-libgcc, -static-libstdc++ for C++; -pie left out of a link with -shared, as clang does)$(case " $variants_all " in *-nnpc*|*-x*) echo "; the -nnpc variants: and $NNPC" ;; esac); a group or a program with flags of its own (as its port) says so"
         echo
-        # a line per variant: its compiler, the package and its repository (a -nnpc variant: its flags too)
+        # a line per variant: its compiler, the package and its repository (a -nnpc or -x variant: its flags too)
         for _v in $variants_all; do
-            _x=""; case "$_v" in *-nnpc) _x="; with $NNPC after the flags" ;; esac
-            case "${_v%-nnpc}" in
+            _x=""
+            case "$_v" in *-nnpc|*-x*)
+                # shellcheck disable=SC2030,SC2031
+                _x="; its flags: $(set_cc "$_v"; echo "CFLAGS $CFLAGS; CXXFLAGS $CXXFLAGS; LDFLAGS $LDFLAGS")" ;;
+            esac
+            case "${_v%%-*}" in
             clang19)
                 echo "compiler $_v: $(cc --version | head -n 1) — the cc of the base system (FreeBSD $(uname -r), not a package); its linker: ${_ld19:-?}$_x" ;;
             clang23)
@@ -426,15 +527,33 @@ report() {
             echo "## The builds that failed, notes"
             cat "$W/fails/$group"-*.md
         fi
+        # the ELF facts of the builds (elf_note), = where .text is that of the variant compared with
+        if [ -s "$W/elf/$group" ]; then
+            echo
+            echo "## The ELF facts of the builds"
+            echo
+            echo "type: DYN with an interpreter is PIE, EXEC is no PIE, DYN without one a library; SSP: the imports of __stack_chk_fail; FORTIFY: the imports of __*_chk; .text: its bytes and the first 16 digits of its SHA-256, \"=\" when it is that of the variant compared with, byte for byte"
+            echo
+            echo "| program | variant | file | type | interpreter | RELRO | BIND_NOW | SSP | FORTIFY | .text bytes | .text SHA-256 |"
+            echo "|---|---|---|---|---|---|---|--:|--:|--:|---|"
+            awk -F '\t' -v cm="$(for _v in $variants_all; do printf '%s=%s ' "$_v" "$(cmp_of "$_v")"; done)" '
+                BEGIN { n = split(cm, a, " "); for (i = 1; i <= n; i++) { split(a[i], b, "="); c[b[1]] = b[2] } }
+                NR == FNR { s[$1, $2] = $11; next }
+                { x = $11; o = c[$2]; if (o != "" && o != $2 && ((($1, o) in s)) && s[$1, o] == $11) x = x " (= " o ")"
+                  printf "| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |\n", $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, x }' \
+                "$W/elf/$group" "$W/elf/$group"
+        fi
+        # the variants measured: those built but a -xfmt one dropped by fmt_drop
+        shown="$(for _v in $variants_all; do case " $dropped " in *" $_v "*) ;; *) printf '%s ' "$_v" ;; esac; done)"
         ls "$raw" | cut -d '|' -f 1 | sort -u | while IFS= read -r p; do
             echo
             echo "## $p"
             echo
-            rest_v="$(echo " $variants_all " | sed "s/ $base / /")"
+            rest_v="$(echo " $shown " | sed "s/ $base / /")"
             h="| benchmark | unit |"; l="|---|---|"
-            for v in $variants_all; do h="$h $v |"; l="$l--:|"; done
+            for v in $shown; do h="$h $v |"; l="$l--:|"; done
             for v in $rest_v; do h="$h $v against $(cmp_of "$v") |"; l="$l--:|"; done
-            for v in $variants_all; do h="$h spread $v |"; l="$l--:|"; done
+            for v in $shown; do h="$h spread $v |"; l="$l--:|"; done
             echo "$h"; echo "$l"
             ls "$raw" | awk -F '|' -v p="$p" '$1 == p { print $2 "|" $3 "|" $4 }' | sort -u | while IFS= read -r b; do
                 n="${b%%|*}"; rest="${b#*|}"; u="${rest%%|*}"; d="${rest#*|}"
@@ -487,8 +606,13 @@ g_compress() {
             -DBUILD_SHARED_LIBS=OFF -DBROTLI_DISABLE_TESTS=ON > "$W/b-brotli-$v.log" 2>&1 &&
             ninja -C "$W/src/brotli-$v/_b" brotli >> "$W/b-brotli-$v.log" 2>&1 || bfail "brotli $v" "$W/b-brotli-$v.log"
         say "compress $v: zstd $(cc_of "$W/src/zstd-$v/programs/zstd"); brotli $(cc_of "$W/src/brotli-$v/_b/brotli")"
+        elf_note zstd "$v" "$W/src/zstd-$v/programs/zstd"
+        elf_note lz4 "$v" "$W/src/lz4-$v/programs/lz4"
+        elf_note xxhsum "$v" "$W/src/xxhash-$v/xxhsum"
+        elf_note brotli "$v" "$W/src/brotli-$v/_b/brotli"
     done
     export PATH="$PATH0"
+    fmt_drop
     tar -cf - -C / usr/include usr/bin usr/lib 2> /dev/null | head -c 104857600 > "$W/corpus"
     head -c 20971520 "$W/corpus" > "$W/corpus20"
     for v in $variants; do "$W/src/brotli-$v/_b/brotli" -q 9 -c "$W/corpus" > "$W/corpus.br" && break; done
@@ -535,8 +659,10 @@ g_redis() {
             CC="$CC" CXX="$CXX" OPTIMIZATION=-O3 DEBUG= CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" LDFLAGS="$LDFLAGS" \
             > "$W/b-redis-$v.log" 2>&1 || bfail "redis $v" "$W/b-redis-$v.log"
         say "redis $v: $(cc_of "$W/src/redis-$v/src/redis-server")"
+        elf_note redis-server "$v" "$W/src/redis-$v/src/redis-server"
     done
     export PATH="$PATH0"
+    fmt_drop
     rb="$W/src/redis-$base/src/redis-benchmark"
     tests="set,get,incr,lpush,rpush,lpop,rpop,sadd,hset,spop,zadd,lrange_100,mset"
     for r in $(seq 1 "$rounds"); do
@@ -569,11 +695,13 @@ g_postgresql() {
             gmake -j"$ncpu" && gmake install) > "$W/b-pg-$v.log" 2>&1 || { bfail "postgresql $v" "$W/b-pg-$v.log"; continue; }
         cfg_keep postgresql "$v" "$W/src/pg-$v/src/include/pg_config.h"
         say "postgresql $v: $(cc_of "$W/pg-$v/bin/postgres")"
+        elf_note postgres "$v" "$W/pg-$v/bin/postgres"
         rm -rf "$W/pgdata-$v"; mkdir -p "$W/pgdata-$v" "$W/pgrun"; chown pb "$W/pgdata-$v" "$W/pgrun"; chmod 755 "$W"
         su -m pb -c "$W/pg-$v/bin/initdb -D $W/pgdata-$v -E UTF8 --no-locale" > "$W/initdb-$v.log" 2>&1 ||
             bfail "initdb $v" "$W/initdb-$v.log"
     done
     export PATH="$PATH0"
+    fmt_drop
     pgb="$W/pg-$base/bin/pgbench"
     psql="$W/pg-$base/bin/psql"
     q="SELECT count(*), sum(i % 7), avg(i::numeric) FROM generate_series(1, 20000000) AS i"
@@ -608,7 +736,7 @@ py_one() {
     # the LTO of clang23 and gcc16). clang19 as clang (of the base system), the llvm-ar of
     # each clang named; what configure took is said in the report
     _pycc="$CC" _pyar=""
-    case "${_v%-nnpc}" in
+    case "${_v%%-*}" in
     clang19) _pycc=clang; for _pyar in /usr/bin/llvm-ar /usr/bin/ar; do [ ! -x "$_pyar" ] || break; done ;;
     clang23) _pyar="$LLVM23/llvm-ar" ;;
     esac
@@ -628,6 +756,8 @@ py_one() {
     cfg_keep python "$_v" "$W/src/py-$_v/pyconfig.h"
     echo "python $_v: CC=$_pycc; $(grep -E '^(AR|CONFIGURE_CFLAGS_NODIST|CONFIGURE_LDFLAGS_NODIST)=' "$W/src/py-$_v/Makefile" | sed -e 's/[[:space:]]\{1,\}/ /g' | tr '\n' ';')" >> "$W/fails/python-notes.md"
     say "python $_v: $(cc_of "$W/py-$_v/lib/libpython3.12.so.1.0"); $(tail -n 1 "$W/fails/python-notes.md")"
+    elf_note libpython3.12.so.1.0 "$_v" "$W/py-$_v/lib/libpython3.12.so.1.0"
+    elf_note python3.12 "$_v" "$W/py-$_v/bin/python3.12"
     # the modules pyperformance and pip need (_sqlite3 is the port databases/py-sqlite3, not built here)
     if ! "$W/py-$_v/bin/python3.12" -c 'import ssl, zlib, ctypes, hashlib, pyexpat, _json, _decimal' > "$W/pymod-$_v.log" 2>&1; then
         say "python $_v: modules: $(tail -n 2 "$W/pymod-$_v.log" | tr '\n' ' ')"
@@ -670,7 +800,7 @@ g_python() {
         _pyf="$(echo "$CFLAGS" | sed -e 's/ -fPIE//' -e 's/ -fPIC//' -e 's/-D_FORTIFY_SOURCE=2/-D_FORTIFY_SOURCE=1/')"
         # (2: the build failed, of a -nnpc variant: the group goes on without it, bfail)
         py_one "$v" "$_pyf"; _rc=$?
-        if [ "$_rc" = 1 ] && [ "${v%-nnpc}" = gcc16 ]; then
+        if [ "$_rc" = 1 ] && [ "${v%%-*}" = gcc16 ]; then
             # gcc16 once more without _FORTIFY_SOURCE: measured if its pip works so, said
             say "python $v: again without _FORTIFY_SOURCE"
             if py_one "$v" "$(echo "$_pyf" | sed -e 's/ -D_FORTIFY_SOURCE=1//')"; then
@@ -681,6 +811,7 @@ g_python() {
         fi
     done
     export PATH="$PATH0"
+    fmt_drop
     python3 -m venv "$W/pt" && "$W/pt/bin/pip" -q install pyperformance > "$W/pip.log" 2>&1 || bfail "pip install pyperformance" "$W/pip.log"
     benches="chaos deltablue fannkuch float go hexiom json_dumps json_loads nbody nqueens pickle_pure_python \
         raytrace regex_compile regex_v8 richards scimark spectral_norm unpack_sequence unpickle_pure_python \
@@ -735,8 +866,12 @@ g_magick() {
             for _cfh in config/config.h magick/magick_config.h; do cfg_keep "$k" "$v" "$W/src/$k-$v/$_cfh"; done
         done
         say "magick $v: $(cc_of "$W/im7-$v/bin/magick")"
+        elf_note magick "$v" "$W/im7-$v/bin/magick"
+        elf_note convert "$v" "$W/im6-$v/bin/convert"
+        elf_note gm "$v" "$W/gm-$v/bin/gm"
     done
     export PATH="$PATH0"
+    fmt_drop
     "$W/im7-$base/bin/magick" -seed 1 -size 4000x3000 plasma:fractal "$W/in.miff" || die "the picture"
     ops="resize50:-resize 50%
 resize200:-resize 200%
@@ -774,8 +909,11 @@ g_vips() {
             -Dcplusplus=false && ninja -C _b && ninja -C _b install) > "$W/b-vips-$v.log" 2>&1 || { bfail "vips $v" "$W/b-vips-$v.log"; continue; }
         cfg_keep vips "$v" "$W/src/vips-$v/_b/config.h"
         say "vips $v: $(cc_of "$W/vips-$v/lib/libvips.so.42")"
+        elf_note libvips.so.42 "$v" "$W/vips-$v/lib/libvips.so.42"
+        elf_note vips "$v" "$W/vips-$v/bin/vips"
     done
     export PATH="$PATH0"
+    fmt_drop
     pbrd
     V="$W/vips-$base/bin/vips"
     # a picture of 4000x3000, three bands of 8 bits, sRGB
@@ -869,6 +1007,8 @@ compress|redis|postgresql|python|magick|vips)
     if [ "$mode" = bench ] && [ -z "${PB_SPLIT:-}" ]; then
         case " $variants_all " in *" clang19 "*) ;; *) die "the groups of tools/prog-bench/ run tools of the builds of clang19: PB_VARIANTS without clang19 ($variants_all)" ;; esac
     fi
+    # their builds name the compilers alone (ffmpeg.sh: the archiver of each)
+    case " $variants_all " in *-nnpc\ *|*-x*) die "the -nnpc and -x variants are for the groups of this file only ($variants_all)" ;; esac
     # shellcheck disable=SC1090
     . "$gf"
     run_group ;;
