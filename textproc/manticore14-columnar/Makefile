@@ -1,60 +1,22 @@
 # textproc/manticore14-columnar of azsupport/ports (aZ, 16.11.2026: Manticore Search 14
 # and the current line, 32 since 20.11.2026, with embeddings): the libraries of
 # Manticore Columnar 9.0.0 (tag c27-s18-k9, 29.11.2025, the one of Manticore 14.7.6)
-# that searchd of textproc/manticore14 loads
-# from share/manticore/modules: lib_manticore_columnar (columnar storage),
-# lib_manticore_secondary (secondary indexes), lib_manticore_knn (vector search) and
-# lib_manticore_knn_embeddings (auto embeddings: models of HuggingFace, Sentence
-# Transformers, or of OpenAI, Voyage and Jina over HTTPS; the models of HuggingFace
-# downloaded on first use; aZ, 16.11.2026: with embeddings), and their _avx2 builds
-# (searchd takes them on a CPU with AVX2), as upstream builds them. The FreeBSD tree
-# has no port of it: written for this tree.
-# - in the build only, static: FastPFor (simde), streamvbyte, PGM-index and hnswlib of
-#   Manticore (distfiles: cmake downloads nothing); the embeddings a Rust library
-#   (cargo at configure time: the crates of Cargo.lock as distfiles, offline), with
-#   rustls (no OpenSSL) and Oniguruma of azsupport (tokenizers; with the run path
-#   /usr/local/azsupport/lib);
-# - CMake 4: CMAKE_POLICY_VERSION_MINIMUM=3.5 in the environment;
-# - no debug, the flags of the make.conf of the build everywhere (-O3, the -march of the
-#   level): the dependencies once, in Release (upstream: RelWithDebInfo and Debug, and
-#   the Debug one linked), with those flags (upstream: the -march of the build alone),
-#   the plain build with the -march of the level (upstream: x86-64-v2; the builds with
-#   AVX keep theirs) — files/patch-cmake_*; the embeddings with opt-level 3 (upstream:
-#   "z", for size); the modules stripped.
+# that searchd of textproc/manticore14 loads, plain and for AVX2. The build:
+# textproc/manticore-columnar/Makefile.common, which textproc/manticore32-columnar reads too
+# (07.12.2026: the line 32 a slave of this port no more, aZ 19:43: «конечно!»; a new
+# version of the one builds the other no more). Here what the line 14 has of its own:
+# hnswlib d7bb3bbd, the crates of its embeddings (cargo at configure time), its patches
+# (files/), the distinfo and pkg-descr.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-PORTNAME=	manticore
-DISTVERSION?=	9.0.0
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
-CATEGORIES=	textproc
-PKGNAMESUFFIX?=	14-columnar
-DIST_SUBDIR=	manticore
+DISTVERSION=	9.0.0
+PKGNAMESUFFIX=	14-columnar
+GH_TAGNAME=	c27-s18-k9
+MC_HNSW=	manticoresoftware:hnswlib:d7bb3bbd59220f62203012b2f649aa537cc97cdc:hnsw/freebsd-deps/hnswlib
+MC_BUILDS=	plain _avx2
+CONFLICTS_INSTALL=	manticore32-columnar
 
-MAINTAINER=	github@azsupport.com
-COMMENT=	Columnar, secondary and vector libraries of Manticore Search ${MC_LINE} (of azsupport/ports)
-WWW=		https://github.com/manticoresoftware/columnar \
-		https://github.com/azsupport/ports
-
-LICENSE=	APACHE20
-LICENSE_FILE=	${WRKSRC}/LICENSE
-
-BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libonig.so:azsupport/azsupport
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libonig.so:azsupport/azsupport \
-		${LOCALBASE}/bin/searchd:textproc/manticore${MC_LINE}
-
-USES=		cargo cmake compiler:c++17-lang pkgconfig
-USE_GITHUB=	yes
-GH_ACCOUNT=	manticoresoftware
-GH_PROJECT=	columnar
-GH_TAGNAME?=	c27-s18-k9
-# the line 14 (textproc/manticore32-columnar sets its own): hnswlib
-MC_HNSW?=	manticoresoftware:hnswlib:d7bb3bbd59220f62203012b2f649aa537cc97cdc:hnsw/freebsd-deps/hnswlib
-GH_TUPLE=	${MC_HNSW} \
-		manticoresoftware:FastPFor:5f6b7df8f0dba402bb616a81ca510bfeb04c42ce:fastpfor/freebsd-deps/fastpfor \
-		manticoresoftware:streamvbyte:efdd9dace81a4a8f844267631879b500c6d913cf:svb/freebsd-deps/streamvbyte \
-		manticoresoftware:PGM-index:5a5a763c7c07e56f56fd33137dcee9f1b3c3b640:pgm/freebsd-deps/pgm
-
-CARGO_CRATES?=	addr2line-0.24.2 \
+CARGO_CRATES=	addr2line-0.24.2 \
 		adler2-2.0.0 \
 		aho-corasick-1.1.3 \
 		anstream-0.6.18 \
@@ -347,75 +309,5 @@ CARGO_CRATES?=	addr2line-0.24.2 \
 		candle-core,candle-nn,candle-transformers@git+https://github.com/huggingface/candle.git?rev=59b18d974ec3cad6963b774aa245e23f8c80414f\#59b18d974ec3cad6963b774aa245e23f8c80414f \
 		hf-hub@git+https://github.com/huggingface/hf-hub.git?rev=ac22200ea0b5af4d8c362f699be0340647b19060\#ac22200ea0b5af4d8c362f699be0340647b19060
 
-# the embeddings: cmake runs cargo (cmake/build_embeddings.cmake), not the framework
-CARGO_SRC_SUBDIR=	embeddings
-CARGO_BUILD=	no
-CARGO_INSTALL=	no
-CARGO_TEST=	no
-
-MC_DEPS=	${WRKSRC}/freebsd-deps
-CMAKE_ARGS=	-DBUILD_TESTING=OFF -DBUILD_EMBEDDINGS_LOCALLY=ON \
-		-DFETCHCONTENT_FULLY_DISCONNECTED=ON \
-		-DFETCHCONTENT_SOURCE_DIR_FASTPFOR=${MC_DEPS}/fastpfor \
-		-DFETCHCONTENT_SOURCE_DIR_HNSWLIB=${MC_DEPS}/hnswlib \
-		-DFETCHCONTENT_SOURCE_DIR_PGM=${MC_DEPS}/pgm \
-		-DFETCHCONTENT_SOURCE_DIR_STREAMVBYTE=${MC_DEPS}/streamvbyte \
-		${MC_CMAKE_ARGS}
-# in the builds cmake runs: cargo (the vendored crates, Oniguruma of azsupport, opt-level 3; at
-# configure time in the line 14, at build time in the line 32), the minimum of CMake 4
-# for the dependencies, the cache of the built dependencies; CFLAGS and CXXFLAGS for the
-# dependencies built at configure time (at build time MAKE_ENV has them)
-CONFIGURE_ENV=	${CARGO_ENV} CACHEB=${WRKDIR}/columnar-cache \
-		CMAKE_POLICY_VERSION_MINIMUM=3.5 PKG_CONFIG_LIBDIR=${WRKDIR}/azsupport/pc \
-		CARGO_PROFILE_RELEASE_OPT_LEVEL=3 \
-		CFLAGS="${CFLAGS}" CXXFLAGS="${CXXFLAGS}"
-MAKE_ENV=	${CARGO_ENV} CACHEB=${WRKDIR}/columnar-cache \
-		CMAKE_POLICY_VERSION_MINIMUM=3.5 PKG_CONFIG_LIBDIR=${WRKDIR}/azsupport/pc \
-		CARGO_PROFILE_RELEASE_OPT_LEVEL=3
-# the builds _avx2 (and _avx512 of the line 32) are ExternalProjects that configure,
-# build and install themselves and their dependencies into the build directory at
-# build time: USES=ninja puts DESTDIR (the stage) in MAKE_ENV, so the build runs
-# without it (with it they install into the stage and find nothing where they look);
-# the install runs with it
-DO_MAKE_BUILD=	${SETENVI} ${WRK_ENV} ${MAKE_ENV:N${DESTDIRNAME}=*} ${MAKE_CMD} \
-		${MAKE_FLAGS} ${MAKEFILE} ${_MAKE_JOBS} ${MAKE_ARGS:N${DESTDIRNAME}=*}
-# libonig of azsupport by its run path (cargo.mk gives LDFLAGS to rustc as link-arg)
-LDFLAGS+=	-Wl,-rpath,${AZSUPPORT_PREFIX}/lib
-
-CONFLICTS_INSTALL?=	manticore32-columnar
-
-# the line of Manticore (14, 31), and the builds of the libraries: plain and for AVX2 (the
-# line 32: AVX-512 too); searchd takes the one the CPU runs
-MC_LINE=	${PKGNAMESUFFIX:S/-columnar//}
-MC_BUILDS?=	plain _avx2
-PLIST_FILES=	${DATADIR_REL}/modules/lib_manticore_knn_embeddings.so
-.for l in columnar knn secondary
-.  for b in ${MC_BUILDS:S/plain//}
-PLIST_FILES+=	${DATADIR_REL}/modules/lib_manticore_${l}${b}.so
-.  endfor
-PLIST_FILES+=	${DATADIR_REL}/modules/lib_manticore_${l}.so
-.endfor
-
-# the version of the libraries (upstream sets it when it packs them; 0.0.0 in the source)
-post-patch:
-	@${REINPLACE_CMD} -e 's|^project ( columnar VERSION 0\.0\.0 )|project ( columnar VERSION ${DISTVERSION:C/-.*//} )|' \
-		${WRKSRC}/CMakeLists.txt
-
-# the config of cargo (the vendored crates) where cargo of cmake finds it: in its home
-# (it runs in the build directory, not in ${WRKSRC}); Oniguruma of azsupport alone in
-# ${WRKDIR}/azsupport (a .pc of its own)
-pre-configure:
-	@${MKDIR} ${WRKDIR}/cargo-home ${WRKDIR}/azsupport/include ${WRKDIR}/azsupport/lib ${WRKDIR}/azsupport/pc
-	@${CP} ${CARGO_DOT_DIR}/config.toml ${WRKDIR}/cargo-home/config.toml
-	@${LN} -sf ${AZSUPPORT_PREFIX}/include/oniguruma.h ${WRKDIR}/azsupport/include/
-	@${LN} -sf ${AZSUPPORT_PREFIX}/lib/libonig.so ${WRKDIR}/azsupport/lib/
-	@v=$$(${SED} -n 's/^Version: *//p' ${AZSUPPORT_PREFIX}/lib/pkgconfig/oniguruma.pc); \
-	${PRINTF} 'Name: oniguruma\nDescription: oniguruma of azsupport\nVersion: %s\nCflags: -I${WRKDIR}/azsupport/include\nLibs: -L${WRKDIR}/azsupport/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib -lonig\n' \
-		"$$v" > ${WRKDIR}/azsupport/pc/oniguruma.pc
-
-# install/strip strips the targets only: the builds with AVX and the embeddings are
-# copied files
-post-install:
-	${STRIP_CMD} ${STAGEDIR}${DATADIR}/modules/*.so
-
+.include "${.CURDIR:H}/manticore-columnar/Makefile.common"
 .include <bsd.port.mk>

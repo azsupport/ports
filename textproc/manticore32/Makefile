@@ -27,9 +27,11 @@
 # of searchd on an HTTP request whose target has no path or does not parse (8548a8d: an
 # absolute URL without a path is /, a target that does not parse answers 400, a missing
 # endpoint handled), the rest as 32.2.4.
-# A slave of textproc/manticore14 (its head says what the build is: Galera, the
-# libraries, the patches, the rc.d script with profiles, the sample, the user); here
-# what the line 32 has of its own: cctz 8ca8e32, nlohmann/json 3.12.0 (cmake/ of 32.2.5
+# The build (Galera, the libraries, the patches, the rc.d script with profiles, the sample,
+# the user): textproc/manticore/Makefile.common, which textproc/manticore14 reads too (a
+# slave of textproc/manticore14 until 07.12.2026, when every change of that port built this
+# one again; aZ, 19:43: «конечно!» on what is common in a file of its own); here what the
+# line 32 has of its own: cctz 8ca8e32, nlohmann/json 3.12.0 (cmake/ of 32.2.5
 # is that of 31.0.24), and the API of columnar from its submodule mcl (columnar 28b95bc
 # of 27.11.2026, the tag 14.5.9: the cutoff of the secondary index lost the rows of an
 # IN list of more than eight values or of a range, and let excluded rows pass;
@@ -39,7 +41,7 @@
 # the base clang 19: clang 23 -2.3%, GCC 16 -2.5% by the median (0.2% apart, within the
 # spread), and searchd of GCC 16 (libstdc++) does not link with the C++ libraries of the
 # packages, which are of clang and libc++ (Boost.Context and Boost.Filesystem, 45919701720).
-# CRoaring of both lines with the fix for clang 23 (the files/ of textproc/manticore14).
+# CRoaring of both lines with the fix for clang 23 (textproc/manticore/files).
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 DISTVERSION=	32.2.5
@@ -50,10 +52,8 @@ MC_TUPLES=	manticoresoftware:cctz:8ca8e325cb3d8a0b768f7530d0e31a907982c6d4:cctz/
 		manticoresoftware:columnar:28b95bcd4fcf1aec15a8eae237c3c9d702bbac05:mcl/mcl
 MC_COLUMNAR_ENV=
 MC_COLUMNAR_ARGS=	-DMCL_LOCAL_RUNTIME=OFF
+# the other line, and Sphinx: bin/indexer, indextool, spelldump, wordbreaker
 CONFLICTS_INSTALL=	manticore14 sphinxsearch
 
-MASTERDIR=	${.CURDIR}/../manticore14
-DESCR=		${.CURDIR}/pkg-descr
-DISTINFO_FILE=	${.CURDIR}/distinfo
-
-.include "${MASTERDIR}/Makefile"
+.include "${.CURDIR:H}/manticore/Makefile.common"
+.include <bsd.port.mk>

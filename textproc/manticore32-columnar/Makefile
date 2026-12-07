@@ -5,9 +5,11 @@
 # accessors: the rows of a chunk in a columnar scan, a slowdown, and of the secondary
 # index (28b95bc: its cutoff lost the rows of an IN list of more than eight values or of
 # a range and let excluded rows pass; aZ, 30.11.2026: taken with 32.1.15)), searchd of
-# textproc/manticore32 loads them. A slave of textproc/manticore14-columnar (its head says
-# what the build is); here what the line 32 has of its own (its embeddings, hnswlib and
-# crates are those of b5ffd362):
+# textproc/manticore32 loads them. The build: textproc/manticore-columnar/Makefile.common,
+# which textproc/manticore14-columnar reads too (a slave of it until 07.12.2026, when every
+# change of that port built this one again; aZ, 19:43: «конечно!» on what is common in a
+# file of its own); here what the line 32 has of its own (its embeddings, hnswlib and
+# crates are those of b5ffd362; its patches in files/, the distinfo and pkg-descr):
 # - hnswlib 65c9db8c; the builds of the libraries plain, _avx2 and _avx512; _avx2 at the
 #   level x86-64-v4 with the -march of the level (upstream: x86-64-v3, which searchd loads
 #   on a CPU of the level without the AVX512-VPOPCNTDQ of _avx512;
@@ -421,9 +423,5 @@ CARGO_CRATES=	accelerate-src-0.3.2 \
 		hf-hub@git+https://github.com/huggingface/hf-hub.git?rev=ac22200ea0b5af4d8c362f699be0340647b19060\#ac22200ea0b5af4d8c362f699be0340647b19060 \
 		candle-core,candle-kernels,candle-metal-kernels,candle-nn,candle-transformers,candle-ug@git+https://github.com/manticoresoftware/candle.git?rev=0051854b382cc83e2bbea3f1ce6ac6488c655695\#0051854b382cc83e2bbea3f1ce6ac6488c655695
 
-MASTERDIR=	${.CURDIR}/../manticore14-columnar
-DESCR=		${.CURDIR}/pkg-descr
-DISTINFO_FILE=	${.CURDIR}/distinfo
-PATCHDIR=	${.CURDIR}/files
-
-.include "${MASTERDIR}/Makefile"
+.include "${.CURDIR:H}/manticore-columnar/Makefile.common"
+.include <bsd.port.mk>
