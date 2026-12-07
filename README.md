@@ -47,13 +47,13 @@ default options. A production server needs more:
 | **Faster PHP** | built with GCC 16: `Zend/bench.php` and `micro_bench.php` 33–44% faster than with the clang of the base system for PHP 7.4, 36–38% for 8.3 without OPcache ([how](#the-libraries-and-programs-with-gcc)) |
 | **Fixes beyond the version** | <!--n:cves_patched-->158 CVEs closed<!--/n--> by patches on top of the releases the packages are built from; <!--n:foreign_seen-->51,595 patches<!--/n--> of <!--n:foreign_systems-->25 other systems<!--/n--> for <!--n:foreign_ports-->233 of our ports<!--/n--> (Debian, Ubuntu, Fedora and the RHEL rebuilds, SUSE, Gentoo, Alpine, Arch, Void, OpenBSD, pkgsrc and others) compared with ours |
 | **Hardened** | every port with PIE, RELRO, BIND_NOW, `_FORTIFY_SOURCE=2`, `-fstack-protector-strong` and `-fstack-clash-protection`: of the <!--n:elf_files-->2,435 ELF files<!--/n--> of the repository <!--n:relro_pct-->96%<!--/n--> have RELRO and <!--n:bind_now_pct-->91%<!--/n--> BIND_NOW, <!--n:pie_pct-->92%<!--/n--> of the programs are PIE |
-| **Tested before it is published** | a publication installs its packages as a server would and runs <!--n:test_suites-->31 test suites<!--/n-->; the one of the servers alone makes <!--n:servers_checks-->466 checks<!--/n--> (nginx with its modules and Lua, PHP, databases, mail, search, Rocket.Chat); one failure, and nothing is published |
+| **Tested before it is published** | a publication installs its packages as a server would and runs <!--n:test_suites-->32 test suites<!--/n-->; the one of the servers alone makes <!--n:servers_checks-->472 checks<!--/n--> (nginx with its modules and Lua, PHP, databases, mail, search, Rocket.Chat); one failure, and nothing is published |
 | **Watched every day** | the releases of the upstreams, the security trackers and the patches of the distributions, port by port |
 | **Its own libraries** | the libraries of the builds in `/usr/local/azsupport`, found by the run path: the packages of the official repository keep working next to them |
 | **A way back** | every publication keeps a snapshot of the whole repository (<!--n:snapshots-->the newest 31<!--/n-->), and a server goes back to one with a line of its `azsupport.conf` ([how](#a-server-and-the-repository-azsupport)) |
 | **Lighter pictures, true colours** | FFmpeg 9.1 and ImageMagick 7.1.2 on mozjpeg: at the same quality a JPEG is 6.5% smaller than with libjpeg-turbo (the median of 24 photos); the accurate DCT; thumbnails straight from the frame of a video, in its colours; a strict policy of ImageMagick and only the formats that are needed |
 
-The numbers come from <!--n:asof-->our database of the ports of 04.12.2026, the tests of the publication of 04.12.2026 and the audit of the ELF files of the packages of 04.12.2026<!--/n-->; they are counted anew with each publication and each review of the ports.
+The numbers come from <!--n:asof-->our database of the ports of 04.12.2026, the tests of the publication of 05.12.2026 and the audit of the ELF files of the packages of 04.12.2026<!--/n-->; they are counted anew with each publication and each review of the ports.
 
 ## Quick start
 
