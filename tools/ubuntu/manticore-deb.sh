@@ -18,8 +18,9 @@
 #                                       00:00, 14 kept, USR1 to searchd (tools/ubuntu/manticore/);
 #                                       /usr/local/share/licenses/manticore<line>/
 #   azsupport-manticore<line>-columnar  /usr/local/share/manticore/modules/lib_manticore_columnar,
-#                                       _secondary, _knn (each plain and _avx2) and
-#                                       _knn_embeddings; /usr/local/share/licenses/manticore<line>-columnar/
+#                                       _secondary, _knn (each plain and _avx2, the line 32
+#                                       also _avx512) and _knn_embeddings;
+#                                       /usr/local/share/licenses/manticore<line>-columnar/
 #
 # each with /usr/local/share/doc/<package>/ (VERSIONS of the build, copyright, and the
 # licences of the libraries inside its files). Every file of the stage goes into one of them
@@ -32,12 +33,15 @@
 # libraries depend on searchd of the same build (their API). Recommends: the packages of the
 # libraries that searchd and indexer load when used (libcurl: Buddy; the client of MariaDB:
 # the MySQL sources of indexer), by the sonames cmake found. The maintainer scripts and the
-# units: tools/ubuntu/manticore/. Version: that of the port (14.7.6, columnar 9.0.0) and the
-# UTC time of the build, yymmddHHMM, as revision, with ~<system> (14.7.6-2612042130~ubuntu24.04).
+# units: tools/ubuntu/manticore/. Version: that of the port (14.7.6, columnar 9.0.0; 32.1.17,
+# columnar 14.5.9) and the UTC time of the build, yymmddHHMM, as revision, with ~<system>
+# (14.7.6-2612042130~ubuntu24.04).
 #
 # Usage: sh tools/ubuntu/manticore-deb.sh <stage> <x86-64-v3|x86-64-v2> <out> <results> <system>
 #            <line> <version> <version of columnar> <CMakeCache.txt of Manticore>
 #   <system>: ubuntu24.04, ubuntu22.04, debian13 or debian12 (ID and VERSION_ID of os-release)
+# Environment: AZSUPPORT_COLUMNAR_CMAKE_ARGS, the cmake options of the columnar libraries
+# (MC_CMAKE_ARGS of the port -columnar; -DEMBEDDINGS_ONNX=OFF: said in the description)
 # Files: <out>/azsupport-manticore<line>-<rel>-amd64<v3|v2>.deb and
 # azsupport-manticore<line>-columnar-<rel>-amd64<v3|v2>.deb (rel: ubuntu24, ubuntu22, debian13,
 # debian12) and a .sha256 of each; <results>/debs.txt (dpkg-deb --info of each).
@@ -214,15 +218,28 @@ $col.
 
 Its libraries are inside the programs; built for $cputype.
 EOF
+# the builds of the libraries (the line 32 has _avx512 too), and the embeddings without ONNX
+# Runtime (the line 32: -DEMBEDDINGS_ONNX=OFF of the port)
+if [ -f "$L/share/manticore/modules/lib_manticore_columnar_avx512.so" ]; then
+    builds="each plain (built for $cputype), _avx2 and _avx512, which
+searchd takes on a CPU with AVX2 and on one with AVX-512 (F and VPOPCNTDQ)"
+else
+    builds="each plain (built for $cputype) and _avx2, which
+searchd takes on a CPU with AVX2"
+fi
+onnx=""
+case " ${AZSUPPORT_COLUMNAR_CMAKE_ARGS:-} " in
+    *" -DEMBEDDINGS_ONNX=OFF "*) onnx=" (safetensors and GGUF; no ONNX
+Runtime: a model with ONNX weights only gives an error)" ;;
+esac
 cat > "$work/col.desc" <<EOF
 The modules that searchd of $main loads from
 $F/share/manticore/modules: columnar storage (lib_manticore_columnar),
 secondary indexes (lib_manticore_secondary), vector search (lib_manticore_knn)
 and auto embeddings (lib_manticore_knn_embeddings: models of HuggingFace,
-Sentence Transformers, downloaded on first use, or the APIs of OpenAI, Voyage and
-Jina over HTTPS, with rustls), each plain (built for $cputype) and _avx2, which
-searchd takes on a CPU with AVX2: textproc/manticore$line-columnar of
-azsupport/ports.
+Sentence Transformers, downloaded on first use$onnx, or the APIs of
+OpenAI, Voyage and Jina over HTTPS, with rustls), $builds:
+textproc/manticore$line-columnar of azsupport/ports.
 EOF
 
 rc=0
