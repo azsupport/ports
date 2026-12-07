@@ -1037,7 +1037,7 @@ What it does, with the logic of poudriere:
   builds the ports again and not the world, of part 2 the world and no port) (`CPUTYPE` of the level,
   `CFLAGS=-O3 -pipe -fno-strict-aliasing`; the protections of the framework, as the base
   system of FreeBSD 15.1 has them and more (aZ, 25.11.2026): `SSP_CFLAGS=-fstack-protector-strong
-  -fstack-clash-protection`, `WITH_PIE`, `WITH_RELRO`, `WITH_BIND_NOW`, `WITH_FORTIFY`
+  -fstack-clash-protection` (in part 1: the world has it too), `WITH_PIE`, `WITH_RELRO`, `WITH_BIND_NOW`, `WITH_FORTIFY`
   (`-D_FORTIFY_SOURCE=2`), and the same flags in `tools/*-build.sh`; no `-fcf-protection`:
   FreeBSD has no CET for programs;
   `COPTFLAGS=-O3 -pipe` and `KERNCONF=az.st` for the kernel of the servers;
