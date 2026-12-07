@@ -1,4 +1,4 @@
-# Makefile.npm of net-im/rocketchat8: the npm modules the port takes from registry.npmjs.org
+# Makefile.npm of net-im/rocketchat89: the npm modules the port takes from registry.npmjs.org
 # (RC_NPM_SERVER: <name>:<version>; RC_NPM_FIX: <its directory under
 # programs/server/npm/node_modules>:<name>:<version>).
 #

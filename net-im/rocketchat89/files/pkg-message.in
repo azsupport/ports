@@ -2,11 +2,11 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 { type: install
   message: <<EOM
-Rocket.Chat 8 is in %%WWWDIR%% (owned by root), run by the rc script
-rocketchat8 as the user %%USERS%% with the environment of
-%%PREFIX%%/etc/rocketchat8.conf (its sample: rocketchat8.conf.sample):
+Rocket.Chat 8.9 is in %%WWWDIR%% (owned by root), run by the rc script
+rocketchat89 as the user %%USERS%% with the environment of
+%%PREFIX%%/etc/rocketchat89.conf (its sample: rocketchat89.conf.sample):
 NAME=value lines, not run as sh, root:wheel 600; its output goes to
-/var/log/rocketchat8.log.
+/var/log/rocketchat89.log.
 
 It needs MongoDB 8.0 (databases/mongodb80, here or on another host) as a
 replica set. In %%LOCALBASE%%/etc/mongodb.conf:
@@ -16,8 +16,8 @@ replica set. In %%LOCALBASE%%/etc/mongodb.conf:
 
 then, once mongod runs with it: mongosh --eval 'rs.initiate()'
 
-  sysrc rocketchat8_enable=YES
-  service rocketchat8 start
+  sysrc rocketchat89_enable=YES
+  service rocketchat89 start
 
 The DDP transport of uWebSockets.js (DDP_TRANSPORT=uws) has no FreeBSD
 build: the default one, sockjs, is used.

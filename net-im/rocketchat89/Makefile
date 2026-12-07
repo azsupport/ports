@@ -1,5 +1,5 @@
-# net-im/rocketchat8 of azsupport/ports (there is no official port of Rocket.Chat): the
-# server of Rocket.Chat 8 as Rocket.Chat builds it, the Meteor bundle
+# net-im/rocketchat89 of azsupport/ports (there is no official port of Rocket.Chat): the
+# server of Rocket.Chat 8.9 as Rocket.Chat builds it, the Meteor bundle
 # rocket.chat-8.9.2.tgz (aZ, 18.11.2026 13:18: «сделай ещё порт rocketchat8», as he
 # installs it on Linux: the bundle, npm install --omit=dev in programs/server), on the
 # node24 of this tree (8.9.2, as 8.9.1, is built with node 24.15.0), its database MongoDB 8.0 of
@@ -40,10 +40,14 @@
 # - LTO wherever there is one: ThinLTO for the native modules and libsodium (sharp has
 #   -flto upstream for Linux), the LTO of the Cargo.toml of pinyin; the -O3 and -march of
 #   the level for the C and C++, the target-cpu for Rust, GOAMD64 for Go;
-# - in /usr/local/www/rocketchat8, owned by root; run as the user rocketchat (UID and GID
+# - in /usr/local/www/rocketchat89, owned by root; run as the user rocketchat (UID and GID
 #   3000: files/UIDs and files/GIDs, as textproc/manticore14) by the rc script
-#   rocketchat8 (daemon(8)), with the environment of /usr/local/etc/rocketchat8.conf, the
-#   log /var/log/rocketchat8.log (aZ, 13:44: «а) ... ок»).
+#   rocketchat89 (daemon(8)), with the environment of /usr/local/etc/rocketchat89.conf, the
+#   log /var/log/rocketchat89.log (aZ, 13:44: «а) ... ок»).
+# Named net-im/rocketchat8 (package rocketchat8, rc script, rc.conf variables, files and
+# directories rocketchat8) until 07.12.2026; now the name and the line of upstream it builds,
+# as the packages of PHP and net-im/rocketchat91 (aZ, 07.12.2026 17:50: «порт rocketchat8
+# переименовываем в rocketchat89»); the move is in MOVED of this tree.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	rocketchat
@@ -54,14 +58,14 @@ MASTER_SITES=	https://cdn-download.rocket.chat/build/:bundle \
 		https://github.com/jedisct1/libsodium/releases/download/${RC_SODIUM}-RELEASE/:sodium \
 		https://github.com/libvips/libvips/releases/download/v${RC_VIPS}/:vips \
 		https://registry.npmjs.org/:npm
-PKGNAMESUFFIX=	8
+PKGNAMESUFFIX=	89
 DISTFILES=	rocket.chat-${DISTVERSION}.tgz:bundle \
 		libsodium-${RC_SODIUM}.tar.bz2:sodium \
 		vips-${RC_VIPS}.tar.xz:vips
-DIST_SUBDIR=	rocketchat8
+DIST_SUBDIR=	rocketchat89
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Team chat server (Rocket.Chat 8, of azsupport/ports)
+COMMENT=	Team chat server (Rocket.Chat 8.9, of azsupport/ports)
 WWW=		https://www.rocket.chat/ \
 		https://github.com/RocketChat/Rocket.Chat \
 		https://github.com/azsupport/ports
@@ -99,7 +103,7 @@ GH_TUPLE=	meteor:node-source-map-support:81bce1f99625e62af73338f63afcf2b44c6cfa5
 		evanw:esbuild:v0.28.1:esb1 \
 		evanw:esbuild:v0.28.2:esb2 \
 		golang:sys:c0bba94af5f8:sys
-USE_RC_SUBR=	rocketchat8
+USE_RC_SUBR=	rocketchat89
 
 WRKSRC=		${WRKDIR}/bundle
 
@@ -162,7 +166,7 @@ GROUPS=		rocketchat
 UID_FILES=	${PORTSDIR}/UIDs ${FILESDIR}/UIDs
 GID_FILES=	${PORTSDIR}/GIDs ${FILESDIR}/GIDs
 
-SUB_FILES=	pkg-message rocketchat8.conf.sample
+SUB_FILES=	pkg-message rocketchat89.conf.sample
 SUB_LIST=	USERS=${USERS} \
 		GROUPS=${GROUPS} \
 		WWWDIR=${WWWDIR}
@@ -385,7 +389,7 @@ do-build:
 		-ldflags='-s -w' -o ${WRKDIR}/esbuild-${v}.bin ./cmd/esbuild
 	${MKDIR} ${RC_NM}/${d}/bin
 	${INSTALL_PROGRAM} ${WRKDIR}/esbuild-${v}.bin ${RC_NM}/${d}/bin/esbuild
-	${PRINTF} '{\n  "name": "@esbuild/freebsd-x64",\n  "version": "%s",\n  "description": "The FreeBSD 64-bit binary for esbuild, built by net-im/rocketchat8 of azsupport/ports.",\n  "license": "MIT",\n  "preferUnplugged": true,\n  "engines": {\n    "node": ">=18"\n  },\n  "os": [\n    "freebsd"\n  ],\n  "cpu": [\n    "x64"\n  ]\n}\n' ${v} \
+	${PRINTF} '{\n  "name": "@esbuild/freebsd-x64",\n  "version": "%s",\n  "description": "The FreeBSD 64-bit binary for esbuild, built by net-im/rocketchat89 of azsupport/ports.",\n  "license": "MIT",\n  "preferUnplugged": true,\n  "engines": {\n    "node": ">=18"\n  },\n  "os": [\n    "freebsd"\n  ],\n  "cpu": [\n    "x64"\n  ]\n}\n' ${v} \
 		> ${RC_NM}/${d}/package.json
 .endfor
 	@${ECHO_MSG} "===>  libvips ${RC_VIPS}: static, for sharp"
@@ -406,7 +410,7 @@ do-build:
 	@${MKDIR} ${WRKDIR}/vips-sharp-pc
 	@l="$$(${SETENV} PKG_CONFIG_LIBDIR=${RC_VIPS_PREFIX}/libdata/pkgconfig:${WRKDIR}/base-pc:${AZSUPPORT_LIBS_PKG_CONFIG_LIBDIR} pkgconf --static --libs vips-cpp)" && \
 	c="$$(${SETENV} PKG_CONFIG_LIBDIR=${RC_VIPS_PREFIX}/libdata/pkgconfig:${WRKDIR}/base-pc:${AZSUPPORT_LIBS_PKG_CONFIG_LIBDIR} pkgconf --cflags vips-cpp)" && \
-	${PRINTF} '%s\n' 'Name: vips-cpp' 'Description: libvips of net-im/rocketchat8, static' \
+	${PRINTF} '%s\n' 'Name: vips-cpp' 'Description: libvips of net-im/rocketchat89, static' \
 		'Version: ${RC_VIPS}' \
 		"Libs: -L${LOCALBASE}/lib $$l -Wl,-rpath,${AZSUPPORT_PREFIX}/lib -Wl,-z,nodelete -Wl,--exclude-libs=ALL" \
 		"Cflags: $$c" > ${WRKDIR}/vips-sharp-pc/vips-cpp.pc && \
@@ -441,13 +445,13 @@ post-build:
 	${RM} -r ${CARGO_DOT_DIR} ${RC_NM}/@napi-rs/pinyin/Cargo.lock
 
 do-install:
-	${MKDIR} ${STAGEDIR}${WWWDIR} ${STAGEDIR}/var/db/rocketchat8
+	${MKDIR} ${STAGEDIR}${WWWDIR} ${STAGEDIR}/var/db/rocketchat89
 	cd ${WRKSRC} && ${COPYTREE_SHARE} . ${STAGEDIR}${WWWDIR}
 	cd ${STAGEDIR}${WWWDIR} && ${FIND} . -name '*.node' -type f -exec ${STRIP_CMD} {} + && \
 		${FIND} . -name '*.node' -type f -exec ${CHMOD} ${BINMODE} {} +
 	${CHMOD} ${BINMODE} ${STAGEDIR}${WWWDIR}/programs/server/npm/node_modules/@esbuild/freebsd-x64/bin/esbuild \
 		${STAGEDIR}${WWWDIR}/programs/server/npm/node_modules/@rocket.chat/apps/node_modules/@esbuild/freebsd-x64/bin/esbuild
-	${INSTALL_DATA} ${WRKDIR}/rocketchat8.conf.sample ${STAGEDIR}${PREFIX}/etc/
+	${INSTALL_DATA} ${WRKDIR}/rocketchat89.conf.sample ${STAGEDIR}${PREFIX}/etc/
 
 post-install:
 # no binary of another system (an ELF that is not of FreeBSD, Mach-O, PE)
