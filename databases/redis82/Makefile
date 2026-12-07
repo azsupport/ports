@@ -42,7 +42,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	redis
-DISTVERSION=	8.2.11
+DISTVERSION=	8.2.12
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	databases
 MASTER_SITES=	https://download.redis.io/releases/
