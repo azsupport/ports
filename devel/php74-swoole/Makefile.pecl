@@ -1,0 +1,70 @@
+# PECL swoole 4.8.13 for PHP 7.4: the archive of the tag v4.8.13 of
+# https://github.com/swoole/swoole-src on GitHub (commit 48c8a40b5059), its patches (files/)
+# and the rules of the module, which lang/php74/Makefile.ext had, for devel/php74-swoole and
+# its variants devel/php74-swoole-openssl: their Makefiles name this directory
+# (AZSUPPORT_PECL), and lang/php74/Makefile.ext includes this file. Until 07.12.2026 the
+# source was ext/swoole of the tarball of PHP of azsupport/php-src (the same commit,
+# freebsd/pecl.conf there). A new release changes this directory alone: DISTVERSION and
+# GH_TAGNAME here, distinfo, files/.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+AZSUPPORT_PECL_NAME=	swoole
+DISTVERSIONPREFIX=	v
+DISTVERSION=	4.8.13
+USE_GITHUB=	yes
+GH_ACCOUNT=	swoole
+GH_PROJECT=	swoole-src
+GH_TAGNAME=	v4.8.13
+
+# the patches of the FreeBSD ports that this port alone takes (the builds of PHP with swoole
+# inside it take files/patch-* only, as before 07.12.2026)
+EXTRA_PATCHES=	${PATCHDIR}/extra-patch-config.m4 \
+		${PATCHDIR}/extra-patch-ext-src_php__swoole__private.h \
+		${PATCHDIR}/extra-patch-include_swoole__socket.h
+
+# mysqlnd is a module here; brotli of azsupport; without OpenSSL, swoole-openssl
+# with that of the base system (ext.conf; AZSUPPORT_OPENSSL): config.m4 takes it when
+# PHP_OPENSSL (the variable of --with-openssl, none under phpize, so empty) is
+# not "no", as swoole 6.1 (lang/php81/Makefile.ext); not
+# USES=localbase:ldflags: no library of the ports
+COMMENT=	Asynchronous, concurrent, and distributed networking framework
+WWW=		https://pecl.php.net/package/swoole
+
+LICENSE=	APACHE20
+LICENSE_FILE=	${WRKSRC}/LICENSE
+
+USES+=		compiler:c11
+# C++: the base clang, not GCC (Mk/Uses/azgcc.mk)
+AZSUPPORT_GCC=		no
+USE_PHP=	hash:build pcre mysqlnd:build
+AZSUPPORT_LIBS=	libbrotlienc.so
+
+CONFIGURE_ARGS+=	--enable-swoole \
+			--enable-mysqlnd \
+			--enable-brotli \
+			--with-brotli-dir=${AZSUPPORT_PREFIX}
+.if defined(AZSUPPORT_OPENSSL)
+USES+=			ssl
+CONFIGURE_ARGS+=	--with-openssl-dir=/usr
+.else
+CONFIGURE_ENV+=		PHP_OPENSSL=no
+.endif
+
+OPTIONS_DEFINE=		CARES CURL HTTP2 JSON SOCKETS
+OPTIONS_DEFAULT=	SOCKETS
+CARES_LIB_DEPENDS=	libcares.so:dns/c-ares
+CARES_CONFIGURE_ON=	--enable-cares
+HTTP2_CONFIGURE_ON=	--enable-http2 \
+			--enable-openssl
+SOCKETS_USE=		PHP=sockets:build
+SOCKETS_DESC=		Use native php sockets extension
+SOCKETS_CONFIGURE_ON=	--enable-sockets
+CURL_LIB_DEPENDS=	libcurl.so:ftp/curl
+CURL_CONFIGURE_ON=	--enable-swoole-curl
+CURL_USE=		PHP=curl
+JSON_CONFIGURE_ON=	--enable-swoole-json
+JSON_USE=		PHP=json:build
+# backtrace() is in libexecinfo of the base system: files/patch-config.m4
+# finds it there (HAVE_EXECINFO) but does not link it, and swoole.so had
+# the symbol undefined (the load check of tools/check-php.sh)
+LDFLAGS+=	-lexecinfo

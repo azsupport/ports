@@ -1,11 +1,12 @@
-# PECL excimer of ext/excimer of the release tarball of azsupport/php-src:
-# its version there (php-src freebsd/pecl.conf)
+# PECL excimer for PHP 8.1: its version, the archive of its release on GitHub and the rules
+# of the module in Makefile.pecl, its patches in files/, distinfo here
+# (lang/php81/Makefile.ext includes Makefile.pecl: AZSUPPORT_PECL)
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
-DISTVERSION=	1.2.8
 CATEGORIES=	devel
 
 MASTERDIR=	${.CURDIR}/../../lang/php81
 
 PKGNAMESUFFIX=	-excimer
+AZSUPPORT_PECL=	php81-excimer
 
 .include "${MASTERDIR}/Makefile"

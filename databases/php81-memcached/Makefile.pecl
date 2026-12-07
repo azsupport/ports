@@ -1,0 +1,50 @@
+# PECL memcached 3.4.0 for PHP 8.1: the archive of the tag v3.4.0 of
+# https://github.com/php-memcached-dev/php-memcached on GitHub (commit ce37962769fc), its
+# patches (files/) and the rules of the module, which lang/php81/Makefile.ext had, for
+# databases/php81-memcached: their Makefiles name this directory (AZSUPPORT_PECL), and
+# lang/php81/Makefile.ext includes this file. Until 07.12.2026 the source was ext/memcached
+# of the tarball of PHP of azsupport/php-src (the same commit, freebsd/pecl.conf there). A
+# new release changes this directory alone: DISTVERSION and GH_TAGNAME here, distinfo,
+# files/.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+AZSUPPORT_PECL_NAME=	memcached
+DISTVERSIONPREFIX=	v
+DISTVERSION=	3.4.0
+USE_GITHUB=	yes
+GH_ACCOUNT=	php-memcached-dev
+GH_PROJECT=	php-memcached
+GH_TAGNAME=	v3.4.0
+
+# libmemcached of azsupport; the json serializer as the port (json is in the core);
+# not the protocol and SASL of the port (ext.conf: libmemcachedprotocol needs
+# libevent, SASL cyrus-sasl2)
+COMMENT=	PHP extension for interfacing with memcached via libmemcached library
+WWW=		https://pecl.php.net/package/memcached \
+		https://github.com/php-memcached-dev/php-memcached
+
+LICENSE=	PHP30
+LICENSE_FILE=	${WRKSRC}/LICENSE
+
+AZSUPPORT_LIBS=	libmemcached.so
+
+USE_PHP=	session:build
+
+CONFIGURE_ARGS+=--enable-memcached \
+		--enable-memcached-json \
+		--enable-memcached-session \
+		--with-libmemcached-dir=${AZSUPPORT_PREFIX} \
+		--with-zlib-dir=/usr
+
+OPTIONS_DEFINE=	IGBINARY MSGPACK SASL
+OPTIONS_DEFAULT=IGBINARY
+IGBINARY_DESC=	Binary serializer support
+MSGPACK_DESC=	MessagePack serializer support
+
+IGBINARY_CONFIGURE_ENABLE=	memcached-igbinary
+IGBINARY_USE=		PHP=igbinary:build
+MSGPACK_BUILD_DEPENDS=	${PECL_PKGNAMEPREFIX}msgpack>=0:devel/pecl-msgpack@${PHP_FLAVOR}
+MSGPACK_CONFIGURE_ENABLE=	memcached-msgpack
+MSGPACK_RUN_DEPENDS=	${PECL_PKGNAMEPREFIX}msgpack>=0:devel/pecl-msgpack@${PHP_FLAVOR}
+SASL_CONFIGURE_ENABLE=	memcached-sasl
+SASL_LIB_DEPENDS=	libsasl2.so:security/cyrus-sasl2

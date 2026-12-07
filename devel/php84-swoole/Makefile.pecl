@@ -1,0 +1,85 @@
+# PECL swoole 6.3.1 for PHP 8.4: the archive of the tag v6.3.1 of
+# https://github.com/swoole/swoole-src on GitHub (commit 16a1cec6f3f7), its patches (files/)
+# and the rules of the module, which lang/php84/Makefile.ext had, for devel/php84-swoole:
+# their Makefiles name this directory (AZSUPPORT_PECL), and lang/php84/Makefile.ext includes
+# this file. Until 07.12.2026 the source was ext/swoole of the tarball of PHP of
+# azsupport/php-src (the same commit, freebsd/pecl.conf there). A new release changes this
+# directory alone: DISTVERSION and GH_TAGNAME here, distinfo, files/.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+AZSUPPORT_PECL_NAME=	swoole
+DISTVERSIONPREFIX=	v
+DISTVERSION=	6.3.1
+USE_GITHUB=	yes
+GH_ACCOUNT=	swoole
+GH_PROJECT=	swoole-src
+GH_TAGNAME=	v6.3.1
+
+# the patches of the FreeBSD ports that this port alone takes (the builds of PHP with swoole
+# inside it take files/patch-* only, as before 07.12.2026)
+EXTRA_PATCHES=	${PATCHDIR}/extra-patch-config.m4
+
+# devel/php-swoole of 1a235373d266 (6.2.3 there), built from its
+# release on GitHub, without --enable-mysqlnd (aZ, 11.11.2026): in swoole 6.2 it only
+# makes mysqlnd a module that must be loaded (ZEND_MOD_REQUIRED) and adds a
+# line to phpinfo(); the coroutine hooks of mysqli and PDO MySQL go through
+# the streams of PHP (SWOOLE_HOOK_TCP) without it. The options BROTLI, with the
+# brotli of azsupport, and SOCKETS on (ext.conf); not USES=localbase:ldflags: no
+# library of the ports by default. Brotli and OpenSSL by pkg-config, into
+# SWOOLE_SHARED_LIBADD: not the --with-brotli-dir and --with-openssl-dir of
+# ext.conf, whose branches of config.m4 add the libraries to LIBS only, which
+# phpize does not link (swoole.so needed no libssl, libcrypto, libbrotlienc and
+# libbrotlidec). Swoole 6.2 has no --enable-openssl (OpenSSL is always in:
+# include/swoole_ssl.h includes its headers, no build without it), so not that
+# of the port either: swoole has OpenSSL always, and no variant swoole-openssl
+# (aZ, 11.11.2026: it differed only by its dependency on mysqlnd-openssl).
+# The pkg-config of the modules is that of azsupport
+# (Mk/Uses/php.mk): it searches ${AZSUPPORT_PREFIX}/lib/pkgconfig, where azsupport has no
+# OpenSSL, then /usr/libdata/pkgconfig, where FreeBSD 15 installs libssl.pc and
+# libcrypto.pc of its OpenSSL, and nothing else (PKG_CONFIG_PATH unset): never
+# an OpenSSL of the ports. Without them configure stops (PKG_CHECK_MODULES).
+# Not the options ODBC, PGSQL, FIREBIRD and SSH2 of the port (aZ, 09.11.2026):
+# each needs what is not here, so it could not be switched on:
+#   ODBC: the module odbc, which this overlay does not build;
+#   PGSQL: pdo_pgsql and the PostgreSQL client library of the ports;
+#   FIREBIRD: the Firebird client library of the ports;
+#   SSH2: libssh2 of the ports (azsupport has none).
+COMMENT=	Asynchronous, concurrent, and distributed networking framework
+WWW=		https://github.com/swoole/swoole-src
+
+LICENSE=	APACHE20
+LICENSE_FILE=	${WRKSRC}/LICENSE
+
+NOT_FOR_ARCHS=	i386 powerpc
+NOT_FOR_ARCHS_REASON=	upstream drop 32 bits support
+
+USES+=		compiler:c11 pkgconfig ssl
+# C++: the base clang, not GCC (Mk/Uses/azgcc.mk)
+AZSUPPORT_GCC=		no
+
+CONFIGURE_ARGS+=	--enable-swoole
+
+OPTIONS_DEFINE=		BROTLI CARES CURL SOCKETS ZSTD
+OPTIONS_DEFAULT=	BROTLI SOCKETS
+# swoole without its coroutine PDO SQLite (aZ, 11.11.2026: never swoole and
+# SQLite together)
+CONFIGURE_ARGS+=	--disable-swoole-sqlite
+BROTLI_CONFIGURE_OFF=	--disable-brotli
+BROTLI_CONFIGURE_ON=	--enable-brotli
+BROTLI_VARS=		AZSUPPORT_LIBS+=libbrotlienc.so
+CARES_CONFIGURE_ON=	--enable-cares
+CARES_LIB_DEPENDS=	libcares.so:dns/c-ares
+CURL_CONFIGURE_ON=	--enable-swoole-curl
+CURL_LIB_DEPENDS=	libcurl.so:ftp/curl
+CURL_USE=		PHP=curl
+SOCKETS_CONFIGURE_ON=	--enable-sockets
+SOCKETS_DESC=		Use native php sockets extension
+SOCKETS_USE=		PHP=sockets:build
+ZSTD_CONFIGURE_OFF=	--disable-zstd
+ZSTD_CONFIGURE_ON=	--enable-zstd
+ZSTD_LIB_DEPENDS=	libzstd.so:archivers/zstd
+# not files/patch-src_core_misc.cc of the port (6.2.3): in 6.2.5 already
+# backtrace() is in libexecinfo of the base system: files/patch-config.m4
+# finds it there (HAVE_EXECINFO) but does not link it, and swoole.so had
+# the symbol undefined (the load check of tools/check-php.sh)
+LDFLAGS+=	-lexecinfo

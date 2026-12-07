@@ -1,11 +1,12 @@
-# PECL memcache of ext/memcache of the release tarball of azsupport/php-src:
-# its version there (php-src freebsd/pecl.conf)
+# PECL memcache for PHP 8.2: its version, the archive of its release on GitHub and the rules
+# of the module in Makefile.pecl, its patches in files/, distinfo here
+# (lang/php82/Makefile.ext includes Makefile.pecl: AZSUPPORT_PECL)
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
-DISTVERSION=	8.6
 CATEGORIES=	databases
 
 MASTERDIR=	${.CURDIR}/../../lang/php82
 
 PKGNAMESUFFIX=	-memcache
+AZSUPPORT_PECL=	php82-memcache
 
 .include "${MASTERDIR}/Makefile"

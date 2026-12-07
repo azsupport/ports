@@ -1,12 +1,13 @@
-# PECL gearman of ext/gearman of the release tarball of azsupport/php-src:
-# its version there (php-src freebsd/pecl.conf)
+# PECL gearman for PHP 8.2: its version, the archive of its release on GitHub and the rules
+# of the module in Makefile.pecl, its patches in files/, distinfo here
+# (lang/php82/Makefile.ext includes Makefile.pecl: AZSUPPORT_PECL)
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
-DISTVERSION=	2.2.1
 CATEGORIES=	devel
 
 MASTERDIR=	${.CURDIR}/../../lang/php82
 
 PKGNAMESUFFIX=	-gearman
+AZSUPPORT_PECL=	php82-gearman
 
 # no run path /usr/local/lib, which its config.m4 adds for libgearman
 # (PHP_ADD_LIBRARY_WITH_PATH): libgearman.so of devel/libgearman is found there by

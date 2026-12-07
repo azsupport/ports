@@ -1,0 +1,61 @@
+# PECL openswoole 4.12.1 for PHP 8.4: the archive of the tag v4.12.1 of
+# https://github.com/openswoole/ext-openswoole on GitHub (commit b4a458b59e18), its patches
+# (files/) and the rules of the module, which lang/php84/Makefile.ext had, for
+# devel/php84-openswoole and its variants devel/php84-openswoole-openssl: their Makefiles
+# name this directory (AZSUPPORT_PECL), and lang/php84/Makefile.ext includes this file.
+# Until 07.12.2026 the source was ext/openswoole of the tarball of PHP of azsupport/php-src
+# (the same commit, freebsd/pecl.conf there). A new release changes this directory alone:
+# DISTVERSION and GH_TAGNAME here, distinfo, files/.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+AZSUPPORT_PECL_NAME=	openswoole
+DISTVERSIONPREFIX=	v
+DISTVERSION=	4.12.1
+USE_GITHUB=	yes
+GH_ACCOUNT=	openswoole
+GH_PROJECT=	ext-openswoole
+GH_TAGNAME=	v4.12.1
+
+# Ours (no port), as swoole. OpenSwoole is a fork of Swoole with the same
+# classes and PHP stops when both are loaded, but both install (aZ): the ini
+# comes with its line commented out, and the message of the package says why
+# and how to switch (php-src tools/build-pkg.sh). Its configure takes brotli
+# when it finds it: that of azsupport.
+COMMENT=	Asynchronous networking framework, the OpenSwoole fork of Swoole
+WWW=		https://openswoole.com/
+
+LICENSE=	APACHE20
+LICENSE_FILE=	${WRKSRC}/LICENSE
+
+USES+=		compiler:c11
+# C++: the base clang, not GCC (Mk/Uses/azgcc.mk)
+AZSUPPORT_GCC=		no
+USE_PHP=	sockets:build mysqlnd:build
+AZSUPPORT_LIBS=	libbrotlienc.so
+# its configure finds brotli by a link test only (AC_CHECK_LIB, through the -L of
+# azsupport in LDFLAGS) and has no option for its directory: the headers of azsupport too
+# (brotli/encode.h was not found for 7.4; build.yml 42519391339)
+CPPFLAGS+=	-I${AZSUPPORT_PREFIX}/include
+
+CONFIGURE_ARGS+=	--enable-openswoole \
+			--enable-sockets \
+			--enable-mysqlnd
+# without OpenSSL: its config.m4 takes it when PHP_OPENSSL (the variable of
+# --with-openssl, none under phpize, so empty) is not "no"
+.if defined(AZSUPPORT_OPENSSL)
+# openswoole-openssl: the OpenSSL of the base system
+USES+=			ssl
+CONFIGURE_ARGS+=	--with-openssl-dir=/usr
+.else
+CONFIGURE_ENV+=		PHP_OPENSSL=no
+.endif
+
+AZSUPPORT_INI_OFF=	"Off: PHP stops when openswoole.so and swoole.so are loaded" \
+		"together (pkg info -D ${PKGBASE})."
+AZSUPPORT_MSG=		"OpenSwoole is a fork of Swoole with the same classes, and PHP stops" \
+		"when openswoole.so and swoole.so are loaded together, so" \
+		"${AZSUPPORT_INI}" \
+		"comes with its line commented out. To load openswoole: comment out" \
+		"the line of swoole in ${AZSUPPORT_INI:H}/ext-*-swoole.ini," \
+		"remove the ';' before extension=${PHP_MODNAME}.so in" \
+		"${AZSUPPORT_INI}, then restart php${PHP_VER}_fpm or Apache."

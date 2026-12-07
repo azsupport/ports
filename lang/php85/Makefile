@@ -6,13 +6,17 @@
 #
 # - Source: the dated release tarball of the fork azsupport/php-src, PHP 8.5.13
 #   (the latest php-8.5 tag of php-src) with the patches of the official port,
-#   the PECL extensions in ext/ and a configure generated with them, as for 8.4
-#   (no files/patch-*, no buildconf). Of the patches the fork leaves out (php-src
+#   and a configure generated with them, as for 8.4 (no files/patch-*, no
+#   buildconf). Of the patches the fork leaves out (php-src
 #   freebsd/patches/8.5/SKIPPED), the include of ext/php_config.h in
 #   main/php_config.h (patch-configure.ac) is added in post-configure, as for
 #   8.4. No USES=bison of the official 8.5: the parsers are in the tarball
 #   (makedist), and configure asks for bison only when they are missing. A new
 #   dated release of the same version: AZSUPPORT_PHP_RELEASE and distinfo.
+# - No PECL extension (aZ, 07.12.2026): each is a port of its own archive on
+#   GitHub, a slave of this port with its Makefile.pecl, distinfo and files/
+#   (AZSUPPORT_PECL of Makefile.ext), so a new release of one builds again only
+#   its ports.
 # - OPcache is built into PHP 8.5 (upstream: always, no opcache.so), so there is
 #   no module php85-opcache: the core has it, php.conf lists it in PHP_EXT_INC,
 #   and its JIT is the default of configure (no option JIT, no capstone, as the
@@ -37,7 +41,7 @@
 #	.include "${MASTERDIR}/Makefile"
 # With PKGNAMESUFFIX defined this Makefile includes ${MASTERDIR}/Makefile.ext
 # (the rules of the modules) and ends with bsd.port.post.mk. Makefile.ext gets
-# from here PORTNAME, DISTVERSION?= (a PECL extension sets its own version first),
+# from here PORTNAME, DISTVERSION?= (the Makefile.pecl of a PECL extension sets its own),
 # PORTREVISION, CATEGORIES?=, MASTER_SITES, DISTNAME (without DISTVERSION),
 # DIST_SUBDIR, distinfo (through MASTERDIR), MAINTAINER, WWW, LICENSE, USES
 # (azgcc compiler:c11 cpe gnome pkgconfig tar:xz) and PHP_VER (85).
@@ -64,7 +68,7 @@ CPE_PRODUCT=	php
 PHP_VER=	85
 
 # the dated release of the fork: its tag freebsd-8.5-<date>-<commit>; DISTNAME
-# without DISTVERSION, which the slaves of PECL extensions set to their version
+# without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
 AZSUPPORT_PHP_RELEASE=	20261205-46bcb661
 
 # the files of this port that the ports needing it need not see (tools/build.sh),

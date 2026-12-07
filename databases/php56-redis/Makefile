@@ -1,11 +1,12 @@
-# PECL redis of ext/redis of the release tarball of azsupport/php-src:
-# its version there (php-src freebsd/pecl.conf)
+# PECL redis for PHP 5.6: its version, the archive of its release on GitHub and the rules of
+# the module in Makefile.pecl, its patches in files/, distinfo here (lang/php56/Makefile.ext
+# includes Makefile.pecl: AZSUPPORT_PECL)
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
-DISTVERSION=	4.3.0
 CATEGORIES=	databases
 
 MASTERDIR=	${.CURDIR}/../../lang/php56
 
 PKGNAMESUFFIX=	-redis
+AZSUPPORT_PECL=	php56-redis
 
 .include "${MASTERDIR}/Makefile"

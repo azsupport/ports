@@ -1,11 +1,12 @@
-# PECL ssh2 of ext/ssh2 of the release tarball of azsupport/php-src:
-# its version there (php-src freebsd/pecl.conf)
+# PECL ssh2 for PHP 5.6: its version, the archive of its release on GitHub and the rules of
+# the module in Makefile.pecl, its patches in files/, distinfo here (lang/php56/Makefile.ext
+# includes Makefile.pecl: AZSUPPORT_PECL)
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
-DISTVERSION=	0.13
 CATEGORIES=	security pear
 
 MASTERDIR=	${.CURDIR}/../../lang/php56
 
 PKGNAMESUFFIX=	-ssh2
+AZSUPPORT_PECL=	php56-ssh2
 
 .include "${MASTERDIR}/Makefile"

@@ -1,0 +1,37 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# php-src freebsd/pecl/imagick-3.8.1.patch (azsupport/php-src 34648a5), moved here with the
+# extension on 07.12.2026 (aZ: each PECL extension from an archive of its own). The builds
+# of PHP with imagick inside it apply it too (php-src tools/azsupport-ports.sh,
+# tools/config-check.sh).
+# config.m4: m4_sinclude of both places of imagemagick.m4 (07.12.2026), not the include of
+# ext/imagick/imagemagick.m4 the fork had, which this port took back with a patch-config.m4
+# of its own until then.
+Description: Build inside php-src as ext/imagick (bundled by this fork): buildconf runs in the top of the PHP tree, where m4_include of imagemagick.m4 finds no file, so config.m4 now includes ext/imagick/imagemagick.m4 there and imagemagick.m4 next to config.m4 under phpize, each where it is (m4_sinclude); and set the version that PECL packaging fills in ("@PACKAGE_VERSION@" in the git sources) to 3.8.1, for phpversion('imagick').
+Origin: azsupport
+
+--- config.m4
++++ config.m4
+@@ -11,7 +11,11 @@ if test "$ext_shared" != "yes" && test "$ext_shared" != "shared"; then
+   define('PHP_IMAGICK_STATIC', 1)
+   PHP_IMAGICK_STATIC=yes
+ fi
+-m4_include(ifdef('PHP_IMAGICK_STATIC',PHP_EXT_BUILDDIR(imagick)[/],)[imagemagick.m4])
++dnl ext/imagick/imagemagick.m4 inside php-src, where buildconf runs at the top of the tree
++dnl (a PHP with imagick inside it); imagemagick.m4 next to config.m4 under phpize (the
++dnl module alone): each build finds one of the two
++m4_sinclude([ext/imagick/imagemagick.m4])
++m4_sinclude([imagemagick.m4])
+ 
+ # This line checks that ImageMagick is available, and
+ # meets our minimum supported version. TODO change to 6.7.0
+--- php_imagick.h
++++ php_imagick.h
+@@ -25,7 +25,7 @@
+ #define PHP_IMAGICK_EXTNAME    "imagick"
+ // The version is deliberately left as 'PACKAGE_VERSION' in source code.
+ // It is only replaced with the actual version number that packaged through pecl.php.net
+-#define PHP_IMAGICK_VERSION    "@PACKAGE_VERSION@"
++#define PHP_IMAGICK_VERSION    "3.8.1"
+ #define PHP_IMAGICK_EXTNUM     30801
+ 
+ /* Import configure options when building 

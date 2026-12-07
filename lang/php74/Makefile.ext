@@ -1,7 +1,13 @@
 # The rules of the module ports of PHP 7.4: one slave port of lang/php74 per
 # module, as the FreeBSD ports do it. A slave sets CATEGORIES, MASTERDIR and
-# PKGNAMESUFFIX (-<module>; a PECL extension also DISTVERSION, its version) and
+# PKGNAMESUFFIX (-<module>; a PECL extension also AZSUPPORT_PECL) and
 # includes the Makefile of lang/php74, which includes this file.
+#
+# The PECL extensions (aZ, 07.12.2026): ports of their own archives on GitHub, their
+# versions and rules (the rules of the blocks this file had, as they were) in the
+# Makefile.pecl of their ports, their patches in files/ there (AZSUPPORT_PECL below).
+# What follows of ext/<name> of the tarball and of php-src freebsd/pecl.conf is how they
+# were built until then.
 #
 # Base: lang/php74/Makefile.ext of freebsd-ports 036685c034ba (the ports commit
 # of PHP 7.4 in php-src freebsd/targets.conf), changed only where the overlay
@@ -102,19 +108,23 @@ COMMENT=	The ${PHP_MODNAME} shared extension for php
 USES+=	php:ext,noflavors
 # openssl-legacy builds ext/openssl; <module>-openssl ext/<module> (the
 # variants with OpenSSL: AZSUPPORT_OPENSSL below)
-# (redis-lz4, redis-zstd, redis-lz4-zstd: the packages of redis, AZSUPPORT_REDIS below)
+# (redis-lz4, redis-zstd, redis-lz4-zstd: the packages of redis, AZSUPPORT_REDIS of the
+# Makefile.pecl of php74-redis)
 PHP_MODNAME=	${PKGNAMESUFFIX:S/-//:S/-legacy$//:S/-openssl$//:C/^redis-.*/redis/:C/^imagick[67]$/imagick/}
 PHP_VER=	74
 IGNORE_WITH_PHP= 72 73
 
+# The source of a module: ext/<module> of the tarball of PHP; a PECL extension has an
+# archive of its own (AZSUPPORT_PECL, below)
+.if !defined(AZSUPPORT_PECL)
 EXTSUBDIR=	${DISTNAME}/ext/${PHP_MODNAME}
 WRKSRC=		${WRKDIR}/${EXTSUBDIR}
 PATCHDIR=	${.CURDIR}/files
+EXTRACT_AFTER_ARGS?=	${EXTSUBDIR}
+.endif
 PLIST=		${NONEXISTENT}
 # Each module port has a description of its own (not that of the core)
 DESCR=		${.CURDIR}/pkg-descr
-
-EXTRACT_AFTER_ARGS?=	${EXTSUBDIR}
 
 # AZSUPPORT_LIBS (per module): the libraries of ${AZSUPPORT_PREFIX}/lib the module links
 # (Mk/Uses/php.mk links them with their run path, found by the pkg-config of azsupport)
@@ -135,16 +145,6 @@ AZSUPPORT_OPENSSL=	yes
 # the patches of the module: those of its port without OpenSSL
 PATCHDIR=	${.CURDIR:S/-openssl$//}/files
 .endif
-
-# The packages of redis (aZ, 11.11.2026): phpXY-redis without compression, and
-# phpXY-redis-lz4, phpXY-redis-zstd and phpXY-redis-lz4-zstd with the lz4 and
-# zstd of azsupport; the same files, so one of the four at a time
-AZSUPPORT_REDIS_PKGS=	redis redis-lz4 redis-zstd redis-lz4-zstd
-AZSUPPORT_REDIS=	${PKGNAMESUFFIX:S/^-//}
-AZSUPPORT_REDIS_COMMENT.redis=		without compression
-AZSUPPORT_REDIS_COMMENT.redis-lz4=	with lz4 compression
-AZSUPPORT_REDIS_COMMENT.redis-zstd=	with zstd compression
-AZSUPPORT_REDIS_COMMENT.redis-lz4-zstd=	with lz4 and zstd compression
 
 .if ${PHP_MODNAME} == "bcmath"
 CONFIGURE_ARGS+=--enable-bcmath
@@ -509,339 +509,21 @@ CONFIGURE_ENV+=	ZLIB_LIBS="-lz"
 USES+=		pkgconfig
 .endif
 
-# The PECL extensions (the rules of their ports)
-
-.if ${PHP_MODNAME} == "excimer"
-COMMENT=	Interrupting timer and a low-overhead sampling profiler
-WWW=		https://pecl.php.net/package/excimer
-
-LICENSE=	APACHE20
-LICENSE_FILE=	${WRKSRC}/LICENSE
-
-CONFIGURE_ARGS+=--enable-excimer
-.endif
-
-.if ${PHP_MODNAME} == "gearman"
-# PECL gearman (aZ, 16.11.2026), built from ext/gearman of the tarball
-# (php-src freebsd/pecl.conf: 2.2.1; the FreeBSD tree has had no port of it
-# since 30.12.2018): GearmanClient and GearmanWorker on the libgearman of
-# devel/libgearman of this tree, which takes no server on the machine
-COMMENT=	PHP extension for the Gearman job server (libgearman)
-WWW=		https://pecl.php.net/package/gearman \
-		https://github.com/php/pecl-networking-gearman
-
-LICENSE=	PHP301
-LICENSE_FILE=	${WRKSRC}/LICENSE
-
-LIB_DEPENDS+=	libgearman.so:devel/libgearman
-CONFIGURE_ARGS+=--with-gearman=${LOCALBASE}
-.endif
-
-.if ${PHP_MODNAME} == "gmagick"
-# GraphicsMagick of the overlay in ${AZSUPPORT_PREFIX} (its libraries and
-# GraphicsMagick-config, which config.m4 runs), not LIB_DEPENDS of the port;
-# not its DEPRECATED, EXPIRATION_DATE and IGNORE_WITH_PHP (for 1.1.7RC3, PHP
-# 5.6 only; 2.0.6RC1 is for PHP 7 and 8). Not with imagick in one PHP: its ini
-# comes off, and the CLI profile gmagick has it on and imagick off (aZ).
-COMMENT=	Provides a wrapper to the GraphicsMagick library
-WWW=		https://pecl.php.net/package/gmagick
-
-LICENSE=	PHP301
-LICENSE_FILE=	${WRKSRC}/LICENSE
-
-AZSUPPORT_GMAGICK_DEP=	${AZSUPPORT_PREFIX}/lib/libGraphicsMagickWand.so:graphics/GraphicsMagick
-BUILD_DEPENDS+=	${AZSUPPORT_GMAGICK_DEP}
-RUN_DEPENDS+=	${AZSUPPORT_GMAGICK_DEP}
-
-CONFIGURE_ARGS+=--with-gmagick=${AZSUPPORT_PREFIX}
-# the base clang, not GCC (Mk/Uses/azgcc.mk): its configure links -lgomp
-# when omp.h builds (omp_pause_resource_all() at shutdown), with GCC the
-# libgomp of the gcc package, a library of it at run time (with the base
-# clang the libgomp.so of the base system, its libomp)
-AZSUPPORT_GCC=		no
-
-AZSUPPORT_PROFILE=	${PREFIX}/etc/php${PHP_VER}-gmagick
-AZSUPPORT_INI_OFF=	"Off: imagick and gmagick must not be loaded into one PHP" \
-		"(GraphicsMagick and ImageMagick have the same function names):" \
-		"gmagick is on in the CLI profile gmagick, ${AZSUPPORT_PROFILE}" \
-		"(pkg info -D ${PKGBASE})."
-AZSUPPORT_MSG=		"imagick and gmagick must not be loaded into one PHP: GraphicsMagick" \
-		"and ImageMagick have the same MagickWand function names, so one" \
-		"module could call the library of the other. One of the two per" \
-		"php.ini or profile, so ${AZSUPPORT_INI}" \
-		"comes with its line commented out, and the CLI profile gmagick," \
-		"${AZSUPPORT_PROFILE}, has gmagick on and imagick off, with" \
-		"the other modules of ${AZSUPPORT_INI:H} (it follows them; made at the" \
-		"first installation by php${PHP_VER}-profile --create gmagick --follow" \
-		"--off imagick --on gmagick --cli). Run a script with it:" \
-		"  php${PHP_VER}-profile gmagick script.php" \
-		"The profile stays when ${PKGBASE} is removed; to remove it:" \
-		"  rm -r ${AZSUPPORT_PROFILE}" \
-		"To load gmagick in ${AZSUPPORT_INI:H} instead of imagick:" \
-		"comment out the line of imagick in ext-*-imagick.ini there, remove" \
-		"the ';' before extension=gmagick.so in ${AZSUPPORT_INI:T}, then" \
-		"restart php${PHP_VER}_fpm or Apache."
-AZSUPPORT_MSG_REMOVE=	"The CLI profile gmagick, ${AZSUPPORT_PROFILE}, stays; to" \
-		"remove it: rm -r ${AZSUPPORT_PROFILE}"
-.endif
-
-.if ${PHP_MODNAME} == "igbinary"
-COMMENT=	Replacement for the standard PHP serializer
-WWW=		https://pecl.php.net/package/igbinary
-
-LICENSE=	BSD3CLAUSE
-LICENSE_FILE=	${WRKSRC}/COPYING
-
-CONFIGURE_ARGS+=--enable-igbinary
-# Its session serializer
-USE_PHP=	session:build
-.endif
-
-.if ${PHP_MODNAME} == "imagick"
-# graphics/pecl-imagick-im7: ImageMagick 7, that of the overlay in
-# ${AZSUPPORT_PREFIX} (libraries, MagickWand-config) with its configuration in
-# ${LOCALBASE}/etc/ImageMagick-7
-COMMENT=	PHP wrapper to the ImageMagick/GraphicsMagick library (ImageMagick ${AZSUPPORT_IMAGICK})
-WWW=		https://pecl.php.net/package/imagick
-
-LICENSE=	PHP301
-
-CPE_VENDOR=	php
-CPE_PRODUCT=	imagick
-
-# phpXY-imagick7 on ImageMagick 7, phpXY-imagick6 on ImageMagick 6 (aZ,
-# 14.11.2026): a dependency on the package of the libraries, libimagemagick7 or
-# libimagemagick6, not on the programs (ImageMagick7, ImageMagick6 or
-# ImageMagick67, which depend on those too); the same imagick.so and ini, so the
-# two conflict
-AZSUPPORT_IMAGICK=	${PKGNAMESUFFIX:S/^-imagick//}
-.if ${AZSUPPORT_IMAGICK} == 6
-AZSUPPORT_IMAGICK_DEP=	${AZSUPPORT_PREFIX}/lib/libMagickWand-6.so:graphics/libimagemagick6
-# MagickWand-config of ImageMagick 6 there (tools/imagemagick-build.sh)
-AZSUPPORT_IMAGICK_WITH=	${AZSUPPORT_PREFIX}/libexec/ImageMagick-6
-CONFLICTS_INSTALL=	php${PHP_VER}-imagick7
-# the patches of the module: those of phpXY-imagick7
-PATCHDIR=	${.CURDIR:S/-imagick6$/-imagick7/}/files
-.else
-AZSUPPORT_IMAGICK_DEP=	${AZSUPPORT_PREFIX}/lib/libMagickWand-7.so:graphics/libimagemagick7
-AZSUPPORT_IMAGICK_WITH=	${AZSUPPORT_PREFIX}
-CONFLICTS_INSTALL=	php${PHP_VER}-imagick6
-.endif
-BUILD_DEPENDS+=	${AZSUPPORT_IMAGICK_DEP}
-RUN_DEPENDS+=	${AZSUPPORT_IMAGICK_DEP}
-
-CONFIGURE_ARGS+=--with-imagick=${AZSUPPORT_IMAGICK_WITH}
-# the base clang, not GCC (Mk/Uses/azgcc.mk): its configure links the
-# OpenMP runtime of the compiler when omp.h builds (omp_pause_resource_all()
-# at shutdown), with GCC the libgomp of the gcc package, a library of it at
-# run time (with the base clang the libomp of the base system)
-AZSUPPORT_GCC=		no
-.endif
-
-.if ${PHP_MODNAME} == "mcrypt"
-# libmcrypt of azsupport, without libltdl
-COMMENT=	PHP extension for mcrypt, removed in PHP 7.2
-WWW=		https://pecl.php.net/package/mcrypt
-
-LICENSE=	PHP301
-
-AZSUPPORT_LIBS=	libmcrypt.so
-CONFIGURE_ARGS+=--with-mcrypt=${AZSUPPORT_PREFIX}
-# not the post-patch of the port (1.0.5): 1.0.9 ends RETURN_FALSE/TRUE with ;
-.endif
-
-.if ${PHP_MODNAME} == "memcache"
-# Not the USES=dos2unix and USE_CSTD=gnu89 of the port: they were for its 8.0
-COMMENT=	Memcached extension
-WWW=		https://github.com/websupport-sk/pecl-memcache
-
-LICENSE=	PHP30
-LICENSE_FILE=	${WRKSRC}/LICENSE
-
-USE_PHP=	session:build zlib:build
-
-CONFIGURE_ARGS+=--enable-memcache \
-		--with-zlib-dir=/usr
-.endif
-
-.if ${PHP_MODNAME} == "memcached"
-# libmemcached of azsupport; the json serializer as the port (it needs php74-json);
-# not the protocol and SASL of the port (ext.conf: libmemcachedprotocol needs
-# libevent, SASL cyrus-sasl2)
-COMMENT=	PHP extension for interfacing with memcached via libmemcached library
-WWW=		https://pecl.php.net/package/memcached
-
-LICENSE=	PHP30
-LICENSE_FILE=	${WRKSRC}/LICENSE
-
-AZSUPPORT_LIBS=	libmemcached.so
-
-USE_PHP=	json:build session:build
-
-CONFIGURE_ARGS+=--enable-memcached \
-		--enable-memcached-json \
-		--enable-memcached-session \
-		--with-libmemcached-dir=${AZSUPPORT_PREFIX} \
-		--with-zlib-dir=/usr
-
-OPTIONS_DEFINE=	IGBINARY MSGPACK SASL
-OPTIONS_DEFAULT=IGBINARY
-IGBINARY_DESC=	Binary serializer support
-MSGPACK_DESC=	MessagePack serializer support
-
-IGBINARY_CONFIGURE_ENABLE=	memcached-igbinary
-IGBINARY_USE=		PHP=igbinary:build
-MSGPACK_BUILD_DEPENDS=	${PECL_PKGNAMEPREFIX}msgpack>=0:devel/pecl-msgpack@${PHP_FLAVOR}
-MSGPACK_CONFIGURE_ENABLE=	memcached-msgpack
-MSGPACK_RUN_DEPENDS=	${PECL_PKGNAMEPREFIX}msgpack>=0:devel/pecl-msgpack@${PHP_FLAVOR}
-SASL_CONFIGURE_ENABLE=	memcached-sasl
-SASL_LIB_DEPENDS=	libsasl2.so:security/cyrus-sasl2
-.endif
-
-.if ${PHP_MODNAME} == "redis"
-# not with zstd always but as four packages (aZ, 11.11.2026: AZSUPPORT_REDIS above):
-# without compression, lz4, zstd, lz4 and zstd, with liblz4 and libzstd of azsupport;
-# IGBINARY on (ext.conf); json: the json serializer of redis is on by default
-COMMENT=	Extension to access Redis, ${AZSUPPORT_REDIS_COMMENT.${AZSUPPORT_REDIS}}
-WWW=		https://pecl.php.net/package/redis
-
-LICENSE=	PHP301
-# LICENSE in 6.3.0 (COPYING in 5.3.7 of the port)
-LICENSE_FILE=	${WRKSRC}/LICENSE
-
-USE_PHP=	hash:build json:build session:build
-
-CONFIGURE_ARGS+=--enable-redis
-.  if ${AZSUPPORT_REDIS:M*-lz4*}
-CONFIGURE_ARGS+=--enable-redis-lz4 \
-		--with-liblz4=${AZSUPPORT_PREFIX}
-AZSUPPORT_LIBS+=	liblz4.so
-.  endif
-.  if ${AZSUPPORT_REDIS:M*-zstd}
-CONFIGURE_ARGS+=--enable-redis-zstd \
-		--with-libzstd=${AZSUPPORT_PREFIX}
-AZSUPPORT_LIBS+=	libzstd.so
-.  endif
-CONFLICTS_INSTALL=	${AZSUPPORT_REDIS_PKGS:N${AZSUPPORT_REDIS}:S/^/php${PHP_VER}-/}
-
-OPTIONS_DEFINE=	IGBINARY
-OPTIONS_DEFAULT=IGBINARY
-IGBINARY_DESC=	Build with Igbinary serializer
-
-IGBINARY_USE=			PHP=igbinary:build
-IGBINARY_CONFIGURE_ENABLE=	redis-igbinary
-.endif
-
-.if ${PHP_MODNAME} == "ssh2"
-# security/pecl-ssh2 (1.3.1 at the ports commit of azsupport/azsupport) with the libssh2
-# of azsupport (aZ, 10.11.2026) instead of security/libssh2; ext/ssh2 of the
-# tarball is 1.4.1, the last release for PHP 7 (php-src freebsd/pecl.conf).
-# Not the post-patch of the port, which makes $SSH2_DIR/lib of config.m4
-# $SSH2_DIR/$PHP_LIBDIR: that is lib here as well
-COMMENT=	PECL extension to the libssh2 library
-WWW=		https://pecl.php.net/package/ssh2 \
-		https://github.com/php/pecl-networking-ssh2
-
-LICENSE=	PHP301
-LICENSE_FILE=	${WRKSRC}/LICENSE
-
-AZSUPPORT_LIBS=	libssh2.so
-CONFIGURE_ARGS+=--with-ssh2=${AZSUPPORT_PREFIX}
-.endif
-
-.if ${PHP_MODNAME} == "swoole"
-# mysqlnd is a module here; brotli of azsupport; without OpenSSL, swoole-openssl
-# with that of the base system (ext.conf; AZSUPPORT_OPENSSL): config.m4 takes it when
-# PHP_OPENSSL (the variable of --with-openssl, none under phpize, so empty) is
-# not "no", as swoole 6.1 (lang/php81/Makefile.ext); not
-# USES=localbase:ldflags: no library of the ports
-COMMENT=	Asynchronous, concurrent, and distributed networking framework
-WWW=		https://pecl.php.net/package/swoole
-
-LICENSE=	APACHE20
-LICENSE_FILE=	${WRKSRC}/LICENSE
-
-USES+=		compiler:c11
-# C++: the base clang, not GCC (Mk/Uses/azgcc.mk)
-AZSUPPORT_GCC=		no
-USE_PHP=	hash:build pcre mysqlnd:build
-AZSUPPORT_LIBS=	libbrotlienc.so
-
-CONFIGURE_ARGS+=	--enable-swoole \
-			--enable-mysqlnd \
-			--enable-brotli \
-			--with-brotli-dir=${AZSUPPORT_PREFIX}
-.  if defined(AZSUPPORT_OPENSSL)
-USES+=			ssl
-CONFIGURE_ARGS+=	--with-openssl-dir=/usr
-.  else
-CONFIGURE_ENV+=		PHP_OPENSSL=no
-.  endif
-
-OPTIONS_DEFINE=		CARES CURL HTTP2 JSON SOCKETS
-OPTIONS_DEFAULT=	SOCKETS
-CARES_LIB_DEPENDS=	libcares.so:dns/c-ares
-CARES_CONFIGURE_ON=	--enable-cares
-HTTP2_CONFIGURE_ON=	--enable-http2 \
-			--enable-openssl
-SOCKETS_USE=		PHP=sockets:build
-SOCKETS_DESC=		Use native php sockets extension
-SOCKETS_CONFIGURE_ON=	--enable-sockets
-CURL_LIB_DEPENDS=	libcurl.so:ftp/curl
-CURL_CONFIGURE_ON=	--enable-swoole-curl
-CURL_USE=		PHP=curl
-JSON_CONFIGURE_ON=	--enable-swoole-json
-JSON_USE=		PHP=json:build
-# backtrace() is in libexecinfo of the base system: files/patch-config.m4
-# finds it there (HAVE_EXECINFO) but does not link it, and swoole.so had
-# the symbol undefined (the load check of tools/check-php.sh)
-LDFLAGS+=	-lexecinfo
-.endif
-
-.if ${PHP_MODNAME} == "openswoole"
-# Ours (no port), as swoole. OpenSwoole is a fork of Swoole with the same
-# classes and PHP stops when both are loaded, but both install (aZ): the ini
-# comes with its line commented out, and the message of the package says why
-# and how to switch (php-src tools/build-pkg.sh). Its configure takes brotli
-# when it finds it: that of azsupport.
-COMMENT=	Asynchronous networking framework, the OpenSwoole fork of Swoole
-WWW=		https://openswoole.com/
-
-LICENSE=	APACHE20
-LICENSE_FILE=	${WRKSRC}/LICENSE
-
-USES+=		compiler:c11
-# C++: the base clang, not GCC (Mk/Uses/azgcc.mk)
-AZSUPPORT_GCC=		no
-USE_PHP=	sockets:build mysqlnd:build
-AZSUPPORT_LIBS=	libbrotlienc.so
-# its configure finds brotli by a link test only (AC_CHECK_LIB, through the -L of
-# azsupport in LDFLAGS) and has no option for its directory: the headers of azsupport too
-# (brotli/encode.h was not found; build.yml 42519391339)
-CPPFLAGS+=	-I${AZSUPPORT_PREFIX}/include
-
-CONFIGURE_ARGS+=	--enable-openswoole \
-			--enable-sockets \
-			--enable-mysqlnd
-# without OpenSSL: its config.m4 takes it when PHP_OPENSSL (the variable of
-# --with-openssl, none under phpize, so empty) is not "no"
-.  if defined(AZSUPPORT_OPENSSL)
-# openswoole-openssl: the OpenSSL of the base system
-USES+=			ssl
-CONFIGURE_ARGS+=	--with-openssl-dir=/usr
-.  else
-CONFIGURE_ENV+=		PHP_OPENSSL=no
-.  endif
-
-AZSUPPORT_INI_OFF=	"Off: PHP stops when openswoole.so and swoole.so are loaded" \
-		"together (pkg info -D ${PKGBASE})."
-AZSUPPORT_MSG=		"OpenSwoole is a fork of Swoole with the same classes, and PHP stops" \
-		"when openswoole.so and swoole.so are loaded together, so" \
-		"${AZSUPPORT_INI}" \
-		"comes with its line commented out. To load openswoole: comment out" \
-		"the line of swoole in ${AZSUPPORT_INI:H}/ext-*-swoole.ini," \
-		"remove the ';' before extension=${PHP_MODNAME}.so in" \
-		"${AZSUPPORT_INI}, then restart php${PHP_VER}_fpm or Apache."
+# The PECL extensions (aZ, 07.12.2026: each from an archive of its own, not ext/<name> of
+# the tarball of PHP, so that a new release of one changes its ports alone, and neither this
+# file nor the tarball): the port, or the one its variant names, AZSUPPORT_PECL (a directory
+# of the category of the slave: php74-redis for php74-redis-lz4), has Makefile.pecl (the
+# version, the archive on GitHub, the rules of the module), distinfo and files/: patch-*,
+# the patches of the extension for every build of it (php-src tools/azsupport-ports.sh and
+# tools/config-check.sh take them too, for the builds of PHP with the extension inside),
+# extra-patch-* for this port alone (its EXTRA_PATCHES). Not the DIST_SUBDIR php of the
+# core: the files of GitHub have the names of the official ports (databases/php-redis).
+.if defined(AZSUPPORT_PECL)
+.undef MASTER_SITES
+.undef DIST_SUBDIR
+DISTINFO_FILE=	${.CURDIR:H}/${AZSUPPORT_PECL}/distinfo
+PATCHDIR=	${.CURDIR:H}/${AZSUPPORT_PECL}/files
+.include "${.CURDIR:H}/${AZSUPPORT_PECL}/Makefile.pecl"
 .endif
 
 # The variants with OpenSSL (AZSUPPORT_OPENSSL above): one of the two per module
@@ -946,13 +628,6 @@ CONFIGURE_ARGS+=--disable-mbregex
 post-extract:
 	@${MKDIR} ${WRKSRC}/ext/xml
 	@${CP} ${WRKSRC}/expat_compat.h ${WRKSRC}/ext/xml
-.endif
-
-.if ${PHP_MODNAME} == "igbinary"
-post-patch:
-# Install the real header files
-	@${CP} ${WRKSRC}/src/php7/igbinary.h ${WRKSRC}/igbinary.h
-	@${CP} ${WRKSRC}/src/php7/php_igbinary.h ${WRKSRC}/php_igbinary.h
 .endif
 
 # The ini of the module installed (by ${PHP_EXT_INI_FILE}, an .ini.sample, and

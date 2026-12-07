@@ -1,0 +1,32 @@
+# PECL igbinary 3.2.16 for PHP 7.4: the archive of the tag 3.2.16 of
+# https://github.com/igbinary/igbinary on GitHub (commit 8326f6a69ebb), its patches (files/)
+# and the rules of the module, which lang/php74/Makefile.ext had, for
+# converters/php74-igbinary: their Makefiles name this directory (AZSUPPORT_PECL), and
+# lang/php74/Makefile.ext includes this file. Until 07.12.2026 the source was ext/igbinary
+# of the tarball of PHP of azsupport/php-src (the same commit, freebsd/pecl.conf there). A
+# new release changes this directory alone: DISTVERSION and GH_TAGNAME here, distinfo,
+# files/.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+AZSUPPORT_PECL_NAME=	igbinary
+DISTVERSION=	3.2.16
+USE_GITHUB=	yes
+GH_ACCOUNT=	igbinary
+GH_PROJECT=	igbinary
+GH_TAGNAME=	3.2.16
+
+COMMENT=	Replacement for the standard PHP serializer
+WWW=		https://pecl.php.net/package/igbinary
+
+LICENSE=	BSD3CLAUSE
+LICENSE_FILE=	${WRKSRC}/COPYING
+
+CONFIGURE_ARGS+=--enable-igbinary
+# Its session serializer
+USE_PHP=	session:build
+
+# the headers of src/php7 (src/php5 for 5.6) where the module installs its headers
+post-patch:
+# Install the real header files
+	@${CP} ${WRKSRC}/src/php7/igbinary.h ${WRKSRC}/igbinary.h
+	@${CP} ${WRKSRC}/src/php7/php_igbinary.h ${WRKSRC}/php_igbinary.h
