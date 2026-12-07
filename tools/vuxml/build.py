@@ -961,7 +961,9 @@ class Builder:
                 for fname in p["names"]:
                     al = list(self.alias_of.get(fname, [])) + [(a, w) for pat, a, w in self.alias_globs if matches(pat, fname)]
                     for a, w in al:
-                        if a in named or any(x[0] == a for x in extra):
+                        # also when the entry names ours itself: its ranges and those of the name of
+                        # FreeBSD both apply (never fewer)
+                        if any(x[0] == a and x[1] is p for x in extra):
                             continue
                         self.alias_seen.setdefault(a, set()).add(fname)
                         ivs, kinds, why, short, first, problems = self.target(
@@ -991,7 +993,7 @@ class Builder:
                     for k in kinds:
                         counts[k] += 1
                     self.changes.append({"vid": e["vid"], "topic": e["topic"], "package": n, "kind": "+".join(kinds),
-                                         "first": self.firsts.get((e["vid"], n)),
+                                         "ivs": ivs, "first": self.firsts.get((e["vid"], n)),
                                          "escape": self.escape_of.get((e["vid"], n), []),
                                          "bounds": [v for r in p["ranges"] for _op, v in r],
                                          "before": show_ranges([Iv.of(r) for r in p["ranges"]]),
@@ -1003,7 +1005,7 @@ class Builder:
                 if first:
                     self.firsts[(e["vid"], a)] = first
                 self.changes.append({"vid": e["vid"], "topic": e["topic"], "package": a, "kind": "+".join(kinds),
-                                     "first": first, "from": p["names"],
+                                     "ivs": ivs, "first": first, "from": p["names"],
                                      "escape": self.escape_of.get((e["vid"], a), []) if a != "azsupport" else [],
                                      "bounds": [v for r in p["ranges"] for _op, v in r],
                                      "before": "(%s) %s" % (", ".join(p["names"]), show_ranges([Iv.of(r) for r in p["ranges"]])),
@@ -1200,6 +1202,11 @@ def synthetic(f):
     return vulns
 
 
+def bundled_vids(changes, name, v):
+    return {c["vid"] for c in changes if c["package"] == name and "bundled" in c["kind"] and
+            any(iv.has(v) for iv in c.get("ivs", []))}
+
+
 def synthetic_more(b):
     """Synthetic entries for the libraries bundled in azsupport (one of a library whose version
     changed among the known builds, one that every build has in range, one that none has) and for
@@ -1328,6 +1335,9 @@ def main():
     for name, f in sorted(b.db.formats.items()):
         for v, o in cases_for_format(f, b.entries):
             g, ad = gone_added(name, v)
+            # a made-up version of azsupport: the vids of our blocks of its libraries that have it
+            # (their own cases are the real builds against the original, below)
+            ad |= bundled_vids(b.changes, name, v)
             cases.append(("published", name, v, ["%s-%s" % (name, o)] + ["%s-%s" % (x, o) for x in sources(name)],
                           g, f.split, ad))
     for c in b.changes:
@@ -1382,7 +1392,8 @@ def main():
                 for v, o in cases_for_format(f, sentries):
                     if (name, v) not in seen:
                         seen.add((name, v))
-                        fh.write("selftest\t%s\t%s\t%s-%s\t-\t%s\t-\n" % (name, v, name, o, f.split))
+                        ad = ",".join(sorted(bundled_vids(sb.changes, name, v))) or "-"
+                        fh.write("selftest\t%s\t%s\t%s-%s\t-\t%s\t%s\n" % (name, v, name, o, f.split, ad))
             # the builds of azsupport (both formats) against the synthetic entries of their libraries,
             # and the alias flagged past a revision
             sfmt = sb.db.formats.get("azsupport")
