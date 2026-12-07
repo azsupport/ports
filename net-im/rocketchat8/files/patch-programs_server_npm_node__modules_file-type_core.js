@@ -1,3 +1,4 @@
+# From file-type 21.3.1 (its check of GHSA-5v7r-6r5c-r473). Distributed by aZsupport.com, https://azsupport.com
 --- programs/server/npm/node_modules/file-type/core.js.orig
 +++ programs/server/npm/node_modules/file-type/core.js
 @@ -1076,6 +1076,11 @@
