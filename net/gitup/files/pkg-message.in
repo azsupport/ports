@@ -1,0 +1,13 @@
+[
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+{ type: install
+  message: <<EOD
+To use gitup,
+
+%%PREFIX%%/etc/gitup.conf
+
+must be edited. Refer to gitup.conf(5) for further details and/or follow
+%%PREFIX%%/etc/gitup.conf.sample as an example.
+EOD
+}
+]

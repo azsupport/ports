@@ -22,6 +22,10 @@ USE_PHP=	bz2 ctype filter gd iconv mbstring session xml xmlwriter zip zlib
 .if ${PHP_VER} == 74
 USE_PHP+=	json
 .endif
+# config.inc.php.sample and the message of the official port, with the line of
+# aZsupport.com: files/ of this directory, also for the slaves (identical but for that
+# line)
+FILESDIR=	${.CURDIR:H}/phpmyadmin5/files
 
 # The fixes of the vulnerabilities of vuxml e6b90d23-d49d-11f1-bae2-3497f65b111b
 # (30.10.2026), which no release of phpMyAdmin has (aZ, 26.11.2026), on the files of

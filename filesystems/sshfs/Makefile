@@ -18,6 +18,9 @@
 AZSUPPORT_OFFICIAL=	filesystems/sshfs
 EXTRA_PATCHES=	${.CURDIR}/files/patch-sshfs.c
 LDFLAGS+=	-L${AZSUPPORT_PREFIX}/lib
+# the message of the official port, with the line of aZsupport.com: pkg-message here
+# (identical but for that line)
+PKGMESSAGE=	${.CURDIR}/pkg-message
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
 

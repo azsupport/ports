@@ -22,5 +22,8 @@ AZSUPPORT_OFFICIAL=	emulators/virtualbox-ose-kmod-72
 OPTIONS_SLAVE=	VIMAGE
 OPTIONS_EXCLUDE=	DEBUG INVARIANTS
 .MAKEFLAGS:	PATCHDIR=${PORTSDIR:U/usr/ports}/emulators/virtualbox-ose-72/files
+# the rc.d script vboxnet and the message of the official port, with the line of
+# aZsupport.com: files/ here (identical but for that line)
+FILESDIR=	${.CURDIR}/files
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"

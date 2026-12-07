@@ -1,0 +1,8 @@
+[
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+{ type: install
+  message: <<EOM
+Don't forget to check out the FAQ at http://www.stunnel.org/
+EOM
+}
+]

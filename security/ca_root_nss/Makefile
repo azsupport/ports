@@ -7,5 +7,9 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	security/ca_root_nss
+# the scripts pkg-install and pkg-deinstall and the message of the official port, and
+# its MAca-bundle.pl, which makes the bundle, with the line of aZsupport.com: files/
+# here (identical but for that line)
+FILESDIR=	${.CURDIR}/files
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"

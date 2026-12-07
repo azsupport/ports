@@ -46,6 +46,11 @@ FLAVOR=		nox11
 AZSUPPORT_OFFICIAL=	emulators/virtualbox-ose-72
 OPTIONS_SLAVE=	AIO TPM UDPTUNNEL VNC
 OPTIONS_EXCLUDE_amd64=	PYTHON R0LOGGING VBOXIMG VDE WEBSERVICE
+# the rc.d scripts vboxheadless and vboxwatchdog and the message of the official port,
+# with the line of aZsupport.com: files/ here (identical but for that line); not its
+# vboxinit and vboxwebsrv (WEBSERVICE) nor virtualbox.desktop (QT6), off here; the
+# patches stay those of the official port (PATCHDIR)
+FILESDIR=	${.CURDIR}/files
 .MAKEFLAGS:	LIB_DEPENDS="libcurl.so:ftp/curl libogg.so:audio/libogg \
 		libvorbis.so:audio/libvorbis libvorbisenc.so:audio/libvorbis \
 		libvpx.so:multimedia/libvpx libtpms.so:sysutils/libtpms \

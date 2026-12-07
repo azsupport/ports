@@ -4,5 +4,8 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	sysutils/cpu-microcode-rc
+# the rc.d script microcode_update and the message of the official port, with the line
+# of aZsupport.com: files/ here (identical but for that line)
+FILESDIR=	${.CURDIR}/files
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
