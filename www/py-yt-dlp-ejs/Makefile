@@ -20,7 +20,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	yt-dlp-ejs
-DISTVERSION=	0.8.0
+DISTVERSION=	0.9.0
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	www
 MASTER_SITES=	PYPI
