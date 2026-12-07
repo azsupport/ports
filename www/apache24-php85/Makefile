@@ -1,9 +1,11 @@
 # The Apache module of PHP 8.5 of azsupport/php-src: the official www/mod_php85 of
-# freebsd-ports b786be424cfd, as www/mod_php84 of this tree. The module is
+# freebsd-ports b786be424cfd, as www/apache24-php84 of this tree. The module is
 # libphp85.so (see lang/php85/Makefile), so it conflicts with no module of PHP of
 # another version, only with the official
 # mod_php85 (the same files: CONFLICTS_INSTALL). PHP_PORT for the WARNING of the
-# master, as mod_php74.
+# master, as www/apache24-php74.
+# The directory was www/mod_php85 until 07.12.2026, named now as its package, apache24-php85
+# (aZ, 07.12.2026 19:21; MOVED), as the package was on 22.11.2026 (below).
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 CATEGORIES=	www devel

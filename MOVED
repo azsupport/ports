@@ -26,3 +26,10 @@ emulators/virtualbox-ose-kmod-72|emulators/virtualbox72-kmod|2026-12-07|Renamed:
 emulators/virtualbox-ose-additions-72|emulators/virtualbox72-additions|2026-12-07|Renamed: the directory with the name of the package, virtualbox72-additions
 textproc/elasticsearch6|textproc/elasticsearch68|2026-12-07|Named after the line of Elasticsearch it builds, 6.8: the package elasticsearch68; the service elasticsearch, its user, group and paths as they were
 textproc/kibana6|textproc/kibana68|2026-12-07|Named after the line of Kibana it builds, 6.8: the package kibana68; the service kibana, its user, group and paths (www/kibana6) as they were
+www/mod_php56|www/apache24-php56|2026-12-07|Renamed: the directory with the name of the package, apache24-php56
+www/mod_php74|www/apache24-php74|2026-12-07|Renamed: the directory with the name of the package, apache24-php74
+www/mod_php81|www/apache24-php81|2026-12-07|Renamed: the directory with the name of the package, apache24-php81
+www/mod_php82|www/apache24-php82|2026-12-07|Renamed: the directory with the name of the package, apache24-php82
+www/mod_php83|www/apache24-php83|2026-12-07|Renamed: the directory with the name of the package, apache24-php83
+www/mod_php84|www/apache24-php84|2026-12-07|Renamed: the directory with the name of the package, apache24-php84
+www/mod_php85|www/apache24-php85|2026-12-07|Renamed: the directory with the name of the package, apache24-php85

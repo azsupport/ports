@@ -1,8 +1,10 @@
 # The Apache module of PHP 5.6 of azsupport/php-src: the official www/mod_php56 of
 # freebsd-ports d2c06ef5efae with the idioms of the framework of f16b6dd (AP2FILTER by
-# option helpers, as www/mod_php74). The module is libphp56.so (see
+# option helpers, as www/apache24-php74). The module is libphp56.so (see
 # lang/php56/Makefile), so it conflicts with no module of PHP of another version, only
 # with the official mod_php56 (the same files: CONFLICTS_INSTALL).
+# The directory was www/mod_php56 until 07.12.2026, named now as its package, apache24-php56
+# (aZ, 07.12.2026 19:21; MOVED), as the package was on 22.11.2026 (below).
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 CATEGORIES=	www devel

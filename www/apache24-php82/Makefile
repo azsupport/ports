@@ -2,7 +2,9 @@
 # freebsd-ports 438e512499a9. The module is libphp82.so (see lang/php82/Makefile), so
 # it conflicts with no module of PHP of another version, only with the official
 # mod_php82 (the same files: CONFLICTS_INSTALL). PHP_PORT for the WARNING of the
-# master, as mod_php74.
+# master, as www/apache24-php74.
+# The directory was www/mod_php82 until 07.12.2026, named now as its package, apache24-php82
+# (aZ, 07.12.2026 19:21; MOVED), as the package was on 22.11.2026 (below).
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 CATEGORIES=	www devel
