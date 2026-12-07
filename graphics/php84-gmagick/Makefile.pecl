@@ -1,0 +1,61 @@
+# PECL gmagick 2.0.6RC1 for PHP 8.4: the archive of the commit (no tag) of
+# https://github.com/vitoc/gmagick on GitHub (commit 2936e731e964), its patches (files/) and
+# the rules of the module, which lang/php84/Makefile.ext had, for graphics/php84-gmagick:
+# their Makefiles name this directory (AZSUPPORT_PECL), and lang/php84/Makefile.ext includes
+# this file. Until 07.12.2026 the source was ext/gmagick of the tarball of PHP of
+# azsupport/php-src (the same commit, freebsd/pecl.conf there). A new release changes this
+# directory alone: DISTVERSION and GH_TAGNAME here, distinfo, files/.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+AZSUPPORT_PECL_NAME=	gmagick
+DISTVERSION=	2.0.6RC1
+USE_GITHUB=	yes
+GH_ACCOUNT=	vitoc
+GH_PROJECT=	gmagick
+GH_TAGNAME=	2936e731e964719d84995a1e64722de5c5c0ee48
+
+# GraphicsMagick of the overlay in ${AZSUPPORT_PREFIX} (its libraries and
+# GraphicsMagick-config, which config.m4 runs), not LIB_DEPENDS of the port;
+# not its DEPRECATED, EXPIRATION_DATE and IGNORE_WITH_PHP (for 1.1.7RC3, PHP
+# 5.6 only; 2.0.6RC1 is for PHP 7 and 8). Not with imagick in one PHP: its ini
+# comes off, and the CLI profile gmagick has it on and imagick off (aZ).
+COMMENT=	Provides a wrapper to the GraphicsMagick library
+WWW=		https://pecl.php.net/package/gmagick
+
+LICENSE=	PHP301
+LICENSE_FILE=	${WRKSRC}/LICENSE
+
+AZSUPPORT_GMAGICK_DEP=	${AZSUPPORT_PREFIX}/lib/libGraphicsMagickWand.so:graphics/GraphicsMagick
+BUILD_DEPENDS+=	${AZSUPPORT_GMAGICK_DEP}
+RUN_DEPENDS+=	${AZSUPPORT_GMAGICK_DEP}
+
+CONFIGURE_ARGS+=--with-gmagick=${AZSUPPORT_PREFIX}
+# the base clang, not GCC (Mk/Uses/azgcc.mk): its configure links -lgomp
+# when omp.h builds (omp_pause_resource_all() at shutdown), with GCC the
+# libgomp of the gcc package, a library of it at run time (with the base
+# clang the libgomp.so of the base system, its libomp)
+AZSUPPORT_GCC=		no
+
+AZSUPPORT_PROFILE=	${PREFIX}/etc/php${PHP_VER}-gmagick
+AZSUPPORT_INI_OFF=	"Off: imagick and gmagick must not be loaded into one PHP" \
+		"(GraphicsMagick and ImageMagick have the same function names):" \
+		"gmagick is on in the CLI profile gmagick, ${AZSUPPORT_PROFILE}" \
+		"(pkg info -D ${PKGBASE})."
+AZSUPPORT_MSG=		"imagick and gmagick must not be loaded into one PHP: GraphicsMagick" \
+		"and ImageMagick have the same MagickWand function names, so one" \
+		"module could call the library of the other. One of the two per" \
+		"php.ini or profile, so ${AZSUPPORT_INI}" \
+		"comes with its line commented out, and the CLI profile gmagick," \
+		"${AZSUPPORT_PROFILE}, has gmagick on and imagick off, with" \
+		"the other modules of ${AZSUPPORT_INI:H} (it follows them; made at the" \
+		"first installation by php${PHP_VER}-profile --create gmagick --follow" \
+		"--off imagick --on gmagick --cli). Run a script with it:" \
+		"  php${PHP_VER}-profile gmagick script.php" \
+		"The profile stays when ${PKGBASE} is removed; to remove it:" \
+		"  rm -r ${AZSUPPORT_PROFILE}" \
+		"To load gmagick in ${AZSUPPORT_INI:H} instead of imagick:" \
+		"comment out the line of imagick in ext-*-imagick.ini there, remove" \
+		"the ';' before extension=gmagick.so in ${AZSUPPORT_INI:T}, then" \
+		"restart php${PHP_VER}_fpm or Apache."
+AZSUPPORT_MSG_REMOVE=	"The CLI profile gmagick, ${AZSUPPORT_PROFILE}, stays; to" \
+		"remove it: rm -r ${AZSUPPORT_PROFILE}"

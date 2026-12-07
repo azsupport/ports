@@ -1,11 +1,12 @@
-# PECL imagick (on ImageMagick 6, libimagemagick6) of ext/imagick of the release tarball of azsupport/php-src:
-# its version there (php-src freebsd/pecl.conf)
+# PECL imagick for PHP 7.4, on ImageMagick 6 (libimagemagick6): the version, archive,
+# patches and rules of graphics/php74-imagick7 (its Makefile.pecl, distinfo and files/:
+# AZSUPPORT_PECL)
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
-DISTVERSION=	3.8.1
 CATEGORIES=	graphics
 
 MASTERDIR=	${.CURDIR}/../../lang/php74
 
 PKGNAMESUFFIX=	-imagick6
+AZSUPPORT_PECL=	php74-imagick7
 
 .include "${MASTERDIR}/Makefile"

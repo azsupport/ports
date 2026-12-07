@@ -15,35 +15,38 @@
 #   with the security backports of Remi Collet (the branch with OpenSSL 1.1;
 #   php-src freebsd/targets.conf), the fork's builds with OpenSSL 3, libxml2
 #   2.12 and later and clang 16 and later (php-src freebsd/patches/5.6), the
-#   patches of the official port, the PECL extensions in ext/, the PCRE 8.45
-#   the fork bundles (renamed functions) and a configure generated with them:
-#   no files/patch-*, no buildconf (no autoreconf). Of the patches the fork
-#   leaves out (php-src freebsd/patches/5.6/SKIPPED), the include of
-#   ext/php_config.h in main/php_config.h (patch-configure.in) is added in
-#   post-configure, as in lang/php74. A new dated release of the same version:
-#   AZSUPPORT_PHP_RELEASE and distinfo. The others of SKIPPED are not taken:
-#   . patch-configure.in otherwise: its pthreads hunks are met by the
-#     CONFIGURE_ENV of the port (ac_cv_pthreads_*, pthreads_working); every
-#     build has a SAPI ("Nothing to build"); its nanosleep hunk drops a NEEDED
-#     librt.so.1 only; its PEAR include_path (share/pear) is not ours, as for
-#     7.4 (include_path .: by default); php-src has no include/ for the last;
-#   . patch-acinclude.m4 (its acinclude.m4 is the one phpize56 copies): its
-#     hunk for static CLI-only modules (readline is a module here), its
-#     PHP_ADD_EXTENSION_DEP error (under phpize the variable of the other
-#     module is empty, never "no": every module of 5.6 configured with the
-#     file as it is, phpize56 on Linux), its OpenSSL fallback (a no-op after
-#     test -z ... && PHP_OPENSSL=no) and its dtrace -xnolibs (DTRACE off);
-#   . patch-ext_standard_image.c: getimagesize() of compressed SWF files and
-#     IMAGETYPE_SWC when zlib is a module; the PHP ports here take no patch of
-#     the port (PORTS-SPEC), as lang/php74, whose official port has none:
-#     IMAGETYPE_SWC is not defined, and getimagesize() of a compressed Flash
-#     file gives a notice, as with a shared zlib upstream (aZ, 09.11.2026: as
-#     7.4);
-#   . patch-ext_zlib_config0.m4: for the --with-zlib-dir of the core (below);
-#   . patch-sapi_apache2filter_config.m4: the INSTALL_IT of apxs only (make
-#     install), which do-install of mod_php56 does not use, as for
-#     apache2handler; patch-TSRM_threads.m4: no effect on FreeBSD (SKIPPED);
-#   . files/php-fpm.in: the rc.d script is files/php56_fpm.in (below).
+#   patches of the official port, the PCRE 8.45 the fork bundles (renamed
+#   functions) and a configure generated with them: no files/patch-*, no
+#   buildconf (no autoreconf). Of the patches the fork leaves out (php-src
+#   freebsd/patches/5.6/SKIPPED), the include of ext/php_config.h in
+#   main/php_config.h (patch-configure.in) is added in post-configure, as in
+#   lang/php74. A new dated release of the same version: AZSUPPORT_PHP_RELEASE
+#   and distinfo. The others of SKIPPED are not taken: . patch-configure.in
+#   otherwise: its pthreads hunks are met by the   CONFIGURE_ENV of the port
+#   (ac_cv_pthreads_*, pthreads_working); every   build has a SAPI ("Nothing to
+#   build"); its nanosleep hunk drops a NEEDED   librt.so.1 only; its PEAR
+#   include_path (share/pear) is not ours, as for   7.4 (include_path .: by
+#   default); php-src has no include/ for the last; . patch-acinclude.m4 (its
+#   acinclude.m4 is the one phpize56 copies): its   hunk for static CLI-only
+#   modules (readline is a module here), its   PHP_ADD_EXTENSION_DEP error
+#   (under phpize the variable of the other   module is empty, never "no": every
+#   module of 5.6 configured with the   file as it is, phpize56 on Linux), its
+#   OpenSSL fallback (a no-op after   test -z ... && PHP_OPENSSL=no) and its
+#   dtrace -xnolibs (DTRACE off); . patch-ext_standard_image.c: getimagesize()
+#   of compressed SWF files and   IMAGETYPE_SWC when zlib is a module; the PHP
+#   ports here take no patch of   the port (PORTS-SPEC), as lang/php74, whose
+#   official port has none:   IMAGETYPE_SWC is not defined, and getimagesize()
+#   of a compressed Flash   file gives a notice, as with a shared zlib upstream
+#   (aZ, 09.11.2026: as   7.4); . patch-ext_zlib_config0.m4: for the
+#   --with-zlib-dir of the core (below); . patch-sapi_apache2filter_config.m4:
+#   the INSTALL_IT of apxs only (make   install), which do-install of mod_php56
+#   does not use, as for   apache2handler; patch-TSRM_threads.m4: no effect on
+#   FreeBSD (SKIPPED); . files/php-fpm.in: the rc.d script is files/php56_fpm.in
+#   (below).
+# - No PECL extension (aZ, 07.12.2026): each is a port of its own archive on
+#   GitHub, a slave of this port with its Makefile.pecl, distinfo and files/
+#   (AZSUPPORT_PECL of Makefile.ext), so a new release of one builds again only
+#   its ports.
 # - PORTREVISION is the stamp of the build, AZSUPPORT_STAMP of the builder (0 without
 #   it; Mk/bsd.overlay.mk); the modules take it from here.
 # - Versions side by side: every path of PHP 5.6 has 56 in it: bin/php56 ...
@@ -90,8 +93,7 @@
 #	.include "${MASTERDIR}/Makefile"
 # With PKGNAMESUFFIX defined this Makefile includes ${MASTERDIR}/Makefile.ext
 # (the rules of the modules) and ends with bsd.port.post.mk. Makefile.ext gets
-# from here PORTNAME, DISTVERSION?= (a PECL extension sets its own version
-# first), PORTREVISION, CATEGORIES?=, MASTER_SITES, DISTNAME (without
+# from here PORTNAME, DISTVERSION?= (the Makefile.pecl of a PECL extension sets its own), PORTREVISION, CATEGORIES?=, MASTER_SITES, DISTNAME (without
 # DISTVERSION), DIST_SUBDIR, distinfo (through MASTERDIR), MAINTAINER, WWW,
 # LICENSE, USES (azgcc cpe tar:xz), PHP_VER (56) and AZSUPPORT_XML2_CONFIG.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
@@ -124,7 +126,7 @@ NO_OPTIONS_SORT=yes
 PHP_VER=	56
 
 # the dated release of the fork: its tag freebsd-5.6-<date>-<commit>; DISTNAME
-# without DISTVERSION, which the slaves of PECL extensions set to their version
+# without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
 AZSUPPORT_PHP_RELEASE=	261207-4b327540
 
 # xml2-config of azsupport without the -L/lib of its --libs (the head): configure

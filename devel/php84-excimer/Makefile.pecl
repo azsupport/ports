@@ -1,0 +1,23 @@
+# PECL excimer 1.2.8 for PHP 8.4: the archive of the tag 1.2.8 of
+# https://github.com/wikimedia/excimer on GitHub (commit 563e37489270), its patches (files/)
+# and the rules of the module, which lang/php84/Makefile.ext had, for devel/php84-excimer:
+# their Makefiles name this directory (AZSUPPORT_PECL), and lang/php84/Makefile.ext includes
+# this file. Until 07.12.2026 the source was ext/excimer of the tarball of PHP of
+# azsupport/php-src (the same commit, freebsd/pecl.conf there). A new release changes this
+# directory alone: DISTVERSION and GH_TAGNAME here, distinfo, files/.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+AZSUPPORT_PECL_NAME=	excimer
+DISTVERSION=	1.2.8
+USE_GITHUB=	yes
+GH_ACCOUNT=	wikimedia
+GH_PROJECT=	excimer
+GH_TAGNAME=	1.2.8
+
+COMMENT=	Interrupting timer and a low-overhead sampling profiler
+WWW=		https://pecl.php.net/package/excimer
+
+LICENSE=	APACHE20
+LICENSE_FILE=	${WRKSRC}/LICENSE
+
+CONFIGURE_ARGS+=--enable-excimer

@@ -1,11 +1,12 @@
-# PECL swoole of ext/swoole of the release tarball of azsupport/php-src:
-# its version there (php-src freebsd/pecl.conf)
+# PECL swoole for PHP 8.1, with the OpenSSL of the base system: the version, archive,
+# patches and rules of devel/php81-swoole (its Makefile.pecl, distinfo and files/:
+# AZSUPPORT_PECL)
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
-DISTVERSION=	6.1.14
 CATEGORIES=	devel net
 
 MASTERDIR=	${.CURDIR}/../../lang/php81
 
 PKGNAMESUFFIX=	-swoole-openssl
+AZSUPPORT_PECL=	php81-swoole
 
 .include "${MASTERDIR}/Makefile"

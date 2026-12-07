@@ -1,11 +1,12 @@
-# PECL openswoole of ext/openswoole of the release tarball of azsupport/php-src:
-# its version there (php-src freebsd/pecl.conf)
+# PECL openswoole for PHP 8.4, with the OpenSSL of the base system: the version, archive,
+# patches and rules of devel/php84-openswoole (its Makefile.pecl, distinfo and files/:
+# AZSUPPORT_PECL)
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
-DISTVERSION=	4.12.1
 CATEGORIES=	devel net
 
 MASTERDIR=	${.CURDIR}/../../lang/php84
 
 PKGNAMESUFFIX=	-openswoole-openssl
+AZSUPPORT_PECL=	php84-openswoole
 
 .include "${MASTERDIR}/Makefile"

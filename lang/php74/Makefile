@@ -11,13 +11,17 @@
 # for the framework of the pinned tree (f16b6dd0f7c1). What differs, and why:
 #
 # - Source: the dated release tarball of the fork azsupport/php-src, PHP 7.4.33
-#   with the security backports of Remi Collet and the PECL extensions in ext/.
-#   It carries the patches of the official port and a configure generated with
-#   them, so this port has no files/patch-* and runs no buildconf (no
-#   autoreconf). Of the official patches the fork leaves out (php-src
-#   freebsd/patches/7.4/SKIPPED) one hunk matters here, main/php_config.h
-#   including ext/php_config.h (patch-configure.ac): post-configure adds it.
-#   A new dated release of the same PHP version: AZSUPPORT_PHP_RELEASE and distinfo.
+#   with the security backports of Remi Collet. It carries the patches of the
+#   official port and a configure generated with them, so this port has no
+#   files/patch-* and runs no buildconf (no autoreconf). Of the official patches
+#   the fork leaves out (php-src freebsd/patches/7.4/SKIPPED) one hunk matters
+#   here, main/php_config.h including ext/php_config.h (patch-configure.ac):
+#   post-configure adds it. A new dated release of the same PHP version:
+#   AZSUPPORT_PHP_RELEASE and distinfo.
+# - No PECL extension (aZ, 07.12.2026): each is a port of its own archive on
+#   GitHub, a slave of this port with its Makefile.pecl, distinfo and files/
+#   (AZSUPPORT_PECL of Makefile.ext), so a new release of one builds again only
+#   its ports.
 # - PORTREVISION is the stamp of the build, AZSUPPORT_STAMP of the builder (0 without
 #   it; Mk/bsd.overlay.mk), so that every build is an upgrade; the modules take
 #   it from here.
@@ -65,8 +69,7 @@
 #	.include "${MASTERDIR}/Makefile"
 # With PKGNAMESUFFIX defined this Makefile includes ${MASTERDIR}/Makefile.ext
 # (the rules of the modules) and ends with bsd.port.post.mk. Makefile.ext gets
-# from here PORTNAME, DISTVERSION?= (a slave of a PECL extension sets its own
-# version first), PORTREVISION (the stamp), CATEGORIES?=, MASTER_SITES,
+# from here PORTNAME, DISTVERSION?= (the Makefile.pecl of a PECL extension sets its own), PORTREVISION (the stamp), CATEGORIES?=, MASTER_SITES,
 # DISTNAME (the top directory of the tarball, without DISTVERSION),
 # DIST_SUBDIR, distinfo (through MASTERDIR), MAINTAINER, WWW, LICENSE and USES
 # (azgcc compiler:c11 cpe gnome pkgconfig tar:xz); it sets COMMENT,
@@ -99,7 +102,7 @@ CPE_PRODUCT=	php
 NO_OPTIONS_SORT=yes
 
 # the dated release of the fork: its tag freebsd-7.4-<date>-<commit>; DISTNAME
-# without DISTVERSION, which the slaves of PECL extensions set to their version
+# without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
 AZSUPPORT_PHP_RELEASE=	261207-c9410b00
 
 # the files of this port that the ports needing it need not see (tools/build.sh):

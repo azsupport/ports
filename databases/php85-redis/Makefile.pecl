@@ -1,0 +1,59 @@
+# PECL redis 6.3.0 for PHP 8.5: the archive of the tag 6.3.0 of
+# https://github.com/phpredis/phpredis on GitHub (commit df4fab2de7fc), its patches (files/)
+# and the rules of the module, which lang/php85/Makefile.ext had, for databases/php85-redis
+# and its variants databases/php85-redis-lz4, databases/php85-redis-zstd,
+# databases/php85-redis-lz4-zstd: their Makefiles name this directory (AZSUPPORT_PECL), and
+# lang/php85/Makefile.ext includes this file. Until 07.12.2026 the source was ext/redis of
+# the tarball of PHP of azsupport/php-src (the same commit, freebsd/pecl.conf there). A new
+# release changes this directory alone: DISTVERSION and GH_TAGNAME here, distinfo, files/.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+AZSUPPORT_PECL_NAME=	redis
+DISTVERSION=	6.3.0
+USE_GITHUB=	yes
+GH_ACCOUNT=	phpredis
+GH_PROJECT=	phpredis
+GH_TAGNAME=	6.3.0
+
+# The packages of redis (aZ, 11.11.2026): phpXY-redis without compression, and
+# phpXY-redis-lz4, phpXY-redis-zstd and phpXY-redis-lz4-zstd with the lz4 and
+# zstd of azsupport; the same files, so one of the four at a time
+AZSUPPORT_REDIS_PKGS=	redis redis-lz4 redis-zstd redis-lz4-zstd
+AZSUPPORT_REDIS=	${PKGNAMESUFFIX:S/^-//}
+AZSUPPORT_REDIS_COMMENT.redis=		without compression
+AZSUPPORT_REDIS_COMMENT.redis-lz4=	with lz4 compression
+AZSUPPORT_REDIS_COMMENT.redis-zstd=	with zstd compression
+AZSUPPORT_REDIS_COMMENT.redis-lz4-zstd=	with lz4 and zstd compression
+
+# databases/php-redis of 1a235373d266 (the release of GitHub there, as
+# here): not with its options LZ4 and ZSTD (on by default there) but
+# as four packages (aZ, 11.11.2026: AZSUPPORT_REDIS above): without compression, lz4,
+# zstd, lz4 and zstd, with liblz4 and libzstd of azsupport; IGBINARY on (ext.conf); the
+# json serializer of redis is on by default (json is in the core)
+COMMENT=	Extension to access Redis, ${AZSUPPORT_REDIS_COMMENT.${AZSUPPORT_REDIS}}
+WWW=		https://github.com/phpredis/phpredis
+
+LICENSE=	PHP301
+LICENSE_FILE=	${WRKSRC}/LICENSE
+
+USE_PHP=	session:build
+
+CONFIGURE_ARGS+=--enable-redis
+.if ${AZSUPPORT_REDIS:M*-lz4*}
+CONFIGURE_ARGS+=--enable-redis-lz4 \
+		--with-liblz4=${AZSUPPORT_PREFIX}
+AZSUPPORT_LIBS+=	liblz4.so
+.endif
+.if ${AZSUPPORT_REDIS:M*-zstd}
+CONFIGURE_ARGS+=--enable-redis-zstd \
+		--with-libzstd=${AZSUPPORT_PREFIX}
+AZSUPPORT_LIBS+=	libzstd.so
+.endif
+CONFLICTS_INSTALL=	${AZSUPPORT_REDIS_PKGS:N${AZSUPPORT_REDIS}:S/^/php${PHP_VER}-/}
+
+OPTIONS_DEFINE=	IGBINARY
+OPTIONS_DEFAULT=IGBINARY
+IGBINARY_DESC=	Build with Igbinary serializer
+
+IGBINARY_USE=			PHP=igbinary:build
+IGBINARY_CONFIGURE_ENABLE=	redis-igbinary

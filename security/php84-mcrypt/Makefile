@@ -1,11 +1,12 @@
-# PECL mcrypt of ext/mcrypt of the release tarball of azsupport/php-src:
-# its version there (php-src freebsd/pecl.conf)
+# PECL mcrypt for PHP 8.4: its version, the archive of its release on GitHub and the rules
+# of the module in Makefile.pecl, its patches in files/, distinfo here
+# (lang/php84/Makefile.ext includes Makefile.pecl: AZSUPPORT_PECL)
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
-DISTVERSION=	1.0.9
 CATEGORIES=	security pear
 
 MASTERDIR=	${.CURDIR}/../../lang/php84
 
 PKGNAMESUFFIX=	-mcrypt
+AZSUPPORT_PECL=	php84-mcrypt
 
 .include "${MASTERDIR}/Makefile"

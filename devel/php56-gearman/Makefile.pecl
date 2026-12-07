@@ -1,0 +1,29 @@
+# PECL gearman 1.1.2 for PHP 5.6: the archive of the commit (no tag) of
+# https://github.com/php/pecl-networking-gearman on GitHub (commit a74c6dbb124f), its
+# patches (files/) and the rules of the module, which lang/php56/Makefile.ext had, for
+# devel/php56-gearman: their Makefiles name this directory (AZSUPPORT_PECL), and
+# lang/php56/Makefile.ext includes this file. Until 07.12.2026 the source was ext/gearman of
+# the tarball of PHP of azsupport/php-src (the same commit, freebsd/pecl.conf there). A new
+# release changes this directory alone: DISTVERSION and GH_TAGNAME here, distinfo, files/.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+AZSUPPORT_PECL_NAME=	gearman
+DISTVERSION=	1.1.2
+USE_GITHUB=	yes
+GH_ACCOUNT=	php
+GH_PROJECT=	pecl-networking-gearman
+GH_TAGNAME=	a74c6dbb124fc6186532c30a5877beac90539ba8
+
+# PECL gearman (aZ, 16.11.2026), built from its archive on GitHub
+# (1.1.2, the last release for PHP 5; the FreeBSD tree has had no port of it
+# since 30.12.2018): GearmanClient and GearmanWorker on the libgearman of
+# devel/libgearman of this tree, which takes no server on the machine
+COMMENT=	PHP extension for the Gearman job server (libgearman)
+WWW=		https://pecl.php.net/package/gearman \
+		https://github.com/php/pecl-networking-gearman
+
+LICENSE=	PHP301
+LICENSE_FILE=	${WRKSRC}/LICENSE
+
+LIB_DEPENDS+=	libgearman.so:devel/libgearman
+CONFIGURE_ARGS+=--with-gearman=${LOCALBASE}

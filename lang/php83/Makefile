@@ -13,12 +13,16 @@
 #
 # - Source: the dated release tarball of the fork azsupport/php-src, PHP 8.3.37
 #   (the latest php-8.3 tag of php-src) with the patches of the official port,
-#   the PECL extensions in ext/ and a configure generated with them: no
-#   files/patch-*, no buildconf (no autoreconf). Of the patches the fork leaves
-#   out (php-src freebsd/patches/8.3/SKIPPED), the include of ext/php_config.h
-#   in main/php_config.h (patch-configure.ac) is added in post-configure, as
-#   in lang/php74. A new dated release of the same version: AZSUPPORT_PHP_RELEASE and
-#   distinfo.
+#   and a configure generated with them: no files/patch-*, no buildconf (no
+#   autoreconf). Of the patches the fork leaves out (php-src
+#   freebsd/patches/8.3/SKIPPED), the include of ext/php_config.h in
+#   main/php_config.h (patch-configure.ac) is added in post-configure, as in
+#   lang/php74. A new dated release of the same version: AZSUPPORT_PHP_RELEASE
+#   and distinfo.
+# - No PECL extension (aZ, 07.12.2026): each is a port of its own archive on
+#   GitHub, a slave of this port with its Makefile.pecl, distinfo and files/
+#   (AZSUPPORT_PECL of Makefile.ext), so a new release of one builds again only
+#   its ports.
 # - PORTREVISION is the stamp of the build, AZSUPPORT_STAMP of the builder (0 without
 #   it; Mk/bsd.overlay.mk); the modules take it from here.
 # - Versions side by side: every path of PHP 8.3 has 83 in it: bin/php83 ...
@@ -56,7 +60,7 @@
 # With PKGNAMESUFFIX defined this Makefile includes ${MASTERDIR}/Makefile.ext
 # (the rules of the modules, as for lang/php74; the official file has them
 # inline) and ends with bsd.port.post.mk. Makefile.ext gets from here
-# PORTNAME, DISTVERSION?= (a PECL extension sets its own version first),
+# PORTNAME, DISTVERSION?= (the Makefile.pecl of a PECL extension sets its own),
 # PORTREVISION, CATEGORIES?=, MASTER_SITES, DISTNAME (without DISTVERSION),
 # DIST_SUBDIR, distinfo (through MASTERDIR), MAINTAINER, WWW, LICENSE, USES
 # (azgcc compiler:c11 cpe gnome pkgconfig tar:xz) and PHP_VER (83).
@@ -83,7 +87,7 @@ CPE_PRODUCT=	php
 PHP_VER=	83
 
 # the dated release of the fork: its tag freebsd-8.3-<date>-<commit>; DISTNAME
-# without DISTVERSION, which the slaves of PECL extensions set to their version
+# without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
 AZSUPPORT_PHP_RELEASE=	20261205-ab4b1884
 
 # the files of this port that the ports needing it need not see (tools/build.sh),
