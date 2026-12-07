@@ -24,3 +24,5 @@ www/nginx-devel-vts|www/nginx-vts|2026-12-07|Renamed with www/nginx
 emulators/virtualbox-ose-72|emulators/virtualbox72|2026-12-07|Renamed: the directory with the name of the package, virtualbox72
 emulators/virtualbox-ose-kmod-72|emulators/virtualbox72-kmod|2026-12-07|Renamed: the directory with the name of the package, virtualbox72-kmod
 emulators/virtualbox-ose-additions-72|emulators/virtualbox72-additions|2026-12-07|Renamed: the directory with the name of the package, virtualbox72-additions
+textproc/elasticsearch6|textproc/elasticsearch68|2026-12-07|Named after the line of Elasticsearch it builds, 6.8: the package elasticsearch68; the service elasticsearch, its user, group and paths as they were
+textproc/kibana6|textproc/kibana68|2026-12-07|Named after the line of Kibana it builds, 6.8: the package kibana68; the service kibana, its user, group and paths (www/kibana6) as they were

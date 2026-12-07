@@ -1,5 +1,5 @@
 /*
- * src/setup_node_env/node_compat.js of azsupport/ports (textproc/kibana6): Kibana
+ * src/setup_node_env/node_compat.js of azsupport/ports (textproc/kibana68): Kibana
  * 6.8 on the Node.js 24 of the ports, not on the Node.js 10.24.1 it was built for.
  * src/setup_node_env/index.js loads it first, in the place of
  * node_version_validator.js: bin/kibana, bin/kibana-plugin, bin/kibana-keystore and
