@@ -1,13 +1,19 @@
 #!/bin/sh
-# tools/ubuntu/manticore.sh - Manticore Search 14 for Ubuntu 24.04 and 22.04 and Debian 13 and
-# 12 (amd64), the packages azsupport-manticore14 and azsupport-manticore14-columnar
+# tools/ubuntu/manticore.sh - Manticore Search 14 or 32 for Ubuntu 24.04 and 22.04 and Debian
+# 13 and 12 (amd64), the packages azsupport-manticore<line> and azsupport-manticore<line>-columnar
 # (tools/ubuntu/manticore-deb.sh) of the apt repository https://deb.azsupport.dev (aZ,
 # 04.12.2026: «и мантикоры14 сделай билд на дебияна и убунты, как с ней разберёшься сделаем
-# для 32»): what the FreeBSD ports textproc/manticore14 and textproc/manticore14-columnar of
-# this tree build, read from them (DISTVERSION, GH_TUPLE, distinfo, files/), with their
-# patches, their post-patch and their cmake options, built on the release it is for, as
-# tools/ubuntu/build.sh builds FFmpeg (the same flags of the level, the libraries of the
-# package azsupport inside the programs, at the versions of this tree).
+# для 32»): what the FreeBSD ports textproc/manticore<line> and textproc/manticore<line>-columnar
+# of this tree build, read from them (DISTVERSION, GH_TUPLE, distinfo, files/; the ports of
+# the line 32 are slaves of those of 14: what a slave does not set, its master does, as make
+# reads them), with their patches, their post-patch and their cmake options, built on the
+# release it is for, as tools/ubuntu/build.sh builds FFmpeg (the same flags of the level, the
+# libraries of the package azsupport inside the programs, at the versions of this tree).
+# What the line 32 has of its own comes from its ports too: its tuples (MC_TUPLES: cctz,
+# nlohmann/json, and the API of columnar in the submodule mcl, MC_COLUMNAR_ARGS
+# -DMCL_LOCAL_RUNTIME=OFF), and of its columnar libraries (MC_HNSW, MC_CMAKE_ARGS: no ONNX
+# Runtime; MC_BUILDS: plain, _avx2 and _avx512, which searchd takes on a CPU with AVX-512F and
+# AVX512-VPOPCNTDQ; files/ of its own; the embeddings built by cargo at build time).
 #
 # What is not as on FreeBSD, and why:
 #   - the libraries of azsupport (tools/ubuntu/manticore.conf) are static archives of the
@@ -32,9 +38,11 @@
 #   - after the patches of the ports, those of tools/ubuntu/manticore/<line>-<tree>-*.patch,
 #     what GCC needs and the clang of the port does not: 14-columnar-knn-quantizer.patch (the
 #     fix of upstream 4277f4a, in the columnar of the line 32: an __m256i kept in an __m256);
+#     the line 32 has none;
 #   - the embeddings with the Rust of lang/rust (1.99.1, from static.rust-lang.org), the
 #     crates of their Cargo.lock from crates.io and git (cargo checks their sums), with
-#     -C target-cpu of the level;
+#     -C target-cpu of the level; without the MKL of Intel (the columnar of the line 32 takes
+#     it where it finds it; the port has none);
 #   - the paths of Linux: the data /var/lib/manticore (the port: /var/db/manticore), the pid
 #     files /run/manticore; the config /usr/local/etc/manticore.conf and its sample, the
 #     sample of the port with these paths; the service a systemd unit (manticore.service,
@@ -43,9 +51,9 @@
 #
 # Usage (Ubuntu 24.04 or 22.04, Debian 13 or 12, amd64; the workflow .github/workflows/ubuntu.yml):
 #   sh tools/ubuntu/manticore.sh --tools    install the build tools (apt-get; as root)
-#   sh tools/ubuntu/manticore.sh [14]       build the line 14 (the only one for now): the
-#                                           packages azsupport-manticore14-<system>-amd64<v3|v2>.deb
-#                                           and azsupport-manticore14-columnar-<...>.deb
+#   sh tools/ubuntu/manticore.sh [14|32]    build the line (default 14): the packages
+#                                           azsupport-manticore<line>-<system>-amd64<v3|v2>.deb
+#                                           and azsupport-manticore<line>-columnar-<...>.deb
 #
 # Environment:
 #   AZSUPPORT_CPUTYPE   x86-64-v3 (default) or x86-64-v2: -march, -C target-cpu and the names
@@ -94,11 +102,11 @@ if [ "${1:-}" = "--tools" ]; then
     exit $rc
 fi
 line="${1:-14}"
-[ $# -le 1 ] || { echo "usage: sh tools/ubuntu/manticore.sh [--tools | 14]" >&2; exit 2; }
-case "$line" in 14) ;; *) echo "ubuntu/manticore: the line 14 only (32 comes after it), not $line" >&2; exit 2 ;; esac
+[ $# -le 1 ] || { echo "usage: sh tools/ubuntu/manticore.sh [--tools | 14 | 32]" >&2; exit 2; }
+case "$line" in 14|32) ;; *) echo "ubuntu/manticore: the line 14 or 32, not $line" >&2; exit 2 ;; esac
 port="$tree/textproc/manticore$line"
 cport="$tree/textproc/manticore$line-columnar"
-for f in "$conf" "$deps_conf" "$curl_deps" "$rust_port" "$port/Makefile" "$port/distinfo" "$cport/Makefile" "$cport/distinfo" "$port/files/manticore.conf.sample" "$here/manticore-deb.sh"; do
+for f in "$conf" "$deps_conf" "$curl_deps" "$rust_port" "$port/Makefile" "$cport/Makefile" "$here/manticore-deb.sh"; do
     [ -f "$f" ] || { echo "ubuntu/manticore: no $f" >&2; exit 2; }
 done
 
@@ -144,14 +152,53 @@ mk_var() {
         if (match($0, "^" v "[ \t]*[?:+]?=")) { print substr($0, RLENGTH + 1); exit }
     }' "$1"
 }
-# mk_words <Makefile> <variable>: its words, a ${VAR} of the same Makefile expanded
-mk_words() {
-    for _w in $(mk_var "$1" "$2"); do
+# mk_has <Makefile> <variable>: it is assigned there (to nothing too)
+mk_has() {
+    awk -v v="$2" '{
+        while (sub(/\\$/, "")) { s = $0; if ((getline n) > 0) $0 = s " " n; else break }
+        if (match($0, "^" v "[ \t]*[?:+]?=")) { f = 1; exit }
+    } END { exit !f }' "$1"
+}
+# mk_master <port>: the directory of its master port (MASTERDIR of a slave), else the port
+mk_master() {
+    m_="$(mk_var "$1/Makefile" MASTERDIR | tr -d ' \t')"
+    case "$m_" in
+        "") echo "$1" ;;
+        '${.CURDIR}/'*) (cd "$1/${m_#'${.CURDIR}/'}" 2> /dev/null && pwd) || { echo "ubuntu/manticore: no MASTERDIR $m_ of $1" >&2; return 1; } ;;
+        *) echo "ubuntu/manticore: MASTERDIR of $1 is not understood here: $m_" >&2; return 1 ;;
+    esac
+}
+# pv <port> <variable>: its value as make reads it: that of the Makefile of the port, else
+# that of its master (a slave sets what is its own, then includes the Makefile of its master,
+# whose ?= then sets nothing)
+pv() {
+    if mk_has "$1/Makefile" "$2"; then
+        mk_var "$1/Makefile" "$2"
+    else
+        m_="$(mk_master "$1")" || return 1
+        [ "$m_" = "$1" ] || ! mk_has "$m_/Makefile" "$2" || mk_var "$m_/Makefile" "$2"
+    fi
+}
+# pwords <port> <variable>: its words, each ${VAR} expanded the same way
+pwords() {
+    for _w in $(pv "$1" "$2"); do
         case "$_w" in
-            '${'*'}') mk_words "$1" "$(echo "$_w" | sed 's/^\${\(.*\)}$/\1/')" ;;
+            '${'*'}') pwords "$1" "$(echo "$_w" | sed 's/^\${\(.*\)}$/\1/')" ;;
             *) echo "$_w" ;;
         esac
     done
+}
+# pdir <port> <variable> <name>: FILESDIR, PATCHDIR or DISTINFO_FILE as bsd.port.mk sets them:
+# that of the port (${.CURDIR}/...), else ${MASTERDIR}/<name> (textproc/manticore32 takes the
+# files and patches of textproc/manticore14; the slaves have a distinfo of their own, and
+# textproc/manticore32-columnar its own patches)
+pdir() {
+    v_="$(mk_var "$1/Makefile" "$2" | tr -d ' \t')"
+    case "$v_" in
+        "") m_="$(mk_master "$1")" && echo "$m_/$3" ;;
+        '${.CURDIR}/'*) echo "$1/${v_#'${.CURDIR}/'}" ;;
+        *) echo "ubuntu/manticore: $2 of $1 is not understood here: $v_" >&2; return 1 ;;
+    esac
 }
 # gh_sum <distinfo> <account> <project> <tag>: the SHA-256 of its distfile
 # (<subdir>/<account>-<project>-[<version>-]<tag>_GH0.tar.gz)
@@ -167,19 +214,44 @@ src_file() { awk -v n="$1" '$1 == n { print $3 }' "$conf"; }
 src_sha() { awk -v n="$1" '$1 == n { print $4 }' "$conf"; }
 src_urls() { awk -v n="$1" '$1 == n { print $5 }' "$conf"; }
 
-mc_ver="$(mk_var "$port/Makefile" 'DISTVERSION' | tr -d ' \t')"
-mc_acc="$(mk_var "$port/Makefile" 'GH_ACCOUNT' | tr -d ' \t')"
-mc_proj="$(mk_var "$port/Makefile" 'GH_PROJECT' | tr -d ' \t')"
-mc_tuples="$(mk_words "$port/Makefile" 'GH_TUPLE')"
-col_ver="$(mk_var "$cport/Makefile" 'DISTVERSION' | tr -d ' \t')"
-col_acc="$(mk_var "$cport/Makefile" 'GH_ACCOUNT' | tr -d ' \t')"
-col_proj="$(mk_var "$cport/Makefile" 'GH_PROJECT' | tr -d ' \t')"
-col_tag="$(mk_var "$cport/Makefile" 'GH_TAGNAME' | tr -d ' \t')"
-col_tuples="$(mk_words "$cport/Makefile" 'GH_TUPLE')"
-for v in mc_ver mc_acc mc_proj mc_tuples col_ver col_acc col_proj col_tag col_tuples; do
+mc_ver="$(pv "$port" DISTVERSION | tr -d ' \t')"
+mc_acc="$(pv "$port" GH_ACCOUNT | tr -d ' \t')"
+mc_proj="$(pv "$port" GH_PROJECT | tr -d ' \t')"
+mc_tuples="$(pwords "$port" GH_TUPLE)"
+col_ver="$(pv "$cport" DISTVERSION | tr -d ' \t')"
+col_acc="$(pv "$cport" GH_ACCOUNT | tr -d ' \t')"
+col_proj="$(pv "$cport" GH_PROJECT | tr -d ' \t')"
+col_tag="$(pv "$cport" GH_TAGNAME | tr -d ' \t')"
+col_tuples="$(pwords "$cport" GH_TUPLE)"
+# the builds of the columnar libraries (plain, _avx2; the line 32 _avx512 too)
+col_builds="$(pwords "$cport" MC_BUILDS | tr '\n' ' ' | sed 's/ *$//')"
+for v in mc_ver mc_acc mc_proj mc_tuples col_ver col_acc col_proj col_tag col_tuples col_builds; do
     eval "x=\${$v}"
-    [ -n "$x" ] || { echo "ubuntu/manticore: no $v in the Makefiles of $port and $cport" >&2; exit 2; }
+    [ -n "$x" ] || { echo "ubuntu/manticore: no $v in the Makefiles of $port and $cport (and of their masters)" >&2; exit 2; }
 done
+case " $col_builds " in *" plain "*) ;; *) echo "ubuntu/manticore: MC_BUILDS of $cport without plain: $col_builds" >&2; exit 2 ;; esac
+# the options of the line: the cmake options of the columnar libraries (MC_CMAKE_ARGS: the line
+# 32 without ONNX Runtime), and where Manticore takes the API of columnar from: the sources of
+# the port (MC_COLUMNAR_ENV, COLUMNAR_LOCATOR: the line 14) or its submodule mcl
+# (MC_COLUMNAR_ARGS -DMCL_LOCAL_RUNTIME=OFF: the line 32; its libraries are those of the port
+# -columnar)
+col_cmake_args="$(pwords "$cport" MC_CMAKE_ARGS | tr '\n' ' ' | sed 's/ *$//')"
+mc_col_args="$(pwords "$port" MC_COLUMNAR_ARGS | tr '\n' ' ' | sed 's/ *$//')"
+mc_col_env="$(pv "$port" MC_COLUMNAR_ENV | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+case "$mc_col_env" in
+    "") mc_locator="" ;;
+    'COLUMNAR_LOCATOR="SOURCE_DIR ${MC_DEPS}/'*'"')
+        mc_locator="$(echo "$mc_col_env" | sed 's|^COLUMNAR_LOCATOR="SOURCE_DIR \${MC_DEPS}/\(.*\)"$|\1|')" ;;
+    *) echo "ubuntu/manticore: MC_COLUMNAR_ENV of $port is not understood here: $mc_col_env" >&2; exit 2 ;;
+esac
+# their files/, patches and distinfo
+pfiles="$(pdir "$port" FILESDIR files)" && ppatches="$(pdir "$port" PATCHDIR files)" &&
+    pdistinfo="$(pdir "$port" DISTINFO_FILE distinfo)" && cpatches="$(pdir "$cport" PATCHDIR files)" &&
+    cdistinfo="$(pdir "$cport" DISTINFO_FILE distinfo)" || exit 2
+for f in "$pdistinfo" "$cdistinfo" "$pfiles/manticore.conf.sample" "$pfiles/galera-local.cmake.in"; do
+    [ -f "$f" ] || { echo "ubuntu/manticore: no $f" >&2; exit 2; }
+done
+mmaster="$(mk_master "$port")" && cmaster="$(mk_master "$cport")" || exit 2
 
 rm -f "$res"/*.tail "$res/bins-bad.txt"
 : > "$res/summary.txt"
@@ -266,13 +338,13 @@ gh_tuples() {
         gh_fetch "$d_" "$a_" "$p_" "$g_" "$s_/$sub_" || return 1
     done
 }
-# port_patches <port> <source tree> [<patches of Linux>...]: files/patch-* of the port (-p0,
-# as the ports framework), then those of tools/ubuntu/manticore/<line>-<tree>-*.patch (what
-# the GCC of Linux needs and the clang of the port does not: a fix of upstream after the
-# release, each with its origin on top)
+# port_patches <patch directory> <source tree> [<patches of Linux>...]: the patch-* of the
+# PATCHDIR of the port (-p0, as the ports framework), then those of
+# tools/ubuntu/manticore/<line>-<tree>-*.patch (what the GCC of Linux needs and the clang of
+# the port does not: a fix of upstream after the release, each with its origin on top)
 port_patches() {
     pp_="$1"; ps_="$2"; shift 2
-    for p_ in "$pp_"/files/patch-* "$@"; do
+    for p_ in "$pp_"/patch-* "$@"; do
         [ -f "$p_" ] || continue
         echo "== ${p_#"$tree/"}"
         patch -p0 -N -s -d "$ps_" < "$p_" || { echo "== ${p_##*/} does not apply"; return 1; }
@@ -368,16 +440,16 @@ cb="$work/build-columnar"
 # Manticore: the sources of the port (its archive and GH_TUPLE), its patches, its post-patch
 b_manticore_src() {
     rm -rf "$ms" "$mb" "$work/manticore-cache" || return 1
-    gh_fetch "$port/distinfo" "$mc_acc" "$mc_proj" "$mc_ver" "$ms" || return 1
+    gh_fetch "$pdistinfo" "$mc_acc" "$mc_proj" "$mc_ver" "$ms" || return 1
     # shellcheck disable=SC2086
-    gh_tuples "$port/distinfo" "$ms" $mc_tuples || return 1
-    port_patches "$port" "$ms" "$here"/manticore/"$line"-manticore-*.patch || return 1
+    gh_tuples "$pdistinfo" "$ms" $mc_tuples || return 1
+    port_patches "$ppatches" "$ms" "$here"/manticore/"$line"-manticore-*.patch || return 1
     # the post-patch of the port: the version in src/sphinxversion.h.in, galera from the
     # sources here, RE2 patched by the patch of Manticore (is_patched.txt: done)
     sed -i "s|^#define VERNUMBERS \"0\\.0\\.0\"\$|#define VERNUMBERS \"$mc_ver\"|" "$ms/src/sphinxversion.h.in" &&
         grep -q "^#define VERNUMBERS \"$mc_ver\"\$" "$ms/src/sphinxversion.h.in" ||
         { echo "== src/sphinxversion.h.in: no VERNUMBERS $mc_ver"; return 1; }
-    cp "$port/files/galera-local.cmake.in" "$ms/cmake/" &&
+    cp "$pfiles/galera-local.cmake.in" "$ms/cmake/" &&
         patch -s -d "$ms/freebsd-deps/re2" -p1 < "$ms/libre2/libre2.patch" &&
         cp "$ms/libre2/CMakeLists.txt" "$ms/freebsd-deps/re2/CMakeLists.txt" &&
         echo ok > "$ms/freebsd-deps/re2/is_patched.txt"
@@ -387,12 +459,22 @@ b_manticore_src() {
 # layout is that of the packages of Manticore)
 b_manticore() {
     d="$ms/freebsd-deps"
+    # the API of columnar: COLUMNAR_LOCATOR (the line 14: the sources of the port), or the
+    # submodule mcl with MC_COLUMNAR_ARGS (the line 32)
+    if [ -n "$mc_locator" ]; then
+        [ -d "$d/$mc_locator" ] || { echo "== no $d/$mc_locator (COLUMNAR_LOCATOR)"; return 1; }
+        export COLUMNAR_LOCATOR="SOURCE_DIR $d/$mc_locator"
+    else
+        unset COLUMNAR_LOCATOR
+        [ -f "$ms/mcl/CMakeLists.txt" ] || { echo "== no COLUMNAR_LOCATOR and no $ms/mcl/CMakeLists.txt (the submodule mcl)"; return 1; }
+    fi
     # the programs export their symbols (CMAKE_ENABLE_EXPORTS of upstream, for the plugins):
     # not those of the libraries of $P, which would stand in for the libraries of the system
     # that a library loaded with them takes (the zstd of the libcrypto of Debian 13 and of
     # libcurl, run 47435411300)
+    # shellcheck disable=SC2086
     LDFLAGS="$ldhard -Wl,--exclude-libs=libzstd.a:libexpat.a:libicuuc.a:libicudata.a" \
-    COLUMNAR_LOCATOR="SOURCE_DIR $d/columnar" CMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    CMAKE_POLICY_VERSION_MINIMUM=3.5 \
     cmake -S "$ms" -B "$mb" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$F" -DDISTR=azsupport \
         -DBUILD_TESTING=OFF \
         -DCMAKE_INSTALL_LOCALSTATEDIR=/var/lib/manticore \
@@ -420,24 +502,26 @@ b_manticore() {
         -DFETCHCONTENT_SOURCE_DIR_RE2="$d/re2" \
         -DFETCHCONTENT_SOURCE_DIR_ROARING="$d/roaring" \
         -DFETCHCONTENT_SOURCE_DIR_STEMMER="$d/stemmer" \
-        -DFETCHCONTENT_SOURCE_DIR_UNI-ALGO="$d/uni-algo" || return 1
-    # what cmake found: zstd and expat linked (not loaded), libcurl and MySQL loaded; into the
-    # summary (b_cmake_facts)
-    grep -E '^(DL_[A-Z]+|[A-Z]+_LIB|WITH_[A-Z_]+|ICU_UC_LIBRARY_RELEASE|ZSTD_LINK_LIBRARIES|EXPAT_LIBRARY|Boost_DIR|OPENSSL_SSL_LIBRARY):' "$mb/CMakeCache.txt" |
+        -DFETCHCONTENT_SOURCE_DIR_UNI-ALGO="$d/uni-algo" \
+        $mc_col_args || return 1
+    # what cmake found: zstd and expat linked (not loaded), libcurl and MySQL loaded, the
+    # runtime of mcl not built (the line 32); into the summary
+    grep -E '^(DL_[A-Z]+|[A-Z]+_LIB|WITH_[A-Z_]+|MCL_LOCAL_RUNTIME|ICU_UC_LIBRARY_RELEASE|ZSTD_LINK_LIBRARIES|EXPAT_LIBRARY|Boost_DIR|OPENSSL_SSL_LIBRARY):' "$mb/CMakeCache.txt" |
         sort | tee "$res/manticore-cmake.txt"
     CMAKE_POLICY_VERSION_MINIMUM=3.5 cmake --build "$mb" -j "$ncpu" || return 1
     DESTDIR="$stage" cmake --install "$mb" --strip
 }
 # columnar: the sources of the port, its patches and post-patch (the version), the
-# embeddings by cargo at configure time (BUILD_EMBEDDINGS_LOCALLY; Oniguruma of $P,
-# opt-level 3 as the port), the builds plain (the level) and _avx2; DESTDIR for the
-# install only (the _avx2 build installs itself into its build directory)
+# embeddings by cargo (BUILD_EMBEDDINGS_LOCALLY; Oniguruma of $P, opt-level 3 as the port:
+# at configure time in the line 14, at build time in the line 32), the builds of MC_BUILDS:
+# plain (the level), _avx2 (and _avx512 in the line 32); DESTDIR for the install only (the
+# builds with AVX install themselves into their build directories)
 b_columnar_src() {
     rm -rf "$cs" "$cb" "$work/columnar-cache" || return 1
-    gh_fetch "$cport/distinfo" "$col_acc" "$col_proj" "$col_tag" "$cs" || return 1
+    gh_fetch "$cdistinfo" "$col_acc" "$col_proj" "$col_tag" "$cs" || return 1
     # shellcheck disable=SC2086
-    gh_tuples "$cport/distinfo" "$cs" $col_tuples || return 1
-    port_patches "$cport" "$cs" "$here"/manticore/"$line"-columnar-*.patch || return 1
+    gh_tuples "$cdistinfo" "$cs" $col_tuples || return 1
+    port_patches "$cpatches" "$cs" "$here"/manticore/"$line"-columnar-*.patch || return 1
     sed -i "s|^project ( columnar VERSION 0\\.0\\.0 )|project ( columnar VERSION ${col_ver%%-*} )|" "$cs/CMakeLists.txt" &&
         grep -q "^project ( columnar VERSION ${col_ver%%-*} )" "$cs/CMakeLists.txt" ||
         { echo "== columnar: no project VERSION ${col_ver%%-*} in CMakeLists.txt"; return 1; }
@@ -445,18 +529,27 @@ b_columnar_src() {
 b_columnar() {
     d="$cs/freebsd-deps"
     mkdir -p "$work/cargo-home" || return 1
-    PATH="$R/bin:$PATH" CARGO_HOME="$work/cargo-home" CARGO_PROFILE_RELEASE_OPT_LEVEL=3 CARGO_TERM_COLOR=never \
-    RUSTFLAGS="-C target-cpu=$cputype" RUSTONIG_SYSTEM_LIBONIG=1 RUSTONIG_STATIC_LIBONIG=1 \
-    PKG_CONFIG_PATH="$P/lib/pkgconfig" CACHEB="$work/columnar-cache" CMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    # cargo runs at configure time (14) or at build time (32): its environment for both
+    export PATH="$R/bin:$PATH" CARGO_HOME="$work/cargo-home" CARGO_PROFILE_RELEASE_OPT_LEVEL=3 CARGO_TERM_COLOR=never \
+        RUSTFLAGS="-C target-cpu=$cputype" RUSTONIG_SYSTEM_LIBONIG=1 RUSTONIG_STATIC_LIBONIG=1 \
+        PKG_CONFIG_PATH="$P/lib/pkgconfig" CACHEB="$work/columnar-cache" CMAKE_POLICY_VERSION_MINIMUM=3.5
+    # the MKL of Intel: the embeddings of the line 32 take it (the cargo feature mkl) where
+    # MKLROOT or /opt/intel/oneapi/mkl has it (cmake/GetMKL.cmake); the port has none
+    unset MKLROOT
+    if [ -f "$cs/cmake/GetMKL.cmake" ] && [ -e /opt/intel/oneapi/mkl ]; then
+        echo "== /opt/intel/oneapi/mkl on this machine: the embeddings would link the MKL of Intel, which the port has not"
+        return 1
+    fi
+    # shellcheck disable=SC2086
     cmake -S "$cs" -B "$cb" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$F" \
         -DBUILD_TESTING=OFF -DBUILD_EMBEDDINGS_LOCALLY=ON \
         -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
         -DFETCHCONTENT_SOURCE_DIR_FASTPFOR="$d/fastpfor" \
         -DFETCHCONTENT_SOURCE_DIR_HNSWLIB="$d/hnswlib" \
         -DFETCHCONTENT_SOURCE_DIR_PGM="$d/pgm" \
-        -DFETCHCONTENT_SOURCE_DIR_STREAMVBYTE="$d/streamvbyte" || return 1
-    PATH="$R/bin:$PATH" CARGO_HOME="$work/cargo-home" CACHEB="$work/columnar-cache" CMAKE_POLICY_VERSION_MINIMUM=3.5 \
-        cmake --build "$cb" -j "$ncpu" || return 1
+        -DFETCHCONTENT_SOURCE_DIR_STREAMVBYTE="$d/streamvbyte" \
+        $col_cmake_args || return 1
+    cmake --build "$cb" -j "$ncpu" || return 1
     DESTDIR="$stage" cmake --install "$cb" || return 1
     # the crates in the embeddings and their licences (cargo metadata of Cargo.lock, those of
     # this platform: the build downloaded them)
@@ -479,8 +572,8 @@ b_stage() {
     # the sample of the port, with the paths of Linux; the line of aZsupport.com after its head
     # where the port has none
     sed -e 's|/var/db/manticore|/var/lib/manticore|g' -e 's|/var/run/manticore|/run/manticore|g' \
-        "$port/files/manticore.conf.sample" |
-        awk -v cr="$copyright" -v have="$(grep -c 'aZsupport\.com' "$port/files/manticore.conf.sample")" \
+        "$pfiles/manticore.conf.sample" |
+        awk -v cr="$copyright" -v have="$(grep -c 'aZsupport\.com' "$pfiles/manticore.conf.sample")" \
             'have == 0 && !d && !/^#/ { print cr; d = 1 } { print }' > "$stage$F/etc/manticore.conf.sample" || return 1
     grep -q 'aZsupport\.com, https://azsupport\.com' "$stage$F/etc/manticore.conf.sample" ||
         { echo "== manticore.conf.sample: no line of aZsupport.com"; return 1; }
@@ -557,9 +650,18 @@ check_bins() {
     : > "$res/bins.txt"
     for b in $progs; do check_elf "$stage$F/bin/$b" program; done
     for m in "$stage$F"/share/manticore/modules/*.so; do check_elf "$m" module; done
-    for m in libgalera_manticore lib_manticore_columnar lib_manticore_columnar_avx2 lib_manticore_secondary \
-        lib_manticore_secondary_avx2 lib_manticore_knn lib_manticore_knn_avx2 lib_manticore_knn_embeddings; do
+    # the modules: galera, the embeddings, and columnar, secondary and knn of each build of
+    # MC_BUILDS (plain, _avx2; _avx512 in the line 32), no other
+    mods="libgalera_manticore lib_manticore_knn_embeddings"
+    for l in columnar secondary knn; do
+        for b in $col_builds; do mods="$mods lib_manticore_$l${b#plain}"; done
+    done
+    for m in $mods; do
         [ -f "$stage$F/share/manticore/modules/$m.so" ] || echo "share/manticore/modules/$m.so: missing" >> "$res/bins-bad.txt"
+    done
+    for m in "$stage$F"/share/manticore/modules/*.so; do
+        n="${m##*/}"
+        case " $mods " in *" ${n%.so} "*) ;; *) echo "share/manticore/modules/$n: not a build of MC_BUILDS ($col_builds)" >> "$res/bins-bad.txt" ;; esac
     done
     # the libraries of $P inside the programs, not exported by them (--exclude-libs)
     for b in searchd indexer; do
@@ -568,11 +670,23 @@ check_bins() {
         [ -z "$x" ] || echo "$b exports symbols of zstd, expat or ICU: $x" >> "$res/bins-bad.txt"
     done
     # what searchd says of itself and of the libraries of columnar (they run on this CPU:
-    # the check above; the _avx2 ones where it has AVX2)
+    # the check above; the builds with AVX where it has it)
     MANTICORE_MODULES="$stage$F/share/manticore/modules" "$stage$F/bin/searchd" --version > "$res/searchd-version.txt" 2>&1 ||
         echo "searchd --version failed: $(head -n 3 "$res/searchd-version.txt" | tr '\n' ' ')" >> "$res/bins-bad.txt"
     v="$(head -n 1 "$res/searchd-version.txt")"
     echo "searchd --version: $v" >> "$res/bins.txt"
+    # the builds it took (glibc names what it loads): _avx512 on a CPU with AVX-512F and
+    # AVX512-VPOPCNTDQ where MC_BUILDS has it, else _avx2 on a CPU with AVX2, else plain
+    ld="$(MANTICORE_MODULES="$stage$F/share/manticore/modules" LD_DEBUG=files "$stage$F/bin/searchd" --version 2>&1 > /dev/null |
+        sed -n 's|.*file=.*/\(lib_manticore_[a-z0-9_]*\.so\) .*dynamically loaded.*|\1|p' | LC_ALL=C sort -u | tr '\n' ' ' | sed 's/ *$//')"
+    cpu=" $(grep -m 1 '^flags' /proc/cpuinfo | sed 's/^flags[[:space:]]*:[[:space:]]*//') "
+    want=""
+    case " $col_builds :$cpu" in *" _avx512 "*:*" avx512f "*) case "$cpu" in *" avx512_vpopcntdq "*) want=_avx512 ;; esac ;; esac
+    if [ -z "$want" ]; then case " $col_builds :$cpu" in *" _avx2 "*:*" avx2 "*) want=_avx2 ;; esac; fi
+    echo "searchd --version loads: ${ld:-nothing} (this CPU:$(for x in avx2 avx512f avx512_vpopcntdq; do case "$cpu" in *" $x "*) printf ' %s' "$x" ;; esac; done))" >> "$res/bins.txt"
+    for k in columnar secondary knn; do
+        case " $ld " in *" lib_manticore_$k$want.so "*) ;; *) echo "searchd --version on this CPU: no lib_manticore_$k$want.so loaded ($ld)" >> "$res/bins-bad.txt" ;; esac
+    done
     case "$v" in
         *[!0-9.]0.0.0[!0-9.]*) echo "searchd --version: a version 0.0.0: $v" >> "$res/bins-bad.txt" ;;
         "Manticore $mc_ver "*"(columnar ${col_ver%%-*} "*"(secondary ${col_ver%%-*} "*"(knn ${col_ver%%-*} "*"(embeddings "*) ;;
@@ -596,7 +710,7 @@ manifest() {
         echo "CFLAGS and CXXFLAGS: $cflags; LDFLAGS: $ldhard; Rust: $("$R/bin/rustc" --version), -C target-cpu=$cputype, opt-level 3"
         echo "searchd --version: $(head -n 1 "$res/searchd-version.txt")"
         echo
-        echo "Sources: the ports textproc/manticore$line and textproc/manticore$line-columnar (their distinfo):"
+        echo "Sources: the ports textproc/manticore$line and textproc/manticore$line-columnar (their distinfo$([ "$mmaster" = "$port" ] || echo "; slaves of ${mmaster#"$tree/"} and ${cmaster#"$tree/"}")):"
         printf '  %s/%s %s\n' "$mc_acc" "$mc_proj" "$mc_ver" "$col_acc" "$col_proj" "$col_tag"
         for t in $mc_tuples $col_tuples; do
             a="${t%%:*}"; r="${t#*:}"; p="${r%%:*}"; r="${r#*:}"; echo "  $a/$p ${r%%:*}"
@@ -606,10 +720,12 @@ manifest() {
         echo "The crates of the embeddings (Cargo.lock): $(wc -l < "$work/crates.txt"), in share/licenses/manticore$line-columnar/crates.txt"
         echo
         echo "Patches (those of the ports, then those of Linux, -p0):"
-        for p in "$port"/files/patch-* "$cport"/files/patch-* "$here"/manticore/"$line"-*.patch; do
-            [ -f "$p" ] && echo "  ${p#"$tree/"}: $(head -n 1 "$p" | cut -c 1-140)"
+        for p in "$ppatches"/patch-* "$cpatches"/patch-* "$here"/manticore/"$line"-*.patch; do
+            [ -f "$p" ] && echo "  ${p#"$tree/"}: $(grep -v -m 1 'aZsupport\.com' "$p" | cut -c 1-140)"
         done
         echo "  and the post-patch of the ports: VERNUMBERS $mc_ver, columnar VERSION ${col_ver%%-*}, RE2 with libre2.patch of Manticore"
+        echo "The API of columnar in Manticore: ${mc_locator:+the sources of the port (COLUMNAR_LOCATOR, freebsd-deps/$mc_locator)}${mc_col_args:+its submodule mcl ($mc_col_args)};"
+        echo "the columnar libraries: the builds $col_builds${col_cmake_args:+, $col_cmake_args}"
         echo
         echo "Of the system: $ok_libs; Boost $(sed -n 's/^Boost_DIR:PATH=.*Boost-\([0-9.]*\).*/\1/p' "$mb/CMakeCache.txt") (static, in the build);"
         echo "loaded when used: $(sed -n 's/^CURL_LIB:FILEPATH=//p' "$mb/CMakeCache.txt") (Buddy), $(sed -n 's/^MYSQL_LIB:FILEPATH=//p' "$mb/CMakeCache.txt") (the MySQL sources of indexer)"
@@ -628,12 +744,13 @@ for p in rust zstd expat icu xxhash oniguruma manticore_src manticore columnar_s
 done
 [ ! -s "$res/manticore-cmake.txt" ] || sed 's/^/cmake:    /' "$res/manticore-cmake.txt" >> "$res/summary.txt"
 if [ "$rc" = 0 ]; then
-    manifest
+    # the checks first: VERSIONS has the searchd --version of them
     check_bins
+    manifest
     if [ -s "$res/bins-bad.txt" ]; then
         rc=1
-    elif sh "$here/manticore-deb.sh" "$stage" "$cputype" "$out" "$res" "$sys" "$line" "$mc_ver" "$col_ver" "$mb/CMakeCache.txt" \
-            > "$res/deb.log" 2>&1; then
+    elif AZSUPPORT_COLUMNAR_CMAKE_ARGS="$col_cmake_args" sh "$here/manticore-deb.sh" "$stage" "$cputype" "$out" "$res" \
+            "$sys" "$line" "$mc_ver" "$col_ver" "$mb/CMakeCache.txt" > "$res/deb.log" 2>&1; then
         sed -n -e 's/^== /deb: /p' -e 's/^ Depends: /     Depends: /p' -e 's/^ Recommends: /     Recommends: /p' "$res/debs.txt" >> "$res/summary.txt"
     else
         rc=1

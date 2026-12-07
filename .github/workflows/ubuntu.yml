@@ -18,9 +18,9 @@ name: ubuntu
 # On the runners of GitHub (our runners are FreeBSD jails): Ubuntu on the runner of its
 # release (ubuntu-24.04, ubuntu-22.04), Debian in a container of its release (debian:13,
 # debian:12) on ubuntu-24.04.
-# Manticore Search 14 too (input targets; aZ, 04.12.2026: «и мантикоры14 сделай билд на
-# дебияна и убунты»): the packages azsupport-manticore14 and azsupport-manticore14-columnar
-# of tools/ubuntu/manticore.sh (the ports textproc/manticore14 and -columnar of this tree),
+# Manticore Search 14 and 32 too (input targets; aZ, 04.12.2026: «и мантикоры14 сделай билд на
+# дебияна и убунты»): the packages azsupport-manticore<line> and azsupport-manticore<line>-columnar
+# of tools/ubuntu/manticore.sh (the ports textproc/manticore<line> and -columnar of this tree),
 # the job manticore, tested with tests/ports/manticore-deb-test.sh of azsupport/azsupport
 # (systemd on the runners of Ubuntu; searchd as its unit starts it in the containers of
 # Debian) and published into the same releases, its part of their notes
@@ -31,7 +31,7 @@ on:
   workflow_dispatch:
     inputs:
       targets:
-        description: 'What to build: ffmpeg (FFmpeg and ImageMagick 7), manticore14 (Manticore Search 14 and its columnar libraries) or all'
+        description: 'What to build: ffmpeg (FFmpeg and ImageMagick 7), manticore14 or manticore32 (Manticore Search of the line and its columnar libraries), several of them separated by commas, or all'
         required: false
         default: 'ffmpeg'
       ubuntu:
@@ -83,6 +83,7 @@ jobs:
       systems: ${{ steps.plan.outputs.systems }}
       ffmpeg: ${{ steps.plan.outputs.ffmpeg }}
       manticore: ${{ steps.plan.outputs.manticore }}
+      lines: ${{ steps.plan.outputs.lines }}
     steps:
       - name: The systems
         id: plan
@@ -91,10 +92,21 @@ jobs:
           DEBIAN: ${{ inputs.debian }}
           TARGETS: ${{ inputs.targets }}
         run: |
-          case "$TARGETS" in ffmpeg) f=true; m=false ;; manticore14) f=false; m=true ;; all) f=true; m=true ;;
-            *) echo "::error title=inputs::targets is ffmpeg, manticore14 or all, not $TARGETS"; exit 1 ;; esac
+          # the targets: ffmpeg, manticore14, manticore32 (the lines of Manticore Search), several
+          # separated by commas, or all
+          f=false; ml=""
+          for t in $(echo "$TARGETS" | tr ',' ' '); do
+            case "$t" in ffmpeg) f=true ;; manticore14|manticore32) ml="$ml ${t#manticore}" ;; all) f=true; ml="$ml 14 32" ;;
+              *) echo "::error title=inputs::targets is ffmpeg, manticore14, manticore32 (several separated by commas) or all, not $TARGETS"; exit 1 ;; esac
+          done
+          m=false; lines=""
+          for l in 14 32; do case " $ml " in *" $l "*) m=true; lines="$lines,\"$l\"" ;; esac; done
+          [ "$f" = true ] || [ "$m" = true ] || { echo "::error title=inputs::no target: $TARGETS"; exit 1; }
           echo "ffmpeg=$f" | tee -a "$GITHUB_OUTPUT"
           echo "manticore=$m" | tee -a "$GITHUB_OUTPUT"
+          # no line: the job manticore is skipped (its matrix a placeholder, never empty)
+          [ -n "$lines" ] || lines=',"none"'
+          echo "lines=[${lines#,}]" | tee -a "$GITHUB_OUTPUT"
           case "$UBUNTU" in both) u="24.04 22.04" ;; 24.04|22.04) u="$UBUNTU" ;; none) u="" ;;
             *) echo "::error title=inputs::ubuntu is both, 24.04, 22.04 or none, not $UBUNTU"; exit 1 ;; esac
           case "$DEBIAN" in both) d="13 12" ;; 13|12) d="$DEBIAN" ;; none) d="" ;;
@@ -385,25 +397,28 @@ jobs:
           PART: ${{ matrix.system.name }}-${{ matrix.cputype }}
         run: sh tools/runs-report.sh report.md "$PART"
 
-  # Manticore Search 14 (targets manticore14 or all): tools/ubuntu/manticore.sh on each system
-  # and level, the packages azsupport-manticore14 and azsupport-manticore14-columnar, installed
-  # by apt here and tested with tests/ports/manticore-deb-test.sh of the private
+  # Manticore Search 14 and 32 (targets manticore14, manticore32 or all): tools/ubuntu/manticore.sh
+  # for each line on each system and level, the packages azsupport-manticore<line> and
+  # azsupport-manticore<line>-columnar, installed by apt here and tested with
+  # tests/ports/manticore-deb-test.sh of the private
   # azsupport/azsupport (secret RUNS_TOKEN; its output only into its branch runs, here only
-  # "test manticore14: OK|FAIL"), and published (input publish, on main) into the release of
+  # "test manticore<line>: OK|FAIL"), and published (input publish, on main) into the release of
   # the system and level, next to FFmpeg and ImageMagick 7, with their part of its notes
   manticore:
     needs: plan
     if: needs.plan.outputs.manticore == 'true'
-    name: manticore14 (${{ matrix.system.name }}, ${{ matrix.cputype }})
+    name: manticore${{ matrix.line }} (${{ matrix.system.name }}, ${{ matrix.cputype }})
     runs-on: ${{ matrix.system.runner }}
     container: ${{ matrix.system.image }}
     timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
+        line: ${{ fromJSON(needs.plan.outputs.lines) }}
         system: ${{ fromJSON(needs.plan.outputs.systems) }}
         cputype: ${{ fromJSON(inputs.cputype == 'both' && '["x86-64-v3","x86-64-v2"]' || format('["{0}"]', inputs.cputype)) }}
     env:
+      AZSUPPORT_LINE: ${{ matrix.line }}
       AZSUPPORT_SYSTEM: ${{ matrix.system.name }}
       AZSUPPORT_REL: ${{ matrix.system.rel }}
       AZSUPPORT_LABEL: ${{ matrix.system.label }}
@@ -434,11 +449,11 @@ jobs:
 
       - name: Build
         id: build
-        run: sh tools/ubuntu/manticore.sh 14
+        run: sh tools/ubuntu/manticore.sh "$AZSUPPORT_LINE"
 
       # the test of the private azsupport/azsupport, into tools/ (in .gitignore here), as root:
       # it installs the packages, starts searchd, removes them; its output into
-      # results/tests/ only, here "test manticore14: OK|FAIL"
+      # results/tests/ only, here "test manticore<line>: OK|FAIL"
       - name: Tests
         id: tests
         if: steps.build.outcome == 'success'
@@ -457,11 +472,12 @@ jobs:
           l="${AZSUPPORT_CPUTYPE#x86-64-}"
           r="$AZSUPPORT_REL"
           : > results/checks.txt
-          if sudo env AZSUPPORT_RESULTS="$PWD/results/tests/manticore14" sh tools/manticore-deb-test.sh \
-              "./azsupport-manticore14-$r-amd64$l.deb" "./azsupport-manticore14-columnar-$r-amd64$l.deb" \
-              > results/tests/manticore14.log 2>&1; then s=OK; else s=FAIL; fi
+          m="manticore$AZSUPPORT_LINE"
+          if sudo env AZSUPPORT_RESULTS="$PWD/results/tests/$m" sh tools/manticore-deb-test.sh \
+              "./azsupport-$m-$r-amd64$l.deb" "./azsupport-$m-columnar-$r-amd64$l.deb" \
+              > "results/tests/$m.log" 2>&1; then s=OK; else s=FAIL; fi
           sudo chown -R "$(id -u):$(id -g)" results
-          echo "test manticore14: $s" | tee -a results/checks.txt
+          echo "test $m: $s" | tee -a results/checks.txt
           [ "$s" = OK ]
 
       - name: The results of the tests, to azsupport/azsupport
@@ -469,7 +485,7 @@ jobs:
         continue-on-error: true
         env:
           RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
-          PART: ${{ matrix.system.name }}-${{ matrix.cputype }}-manticore14
+          PART: ${{ matrix.system.name }}-${{ matrix.cputype }}-manticore${{ matrix.line }}
         run: |
           [ -d results/tests ] || { echo "no results/tests: no test ran"; exit 0; }
           a="${GITHUB_RUN_ID}-${PART}-tests.tar.xz"
@@ -505,7 +521,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "## Manticore Search 14, $AZSUPPORT_LABEL $AZSUPPORT_CPUTYPE"
+            echo "## Manticore Search $AZSUPPORT_LINE, $AZSUPPORT_LABEL $AZSUPPORT_CPUTYPE"
             echo
             echo "build: ${{ steps.build.outcome }}, tests: ${{ steps.tests.outcome }}"
             echo
@@ -535,15 +551,15 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: manticore14-${{ matrix.system.name }}-${{ matrix.cputype }}
+          name: manticore${{ matrix.line }}-${{ matrix.system.name }}-${{ matrix.cputype }}
           retention-days: 14
           path: |
             ubuntu-results/
-            azsupport-manticore14*-${{ matrix.system.rel }}-amd64v*.deb
-            azsupport-manticore14*-${{ matrix.system.rel }}-amd64v*.deb.sha256
+            azsupport-manticore${{ matrix.line }}*-${{ matrix.system.rel }}-amd64v*.deb
+            azsupport-manticore${{ matrix.line }}*-${{ matrix.system.rel }}-amd64v*.deb.sha256
 
       # into the release of the system and level (that of FFmpeg and ImageMagick 7): the two
-      # packages and their .sha256 in the place of those before, the part manticore14 of its
+      # packages and their .sha256 in the place of those before, the part manticore<line> of its
       # notes (tools/ubuntu/release-notes.sh); a new release has its tag on the head of main
       - name: Publish
         id: publish
@@ -555,11 +571,11 @@ jobs:
           r="$AZSUPPORT_REL"
           l="${AZSUPPORT_CPUTYPE#x86-64-}"
           tag="azsupport-$r-amd64$l"
-          dm="azsupport-manticore14-$r-amd64$l.deb"
-          dc="azsupport-manticore14-columnar-$r-amd64$l.deb"
+          dm="azsupport-manticore$AZSUPPORT_LINE-$r-amd64$l.deb"
+          dc="azsupport-manticore$AZSUPPORT_LINE-columnar-$r-amd64$l.deb"
           {
             # a paragraph on one line (a line break of the text is a break on the page)
-            echo "Manticore Search 14 of this repository for $AZSUPPORT_LABEL (amd64, $AZSUPPORT_CPUTYPE): tools/ubuntu/manticore.sh, run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID, commit $GITHUB_SHA."
+            echo "Manticore Search $AZSUPPORT_LINE of this repository for $AZSUPPORT_LABEL (amd64, $AZSUPPORT_CPUTYPE): tools/ubuntu/manticore.sh, run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID, commit $GITHUB_SHA."
             echo
             echo "The packages (apt installs their dependencies):"
             echo
@@ -587,7 +603,7 @@ jobs:
             gh release create "$tag" "$dm" "$dm.sha256" "$dc" "$dc.sha256" --target "$head" --title "$tag" --notes " " --latest=false ||
               gh release upload "$tag" "$dm" "$dm.sha256" "$dc" "$dc.sha256" --clobber
           fi
-          sh tools/ubuntu/release-notes.sh "$tag" manticore14 notes.md
+          sh tools/ubuntu/release-notes.sh "$tag" "manticore$AZSUPPORT_LINE" notes.md
           echo "published: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/$dm" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Report to azsupport/azsupport
@@ -595,7 +611,7 @@ jobs:
         continue-on-error: true
         env:
           RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
-          RUNS_INPUTS: targets=${{ inputs.targets }} system=${{ matrix.system.name }} cputype=${{ matrix.cputype }} publish=${{ inputs.publish }}
+          RUNS_INPUTS: targets=${{ inputs.targets }} line=${{ matrix.line }} system=${{ matrix.system.name }} cputype=${{ matrix.cputype }} publish=${{ inputs.publish }}
           RUNS_STEPS: build=${{ steps.build.outcome }} tests=${{ steps.tests.outcome }} report=${{ steps.report.outcome }} publish=${{ steps.publish.outcome }}
-          PART: ${{ matrix.system.name }}-${{ matrix.cputype }}-manticore14
+          PART: ${{ matrix.system.name }}-${{ matrix.cputype }}-manticore${{ matrix.line }}
         run: sh tools/runs-report.sh report.md "$PART"
