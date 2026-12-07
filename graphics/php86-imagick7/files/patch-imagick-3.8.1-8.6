@@ -1,0 +1,116 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# php-src freebsd/pecl/imagick-3.8.1-8.6.patch (azsupport/php-src 34648a5), moved here with
+# the extension on 07.12.2026 (aZ: each PECL extension from an archive of its own). The
+# builds of PHP with imagick inside it apply it too (php-src tools/azsupport-ports.sh,
+# tools/config-check.sh).
+# config.m4: m4_sinclude of both places of imagemagick.m4 (07.12.2026), not the include of
+# ext/imagick/imagemagick.m4 the fork had, which this port took back with a patch-config.m4
+# of its own until then.
+Description: Build inside php-src as ext/imagick (bundled by this fork): buildconf runs in the top of the PHP tree, where m4_include of imagemagick.m4 finds no file, so config.m4 now includes ext/imagick/imagemagick.m4 there and imagemagick.m4 next to config.m4 under phpize, each where it is (m4_sinclude); and set the version that PECL packaging fills in ("@PACKAGE_VERSION@" in the git sources) to 3.8.1, for phpversion('imagick'). For PHP 8.6 (this file, for 8.6 alone; imagick-3.8.1.patch for the other versions): offsetof() for XtOffsetOf(), which 8.6 removed.
+Origin: azsupport (imagick-3.8.1.patch); imagick b580a70 (Calvin Buckley, "XtOffsetOf is removed in 8.6, use standard C offsetof", #795, 20.07.2026; in no release yet)
+
+--- config.m4
++++ config.m4
+@@ -11,7 +11,11 @@ if test "$ext_shared" != "yes" && test "$ext_shared" != "shared"; then
+   define('PHP_IMAGICK_STATIC', 1)
+   PHP_IMAGICK_STATIC=yes
+ fi
+-m4_include(ifdef('PHP_IMAGICK_STATIC',PHP_EXT_BUILDDIR(imagick)[/],)[imagemagick.m4])
++dnl ext/imagick/imagemagick.m4 inside php-src, where buildconf runs at the top of the tree
++dnl (a PHP with imagick inside it); imagemagick.m4 next to config.m4 under phpize (the
++dnl module alone): each build finds one of the two
++m4_sinclude([ext/imagick/imagemagick.m4])
++m4_sinclude([imagemagick.m4])
+ 
+ # This line checks that ImageMagick is available, and
+ # meets our minimum supported version. TODO change to 6.7.0
+--- imagick.c
++++ imagick.c
+@@ -1057,7 +1057,7 @@ PHP_MINIT_FUNCTION(imagick)
+ 	imagick_object_handlers.read_property = php_imagick_read_property;
+ 	imagick_object_handlers.count_elements = php_imagick_count_elements;
+ #if PHP_VERSION_ID >= 70000
+-	imagick_object_handlers.offset = XtOffsetOf(php_imagick_object, zo);
++	imagick_object_handlers.offset = offsetof(php_imagick_object, zo);
+ 	imagick_object_handlers.free_obj = php_imagick_object_free_storage;
+ #endif
+ 
+@@ -1077,7 +1077,7 @@ PHP_MINIT_FUNCTION(imagick)
+ #endif
+ 	imagickdraw_object_handlers.clone_obj = php_imagick_clone_imagickdraw_object;
+ #if PHP_VERSION_ID >= 70000
+-	imagickdraw_object_handlers.offset = XtOffsetOf(php_imagickdraw_object, zo);
++	imagickdraw_object_handlers.offset = offsetof(php_imagickdraw_object, zo);
+ 	imagickdraw_object_handlers.free_obj = php_imagickdraw_object_free_storage;
+ #endif
+ 	php_imagickdraw_sc_entry = zend_register_internal_class(&ce TSRMLS_CC);
+@@ -1095,7 +1095,7 @@ PHP_MINIT_FUNCTION(imagick)
+ #endif
+ 	imagickpixeliterator_object_handlers.clone_obj = NULL;
+ #if PHP_VERSION_ID >= 70000
+-	imagickpixeliterator_object_handlers.offset = XtOffsetOf(php_imagickpixeliterator_object, zo);
++	imagickpixeliterator_object_handlers.offset = offsetof(php_imagickpixeliterator_object, zo);
+ 	imagickpixeliterator_object_handlers.free_obj = php_imagickpixeliterator_object_free_storage;
+ #endif
+ 	php_imagickpixeliterator_sc_entry = zend_register_internal_class(&ce TSRMLS_CC);
+@@ -1114,7 +1114,7 @@ PHP_MINIT_FUNCTION(imagick)
+ #endif
+ 	imagickpixel_object_handlers.clone_obj = php_imagick_clone_imagickpixel_object;
+ #if PHP_VERSION_ID >= 70000
+-	imagickpixel_object_handlers.offset = XtOffsetOf(php_imagickpixel_object, zo);
++	imagickpixel_object_handlers.offset = offsetof(php_imagickpixel_object, zo);
+ 	imagickpixel_object_handlers.free_obj = php_imagickpixel_object_free_storage;
+ #endif
+ 
+@@ -1136,7 +1136,7 @@ PHP_MINIT_FUNCTION(imagick)
+ 	imagickkernel_object_handlers.get_debug_info = php_imagickkernel_get_debug_info;
+ 	imagickkernel_object_handlers.clone_obj = php_imagick_clone_imagickkernel_object;
+ 	#if PHP_VERSION_ID >= 70000
+-	imagickkernel_object_handlers.offset = XtOffsetOf(php_imagickkernel_object, zo);
++	imagickkernel_object_handlers.offset = offsetof(php_imagickkernel_object, zo);
+ 	imagickkernel_object_handlers.free_obj = php_imagickkernel_object_free_storage;
+     #endif
+ 
+--- php_imagick.h
++++ php_imagick.h
+@@ -25,7 +25,7 @@
+ #define PHP_IMAGICK_EXTNAME    "imagick"
+ // The version is deliberately left as 'PACKAGE_VERSION' in source code.
+ // It is only replaced with the actual version number that packaged through pecl.php.net
+-#define PHP_IMAGICK_VERSION    "@PACKAGE_VERSION@"
++#define PHP_IMAGICK_VERSION    "3.8.1"
+ #define PHP_IMAGICK_EXTNUM     30801
+ 
+ /* Import configure options when building 
+--- php_imagick_defs.h
++++ php_imagick_defs.h
+@@ -273,24 +273,24 @@ typedef struct _php_imagickkernel_object  {
+ #if PHP_VERSION_ID >= 70000
+ 
+ static inline php_imagick_object *php_imagick_fetch_object(zend_object *obj) {
+-	return (php_imagick_object *)((char*)(obj) - XtOffsetOf(php_imagick_object, zo));
++	return (php_imagick_object *)((char*)(obj) - offsetof(php_imagick_object, zo));
+ }
+ 
+ static inline php_imagickdraw_object *php_imagickdraw_fetch_object(zend_object *obj) {
+-	return (php_imagickdraw_object *)((char*)(obj) - XtOffsetOf(php_imagickdraw_object, zo));
++	return (php_imagickdraw_object *)((char*)(obj) - offsetof(php_imagickdraw_object, zo));
+ }
+ 
+ static inline php_imagickpixel_object *php_imagickpixel_fetch_object(zend_object *obj) {
+-	return (php_imagickpixel_object *)((char*)(obj) - XtOffsetOf(php_imagickpixel_object, zo));
++	return (php_imagickpixel_object *)((char*)(obj) - offsetof(php_imagickpixel_object, zo));
+ }
+ 
+ static inline php_imagickpixeliterator_object *php_imagickpixeliterator_fetch_object(zend_object *obj) {
+-	return (php_imagickpixeliterator_object *)((char*)(obj) - XtOffsetOf(php_imagickpixeliterator_object, zo));
++	return (php_imagickpixeliterator_object *)((char*)(obj) - offsetof(php_imagickpixeliterator_object, zo));
+ }
+ 
+ #ifdef IMAGICK_WITH_KERNEL
+ static inline php_imagickkernel_object *php_imagickkernel_fetch_object(zend_object *obj) {
+-	return (php_imagickkernel_object *)((char*)(obj) - XtOffsetOf(php_imagickkernel_object, zo));
++	return (php_imagickkernel_object *)((char*)(obj) - offsetof(php_imagickkernel_object, zo));
+ }
+ #endif
+ 

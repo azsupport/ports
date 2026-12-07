@@ -1,11 +1,12 @@
-# PECL igbinary of ext/igbinary of the release tarball of azsupport/php-src:
-# its version there (php-src freebsd/pecl.conf)
+# PECL igbinary for PHP 8.6: its version, the archive of its release on GitHub and the rules
+# of the module in Makefile.pecl, its patches in files/, distinfo here
+# (lang/php86/Makefile.ext includes Makefile.pecl: AZSUPPORT_PECL)
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
-DISTVERSION=	3.2.16
 CATEGORIES=	converters
 
 MASTERDIR=	${.CURDIR}/../../lang/php86
 
 PKGNAMESUFFIX=	-igbinary
+AZSUPPORT_PECL=	php86-igbinary
 
 .include "${MASTERDIR}/Makefile"

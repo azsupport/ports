@@ -1,0 +1,26 @@
+# PECL mcrypt 1.0.9 for PHP 8.6: the archive of the tag 1.0.9 of
+# https://github.com/php/pecl-encryption-mcrypt on GitHub (commit ee7378051c17), its patches
+# (files/) and the rules of the module, which lang/php86/Makefile.ext had, for
+# security/php86-mcrypt: their Makefiles name this directory (AZSUPPORT_PECL), and
+# lang/php86/Makefile.ext includes this file. Until 07.12.2026 the source was ext/mcrypt of
+# the tarball of PHP of azsupport/php-src (the same commit, freebsd/pecl.conf there). A new
+# release changes this directory alone: DISTVERSION and GH_TAGNAME here, distinfo, files/.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+AZSUPPORT_PECL_NAME=	mcrypt
+DISTVERSION=	1.0.9
+USE_GITHUB=	yes
+GH_ACCOUNT=	php
+GH_PROJECT=	pecl-encryption-mcrypt
+GH_TAGNAME=	1.0.9
+
+# libmcrypt of azsupport, without libltdl
+COMMENT=	PHP extension for mcrypt, removed in PHP 7.2
+WWW=		https://pecl.php.net/package/mcrypt
+
+LICENSE=	PHP301
+
+AZSUPPORT_LIBS=	libmcrypt.so
+CONFIGURE_ARGS+=--with-mcrypt=${AZSUPPORT_PREFIX}
+# not the official port, which ignores PHP 8.6: the 8.6 tarball has mcrypt with
+# its fix for 8.6 (php-src freebsd/pecl/mcrypt-1.0.9-8.6.patch)

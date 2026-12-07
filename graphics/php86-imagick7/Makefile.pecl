@@ -1,0 +1,61 @@
+# PECL imagick 3.8.1 for PHP 8.6: the archive of the tag 3.8.1 of
+# https://github.com/Imagick/imagick on GitHub (commit 70087bab33ea), its patches (files/)
+# and the rules of the module, which lang/php86/Makefile.ext had, for
+# graphics/php86-imagick7 and its variants graphics/php86-imagick6: their Makefiles name
+# this directory (AZSUPPORT_PECL), and lang/php86/Makefile.ext includes this file. Until
+# 07.12.2026 the source was ext/imagick of the tarball of PHP of azsupport/php-src (the same
+# commit, freebsd/pecl.conf there). A new release changes this directory alone: DISTVERSION
+# and GH_TAGNAME here, distinfo, files/.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+AZSUPPORT_PECL_NAME=	imagick
+DISTVERSION=	3.8.1
+USE_GITHUB=	yes
+GH_ACCOUNT=	Imagick
+GH_PROJECT=	imagick
+GH_TAGNAME=	3.8.1
+
+# graphics/pecl-imagick of 1a235373d266 (USES=magick: ImageMagick 7 by
+# default; pecl-imagick-im7 was merged into it in 2023): ImageMagick 7 of the
+# overlay in ${AZSUPPORT_PREFIX} (libraries, MagickWand-config) with its
+# configuration in ${LOCALBASE}/etc/ImageMagick-7
+COMMENT=	PHP wrapper to the ImageMagick/GraphicsMagick library (ImageMagick ${AZSUPPORT_IMAGICK})
+WWW=		https://pecl.php.net/package/imagick
+
+LICENSE=	PHP301
+LICENSE_FILE=	${WRKSRC}/LICENSE
+
+CPE_VENDOR=	php
+CPE_PRODUCT=	imagick
+
+# phpXY-imagick7 on ImageMagick 7, phpXY-imagick6 on ImageMagick 6 (aZ,
+# 14.11.2026): a dependency on the package of the libraries, libimagemagick7 or
+# libimagemagick6, not on the programs (ImageMagick7, ImageMagick6 or
+# ImageMagick67, which depend on those too); the same imagick.so and ini, so the
+# two conflict
+AZSUPPORT_IMAGICK=	${PKGNAMESUFFIX:S/^-imagick//}
+.if ${AZSUPPORT_IMAGICK} == 6
+AZSUPPORT_IMAGICK_DEP=	${AZSUPPORT_PREFIX}/lib/libMagickWand-6.so:graphics/libimagemagick6
+# MagickWand-config of ImageMagick 6 there (tools/imagemagick-build.sh)
+AZSUPPORT_IMAGICK_WITH=	${AZSUPPORT_PREFIX}/libexec/ImageMagick-6
+CONFLICTS_INSTALL=	php${PHP_VER}-imagick7
+# the patches of the module: those of phpXY-imagick7
+PATCHDIR=	${.CURDIR:S/-imagick6$/-imagick7/}/files
+.else
+AZSUPPORT_IMAGICK_DEP=	${AZSUPPORT_PREFIX}/lib/libMagickWand-7.so:graphics/libimagemagick7
+AZSUPPORT_IMAGICK_WITH=	${AZSUPPORT_PREFIX}
+CONFLICTS_INSTALL=	php${PHP_VER}-imagick6
+.endif
+BUILD_DEPENDS+=	${AZSUPPORT_IMAGICK_DEP}
+RUN_DEPENDS+=	${AZSUPPORT_IMAGICK_DEP}
+
+CONFIGURE_ARGS+=--with-imagick=${AZSUPPORT_IMAGICK_WITH}
+# the base clang, not GCC (Mk/Uses/azgcc.mk): its configure links the
+# OpenMP runtime of the compiler when omp.h builds (omp_pause_resource_all()
+# at shutdown), with GCC the libgomp of the gcc package, a library of it at
+# run time (with the base clang the libomp of the base system)
+AZSUPPORT_GCC=		no
+# not the post-patch of the port for PHP 8.6 (PHP_VER >= 86: XtOffsetOf and
+# zval_dtor replaced): the 8.6 tarball has imagick with its fix (php-src
+# freebsd/pecl/imagick-3.8.1-8.6.patch: offsetof, upstream b580a70; the zval_dtor
+# of imagick 3.8.1 are in code for PHP 7 and older)
