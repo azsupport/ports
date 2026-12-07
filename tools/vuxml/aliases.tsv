@@ -1,0 +1,30 @@
+# tools/vuxml/aliases.tsv - the packages of this repository named otherwise than the packages of
+# FreeBSD they stand for, for tools/vuxml/build.py: an entry of vuxml that names a package of
+# FreeBSD of the second column (fnmatch patterns, space separated; \1, \2 the groups of the first)
+# applies to our packages whose name matches the extended regular expression of the first, with
+# the same ranges (the same versions as the package of FreeBSD). A match is checked against the
+# version format, the patches and the build stamps of ours as every entry of our names is.
+# Found 07.12.2026 by the origins of our catalog against the catalog of FreeBSD 15 latest
+# (the same origin under another name), and by the ports of ours that split a package of FreeBSD.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+#
+# our name (regex)	names of FreeBSD	why
+^apache24-php([0-9]+)$	mod_php\1	the Apache module of PHP: mod_phpXY (www/mod_phpXY) in FreeBSD
+^php([0-9]+)-(fpm|cgi)$	php\1	FPM and CGI: a part of the package phpXY in FreeBSD
+^apache24-mod_(fastcgi|maxminddb)$	ap24-mod_\1	the same origin, www/mod_\1
+^node([0-9]+)-npm$	npm-node\1 npm	the same origin, www/npm-node\1
+^node([0-9]+)-yarn$	yarn-node\1 yarn	the same origin, www/yarn-node\1
+^node([0-9]+)-corepack$	corepack-node\1 corepack	the same origin, www/corepack-node\1
+^ruby([0-9]+)$	ruby	the default Ruby of FreeBSD is the package ruby (lang/ruby\1)
+^ruby[0-9]+-(bundler|etc|logger|rack|rackup|rake)$	rubygem-\1	the same origin, rubygem-\1
+^ruby[0-9]+-passenger-nginx$	rubygem-passenger rubygem-passenger-nginx	the same origin, www/rubygem-passenger
+^virtualbox([0-9])([0-9])$	virtualbox-ose-\1\2 virtualbox-ose-nox11-\1\2 virtualbox-ose virtualbox-ose-nox11	the same origin, emulators/virtualbox-ose-\1\2
+^virtualbox([0-9])([0-9])-kmod$	virtualbox-ose-kmod-\1\2 virtualbox-ose-kmod	the same origin, emulators/virtualbox-ose-kmod-\1\2
+^virtualbox([0-9])([0-9])-additions$	virtualbox-ose-additions-\1\2 virtualbox-ose-additions-nox11-\1\2 virtualbox-ose-additions-xlibre-\1\2 virtualbox-ose-additions virtualbox-ose-additions-nox11	the same origin, emulators/virtualbox-ose-additions-\1\2
+^php56-phpmyadmin$	phpMyAdmin phpMyAdmin-php*	phpMyAdmin 4.9 (databases/phpmyadmin, flavors phpMyAdmin-phpXY)
+^php(7[0-9]|8[0-9])-phpmyadmin$	phpMyAdmin5 phpMyAdmin5-php* phpMyAdmin	phpMyAdmin 5 (databases/phpmyadmin5, flavors phpMyAdmin5-phpXY)
+^vsftpd-ext-openssl$	vsftpd-ext	vsftpd-ext with SSL, of ftp/vsftpd-ext
+^opensearch[0-9]+$	opensearch	one OpenSearch of FreeBSD (textproc/opensearch), ours one a minor release
+^opensearch-dashboards[0-9]+$	opensearch-dashboards	the same for the Dashboards
+^elasticsearch([0-9]+)$	elasticsearch\1 elasticsearch	textproc/elasticsearch\1, the package elasticsearch before it
+^kibana([0-9]+)$	kibana\1 kibana	textproc/kibana\1, the package kibana before it

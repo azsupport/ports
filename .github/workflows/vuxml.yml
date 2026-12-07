@@ -1,9 +1,11 @@
 # The vulnerability database of our packages for pkg audit, every day: the vuxml of FreeBSD
 # (security/vuxml of freebsd-ports) with the changes of tools/vuxml/build.py (aZ, 07.12.2026:
 # our own database, because we patch the ports ourselves): a package whose version format
-# changed (a date YYYYMMDD or YYYY.MM.DD in it became YYMMDD) judged right in both formats,
-# and an entry all of whose CVEs our patches close no longer flagging our builds with the
-# patches. Checked with pkg itself (tools/vuxml/check.sh: pkg version -t on every comparison
+# changed (a date YYYYMMDD or YYYY.MM.DD in it became YYMMDD) judged right in both formats;
+# an entry all of whose CVEs our patches close no longer flagging our builds with the
+# patches; our packages named otherwise than in FreeBSD (tools/vuxml/aliases.tsv) and the
+# libraries bundled in azsupport (tools/vuxml/azsupport-libs.py) flagged as FreeBSD flags
+# theirs; a CVE open for us flagged in our builds past a revision bound of FreeBSD. Checked with pkg itself (tools/vuxml/check.sh: pkg version -t on every comparison
 # of build.py, pkg audit -f on cases of every package it changes, against the original file),
 # then published as vuln.xml.xz of the release vuxml of this repository. A server takes it with
 # VULNXML_SITE in /usr/local/etc/pkg.conf (README.md, "The vulnerability database").
@@ -105,6 +107,20 @@ jobs:
             echo "x86-64-$l: $(cat "$w/release-$l"), $(grep -c '^{' "$w/packagesite-$l.yaml") packages, packagesite.pkg sha256 $(sha256 -q "$w/packagesite-$l.pkg")"
           done
 
+      # the libraries bundled in each published build of azsupport (VERSIONS of its package):
+      # the state of the last publication (the file azsupport-libs.tsv of the release vuxml) is
+      # the reference point, only the builds since are downloaded
+      - name: The libraries of the builds of azsupport
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          w="$RUNNER_TEMP/vuxml"
+          curl -fsSL -m 120 -o "$w/azsupport-libs.prev.tsv" \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/vuxml/azsupport-libs.tsv" || : > "$w/azsupport-libs.prev.tsv"
+          python3 -I -B tools/vuxml/azsupport-libs.py --work "$w/azlibs" --state "$w/azsupport-libs.prev.tsv" \
+            --out "$w/out/azsupport-libs.tsv" --repo "$GITHUB_REPOSITORY" > "$w/out/azlibs.txt"
+          cat "$w/out/azlibs.txt"
+
       - name: Build
         env:
           GH_TOKEN: ${{ github.token }}
@@ -118,7 +134,8 @@ jobs:
               --catalog "x86-64-v3=$w/packagesite-v3.yaml" --catalog "x86-64-v2=$w/packagesite-v2.yaml" \
               --ports "$GITHUB_WORKSPACE" --snapshots "$w/snap" --out "$w/out/vuln.xml" --original "$w/out/original.xml" \
               --report "$w/out/report.md" --changes "$w/out/changes.tsv" --tests "$w/out/tests.tsv" \
-              --selftest "$w/out/selftest" --cmplog "$w/out/cmplog.tsv" > "$w/out/counts.txt" 2> "$w/out/build.err"; then
+              --selftest "$w/out/selftest" --cmplog "$w/out/cmplog.tsv" --aliases tools/vuxml/aliases.tsv \
+              --bundled "$w/out/azsupport-libs.tsv" > "$w/out/counts.txt" 2> "$w/out/build.err"; then
             echo "::error title=vuxml::tools/vuxml/build.py failed: its messages are in the report of azsupport/azsupport"
             exit 1
           fi
@@ -154,9 +171,9 @@ jobs:
           url="https://github.com/$GITHUB_REPOSITORY/releases/download/vuxml/vuln.xml.xz"
           day="$(date -u '+%Y-%m-%d %H:%M UTC')"
           {
-            echo "The vulnerability database of the packages of the repository azsupport for pkg audit: the vuxml of FreeBSD with the changes our packages need (a version format of ours judged right, entries whose CVEs our patches close no longer flagging our builds with the patches), every one beside its entry as a comment \"aZsupport.com: ...\". Built every day by the workflow vuxml.yml; how a server takes it: README.md, \"The vulnerability database\"."
+            echo "The vulnerability database of the packages of the repository azsupport for pkg audit: the vuxml of FreeBSD with the changes our packages need (a version format of ours judged right; entries whose CVEs our patches close no longer flagging our builds with the patches; our packages named otherwise than in FreeBSD and the libraries bundled in azsupport flagged as FreeBSD flags theirs; a CVE open for us flagged past a revision of FreeBSD), every one beside its entry as a comment \"aZsupport.com: ...\". Built every day by the workflow vuxml.yml; how a server takes it: README.md, \"The vulnerability database\". azsupport-libs.tsv: the libraries in each published build of azsupport (from its VERSIONS), the reference point of the next run."
             echo
-            echo "A server: \`VULNXML_SITE = \"$url\";\` in /usr/local/etc/pkg.conf, then \`pkg audit -F\`."
+            echo "A server: \`VULNXML_SITE = \"$url\";\` in /usr/local/etc/pkg.conf and \`security_status_pkgaudit_expiry=0\` in /etc/periodic.conf, then \`pkg audit -F\`."
             echo
             echo "This file: $day, from $SOURCE_TEXT; $(head -n 1 "$w/out/counts.txt"); run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID; sha256 $sum."
             echo
@@ -166,7 +183,7 @@ jobs:
             gh release create vuxml --repo "$GITHUB_REPOSITORY" --title "vuxml: the vulnerability database of azsupport" \
               --notes-file "$w/notes.md" --target main --latest=false
           fi
-          gh release upload vuxml "$w/vuln.xml.xz" --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload vuxml "$w/vuln.xml.xz" "$w/out/azsupport-libs.tsv" --repo "$GITHUB_REPOSITORY" --clobber
           gh release edit vuxml --repo "$GITHUB_REPOSITORY" --notes-file "$w/notes.md" > /dev/null
           got="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/vuxml" --jq '.assets[] | select(.name == "vuln.xml.xz") | .digest')"
           [ "$got" = "sha256:$sum" ] || { echo "::error title=vuxml::the release has $got, the file sha256:$sum"; exit 1; }
@@ -193,6 +210,7 @@ jobs:
             for l in v3 v2; do
               [ -f "$w/packagesite-$l.pkg" ] && echo "- catalog x86-64-$l: $(cat "$w/release-$l" 2> /dev/null), packagesite.pkg sha256 $(sha256 -q "$w/packagesite-$l.pkg")"
             done
+            echo "- the libraries of azsupport: $(cat "$w/out/azlibs.txt" 2> /dev/null | tr '\n' ' ') (previous state: $(grep -c -v '^#' "$w/azsupport-libs.prev.tsv" 2> /dev/null || echo 0) lines)"
             echo "- the counts: $(cat "$w/out/counts.txt" 2> /dev/null | tr '\n' ' ')"
             echo "- published: $(cat "$w/out/published.txt" 2> /dev/null || echo 'no')"
             if [ -s "$w/out/build.err" ]; then

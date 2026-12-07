@@ -979,7 +979,20 @@ service php74_fpm start
   его порта), запись больше не помечает наши сборки с этим патчем: её диапазон для пакета
   кончается перед нашей первой сборкой с ним, как в
   `<range><ge>0</ge><lt>3.12.16_26112621</lt></range>` (ревизия наших пакетов — время их сборки,
-  ГГММДДЧЧ). Запись хотя бы с одной не закрытой нами CVE остаётся как есть.
+  ГГММДДЧЧ). CVE закрыта, когда её закрывает патч (этого дерева, форка azsupport/php-src,
+  официального порта) или наш разбор нашёл, что пакет не затронут; первая сборка с патчем берётся
+  из публикаций. Запись хотя бы с одной не закрытой нами CVE остаётся как есть.
+- **Наши имена.** Пакет, названный здесь иначе, чем во FreeBSD, получает записи своего имени
+  FreeBSD ([`tools/vuxml/aliases.tsv`](tools/vuxml/aliases.tsv)): apache24-phpXY — записи mod_phpXY,
+  phpXY-fpm и phpXY-cgi — записи phpXY, virtualbox72 — записи virtualbox-ose-72, и остальные.
+- **Библиотеки в azsupport.** Запись о библиотеке, встроенной в пакет azsupport (curl, libssh2,
+  nghttp2, zstd, libxml2 и остальные из `files/deps.conf`), помечает сборки azsupport, чья
+  встроенная версия в диапазоне: версии каждой опубликованной сборки читаются из её `VERSIONS`
+  ([`tools/vuxml/azsupport-libs.py`](tools/vuxml/azsupport-libs.py); файл `azsupport-libs.tsv`
+  релиза).
+- **Открыто у нас.** Часть записей FreeBSD закрывает ревизией своего порта (`<lt>6.0_7</lt>`); наша
+  ревизия — метка сборки, и pkg наши сборки этой версии не помечает никогда. Когда CVE такой записи
+  у нас в базе открыта для нашего пакета, запись помечает все наши сборки этой версии.
 
 Все остальные записи — записи FreeBSD как есть, а у каждого изменения в файле рядом комментарий
 `aZsupport.com: ...` с причиной. Перед публикацией файл проверяется самим pkg
@@ -989,11 +1002,13 @@ service php74_fpm start
 
 Файл: `https://github.com/azsupport/ports/releases/download/vuxml/vuln.xml.xz` (релиз
 [`vuxml`](https://github.com/azsupport/ports/releases/tag/vuxml)). Сервер берёт его вместо файла
-FreeBSD одной строкой `/usr/local/etc/pkg.conf`; дальше его скачивает `pkg audit -F`, а
-`periodic security` — когда его копия старше `security_status_pkgaudit_expiry` дней (по умолчанию 2):
+FreeBSD одной строкой `/usr/local/etc/pkg.conf`; дальше его скачивает `pkg audit -F`, а с
+`security_status_pkgaudit_expiry=0` в `/etc/periodic.conf` ежедневный `periodic security` скачивает
+его каждый день (по умолчанию — когда копия старше 2 дней):
 
 ```sh
 grep -q '^VULNXML_SITE' /usr/local/etc/pkg.conf || echo 'VULNXML_SITE = "https://github.com/azsupport/ports/releases/download/vuxml/vuln.xml.xz";' >> /usr/local/etc/pkg.conf
+sysrc -f /etc/periodic.conf security_status_pkgaudit_expiry=0
 pkg audit -F
 ```
 

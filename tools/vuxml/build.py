@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 """build.py - the vulnerability database (vuln.xml) of the packages of azsupport/ports for
-pkg-audit(8): the vuxml of FreeBSD as it is, but for two kinds of entries of our packages.
+pkg-audit(8): the vuxml of FreeBSD as it is, but for these entries of our packages.
 
 1. Translated: a package whose version format changed (version-map.tsv: a date YYYYMMDD or
    YYYY.MM.DD in its version became YYMMDD by the rule of its row). Servers move from one
@@ -20,6 +20,23 @@ pkg-audit(8): the vuxml of FreeBSD as it is, but for two kinds of entries of our
    entry too when it names nothing else). An entry with one CVE our patches do not close stays
    as it is.
 
+3. Aliased: an entry for a package of FreeBSD that one of ours stands for under another name
+   (tools/vuxml/aliases.tsv: mod_phpXY for apache24-phpXY, phpXY for phpXY-fpm and phpXY-cgi,
+   virtualbox-ose-72 for virtualbox72...) gets a <package> of ours with the same ranges, then
+   checked as above.
+4. Bundled: an entry for a library bundled in the package azsupport (--bundled, the VERSIONS of
+   each published build: tools/vuxml/azsupport-libs.py) gets a <package> azsupport with the
+   versions of the builds whose library is in range (each build in the order of its old format,
+   then translated as azsupport changed its format), less the builds with our patches of all
+   its CVEs (cve.tsv: azsupport:<library>).
+5. Flagged: an entry whose bound has a revision of FreeBSD (_N), which our revisions (build
+   stamps) are past, and a CVE open for our package (cve.tsv): a range of all our builds of
+   that version.
+A CVE counts as closed for a narrowing when it is patched (the first build: patches of this
+tree by port-history.tsv; patches of the fork by the release of the fork that lists them;
+patches of the official ports by the pins of tools/build.sh) or not-affected (reviewed), at
+least one patched; the bound is above every build without the patches of any level.
+
 pkg reads the first two bounds of a <range> (libpkg/pkg_audit.c): the ranges are handled as
 intervals of the version order of pkg (tools/vuxml/pkgver.py), and every range written has at
 most two bounds. Every change is a row of --changes, a line of --report and an XML comment
@@ -29,7 +46,7 @@ report holds what the private db says).
 Usage: python3 -I tools/vuxml/build.py (--vuxml DIR | --flat FILE) --db DIR
          --catalog x86-64-v3=packagesite.yaml [--catalog ...] --ports DIR --out vuln.xml
          [--source TEXT] [--snapshots DIR] [--report FILE] [--changes FILE] [--tests FILE]
-         [--selftest DIR] [--cmplog FILE] [--original FILE]
+         [--selftest DIR] [--cmplog FILE] [--original FILE] [--aliases FILE] [--bundled FILE]
   --vuxml     security/vuxml of freebsd-ports: vuln.xml and vuln/<year>.xml (the entities
               resolved as xmllint --noent does)
   --flat      a vuln.xml with the entries in it (that of vuxml.freebsd.org, unpacked)
@@ -43,6 +60,8 @@ Usage: python3 -I tools/vuxml/build.py (--vuxml DIR | --flat FILE) --db DIR
               version-map.tsv, the same file as this script makes it, and their cases
   --cmplog    every version comparison made here, for check.sh to compare with pkg version -t
   --original  the vuxml of FreeBSD as one file, unchanged (what check.sh compares against)
+  --aliases   tools/vuxml/aliases.tsv
+  --bundled   the libraries of the builds of azsupport (tools/vuxml/azsupport-libs.py)
 """
 import argparse
 import datetime
@@ -340,6 +359,19 @@ class Format:
                 return self.rx.sub(self.repl, cand) + rev + ep
         return None
 
+    def to_old(self, v):
+        """A version of the new format as the old one it stands for (the same date, the revision
+        and epoch kept); a version on the side of the old format as it is."""
+        if self.side(v) == "old":
+            return v
+        ver, rev, ep = split_version(v)
+        if self.new_below:
+            p = self.split[:-8]
+            m = re.match(r"^%s(\d{6})(.*)$" % re.escape(p), ver)
+            return (p + "20" + m.group(1) + m.group(2) + rev + ep) if m else v
+        m = re.match(r"^(\d{2})(\d{2})(\d{2})(\.\d+)?$", ver)
+        return ("20%s.%s.%s%s" % (m.group(1), m.group(2), m.group(3), m.group(4) or "") + rev + ep) if m else v
+
 
 class Db:
     def __init__(self, d):
@@ -495,14 +527,40 @@ class Builder:
                 self.ours.setdefault(n, {"origin": o, "versions": {}})["versions"][lvl] = v
         self.snaps = Snapshots(a.snapshots or os.path.join(os.path.dirname(os.path.abspath(a.out)), "snapshots"))
         self.changes, self.kept, self.escapes, self.tests, self.notes = [], [], [], [], []
-        self.firsts, self.dropped_entries, self.shorts = {}, set(), {}
+        self.firsts, self.dropped_entries, self.shorts, self.escape_of = {}, set(), {}, {}
+        self._last_escape = []
+        self.alias_rules = read_aliases(getattr(a, "aliases", None))
+        self.alias_of, self.alias_globs = {}, []
+        for n in sorted(self.ours):
+            for rx, pats, why in self.alias_rules:
+                m = rx.match(n)
+                if m:
+                    for pat in pats:
+                        pat = m.expand(pat)
+                        if any(c in pat for c in "*?[{\\"):
+                            self.alias_globs.append((pat, n, why))
+                        else:
+                            self.alias_of.setdefault(pat, []).append((n, why))
+                    break
+        self.alias_seen = {}
+        self.az = load_bundled(getattr(a, "bundled", None))
+        self.bundled_by_fbsd = {}
+        for b in self.az:
+            for lib, (fname, _v) in b["libs"].items():
+                self.bundled_by_fbsd.setdefault(fname, set()).add(lib)
+        if self.az and "azsupport" in self.db.formats:
+            for b in self.az:
+                b["old"] = self.db.formats["azsupport"].to_old(b["version"])
+        for b in self.az:
+            b.setdefault("old", b["version"])
+        self.az.sort(key=lambda b: (pkgver_key(b["old"]), b["level"]))
 
-    # ------------------------------------------------ narrowing
+    # ------------------------------------------------ the first build with a patch
 
     def first_build(self, name, origin, commit, path):
         """(version, evidence) of our first build of name with commit, or (None, why)."""
         port = "/".join(path.split("/")[:2])
-        found, ev = None, []
+        firsts, ev = {}, []
         for lvl in sorted(self.cats):
             if name not in self.cats[lvl]:
                 continue
@@ -527,63 +585,224 @@ class Builder:
                 if mv is None or split_version(mv)[1] != split_version(v)[1]:
                     return None, "%s: %s in %s is not of the build of %s that has %s" % (lvl, name, used, port, commit[:10])
             ev.append("%s %s (%s%s)" % (lvl, v, used, "" if used == tag else ", %s gone" % tag))
-            if found is None or cmp(v, found) > 0:
-                found = v
-        if found is None:
+            firsts[lvl] = v
+        if not firsts:
             return None, "not in a catalog"
+        # the bound: above every build without the patch of any level (the builds of the kept
+        # snapshots and of the catalogs), the least build with it there
+        unpatched, patched = [], []
+        for lvl, f in firsts.items():
+            for v in self.builds_of(name, lvl):
+                (patched if cmp(v, f) >= 0 else unpatched).append(v)
+        top = max(unpatched, key=pkgver_key) if unpatched else None
+        cands = [v for v in patched if top is None or cmp(v, top) > 0]
+        if not cands:
+            return None, "no build with %s above the last one without it (%s)" % (commit[:10], top)
+        found = min(cands, key=pkgver_key)
+        ev.append("the last build without it %s, the first above it %s" % (top or "none known", found))
         return found, "; ".join(ev)
 
-    def narrowing(self, e, name):
-        """None (no change) or (kind, ivs, reason) for the entry e and our package name."""
+    def builds_of(self, name, lvl):
+        """The versions of name published at the level lvl (x86-64-v3): the kept snapshots and the
+        catalog."""
+        key = (name, lvl)
+        if not hasattr(self, "_builds"):
+            self._builds = {}
+        if key not in self._builds:
+            short = lvl.replace("x86-64-", "")
+            vs = set()
+            if name in self.cats.get(lvl, {}):
+                vs.add(self.cats[lvl][name][1])
+            for t in self.snaps.list():
+                if snapshot(t)[0] == short:
+                    cat = self.snaps.catalog(t)
+                    if cat and name in cat:
+                        vs.add(cat[name][1])
+            self._builds[key] = sorted(vs, key=pkgver_key)
+        return self._builds[key]
+
+    def fork_backports(self, tag):
+        """The patch files of the fork in its release tag (freebsd-X.Y-<date>-<upstream>): the
+        "Backport:" lines of the commit of its branch that the release names; None when GitHub
+        has not the release or the commit."""
+        if not hasattr(self, "_fork_cache"):
+            self._fork_cache = {}
+        if tag not in self._fork_cache:
+            r = subprocess.run(["gh", "api", "repos/azsupport/php-src/releases/tags/%s" % tag, "--jq", ".body"],
+                               capture_output=True, text=True)
+            m = re.search(r"Branch commit[^\n]*?/commit/([0-9a-f]{40})", r.stdout) if r.returncode == 0 else None
+            files = None
+            if m:
+                c = subprocess.run(["gh", "api", "repos/azsupport/php-src/commits/%s" % m.group(1), "--jq",
+                                    ".commit.message"], capture_output=True, text=True)
+                if c.returncode == 0:
+                    files = set(re.findall(r"^Backport:\s*(\S+)", c.stdout, re.M))
+            self._fork_cache[tag] = files
+        return self._fork_cache[tag]
+
+    def php_first_build(self, name, branch, patch_file):
+        """(version, evidence) of our first build of name (a package of PHP branch X.Y) with the
+        patch of the fork patch_file, or (None, why): the first commit of the ports whose
+        lang/phpXY takes a release of the fork (DISTNAME php-<v>-fbsd-<date>-<upstream>) whose
+        branch commit lists it (Backport:), then the first build of lang/phpXY with that commit
+        (port-history.tsv) and ours of the same build. A release GitHub no longer has counts as
+        one without it: the first build found is then a later one."""
+        port = "lang/php" + branch.replace(".", "")
+        rc, log = git(self.a.ports, "log", "--reverse", "--format=%H", "HEAD", "--", port + "/distinfo")
+        if rc != 0 or not log:
+            return None, "no history of %s/distinfo" % port
+        gone = []
+        for c in log.split():
+            rc, d = git(self.a.ports, "show", "%s:%s/distinfo" % (c, port))
+            m = re.search(r"php-[0-9.]+-fbsd-(\d{8})-([0-9a-f]{8})\.tar", d)
+            if not m:
+                continue
+            tag = "freebsd-%s-%s-%s" % (branch, m.group(1), m.group(2))
+            files = self.fork_backports(tag)
+            if files is None:
+                gone.append(tag)
+                continue
+            if patch_file in files:
+                v, why = self.first_build(name, self.ours[name]["origin"], c, port + "/distinfo")
+                return (v, "%s lists it, in %s at %s; %s" % (tag, port, c[:10], why)) if v else (None, why)
+        return None, "no release of the fork in %s lists %s%s" % (
+            port, patch_file, " (not on GitHub any more: %s)" % ", ".join(gone[-3:]) if gone else "")
+
+    def patch_first(self, p, name, origin):
+        """(commit-like key, version) or (None, why) for the patch p of patches.tsv."""
+        row = self.db.patches.get(p, {})
+        added = (row.get("added") or "").split()
+        if p.startswith("ports:"):
+            path = p[len("ports:"):]
+            rc, out = git(self.a.ports, "ls-tree", "HEAD", "--", path)
+            if rc != 0 or not out:
+                return None, "%s is not in the tree" % path
+            full, note = "", ""
+            if added:
+                rc, full = git(self.a.ports, "rev-parse", "--verify", "-q", added[0] + "^{commit}")
+                if rc != 0 or git(self.a.ports, "merge-base", "--is-ancestor", full, "HEAD")[0] != 0:
+                    full = ""
+            if not full:
+                # the commit of patches.tsv is not in the history (rewritten 26.11.2026, or none):
+                # the commit that brought the file as it is into the tree
+                rc, full = git(self.a.ports, "log", "--diff-filter=A", "-1", "--format=%H", "HEAD", "--", path)
+                if rc != 0 or not full:
+                    return None, "%s: no commit in the history brings it" % p
+                note = " (the commit that added the file; patches.tsv: %s)" % (added[0] if added else "none")
+            v, why = self.first_build(name, origin, full, path)
+            return (v, "%s%s: %s" % (full[:10], note, why)) if v else (None, why)
+        if p.startswith("php-src:"):
+            m = re.match(r"^php-src:freebsd/patches/(\d+\.\d+)/([^/]+)$", p)
+            if not m:
+                return None, "%s: not a patch of a PHP branch of the fork" % p
+            v, why = self.php_first_build(name, m.group(1), m.group(2))
+            return (v, "%s: %s" % (m.group(2), why)) if v else (None, why)
+        if p.startswith("freebsd-ports:"):
+            v, why = self.official_first_build(name, p[len("freebsd-ports:"):])
+            return (v, "%s: %s" % (p, why)) if v else (None, why)
+        return None, "%s: a patch of an unknown kind" % p
+
+    def pins(self):
+        """[(commit of the ports, the commit of freebsd-ports pinned there)], oldest first: the
+        history of ports_commit= of tools/build.sh."""
+        if not hasattr(self, "_pins"):
+            rc, log = git(self.a.ports, "log", "--reverse", "--format=commit %H", "-p", "HEAD", "--", "tools/build.sh")
+            out, cur = [], None
+            for line in log.split("\n"):
+                if line.startswith("commit "):
+                    cur = line.split()[1]
+                m = re.match(r'^\+ports_commit="([0-9a-f]{40})"', line)
+                if m and cur:
+                    out.append((cur, m.group(1)))
+            self._pins = out
+        return self._pins
+
+    def official_first_build(self, name, path):
+        """(version, evidence) of our first build of name with the file path of the official
+        ports (files/ of a port of FreeBSD), or (None, why): when every commit of freebsd-ports
+        ever pinned in tools/build.sh has the file, every build of ours has it, and the first is
+        the oldest known build of the package (kept snapshots, catalogs; those before them are
+        older still and stay flagged)."""
+        if not hasattr(self, "_raw"):
+            self._raw = {}
+        pins = self.pins()
+        if not pins:
+            return None, "no pin of freebsd-ports in the history of tools/build.sh"
+        missing = []
+        for _c, pin in pins:
+            if (pin, path) not in self._raw:
+                r = subprocess.run(["curl", "-fsI", "-m", "60", "-o", "/dev/null", "-w", "%{http_code}",
+                                    "https://raw.githubusercontent.com/freebsd/freebsd-ports/%s/%s" % (pin, path)],
+                                   capture_output=True, text=True)
+                self._raw[(pin, path)] = r.stdout.strip()
+            if self._raw[(pin, path)] != "200":
+                missing.append("%s (%s)" % (pin[:10], self._raw[(pin, path)] or "no answer"))
+        if missing:
+            return None, "not at every pin of ours (%s): the first build after its pin is not found yet" % ", ".join(missing)
+        known = [v for lvl in sorted(self.cats) for v in self.builds_of(name, lvl)]
+        if not known:
+            return None, "no known build of %s" % name
+        first = min(known, key=pkgver_key)
+        return first, "in the official port at all %d pins of ours since %s (ports %s): the oldest known build %s" % (
+            len(pins), pins[0][1][:10], pins[0][0][:10], first)
+
+    # ------------------------------------------------ what our db says of an entry
+
+    def keys_of(self, name):
+        info = self.ours.get(name)
+        keys = {info["origin"]} if info else set()
+        m = re.match(r"^(?:apache24-)?php(\d)(\d)(?:-.*)?$", name)
+        if m and not name.endswith("-phpmyadmin"):
+            keys.add("php:%s.%s" % (m.group(1), m.group(2)))
+        return keys
+
+    def cve_status(self, c, keys):
+        rows = [r for r in self.db.cve.get(c, []) if r["package"] in keys]
+        return rows, sorted({r["status"] or "(empty)" for r in rows})
+
+    def narrowing(self, e, name, ivs, keys=None):
+        """None (no change) or (first, why, evidence, where) for the entry e, our package name and
+        its ranges ivs (intervals)."""
         info = self.ours[name]
-        origin = info["origin"]
-        flagged = [lvl for lvl, v in sorted(info["versions"].items()) if affected(e, name, v)]
+        keys = keys or self.keys_of(name)
+        flagged = [lvl for lvl, v in sorted(info["versions"].items()) if any(iv.has(v) for iv in ivs)]
         if not flagged:
             return None
         where = ", ".join("%s %s" % (lvl, info["versions"][lvl]) for lvl in flagged)
         if not e["cves"]:
             self.kept.append((e, name, where, "the entry names no CVE"))
             return None
-        commits, reasons = {}, []
+        pats_all, reasons, na = set(), [], []
         for c in e["cves"]:
-            rows = [r for r in self.db.cve.get(c, []) if r["package"] == origin]
+            rows, st = self.cve_status(c, keys)
             if not rows:
-                self.kept.append((e, name, where, "%s: no row of cve.tsv for %s" % (c, origin)))
+                self.kept.append((e, name, where, "%s: no row of cve.tsv for %s" % (c, ", ".join(sorted(keys)))))
                 return None
-            st = sorted({r["status"] or "(empty)" for r in rows})
+            if st == ["not-affected"]:
+                # reviewed: our package has not the code of it (cve.tsv, note); no build to wait for
+                na.append(c)
+                continue
             if st != ["patched"]:
-                self.kept.append((e, name, where, "%s: %s for %s" % (c, ", ".join(st), origin)))
+                self.kept.append((e, name, where, "%s: %s for %s" % (c, ", ".join(st), ", ".join(sorted(keys)))))
                 return None
             pats = sorted({p.strip() for r in rows for p in r["patch"].split(";") if p.strip()})
             if not pats:
                 self.kept.append((e, name, where, "%s: patched, but no patch named" % c))
                 return None
-            for p in pats:
-                if not p.startswith("ports:"):
-                    self.kept.append((e, name, where, "%s: %s: the first build is found for the patches of this tree only" % (c, p)))
-                    return None
-                path = p[len("ports:"):]
-                rc, out = git(self.a.ports, "ls-tree", "HEAD", "--", path)
-                if rc != 0 or not out:
-                    self.kept.append((e, name, where, "%s: %s is not in the tree" % (c, path)))
-                    return None
-                added = (self.db.patches.get(p, {}).get("added") or "").split()
-                if not added:
-                    self.kept.append((e, name, where, "%s: %s: no commit in patches.tsv" % (c, p)))
-                    return None
-                rc, full = git(self.a.ports, "rev-parse", "--verify", "-q", added[0] + "^{commit}")
-                if rc != 0 or git(self.a.ports, "merge-base", "--is-ancestor", full, "HEAD")[0] != 0:
-                    self.kept.append((e, name, where, "%s: %s: its commit %s is not in the history" % (c, p, added[0])))
-                    return None
-                commits.setdefault(full, set()).add(path)
-            reasons.append("%s (%s)" % (c, ", ".join(p[len("ports:"):] for p in pats)))
+            pats_all.update(pats)
+            reasons.append("%s (%s)" % (c, ", ".join(re.sub(r"^ports:", "", p) for p in pats)))
+        if not pats_all:
+            self.kept.append((e, name, where, "every CVE not-affected (%s): no patch, no first build" % ", ".join(na)))
+            return None
+        if na:
+            reasons.append("%s not-affected (cve.tsv)" % ", ".join(na))
         first, ev = None, []
-        for full, paths in sorted(commits.items()):
-            v, why = self.first_build(name, origin, full, sorted(paths)[0])
+        for p in sorted(pats_all):
+            v, why = self.patch_first(p, name, info["origin"])
             if v is None:
                 self.kept.append((e, name, where, "patched (%s), but no first build: %s" % ("; ".join(reasons), why)))
                 return None
-            ev.append("%s: %s" % (full[:10], why))
+            ev.append(why)
             if first is None or cmp(v, first) > 0:
                 first = v
         for lvl, v in info["versions"].items():
@@ -592,15 +811,133 @@ class Builder:
                 return None
         return first, "; ".join(reasons), "; ".join(ev), where
 
+    def escape_ranges(self, e, name, ranges, keys=None):
+        """Our stamped builds past a bound of FreeBSD with a revision (_N) of the same version
+        are not flagged by pkg; with a CVE of the entry open for our package: the ranges that
+        flag them (all our builds of that version), and the open CVEs."""
+        keys = keys or self.keys_of(name)
+        opened = [c for c in e["cves"] if "open" in self.cve_status(c, keys)[1]]
+        if not opened or name not in self.ours:
+            return [], []
+        out = []
+        for r in ranges:
+            for op, v in r[:2]:
+                ver, rev, ep = split_version(v)
+                if op in ("lt", "le", "eq") and rev and rev[1:].isdigit() and int(rev[1:]) < STAMP_MIN:
+                    b = [("ge", "%s_%d%s" % (ver, STAMP_MIN, ep)), ("le", "%s_99999999%s" % (ver, ep))]
+                    if b not in out:
+                        out.append(b)
+        return out, opened
+
+    # ------------------------------------------------ one package of ours in one entry
+
+    def target(self, e, name, ranges, kind0, why0):
+        """The ranges of our package name in the entry e from the ranges of FreeBSD (lists of
+        bounds): translated (a version format of ours), narrowed or dropped (our patches),
+        flagged (a CVE open for us past a bound with a revision). -> (ivs, kinds, reason, short)."""
+        kinds = [kind0] if kind0 else []
+        reasons = [why0] if why0 else []
+        shorts = [why0] if why0 else []
+        keys = self.keys_of(name)
+        esc_r, opened = self.escape_ranges(e, name, ranges, keys)
+        if esc_r:
+            kinds.append("flagged")
+            reasons.append("%s open for %s in our db, and our builds of %s have a build stamp past the revision of "
+                           "FreeBSD" % (", ".join(opened), ", ".join(sorted(keys)),
+                                        ", ".join(sorted({b[0][1].split("_")[0] for b in esc_r}))))
+            shorts.append("flagged: %s open for us; our builds of the version of the bound (their revision is the "
+                          "build stamp) flagged too" % ", ".join(opened))
+        self._last_escape = [(r[0][1], r[1][1]) for r in esc_r]
+        allr = ranges + esc_r
+        if name in self.db.formats:
+            f = self.db.formats[name]
+            ivs, problems = translate_block(f, allr)
+            before = [Iv.of(r) for r in allr]
+            if not (len(ivs) == len(before) and all(x.same(y) for x, y in zip(ivs, before))):
+                kinds.append("translated")
+                reasons.append("the version format of %s changed (%s -> %s): the original ranges on the side of the "
+                               "old format, translated by the rule of version-map.tsv on the side of the new (split at "
+                               "%s)%s" % (name, f.old, f.new, f.split, "; PROBLEM: " + "; ".join(problems) if problems else ""))
+                shorts.append("translated: our version format of %s changed (%s became %s): the ranges of FreeBSD for "
+                              "the old format (%s %s), the same translated for the new" % (
+                                  name, f.old, f.new, "from" if f.new_below else "below", f.split))
+            return ivs, kinds, "; ".join(reasons), "; ".join(shorts), None, problems
+        ivs = [Iv.of(r) for r in allr]
+        first = None
+        if name in self.ours and not esc_r:
+            nr = self.narrowing(e, name, ivs, keys)
+            if nr is not None:
+                first, why, ev, where = nr
+                cut = Iv(hi=first, hi_inc=False)
+                ivs = [x for x in (iv & cut for iv in ivs) if not x.empty()]
+                k = "narrowed" if ivs else "dropped"
+                kinds.append(k)
+                reasons.append("all CVEs closed by our patches for %s: %s; our first build with them: %s (%s); flagged "
+                               "before: %s" % (", ".join(sorted(keys)), why, first, ev, where))
+                shorts.append("%s: closed by our patches: %s; in our builds of %s from %s on, the first with them on "
+                              "every level" % (k, why, name, first))
+        return ivs, kinds, "; ".join(reasons), "; ".join(shorts), first, []
+
+    def bundled(self, e, fname, ranges):
+        """The azsupport builds whose bundled library (its package name of FreeBSD fname) is in
+        the ranges: intervals of the versions of azsupport (in its old format, then translated),
+        less the builds that have our patches of all the CVEs of the entry."""
+        libs = sorted(self.bundled_by_fbsd.get(fname, ()))
+        ivs_lib = [Iv.of(r) for r in ranges]
+        bad = []
+        for b in self.az:
+            lv = next((b["libs"][x][1] for x in libs if x in b["libs"]), None)
+            bad.append(lv is not None and any(iv.has(lv) for iv in ivs_lib))
+        if not any(bad):
+            return None
+        first, why_n = None, ""
+        keys = {"azsupport:%s" % x for x in libs}
+        if e["cves"] and "azsupport" in self.ours:
+            sts = [self.cve_status(c, keys) for c in e["cves"]]
+            if all(rows and st in (["patched"], ["not-affected"]) for rows, st in sts) and any(
+                    st == ["patched"] for _r, st in sts):
+                pats = sorted({p.strip() for rows, _st in sts for r in rows for p in r["patch"].split(";") if p.strip()})
+                firsts = [self.patch_first(p, "azsupport", "azsupport/azsupport") for p in pats]
+                if pats and all(v for v, _w in firsts):
+                    first = max((v for v, _w in firsts), key=pkgver_key)
+                    fo = self.db.formats["azsupport"].to_old(first) if "azsupport" in self.db.formats else first
+                    bad = [x and cmp(b["old"], fo) < 0 for x, b in zip(bad, self.az)]
+                    why_n = "; narrowed by our patches (%s) from the build %s on (%s)" % (
+                        ", ".join(re.sub(r"^ports:", "", p) for p in pats), first, "; ".join(w for _v, w in firsts))
+                else:
+                    why_n = "; patched, but no first build: %s" % "; ".join(w for v, w in firsts if not v)
+        if not any(bad):
+            return [], "dropped", "the bundled %s: every build with it in range has our patches%s" % (fname, why_n), first
+        old_ivs, lo = [], None
+        for i, b in enumerate(self.az):
+            if bad[i] and lo is None:
+                lo = "" if i == 0 else b["old"]
+            if not bad[i] and lo is not None:
+                old_ivs.append(Iv(lo=lo or None, lo_inc=True, hi=b["old"], hi_inc=False))
+                lo = None
+        if lo is not None:
+            old_ivs.append(Iv(lo=lo or None, lo_inc=True))
+        versions = sorted({(b["libs"][x][1]) for b in self.az for x in libs if x in b["libs"]}, key=pkgver_key)
+        hit = sorted({b["libs"][x][1] for b, bb in zip(self.az, bad) if bb for x in libs if x in b["libs"]}, key=pkgver_key)
+        why = "the bundled library %s of azsupport (%s): %s in range in the builds %s%s" % (
+            ", ".join(libs), fname, ", ".join(hit), show_ranges(old_ivs), why_n)
+        ranges_az = [iv.bounds() for iv in old_ivs]
+        if "azsupport" in self.db.formats:
+            ivs, problems = translate_block(self.db.formats["azsupport"], ranges_az)
+        else:
+            ivs, problems = old_ivs, []
+        return ivs, "bundled", why, first
+
     # ------------------------------------------------ the file
 
     def run(self, flat, source):
         entries = parse(flat)
         self.entries = entries
         repl = []
-        counts = {"translated": 0, "narrowed": 0, "dropped": 0}
+        counts = {k: 0 for k in ("translated", "narrowed", "dropped", "aliased", "bundled", "flagged")}
         for e in entries:
-            new_blocks, touched, dropped_all = [], False, True
+            named = {n for p in e["packages"] for n in p["names"]}
+            new_blocks, extra, touched, dropped_all = [], [], False, True
             for p in e["packages"]:
                 ours = [n for n in p["names"] if n in self.ours or n in self.db.formats]
                 pats = [x for x in p["names"] if any(c in x for c in "*?[{\\")]
@@ -611,55 +948,67 @@ class Builder:
                             e["vid"], n, ", ".join(p["names"])))
                 plan = {}
                 for n in ours:
-                    if n in self.db.formats:
-                        ivs, problems = translate_block(self.db.formats[n], p["ranges"])
-                        before = [Iv.of(r) for r in p["ranges"]]
-                        if len(ivs) == len(before) and all(a.same(b) for a, b in zip(ivs, before)):
-                            continue
-                        f = self.db.formats[n]
-                        plan[n] = ("translated", ivs, "the version format of %s changed (%s -> %s): the original ranges on "
-                                   "the side of the old format, translated by the rule of version-map.tsv on the side of "
-                                   "the new (split at %s)%s" % (n, f.old, f.new, f.split,
-                                                                "; PROBLEM: " + "; ".join(problems) if problems else ""),
-                                   problems)
-                        self.shorts[(e["vid"], n)] = (
-                            "translated: our version format of %s changed (%s became %s): the ranges of FreeBSD for the "
-                            "old format (%s %s), the same translated for the new" % (
-                                n, f.old, f.new, "from" if f.new_below else "below", f.split))
-                    elif n in self.ours:
-                        nr = self.narrowing({"packages": [p], "cves": e["cves"], "vid": e["vid"], "topic": e["topic"]}, n)
-                        if nr is None:
-                            continue
-                        first, why, ev, where = nr
-                        cut = Iv(hi=first, hi_inc=False)
-                        ivs = [x for x in (Iv.of(r) & cut for r in p["ranges"]) if not x.empty()]
-                        kind = "narrowed" if ivs else "dropped"
-                        plan[n] = (kind, ivs, "all CVEs closed by our patches for %s: %s; our first build with them: %s "
-                                   "(%s); flagged before: %s" % (self.ours[n]["origin"], why, first, ev, where), [])
+                    ivs, kinds, why, short, first, problems = self.target(e, n, p["ranges"], "", "")
+                    if not kinds:
+                        continue
+                    kind = "dropped" if "dropped" in kinds else ("narrowed" if "narrowed" in kinds else kinds[-1])
+                    plan[n] = (kind, ivs, why, problems, kinds)
+                    self.escape_of[(e["vid"], n)] = self._last_escape
+                    self.shorts[(e["vid"], n)] = short
+                    if first:
                         self.firsts[(e["vid"], n)] = first
-                        self.shorts[(e["vid"], n)] = (
-                            "%s: closed by our patches: %s; in our builds of %s from %s on, the first with them on "
-                            "every level" % (kind, why, n, first))
+                # the packages of ours named otherwise in FreeBSD, and the libraries in azsupport
+                for fname in p["names"]:
+                    al = list(self.alias_of.get(fname, [])) + [(a, w) for pat, a, w in self.alias_globs if matches(pat, fname)]
+                    for a, w in al:
+                        if a in named or any(x[0] == a for x in extra):
+                            continue
+                        self.alias_seen.setdefault(a, set()).add(fname)
+                        ivs, kinds, why, short, first, problems = self.target(
+                            e, a, p["ranges"], "aliased", "%s of FreeBSD stands for our %s (%s)" % (fname, a, w))
+                        self.escape_of[(e["vid"], a)] = self._last_escape
+                        extra.append((a, p, ivs, kinds, why, short, first, problems))
+                    if fname in self.bundled_by_fbsd and "azsupport" not in named and not any(x[0] == "azsupport" for x in extra):
+                        bd = self.bundled(e, fname, p["ranges"])
+                        if bd is not None:
+                            ivs, kind, why, first = bd
+                            extra.append(("azsupport", p, ivs, [kind] if kind == "bundled" else ["bundled", kind],
+                                          why, "%s: %s" % (kind, why), first, []))
                 if not plan:
                     new_blocks.append(None)
                     dropped_all = False
                     continue
                 touched = True
                 new_blocks.append(plan)
-                if any(k != "dropped" for k, _, _, _ in plan.values()) or set(p["names"]) - set(plan):
+                if any(k != "dropped" for k, _i, _w, _p, _k in plan.values()) or set(p["names"]) - set(plan):
                     dropped_all = False
-            if not touched:
+            if not touched and not extra:
                 continue
             for p, plan in zip(e["packages"], new_blocks):
                 if not plan:
                     continue
-                for n, (kind, ivs, why, problems) in plan.items():
-                    counts[kind] += 1
-                    self.changes.append({"vid": e["vid"], "topic": e["topic"], "package": n, "kind": kind,
+                for n, (kind, ivs, why, problems, kinds) in plan.items():
+                    for k in kinds:
+                        counts[k] += 1
+                    self.changes.append({"vid": e["vid"], "topic": e["topic"], "package": n, "kind": "+".join(kinds),
                                          "first": self.firsts.get((e["vid"], n)),
+                                         "escape": self.escape_of.get((e["vid"], n), []),
+                                         "bounds": [v for r in p["ranges"] for _op, v in r],
                                          "before": show_ranges([Iv.of(r) for r in p["ranges"]]),
                                          "after": show_ranges(ivs), "reason": why, "problems": problems})
-            if dropped_all:
+            for a, p, ivs, kinds, why, short, first, problems in extra:
+                for k in kinds:
+                    counts[k] += 1
+                self.shorts[(e["vid"], a)] = short
+                if first:
+                    self.firsts[(e["vid"], a)] = first
+                self.changes.append({"vid": e["vid"], "topic": e["topic"], "package": a, "kind": "+".join(kinds),
+                                     "first": first, "from": p["names"],
+                                     "escape": self.escape_of.get((e["vid"], a), []) if a != "azsupport" else [],
+                                     "bounds": [v for r in p["ranges"] for _op, v in r],
+                                     "before": "(%s) %s" % (", ".join(p["names"]), show_ranges([Iv.of(r) for r in p["ranges"]])),
+                                     "after": show_ranges(ivs), "reason": why, "problems": problems})
+            if touched and dropped_all and not extra:
                 self.dropped_entries.add(e["vid"])
                 note = comment("aZsupport.com: the entry %s dropped: %s" % (e["vid"], "; ".join(
                     self.shorts.get((c["vid"], c["package"]), c["kind"]) for c in self.changes if c["vid"] == e["vid"])))
@@ -668,9 +1017,15 @@ class Builder:
             for p, plan in zip(e["packages"], new_blocks):
                 if plan:
                     repl.append((p["start"], p["end"], self.block_text(flat, p, plan, e["vid"])))
+            if extra:
+                last = e["packages"][-1]
+                adds = [self.extra_text(flat, last, a, ivs, e["vid"]) for a, p, ivs, kinds, why, short, first, pr in extra]
+                adds = [x for x in adds if x]
+                if adds:
+                    repl.append((last["end"], last["end"], "".join(adds)))
         out = flat
-        for s, t, new in sorted(repl, reverse=True):
-            out = out[:s] + new + out[t:]
+        for s_, t, new in sorted(repl, key=lambda x: (x[0], x[1]), reverse=True):
+            out = out[:s_] + new + out[t:]
         # our note after the comment of the copyright of vuxml, which stays the first lines
         i = out.find("<!--")
         j = out.find("-->", i) + 3 if i >= 0 else -1
@@ -678,10 +1033,12 @@ class Builder:
             raise SystemExit("build.py: no comment of the copyright in the vuxml")
         head = ("\n<!--\nThe vuxml of FreeBSD (%s) as aZsupport.com (https://azsupport.com) publishes it for the\n"
                 "packages of azsupport/ports (https://github.com/azsupport/ports, tools/vuxml/build.py): the entries\n"
-                "of FreeBSD as they are, but for %d packages of %d entries changed here, each with a comment\n"
-                "\"aZsupport.com: ...\" beside it: translated (a package whose version format changed: both\n"
-                "formats judged), narrowed or dropped (a package all of whose CVEs our patches close: the\n"
-                "versions from our first build with the patches left out). Built %s.\n-->" % (
+                "of FreeBSD as they are, but for %d packages of %d entries changed or added here, each with a\n"
+                "comment \"aZsupport.com: ...\" beside it: translated (a package whose version format changed: both\n"
+                "formats judged), narrowed or dropped (a package all of whose CVEs our patches close: the versions\n"
+                "from our first build with the patches left out), aliased (a package of ours named otherwise in\n"
+                "FreeBSD), bundled (the builds of azsupport whose bundled library is in range), flagged (a CVE open\n"
+                "for us past a bound with the revision of FreeBSD). Built %s.\n-->" % (
                     source.replace("--", "-"), len(self.changes), len({c["vid"] for c in self.changes}),
                     datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")))
         out = out[:j] + head + out[j:]
@@ -694,14 +1051,13 @@ class Builder:
         ls = flat.rfind("\n", 0, p["start"]) + 1
         ind = re.match(r"[ \t]*", flat[ls:p["start"]]).group(0)
         sub = ind + ("\t" if "\t" in ind else "  ")
-        raw = p["raw"]
-        rest = raw
+        rest = p["raw"]
         for n in plan:
             rest = re.sub(r"[ \t]*<name>\s*%s\s*</name>[ \t]*\n?" % re.escape(esc(n)), "", rest, count=1)
         parts = []
         if NAME.search(rest):
             parts.append(rest)
-        for n, (kind, ivs, why, problems) in plan.items():
+        for n, (kind, ivs, why, problems, kinds) in plan.items():
             short = self.shorts.get((vid, n), kind)
             if kind == "dropped":
                 parts.append(comment("aZsupport.com: %s left out of this entry: %s" % (n, short)))
@@ -712,8 +1068,64 @@ class Builder:
             parts.append("\n".join(lines))
         return ("\n" + ind).join(parts)
 
+    def extra_text(self, flat, last, name, ivs, vid):
+        """A <package> of ours added after the last <package> of the entry (an alias, the
+        libraries of azsupport); nothing when no range is left."""
+        ls = flat.rfind("\n", 0, last["start"]) + 1
+        ind = re.match(r"[ \t]*", flat[ls:last["start"]]).group(0)
+        sub = ind + ("\t" if "\t" in ind else "  ")
+        short = self.shorts.get((vid, name), "")
+        if not ivs:
+            return "\n" + ind + comment("aZsupport.com: %s: nothing left to flag: %s" % (name, short))
+        lines = ["", ind + "<package>", sub + comment("aZsupport.com: " + short), sub + "<name>%s</name>" % esc(name)]
+        lines += [sub + iv.xml() for iv in ivs]
+        lines.append(ind + "</package>")
+        return "\n".join(lines)
 
-# ---------------------------------------------------------------- cases for check.sh
+
+def pkgver_key(v):
+    """A sort key in the order of pkg (pkgver.cmp)."""
+    import functools
+    return functools.cmp_to_key(pkgver.cmp)(v)
+
+
+def read_aliases(path):
+    """[(regex of our names, [patterns of FreeBSD names with \\1...], why)] of tools/vuxml/aliases.tsv."""
+    out = []
+    if not path or not os.path.exists(path):
+        return out
+    for line in open(path, encoding="utf-8"):
+        line = line.rstrip("\n")
+        if not line or line.startswith("#"):
+            continue
+        f = line.split("\t")
+        if len(f) >= 2:
+            out.append((re.compile(f[0]), f[1].split(), f[2] if len(f) > 2 else ""))
+    return out
+
+
+def load_bundled(path):
+    """The builds of azsupport and their libraries (tools/vuxml/azsupport-libs.py):
+    [{level, version, release, libs: {name: (package of FreeBSD, version)}}]."""
+    out = []
+    if not path or not os.path.exists(path):
+        return out
+    for line in open(path, encoding="utf-8"):
+        line = line.rstrip("\n")
+        if not line or line.startswith("#") or line.startswith("level\t"):
+            continue
+        f = line.split("\t")
+        if len(f) < 5:
+            continue
+        libs = {}
+        for x in f[4].split():
+            n, _, pv = x.partition("=")
+            m = re.match(r"^(.+)-([^-]+)$", pv)
+            if m:
+                libs[n] = (m.group(1), m.group(2))
+        out.append({"level": f[0], "version": f[1], "sha256": f[2], "release": f[3], "libs": libs})
+    return out
+
 
 def date_shift(ymd, days):
     d = datetime.date(int(ymd[:4]), int(ymd[4:6]), int(ymd[6:8])) + datetime.timedelta(days=days)
@@ -788,6 +1200,43 @@ def synthetic(f):
     return vulns
 
 
+def synthetic_more(b):
+    """Synthetic entries for the libraries bundled in azsupport (one of a library whose version
+    changed among the known builds, one that every build has in range, one that none has) and for
+    an alias with a bound past a revision of FreeBSD and a CVE open for us (php56-phpmyadmin)."""
+    out = []
+    vers = {}
+    for bb in b.az:
+        for lib, (fname, v) in bb["libs"].items():
+            vers.setdefault(fname, set()).add(v)
+    changed = sorted((f for f, vs in vers.items() if len(vs) > 1))
+    shapes = []
+    if changed:
+        f = changed[0]
+        shapes.append((f, [("lt", max(vers[f], key=pkgver_key))], ""))
+    if "libxml2" in vers:
+        shapes.append(("libxml2", [("lt", "2.99")], ""))
+    if "curl" in vers:
+        shapes.append(("curl", [("lt", "8.0")], ""))
+    if "php56-phpmyadmin" in b.ours:
+        v = split_version(b.ours["php56-phpmyadmin"]["versions"].get("x86-64-v3") or
+                          next(iter(b.ours["php56-phpmyadmin"]["versions"].values())))
+        open_cve = next((c for c, rows in b.db.cve.items() if any(r["package"] == "databases/phpmyadmin" and
+                                                                    r["status"] == "open" for r in rows)), "")
+        if open_cve:
+            shapes.append(("phpMyAdmin", [("lt", v[0] + "_5" + v[2])], open_cve))
+    for i, (name, bounds, cve) in enumerate(shapes):
+        vid = "00000000-0000-0000-%04d-%s" % (100 + i, hashlib.md5(name.encode()).hexdigest()[:12])
+        rng = "<range>%s</range>" % "".join("<%s>%s</%s>" % (op, v, op) for op, v in bounds)
+        refs = "<cvename>%s</cvename>" % cve if cve else "<url>https://azsupport.com</url>"
+        out.append('  <vuln vid="%s">\n    <topic>%s -- test</topic>\n    <affects>\n      <package>\n'
+                   '\t<name>%s</name>\n\t%s\n      </package>\n    </affects>\n    <description><body xmlns='
+                   '"http://www.w3.org/1999/xhtml"><p>test</p></body></description>\n    <references>%s</references>\n'
+                   '    <dates><discovery>2026-12-07</discovery><entry>2026-12-07</entry></dates>\n  </vuln>\n' % (
+                       vid, name, name, rng, refs))
+    return "".join(out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--vuxml")
@@ -804,6 +1253,8 @@ def main():
     ap.add_argument("--selftest")
     ap.add_argument("--cmplog")
     ap.add_argument("--original")
+    ap.add_argument("--aliases")
+    ap.add_argument("--bundled")
     a = ap.parse_args()
     if bool(a.vuxml) == bool(a.flat):
         sys.exit("build.py: one of --vuxml and --flat")
@@ -822,13 +1273,13 @@ def main():
     check = parse(out)
     if len(check) != len(b.entries) - len(b.dropped_entries):
         sys.exit("build.py: %d entries in the output, %d expected" % (len(check), len(b.entries) - len(b.dropped_entries)))
+    ourchg = {(c["vid"], c["package"]) for c in b.changes}
     for e in check:
         for p in e["packages"]:
             for r in p["ranges"]:
-                if len(r) > 2:
-                    # FreeBSD's own: pkg reads two; ours never have more
-                    if any(c["vid"] == e["vid"] for c in b.changes):
-                        sys.exit("build.py: a range of %s with %d bounds" % (e["vid"], len(r)))
+                # FreeBSD's own may have more (pkg reads two); ours never
+                if len(r) > 2 and any((e["vid"], n) in ourchg for n in p["names"]):
+                    sys.exit("build.py: a range of %s with %d bounds" % (e["vid"], len(r)))
     # escapes: our revision (the build stamp) past a bound with a revision of FreeBSD on our version
     for e in b.entries:
         for p in e["packages"]:
@@ -847,51 +1298,105 @@ def main():
                                     rows = [x for x in b.db.cve.get(c, []) if x["package"] == b.ours[n]["origin"]]
                                     st.append("%s %s" % (c, "/".join(sorted({x["status"] or "?" for x in rows})) or "no row"))
                                 b.escapes.append((e["vid"], n, lvl, v, "%s %s" % (op, bv), ", ".join(st) or "no CVE"))
-    # cases
+    # cases: (file, name, version, the versions of the original file whose vids it must have,
+    # the vids our narrowings take from it, the split or the first build, the vids it gains)
+    fmt = b.db.formats.get("azsupport")
+
+    def az_old(v):
+        return fmt.to_old(v) if fmt else v
+
+    def gone_added(name, v):
+        gone, added = set(), set()
+        for c in b.changes:
+            if c["package"] != name:
+                continue
+            if c.get("first") and ("narrowed" in c["kind"] or "dropped" in c["kind"]):
+                if name == "azsupport":
+                    if cmp(az_old(v), az_old(c["first"])) >= 0:
+                        gone.add(c["vid"])
+                elif cmp(v, c["first"]) >= 0:
+                    gone.add(c["vid"])
+            for lo, hi in c.get("escape", []):
+                if cmp(v, lo) >= 0 and cmp(v, hi) <= 0:
+                    added.add(c["vid"])
+        return gone, added
+
+    def sources(name):
+        return sorted(b.alias_seen.get(name, ()))
+
     cases = []
     for name, f in sorted(b.db.formats.items()):
         for v, o in cases_for_format(f, b.entries):
-            cases.append((name, v, o, "-", "published", f.split))
+            g, ad = gone_added(name, v)
+            cases.append(("published", name, v, ["%s-%s" % (name, o)] + ["%s-%s" % (x, o) for x in sources(name)],
+                          g, f.split, ad))
     for c in b.changes:
-        if c["kind"] in ("narrowed", "dropped"):
-            n = c["package"]
-            first = c["first"]
-            ver, rev, ep = split_version(first)
-            prev = "%s_%d%s" % (ver, int(rev[1:]) - 1, ep)
-            for v in sorted({first, prev, ver + ep, ver + "_1" + ep} | set(b.ours[n]["versions"].values())):
-                gone = c["vid"] if cmp(v, first) >= 0 else "-"
-                cases.append((n, v, v, gone, "published", first))
+        n = c["package"]
+        if n == "azsupport" and "bundled" in c["kind"]:
+            continue
+        vs = set(b.ours.get(n, {}).get("versions", {}).values())
+        if c.get("first"):
+            ver, rev, ep = split_version(c["first"])
+            vs |= {c["first"], "%s_%d%s" % (ver, int(rev[1:]) - 1, ep), ver + ep, ver + "_1" + ep}
+        for lo, hi in c.get("escape", []):
+            ver, rev, ep = split_version(lo)
+            vs |= {"%s_26120800%s" % (ver, ep), "%s_1%s" % (ver, ep)}
+        if "aliased" in c["kind"]:
+            vs |= {v for v in c.get("bounds", []) if v != "0"}
+        for v in sorted(vs):
+            g, ad = gone_added(n, v)
+            cases.append(("published", n, v, ["%s-%s" % (n, v)] + ["%s-%s" % (x, v) for x in sources(n)], g,
+                          c.get("first") or "-", ad))
+    for bb in b.az:
+        for v in sorted({bb["version"]} | ({fmt.to_new(bb["version"])} if fmt and fmt.to_new(bb["version"]) else set())):
+            g, ad = gone_added("azsupport", v)
+            items = ["azsupport-%s" % bb["version"]] + ["%s-%s" % pv for pv in bb["libs"].values()]
+            cases.append(("published", "azsupport", v, items, g, fmt.split if fmt else "-", ad))
     if a.tests:
-        # a version of a package narrowed in several entries: every vid it loses, in one row
         rows = {}
-        for name, v, o, gone, fl, sp in cases:
-            r = rows.setdefault((fl, name, v), [o, set(), sp])
-            if gone != "-":
-                r[1].add(gone)
+        for fl, name, v, items, g, sp, ad in cases:
+            r = rows.setdefault((fl, name, v), [items, set(), sp, set()])
+            r[1] |= g
+            r[3] |= ad
         with open(a.tests, "w", encoding="utf-8") as fh:
-            fh.write("# file\tname\tversion\tas\tnarrowed_vids\tsplit\n")
-            for (fl, name, v), (o, gone, sp) in rows.items():
-                fh.write("%s\t%s\t%s\t%s\t%s\t%s\n" % (fl, name, v, o, ",".join(sorted(gone)) or "-", sp))
+            fh.write("# file\tname\tversion\tas\tnarrowed_vids\tsplit\tadded_vids\n")
+            for (fl, name, v), (items, g, sp, ad) in rows.items():
+                fh.write("%s\t%s\t%s\t%s\t%s\t%s\t%s\n" % (fl, name, v, ",".join(items), ",".join(sorted(g)) or "-",
+                                                         sp, ",".join(sorted(ad)) or "-"))
     if a.selftest:
         os.makedirs(a.selftest, exist_ok=True)
         i = flat.find("<vuxml")
         j = flat.find(">", i) + 1
-        syn = "".join(x for f in b.db.formats.values() for x in synthetic(f))
+        syn = "".join(x for f in b.db.formats.values() for x in synthetic(f)) + synthetic_more(b)
         orig = flat[:j] + "\n" + syn + "</vuxml>\n"
         open(os.path.join(a.selftest, "original.xml"), "w", encoding="utf-8").write(orig)
         sb = Builder(a)
-        sb.ours = {n: v for n, v in sb.ours.items() if n in sb.db.formats}
+        sb.ours = {n: v for n, v in sb.ours.items() if n in sb.db.formats or n in ("php56-phpmyadmin", "azsupport")}
         sout = sb.run(orig, "synthetic entries for the test of tools/vuxml/build.py")
         open(os.path.join(a.selftest, "vuln.xml"), "w", encoding="utf-8").write(sout)
         sentries = parse(orig)
         with open(os.path.join(a.selftest, "tests.tsv"), "w", encoding="utf-8") as fh:
-            fh.write("# file\tname\tversion\tas\tnarrowed_vid\tsplit\n")
+            fh.write("# file\tname\tversion\tas\tnarrowed_vids\tsplit\tadded_vids\n")
             seen = set()
             for name, f in sorted(sb.db.formats.items()):
                 for v, o in cases_for_format(f, sentries):
                     if (name, v) not in seen:
                         seen.add((name, v))
-                        fh.write("selftest\t%s\t%s\t%s\t-\t%s\n" % (name, v, o, f.split))
+                        fh.write("selftest\t%s\t%s\t%s-%s\t-\t%s\t-\n" % (name, v, name, o, f.split))
+            # the builds of azsupport (both formats) against the synthetic entries of their libraries,
+            # and the alias flagged past a revision
+            sfmt = sb.db.formats.get("azsupport")
+            for bb in sb.az:
+                for v in sorted({bb["version"]} | ({sfmt.to_new(bb["version"])} if sfmt and sfmt.to_new(bb["version"]) else set())):
+                    items = ["azsupport-%s" % bb["version"]] + ["%s-%s" % pv for pv in bb["libs"].values()]
+                    fh.write("selftest\tazsupport\t%s\t%s\t-\t%s\t-\n" % (v, ",".join(items), sfmt.split if sfmt else "-"))
+            for c in sb.changes:
+                for lo, hi in c.get("escape", []):
+                    ver, rev, ep = split_version(lo)
+                    for v in ("%s_26120800%s" % (ver, ep), "%s_4%s" % (ver, ep)):
+                        items = ["%s-%s" % (c["package"], v)] + ["%s-%s" % (x, v) for x in sorted(sb.alias_seen.get(c["package"], ()))]
+                        add = c["vid"] if cmp(v, lo) >= 0 and cmp(v, hi) <= 0 else "-"
+                        fh.write("selftest\t%s\t%s\t%s\t-\t-\t%s\n" % (c["package"], v, ",".join(items), add))
         with open(os.path.join(a.selftest, "changes.tsv"), "w", encoding="utf-8") as fh:
             for c in sb.changes:
                 fh.write("%s\t%s\t%s\t%s\t%s\n" % (c["vid"], c["package"], c["kind"], c["before"], c["after"]))
@@ -907,10 +1412,11 @@ def main():
     if a.report:
         write_report(a, b)
     problems = [c for c in b.changes if c["problems"]]
-    print("vuxml: %d entries; changed: %d translated, %d narrowed, %d dropped (%d entries); kept as they are: %d "
-          "candidates; stamp escapes: %d; problems: %d" % (
-              len(b.entries), b.counts["translated"], b.counts["narrowed"], b.counts["dropped"],
-              len({c["vid"] for c in b.changes}), len(b.kept), len(b.escapes), len(problems)))
+    print("vuxml: %d entries; changed: %d translated, %d narrowed, %d dropped, %d aliased, %d bundled, %d flagged "
+          "(%d entries); kept as they are: %d candidates; stamp escapes: %d; problems: %d" % (
+              len(b.entries), b.counts["translated"], b.counts["narrowed"], b.counts["dropped"], b.counts["aliased"],
+              b.counts["bundled"], b.counts["flagged"], len({c["vid"] for c in b.changes}), len(b.kept), len(b.escapes),
+              len(problems)))
     for x in b.notes:
         print("note: %s" % x)
 
@@ -920,8 +1426,11 @@ def write_report(a, b):
     L.append("### vuxml of azsupport: what was changed and why")
     L.append("")
     L.append("- source: %s" % (a.source or "?"))
-    L.append("- entries: %d; changed: %d translated, %d narrowed, %d dropped (%d entries)" % (
-        len(b.entries), b.counts["translated"], b.counts["narrowed"], b.counts["dropped"], len({c["vid"] for c in b.changes})))
+    L.append("- entries: %d; changed: %d translated, %d narrowed, %d dropped, %d aliased, %d bundled, %d flagged (%d entries)" % (
+        len(b.entries), b.counts["translated"], b.counts["narrowed"], b.counts["dropped"], b.counts["aliased"],
+        b.counts["bundled"], b.counts["flagged"], len({c["vid"] for c in b.changes})))
+    L.append("- aliases: %s" % (", ".join("%s <- %s" % (k, " ".join(sorted(v))) for k, v in sorted(b.alias_seen.items())) or "none"))
+    L.append("- azsupport builds known (azsupport-libs.tsv): %d" % len(b.az))
     L.append("- version-map.tsv: %s" % ", ".join("%s %s -> %s (split %s, new %s)" % (
         f.name, f.old, f.new, f.split, "below" if f.new_below else "from it up") for f in b.db.formats.values()))
     L.append("")
