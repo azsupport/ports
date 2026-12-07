@@ -1,0 +1,88 @@
+#!/bin/sh
+# check.sh - the vuln.xml of tools/vuxml/build.py checked with pkg itself (FreeBSD), before it
+# is published:
+#   1. every version comparison build.py made (its --cmplog) against pkg version -t;
+#   2. every case of its --tests: pkg audit -f <ours> must report for <name>-<version> the vids
+#      that pkg audit -f <original> reports for <name>-<as> (the same version, or for a version
+#      of the new format of version-map.tsv the old version it stands for), but for the vid a
+#      narrowing takes away from our builds with the patch;
+#   3. the same for the synthetic entries of its --selftest (every shape of range for each
+#      package of version-map.tsv): <dir>/original.xml, <dir>/vuln.xml, <dir>/tests.tsv.
+# The table of the cases goes to <out.md>: per package, each version, pkg version -t of it
+# against the split of its formats and the vids of both files. Exit 1 on a mismatch.
+#
+# Usage: sh tools/vuxml/check.sh <original.xml> <vuln.xml> <tests.tsv> <cmplog.tsv> <selftest dir> <out.md>
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+set -u
+[ $# -eq 6 ] || { echo "usage: sh tools/vuxml/check.sh <original.xml> <vuln.xml> <tests.tsv> <cmplog.tsv> <selftest dir> <out.md>" >&2; exit 2; }
+orig="$1"; ours="$2"; tests="$3"; cmplog="$4"; st="$5"; out="$6"
+w="$(mktemp -d "${TMPDIR:-/tmp}/vuxml-check.XXXXXX")"
+bad=0
+
+# 1. the comparisons of build.py
+n=0; nbad=0
+while IFS="$(printf '\t')" read -r a b r; do
+    [ -n "$a" ] || continue
+    n=$((n + 1))
+    p="$(pkg version -t "$a" "$b")"
+    if [ "$p" != "$r" ]; then
+        nbad=$((nbad + 1))
+        echo "pkg version -t $a $b: $p, build.py: $r" >> "$w/cmp-bad"
+    fi
+done < "$cmplog"
+[ "$nbad" -eq 0 ] || bad=1
+
+# vids <file> <list of name-version>: "<name-version> <vid>" a line, as pkg audit -f reports them
+vids() {
+    _f="$1"; shift
+    pkg audit -f "$_f" "$@" 2> "$w/audit.err" | awk '
+        / is vulnerable:$/ { cur = $1; next }
+        /WWW: / { v = $NF; sub(/.*\//, "", v); sub(/\.html$/, "", v); if (cur != "") print cur, tolower(v) }'
+    return 0
+}
+
+# check <ours.xml> <original.xml> <tests.tsv> <label>: the cases of one file
+check() {
+    _o="$1"; _r="$2"; _t="$3"; _l="$4"
+    grep -v '^#' "$_t" | awk -F '\t' '{ print $2 "-" $3 }' | sort -u > "$w/$_l.ours.names"
+    grep -v '^#' "$_t" | awk -F '\t' '{ print $2 "-" $4 }' | sort -u > "$w/$_l.orig.names"
+    # shellcheck disable=SC2046
+    vids "$_o" $(cat "$w/$_l.ours.names") | sort -u > "$w/$_l.ours.vids"
+    # shellcheck disable=SC2046
+    vids "$_r" $(cat "$w/$_l.orig.names") | sort -u > "$w/$_l.orig.vids"
+    grep -v '^#' "$_t" | while IFS="$(printf '\t')" read -r _file _name _ver _as _gone _split; do
+        _got="$(awk -v k="$_name-$_ver" '$1 == k { print $2 }' "$w/$_l.ours.vids" | sort | tr '\n' ' ')"
+        _want="$(awk -v k="$_name-$_as" -v g="$_gone" '$1 == k && $2 != g { print $2 }' "$w/$_l.orig.vids" | sort | tr '\n' ' ')"
+        _cmp="-"
+        [ -n "${_split:-}" ] && [ "$_split" != "-" ] && _cmp="$(pkg version -t "$_ver" "$_split") $_split"
+        if [ "$_got" = "$_want" ]; then _ok=OK; else _ok=FAIL; fi
+        printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$_l" "$_name" "$_ver" "$_as" "$_cmp" "${_got:-none}" "${_want:-none}" "$_ok"
+    done > "$w/$_l.rows"
+    grep -q 'FAIL$' "$w/$_l.rows" && bad=1
+    return 0
+}
+
+check "$ours" "$orig" "$tests" published
+check "$st/vuln.xml" "$st/original.xml" "$st/tests.tsv" selftest
+
+{
+    echo "### vuxml: the checks with pkg $(pkg -v)"
+    echo
+    echo "- pkg version -t on every comparison of build.py: $n, differing $nbad"
+    [ -s "$w/cmp-bad" ] && sed 's/^/  - /' "$w/cmp-bad" | head -n 50
+    for l in published selftest; do
+        echo "- $l: $(wc -l < "$w/$l.rows" | tr -d ' ') cases, $(grep -c 'FAIL$' "$w/$l.rows") FAIL"
+    done
+    [ -s "$w/audit.err" ] && echo "- pkg audit said: $(head -n 3 "$w/audit.err" | tr '\n' ' ')"
+    for l in published selftest; do
+        echo
+        echo "#### $l: pkg audit -f, ours against the original"
+        echo
+        echo "| package | version | judged as | pkg version -t against the split | vids, ours | vids, original | |"
+        echo "|---|---|---|---|---|---|---|"
+        awk -F '\t' '{ printf "| %s | %s | %s | %s | %s | %s | %s |\n", $2, $3, ($4 == $3 ? "itself" : $4), $5, $6, $7, $8 }' "$w/$l.rows"
+    done
+} > "$out"
+echo "vuxml check: $n comparisons ($nbad differ); published $(wc -l < "$w/published.rows" | tr -d ' ') cases ($(grep -c 'FAIL$' "$w/published.rows") FAIL); selftest $(wc -l < "$w/selftest.rows" | tr -d ' ') cases ($(grep -c 'FAIL$' "$w/selftest.rows") FAIL)"
+exit "$bad"
