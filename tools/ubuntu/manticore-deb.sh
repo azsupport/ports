@@ -35,8 +35,9 @@
 # the MySQL sources of indexer), by the sonames cmake found. The maintainer scripts and the
 # units: tools/ubuntu/manticore/; postinst and postrm of azsupport-manticore<line> get the text of
 # tools/ubuntu/manticore/sysctl.conf in the place of the line @MAPCOUNT_CONF@ (the file
-# /etc/sysctl.d/70-azsupport-manticore.conf that postinst writes when vm.max_map_count is less
-# than 262144, not a file of the package, and postrm compares on a purge). Version: that of the port (14.7.6, columnar 9.0.0, the last of
+# /etc/sysctl.d/70-azsupport-manticore.conf that postinst writes when the sysctl files of the
+# system give vm.max_map_count less than 262144 at a boot, not a file of the package, and postrm
+# compares on a purge). Version: that of the port (14.7.6, columnar 9.0.0, the last of
 # the line 14) and the UTC time of the build, yymmddHHMM, as revision, with ~<system>
 # (14.7.6-2612042130~ubuntu24.04).
 #
@@ -222,9 +223,10 @@ RT mode: see its comment), on 127.0.0.1 only (9312, 9306 MySQL, 9308 HTTP), binl
 /var/lib/manticore, logs /var/log/manticore, the user manticore. The service:
 systemctl enable --now manticore; more searchd, each with a config of its own:
 manticore@<name>. The columnar storage, secondary indexes and vector search:
-$col. When vm.max_map_count is less than 262144, the install writes
-/etc/sysctl.d/70-azsupport-manticore.conf with 262144 and sets it at once (a
-purge removes the file when unchanged); 262144 or more is left as it is.
+$col. vm.max_map_count, 262144 or more: when the sysctl files of the system
+give less at a boot, the install writes /etc/sysctl.d/70-azsupport-manticore.conf
+with 262144 (a purge removes it when unchanged), and a value less than that now
+is set at once; 262144 or more, as the 1048576 of Ubuntu 24.04, is left as it is.
 
 Its libraries are inside the programs; built for $cputype.
 EOF

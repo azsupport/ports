@@ -2,18 +2,21 @@
 # postinst of @PKG@: the group and the user manticore, gid and uid 312 when both are free (as
 # on FreeBSD), else ids of the system, with a warning that names who has 312 (both made or
 # neither), and their directories; the config made from manticore.conf.sample when there is
-# none; vm.max_map_count 262144 when the system has less (below); systemd told of the units.
+# none; vm.max_map_count 262144 where the system has less (below); systemd told of the units.
 # The searchd of the units are not enabled or started on install; an upgrade restarts those
 # that run.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 set -e
 c=/usr/local/etc/manticore.conf
-# vm.max_map_count: searchd maps the files of its tables into memory. When the running value is
-# less than 262144 (that of the packages of Manticore Software), the file mc_f (sysctl.conf of
+# vm.max_map_count: searchd maps the files of its tables into memory, and wants 262144 (the
+# value of the packages of Manticore Software) or more, now and after a reboot. At a boot: when
+# the sysctl files of the system without the file mc_f give less (mc_boot), mc_f (sysctl.conf of
 # tools/ubuntu/manticore, put here by manticore-deb.sh; not a conffile: written only then) is
-# written, or kept when it is there, and its value set at once; where the kernel does not let
-# it be set (a container), a warning. 262144 or more: nothing changed. postrm removes the file
-# on a purge only when it is as written here.
+# written, or kept when it is there; when they give 262144 or more, mc_f as written here is not
+# needed and goes (it would lower a higher value read before it, as the 1048576 of Ubuntu 24.04);
+# a file read after it that gives less: a warning. Now: a value less than 262144 is set at once
+# to that of the boot (262144 or more); where the kernel does not let it (a container), a
+# warning. postrm removes mc_f on a purge only when it is as written here.
 mc_f=/etc/sysctl.d/70-azsupport-manticore.conf
 mc_want=262144
 mc_conf() {
@@ -23,6 +26,33 @@ EOC
 }
 mc_read() {
     sysctl -n vm.max_map_count 2> /dev/null || cat /proc/sys/vm/max_map_count 2> /dev/null
+}
+# mc_boot [<name>]: "<value> <file>" of the last setting of vm.max_map_count in the sysctl files
+# read at a boot, without the file <name>; nothing when none sets it (Linux: 65530). As
+# systemd-sysctl reads them (sysctl.d(5)): the *.conf of /etc/sysctl.d, /run/sysctl.d,
+# /usr/local/lib/sysctl.d, /usr/lib/sysctl.d and /lib/sysctl.d, a name in an earlier of them
+# hiding that name in the later ones, a link to /dev/null hiding it too, all in the order of
+# their names, a later setting over an earlier one; a key with / for . and a leading - the
+# same key. /etc/sysctl.conf last when no 99-sysctl.conf links to it, as sysctl --system.
+mc_boot() {
+    for d_ in /etc/sysctl.d /run/sysctl.d /usr/local/lib/sysctl.d /usr/lib/sysctl.d /lib/sysctl.d; do
+        for f_ in "$d_"/*.conf; do
+            [ -e "$f_" ] || [ -L "$f_" ] || continue
+            printf '%s %s\n' "${f_##*/}" "$f_"
+        done
+    done | awk '!seen[$1]++' | LC_ALL=C sort -k 1,1 | {
+        while read -r n_ f_; do
+            [ "$n_" != "${1:-}" ] || continue
+            [ "$(readlink -f "$f_" 2> /dev/null)" != /dev/null ] || continue
+            echo "$f_"
+        done
+        [ -e /etc/sysctl.d/99-sysctl.conf ] || [ ! -f /etc/sysctl.conf ] || echo /etc/sysctl.conf
+    } | while read -r f_; do
+        awk -v f="$f_" '{ sub(/^[ \t]+/, "") } /^[#;]/ || !/=/ { next }
+            { sub(/^-/, ""); i = index($0, "="); k = substr($0, 1, i - 1); v = substr($0, i + 1)
+              gsub(/[ \t]+$/, "", k); gsub(/\//, ".", k); gsub(/^[ \t]+|[ \t\r]+$/, "", v)
+              if (k == "vm.max_map_count" && v ~ /^[0-9]+$/) print v, f }' "$f_" 2> /dev/null
+    done | tail -n 1
 }
 case "$1" in
     configure)
@@ -61,31 +91,51 @@ case "$1" in
             echo "@PKG@: $c made from $c.sample"
         fi
         mc_have="$(mc_read || :)"
+        mc_b0="$(mc_boot "${mc_f##*/}")"
+        mc_v0="${mc_b0%% *}"
+        mc_said=""
+        if [ -n "$mc_v0" ] && [ "$mc_v0" -ge "$mc_want" ]; then
+            if [ -f "$mc_f" ] && mc_conf | cmp -s - "$mc_f"; then
+                rm -f "$mc_f"
+                mc_said=1
+                echo "@PKG@: vm.max_map_count at a boot: $mc_v0 (${mc_b0#* }) without $mc_f, which is not needed: removed"
+            elif [ -e "$mc_f" ]; then
+                mc_said=1
+                echo "@PKG@: vm.max_map_count at a boot: $mc_v0 (${mc_b0#* }) without $mc_f, which was changed: kept"
+            fi
+        elif [ -e "$mc_f" ]; then
+            mc_said=1
+            echo "@PKG@: vm.max_map_count at a boot: ${mc_v0:-that of Linux}${mc_v0:+ (${mc_b0#* })} without $mc_f, which is there: kept"
+        else
+            [ -d /etc/sysctl.d ] || install -d -m 755 /etc/sysctl.d
+            mc_conf > "$mc_f"
+            chmod 644 "$mc_f"
+            mc_said=1
+            echo "@PKG@: vm.max_map_count at a boot: ${mc_v0:-that of Linux (65530)}${mc_v0:+ (${mc_b0#* })}, less than $mc_want: $mc_f written"
+        fi
+        mc_b1="$(mc_boot)"
+        mc_v1="${mc_b1%% *}"
+        if [ -z "$mc_v1" ] || [ "$mc_v1" -lt "$mc_want" ]; then
+            mc_said=1
+            echo "@PKG@: WARNING: vm.max_map_count at a boot: ${mc_v1:-that of Linux (65530)}${mc_v1:+ (${mc_b1#* }, read after $mc_f)}: set $mc_want or more there" >&2
+        fi
         case "$mc_have" in
             ''|*[!0-9]*)
-                echo "@PKG@: WARNING: vm.max_map_count not read: nothing changed (Manticore wants $mc_want or more)" >&2
+                echo "@PKG@: WARNING: vm.max_map_count not read now: not set (Manticore wants $mc_want or more)" >&2
                 ;;
             *)
-                if [ "$mc_have" -ge "$mc_want" ]; then
-                    echo "@PKG@: vm.max_map_count is $mc_have ($mc_want or more): nothing changed"
-                else
-                    if [ -e "$mc_f" ]; then
-                        echo "@PKG@: vm.max_map_count is $mc_have, less than $mc_want: $mc_f is there, kept"
-                    else
-                        [ -d /etc/sysctl.d ] || install -d -m 755 /etc/sysctl.d
-                        mc_conf > "$mc_f"
-                        chmod 644 "$mc_f"
-                        echo "@PKG@: vm.max_map_count is $mc_have, less than $mc_want: $mc_f written"
-                    fi
-                    mc_v="$(sed -n 's/^[[:space:]]*vm\.max_map_count[[:space:]]*=[[:space:]]*\([0-9][0-9]*\)[[:space:]]*$/\1/p' "$mc_f" | tail -n 1)"
-                    if [ -n "$mc_v" ] &&
-                            { sysctl -q -w "vm.max_map_count=$mc_v" > /dev/null 2>&1 ||
-                              (printf '%s\n' "$mc_v" > /proc/sys/vm/max_map_count) 2> /dev/null; } &&
-                            [ "$(mc_read || :)" = "$mc_v" ]; then
-                        echo "@PKG@: vm.max_map_count set to $mc_v"
+                if [ "$mc_have" -lt "$mc_want" ]; then
+                    mc_t="$mc_want"
+                    [ -z "$mc_v1" ] || [ "$mc_v1" -lt "$mc_want" ] || mc_t="$mc_v1"
+                    if { sysctl -q -w "vm.max_map_count=$mc_t" > /dev/null 2>&1 ||
+                         (printf '%s\n' "$mc_t" > /proc/sys/vm/max_map_count) 2> /dev/null; } &&
+                            [ "$(mc_read || :)" = "$mc_t" ]; then
+                        echo "@PKG@: vm.max_map_count now: $mc_have, set to $mc_t"
                     else
                         echo "@PKG@: WARNING: vm.max_map_count could not be set here (in a container: set vm.max_map_count = $mc_want on its host); it stays $mc_have" >&2
                     fi
+                elif [ -z "$mc_said" ]; then
+                    echo "@PKG@: vm.max_map_count now: $mc_have, at a boot: $mc_v1 (${mc_b1#* }): $mc_want or more, nothing changed"
                 fi
                 ;;
         esac
