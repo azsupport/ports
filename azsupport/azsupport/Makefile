@@ -57,8 +57,10 @@
 # files/deps.conf (or of its take line: ImageMagick 7.1.2-35 is 7.1.2.35, as the
 # ports write it) with the revision of the build as PORTREVISION (YYMMDDHH,
 # UTC), so that a new build is an upgrade of the official package; azsupport: the
-# date of its libraries (YYYYMMDD). The revision is AZSUPPORT_STAMP, the time of the
-# run, given by the builder, which decides what to rebuild by the annotation
+# date of its libraries (YYMMDD; 20261108 until 07.12.2026, when the dates of the
+# names and versions of azsupport took a year of two digits: a lower version for pkg,
+# so pkg install -f azsupport once on each server). The revision is AZSUPPORT_STAMP,
+# the time of the run, given by the builder, which decides what to rebuild by the annotation
 # azsupport_hash (Mk/bsd.overlay.mk).
 # PREFIX stays /usr/local (the plist of azsupport names
 # azsupport/lib/...): with PREFIX=/usr/local/azsupport the framework would move
@@ -134,7 +136,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	azsupport
-PORTVERSION=	20261108
+PORTVERSION=	261108
 CATEGORIES=	azsupport devel
 MASTER_SITES=	https://github.com/curl/curl/releases/download/curl-8_23_0/:curl \
 		https://github.com/c-ares/c-ares/releases/download/v1.34.9/:cares \
