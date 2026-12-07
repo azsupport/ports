@@ -16,7 +16,9 @@
 # variants: those of the groups (PB_VARIANTS of tools/prog-bench.sh; empty: clang19 clang23
 # gcc16; the first is the base of the comparison; <compiler>-nnpc: that compiler with the flags
 # of our builds since 04.12.2026, -fno-delete-null-pointer-checks -Wformat
-# -Werror=format-security, against it), and of the builds of the split groups.
+# -Werror=format-security, against it; <compiler>-x<protection>: the flags of <compiler>-nnpc
+# less one protection, ssp sc pie relro now fort fmt or all, against <compiler>-nnpc), and of
+# the builds of the split groups.
 name: prog-bench
 
 on:
@@ -35,7 +37,7 @@ on:
         required: false
         default: ''
       variants:
-        description: 'The variants (clang19 clang23 gcc16, each also <compiler>-nnpc; the first is the base): of the groups (default: the three), and of the split groups built in this run (default: the three, none with from_run; with from_run, over its builds)'
+        description: 'The variants (clang19 clang23 gcc16, each also <compiler>-nnpc and <compiler>-x<ssp|sc|pie|relro|now|fort|fmt|all>; the first is the base): of the groups (default: the three), and of the split groups built in this run (default: the three, none with from_run; with from_run, over its builds)'
         required: false
         default: ''
       measure:
@@ -73,7 +75,8 @@ jobs:
         run: |
           if [ -n "$PB_VARIANTS" ]; then vs="$PB_VARIANTS"; elif [ -n "$PB_FROM" ]; then vs=""; else vs="clang19 clang23 gcc16"; fi
           for v in $vs; do
-            case " clang19 clang23 gcc16 " in *" ${v%-nnpc} "*) ;; *) echo "unknown variant $v (clang19 clang23 gcc16, each also <compiler>-nnpc)"; exit 1 ;; esac
+            case " clang19 clang23 gcc16 " in *" ${v%%-*} "*) ;; *) echo "unknown variant $v (clang19 clang23 gcc16, each also <compiler>-nnpc and <compiler>-x<protection>)"; exit 1 ;; esac
+            case "$v" in *-*) case "${v#*-}" in nnpc|xssp|xsc|xpie|xrelro|xnow|xfort|xfmt|xall) ;; *) echo "unknown variant $v (<compiler>-nnpc, <compiler>-x<ssp|sc|pie|relro|now|fort|fmt|all>)"; exit 1 ;; esac ;; esac
           done
           # shellcheck disable=SC2086
           {
