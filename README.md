@@ -226,8 +226,8 @@ Names and origins as the ports, files at the paths of the ports:
 | `apache24-phpXY`<br>`www/mod_phpXY` | the Apache module `libphpXY.so` |
 | `phpXY-fpm`<br>`www/phpXY-fpm` | the FastCGI Process Manager `sbin/phpXY-fpm` with the rc.d script `phpXY_fpm` (aZ, 21.11.2026: php-cgi and php-fpm as packages of their own) |
 | `phpXY-cgi`<br>`www/phpXY-cgi` | the CGI `bin/phpXY-cgi` (for suexec and mod_fastcgi of Apache) |
-| `phpXY-<module>`<br>`<category>/phpXY-<module>` | a package per module (`php84-gd`: `graphics/php84-gd`): the modules of the official ports of the commit of the version and the PECL ones the fork bundles, without "pecl": `phpXY-redis`, `phpXY-igbinary`, `phpXY-memcached`, `phpXY-memcache`, `phpXY-imagick`, `phpXY-gmagick`, `phpXY-mcrypt`, `phpXY-ssh2`, `phpXY-gearman` (libgearman of `libgearman`), from 7.4 on `phpXY-swoole`, `phpXY-openswoole` and `phpXY-excimer`; OPcache is a module too (`phpXY-opcache`), json up to 7.4 (`php74-json`), mysqlnd as well (`phpXY-mysqlnd`: the database modules use it). 71 for 7.4 and 8.1, 69 for 8.2 to 8.4, 66 for 5.6 (with the variants below); the list of one: `pkg search -r azsupport '^php84-'` |
-| `phpXY-ioncube`<br>`devel/phpXY-ioncube` | the ionCube Loader 15.5.1 for PHP X.Y (56 to 84): the binary of ionCube for FreeBSD as it is (`ioncube_loaders_fre_11_x86-64_15.5.1.tar.gz`, built on FreeBSD 11: the kernel needs `COMPAT_FREEBSD11`), `lib/php/<API>/ioncube_loader.so`, loaded first by `etc/phpXY/conf.d/ext-05-ioncube.ini` (before `ext-10-opcache.ini`), the license of ionCube in `share/licenses/phpXY-ioncube/`; as FreeBSD `devel/ioncube`, Remi `php-ioncube-loader` and Arch `php-ioncube_loader` install it |
+| `phpXY-<module>`<br>`<category>/phpXY-<module>` | a package per module (`php84-gd`: `graphics/php84-gd`): the modules of the official ports of the commit of the version and the PECL ones the fork bundles, without "pecl": `phpXY-redis`, `phpXY-igbinary`, `phpXY-memcached`, `phpXY-memcache`, `phpXY-imagick`, `phpXY-gmagick`, `phpXY-mcrypt` (5.6: the mcrypt of PHP itself), `phpXY-ssh2`, `phpXY-gearman` (libgearman of `libgearman`), from 7.4 on `phpXY-swoole`, `phpXY-openswoole` and `phpXY-excimer` (their versions those of `freebsd/pecl.conf` of the fork); OPcache is a module too up to 8.4 (`phpXY-opcache`; 8.5 builds it into the core), json up to 7.4 (`php74-json`), mysqlnd as well (`phpXY-mysqlnd`: the database modules use it). 72 for 7.4, 70 for 8.1, 69 for 8.2 to 8.4, 68 for 8.5, 67 for 5.6 (with the variants below); the list of one: `pkg search -r azsupport '^php84-'` |
+| `phpXY-ioncube`<br>`devel/phpXY-ioncube` | the ionCube Loader 15.5.1 for PHP X.Y (56 to 85): the binary of ionCube for FreeBSD as it is (`ioncube_loaders_fre_11_x86-64_15.5.1.tar.gz`, built on FreeBSD 11: the kernel needs `COMPAT_FREEBSD11`), `lib/php/<API>/ioncube_loader.so`, loaded first by `etc/phpXY/conf.d/ext-05-ioncube.ini` (before `ext-10-opcache.ini`), the license of ionCube in `share/licenses/phpXY-ioncube/`; as FreeBSD `devel/ioncube`, Remi `php-ioncube-loader` and Arch `php-ioncube_loader` install it |
 
 - openssl in two kinds, one of the two: `phpXY-openssl` and `phpXY-openssl-legacy` (the
   legacy provider of OpenSSL: RC4, Blowfish, DES, CAST5, MD4).
@@ -239,9 +239,9 @@ Names and origins as the ports, files at the paths of the ports:
   sha256_password (MySQL 8 and later; MariaDB has neither): `phpXY-mysqlnd-openssl` has
   them. The modules on mysqlnd go with one of the two: `phpXY-mysqli-openssl`,
   `phpXY-pdo_mysql-openssl` (5.6 also `php56-mysql-openssl`), `phpXY-openswoole-openssl`
-  and `php74-swoole-openssl` with `phpXY-mysqlnd-openssl`. Swoole 6.1 and 6.2 (8.1 to
+  and `php74-swoole-openssl` with `phpXY-mysqlnd-openssl`. Swoole 6.1 and 6.3 (8.1 to
   8.5) need no mysqlnd (aZ, 11.11.2026: its option only made mysqlnd a module to load;
-  their hooks of mysqli and PDO MySQL work without it) and go with either; swoole 6.2
+  their hooks of mysqli and PDO MySQL work without it) and go with either; swoole 6.3
   (8.2 to 8.5) has no build without OpenSSL, so `phpXY-swoole` has it and there is no
   `phpXY-swoole-openssl`.
 - redis in four packages, one of the four (aZ, 11.11.2026; the same files): `phpXY-redis`
@@ -831,7 +831,7 @@ Names and origins as the ports, files at the paths of the ports:
   `phpXY` and the Apache module `libphpXY.so`, each from the official port of the commit
   of its version (the table above); PCRE2 is that of `devel/pcre2` (5.6: PCRE of
   `devel/pcre`), not the one the fork bundles (aZ, 10.11.2026).
-- **The module ports** `phpXY-<module>` (59 per version, 61 for 7.4): the names without
+- **The module ports** `phpXY-<module>` (59 per version, 61 for 7.4, 58 for 8.5): the names without
   "pecl", the origins as the official ports or ours (`graphics/php74-gd`,
   `databases/php74-redis`), the ini `ext-NN-<module>.ini`, those of openswoole and
   gmagick off.
