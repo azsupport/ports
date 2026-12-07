@@ -1,5 +1,5 @@
 # net/libvncserver of azsupport/ports: the official port (Mk/azsupport-official.mk),
-# LibVNCServer 0.9.15, the VNC server of the option VNC of emulators/virtualbox-ose-72
+# LibVNCServer 0.9.15, the VNC server of the option VNC of emulators/virtualbox72
 # (aZ, 26.11.2026 13:09: «Делаем его самодостаточным — лишние зависимости убираем, нужные
 # собираем у нас.»): its options GCRYPT, IPV6 and OPENSSL (of the base system) on, GNUTLS
 # and SASL off (the defaults); LZO of archivers/lzo2, Libgcrypt and libgpg-error of

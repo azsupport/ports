@@ -23,9 +23,9 @@
 ^ruby([0-9]+)$	ruby	the default Ruby of FreeBSD is the package ruby (lang/ruby\1)
 ^ruby[0-9]+-(bundler|etc|logger|rack|rackup|rake)$	rubygem-\1	the same origin, rubygem-\1
 ^ruby[0-9]+-passenger-nginx$	rubygem-passenger rubygem-passenger-nginx	the same origin, www/rubygem-passenger
-^virtualbox([0-9])([0-9])$	virtualbox-ose-\1\2 virtualbox-ose-nox11-\1\2 virtualbox-ose virtualbox-ose-nox11	the same origin, emulators/virtualbox-ose-\1\2
-^virtualbox([0-9])([0-9])-kmod$	virtualbox-ose-kmod-\1\2 virtualbox-ose-kmod	the same origin, emulators/virtualbox-ose-kmod-\1\2
-^virtualbox([0-9])([0-9])-additions$	virtualbox-ose-additions-\1\2 virtualbox-ose-additions-nox11-\1\2 virtualbox-ose-additions-xlibre-\1\2 virtualbox-ose-additions virtualbox-ose-additions-nox11	the same origin, emulators/virtualbox-ose-additions-\1\2
+^virtualbox([0-9])([0-9])$	virtualbox-ose-\1\2 virtualbox-ose-nox11-\1\2 virtualbox-ose virtualbox-ose-nox11	the official emulators/virtualbox-ose-\1\2, which our emulators/virtualbox\1\2 builds
+^virtualbox([0-9])([0-9])-kmod$	virtualbox-ose-kmod-\1\2 virtualbox-ose-kmod	the official emulators/virtualbox-ose-kmod-\1\2, which our emulators/virtualbox\1\2-kmod builds
+^virtualbox([0-9])([0-9])-additions$	virtualbox-ose-additions-\1\2 virtualbox-ose-additions-nox11-\1\2 virtualbox-ose-additions-xlibre-\1\2 virtualbox-ose-additions virtualbox-ose-additions-nox11	the official emulators/virtualbox-ose-additions-\1\2, which our emulators/virtualbox\1\2-additions builds
 ^php56-phpmyadmin$	phpMyAdmin phpMyAdmin-php*	phpMyAdmin 4.9 (databases/phpmyadmin, flavors phpMyAdmin-phpXY)
 ^php(7[0-9]|8[0-9])-phpmyadmin$	phpMyAdmin5 phpMyAdmin5-php* phpMyAdmin	phpMyAdmin 5 (databases/phpmyadmin5, flavors phpMyAdmin5-phpXY)
 ^vsftpd-ext-openssl$	vsftpd-ext	vsftpd-ext with SSL, of ftp/vsftpd-ext

@@ -293,9 +293,9 @@ OK   dns/bind-tools: bind-tools-9.20.31, 12 dependencies
 OK   dns/bind920: bind920-9.20.31, 13 dependencies
 OK   dns/py-dnspython: py312-dnspython-2.9.2,1, 12 dependencies
 OK   dns/unbound: unbound-1.26.2, 8 dependencies
-OK   emulators/virtualbox-ose-72: virtualbox72-7.2.22, 22 dependencies
-OK   emulators/virtualbox-ose-additions-72: virtualbox72-additions-7.2.22.1501000, 3 dependencies
-OK   emulators/virtualbox-ose-kmod-72: virtualbox72-kmod-7.2.22.1501000, 1 dependencies
+OK   emulators/virtualbox72-additions: virtualbox72-additions-7.2.22.1501000, 4 dependencies
+OK   emulators/virtualbox72-kmod: virtualbox72-kmod-7.2.22.1501000, 2 dependencies
+OK   emulators/virtualbox72: virtualbox72-7.2.22, 23 dependencies
 OK   filesystems/fusefs-libs: fusefs-libs-2.9.9, 4 dependencies
 OK   filesystems/fusefs-libs3: fusefs-libs3-3.18.3, 2 dependencies
 OK   filesystems/sshfs: fusefs-sshfs-3.7.7, 6 dependencies
