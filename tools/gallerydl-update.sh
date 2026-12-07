@@ -22,7 +22,7 @@
 #    no commit, the report shows why. DISTVERSION and distinfo (TIMESTAMP, SHA256, SIZE).
 # 3. The port checked with make -V (tools/check-tree-ci.sh), then one commit of aZ and a
 #    push to main (a refused push: again on top of the new main, 5 times).
-# 4. The build, when the releases azsupport-fbsd<major>-amd64-v3 and -v2 do not have the
+# 4. The build, when the releases azsupport-fbsd<major>-amd64v3 and -amd64v2 do not have the
 #    gallery-dl of the tree: build-jail.yml of main for www/gallery-dl, both levels, on
 #    the first free build runner of our jails (runner any), publish with publish_only
 #    www/gallery-dl (the release takes the new package only when nothing else of the
@@ -280,7 +280,7 @@ build_check() {
     if [ "$committed" = 0 ]; then
         miss=""
         for lv in v3 v2; do
-            t="azsupport-fbsd$major-amd64-$lv"
+            t="azsupport-fbsd$major-amd64$lv"
             if ! gh api "repos/$repo/releases/tags/$t" --jq '.assets[].name' > "$w/assets" 2> "$w/err"; then
                 if grep -q 'HTTP 404' "$w/err"; then
                     line "- the build: no release $t yet (its first publish is aZ's): no build"
@@ -292,7 +292,7 @@ build_check() {
             grep -q -E "^gallery-dl-$(re "$bv")(_[0-9]+)?\.pkg\$" "$w/assets" || miss="$miss gallery-dl-$bv ($t)"
         done
         if [ -z "$miss" ]; then
-            line "- the build: none needed, the releases azsupport-fbsd$major-amd64-v3 and -v2 have gallery-dl $bv"
+            line "- the build: none needed, the releases azsupport-fbsd$major-amd64v3 and -amd64v2 have gallery-dl $bv"
             return 0
         fi
         notable=1

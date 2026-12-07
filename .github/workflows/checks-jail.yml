@@ -197,7 +197,12 @@ jobs:
           echo "AZSUPPORT_REPO=$r" >> "$GITHUB_ENV"
           echo "the world of $LEVEL of $(awk '{ print $NF }' "$wl/.az-world"); the repository: $(ls "$r" | wc -l | tr -d ' ') files"
           major="${RELEASE%%.*}"
-          sh tools/jail-checks.sh release-list "azsupport-fbsd$major-amd64-${LEVEL#x86-64-}" || :
+          # azsupport-fbsd<major>-amd64v<N>; before its first publish the old name azsupport-fbsd<major>-amd64-v<N>
+          t="azsupport-fbsd$major-amd64${LEVEL#x86-64-}"
+          gh release view "$t" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 ||
+            ! gh release view "azsupport-fbsd$major-amd64-${LEVEL#x86-64-}" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 ||
+            t="azsupport-fbsd$major-amd64-${LEVEL#x86-64-}"
+          sh tools/jail-checks.sh release-list "$t" || :
 
       # tools/jail-checks.sh: with handoff the second part of the checks of the build (its
       # exit status is that of the job), else every check of the repository: what failed

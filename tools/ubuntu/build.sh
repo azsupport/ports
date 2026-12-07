@@ -46,12 +46,12 @@
 #
 # Usage (Ubuntu 24.04 or 22.04, Debian 13 or 12, amd64; the workflow .github/workflows/ubuntu.yml):
 #   sh tools/ubuntu/build.sh --tools    install the build tools (apt-get; as root)
-#   sh tools/ubuntu/build.sh            build; the archive azsupport-<system>-amd64-<v3|v2>.tar.xz
+#   sh tools/ubuntu/build.sh            build; the archive azsupport-<system>-amd64<v3|v2>.tar.xz
 #                                       (ubuntu24, ubuntu22, debian13, debian12) and
 #                                       the packages azsupport-ffmpeg and azsupport-imagemagick7 of the
 #                                       same files (tools/ubuntu/deb.sh)
 #
-# The archive (tar -xJf azsupport-ubuntu24-amd64-v3.tar.xz -C /; azsupport-ubuntu22 on 22.04,
+# The archive (tar -xJf azsupport-ubuntu24-amd64v3.tar.xz -C /; azsupport-ubuntu22 on 22.04,
 # azsupport-debian13 and azsupport-debian12 on Debian): /usr/local/bin/ffmpeg,
 # ffprobe, magick and the names linked to it (convert, identify, mogrify, composite,
 # montage, compare, stream, animate, display, import, magick-script; not conjure, which
@@ -116,7 +116,7 @@ case "$os_id $os_ver" in
 esac
 sys="$os_id$os_ver"
 rel="$os_id${os_ver%%.*}"
-name="azsupport-$rel-amd64-$level"
+name="azsupport-$rel-amd64$level"
 
 if [ "${1:-}" = "--tools" ]; then
     # build-essential (gcc, g++, make), clang (the CUDA kernels of FFmpeg), nasm (the

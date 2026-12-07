@@ -116,7 +116,7 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
   sqlite3, expat, lcms2 and xxhash of azsupport, Python 3.12 and Redis 8.2 with GCC too ([The
   libraries and programs with GCC](#the-libraries-and-programs-with-gcc)).
 - PHP 5.6, 7.4, 8.1, 8.2, 8.3, 8.4 and 8.5, for x86-64-v3 and x86-64-v2 (a CPU without
-  AVX2: the release `azsupport-fbsd15-amd64-v2`).
+  AVX2: the release `azsupport-fbsd15-amd64v2`).
 
 ## The packages
 
@@ -865,8 +865,8 @@ no module `php85-opcache`):
 
 ## A server and the repository azsupport
 
-The repository is the files of the release `azsupport-fbsd15-amd64-v3` of this repository
-(`azsupport-fbsd15-amd64-v2` for a CPU without AVX2). Its catalog is signed with the key of
+The repository is the files of the release `azsupport-fbsd15-amd64v3` of this repository
+(`azsupport-fbsd15-amd64v2` for a CPU without AVX2). Its catalog is signed with the key of
 aZ; [`keys/azsupport.pub`](keys/azsupport.pub) is its public key (the same key as
 [`freebsd/azsupport.pub`](https://github.com/azsupport/php-src/blob/master/freebsd/azsupport.pub) of
 azsupport/php-src; SHA-256
@@ -884,16 +884,34 @@ fetch https://github.com/azsupport/php-src/releases/download/azsupport-ports/azs
 sh azsupport-ports.sh --repo
 ```
 
-The same by hand, for x86-64-v3 (for x86-64-v2: `amd64-v2` in the address); `sha256`
+The same by hand, for x86-64-v3 (for x86-64-v2: `amd64v2` in the address); `sha256`
 must print the SHA-256 above:
 
 ```sh
 mkdir -p /usr/local/etc/pkg/repos /usr/local/etc/pkg/keys
 fetch -o /usr/local/etc/pkg/keys/azsupport.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azsupport.pub
 sha256 /usr/local/etc/pkg/keys/azsupport.pub
-printf '%s\n' 'azsupport: { url: "https://github.com/azsupport/ports/releases/download/azsupport-fbsd15-amd64-v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azsupport.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azsupport.conf
+printf '%s\n' 'azsupport: { url: "https://github.com/azsupport/ports/releases/download/azsupport-fbsd15-amd64v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azsupport.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azsupport.conf
 pkg update -r azsupport
 ```
+
+### A server of the names before 07.12.2026
+
+Until 07.12.2026 the releases were `azsupport-fbsd15-amd64-v3` and `azsupport-fbsd15-amd64-v2`;
+since then the architecture and its level are one token, `amd64v3` and `amd64v2`, as Ubuntu
+names its variants (aZ, 07.12.2026). The releases of the old names stay as they were and are
+not published any more. A server moves to the new name so (the url of the release; one pinned
+to a snapshot keeps it):
+
+```sh
+sed -i '' 's#/releases/download/azsupport-fbsd15-amd64-\(v[0-9]\)"#/releases/download/azsupport-fbsd15-amd64\1"#' /usr/local/etc/pkg/repos/azsupport.conf
+pkg update -f -r azsupport
+```
+
+The same day the versions that are dates took a year of two digits (`azsupport` 20261108 is
+261108, `procmail` 3.24.20260812 is 3.24.260812, `yt-dlp` 2026.11.23 is 261123, the others in the
+table of the ports): pkg sees them as lower versions, so a package of them that a server has is
+installed again once, `pkg install -f -y <package>` (`pkg upgrade` does not take a lower version).
 
 ### A server of the repository az
 
@@ -901,12 +919,12 @@ Until 25.11.2026 the repository, its package of libraries and its releases were 
 az: `/usr/local/etc/pkg/repos/az.conf` with `keys/az.pub`, the package `az` in
 `/usr/local/az`, the releases `az-fbsd15-amd64-v3` and `-v2` (aZ, 25.11.2026: «надо бренд
 продвигать»). The key is the same. A server of az moves to azsupport so (its `az.conf`
-with the url of the release, not of a snapshot; `-v2` stays `-v2`):
+with the url of the release, not of a snapshot; `-v2` goes to `amd64v2`):
 
 ```sh
 fetch -o /usr/local/etc/pkg/keys/azsupport.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azsupport.pub
 sha256 /usr/local/etc/pkg/keys/azsupport.pub
-sed -e 's#^az:#azsupport:#' -e 's#/az-fbsd15-#/azsupport-fbsd15-#' -e 's#keys/az\.pub#keys/azsupport.pub#' /usr/local/etc/pkg/repos/az.conf > /usr/local/etc/pkg/repos/azsupport.conf
+sed -e 's#^az:#azsupport:#' -e 's#/az-fbsd15-amd64-\(v[0-9]\)#/azsupport-fbsd15-amd64\1#' -e 's#keys/az\.pub#keys/azsupport.pub#' /usr/local/etc/pkg/repos/az.conf > /usr/local/etc/pkg/repos/azsupport.conf
 rm /usr/local/etc/pkg/repos/az.conf /usr/local/etc/pkg/keys/az.pub
 pkg update -f -r azsupport
 pkg upgrade -r azsupport
@@ -918,8 +936,8 @@ pkg delete az
 nothing needs any more (pkg says so if something still does).
 
 Each publish also keeps the whole repository, its catalog and every package, as a
-release of its own that does not change: `azsupport-fbsd15-amd64-v3-<YYMMDDHHMM>` (UTC,
-the time of the publish; `-v2-` for x86-64-v2; those before 07.12.2026: `-<YYYYMMDD>-<HHMM>`), <!--n:snapshots_last-->the newest 31<!--/n--> of each level
+release of its own that does not change: `azsupport-fbsd15-amd64v3-<YYMMDDHHMM>` (UTC,
+the time of the publish; `amd64v2-` for x86-64-v2; those before 07.12.2026: `azsupport-fbsd15-amd64-v3-<YYYYMMDD>-<HHMM>`), <!--n:snapshots_last-->the newest 31<!--/n--> of each level
 ([releases](https://github.com/azsupport/ports/releases),
 [`tools/release-snapshot.sh`](tools/release-snapshot.sh)); the release itself has only
 the packages of its catalog, as GitHub keeps at most 1000 files in a release. A server
@@ -927,7 +945,7 @@ goes back to a snapshot by its url (the name below is an example: take one of th
 taking the packages of azsupport as they are there, older versions too:
 
 ```sh
-sed -i '' 's#/releases/download/azsupport-fbsd15-amd64-v3[^"]*"#/releases/download/azsupport-fbsd15-amd64-v3-2612050120"#' /usr/local/etc/pkg/repos/azsupport.conf
+sed -i '' 's#/releases/download/azsupport-fbsd15-amd64-*v3[^"]*"#/releases/download/azsupport-fbsd15-amd64v3-2612050120"#' /usr/local/etc/pkg/repos/azsupport.conf
 pkg update -f -r azsupport
 pkg upgrade -f -r azsupport
 ```
@@ -935,7 +953,7 @@ pkg upgrade -f -r azsupport
 and to the release again:
 
 ```sh
-sed -i '' 's#/releases/download/azsupport-fbsd15-amd64-v3[^"]*"#/releases/download/azsupport-fbsd15-amd64-v3"#' /usr/local/etc/pkg/repos/azsupport.conf
+sed -i '' 's#/releases/download/azsupport-fbsd15-amd64-*v3[^"]*"#/releases/download/azsupport-fbsd15-amd64v3"#' /usr/local/etc/pkg/repos/azsupport.conf
 pkg update -f -r azsupport
 pkg upgrade -r azsupport
 ```
@@ -1281,7 +1299,7 @@ https://github.com/azsupport/ports/actions/workflows/build.yml, the button
 
 It takes the repository of the last run (an actions/cache, saved also when a run
 fails, so that a run that fails in PHP keeps `azsupport` and the libraries) and the files of
-the release `azsupport-fbsd15-amd64-<level>`, checks the ports with `make -V` against a sparse
+the release `azsupport-fbsd15-amd64<level>`, checks the ports with `make -V` against a sparse
 official tree on the runner ([`tools/check-tree.sh`](tools/check-tree.sh), bmake: a
 FAIL stops the run there), compares the curl of azsupport with that of the PHP of
 azsupport/php-src ([`tools/curl-sync-check.sh`](tools/curl-sync-check.sh): the data
@@ -1302,7 +1320,7 @@ branch `runs` of azsupport/azsupport) and publishes: the packages first, the cat
 last, then away with what the repository has no more. Only a signed catalog is
 published. Before that the release as it is becomes a snapshot when none has its catalog
 yet, after it the repository just published becomes the snapshot
-`azsupport-fbsd15-amd64-<level>-<YYMMDDHHMM>`, <!--n:snapshots_last-->the newest 31<!--/n--> of each level kept
+`azsupport-fbsd15-amd64<level>-<YYMMDDHHMM>`, <!--n:snapshots_last-->the newest 31<!--/n--> of each level kept
 ([`tools/release-snapshot.sh`](tools/release-snapshot.sh); a server and the repository
 azsupport, above). The packages each run built are saved as they come into the draft release
 `wip-<level>-<branch>-<run>-<attempt>` ([`tools/runs-save.sh`](tools/runs-save.sh)); the

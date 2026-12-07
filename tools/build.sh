@@ -14,7 +14,7 @@
 #                 mod_php and its modules), then the rest (the order of aZ, 11.11.2026)
 #   --force       build every port of the queue, also those whose package with the
 #                 same azsupport_hash is in the repository already
-#   --repo <dir>  the repository: the files of the release azsupport-fbsd<major>-amd64-<level>
+#   --repo <dir>  the repository: the files of the release azsupport-fbsd<major>-amd64<level>
 #                 downloaded into <dir> (default: work/repo; empty or missing on the
 #                 first run); the new packages take the place of those of the same
 #                 origin there, and the catalog of pkg repo is written there, signed

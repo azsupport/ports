@@ -44,7 +44,7 @@
 # Usage (Ubuntu 24.04 or 22.04, Debian 13 or 12, amd64; the workflow .github/workflows/ubuntu.yml):
 #   sh tools/ubuntu/manticore.sh --tools    install the build tools (apt-get; as root)
 #   sh tools/ubuntu/manticore.sh [14]       build the line 14 (the only one for now): the
-#                                           packages azsupport-manticore14-<system>-amd64-<v3|v2>.deb
+#                                           packages azsupport-manticore14-<system>-amd64<v3|v2>.deb
 #                                           and azsupport-manticore14-columnar-<...>.deb
 #
 # Environment:

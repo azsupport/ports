@@ -1,6 +1,7 @@
 #!/bin/sh
-# release-snapshot.sh - the repository of pkg of a release of build.yml (azsupport-fbsd15-amd64-v3,
-# azsupport-fbsd15-amd64-v2) kept also as a release of its own for each publish, one that never
+# release-snapshot.sh - the repository of pkg of a release of build.yml (azsupport-fbsd15-amd64v3,
+# azsupport-fbsd15-amd64v2; azsupport-fbsd15-amd64-v3 and -v2 before 07.12.2026) kept also as a
+# release of its own for each publish, one that never
 # changes: <tag>-<YYMMDDHHMM> (UTC; those made before 07.12.2026, when the dates in names
 # took a year of two digits: <tag>-<YYYYMMDD>-<HHMM>) with the catalog and every package of that
 # repository, so that a server goes back to it by the url of its repository azsupport, as a
@@ -68,6 +69,9 @@ gh_api() {
 # page: 1-4 s)
 snapshots() {
     : > "$w/snaps"
+    # those of the old name of the release too (azsupport-fbsd15-amd64-v3 of azsupport-fbsd15-amd64v3,
+    # the names before 07.12.2026), in one list by their time
+    case "$1" in *-amd64v[0-9]*) _o="${1%v*}-v${1##*v}" ;; *) _o="$1" ;; esac
     _p=1
     while [ "$_p" -le 200 ]; do
         gh_api "repos/$repo/releases?per_page=10&page=$_p" --jq '.[] | "\(.draft) \(.tag_name)"' > "$w/page" || return 1
@@ -75,10 +79,16 @@ snapshots() {
         while read -r _d _t; do
             [ "$_d" = false ] || continue
             case "$_t" in
-                "$1"-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) echo "${_t##*-} $_t" >> "$w/snaps" ;;
-                "$1"-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9])
-                    _k="${_t#"$1"-}"; _k="${_k#??}"; echo "${_k%-*}${_k#*-} $_t" >> "$w/snaps" ;;
+                "$1"-*) _k="${_t#"$1"-}" ;;
+                "$_o"-*) _k="${_t#"$_o"-}" ;;
+                *) continue ;;
             esac
+            case "$_k" in
+                [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) ;;
+                [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9]) _k="${_k#??}"; _k="${_k%-*}${_k#*-}" ;;
+                *) continue ;;
+            esac
+            echo "$_k $_t" >> "$w/snaps"
         done < "$w/page"
         _p=$((_p + 1))
     done
