@@ -1,5 +1,5 @@
 # net/3proxy of azsupport/ports in the place of the official net/3proxy: 3proxy
-# 0.9.9.4 (21.11.2026), the LTS line of upstream (aZ, 11.11.2026), for the fixes of
+# 0.9.9.5 (05.12.2026), the LTS line of upstream (aZ, 11.11.2026), for the fixes of
 # its vulnerabilities (RADIUS replies and PTR answers past buffers on the stack, the
 # match data of pcre rules shared by connections, StringsPlugin past the lines of
 # its string tables ...). The official port has 0.9.5, which upstream no longer
@@ -15,7 +15,14 @@
 # ASSOCIATE not cached for later requests, a SOCKS4a request not a connect to the null
 # address): the same sources but its version files (the release file is the tree of
 # its tag). With users with NT passwords without TLS as in 0.9.5
-# (files/patch-src_auth.c, files/patch-src_conf.c).
+# (files/patch-src_auth.c, files/patch-src_conf.c). 0.9.9.5 fixes: dnspr no longer
+# answers a query one byte short of its question with a byte read past it, proxy ends
+# a connection at the second empty line before a request (a client sending CRLF alone
+# held its slot and had the buffer cleared for each line), ftppr frees the password of
+# an earlier PASS (the process grew with every one) and answers 530 to a command before
+# the login, the admin page shows an ODBC log target without its user and password,
+# resolve asks the next name server after one that fails, radius takes a port with the
+# address of its server, tlspr sends the split ClientHello once connected.
 #
 # Built with CMake, as upstream advises (README.md), with the names and paths of the
 # official port: the standalone servers without a prefix (-D3PROXY_BINARY_PREFIX=),
@@ -24,7 +31,7 @@
 # configs that load them, StringsPlugin.so, TrafficPlugin.so and pamauth.so; PCRE is
 # inside 3proxy since 0.9.7, and a "plugin ... PCREPlugin.so pcre_plugin" line is
 # taken as it is), the sample config with the patch of the official port brought up
-# to 0.9.9.3 (the same in 0.9.9.4), its rc.d script and pkg-descr. More than the
+# to 0.9.9.3 (the same in 0.9.9.4 and 0.9.9.5), its rc.d script and pkg-descr. More than the
 # official port installs, all of them built by upstream: the servers tlspr (by the
 # name in the TLS ClientHello) and imapp (0.9.8), FilePlugin and TransparentPlugin.
 # PCRE2 the shared library of devel/pcre2 of this tree, PAM (PamAuth) of the base
@@ -39,7 +46,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	3proxy
-DISTVERSION=	0.9.9.4
+DISTVERSION=	0.9.9.5
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	net
 MASTER_SITES=	https://github.com/3proxy/3proxy/releases/download/${DISTVERSION}/
