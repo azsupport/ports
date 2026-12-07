@@ -1052,7 +1052,21 @@ FreeBSD by [`.github/workflows/vuxml.yml`](.github/workflows/vuxml.yml) with
   tree (in the `files/` of its port), the entry no longer flags our builds that have the patch: its
   range for that package ends below our first build with it, as in
   `<range><ge>0</ge><lt>3.12.16_26112621</lt></range>` (the revision of our packages is the time of
-  their build, YYMMDDHH). An entry with even one CVE that we have not closed stays as it is.
+  their build, YYMMDDHH). A CVE counts as closed when a patch closes it (of this tree, of the
+  fork azsupport/php-src, of the official port) or our review found the package not affected; the
+  first build with a patch is taken from the publications. An entry with even one CVE that we have
+  not closed stays as it is.
+- **Our names.** A package named here otherwise than in FreeBSD gets the entries of its FreeBSD name
+  ([`tools/vuxml/aliases.tsv`](tools/vuxml/aliases.tsv)): apache24-phpXY those of mod_phpXY,
+  phpXY-fpm and phpXY-cgi those of phpXY, virtualbox72 those of virtualbox-ose-72, and the others.
+- **The libraries in azsupport.** An entry for a library bundled in the package azsupport (curl,
+  libssh2, nghttp2, zstd, libxml2 and the rest of `files/deps.conf`) flags the azsupport builds
+  whose bundled version of it is in the range: the versions of each published build are read from
+  its `VERSIONS` ([`tools/vuxml/azsupport-libs.py`](tools/vuxml/azsupport-libs.py); the file
+  `azsupport-libs.tsv` of the release).
+- **Open for us.** FreeBSD fixes some entries with a revision of its port (`<lt>6.0_7</lt>`); our
+  revision is the build stamp, so pkg never flags our builds of that version. When a CVE of such
+  an entry is open for our package in our database, the entry flags all our builds of the version.
 
 Every other entry is that of FreeBSD as it is, and every change has a comment `aZsupport.com: ...`
 with its reason beside it in the file. Before it is published, the file is checked with pkg itself
@@ -1062,12 +1076,13 @@ the original file. The links that `pkg audit` prints lead to the entries of Free
 
 The file: `https://github.com/azsupport/ports/releases/download/vuxml/vuln.xml.xz` (the release
 [`vuxml`](https://github.com/azsupport/ports/releases/tag/vuxml)). A server takes it instead of
-that of FreeBSD with one line of `/usr/local/etc/pkg.conf`, then `pkg audit -F` fetches it, and so
-does `periodic security` when its copy is older than `security_status_pkgaudit_expiry` days (2 by
-default):
+that of FreeBSD with one line of `/usr/local/etc/pkg.conf`, then `pkg audit -F` fetches it; with
+`security_status_pkgaudit_expiry=0` in `/etc/periodic.conf` the daily `periodic security` fetches
+it every day (by default when its copy is older than 2 days):
 
 ```sh
 grep -q '^VULNXML_SITE' /usr/local/etc/pkg.conf || echo 'VULNXML_SITE = "https://github.com/azsupport/ports/releases/download/vuxml/vuln.xml.xz";' >> /usr/local/etc/pkg.conf
+sysrc -f /etc/periodic.conf security_status_pkgaudit_expiry=0
 pkg audit -F
 ```
 

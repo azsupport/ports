@@ -55,16 +55,20 @@ vids() {
 check() {
     _o="$1"; _r="$2"; _t="$3"; _l="$4"
     grep -v '^#' "$_t" | awk -F '\t' '{ print $2 "-" $3 }' | sort -u > "$w/$_l.ours.names"
-    grep -v '^#' "$_t" | awk -F '\t' '{ print $2 "-" $4 }' | sort -u > "$w/$_l.orig.names"
+    grep -v '^#' "$_t" | awk -F '\t' '{ n = split($4, a, ","); for (i = 1; i <= n; i++) print a[i] }' | sort -u > "$w/$_l.orig.names"
     vids "$_o" "$w/$_l.ours.names" | sort -u > "$w/$_l.ours.vids"
     vids "$_r" "$w/$_l.orig.names" | sort -u > "$w/$_l.orig.vids"
-    grep -v '^#' "$_t" | while IFS="$(printf '\t')" read -r _file _name _ver _as _gone _split; do
-        _got="$(awk -v k="$_name-$_ver" '$1 == k { print $2 }' "$w/$_l.ours.vids" | sort | tr '\n' ' ')"
-        _want="$(awk -v k="$_name-$_as" -v g=",$_gone," '$1 == k && index(g, "," $2 ",") == 0 { print $2 }' "$w/$_l.orig.vids" | sort | tr '\n' ' ')"
+    grep -v '^#' "$_t" | while IFS="$(printf '\t')" read -r _file _name _ver _as _gone _split _added; do
+        _got="$(awk -v k="$_name-$_ver" '$1 == k { print $2 }' "$w/$_l.ours.vids" | sort -u | tr '\n' ' ')"
+        # the vids of every version of the original it stands for, less those narrowings take
+        # away, with those it gains (a CVE open for us past a revision of FreeBSD)
+        _want="$({ awk -v k=",$_as," -v g=",$_gone," 'index(k, "," $1 ",") > 0 && index(g, "," $2 ",") == 0 { print $2 }' "$w/$_l.orig.vids"
+            [ "${_added:--}" = - ] || printf '%s\n' "$_added" | tr ',' '\n'; } | sort -u | tr '\n' ' ')"
         _cmp="-"
         [ -n "${_split:-}" ] && [ "$_split" != "-" ] && _cmp="$(pkg version -t "$_ver" "$_split") $_split"
         if [ "$_got" = "$_want" ]; then _ok=OK; else _ok=FAIL; fi
-        printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$_l" "$_name" "$_ver" "$_as" "$_cmp" "${_got:-none}" "${_want:-none}" "$_ok"
+        _show="$(printf '%s' "$_as" | awk -F, '{ printf "%s", $1; if (NF > 1) printf " +%d", NF - 1 }')"
+        printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$_l" "$_name" "$_ver" "$_show" "$_cmp" "${_got:-none}" "${_want:-none}" "$_ok"
     done > "$w/$_l.rows"
     grep -q 'FAIL$' "$w/$_l.rows" && bad=1
     return 0
@@ -88,7 +92,7 @@ check "$st/vuln.xml" "$st/original.xml" "$st/tests.tsv" selftest
         echo
         echo "| package | version | judged as | pkg version -t against the split | vids, ours | vids, original | |"
         echo "|---|---|---|---|---|---|---|"
-        awk -F '\t' '{ printf "| %s | %s | %s | %s | %s | %s | %s |\n", $2, $3, ($4 == $3 ? "itself" : $4), $5, $6, $7, $8 }' "$w/$l.rows"
+        awk -F '\t' '{ printf "| %s | %s | %s | %s | %s | %s | %s |\n", $2, $3, ($4 == $2 "-" $3 ? "itself" : $4), $5, $6, $7, $8 }' "$w/$l.rows"
     done
 } > "$out"
 echo "vuxml check: $n comparisons ($nbad differ); published $(wc -l < "$w/published.rows" | tr -d ' ') cases ($(grep -c 'FAIL$' "$w/published.rows") FAIL); selftest $(wc -l < "$w/selftest.rows" | tr -d ' ') cases ($(grep -c 'FAIL$' "$w/selftest.rows") FAIL)"
