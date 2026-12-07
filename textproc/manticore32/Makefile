@@ -47,7 +47,7 @@ MC_TUPLES=	manticoresoftware:cctz:8ca8e325cb3d8a0b768f7530d0e31a907982c6d4:cctz/
 		manticoresoftware:columnar:28b95bcd4fcf1aec15a8eae237c3c9d702bbac05:mcl/mcl
 MC_COLUMNAR_ENV=
 MC_COLUMNAR_ARGS=	-DMCL_LOCAL_RUNTIME=OFF
-CONFLICTS_INSTALL=	manticore14
+CONFLICTS_INSTALL=	manticore14 sphinxsearch
 
 MASTERDIR=	${.CURDIR}/../manticore14
 DESCR=		${.CURDIR}/pkg-descr

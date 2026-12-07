@@ -1,16 +1,42 @@
 #!/bin/sh
-# postinst of @PKG@: the user manticore and its directories, the config made from
-# manticore.conf.sample when there is none, systemd told of the units. The searchd of the
-# units are not enabled or started on install; an upgrade restarts those that run.
+# postinst of @PKG@: the group and the user manticore, gid and uid 312 when both are free (as
+# on FreeBSD), else ids of the system, with a warning that names who has 312 (both made or
+# neither), and their directories; the config made from manticore.conf.sample when there is
+# none, systemd told of the units. The searchd of the units are not enabled or started on
+# install; an upgrade restarts those that run.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 set -e
 c=/usr/local/etc/manticore.conf
 case "$1" in
     configure)
-        getent group manticore > /dev/null || groupadd --system manticore
-        getent passwd manticore > /dev/null ||
-            useradd --system --gid manticore --home-dir /var/lib/manticore --no-create-home \
-                --shell /usr/sbin/nologin --comment "Manticore Search" manticore
+        if ! getent group manticore > /dev/null || ! getent passwd manticore > /dev/null; then
+            u_="$(getent passwd 312 | cut -d: -f1)"
+            g_="$(getent group 312 | cut -d: -f1)"
+            id_=312
+            for h_ in "$u_" "$g_"; do
+                [ -z "$h_" ] || [ "$h_" = manticore ] || id_=""
+            done
+            if [ -z "$id_" ]; then
+                echo "@PKG@: the uid 312 is of ${u_:-no user}, the gid 312 of ${g_:-no group}: manticore gets ids of the system" >&2
+                case "$u_ $g_" in
+                    *sphinx*) echo "@PKG@: ($u_ $g_: Sphinx Search; stop and remove it, and remove its user and group when nothing uses them, to free 312)" >&2 ;;
+                esac
+            fi
+            made_=""
+            if ! getent group manticore > /dev/null; then
+                groupadd --system ${id_:+--gid "$id_"} manticore
+                made_=1
+            fi
+            if ! getent passwd manticore > /dev/null; then
+                if ! useradd --system ${id_:+--uid "$id_"} --gid manticore --home-dir /var/lib/manticore --no-create-home \
+                        --shell /usr/sbin/nologin --comment "Manticore Search" manticore; then
+                    [ -z "$made_" ] || groupdel manticore || :
+                    echo "@PKG@: useradd manticore failed: no user and no group made" >&2
+                    exit 1
+                fi
+            fi
+            echo "@PKG@: the user manticore: $(getent passwd manticore | cut -d: -f3), the group: $(getent group manticore | cut -d: -f3)"
+        fi
         install -d -o manticore -g manticore -m 750 /var/lib/manticore /var/log/manticore
         chown root:manticore /usr/local/etc/manticore.d && chmod 750 /usr/local/etc/manticore.d
         if [ ! -e "$c" ]; then

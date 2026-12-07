@@ -18,4 +18,17 @@ Manticore Search %%MC_LINE%% (searchd):
   searchd logs "[BUDDY] ... disabled" and works without it.
 EOM
 }
+{ type: remove
+  message: <<EOM
+Manticore Search %%MC_LINE%% is removed. The user and the group manticore, the data and
+the logs stay; to remove them as well, when Manticore is not to be installed again:
+
+  pw userdel manticore
+  pw groupshow manticore > /dev/null 2>&1 && pw groupdel manticore
+  rm -r /var/db/manticore /var/log/manticore
+
+and the data and logs of the profiles; a config that was changed stays in
+%%PREFIX%%/etc (manticore.conf, manticore-<profile>.conf, manticore.d).
+EOM
+}
 ]
