@@ -28,19 +28,27 @@
 # extractor when no runtime is there still says that deno alone is enabled by default
 # (yt_dlp/extractor/youtube/_video.py, which changes with every release: not patched).
 # A new release (aZ, 12.11.2026: the releases of GitHub, not the official port):
-# DISTVERSION and distinfo by tools/ytdlp-update.sh, which the workflow
-# yt-dlp-update.yml runs every 6 hours (the SHA-256 of yt-dlp.tar.gz that of the
+# AZSUPPORT_UPSTREAM_VERSION, PORTVERSION and distinfo by tools/ytdlp-update.sh, which
+# the workflow yt-dlp-update.yml runs every 6 hours (the SHA-256 of yt-dlp.tar.gz that of the
 # API of GitHub and of the SHA2-256SUMS of the release), with a commit to main and
 # a build of this port.
+# The version of the package: the date of the release as YYMMDD, 261123 (2026.11.23
+# until 07.12.2026, when the dates of the versions of azsupport took a year of two
+# digits, aZ: «делаем, причина - потому что мы сами порты патчим»: a lower version for
+# pkg, so pkg install -f yt-dlp once where it is installed; a hotfix release
+# YYYY.MM.DD.N is YYMMDD.N); AZSUPPORT_UPSTREAM_VERSION: the release as yt-dlp names
+# it, its tag and the directory of the distfile, for the tools that compare ours with
+# theirs.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	yt-dlp
-DISTVERSION=	2026.11.23
+AZSUPPORT_UPSTREAM_VERSION=	2026.11.23
+PORTVERSION=	261123
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	www
-MASTER_SITES=	https://github.com/${PORTNAME}/${PORTNAME}/releases/download/${DISTVERSION}/
+MASTER_SITES=	https://github.com/${PORTNAME}/${PORTNAME}/releases/download/${AZSUPPORT_UPSTREAM_VERSION}/
 DISTNAME=	${PORTNAME}
-DIST_SUBDIR=	${PORTNAME}/${DISTVERSION}
+DIST_SUBDIR=	${PORTNAME}/${AZSUPPORT_UPSTREAM_VERSION}
 
 MAINTAINER=	github@azsupport.com
 COMMENT=	Command-line program for downloading videos from various platforms (of azsupport/ports)
