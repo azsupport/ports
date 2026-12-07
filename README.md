@@ -19,6 +19,7 @@ Not affiliated with the FreeBSD Project. Provided as is, without warranty, by [a
 - [The ports](#the-ports)
 - [The layout of PHP on a server](#the-layout-of-php-on-a-server)
 - [A server and the repository azsupport](#a-server-and-the-repository-azsupport)
+- [The vulnerability database](#the-vulnerability-database)
 - [How it is built](#how-it-is-built)
 - [The rules of the ports](#the-rules-of-the-ports)
 - [Credits and licenses](#credits-and-licenses)
@@ -1032,6 +1033,44 @@ sysrc php74_fpm_enable=YES
 service php74_fpm start
 ```
 
+## The vulnerability database
+
+`pkg audit` (and the daily `periodic security`, 410.pkg-audit) judges the installed packages by
+the vulnerability database of FreeBSD, vuxml. For the packages of this repository it is not right
+in two cases, so this repository publishes a database of its own, made every day from the vuxml of
+FreeBSD by [`.github/workflows/vuxml.yml`](.github/workflows/vuxml.yml) with
+[`tools/vuxml/build.py`](tools/vuxml/build.py):
+
+- **Our version formats.** Some packages here carry a date in their version as YYMMDD where FreeBSD
+  has YYYYMMDD or YYYY.MM.DD: yt-dlp `261123` for `2026.11.23`, cpu-microcode-amd `260926` for
+  `20260926`, luajit-openresty `2.1.261117` for `2.1.20261117`, and the others whose version has a
+  date. Each entry of such a package keeps the ranges of FreeBSD for the old format and gets the
+  same ranges translated for the new one, the two split at one version (`100000` for yt-dlp,
+  `10000000` for a date of 8 digits), so that a server is judged right before its packages move to
+  the new format and after.
+- **Our patches.** When every CVE of an entry is closed for one of our packages by a patch of this
+  tree (in the `files/` of its port), the entry no longer flags our builds that have the patch: its
+  range for that package ends below our first build with it, as in
+  `<range><ge>0</ge><lt>3.12.16_26112621</lt></range>` (the revision of our packages is the time of
+  their build, YYMMDDHH). An entry with even one CVE that we have not closed stays as it is.
+
+Every other entry is that of FreeBSD as it is, and every change has a comment `aZsupport.com: ...`
+with its reason beside it in the file. Before it is published, the file is checked with pkg itself
+([`tools/vuxml/check.sh`](tools/vuxml/check.sh)): `pkg version -t` on every comparison the
+script made, and `pkg audit -f` of the versions of every changed package, in both formats, against
+the original file. The links that `pkg audit` prints lead to the entries of FreeBSD.
+
+The file: `https://github.com/azsupport/ports/releases/download/vuxml/vuln.xml.xz` (the release
+[`vuxml`](https://github.com/azsupport/ports/releases/tag/vuxml)). A server takes it instead of
+that of FreeBSD with one line of `/usr/local/etc/pkg.conf`, then `pkg audit -F` fetches it, and so
+does `periodic security` when its copy is older than `security_status_pkgaudit_expiry` days (2 by
+default):
+
+```sh
+grep -q '^VULNXML_SITE' /usr/local/etc/pkg.conf || echo 'VULNXML_SITE = "https://github.com/azsupport/ports/releases/download/vuxml/vuln.xml.xz";' >> /usr/local/etc/pkg.conf
+pkg audit -F
+```
+
 ## How it is built
 
 ### tools/build.sh
@@ -1488,6 +1527,8 @@ the CPUs of the servers.
   backups) for projects where downtime costs money.
 - The FreeBSD ports framework and the official ports this tree starts from: the FreeBSD ports
   maintainers, BSD-2-Clause.
+- The vulnerability database: the vuxml of FreeBSD, Copyright 2003-2026 Jacques Vidrine and
+  contributors (its licence stays at the top of the file); the changes of aZsupport.com: BSD-2-Clause.
 - Each program and library: its own licence, in its package (`/usr/local/share/licenses/<package>/`,
   `/usr/local/azsupport/LICENSES/`); FFmpeg with x264: GPL version 2 or later, and nonfree with
   `libfdk_aac` (see `ffmpeg` above).

@@ -38,7 +38,7 @@ Usage: python3 -I tools/vuxml/build.py (--vuxml DIR | --flat FILE) --db DIR
   --ports     a checkout of azsupport/ports with its history (git)
   --snapshots a directory for the catalogs of snapshot releases (downloaded when missing)
   --tests     the cases for tools/vuxml/check.sh: name, version, the version whose verdict
-              in the original file it must have, the vid a narrowing takes away
+              in the original file it must have, the vids narrowings take away
   --selftest  a directory: a vuln.xml of synthetic entries of every shape for each package of
               version-map.tsv, the same file as this script makes it, and their cases
   --cmplog    every version comparison made here, for check.sh to compare with pkg version -t
@@ -850,13 +850,16 @@ def main():
                 gone = c["vid"] if cmp(v, first) >= 0 else "-"
                 cases.append((n, v, v, gone, "published", first))
     if a.tests:
+        # a version of a package narrowed in several entries: every vid it loses, in one row
+        rows = {}
+        for name, v, o, gone, fl, sp in cases:
+            r = rows.setdefault((fl, name, v), [o, set(), sp])
+            if gone != "-":
+                r[1].add(gone)
         with open(a.tests, "w", encoding="utf-8") as fh:
-            fh.write("# file\tname\tversion\tas\tnarrowed_vid\tsplit\n")
-            seen = set()
-            for name, v, o, gone, fl, sp in cases:
-                if (fl, name, v) not in seen:
-                    seen.add((fl, name, v))
-                    fh.write("%s\t%s\t%s\t%s\t%s\t%s\n" % (fl, name, v, o, gone, sp))
+            fh.write("# file\tname\tversion\tas\tnarrowed_vids\tsplit\n")
+            for (fl, name, v), (o, gone, sp) in rows.items():
+                fh.write("%s\t%s\t%s\t%s\t%s\t%s\n" % (fl, name, v, o, ",".join(sorted(gone)) or "-", sp))
     if a.selftest:
         os.makedirs(a.selftest, exist_ok=True)
         i = flat.find("<vuxml")
