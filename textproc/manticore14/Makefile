@@ -12,7 +12,13 @@
 #   aZ, 05.12.2026); the logs every day at 00:00, 14 kept, USR1 to searchd
 #   (etc/newsyslog.conf.d/manticore.conf; aZ, 05.12.2026), on 127.0.0.1 only (9312 binary
 #   API, 9306 MySQL, 9308 HTTP), binlog /var/db/manticore,
-#   logs /var/log/manticore, pid /var/run/manticore; the user manticore (UID 9306);
+#   logs /var/log/manticore, pid /var/run/manticore; the user and group manticore, uid
+#   and gid 312 (aZ, 07.12.2026 09:13; those of _sphinx of textproc/sphinxsearch, which
+#   Manticore comes from), pkg-pre-install stopping the installation, before anything is
+#   made, when 312 is another's (_sphinx stays after sphinxsearch goes), with what to do;
+#   a warning of the rc.d script when manticore_flags carries --config, and a pkg-message
+#   on removal with the commands that remove the user and the data (both as the rc.d script
+#   and pkg-deinstall of textproc/sphinxsearch);
 # - Galera (replication: CREATE CLUSTER; aZ, 16.11.2026): the module
 #   share/manticore/modules/libgalera_manticore.so of the galera and wsrep-API of
 #   Manticore (it needs OpenSSL: that of the base system), Boost 1.89+ fixed;
@@ -140,7 +146,8 @@ GID_FILES=	${PORTSDIR}/GIDs ${FILESDIR}/GIDs
 SUB_LIST=	USERS=${USERS} GROUPS=${GROUPS} MC_LINE=${PKGNAMESUFFIX}
 SUB_FILES=	pkg-message
 
-CONFLICTS_INSTALL?=	manticore32
+# the other line, and Sphinx: bin/indexer, indextool, spelldump, wordbreaker
+CONFLICTS_INSTALL?=	manticore32 sphinxsearch
 
 OPTIONS_DEFINE=	DOCS MANPAGES
 OPTIONS_DEFAULT=	MANPAGES

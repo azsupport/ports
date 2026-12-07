@@ -69,6 +69,14 @@ else
 	fi
 fi
 
+# the config is manticore_config (manticore_<profile>_config): the pid file is read from it and
+# its --config comes after manticore_flags, so one there would not count
+case " ${manticore_flags} " in
+*" --config "*|*" --config="*|*" -c "*)
+	echo "$0: manticore_flags carries --config, which does not count: set manticore_config (${manticore_config})" >&2
+	;;
+esac
+
 command="%%PREFIX%%/bin/searchd"
 command_args="--config ${manticore_config}"
 required_files="${manticore_config}"

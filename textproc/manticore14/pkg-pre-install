@@ -1,0 +1,51 @@
+#!/bin/sh
+# The pre-install of manticore14 and manticore32 (the slave takes this file of its master), which
+# pkg runs before the script bsd.port.mk makes of USERS and GROUPS: the group and the user
+# manticore get the gid and uid 312 (files/GIDs, files/UIDs), the ids of _sphinx of
+# textproc/sphinxsearch, the search server Manticore comes from. When they are not there yet and
+# 312 is another's, the installation stops here, before anything is made, and says what to do:
+# the script of bsd.port.mk would stop at pw groupadd, or, the group made, at pw useradd, and
+# leave the group behind. A user and a group manticore that are there are taken as they are.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+if [ -n "${PKG_ROOTDIR}" ] && [ "${PKG_ROOTDIR}" != "/" ]; then
+	_mc_pw="/usr/sbin/pw -R ${PKG_ROOTDIR}"
+else
+	_mc_pw=/usr/sbin/pw
+fi
+_mc_why=""
+_mc_sphinx=""
+if ! ${_mc_pw} groupshow manticore > /dev/null 2>&1; then
+	_mc_g=$(${_mc_pw} groupshow -g 312 2> /dev/null | /usr/bin/cut -d: -f1)
+	if [ -n "${_mc_g}" ]; then
+		_mc_why="the gid 312 is of the group ${_mc_g}"
+		[ "${_mc_g}" != _sphinx ] || _mc_sphinx=1
+	fi
+elif ! ${_mc_pw} usershow manticore > /dev/null 2>&1; then
+	_mc_gid=$(${_mc_pw} groupshow manticore 2> /dev/null | /usr/bin/cut -d: -f3)
+	[ "${_mc_gid}" = 312 ] ||
+		_mc_why="the group manticore has the gid ${_mc_gid}, not 312, and the user would be made in the group of 312"
+fi
+if ! ${_mc_pw} usershow manticore > /dev/null 2>&1; then
+	_mc_u=$(${_mc_pw} usershow -u 312 2> /dev/null | /usr/bin/cut -d: -f1)
+	if [ -n "${_mc_u}" ]; then
+		_mc_why="${_mc_why:+${_mc_why}; }the uid 312 is of the user ${_mc_u}"
+		[ "${_mc_u}" != _sphinx ] || _mc_sphinx=1
+	fi
+fi
+if [ -n "${_mc_why}" ]; then
+	echo "===> manticore: the user and the group manticore need the uid and gid 312: ${_mc_why}."
+	if [ -n "${_mc_sphinx}" ]; then
+		echo "     _sphinx is the user of sphinxsearch (textproc/sphinxsearch), which stays after its"
+		echo "     package goes. Stop and remove sphinxsearch, and, when nothing uses _sphinx (no"
+		echo "     process, no file), remove the user and its group, then install again:"
+		echo "       service sphinxsearch onestop; pkg delete sphinxsearch"
+		echo "       find / -xdev \\( -user _sphinx -o -group _sphinx \\) -print"
+		echo "       pw userdel _sphinx; pw groupshow _sphinx > /dev/null 2>&1 && pw groupdel _sphinx"
+	else
+		echo "     Free 312 (pw usershow -u 312; pw groupshow -g 312: another id for them, or remove"
+		echo "     them when nothing uses them), or make the group and the user manticore first,"
+		echo "     then install again."
+	fi
+	echo "     Nothing was made: no group, no user, no file."
+	exit 1
+fi
