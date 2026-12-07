@@ -54,8 +54,11 @@
 #   --pretend-ejs <v>  a test, with --dry-run: www/py-yt-dlp-ejs taken as at <v>
 #                      (DISTVERSION and the paths of distinfo set to <v> first, in this
 #                      checkout only), so that the pin of the release is an update
-# Outside a run of main (GITHUB_REF) it is always a dry run. For a Linux runner of
-# GitHub (GNU patch, diff and sort, gh, curl).
+# Outside a run of main (GITHUB_REF) it is always a dry run. For our runner azlight
+# (FreeBSD: the patch, diff and sort of its base; gh, curl) and a Linux runner of GitHub
+# (GNU): no option only one of the two patch programs knows (--no-backup-if-mismatch is
+# GNU's: BSD patch stopped on it, 06.12.2026), and the backups <file>.orig either makes
+# stay in the unpacked source, which is thrown away.
 # Environment: GH_TOKEN (gh, the API of GitHub), GITHUB_REPOSITORY, GITHUB_REF,
 #   GITHUB_OUTPUT (changed: a commit pushed to main; notable: something to report),
 #   GITHUB_STEP_SUMMARY, GITHUB_SERVER_URL, GITHUB_RUN_ID; REPORT, the report
@@ -326,11 +329,13 @@ for p in www/yt-dlp/files/patch-*; do
         cp -p "$src/$f" "$src/$f.az-orig"
     done
     if patch -d "$src" -p0 -E --forward --batch --fuzz=0 --dry-run < "$p" > "$w/patch.out" 2>&1; then
-        patch -d "$src" -p0 -E --forward --batch --fuzz=0 --no-backup-if-mismatch < "$p" > /dev/null 2>&1 || fail "$pn: patch failed after its dry run"
+        patch -d "$src" -p0 -E --forward --batch --fuzz=0 < "$p" > "$w/patch.err" 2>&1 ||
+            fail "$pn: patch failed after its dry run: $(tail -n 1 "$w/patch.err")"
         off="$(grep -c 'succeeded at .*offset' "$w/patch.out")"
         line "  - $pn: applies without fuzz$( [ "$off" != 0 ] && echo " ($off hunks at an offset)")"
     elif patch -d "$src" -p0 -E --forward --batch --dry-run < "$p" > "$w/patch.out" 2>&1; then
-        patch -d "$src" -p0 -E --forward --batch --no-backup-if-mismatch < "$p" > /dev/null 2>&1 || fail "$pn: patch failed after its dry run"
+        patch -d "$src" -p0 -E --forward --batch < "$p" > "$w/patch.err" 2>&1 ||
+            fail "$pn: patch failed after its dry run: $(tail -n 1 "$w/patch.err")"
         remake "$p" "$src"
         remade="$remade $pn"
         line "  - $pn: applies only with fuzz ($(grep -c 'with fuzz' "$w/patch.out") hunks): made again from the result"
