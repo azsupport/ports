@@ -918,8 +918,8 @@ pkg delete az
 nothing needs any more (pkg says so if something still does).
 
 Each publish also keeps the whole repository, its catalog and every package, as a
-release of its own that does not change: `azsupport-fbsd15-amd64-v3-<YYYYMMDD>-<HHMM>` (UTC,
-the time of the publish; `-v2-` for x86-64-v2), <!--n:snapshots_last-->the newest 31<!--/n--> of each level
+release of its own that does not change: `azsupport-fbsd15-amd64-v3-<YYMMDDHHMM>` (UTC,
+the time of the publish; `-v2-` for x86-64-v2; those before 07.12.2026: `-<YYYYMMDD>-<HHMM>`), <!--n:snapshots_last-->the newest 31<!--/n--> of each level
 ([releases](https://github.com/azsupport/ports/releases),
 [`tools/release-snapshot.sh`](tools/release-snapshot.sh)); the release itself has only
 the packages of its catalog, as GitHub keeps at most 1000 files in a release. A server
@@ -927,7 +927,7 @@ goes back to a snapshot by its url (the name below is an example: take one of th
 taking the packages of azsupport as they are there, older versions too:
 
 ```sh
-sed -i '' 's#/releases/download/azsupport-fbsd15-amd64-v3[^"]*"#/releases/download/azsupport-fbsd15-amd64-v3-20261118-0412"#' /usr/local/etc/pkg/repos/azsupport.conf
+sed -i '' 's#/releases/download/azsupport-fbsd15-amd64-v3[^"]*"#/releases/download/azsupport-fbsd15-amd64-v3-2612050120"#' /usr/local/etc/pkg/repos/azsupport.conf
 pkg update -f -r azsupport
 pkg upgrade -f -r azsupport
 ```
@@ -1302,7 +1302,7 @@ branch `runs` of azsupport/azsupport) and publishes: the packages first, the cat
 last, then away with what the repository has no more. Only a signed catalog is
 published. Before that the release as it is becomes a snapshot when none has its catalog
 yet, after it the repository just published becomes the snapshot
-`azsupport-fbsd15-amd64-<level>-<YYYYMMDD>-<HHMM>`, <!--n:snapshots_last-->the newest 31<!--/n--> of each level kept
+`azsupport-fbsd15-amd64-<level>-<YYMMDDHHMM>`, <!--n:snapshots_last-->the newest 31<!--/n--> of each level kept
 ([`tools/release-snapshot.sh`](tools/release-snapshot.sh); a server and the repository
 azsupport, above). The packages each run built are saved as they come into the draft release
 `wip-<level>-<branch>-<run>-<attempt>` ([`tools/runs-save.sh`](tools/runs-save.sh)); the
