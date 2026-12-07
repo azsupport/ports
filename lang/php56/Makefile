@@ -125,7 +125,7 @@ PHP_VER=	56
 
 # the dated release of the fork: its tag freebsd-5.6-<date>-<commit>; DISTNAME
 # without DISTVERSION, which the slaves of PECL extensions set to their version
-AZSUPPORT_PHP_RELEASE=	20261204-4b327540
+AZSUPPORT_PHP_RELEASE=	261207-4b327540
 
 # xml2-config of azsupport without the -L/lib of its --libs (the head): configure
 # takes it from the cache variable of PHP_SETUP_LIBXML (acinclude.m4), the core

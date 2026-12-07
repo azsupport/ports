@@ -1,3 +1,3 @@
-TIMESTAMP = 1796412844
-SHA256 (php/php-8.1.34-fbsd-20261204-8acdc6cb.tar.xz) = a593ca2662d3c9ad5b8f89636bb3f4ce179207901da1d145adcb5fbba0fb1652
-SIZE (php/php-8.1.34-fbsd-20261204-8acdc6cb.tar.xz) = 24194420
+TIMESTAMP = 1796624079
+SHA256 (php/php-8.1.34-fbsd-20261205-8acdc6cb.tar.xz) = aa2ee18786517465d4208c521eb09a16e1b657557eb9b85911ddb8cccf5bcac0
+SIZE (php/php-8.1.34-fbsd-20261205-8acdc6cb.tar.xz) = 24200388
