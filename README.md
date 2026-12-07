@@ -146,7 +146,7 @@ Names and origins as the ports, files at the paths of the ports:
 | `apache24-suexec`<br>`www/apache24-suexec` | suexec of our Apache 2.4 apart from it, for the one server that runs the CGI and FastCGI programs of its sites as their users (aZ, 19.11.2026): `libexec/apache24/mod_suexec.so` and `sbin/suexec` (setuid root, only the user `www` may run it) of the same Apache built with SUEXEC, on the httpd of `apache24`; the docroot `/var/www`, the rest the defaults of the ports |
 | `memcached`, `memcached-openssl`<br>`databases/memcached`, `databases/memcached-openssl` | memcached without TLS, SASL and DTrace, libevent of azsupport; the variant with TLS; one of the two |
 | `gearmand`, `gearmand-openssl`, `libgearman`<br>`devel/gearmand`, `devel/gearmand-openssl`, `devel/libgearman` | Gearman 2.2.0 with the fixes of master after it: the job server gearmand (the persistent queue in SQLite of azsupport; libevent of azsupport), its variant with TLS, one of the two; libgearman (the client library, with TLS) and the tools gearman and gearadmin, which the servers and the modules `phpXY-gearman` take |
-| `manticore14`, `manticore14-columnar`, `manticore32`, `manticore32-columnar`<br>`textproc/manticore14`, `textproc/manticore14-columnar`, `textproc/manticore32`, `textproc/manticore32-columnar` | Manticore Search 14.7.6 (the last of the line 14) and 32.1.12 (the current line), one of the two: searchd with Galera (replication), indexer and the tools, an rc.d script with profiles; ICU of azsupport; their columnar, secondary and vector (KNN, embeddings) libraries |
+| `manticore14`, `manticore14-columnar`, `manticore32`, `manticore32-columnar`<br>`textproc/manticore14`, `textproc/manticore14-columnar`, `textproc/manticore32`, `textproc/manticore32-columnar` | Manticore Search 14.7.6 (the last of the line 14) and 32.2.4 (the current line), one of the two: searchd with Galera (replication), indexer and the tools, an rc.d script with profiles; ICU of azsupport; their columnar, secondary and vector (KNN, embeddings) libraries |
 | `mariadb1011-server`, `mariadb1011-client`<br>`databases/mariadb1011-server`, `databases/mariadb1011-client` | MariaDB 10.11.20 (ahead of the official 10.11.19): of the engines of the options InnoDB only, no GSSAPI; the socket `/tmp/mysql.sock` compiled in and in `my.cnf` |
 | `postgresql18-server`, `postgresql18-client`, `postgresql18-contrib` and their `-openssl`<br>`databases/postgresql18-server`, `-server-openssl`, `-client`, `-client-openssl`, `-contrib`, `-contrib-openssl` | PostgreSQL 18.7 in two chains, one of each component: without OpenSSL, and `-openssl` with that of the base system (pgcrypto and sslinfo only in `contrib-openssl`); the JIT of LLVM (`devel/llvm19`), ICU, LZ4, ZSTD, XML, `-O3 -funroll-loops`; no PAM, LDAP, GSSAPI, pl*, NLS, DTrace; the time zones of the base system; ICU, lz4, zstd, libxml2 and libxslt of azsupport, libedit of the base system for psql |
 | `llvm23`<br>`devel/llvm23` | LLVM 23.1.6, the compiler of the ports GCC does not build (clang and lld in the place of the clang 19 of the base system) and the LLVM of the JIT of PostgreSQL: the backend of X86, clang and lld only (no lldb, MLIR, OpenMP, Polly, Flang, compiler-rt, extra tools), libLLVM whole with its optimization, Release; no zstd |
@@ -418,7 +418,7 @@ Names and origins as the ports, files at the paths of the ports:
   `gearmand_queue`; TLS by `gearmand_flags`).
 - **`textproc/manticore14`** and **`textproc/manticore32`** (aZ, 16.11.2026; the line 32 in the
   place of 31 since 20.11.2026): Manticore Search 14.7.6 of 29.11.2025 (the last of the line 14)
-  and 32.1.12 of 26.11.2026 (upstream fixes no older line), one of the two;
+  and 32.2.4 of 03.12.2026 (upstream fixes no older line), one of the two;
   the FreeBSD tree has no port of it (`textproc/sphinxsearch` only). searchd, indexer,
   indextool, spelldump, wordbreaker, index_converter; Galera (replication: `CREATE
   CLUSTER`), its module in `share/manticore/modules` (Boost 1.89+ fixed); ICU of azsupport; OpenSSL
@@ -436,8 +436,8 @@ Names and origins as the ports, files at the paths of the ports:
 - **`textproc/manticore14-columnar`** and **`textproc/manticore32-columnar`**: the libraries
   searchd loads from `share/manticore/modules` — columnar storage, secondary indexes, KNN
   and the auto embeddings (Rust: models of HuggingFace by candle, OpenAI, Voyage and Jina
-  over HTTPS with rustls; Oniguruma of azsupport) — and their `_avx2` builds, as upstream builds
-  them; Manticore Columnar 9.0.0 for 14.7.6, 14.5.8 and two commits (`12f86b42`) for 32.1.12.
+  over HTTPS with rustls; Oniguruma of azsupport) — and their `_avx2` builds (and `_avx512` for
+  32), as upstream builds them; Manticore Columnar 9.0.0 for 14.7.6, 14.5.9 (`28b95bcd`) for 32.2.4.
 - **`databases/mariadb1011-server`** and **`databases/mariadb1011-client`**: MariaDB 10.11
   with the options of aZ (of the engines of the options InnoDB only; no GSSAPI, wsrep,
   RocksDB, Spider, Mroonga, S3, CONNECT with ODBC and XML, HashiCorp Vault, AWS key
