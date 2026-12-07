@@ -1,0 +1,4 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# MOVED (the ports moved or renamed here, the format of the FreeBSD ports): the lines
+# of the branches that move ports are kept from both sides when they merge
+/MOVED merge=union
