@@ -1,5 +1,6 @@
-mbstring: multibyte strings (encodings, conversion, case, regular
-expressions with oniguruma of the package azsupport).
+mbstring: multibyte strings (encodings, conversion, case), without the
+multibyte regular expressions (mb_ereg*(), mb_regex_*()), which PHP 8.6
+deprecates: Oniguruma, their library, is no longer maintained.
 
 The module mbstring of PHP 8.6 for php86 of azsupport/ports, which
 installs side by side with the other versions of PHP:

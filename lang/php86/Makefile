@@ -15,14 +15,23 @@
 #   3.01): LICENSE as the official lang/php86.
 # - The fix of OPcache for the ionCube Loader is in the tarball (php-src
 #   freebsd/patches/8.6/compat-opcache-ioncube-stream.patch), as for 8.5; ionCube has
-#   no loader for PHP 8.6 yet (15.5.1), so there is no devel/php86-ioncube.
+#   no loader for PHP 8.6 yet (15.5.1), so there is no devel/php86-ioncube: 8.6 is
+#   published without it (aZ, 07.12.2026 09:06: «Выпускаем!»), and php86-ioncube comes
+#   when ionCube has a loader for 8.6 (the row "archive ioncube-8.6" of php-src
+#   freebsd/upstream.conf opens an issue then).
+# - mbstring without mbregex (--disable-mbregex, no option REGEX), as the official
+#   lang/php86: PHP 8.6 deprecates mbregex, because Oniguruma, the library under it,
+#   is no longer maintained (UPGRADING of 8.6.0; RFC https://wiki.php.net/rfc/eol-oniguruma),
+#   so mb_ereg*() and mb_regex_*() would only give E_DEPRECATED on the way out (aZ,
+#   07.12.2026: «выключай и запиши где-то почему»). 8.5 and before keep it (option
+#   REGEX on, oniguruma of azsupport). Makefile.ext.
 # - Versions side by side as for 8.4: bin/php86, bin/php86-profile, etc/php86
 #   (files/php.ini-az-86.in), /var/log/php86_error.log, lib/php86, include/php86,
 #   share/php86, libexec/apache24/libphp86.so (www/mod_php86); the modules in
 #   lib/php/20261112 (ZEND_MODULE_API_NO of 8.6).
 # - Libraries, options, the compiler (USES=azgcc), the profiles, the FPM and the
 #   CGI (www/php86-fpm, www/php86-cgi) and the modules (Makefile.ext: those of 8.5
-#   but swoole and openswoole): as for 8.5.
+#   but swoole and openswoole, and mbstring without mbregex): as for 8.5.
 #
 # The slave ports, the modules php86-<module>: a slave's Makefile sets
 #	CATEGORIES=	<category>
