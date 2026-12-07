@@ -1,0 +1,209 @@
+# The vulnerability database of our packages for pkg audit, every day: the vuxml of FreeBSD
+# (security/vuxml of freebsd-ports) with the changes of tools/vuxml/build.py (aZ, 07.12.2026:
+# our own database, because we patch the ports ourselves): a package whose version format
+# changed (a date YYYYMMDD or YYYY.MM.DD in it became YYMMDD) judged right in both formats,
+# and an entry all of whose CVEs our patches close no longer flagging our builds with the
+# patches. Checked with pkg itself (tools/vuxml/check.sh: pkg version -t on every comparison
+# of build.py, pkg audit -f on cases of every package it changes, against the original file),
+# then published as vuln.xml.xz of the release vuxml of this repository. A server takes it with
+# VULNXML_SITE in /usr/local/etc/pkg.conf (README.md, "The vulnerability database").
+# The data it needs from the private azsupport/azsupport (db/version-map.tsv, cve.tsv,
+# patches.tsv, port-history.tsv) come with the secret RUNS_TOKEN, as build.yml takes the
+# tests; this log and the summary of the run show counts only. The report with every change
+# and its reason, the checks and the reference points: the branch runs of azsupport/azsupport
+# (tools/runs-report.sh: ports-vuxml/<date>/<run>-vuxml.md).
+# By hand: Actions, "vuxml of azsupport", "Run workflow"; publish false: built and checked only.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+name: vuxml of azsupport
+
+on:
+  # before 03:01 of the time of the servers (Prague), when periodic daily runs pkg audit
+  schedule:
+    - cron: '41 0 * * *'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish vuln.xml.xz in the release vuxml (false: build and check only)'
+        type: boolean
+        default: true
+
+# contents: the release vuxml and its file
+permissions:
+  contents: write
+
+concurrency:
+  group: vuxml
+  cancel-in-progress: false
+
+jobs:
+  vuxml:
+    runs-on: [self-hosted, azlight]
+    timeout-minutes: 40
+    steps:
+      # the history: the commits that brought our patches (tools/vuxml/build.py)
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: The vuxml of FreeBSD
+        id: source
+        run: |
+          w="$RUNNER_TEMP/vuxml"
+          rm -rf "$w"
+          mkdir -p "$w/out" "$w/db" "$w/snap" "$w/fbsd"
+          # security/vuxml of freebsd-ports (its commit the reference point); its build on
+          # vuxml.freebsd.org when GitHub fails, and for a check of the entries either way
+          if timeout 600 git clone -q --depth 1 --filter=blob:none --sparse https://github.com/freebsd/freebsd-ports.git "$w/fp" &&
+              git -C "$w/fp" sparse-checkout set security/vuxml; then
+            echo "args=--vuxml $w/fp/security/vuxml" >> "$GITHUB_OUTPUT"
+            echo "text=freebsd-ports $(git -C "$w/fp" rev-parse HEAD) of $(git -C "$w/fp" log -1 --format=%cI)" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning title=vuxml::freebsd-ports not cloned: the vuxml of vuxml.freebsd.org"
+            echo "args=--flat $w/fbsd/vuln.xml" >> "$GITHUB_OUTPUT"
+            echo "text=vuxml.freebsd.org vuln.xml.xz of $(date -u '+%Y-%m-%d %H:%M UTC')" >> "$GITHUB_OUTPUT"
+          fi
+          if curl -fsSL -m 300 -o "$w/fbsd/vuln.xml.xz" https://vuxml.freebsd.org/freebsd/vuln.xml.xz &&
+              xz -dc "$w/fbsd/vuln.xml.xz" > "$w/fbsd/vuln.xml"; then
+            echo "vuxml.freebsd.org: $(grep -c '<vuln vid=' "$w/fbsd/vuln.xml") entries"
+          else
+            : > "$w/fbsd/vuln.xml"
+            echo "::warning title=vuxml::vuln.xml.xz of vuxml.freebsd.org not fetched"
+          fi
+
+      - name: The data of azsupport/azsupport
+        env:
+          RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
+        run: |
+          w="$RUNNER_TEMP/vuxml"
+          [ -n "$RUNS_TOKEN" ] || { echo "::error title=vuxml::no RUNS_TOKEN: no version map, CVEs and patches of ours"; exit 1; }
+          api=https://api.github.com/repos/azsupport/azsupport
+          sha="$(curl -fsS -m 60 -H "Authorization: Bearer $RUNS_TOKEN" -H "Accept: application/vnd.github.sha" "$api/commits/main")"
+          case "$sha" in *[!0-9a-f]*|'') echo "::error title=vuxml::no commit of azsupport/azsupport"; exit 1 ;; esac
+          for f in version-map.tsv cve.tsv patches.tsv port-history.tsv; do
+            curl -fsS -m 120 -H "Authorization: Bearer $RUNS_TOKEN" -H "Accept: application/vnd.github.raw" \
+              -o "$w/db/$f" "$api/contents/db/$f?ref=$sha" || { echo "::error title=vuxml::db/$f not fetched"; exit 1; }
+          done
+          echo "$sha" > "$w/db/COMMIT"
+          echo "azsupport/azsupport ${sha%"${sha#??????????}"}: $(ls "$w/db" | grep -c tsv) files of db/"
+
+      - name: The catalogs of the repository azsupport
+        run: |
+          w="$RUNNER_TEMP/vuxml"
+          for l in v3 v2; do
+            curl -fsSL -m 120 -o "$w/packagesite-$l.pkg" \
+              "https://github.com/$GITHUB_REPOSITORY/releases/download/azsupport-fbsd15-amd64-$l/packagesite.pkg"
+            tar -xOf "$w/packagesite-$l.pkg" packagesite.yaml > "$w/packagesite-$l.yaml"
+            echo "x86-64-$l: $(grep -c '^{' "$w/packagesite-$l.yaml") packages, packagesite.pkg sha256 $(sha256 -q "$w/packagesite-$l.pkg")"
+          done
+
+      - name: Build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_ARGS: ${{ steps.source.outputs.args }}
+          SOURCE_TEXT: ${{ steps.source.outputs.text }}
+        run: |
+          w="$RUNNER_TEMP/vuxml"
+          # its messages (they may quote the private data) go to the report only
+          # shellcheck disable=SC2086
+          if ! python3 -I tools/vuxml/build.py $SOURCE_ARGS --source "$SOURCE_TEXT" --db "$w/db" \
+              --catalog "x86-64-v3=$w/packagesite-v3.yaml" --catalog "x86-64-v2=$w/packagesite-v2.yaml" \
+              --ports "$GITHUB_WORKSPACE" --snapshots "$w/snap" --out "$w/out/vuln.xml" --original "$w/out/original.xml" \
+              --report "$w/out/report.md" --changes "$w/out/changes.tsv" --tests "$w/out/tests.tsv" \
+              --selftest "$w/out/selftest" --cmplog "$w/out/cmplog.tsv" > "$w/out/counts.txt" 2> "$w/out/build.err"; then
+            echo "::error title=vuxml::tools/vuxml/build.py failed: its messages are in the report of azsupport/azsupport"
+            exit 1
+          fi
+          cat "$w/out/counts.txt"
+          # the entries of vuxml.freebsd.org against those built here: none of its may be missing
+          if [ -s "$w/fbsd/vuln.xml" ]; then
+            grep -o 'vuln vid="[0-9a-fA-F-]*"' "$w/fbsd/vuln.xml" | tr 'A-F' 'a-f' | sort -u > "$w/fbsd.vids"
+            grep -o 'vuln vid="[0-9a-fA-F-]*"' "$w/out/original.xml" | tr 'A-F' 'a-f' | sort -u > "$w/ours.vids"
+            echo "vuxml.freebsd.org: $(comm -23 "$w/fbsd.vids" "$w/ours.vids" | wc -l | tr -d ' ') entries not in the source, $(comm -13 "$w/fbsd.vids" "$w/ours.vids" | wc -l | tr -d ' ') newer in it" | tee -a "$w/out/counts.txt"
+          fi
+          cat "$w/out/counts.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check with pkg
+        run: |
+          w="$RUNNER_TEMP/vuxml"
+          rc=0
+          sh tools/vuxml/check.sh "$w/out/original.xml" "$w/out/vuln.xml" "$w/out/tests.tsv" "$w/out/cmplog.tsv" \
+            "$w/out/selftest" "$w/out/check.md" > "$w/out/check.txt" 2>&1 || rc=$?
+          cat "$w/out/check.txt"
+          cat "$w/out/check.txt" >> "$GITHUB_STEP_SUMMARY"
+          [ "$rc" -eq 0 ] || { echo "::error title=vuxml::the checks with pkg failed: nothing published"; exit 1; }
+
+      - name: Publish
+        id: publish
+        if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_TEXT: ${{ steps.source.outputs.text }}
+        run: |
+          w="$RUNNER_TEMP/vuxml"
+          xz -9e -T1 -c "$w/out/vuln.xml" > "$w/vuln.xml.xz"
+          sum="$(sha256 -q "$w/vuln.xml.xz")"
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/vuxml/vuln.xml.xz"
+          day="$(date -u '+%Y-%m-%d %H:%M UTC')"
+          {
+            echo "The vulnerability database of the packages of the repository azsupport for pkg audit: the vuxml of FreeBSD with the changes our packages need (a version format of ours judged right, entries whose CVEs our patches close no longer flagging our builds with the patches), every one beside its entry as a comment \"aZsupport.com: ...\". Built every day by the workflow vuxml.yml; how a server takes it: README.md, \"The vulnerability database\"."
+            echo
+            echo "A server: \`VULNXML_SITE = \"$url\";\` in /usr/local/etc/pkg.conf, then \`pkg audit -F\`."
+            echo
+            echo "This file: $day, from $SOURCE_TEXT; $(head -n 1 "$w/out/counts.txt"); run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID; sha256 $sum."
+            echo
+            echo "© [aZsupport.com](https://azsupport.com)"
+          } > "$w/notes.md"
+          if ! gh release view vuxml --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release create vuxml --repo "$GITHUB_REPOSITORY" --title "vuxml: the vulnerability database of azsupport" \
+              --notes-file "$w/notes.md" --target main --latest=false
+          fi
+          gh release upload vuxml "$w/vuln.xml.xz" --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit vuxml --repo "$GITHUB_REPOSITORY" --notes-file "$w/notes.md" > /dev/null
+          got="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/vuxml" --jq '.assets[] | select(.name == "vuln.xml.xz") | .digest')"
+          [ "$got" = "sha256:$sum" ] || { echo "::error title=vuxml::the release has $got, the file sha256:$sum"; exit 1; }
+          echo "published: $url, sha256 $sum, $(wc -c < "$w/vuln.xml.xz" | tr -d ' ') bytes" | tee -a "$GITHUB_STEP_SUMMARY" > "$w/out/published.txt"
+
+      # the report into the branch runs of the private azsupport/azsupport (secret RUNS_TOKEN):
+      # the counts, the reference points, every change with its reason, the checks
+      - name: Report to azsupport/azsupport
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
+          RUNS_INPUTS: event=${{ github.event_name }} publish=${{ inputs.publish }}
+          RUNS_STEPS: source=${{ steps.source.outcome }} publish=${{ steps.publish.outcome }}
+          SOURCE_TEXT: ${{ steps.source.outputs.text }}
+        run: |
+          w="$RUNNER_TEMP/vuxml"
+          {
+            echo "### vuxml: the reference points"
+            echo
+            echo "- source: ${SOURCE_TEXT:-?}"
+            echo "- azsupport/azsupport: $(cat "$w/db/COMMIT" 2> /dev/null || echo '?') (db/version-map.tsv, cve.tsv, patches.tsv, port-history.tsv)"
+            for l in v3 v2; do
+              [ -f "$w/packagesite-$l.pkg" ] && echo "- catalog x86-64-$l: packagesite.pkg sha256 $(sha256 -q "$w/packagesite-$l.pkg")"
+            done
+            echo "- the counts: $(cat "$w/out/counts.txt" 2> /dev/null | tr '\n' ' ')"
+            echo "- published: $(cat "$w/out/published.txt" 2> /dev/null || echo 'no')"
+            if [ -s "$w/out/build.err" ]; then
+              echo "- the messages of build.py:"
+              echo
+              echo '```'
+              head -n 60 "$w/out/build.err"
+              echo '```'
+            fi
+            echo
+            cat "$w/out/report.md" 2> /dev/null
+            echo
+            cat "$w/out/check.md" 2> /dev/null
+            if [ -s "$w/out/changes.tsv" ]; then
+              echo
+              echo "#### changes.tsv"
+              echo
+              echo '```'
+              cat "$w/out/changes.tsv"
+              echo '```'
+            fi
+          } > "$w/report-all.md"
+          sh tools/runs-report.sh "$w/report-all.md" vuxml
