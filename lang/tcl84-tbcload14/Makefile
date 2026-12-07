@@ -20,10 +20,14 @@
 # highest; 1.4 is loaded by its path (load .../libtbcload1.4.so, or "package ifneeded
 # tbcload 1.3 [list load ...]" before the .tbc asks for it, as the configurations of
 # TclPro had it).
+# The version of the package: 1.4.<YYMMDD of the CVS snapshot>, 1.4.061030 (1.4.20061030
+# until 07.12.2026, when the dates of the versions of azsupport took a year of two
+# digits: a lower version for pkg, so pkg install -f tcl84-tbcload14 once where it is
+# installed).
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	tbcload
-PORTVERSION=	${TBCLOAD_V}.20061030
+PORTVERSION=	${TBCLOAD_V}.061030
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	lang tcl
 MASTER_SITES=	https://archives.fedoraproject.org/pub/archive/epel/4/SRPMS/
