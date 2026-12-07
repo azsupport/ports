@@ -2,6 +2,6 @@ bzip2: reading and writing of bzip2 compressed files and strings, with
 the bzip2 library of the base system.
 
 The module bz2 of PHP 8.6 for php86 of azsupport/ports, which installs
-side by side with the other versions of PHP: lib/php/20240924/bz2.so,
+side by side with the other versions of PHP: lib/php/20261112/bz2.so,
 loaded by its ini in etc/php86/conf.d, its headers in
 include/php86/php/ext/bz2.

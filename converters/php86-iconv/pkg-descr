@@ -2,5 +2,5 @@ iconv: character set conversion with GNU libiconv of the package azsupport.
 
 The module iconv of PHP 8.6 for php86 of azsupport/ports, which
 installs side by side with the other versions of PHP:
-lib/php/20240924/iconv.so, loaded by its ini in etc/php86/conf.d, its
+lib/php/20261112/iconv.so, loaded by its ini in etc/php86/conf.d, its
 headers in include/php86/php/ext/iconv.

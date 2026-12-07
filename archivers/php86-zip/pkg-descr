@@ -1,6 +1,6 @@
 Zip: reading and writing of zip archives with libzip of the package azsupport.
 
 The module zip of PHP 8.6 for php86 of azsupport/ports, which installs
-side by side with the other versions of PHP: lib/php/20240924/zip.so,
+side by side with the other versions of PHP: lib/php/20261112/zip.so,
 loaded by its ini in etc/php86/conf.d, its headers in
 include/php86/php/ext/zip.

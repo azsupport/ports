@@ -3,4 +3,4 @@ sampling profiler
 
 PECL excimer for php86 of azsupport/ports, built from ext/excimer of
 the release tarball of azsupport/php-src, which bundles it:
-lib/php/20240924/excimer.so, loaded by its ini in etc/php86/conf.d.
+lib/php/20261112/excimer.so, loaded by its ini in etc/php86/conf.d.

@@ -4,4 +4,4 @@ php86-imagick7 has ImageMagick 7, and the two conflict).
 
 PECL imagick for php86 of azsupport/ports, built from ext/imagick of
 the release tarball of azsupport/php-src, which bundles it:
-lib/php/20240924/imagick.so, loaded by its ini in etc/php86/conf.d.
+lib/php/20261112/imagick.so, loaded by its ini in etc/php86/conf.d.
