@@ -43,12 +43,6 @@ AZSUPPORT_USES=		azgcc
 # data channel of Net::FTP in passive mode), of libnet 3.17, as pkgsrc carries it
 EXTRA_PATCHES=	${.CURDIR}/files/patch-CVE-2026-15534 \
 		${.CURDIR}/files/patch-CVE-2026-40558
-# the configuration of man(1) of the official port (etc/man.d), with the line of
-# aZsupport.com: files/ here (identical but for that line); the patches stay those of
-# the official port (PATCHDIR). A file of run time only, not in the hash of the ports
-# that need this one to build (tools/build.sh)
-FILESDIR=	${.CURDIR}/files
-AZSUPPORT_HASH_NOT_FOR_DEPENDENTS=	${.CURDIR}/files/perl-man.conf.in
 
 _AZ_PERL5_DEFAULT!=	sed -n 's/^PERL5_DEFAULT?=[[:space:]]*//p' ${PORTSDIR:U/usr/ports}/Mk/bsd.default-versions.mk 2> /dev/null || :
 .if !empty(_AZ_PERL5_DEFAULT)

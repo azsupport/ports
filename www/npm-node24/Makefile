@@ -12,12 +12,4 @@ AZSUPPORT_OFFICIAL=	www/npm-node24
 PKGNAMEPREFIX=	node24-
 .MAKEFLAGS:	PKGNAMESUFFIX= CONFLICTS_INSTALL="npm-node[0-9][0-9] node[0-9][0-9]-npm"
 
-# etc/man.d/npm.conf, the line MANPATH that the do-install of the official port writes,
-# with the line of aZsupport.com before it (the official port has no file of it to take
-# here); defined before the official Makefile, so that bsd.port.mk runs it in the stage
-post-install:
-	@{ ${ECHO_CMD} '# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com'; \
-		${CAT} ${STAGEDIR}${PREFIX}/etc/man.d/npm.conf; } > ${WRKDIR}/npm.conf
-	${INSTALL_DATA} ${WRKDIR}/npm.conf ${STAGEDIR}${PREFIX}/etc/man.d/npm.conf
-
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
