@@ -1372,9 +1372,11 @@ checks them (`tools/install-php.sh`, `tools/check-php.sh`; a line each in
 that failed; [`tools/runs-report.sh`](tools/runs-report.sh): the report into the
 branch `runs` of azsupport/azsupport) and publishes: the packages first, the catalog
 last, then away with what the repository has no more. Only a signed catalog is
-published. Before that the release as it is becomes a snapshot when none has its catalog
-yet, after it the repository just published becomes the snapshot
-`azsupport-fbsd15-amd64<level>-<YYMMDDHHMM>`, <!--n:snapshots_last-->the newest 31<!--/n--> of each level kept
+published. Before that the release as it is is kept in full as a snapshot: one counts only
+with every file of the release (its name and sha256), what it lacks goes up first, and nothing
+is published until it has them all; after it the repository just published becomes the snapshot
+`azsupport-fbsd15-amd64<level>-<YYMMDDHHMM>` (a file the limits of GitHub leave out of it is an
+error of the run, and the next publish tops it up), <!--n:snapshots_last-->the newest 31<!--/n--> of each level kept
 ([`tools/release-snapshot.sh`](tools/release-snapshot.sh); a server and the repository
 azsupport, above). The packages each run built are saved as they come into the draft release
 `wip-<level>-<branch>-<run>-<attempt>` ([`tools/runs-save.sh`](tools/runs-save.sh)); the
