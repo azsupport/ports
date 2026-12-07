@@ -15,7 +15,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	ImageMagick
-DISTVERSION=	7.1.2-36
+DISTVERSION=	7.1.2-37
 CATEGORIES=	graphics
 # the take line of files/imagemagick.conf (the release before the port's)
 MASTER_SITES=	https://download.imagemagick.org/archive/releases/ \
