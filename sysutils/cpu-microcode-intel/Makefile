@@ -12,5 +12,8 @@
 AZSUPPORT_OFFICIAL=	sysutils/cpu-microcode-intel
 AZSUPPORT_DATE_VERSION=	yes
 OPTIONS_SLAVE=	RC
+# the message of the official port, with the line of aZsupport.com: pkg-message here
+# (identical but for that line)
+PKGMESSAGE=	${.CURDIR}/pkg-message
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"

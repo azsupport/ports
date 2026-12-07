@@ -1,0 +1,13 @@
+<?php
+// From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+/* Skeleton configuration file -- this file is empty on a fresh
+ * installaton of phpmyadmin.
+ * 
+ * Copy any settings you want to override from
+ * libraries/config.default.php or visit /phpmyadmin/setup/ to generate a
+ * basic configuration file
+ * 
+ */
+
+
+?>

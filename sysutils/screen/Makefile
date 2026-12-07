@@ -27,5 +27,10 @@ OPTIONS_SLAVE=	NCURSES_BASE NOSOCKETDIR
 DISTINFO_FILE=	${.CURDIR}/distinfo
 PLIST=		${.CURDIR}/pkg-plist
 .MAKEFLAGS:	DISTVERSION=5.0.3
+# screenrc.sample (SYSTEM_SCREENRC) and the message of the official port, with the line
+# of aZsupport.com: files/ and pkg-message here (identical but for that line); the
+# patches stay those of the official port (PATCHDIR)
+FILESDIR=	${.CURDIR}/files
+PKGMESSAGE=	${.CURDIR}/pkg-message
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"

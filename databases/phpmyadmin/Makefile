@@ -14,6 +14,9 @@ AZSUPPORT_OFFICIAL=	databases/phpmyadmin
 PHP_VER=	56
 WITHOUT_PHP_DEPENDS=	yes
 USE_PHP=	bz2 ctype filter gd hash iconv json mbstring session xml zip zlib
+# config.inc.php.sample and the message of the official port, with the line of
+# aZsupport.com: files/ here (identical but for that line)
+FILESDIR=	${.CURDIR}/files
 
 # The packages phpXY-phpmyadmin (aZ, 21.11.2026: the name with the version first, as
 # php84): PKGBASE, and PKGNAME on the command line of make (.MAKEFLAGS), which the

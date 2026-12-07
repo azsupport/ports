@@ -1,0 +1,7 @@
+#!/bin/sh
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+
+if [ "$2" = POST-DEINSTALL ]; then
+	CERTCTL_ARGS="-D ${PKG_ROOTDIR}"
+	%%CERTCTL_CMD%% ${CERTCTL_ARGS} rehash
+fi

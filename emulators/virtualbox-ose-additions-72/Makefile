@@ -22,5 +22,10 @@ PKGBASE=	virtualbox72-additions
 FLAVOR=		nox11
 AZSUPPORT_OFFICIAL=	emulators/virtualbox-ose-additions-72
 .MAKEFLAGS:	PATCHDIR=${PORTSDIR:U/usr/ports}/emulators/virtualbox-ose-72/files
+# the rc.d scripts vboxguest and vboxservice and the message of the official port, with
+# the line of aZsupport.com: files/ and pkg-message here (identical but for that line);
+# its files/vboxvideo.conf no build of it installs
+FILESDIR=	${.CURDIR}/files
+PKGMESSAGE=	${.CURDIR}/pkg-message
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"

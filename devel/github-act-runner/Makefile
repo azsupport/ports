@@ -27,5 +27,8 @@ PIE_UNSAFE=	-buildmode=pie needs cgo, and the port builds with CGO_ENABLED=0
 EXTRA_PATCHES=	${.CURDIR}/files/patch-actionsrunner_runner.go \
 		${.CURDIR}/files/patch-protocol_session.go \
 		${.CURDIR}/files/patch-vendor_github.com_actions-oss_act-cli_pkg_container_host__environment.go
+# the message of the official port, with the line of aZsupport.com: pkg-message here
+# (identical but for that line)
+PKGMESSAGE=	${.CURDIR}/pkg-message
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
