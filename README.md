@@ -3,7 +3,7 @@
 **English** · [Русский](README.ru.md)
 
 **FreeBSD 15 packages for production servers: fresh, hardened, tested and built for the processor.**
-PHP 5.6 to 8.5 with all their extensions, nginx with Lua and its modules, FFmpeg, ImageMagick, OpenSearch,
+PHP 5.6 to 8.6 with all their extensions, nginx with Lua and its modules, FFmpeg, ImageMagick, OpenSearch,
 Elasticsearch, Rocket.Chat, Node.js, Python, Ruby, curl and the rest: <!--n:packages-->703 packages<!--/n--> in the signed pkg repository
 **azsupport**, built from this tree, so that nothing is built on a server.
 
@@ -44,7 +44,7 @@ default options. A production server needs more:
 | What | In detail |
 |---|---|
 | **<!--n:packages-->703 packages<!--/n-->, two processor levels** | every package for x86-64-v3 (AVX2, BMI2, FMA) and for x86-64-v2; <!--n:ours_only-->367 of them have<!--/n--> no counterpart in the official ports, <!--n:newer-->24 are<!--/n--> newer than the official port |
-| **PHP 5.6, 7.4, 8.1, 8.2, 8.3, 8.4 and 8.5 side by side** | one package per extension, each version in its own directories and with its own php-fpm, all on one server ([the layout](#the-layout-of-php-on-a-server)); the sources of [azsupport/php-src](https://github.com/azsupport/php-src) with the security fixes of every version, for the versions past their end of life the backports of Remi Collet |
+| **PHP 5.6, 7.4, 8.1, 8.2, 8.3, 8.4, 8.5 and 8.6 side by side** | one package per extension, each version in its own directories and with its own php-fpm, all on one server ([the layout](#the-layout-of-php-on-a-server)); the sources of [azsupport/php-src](https://github.com/azsupport/php-src) with the security fixes of every version, for the versions past their end of life the backports of Remi Collet |
 | **Faster PHP** | built with GCC 16: `Zend/bench.php` and `micro_bench.php` 33–44% faster than with the clang of the base system for PHP 7.4, 36–38% for 8.3 without OPcache ([how](#the-libraries-and-programs-with-gcc)) |
 | **Fixes beyond the version** | <!--n:cves_patched-->158 CVEs closed<!--/n--> by patches on top of the releases the packages are built from; <!--n:foreign_seen-->51,595 patches<!--/n--> of <!--n:foreign_systems-->25 other systems<!--/n--> for <!--n:foreign_ports-->233 of our ports<!--/n--> (Debian, Ubuntu, Fedora and the RHEL rebuilds, SUSE, Gentoo, Alpine, Arch, Void, OpenBSD, pkgsrc and others) compared with ours |
 | **Hardened** | every port with PIE, RELRO, BIND_NOW, `_FORTIFY_SOURCE=2`, `-fstack-protector-strong` and `-fstack-clash-protection`: of the <!--n:elf_files-->2,435 ELF files<!--/n--> of the repository <!--n:relro_pct-->96%<!--/n--> have RELRO and <!--n:bind_now_pct-->91%<!--/n--> BIND_NOW, <!--n:pie_pct-->92%<!--/n--> of the programs are PIE |
@@ -96,6 +96,7 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
   | 8.3 | [`eb0100f974b6`](https://github.com/freebsd/freebsd-ports/tree/eb0100f974b6/lang/php83) |
   | 8.4 | [`1a235373d266`](https://github.com/freebsd/freebsd-ports/tree/1a235373d266/lang/php84) |
   | 8.5 | [`b786be424cfd`](https://github.com/freebsd/freebsd-ports/tree/b786be424cfd/lang/php85) |
+  | 8.6 | [`f6b7c9879f09`](https://github.com/freebsd/freebsd-ports/tree/f6b7c9879f09/lang/php86) |
 
 - **The source of PHP**: the release tarballs of the fork
   [azsupport/php-src](https://github.com/azsupport/php-src) (for 7.4:
@@ -103,7 +104,7 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
   which carry the patches of the FreeBSD port, the PECL extensions in `ext/` and the
   PCRE2 the fork bundles: our PHP ports apply no patches of their own. What the fork
   adds to PHP: security fixes for every version the same day (the releases of php-src
-  for 8.2 to 8.5, Remi Collet's backports for 7.4 and 8.1, and for 5.6 those and its
+  for 8.2 to 8.6, Remi Collet's backports for 7.4 and 8.1, and for 5.6 those and its
   own), the patches with which the old versions build and work with the compilers
   and libraries of FreeBSD 15 (GCC 14+, clang 16+, OpenSSL 3, libxml2 2.12+, bison
   3), a built-in OPcache and no extension loading as options
@@ -116,7 +117,7 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
   ([the benchmark](https://github.com/azsupport/php-src#benchmark-of-the-builds));
   sqlite3, expat, lcms2 and xxhash of azsupport, Python 3.12 and Redis 8.2 with GCC too ([The
   libraries and programs with GCC](#the-libraries-and-programs-with-gcc)).
-- PHP 5.6, 7.4, 8.1, 8.2, 8.3, 8.4 and 8.5, for x86-64-v3 and x86-64-v2 (a CPU without
+- PHP 5.6, 7.4, 8.1, 8.2, 8.3, 8.4, 8.5 and 8.6, for x86-64-v3 and x86-64-v2 (a CPU without
   AVX2: the release `azsupport-fbsd15-amd64v2`).
 
 ## The packages
@@ -161,7 +162,7 @@ Names and origins as the ports, files at the paths of the ports:
 | `nginx-devel`, `nginx-devel-stream`, `nginx-devel-image-filter`, `nginx-devel-lua`, `nginx-devel-stream-lua`, `nginx-devel-vts`, `nginx-devel-cache-purge`, `nginx-devel-testcookie`, `nginx-devel-dav`, `nginx-devel-dav-ext`, `nginx-devel-vod`, `nginx-devel-passenger`, `nginx-devel-modsecurity3`<br>`www/nginx-devel`, `www/nginx-devel-stream`, `www/nginx-devel-image-filter`, `www/nginx-devel-lua`, `www/nginx-devel-stream-lua`, `www/nginx-devel-vts`, `www/nginx-devel-cache-purge`, `www/nginx-devel-testcookie`, `www/nginx-devel-dav`, `www/nginx-devel-dav-ext`, `www/nginx-devel-vod`, `www/nginx-devel-passenger`, `www/nginx-devel-modsecurity3` | nginx 1.31.10 with brotli, headers-more and geoip2 built in (`--with-compat`); stream, image_filter, Lua (LuaJIT), VTS, cache_purge, testcookie, WebDAV (DAV, dav-ext), VOD (nginx-vod-module 1.11.3, HLS and DASH on the fly, without FFmpeg) and Phusion Passenger 6.2.2 (its agent of `ruby34-passenger-nginx`) as packages of their own (`load_module`) |
 | `lua51-vips`, `lua51-base64`<br>`graphics/lua51-vips`, `converters/lua51-base64` | lua-vips 1.1-12 and lbase64 1.5.3 for the LuaJIT of nginx (`share/lua/5.1`) |
 | `aria2`, `aria2-ssh2`<br>`www/aria2`, `www/aria2-ssh2` | aria2 1.37.0: Metalink and XML-RPC (libxml2 of azsupport), asynchronous DNS (c-ares of azsupport), BitTorrent, HTTPS (the OpenSSL of the base system), the event poll kqueue; no libuv, no SQLite (the cookies of the browsers), no NLS, no static build; SFTP (libssh2 of azsupport) only in `aria2-ssh2`, one of the two |
-| `php56-composer` … `php85-composer`<br>`devel/php56-composer` … `devel/php85-composer` | Composer 2.11.2 (for PHP 5.6 2.2.32, its LTS line) as `bin/composerXY`, which runs it with `bin/phpXY`: one for each PHP, side by side |
+| `php56-composer` … `php86-composer`<br>`devel/php56-composer` … `devel/php86-composer` | Composer 2.11.2 (for PHP 5.6 2.2.32, its LTS line) as `bin/composerXY`, which runs it with `bin/phpXY`: one for each PHP, side by side |
 | `bind920`, `bind-tools`<br>`dns/bind920`, `dns/bind-tools` | BIND 9.20: the DNS server `named` with TCP Fast Open, no GSSAPI, DNSTAP, LMDB and statistics channels; dig, host, nslookup, delv, nsupdate and the DNSSEC tools, with IDN |
 | `unbound`<br>`dns/unbound` | Unbound 1.26.2, the validating, recursive and caching DNS resolver, in the place of local_unbound of the base system (aZ, 20.11.2026): the resolver of the server itself, with ECDSA, libevent, threads and TCP Fast Open; the rc.d script unbound |
 | `vips`<br>`graphics/vips` | libvips 8.19 for the Lua scripts of nginx that convert images on the fly: JPEG (mozjpeg), PNG, WebP, HEIC (load), AVIF (load and save), GIF, with ICC profiles, EXIF and SIMD (Highway); `vips`, `vipsthumbnail`, `vipsheader`, `vipsedit` |
@@ -197,7 +198,7 @@ Names and origins as the ports, files at the paths of the ports:
 | `stunnel`<br>`security/stunnel` | stunnel 5.82, the TLS wrapper of plain network services (aZ, 19.11.2026): the official port ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)) with IPV6 and the PTHREAD model of threads, without FIPS, LIBWRAP (TCP wrappers), the FORK and UCONTEXT models and the docs (aZ, 23.11.2026); the OpenSSL of the base system, the rc.d script `stunnel`; without `bin/stunnel3`, the Perl wrapper of the command line of stunnel 3.x (Perl only builds it; aZ, 23.11.2026) |
 | `github-act-runner`, `gh`<br>`devel/github-act-runner`, `devel/gh` | the self-hosted runner of GitHub Actions in Go, github-act-runner 0.13.0 of ChristopherHX (aZ, 20.11.2026: the builds in a jail of FreeBSD; the runner of GitHub, actions/runner, has no FreeBSD build), and gh 2.103.3, the command line tool of GitHub (the steps of those builds call `gh api`): the official ports as they are ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)); github-act-runner a static binary (CGO_ENABLED=0), gh on the git of `devel/git`, its telemetry off unless the user turns it on (the patch of Fedora and the default `disabled` of its config option; `gh config set telemetry enabled` or `GH_TELEMETRY=1` turn it on); the JavaScript actions run on the `node` of `node24` |
 | `cvs`<br>`devel/cvs` | the CVS client of the workflows on our runners (openbsd-fetch of azsupport/php-src: the -stable branches of the OpenBSD ports through anoncvs; aZ, 24.11.2026: a port of ours, minimal): the official port ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)) without KERBEROS (the official package needs the Kerberos of the base system, libgssapi_krb5.so.122 and libkrb5.so.122, which our worlds have not: it did not start), INFO and EXAMPLES; IPV6 excluded, as officially |
-| `php56-phpmyadmin`, `php74-phpmyadmin` … `php85-phpmyadmin`<br>`databases/phpmyadmin`, `databases/phpmyadmin5`, `databases/phpmyadmin5-php74` … `-php85` | phpMyAdmin for each PHP (aZ, 19.11.2026): 4.9.11 for PHP 5.6 (the line for 5.5 to 7.4), 5.2.3 for 7.4 and 8.1 to 8.5; the official ports with the modules of their default options (bz2, gd, mbstring, zip, zlib) and those they require, but mysqli and openssl, of which we have two variants each (`phpXY-mysqli` or `-mysqli-openssl`, `phpXY-openssl` or `-openssl-legacy`: one of each two goes with it); one phpMyAdmin on a server (`www/phpMyAdmin`) |
+| `php56-phpmyadmin`, `php74-phpmyadmin` … `php86-phpmyadmin`<br>`databases/phpmyadmin`, `databases/phpmyadmin5`, `databases/phpmyadmin5-php74` … `-php86` | phpMyAdmin for each PHP (aZ, 19.11.2026): 4.9.11 for PHP 5.6 (the line for 5.5 to 7.4), 5.2.3 for 7.4 and 8.1 to 8.6; the official ports with the modules of their default options (bz2, gd, mbstring, zip, zlib) and those they require, but mysqli and openssl, of which we have two variants each (`phpXY-mysqli` or `-mysqli-openssl`, `phpXY-openssl` or `-openssl-legacy`: one of each two goes with it); one phpMyAdmin on a server (`www/phpMyAdmin`) |
 | `elasticsearch6`<br>`textproc/elasticsearch6` | Elasticsearch 6.8.23, the last 6.x, for the legacy sites, back in the ports (the official port went on 2023-01-01, at 6.8.16): its rc script with profiles; on our OpenJDK 21 (`java/openjdk21`; aZ, 12.11.2026: one JDK with OpenSearch; `-Djava.security.manager=allow` in `jvm.options`, without which JDK 18 and later refuse its Security Manager), what a start prints (the four lines of the warning of the JDK about `System::setSecurityManager`, the two about the COMPAT locale provider, an error of the start) in `/var/log/elasticsearch/elasticsearch-console.log`, not on the terminal, with no process beside the JVM for it; without ML; the error files of a crash of the JVM in `/var/log/elasticsearch`; no writes of no use (aZ, 11.11.2026): no heap dump at an OutOfMemoryError, no GC log, nothing in `/tmp` but the one `/tmp/elasticsearch` (no `hsperfdata`; its temporary directory, `elasticsearch_tmpdir` of `rc.conf`, made anew at each start), no archives of old logs (the log files of Elastic's `log4j2.properties` as they are, each rolled at its size alone and the rolled file deleted at once: no dated files, no `.gz`); `xpack.ssl.cipher_suites` without the four suites OpenJDK 17 and 21 no longer have (no `[ERROR]` about unsupported ciphers at start); `jvm.options` for OpenJDK 17 and later, one file for every server (`-XX:UseAVX=2` for JDK 10 alone: on JDK 17 it warned at every start on a CPU without AVX2; `-XX:+ExitOnOutOfMemoryError`; each change with its source in the file); the heap of a server is `elasticsearch_heap="4g"` in `rc.conf` (`-Xms` and `-Xmx`), without it the 31g of `jvm.options` (below the cutoff of compressed oops; for a server with 64 GB of RAM and more: with less set `elasticsearch_heap`, at most half of the RAM); its tools run by hand (`elasticsearch-keystore`, `elasticsearch-plugin` and the others) leave nothing in `/tmp` either; licences: the default distribution with X-Pack, so Apache 2.0 and the Elastic License 1.0 (its `LICENSE.txt`), which allows the use at no charge and no redistribution |
 | `kibana6`<br>`textproc/kibana6` | Kibana 6.8.23, the last 6.x, for the legacy sites with `elasticsearch6`, back in the ports (the official port went on 2022-03-31, at 6.8.16, with Node.js 10): on our `node24`, with what it needs of Node.js 10 put back (`util.is*` and `util.log`, the MD4 of webpack 4 as MD5, a rejected promise nothing handles a warning, the IPv4 address of `localhost` first), the fixes of hapi for Node.js 11 and 16 in its hapi 17, and `re2` (Timelion's labels) as node-re2 1.27.1 built for this Node.js, with the RE2 2025-11-05 and abseil 20260817.0 it vendors compiled in (a node-re2 that vendors others stops the build); its rc script with daemon(8), as the user www, `reload` for the log; without Machine Learning and Reporting (no Chromium or PhantomJS for FreeBSD), the bundles of the browser built in the build for that set of plugins; licences: the default distribution with X-Pack, so Apache 2.0 and the Elastic License 1.0 (its `LICENSE.txt`), which allows the use at no charge and no redistribution |
 | `opensearch211`<br>`textproc/opensearch211` | OpenSearch 2.11.1, the last 2.11.x, for a node of a cluster on 2.11.1 until that cluster moves to 2.17 or 2.19 (aZ, 01.12.2026): `opensearch217` on the bundle of 2.11.1, with its rc script with profiles and its heap, `jvm.options`, the rollover of the logs and the JNA of `devel/jna`; on OpenJDK 21 of ours (`java/openjdk21`; aZ, 01.12.2026; OpenSearch names Java 11 and 17 for 2.11.x and 21 from 2.12.0, so the bundle was tried on 21 first: its node indexed, searched, made a snapshot and restored it, 01.12.2026; if 21 does not hold, `java/openjdk17` comes back for this port alone); the plugins of the bundle without the four that `opensearch217` leaves out (`opensearch-security`, k-NN, Neural Search, Performance Analyzer: the other 15 and every module are in; ML Commons without the two jars of the native code of its local models); the jars of the bundle as they are |
@@ -226,8 +227,8 @@ Names and origins as the ports, files at the paths of the ports:
 | `apache24-phpXY`<br>`www/mod_phpXY` | the Apache module `libphpXY.so` |
 | `phpXY-fpm`<br>`www/phpXY-fpm` | the FastCGI Process Manager `sbin/phpXY-fpm` with the rc.d script `phpXY_fpm` (aZ, 21.11.2026: php-cgi and php-fpm as packages of their own) |
 | `phpXY-cgi`<br>`www/phpXY-cgi` | the CGI `bin/phpXY-cgi` (for suexec and mod_fastcgi of Apache) |
-| `phpXY-<module>`<br>`<category>/phpXY-<module>` | a package per module (`php84-gd`: `graphics/php84-gd`): the modules of the official ports of the commit of the version and the PECL ones the fork bundles, without "pecl": `phpXY-redis`, `phpXY-igbinary`, `phpXY-memcached`, `phpXY-memcache`, `phpXY-imagick`, `phpXY-gmagick`, `phpXY-mcrypt` (5.6: the mcrypt of PHP itself), `phpXY-ssh2`, `phpXY-gearman` (libgearman of `libgearman`), from 7.4 on `phpXY-swoole`, `phpXY-openswoole` and `phpXY-excimer` (their versions those of `freebsd/pecl.conf` of the fork); OPcache is a module too up to 8.4 (`phpXY-opcache`; 8.5 builds it into the core), json up to 7.4 (`php74-json`), mysqlnd as well (`phpXY-mysqlnd`: the database modules use it). 72 for 7.4, 70 for 8.1, 69 for 8.2 to 8.4, 68 for 8.5, 67 for 5.6 (with the variants below); the list of one: `pkg search -r azsupport '^php84-'` |
-| `phpXY-ioncube`<br>`devel/phpXY-ioncube` | the ionCube Loader 15.5.1 for PHP X.Y (56 to 85): the binary of ionCube for FreeBSD as it is (`ioncube_loaders_fre_11_x86-64_15.5.1.tar.gz`, built on FreeBSD 11: the kernel needs `COMPAT_FREEBSD11`), `lib/php/<API>/ioncube_loader.so`, loaded first by `etc/phpXY/conf.d/ext-05-ioncube.ini` (before `ext-10-opcache.ini`), the license of ionCube in `share/licenses/phpXY-ioncube/`; as FreeBSD `devel/ioncube`, Remi `php-ioncube-loader` and Arch `php-ioncube_loader` install it |
+| `phpXY-<module>`<br>`<category>/phpXY-<module>` | a package per module (`php84-gd`: `graphics/php84-gd`): the modules of the official ports of the commit of the version and the PECL ones the fork bundles, without "pecl": `phpXY-redis`, `phpXY-igbinary`, `phpXY-memcached`, `phpXY-memcache`, `phpXY-imagick`, `phpXY-gmagick`, `phpXY-mcrypt` (5.6: the mcrypt of PHP itself), `phpXY-ssh2`, `phpXY-gearman` (libgearman of `libgearman`), from 7.4 on `phpXY-excimer`, and from 7.4 to 8.5 `phpXY-swoole` and `phpXY-openswoole` (their versions those of `freebsd/pecl.conf` of the fork; no swoole of 8.6 yet); OPcache is a module too up to 8.4 (`phpXY-opcache`; 8.5 and 8.6 build it into the core), json up to 7.4 (`php74-json`), mysqlnd as well (`phpXY-mysqlnd`: the database modules use it). 72 for 7.4, 70 for 8.1, 69 for 8.2 to 8.4, 68 for 8.5, 65 for 8.6, 67 for 5.6 (with the variants below); the list of one: `pkg search -r azsupport '^php84-'` |
+| `phpXY-ioncube`<br>`devel/phpXY-ioncube` | the ionCube Loader 15.5.1 for PHP X.Y (56 to 85; ionCube has no loader for 8.6 yet): the binary of ionCube for FreeBSD as it is (`ioncube_loaders_fre_11_x86-64_15.5.1.tar.gz`, built on FreeBSD 11: the kernel needs `COMPAT_FREEBSD11`), `lib/php/<API>/ioncube_loader.so`, loaded first by `etc/phpXY/conf.d/ext-05-ioncube.ini` (before `ext-10-opcache.ini`), the license of ionCube in `share/licenses/phpXY-ioncube/`; as FreeBSD `devel/ioncube`, Remi `php-ioncube-loader` and Arch `php-ioncube_loader` install it |
 
 - openssl in two kinds, one of the two: `phpXY-openssl` and `phpXY-openssl-legacy` (the
   legacy provider of OpenSSL: RC4, Blowfish, DES, CAST5, MD4).
@@ -384,7 +385,7 @@ Names and origins as the ports, files at the paths of the ports:
   `azsupport-test.sh`, `mc-test.sh`.
 - **`devel/pcre2`** and **`devel/pcre`**: the official ports
   ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)), PCRE2 10.49 and PCRE 8.45 (its last
-  release): the PCRE of PHP (7.4 to 8.5 `--with-external-pcre`, 5.6
+  release): the PCRE of PHP (7.4 to 8.6 `--with-external-pcre`, 5.6
   `--with-pcre-regex`), Apache, git, wget, mc (GLib) and MariaDB, and nginx later (aZ,
   10.11.2026). With a fix each that the releases lack (in `EXTRA_PATCHES`, not in the
   hash of the ports that need them: a fix inside a shared library, as for azsupport): PCRE2
@@ -612,7 +613,7 @@ Names and origins as the ports, files at the paths of the ports:
 - **`devel/py-pip`** (aZ, 15.11.2026): pip 26.3 for our `python312`, ahead of the
   official 23.3.2 (CVE-2025-8869), from its source of PyPI by flit_core; `bin/pip`
   only, as the official package.
-- **`devel/php84-composer`** and its slaves `devel/php56-composer` … `php83-composer`, `php85-composer`
+- **`devel/php84-composer`** and its slaves `devel/php56-composer` … `php83-composer`, `php85-composer`, `php86-composer`
   (aZ, 15.11.2026): Composer 2.11.2 (2.2.32 for 5.6) of the releases of GitHub (the
   file of getcomposer.org) as `bin/composerXY`, which runs `libexec/composerXY.phar`
   with `bin/phpXY`, for every PHP side by side; the modules of the official port
@@ -827,11 +828,11 @@ Names and origins as the ports, files at the paths of the ports:
   classes of `jna.jar` for Java 8; `bin/ant` on `openjdk21`, a jar it builds run on
   the JDK; the dependencies of the packages, those of `elasticsearch6` `bash`, `jna`
   and `openjdk21`).
-- **`lang/phpXY`** and **`www/mod_phpXY`** (5.6, 7.4, 8.1, 8.2, 8.3, 8.4, 8.5): the core
+- **`lang/phpXY`** and **`www/mod_phpXY`** (5.6, 7.4, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6): the core
   `phpXY` and the Apache module `libphpXY.so`, each from the official port of the commit
   of its version (the table above); PCRE2 is that of `devel/pcre2` (5.6: PCRE of
   `devel/pcre`), not the one the fork bundles (aZ, 10.11.2026).
-- **The module ports** `phpXY-<module>` (59 per version, 61 for 7.4, 58 for 8.5): the names without
+- **The module ports** `phpXY-<module>` (59 per version, 61 for 7.4, 58 for 8.5, 56 for 8.6): the names without
   "pecl", the origins as the official ports or ours (`graphics/php74-gd`,
   `databases/php74-redis`), the ini `ext-NN-<module>.ini`, those of openswoole and
   gmagick off.
@@ -850,8 +851,8 @@ Names and origins as the ports, files at the paths of the ports:
 
 The versions side by side, nothing shared between them; for 7.4 (the others the same
 with their own number, and the API of their modules: 5.6 `20131226`, 8.1 `20210902`,
-8.2 `20220829`, 8.3 `20230831`, 8.4 `20240924`, 8.5 `20250925`; 8.5 has OPcache in its core,
-no module `php85-opcache`):
+8.2 `20220829`, 8.3 `20230831`, 8.4 `20240924`, 8.5 `20250925`, 8.6 `20261112`; 8.5 and 8.6 have OPcache in their core,
+no module `php85-opcache` or `php86-opcache`):
 
 | What | For 7.4 |
 |---|---|

@@ -3,7 +3,7 @@
 [English](README.md) · **Русский**
 
 **Пакеты FreeBSD 15 для боевых серверов: свежие, защищённые, проверенные и собранные под процессор.**
-PHP с 5.6 по 8.5 со всеми расширениями, nginx с Lua и модулями, FFmpeg, ImageMagick, OpenSearch, Elasticsearch,
+PHP с 5.6 по 8.6 со всеми расширениями, nginx с Lua и модулями, FFmpeg, ImageMagick, OpenSearch, Elasticsearch,
 Rocket.Chat, Node.js, Python, Ruby, curl и остальное: <!--n:packages-->703 пакета<!--/n--> в подписанном репозитории pkg **azsupport**,
 собранные из этого дерева, — на сервере ничего собирать не нужно.
 
@@ -43,7 +43,7 @@ Rocket.Chat, Node.js, Python, Ruby, curl и остальное: <!--n:packages--
 | Что | Подробно |
 |---|---|
 | **<!--n:packages-->703 пакета<!--/n-->, два уровня процессора** | каждый пакет — для x86-64-v3 (AVX2, BMI2, FMA) и для x86-64-v2; у <!--n:ours_only-->367<!--/n--> нет аналога в официальных портах, <!--n:newer-->24<!--/n--> новее официального порта |
-| **PHP 5.6, 7.4, 8.1, 8.2, 8.3, 8.4 и 8.5 рядом** | пакет на каждое расширение, у каждой версии свои каталоги и свой php-fpm, все на одном сервере ([раскладка](#раскладка-php-на-сервере)); исходники [azsupport/php-src](https://github.com/azsupport/php-src) с исправлениями безопасности каждой версии, для версий после конца поддержки — бэкпорты Remi Collet |
+| **PHP 5.6, 7.4, 8.1, 8.2, 8.3, 8.4, 8.5 и 8.6 рядом** | пакет на каждое расширение, у каждой версии свои каталоги и свой php-fpm, все на одном сервере ([раскладка](#раскладка-php-на-сервере)); исходники [azsupport/php-src](https://github.com/azsupport/php-src) с исправлениями безопасности каждой версии, для версий после конца поддержки — бэкпорты Remi Collet |
 | **Быстрее PHP** | сборка GCC 16: `Zend/bench.php` и `micro_bench.php` на 33–44% быстрее, чем с clang базовой системы, у PHP 7.4 и на 36–38% у 8.3 без OPcache ([как](#библиотеки-и-программы-с-gcc)) |
 | **Исправления сверх версии** | <!--n:cves_patched-->158 CVE закрыто<!--/n--> патчами поверх выпусков, из которых собраны пакеты; <!--n:foreign_seen-->51 595 патчей<!--/n--> <!--n:foreign_systems-->25 других систем<!--/n--> к <!--n:foreign_ports-->233 нашим портам<!--/n--> (Debian, Ubuntu, Fedora и пересборки RHEL, SUSE, Gentoo, Alpine, Arch, Void, OpenBSD, pkgsrc и другие) сверены с нашими |
 | **Защищены** | каждый порт — с PIE, RELRO, BIND_NOW, `_FORTIFY_SOURCE=2`, `-fstack-protector-strong` и `-fstack-clash-protection`: из <!--n:elf_files-->2435 ELF-файлов<!--/n--> репозитория у <!--n:relro_pct-->96%<!--/n--> есть RELRO и у <!--n:bind_now_pct-->91%<!--/n--> BIND_NOW, <!--n:pie_pct-->92%<!--/n--> программ — PIE |
@@ -95,6 +95,7 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
   | 8.3 | [`eb0100f974b6`](https://github.com/freebsd/freebsd-ports/tree/eb0100f974b6/lang/php83) |
   | 8.4 | [`1a235373d266`](https://github.com/freebsd/freebsd-ports/tree/1a235373d266/lang/php84) |
   | 8.5 | [`b786be424cfd`](https://github.com/freebsd/freebsd-ports/tree/b786be424cfd/lang/php85) |
+  | 8.6 | [`f6b7c9879f09`](https://github.com/freebsd/freebsd-ports/tree/f6b7c9879f09/lang/php86) |
 
 - **Исходники PHP**: релизные тарболы форка
   [azsupport/php-src](https://github.com/azsupport/php-src) (для 7.4:
@@ -102,7 +103,7 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
   в которых уже есть патчи порта FreeBSD, расширения PECL в `ext/` и PCRE2, которую
   форк вкладывает в себя: наши порты PHP своих патчей не накладывают. Что форк
   добавляет к PHP: исправления безопасности для каждой версии в тот же день (релизы
-  php-src для 8.2–8.5, бэкпорты Remi Collet для 7.4 и 8.1, для 5.6 — они и свои),
+  php-src для 8.2–8.6, бэкпорты Remi Collet для 7.4 и 8.1, для 5.6 — они и свои),
   патчи, с которыми старые версии собираются и работают с компиляторами и библиотеками
   FreeBSD 15 (GCC 14+, clang 16+, OpenSSL 3, libxml2 2.12+, bison 3), встроенный
   OPcache и запрет загрузки расширений как опции
@@ -115,7 +116,7 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
   ([замер](https://github.com/azsupport/php-src/blob/master/README.ru.md#сравнение-скорости-сборок));
   sqlite3, expat, lcms2 и xxhash из azsupport, Python 3.12 и Redis 8.2 — тоже на GCC
   ([Библиотеки и программы с GCC](#библиотеки-и-программы-с-gcc)).
-- PHP 5.6, 7.4, 8.1, 8.2, 8.3, 8.4 и 8.5, под x86-64-v3 и x86-64-v2 (процессор без AVX2 —
+- PHP 5.6, 7.4, 8.1, 8.2, 8.3, 8.4, 8.5 и 8.6, под x86-64-v3 и x86-64-v2 (процессор без AVX2 —
   релиз `azsupport-fbsd15-amd64v2`).
 
 ## Пакеты
@@ -159,7 +160,7 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
 | `nginx-devel`, `nginx-devel-stream`, `nginx-devel-image-filter`, `nginx-devel-lua`, `nginx-devel-stream-lua`, `nginx-devel-vts`, `nginx-devel-cache-purge`, `nginx-devel-testcookie`, `nginx-devel-dav`, `nginx-devel-dav-ext`, `nginx-devel-vod`, `nginx-devel-passenger`, `nginx-devel-modsecurity3`<br>`www/nginx-devel`, `www/nginx-devel-stream`, `www/nginx-devel-image-filter`, `www/nginx-devel-lua`, `www/nginx-devel-stream-lua`, `www/nginx-devel-vts`, `www/nginx-devel-cache-purge`, `www/nginx-devel-testcookie`, `www/nginx-devel-dav`, `www/nginx-devel-dav-ext`, `www/nginx-devel-vod`, `www/nginx-devel-passenger`, `www/nginx-devel-modsecurity3` | nginx 1.31.10, вкомпилены brotli, headers-more и geoip2 (`--with-compat`); stream, image_filter, Lua (LuaJIT), VTS, cache_purge, testcookie, WebDAV (DAV, dav-ext), VOD (nginx-vod-module 1.11.3, HLS и DASH на лету, без FFmpeg) и Phusion Passenger 6.2.2 (его агент — из `ruby34-passenger-nginx`) — отдельными пакетами (`load_module`) |
 | `lua51-vips`, `lua51-base64`<br>`graphics/lua51-vips`, `converters/lua51-base64` | lua-vips 1.1-12 и lbase64 1.5.3 для LuaJIT nginx (`share/lua/5.1`) |
 | `aria2`, `aria2-ssh2`<br>`www/aria2`, `www/aria2-ssh2` | aria2 1.37.0: Metalink и XML-RPC (libxml2 из azsupport), асинхронный DNS (c-ares из azsupport), BitTorrent, HTTPS (OpenSSL базы), опрос событий kqueue; без libuv, без SQLite (cookies браузеров), без NLS и статической сборки; SFTP (libssh2 из azsupport) — только в `aria2-ssh2`, ставится один из двух |
-| `php56-composer` … `php85-composer`<br>`devel/php56-composer` … `devel/php85-composer` | Composer 2.11.2 (для PHP 5.6 — 2.2.32, его LTS-линия) как `bin/composerXY`, который запускает его через `bin/phpXY`: по одному на каждый PHP, рядом друг с другом |
+| `php56-composer` … `php86-composer`<br>`devel/php56-composer` … `devel/php86-composer` | Composer 2.11.2 (для PHP 5.6 — 2.2.32, его LTS-линия) как `bin/composerXY`, который запускает его через `bin/phpXY`: по одному на каждый PHP, рядом друг с другом |
 | `bind920`, `bind-tools`<br>`dns/bind920`, `dns/bind-tools` | BIND 9.20: DNS-сервер `named` с TCP Fast Open, без GSSAPI, DNSTAP, LMDB и каналов статистики; dig, host, nslookup, delv, nsupdate и утилиты DNSSEC, с IDN |
 | `unbound`<br>`dns/unbound` | Unbound 1.26.2 — валидирующий рекурсивный кеширующий DNS-резолвер, вместо local_unbound базы (aZ, 20.11.2026): резолвер самого сервера, с ECDSA, libevent, потоками и TCP Fast Open; скрипт rc.d unbound |
 | `vips`<br>`graphics/vips` | libvips 8.19 для скриптов Lua в nginx, перекодирующих картинки на лету: JPEG (mozjpeg), PNG, WebP, HEIC (чтение), AVIF (чтение и запись), GIF, с ICC-профилями, EXIF и SIMD (Highway); `vips`, `vipsthumbnail`, `vipsheader`, `vipsedit` |
@@ -192,7 +193,7 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
 | `stunnel`<br>`security/stunnel` | stunnel 5.82 — TLS-обёртка для сетевых служб без шифрования (aZ, 19.11.2026): официальный порт ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)) с IPV6 и моделью потоков PTHREAD, без FIPS, LIBWRAP (TCP wrappers), моделей FORK и UCONTEXT и документации (aZ, 23.11.2026); OpenSSL базы, rc.d-скрипт `stunnel`; без `bin/stunnel3` — обёртки синтаксиса stunnel 3.x на Perl (Perl нужен только для сборки; aZ, 23.11.2026) |
 | `github-act-runner`, `gh`<br>`devel/github-act-runner`, `devel/gh` | self-hosted раннер GitHub Actions на Go, github-act-runner 0.13.0 от ChristopherHX (aZ, 20.11.2026: сборки в jail FreeBSD; у раннера GitHub, actions/runner, сборки под FreeBSD нет), и gh 2.103.3, утилита командной строки GitHub (шаги этих сборок зовут `gh api`): официальные порты как есть ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)); github-act-runner — статический бинарник (CGO_ENABLED=0), gh — на git из `devel/git`, телеметрия выключена, пока её не включит сам пользователь (патч Fedora и значение `disabled` по умолчанию у её параметра конфигурации; включают `gh config set telemetry enabled` или `GH_TELEMETRY=1`); JavaScript-действия идут на `node` из `node24` |
 | `cvs`<br>`devel/cvs` | клиент CVS для workflow на наших раннерах (openbsd-fetch из azsupport/php-src: ветки -stable портов OpenBSD через anoncvs; aZ, 24.11.2026: наш порт с минимальной сборкой): официальный порт ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)) без KERBEROS (официальному пакету нужен Kerberos базы — libgssapi_krb5.so.122 и libkrb5.so.122, которых в наших мирах нет: он не запускался), INFO и EXAMPLES; IPV6 исключён, как в официальном |
-| `php56-phpmyadmin`, `php74-phpmyadmin` … `php85-phpmyadmin`<br>`databases/phpmyadmin`, `databases/phpmyadmin5`, `databases/phpmyadmin5-php74` … `-php85` | phpMyAdmin на каждый PHP (aZ, 19.11.2026): 4.9.11 для PHP 5.6 (ветка для 5.5–7.4), 5.2.3 для 7.4 и 8.1–8.5; официальные порты с модулями их опций по умолчанию (bz2, gd, mbstring, zip, zlib) и обязательными, кроме mysqli и openssl: их у нас по два варианта (`phpXY-mysqli` или `-mysqli-openssl`, `phpXY-openssl` или `-openssl-legacy`), ставится один из двух; на сервере один phpMyAdmin (`www/phpMyAdmin`) |
+| `php56-phpmyadmin`, `php74-phpmyadmin` … `php86-phpmyadmin`<br>`databases/phpmyadmin`, `databases/phpmyadmin5`, `databases/phpmyadmin5-php74` … `-php86` | phpMyAdmin на каждый PHP (aZ, 19.11.2026): 4.9.11 для PHP 5.6 (ветка для 5.5–7.4), 5.2.3 для 7.4 и 8.1–8.6; официальные порты с модулями их опций по умолчанию (bz2, gd, mbstring, zip, zlib) и обязательными, кроме mysqli и openssl: их у нас по два варианта (`phpXY-mysqli` или `-mysqli-openssl`, `phpXY-openssl` или `-openssl-legacy`), ставится один из двух; на сервере один phpMyAdmin (`www/phpMyAdmin`) |
 | `elasticsearch6`<br>`textproc/elasticsearch6` | Elasticsearch 6.8.23, последний 6.x, для легаси-сайтов, снова портом (официальный порт убран 01.01.2023, на 6.8.16): его rc-скрипт с профилями; на нашем OpenJDK 21 (`java/openjdk21`; aZ, 12.11.2026: один JDK с OpenSearch; в `jvm.options` — `-Djava.security.manager=allow`, без которого JDK 18 и новее не даёт включить Security Manager), вывод запуска (четыре строки предупреждения JDK о `System::setSecurityManager`, две о провайдере локалей COMPAT, ошибка запуска) — в `/var/log/elasticsearch/elasticsearch-console.log`, а не на терминал, без процессов рядом с JVM; без ML; файлы ошибок при падении JVM — в `/var/log/elasticsearch`; без лишней записи (aZ, 11.11.2026): нет дампа кучи при OutOfMemoryError, нет журнала GC, в `/tmp` только один `/tmp/elasticsearch` (нет `hsperfdata`; это временный каталог, `elasticsearch_tmpdir` в `rc.conf`, создаётся заново при каждом запуске), нет архивов старых журналов (файлы журналов из `log4j2.properties` Elastic как есть, ротация только по размеру, старый файл сразу удаляется: ни файлов с датой, ни `.gz`); `xpack.ssl.cipher_suites` без четырёх наборов, которых в OpenJDK 17 и 21 больше нет (нет `[ERROR]` о неподдерживаемых шифрах при запуске); `jvm.options` для OpenJDK 17 и новее, один файл на все серверы (`-XX:UseAVX=2` только для JDK 10: на JDK 17 она давала предупреждение при каждом запуске на процессоре без AVX2; `-XX:+ExitOnOutOfMemoryError`; у каждой правки в файле указан источник); куча сервера — `elasticsearch_heap="4g"` в `rc.conf` (`-Xms` и `-Xmx`), без неё — 31g из `jvm.options` (ниже порога сжатых указателей; для сервера с 64 ГБ памяти и больше: при меньшей памяти задать `elasticsearch_heap`, не больше половины памяти); утилиты при ручном запуске (`elasticsearch-keystore`, `elasticsearch-plugin` и другие) тоже ничего не оставляют в `/tmp`; лицензии: дистрибутив по умолчанию, с X-Pack, поэтому Apache 2.0 и Elastic License 1.0 (его `LICENSE.txt`): бесплатное использование, без права распространения |
 | `kibana6`<br>`textproc/kibana6` | Kibana 6.8.23, последний 6.x, для легаси-сайтов вместе с `elasticsearch6`, снова портом (официальный порт убран 31.03.2022, на 6.8.16, с Node.js 10): на нашем `node24`, с возвращённым из Node.js 10 тем, что ему нужно (`util.is*` и `util.log`, MD4 webpack 4 как MD5, необработанный отказ промиса — предупреждение, IPv4-адрес `localhost` первым), с исправлениями hapi для Node.js 11 и 16 в его hapi 17 и с `re2` (метки Timelion) как node-re2 1.27.1, собранным под этот Node.js, со встроенными в него RE2 2025-11-05 и abseil 20260817.0 (node-re2 с другими останавливает сборку); его rc-скрипт с daemon(8), от пользователя www, `reload` для журнала; без Machine Learning и Reporting (Chromium и PhantomJS для FreeBSD нет), бандлы браузера собраны при сборке под этот набор плагинов; лицензии: дистрибутив по умолчанию, с X-Pack, поэтому Apache 2.0 и Elastic License 1.0 (его `LICENSE.txt`): бесплатное использование, без права распространения |
 | `opensearch211`<br>`textproc/opensearch211` | OpenSearch 2.11.1, последний 2.11.x, для узла кластера на 2.11.1, пока этот кластер не перейдёт на 2.17 или 2.19 (aZ, 01.12.2026): `opensearch217` на бандле 2.11.1 — его rc-скрипт с профилями и кучей, `jvm.options`, ротация журналов и JNA из `devel/jna`; на нашем OpenJDK 21 (`java/openjdk21`; aZ, 01.12.2026; OpenSearch называет для 2.11.x Java 11 и 17, а 21 — с 2.12.0, поэтому бандл сначала проверен на 21: его узел проиндексировал, нашёл, сделал снимок и восстановил его, 01.12.2026; если 21 не подойдёт, для одного этого порта вернётся `java/openjdk17`); плагины бандла без тех четырёх, что убраны у `opensearch217` (`opensearch-security`, k-NN, Neural Search, Performance Analyzer: остальные 15 и все модули на месте; ML Commons без двух jar с нативным кодом локальных моделей); jar-файлы бандла как есть |
@@ -221,8 +222,8 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
 | `apache24-phpXY`<br>`www/mod_phpXY` | модуль Apache `libphpXY.so` |
 | `phpXY-fpm`<br>`www/phpXY-fpm` | FastCGI Process Manager `sbin/phpXY-fpm` с rc.d-скриптом `phpXY_fpm` (aZ, 21.11.2026: php-cgi и php-fpm — отдельными пакетами) |
 | `phpXY-cgi`<br>`www/phpXY-cgi` | CGI `bin/phpXY-cgi` (для suexec и mod_fastcgi Apache) |
-| `phpXY-<модуль>`<br>`<категория>/phpXY-<модуль>` | по пакету на модуль (`php84-gd`: `graphics/php84-gd`): модули официальных портов коммита версии и PECL, встроенные в исходники форка, без «pecl»: `phpXY-redis`, `phpXY-igbinary`, `phpXY-memcached`, `phpXY-memcache`, `phpXY-imagick`, `phpXY-gmagick`, `phpXY-mcrypt` (у 5.6 — mcrypt самого PHP), `phpXY-ssh2`, `phpXY-gearman` (libgearman из `libgearman`), с 7.4 — `phpXY-swoole`, `phpXY-openswoole` и `phpXY-excimer` (их версии — из `freebsd/pecl.conf` форка); OPcache — тоже модуль до 8.4 (`phpXY-opcache`; 8.5 встраивает его в ядро), json — до 7.4 (`php74-json`), mysqlnd тоже (`phpXY-mysqlnd`: на нём модули баз данных). У 7.4 — 72, у 8.1 — 70, у 8.2–8.4 — 69, у 8.5 — 68, у 5.6 — 67 (с вариантами, ниже); список одной версии: `pkg search -r azsupport '^php84-'` |
-| `phpXY-ioncube`<br>`devel/phpXY-ioncube` | ionCube Loader 15.5.1 для PHP X.Y (с 56 по 85): бинарник ionCube для FreeBSD как есть (`ioncube_loaders_fre_11_x86-64_15.5.1.tar.gz`, собран на FreeBSD 11 — ядру нужен `COMPAT_FREEBSD11`), `lib/php/<API>/ioncube_loader.so`, грузится первым из `etc/phpXY/conf.d/ext-05-ioncube.ini` (раньше `ext-10-opcache.ini`), лицензия ionCube — в `share/licenses/phpXY-ioncube/`; так же его ставят FreeBSD `devel/ioncube`, Remi `php-ioncube-loader` и Arch `php-ioncube_loader` |
+| `phpXY-<модуль>`<br>`<категория>/phpXY-<модуль>` | по пакету на модуль (`php84-gd`: `graphics/php84-gd`): модули официальных портов коммита версии и PECL, встроенные в исходники форка, без «pecl»: `phpXY-redis`, `phpXY-igbinary`, `phpXY-memcached`, `phpXY-memcache`, `phpXY-imagick`, `phpXY-gmagick`, `phpXY-mcrypt` (у 5.6 — mcrypt самого PHP), `phpXY-ssh2`, `phpXY-gearman` (libgearman из `libgearman`), с 7.4 — `phpXY-excimer`, с 7.4 по 8.5 — `phpXY-swoole` и `phpXY-openswoole` (их версии — из `freebsd/pecl.conf` форка; swoole для 8.6 пока нет); OPcache — тоже модуль до 8.4 (`phpXY-opcache`; 8.5 и 8.6 встраивают его в ядро), json — до 7.4 (`php74-json`), mysqlnd тоже (`phpXY-mysqlnd`: на нём модули баз данных). У 7.4 — 72, у 8.1 — 70, у 8.2–8.4 — 69, у 8.5 — 68, у 8.6 — 65, у 5.6 — 67 (с вариантами, ниже); список одной версии: `pkg search -r azsupport '^php84-'` |
+| `phpXY-ioncube`<br>`devel/phpXY-ioncube` | ionCube Loader 15.5.1 для PHP X.Y (с 56 по 85; для 8.6 у ionCube загрузчика пока нет): бинарник ionCube для FreeBSD как есть (`ioncube_loaders_fre_11_x86-64_15.5.1.tar.gz`, собран на FreeBSD 11 — ядру нужен `COMPAT_FREEBSD11`), `lib/php/<API>/ioncube_loader.so`, грузится первым из `etc/phpXY/conf.d/ext-05-ioncube.ini` (раньше `ext-10-opcache.ini`), лицензия ionCube — в `share/licenses/phpXY-ioncube/`; так же его ставят FreeBSD `devel/ioncube`, Remi `php-ioncube-loader` и Arch `php-ioncube_loader` |
 
 - openssl в двух видах, один из двух: `phpXY-openssl` и `phpXY-openssl-legacy` (с
   legacy-провайдером OpenSSL: RC4, Blowfish, DES, CAST5, MD4).
@@ -377,7 +378,7 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
   `azsupport-test.sh`, `mc-test.sh`.
 - **`devel/pcre2`** и **`devel/pcre`**: официальные порты
   ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)), PCRE2 10.49 и PCRE 8.45 (его последний
-  релиз): PCRE для PHP (7.4–8.5 `--with-external-pcre`, 5.6 `--with-pcre-regex`), Apache,
+  релиз): PCRE для PHP (7.4–8.6 `--with-external-pcre`, 5.6 `--with-pcre-regex`), Apache,
   git, wget, mc (GLib) и MariaDB, потом и nginx (aZ, 10.11.2026). С исправлением у каждого,
   которого нет в выпусках (в `EXTRA_PATCHES`, не в хэше зависящих портов: исправление
   внутри разделяемой библиотеки, как у azsupport): у PCRE2 обратный проход `pcre2_dfa_match()` и
@@ -585,7 +586,7 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
   официальной 23.3.2 (CVE-2025-8869), из исходника PyPI через flit_core; только
   `bin/pip`, как в официальном пакете.
 - **`devel/php84-composer`** и его подчинённые `devel/php56-composer` …
-  `php83-composer`, `php85-composer` (aZ, 15.11.2026): Composer 2.11.2 (для 5.6 — 2.2.32) из релизов
+  `php83-composer`, `php85-composer`, `php86-composer` (aZ, 15.11.2026): Composer 2.11.2 (для 5.6 — 2.2.32) из релизов
   GitHub (тот же файл, что на getcomposer.org) как `bin/composerXY`, который запускает
   `libexec/composerXY.phar` через `bin/phpXY`, для всех PHP рядом; модули официального
   порта (ctype, filter, intl, mbstring, phar, curl; json для 5.6 и 7.4). Проверки в
@@ -756,11 +757,11 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
   `Linker` из FFM — так, как их используют OpenSearch 2.19 и 3.x; class-файлы
   `jna.jar` для Java 8; `bin/ant` на `openjdk21`, собранный им jar — на этом JDK;
   зависимости пакетов, у `elasticsearch6` — `bash`, `jna` и `openjdk21`).
-- **`lang/phpXY`** и **`www/mod_phpXY`** (5.6, 7.4, 8.1, 8.2, 8.3, 8.4, 8.5): ядро `phpXY` и
+- **`lang/phpXY`** и **`www/mod_phpXY`** (5.6, 7.4, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6): ядро `phpXY` и
   модуль Apache `libphpXY.so`, каждый — из официального порта коммита своей версии
   (таблица выше); PCRE2 — из `devel/pcre2` (у 5.6 PCRE из `devel/pcre`), а не встроенная
   в исходники форка (aZ, 10.11.2026).
-- **Порты модулей** `phpXY-<модуль>` (59 на версию, у 7.4 — 61, у 8.5 — 58): имена без «pecl», origin как у официальных
+- **Порты модулей** `phpXY-<модуль>` (59 на версию, у 7.4 — 61, у 8.5 — 58, у 8.6 — 56): имена без «pecl», origin как у официальных
   портов или наши (`graphics/php74-gd`, `databases/php74-redis`), ini
   `ext-NN-<модуль>.ini`, у openswoole и gmagick выключен.
 - **Компилятор PHP** (все версии, aZ 09.11.2026): ядра, модули Apache и модули собирает
@@ -779,7 +780,7 @@ pkg install -r azsupport php84 php84-fpm nginx-devel
 
 Версии рядом, ничего общего между ними; для 7.4 (у остальных так же со своим номером
 и API их модулей: 5.6 `20131226`, 8.1 `20210902`, 8.2 `20220829`, 8.3 `20230831`,
-8.4 `20240924`, 8.5 `20250925`; в 8.5 OPcache встроен в ядро, модуля `php85-opcache` нет):
+8.4 `20240924`, 8.5 `20250925`, 8.6 `20261112`; в 8.5 и 8.6 OPcache встроен в ядро, модулей `php85-opcache` и `php86-opcache` нет):
 
 | Что | Для 7.4 |
 |---|---|
