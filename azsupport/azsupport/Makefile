@@ -146,7 +146,7 @@ MASTER_SITES=	https://github.com/curl/curl/releases/download/curl-8_23_0/:curl \
 		GNU/libidn:libidn2 \
 		https://github.com/rockdaboot/libpsl/releases/download/0.23.3/:libpsl \
 		https://github.com/libssh2/libssh2/releases/download/libssh2-1.11.1/:libssh2 \
-		https://codeload.github.com/publicsuffix/list/tar.gz/73f8cc7?dummy=/:psllist \
+		https://codeload.github.com/publicsuffix/list/tar.gz/38e0f38?dummy=/:psllist \
 		https://github.com/strukturag/libde265/releases/download/v1.1.3/:libde265 \
 		https://github.com/libffi/libffi/releases/download/v3.8.1/:libffi \
 		https://github.com/fmtlib/fmt/releases/download/12.2.1/:fmt \
@@ -165,7 +165,7 @@ DISTFILES=	curl-8.23.0.tar.xz:curl \
 		libidn2-2.3.8.tar.gz:libidn2 \
 		libpsl-0.23.3.tar.lz:libpsl \
 		libssh2-1.11.1.tar.xz:libssh2 \
-		publicsuffix-list-20261031-73f8cc7_GH0.tar.gz:psllist \
+		publicsuffix-list-20261130-38e0f38_GH0.tar.gz:psllist \
 		libde265-1.1.3.tar.gz:libde265 \
 		libffi-3.8.1.tar.gz:libffi \
 		fmt-12.2.1.zip:fmt \
