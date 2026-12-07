@@ -35,7 +35,9 @@
 #     our rules come from (gmagick); the report says which, or that it is
 #     absent (and MOVED's line for it). Its Makefile (and its master's, for a
 #     slave such as pecl-imagick-im7) is compared as (b), against our block
-#     and slave, and its files/ as (c);
+#     and slave, and its files/ as (c); our block, version and files/ of a PECL
+#     extension are the Makefile.pecl and files/ of its main port (AZSUPPORT_PECL
+#     of the slave), whose files/extra-patch-X stands for an official patch-X;
 #   - Mk/Uses/php.mk: ours against the official of the base commit, and the
 #     changes of the official file from the commit ours is based on (the head
 #     of ours names it) to the base commit: what the official changed since,
@@ -47,7 +49,8 @@
 # every patch of (c) is tried on the source, as the framework applies it (-p0
 # in WRKSRC: the top for the core, ext/<module> for a module): "in the source"
 # (it applies reversed: the fork carries it), "not in the source" (it applies),
-# or "does not apply" either way.
+# or "does not apply" either way. A PECL extension is not in the tarball (the
+# archive of its port): SRCDIR/ext/<module> unpacked from that archive for it.
 #
 # The official files come from a shallow, treeless clone of freebsd-ports
 # (github.com) in the work directory: the trees of each commit once (about
@@ -427,6 +430,20 @@ files_cmp() {
     off_ls "$commit_of_files" "$fc_o/files" > "$tmp/fo" 2> /dev/null || : > "$tmp/fo"
     (cd "$ours/$fc_u/files" 2> /dev/null && find . -type f | sed 's|^\./||' | sort) > "$tmp/fu" || : > "$tmp/fu"
     sort -o "$tmp/fo" "$tmp/fo"
+    # an official files/patch-X that ours has as files/extra-patch-X: a patch of a PECL port alone
+    # (EXTRA_PATCHES), which the builds of PHP with the extension inside it do not take
+    sed -n 's/^extra-patch-/patch-/p' "$tmp/fu" | sort | comm -12 "$tmp/fo" - > "$tmp/fx"
+    while read -r f; do
+        off_get "$commit_of_files" "$fc_o/files/$f" "$tmp/pf" || continue
+        if cmp -s "$tmp/pf" "$ours/$fc_u/files/extra-$f"; then
+            printf -- '- files/%s: ours is files/extra-%s (EXTRA_PATCHES), the same\n' "$f" "$f"
+        else
+            printf -- '- files/%s: ours is files/extra-%s (EXTRA_PATCHES), it differs\n' "$f" "$f"
+            diff -u "$tmp/pf" "$ours/$fc_u/files/extra-$f" | sed '1,2d' | details "files/$f: official -> ours (files/extra-$f)"
+        fi
+    done < "$tmp/fx"
+    comm -23 "$tmp/fo" "$tmp/fx" > "$tmp/fo.x" && mv "$tmp/fo.x" "$tmp/fo"
+    sed 's/^/extra-/' "$tmp/fx" | comm -23 "$tmp/fu" - > "$tmp/fu.x" && mv "$tmp/fu.x" "$tmp/fu"
     comm -23 "$tmp/fo" "$tmp/fu" | while read -r f; do
         off_get "$commit_of_files" "$fc_o/files/$f" "$tmp/pf" || continue
         case "$f" in patch-*) st="$(patch_state "$tmp/pf" "$fc_s")" ;; *) st="" ;; esac
@@ -592,6 +609,14 @@ for o in $(cat "$tmp/slaves"); do
     case "$port" in ?*-openssl) mod="${port%-openssl}" ;; esac
     norm "$ours/$o/Makefile" > "$tmp/us.n"
     part "mod:$mod" "$tmp/u.split" > "$tmp/ub.n"
+    # a PECL extension (AZSUPPORT_PECL of the slave): its block, its version and its files/ are
+    # the Makefile.pecl and files/ of its main port
+    uf="$o"
+    pecl="$(sed -n 's/^AZSUPPORT_PECL = //p' "$tmp/us.n" | head -n 1)"
+    if [ -n "$pecl" ] && [ -f "$ours/${o%%/*}/$pecl/Makefile.pecl" ]; then
+        norm "$ours/${o%%/*}/$pecl/Makefile.pecl" > "$tmp/ub.n"
+        uf="${o%%/*}/$pecl"
+    fi
     if grep -qx "$o" "$tmp/offslaves"; then
         : > "$tmp/r"
         part "mod:$mod" "$tmp/o.split" > "$tmp/ob.n"
@@ -667,15 +692,15 @@ for o in $(cat "$tmp/slaves"); do
         norm "$tmp/opm" >> "$tmp/op.n"
     fi
     ov="$(sed -n -E 's/^(DISTVERSION|PORTVERSION) [?]?= //p' "$tmp/op.n" | head -n 1)"
-    uv="$(sed -n -E 's/^DISTVERSION [?]?= //p' "$tmp/us.n" | head -n 1)"
+    uv="$(sed -n -E 's/^DISTVERSION [?]?= //p' "$tmp/us.n" "$tmp/ub.n" | head -n 1)"
     out "- version: the official $ov, ours $uv"
     cat "$tmp/us.n" "$tmp/u.modc" "$tmp/ub.n" > "$tmp/uall.n"
     awk -v oname="the official" -v uname="ours (slave, block, common part)" \
         -v ign="PORTNAME DISTVERSION PORTVERSION DISTVERSIONPREFIX DISTVERSIONSUFFIX PORTREVISION PORTEPOCH CATEGORIES MASTERDIR PKGNAMESUFFIX PKGNAMEPREFIX MAINTAINER TEST_TARGET" \
         -f "$tmp/cmpvars.awk" "$tmp/op.n" "$tmp/uall.n"
     commit_of_files="$where"
-    files_cmp "$found" "$o" "$srcdir${srcdir:+/ext/$mod}"
-    [ -n "$mdir" ] && files_cmp "$mo" "$o" "$srcdir${srcdir:+/ext/$mod}" | grep -v ': ours only'
+    files_cmp "$found" "$uf" "$srcdir${srcdir:+/ext/$mod}"
+    [ -n "$mdir" ] && files_cmp "$mo" "$uf" "$srcdir${srcdir:+/ext/$mod}" | grep -v ': ours only'
     commit_of_files="$commit"
     out
     cat "$tmp/us.n" "$tmp/ub.n" > "$tmp/uall.n"
