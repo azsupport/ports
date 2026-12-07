@@ -15,9 +15,10 @@
 # The configuration files: the files of the plist under etc/ of the prefix and under /etc,
 # its files *.sample, the files of its @sample lines (the first path of each), and those
 # AZSUPPORT_CONFIG_FILES names (patterns of sh, relative to the prefix: the templates of
-# vm-bhyve). Not a regular
-# file (a symbolic link: its target is a file of its own), an empty file, a binary one (a
-# NUL byte) and the formats without comments (JSON, certificates): as they are, listed.
+# vm-bhyve). Not a regular file (a symbolic link: its target is a file of its own), an
+# empty file, a binary one (a NUL byte), a document (LICENSE*, COPYING*, README* and the
+# like: the licences of Postfix in etc/postfix) and the formats without comments (JSON,
+# certificates, unicode.mapping of ModSecurity): as they are, listed.
 #
 # The syntax of a file, the first that applies:
 #   AZSUPPORT_CONFIG_SYNTAX: "<pattern>:<syntax> ..." of the port (patterns of sh,
@@ -28,10 +29,13 @@
 #     the formats of one syntax: .json (none), .xml .xsl .xslt .xsd .svg .html .htm .xhtml
 #     .rdf (xml), .lua .sql (dash), .css .h .c (cblock), .erl .hrl (percent), .vim (quote),
 #     .js .mjs .cjs .json5 (slash), .pem .crt .key .der .csr (none), the zone files .db
-#     .zone .rev .hint .hints named.root named.ca (semicolon);
-#   its own comments: the first line that begins with #, ;, //, <!--, /*, or % (after
-#     blanks): that syntax (an .ini of GLib, Midnight Commander, has #, one of PHP ;);
-#   .ini without comments: semicolon;
+#     .zone .rev .hint .hints named.root named.ca (semicolon), unicode.mapping of ModSecurity
+#     (none);
+#   its own comments: the first line that begins with #, ;, //, <!--, /*, %, or -- and a
+#     blank (after blanks): that syntax (an .ini of GLib, Midnight Commander, has #, one of
+#     PHP ;; psqlrc --);
+#   .ini without comments: semicolon; XML without the declaration and comments (its first
+#     line <!DOCTYPE or an element; not a .conf .cnf .cfg, Apache's <IfModule): xml;
 #   JSON without comments (its text begins with "{", or with "[" and a value): none;
 #   the rest under etc/ or /etc, and .conf .cnf .cf .cfg .rc .sh .csh .bash .pl .py .rb
 #     .tcl .yml .yaml .toml .properties .desktop .service .types .ucl: hash;
@@ -106,11 +110,14 @@ syntax() {
         *.js | *.mjs | *.cjs | *.json5) echo slash; return ;;
         *.pem | *.crt | *.key | *.der | *.csr) echo none; return ;;
         *.db | *.zone | *.rev | *.hint | *.hints | named.root | named.ca) echo semicolon; return ;;
+        # the code pages of ModSecurity (SecUnicodeMapFile): a table without comments
+        unicode.mapping) echo none; return ;;
     esac
     # the comments of the file itself (an .ini of GLib has #, one of PHP ;)
-    _c="$(sed -n -E 's,^[[:space:]]*(#|;|//|<!--|/\*|%).*,\1,p' "$_f" | head -n 1)"
+    _c="$(sed -n -E 's,^[[:space:]]*(#|;|//|<!--|/\*|%|--[[:space:]]|--$).*,\1,p' "$_f" | head -n 1)"
     case "$_c" in
         '#') echo hash; return ;;
+        --*) echo dash; return ;;
         ';') echo semicolon; return ;;
         '//') echo slash; return ;;
         '<!--') echo xml; return ;;
@@ -119,6 +126,10 @@ syntax() {
     esac
     case "$_n" in
         *.ini) echo semicolon; return ;;
+        # a .conf that begins with < is Apache's (<IfModule ...>), whose comments are #
+        *.conf | *.cnf | *.cfg) ;;
+        # XML without the declaration and without comments (<!DOCTYPE, an element)
+        *) case "$(line1 "$_f")" in '<'[A-Za-z!]*) echo xml; return ;; esac ;;
     esac
     # JSON without comments: an object, or an array of values (not "[section]" of INI)
     if tr -d ' \t\r\n' < "$_f" | head -c 2 | grep -q -E '^(\{|\[[][{["0-9-]|\[$)'; then echo none; return; fi
@@ -147,8 +158,13 @@ comment() {
     esac
 }
 
-# skipwhy <file>: why a file gets no line ("" when it may), whatever its syntax
+# skipwhy <file>: why a file gets no line ("" when it may), whatever its syntax: a link, not
+# a file, empty, binary, or a document beside the configuration files (a licence as its
+# authors wrote it, a README)
 skipwhy() {
+    case "${1##*/}" in
+        LICENSE* | LICENCE* | COPYING* | COPYRIGHT* | NOTICE* | README* | AUTHORS* | ChangeLog*) echo document; return ;;
+    esac
     if [ -L "$1" ]; then echo link
     elif [ ! -f "$1" ]; then echo "not-a-file"
     elif [ ! -s "$1" ]; then echo empty
