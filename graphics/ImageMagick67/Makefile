@@ -13,8 +13,8 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	ImageMagick
-IM6_VERSION=	6.9.13-61
-IM7_VERSION=	7.1.2-36
+IM6_VERSION=	6.9.13-62
+IM7_VERSION=	7.1.2-37
 # both releases (the take lines of imagemagick.conf), ImageMagick 7 first: a new
 # release of either gives a higher version
 PORTVERSION=	${IM7_VERSION:S/-/./}.${IM6_VERSION:S/-/./}
