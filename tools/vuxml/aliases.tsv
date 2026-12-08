@@ -4,6 +4,12 @@
 # applies to our packages whose name matches the extended regular expression of the first, with
 # the same ranges (the same versions as the package of FreeBSD). A match is checked against the
 # version format, the patches and the build stamps of ours as every entry of our names is.
+# The libraries libimagemagick6 and libimagemagick7 (08.12.2026) take the entries of ImageMagick6 and
+# ImageMagick7 of FreeBSD, whose packages have them: the same versions, libimagemagick6 without the
+# epoch 1 of FreeBSD (the fourth column 0). ImageMagick67, ImageMagick 7 and 6 in one package, takes
+# those of ImageMagick7 alone: its version is that of 7 followed by that of 6 (7.1.2.37.6.9.13.62),
+# which a range of ImageMagick6 cannot judge; and a bound le, gt or eq at its very version of 7 would
+# judge it wrong (the entries of FreeBSD for ImageMagick7 have lt and ge only, 08.12.2026).
 # The fourth column, when there is one, is the epoch of ours: the ranges are given to it at that
 # epoch and within it (<lt>1.31.10</lt> is <ge>0,4</ge><lt>1.31.10,4</lt>), so that they judge our
 # package alone. A name of the second column with "!" is our own name for another line of the
@@ -26,6 +32,9 @@
 ^virtualbox([0-9])([0-9])$	virtualbox-ose-\1\2 virtualbox-ose-nox11-\1\2 virtualbox-ose virtualbox-ose-nox11	the official emulators/virtualbox-ose-\1\2, which our emulators/virtualbox\1\2 builds
 ^virtualbox([0-9])([0-9])-kmod$	virtualbox-ose-kmod-\1\2 virtualbox-ose-kmod	the official emulators/virtualbox-ose-kmod-\1\2, which our emulators/virtualbox\1\2-kmod builds
 ^virtualbox([0-9])([0-9])-additions$	virtualbox-ose-additions-\1\2 virtualbox-ose-additions-nox11-\1\2 virtualbox-ose-additions-xlibre-\1\2 virtualbox-ose-additions virtualbox-ose-additions-nox11	the official emulators/virtualbox-ose-additions-\1\2, which our emulators/virtualbox\1\2-additions builds
+^libimagemagick7$	ImageMagick7 ImageMagick7-nox11	the libraries of ImageMagick 7 (graphics/libimagemagick7), in the package ImageMagick7 of FreeBSD (graphics/ImageMagick7)
+^libimagemagick6$	ImageMagick6 ImageMagick6-nox11	the libraries of ImageMagick 6 (graphics/libimagemagick6), in the package ImageMagick6 of FreeBSD (graphics/ImageMagick6, epoch 1; ours none)	0
+^ImageMagick67$	ImageMagick7 ImageMagick7-nox11	ImageMagick 7 and 6 in one package (graphics/ImageMagick67, the version of 7 then that of 6): the entries of ImageMagick 7 (graphics/ImageMagick7 of FreeBSD) alone
 ^php56-phpmyadmin49$	phpMyAdmin phpMyAdmin-php*	phpMyAdmin 4.9 (databases/phpmyadmin, flavors phpMyAdmin-phpXY; ours databases/php56-phpmyadmin49, php56-phpmyadmin until 07.12.2026)
 ^php(7[0-9]|8[0-9])-phpmyadmin52$	phpMyAdmin5 phpMyAdmin5-php* phpMyAdmin	phpMyAdmin 5 (databases/phpmyadmin5, flavors phpMyAdmin5-phpXY; ours databases/phpXY-phpmyadmin52, phpXY-phpmyadmin until 07.12.2026)
 ^vsftpd-ext-openssl$	vsftpd-ext	vsftpd-ext with SSL, of ftp/vsftpd-ext
