@@ -20,8 +20,23 @@ PKGMESSAGE=	${.CURDIR}/pkg-message
 # official port), so on the servers it could not run. Out of the stage and the plist
 # (generate-plist comes before post-stage); defined before the official Makefile, so
 # that bsd.port.mk runs it in the stage
+# The configuration root's, read by the group stunnel (aZ, 08.12.2026 15:41:
+# «почему бы не делать рута владельцем, а группой юзера программы давать только
+# чтение?», as textproc/manticore): stunnel reads it as root at its start, drops
+# to setuid and setgid of conf.d/00-daemon.conf (stunnel) and reads it again as
+# that user at a reload (SIGHUP), with its certificates and keys; so in the same
+# post-stage ETCDIR and conf.d root:stunnel 0750, stunnel.conf-sample and
+# 00-daemon.conf root:stunnel 0640 (root:wheel 0755 and 0644 in the official
+# port); pkg changes no configuration installed before: the rc script warns,
+# with the commands
 post-stage:
 	${RM} ${STAGEDIR}${PREFIX}/bin/stunnel3
-	@${SED} -i '' -e '/^bin\/stunnel3$$/d' ${TMPPLIST}
+	@${SED} -i '' -e '/^bin\/stunnel3$$/d' \
+		-e 's|^@dir etc/stunnel$$|@dir(root,${STUNNEL_GROUP},0750) etc/stunnel|' \
+		-e 's|^@dir etc/stunnel/conf\.d$$|@dir(root,${STUNNEL_GROUP},0750) etc/stunnel/conf.d|' \
+		-e 's|^etc/stunnel/stunnel\.conf-sample$$|@(root,${STUNNEL_GROUP},0640) etc/stunnel/stunnel.conf-sample|' \
+		-e 's|^etc/stunnel/conf\.d/00-daemon\.conf$$|@(root,${STUNNEL_GROUP},0640) etc/stunnel/conf.d/00-daemon.conf|' ${TMPPLIST}
+	@[ "$$(${GREP} -c -E '^@(dir)?\(root,${STUNNEL_GROUP},0(750|640)\) etc/stunnel' ${TMPPLIST})" = 4 ] || \
+		{ ${ECHO_MSG} "the plist of the official port: not the two directories and two files of etc/stunnel: $$(${GREP} 'etc/stunnel' ${TMPPLIST} | ${TR} '\n' ' ')"; ${FALSE}; }
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"

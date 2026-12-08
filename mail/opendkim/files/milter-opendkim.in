@@ -6,6 +6,13 @@
 # BEFORE: mail
 # KEYWORD: shutdown
 
+# The configuration is root's, read by the group of the milter (mailnull):
+# opendkim.conf of the package root:mailnull 640. opendkim reads it as root at
+# its start and again as milteropendkim_uid at a reload (SIGUSR1, the reload of
+# this script), with the files it names (keys, tables). A start says, as a
+# warning, when milteropendkim_uid can change the configuration, with the
+# commands that make it root's; it changes no owner itself.
+
 # Define these milteropendkim_* variables in one of these files:
 #	/etc/rc.conf
 #	/etc/rc.conf.local
@@ -86,8 +93,25 @@ dkim_get_pidfile()
 	fi
 }
 
+# dkim_owners: a warning when the user of OpenDKIM can change its configuration
+# (it owns one of these files or directories, or its group or everyone can
+# write one), with the commands that make them root's, read by its group; it
+# changes no owner itself
+dkim_owners()
+{
+	local _w _p _dd _ff
+	_w="$(/usr/bin/find -H "${milteropendkim_cfgfile#-x }" -maxdepth 0 ! -type l \( -user ${milteropendkim_uid%:*} -o -group ${milteropendkim_gid} -perm -g+w -o -perm -o+w \) -print 2>/dev/null | /usr/bin/sort -u)"
+	[ -n "${_w}" ] || return 0
+	_dd=""; _ff=""
+	for _p in ${_w}; do
+		if [ -d "${_p}" ]; then _dd="${_dd} ${_p}"; else _ff="${_ff} ${_p}"; fi
+	done
+	warn "${milteropendkim_uid%:*} can change the configuration of OpenDKIM, which only root is to change:${_dd}${_ff} - make it root's, read by the group ${milteropendkim_gid}: chown root:${milteropendkim_gid}${_dd}${_ff}${_dd:+ && chmod 750${_dd}}${_ff:+ && chmod 640${_ff}}"
+}
+
 dkim_prepcmd()
 {
+    dkim_owners
     dkim_cleansockets
     dkim_get_pidfile
     if [ ! -d "$(dirname "$pidfile")" ]; then
