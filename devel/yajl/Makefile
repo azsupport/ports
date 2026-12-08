@@ -3,6 +3,13 @@
 # YAJL 2.1.0, the JSON parser security/modsecurity3 reads request bodies with (aZ,
 # 03.12.2026: ModSecurity for www/nginx), with the fix of CVE-2023-33460 that the
 # official port has not (files/patch-src_yajl__tree.c, its head says from where).
+# Compiled by GCC 16 (USES=azgcc), the rule of the choice of the compiler (a C library that
+# gcc16 makes clearly faster: docs/compiler-choice/decision.md of azsupport/azsupport, aZ
+# 27.11.2026 08:43; for the ports that came after that measurement, aZ 08.12.2026 11:06):
+# lib-bench3 (the callbacks of ModSecurity on 8 MB of JSON in chunks of 64 KB, yajl_tree_parse,
+# yajl_gen, json_reformat), gcc16 against clang 23 faster by 7.4 %, 8.1 % and 10.4 % on three CPUs,
+# in 7 of 7 rounds each (lib-bench.yml 48043390030, 48046122546 and 48046127035). Its CMakeLists
+# gives GCC -fvisibility=hidden, as it did in the measurement.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	yajl
@@ -37,7 +44,7 @@ CFLAGS+=	-fPIE -fPIC
 LDFLAGS+=	-pie
 
 USE_LDCONFIG=	yes
-USES=		cmake cpe
+USES=		azgcc cmake cpe
 
 CPE_VENDOR=	yajl_project
 
