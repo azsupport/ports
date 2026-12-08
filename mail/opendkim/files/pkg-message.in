@@ -23,4 +23,17 @@ Note: milter sockets must be accessible from postfix/smtpd;
   using inet sockets might be preferred.
 EOM
 }
+{ type: upgrade
+  maximum_version: "2.10.3_26120707"
+  message: <<EOM
+The configuration of OpenDKIM is root's now, read by the group mailnull,
+as opendkim reads it again as mailnull at a reload: opendkim.conf
+root:mailnull 640 (it was root:wheel 644); pkg does not change the owners
+of a configuration installed before. A start warns while mailnull can
+change it; these commands make it root's:
+
+chown root:mailnull /usr/local/etc/mail/opendkim.conf
+chmod 640 /usr/local/etc/mail/opendkim.conf
+EOM
+}
 ]

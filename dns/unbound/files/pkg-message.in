@@ -14,4 +14,20 @@ env.spoof_warn 1000
 env.spoof_crit 100000
 EOM
 }
+{ type: upgrade
+  maximum_version: "1.26.2_26120707"
+  message: <<EOM
+The configuration of unbound is root's now, read by the group unbound, as
+unbound reads it again at a reload: unbound.conf root:unbound 640, its
+directory root:unbound 1770, where unbound writes root.key and its pid
+file, the sticky bit keeping the files of root from it (they were
+root:wheel 644 and unbound's); pkg does not change the owners of a
+configuration installed before. A start warns while unbound can change it;
+these commands make it root's:
+
+chown root:unbound /usr/local/etc/unbound /usr/local/etc/unbound/unbound.conf
+chmod 1770 /usr/local/etc/unbound
+chmod 640 /usr/local/etc/unbound/unbound.conf
+EOM
+}
 ]
