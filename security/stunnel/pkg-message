@@ -5,4 +5,18 @@
 Don't forget to check out the FAQ at http://www.stunnel.org/
 EOM
 }
+{ type: upgrade
+  maximum_version: "5.82_26120707,1"
+  message: <<EOM
+The configuration of stunnel is root's now, read by the group stunnel, as
+stunnel reads it, its certificates and keys again as stunnel at a reload:
+etc/stunnel and conf.d root:stunnel 750, their files root:stunnel 640
+(they were root:wheel 755 and 644); pkg does not change the owners of a
+configuration installed before. A start warns while stunnel can change it;
+these commands make it root's:
+
+chown -R root:stunnel /usr/local/etc/stunnel
+chmod -R u=rwX,g=rX,o= /usr/local/etc/stunnel
+EOM
+}
 ]
