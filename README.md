@@ -262,11 +262,11 @@ Names and origins as the ports, files at the paths of the ports:
   CVE-2011-1554).
 - `phpXY-swoole` and `phpXY-openswoole` can both be installed; the ini of openswoole is
   off (they define the same classes), its package message says how to switch.
-- `phpXY-imagick7` (or `phpXY-imagick6`) and `phpXY-gmagick` can both be installed, but must not be loaded into one
-  PHP (GraphicsMagick and ImageMagick have the same function names): the ini of gmagick is
-  off, and installing it makes the CLI profile gmagick (`/usr/local/etc/php74-gmagick`:
-  gmagick on, imagick off; `php74-profile gmagick script.php`), which stays when the
-  package is removed.
+- `phpXY-imagick7` (or `phpXY-imagick6`) and `phpXY-gmagick` can both be installed and loaded into one PHP,
+  in either order (08.12.2026: our GraphicsMagick exports every name with the prefix Gm, none of
+  ImageMagick, and imagick no longer refuses gmagick); the ini of gmagick is off by default, and
+  installing it makes the CLI profile gmagick (`/usr/local/etc/php74-gmagick`: gmagick on, imagick
+  off; `php74-profile gmagick script.php`), which stays when the package is removed.
 - Not built: the modules that need a library of the ports (enchant, imap, ldap, odbc,
   pdf, pdo_dblib, pdo_firebird, pdo_odbc, pdo_pgsql, pgsql, pspell, snmp).
 - A special build (a static PHP, the options of a server of its own) is not a port
