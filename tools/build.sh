@@ -203,7 +203,10 @@
 # (the screen lines as they come), logs/<category>_<port>.log, logs/chroots.log (the
 # catalogs and the official packages fetched at the start), pkg-repo.log, cc-path-check.txt
 # (tools/cc-path-check.sh on the packages built: the compilers of the build named in their
-# files, a line "compiler path:" each in the summary, the run fails); with AZSUPPORT_CONFIGURE_CHECK=1
+# files, a line "compiler path:" each in the summary, the run fails), olevel-check.txt
+# (tools/olevel-check.sh on the logs of the ports built: the -O of the lines of their compilers
+# against the -O of CFLAGS of the make.conf of the run, a note each in the summary; it reports
+# only); with AZSUPPORT_CONFIGURE_CHECK=1
 # configure-check.txt (each port with differences, the checks with their diagnostic,
 # then the others) and configure-check/ (a file per port, the two config.log files of
 # a port with differences).
@@ -476,6 +479,10 @@ export __MAKE_CONF
 AZBSD_BUILD=ports
 export AZBSD_BUILD
 cp "$work/make.conf" "$res/make.conf"
+# the -O of CFLAGS of the make.conf of the run (-O3), which tools/olevel-check.sh wants on every
+# line of a compiler in the log of a port built
+olevel="$(sed -n 's/^CFLAGS=//p' "$work/make.conf" | tr '\t' ' ' | tr ' ' '\n' | grep -E '^-O' | tail -n 1)"
+[ -n "$olevel" ] || olevel=-O3
 
 # --- helpers ---------------------------------------------------------------------------
 # key <origin>: the origin as a file name (lang/php74 -> lang_php74)
@@ -1292,6 +1299,7 @@ base_hash="$({ echo "freebsd-ports files $off_hash"; echo "cputype $cputype"; ec
 base_hash_old="$({ echo "freebsd-ports $ports_head"; echo "cputype $cputype"; echo "builder chroot"; cat "$top/tools/make.conf.in"; } | hin)"
 mkdir -p "$q/dhash" "$q/hash-old" "$q/dhash-old" "$q/hash-prev" "$q/dhash-prev" "$q/azcov" "$q/uncov" "$q/abifail" "$q/ccpath"
 : > "$res/cc-path-check.txt"
+: > "$res/olevel-check.txt"
 : > "$q/legacy"
 : > "$res/hashes.txt"
 : > "$q/deferred"
@@ -2225,6 +2233,19 @@ make_port() {
             grep '^FAIL ' "$q/ccp-$k" > "$q/ccpath/$k" || echo "FAIL $pn: tools/cc-path-check.sh exit $_ccr: $(tail -n 1 "$q/ccp-$k")" > "$q/ccpath/$k"
             note="$note; compiler path: $(grep -c . "$q/ccpath/$k") files of its packages name the compilers of the build (results/cc-path-check.txt): not into the repository"
         fi
+    fi
+    # the -O of the lines of the compilers in its log against the -O of CFLAGS (tools/olevel-check.sh;
+    # aZ 08.12.2026 11:07: «делай так окей»): a line each in results/olevel-check.txt and a note in
+    # the summary, OK, WARN (another -O, or none, on some of them) or not checked (no such lines:
+    # a quiet build, or no C and C++); it reports only, the packages go on
+    if [ -f "$top/tools/olevel-check.sh" ]; then
+        _ol="$(sh "$top/tools/olevel-check.sh" "${olevel:--O3}" "$pn" "$log" 2>&1 | head -n 1)"
+        echo "$_ol" >> "$res/olevel-check.txt"
+        case "$_ol" in
+            "OK $pn: "*) note="$note; ${_ol#"OK $pn: "}" ;;
+            "WARN $pn: "*) note="$note; -O: ${_ol#"WARN $pn: "} (results/olevel-check.txt)" ;;
+            *) note="$note; -O not checked: ${_ol#"UNCHECKED $pn: "}" ;;
+        esac
     fi
     # shellcheck disable=SC2046
     if _kb="$(krb_needs $(cat "$q/made-$k"))"; then
