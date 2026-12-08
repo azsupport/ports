@@ -1,6 +1,6 @@
 bin/mongod
 bin/mongos
-@sample etc/mongodb.conf.sample
+@sample(root,mongodb,640) etc/mongodb.conf.sample
 %%DOCSDIR%%/LICENSE-Community.txt
 %%DOCSDIR%%/MPL-2
 %%DOCSDIR%%/README

@@ -5,7 +5,7 @@ bin/named-journalprint
 %%LMDB%%bin/named-nzd2nzf
 @sample etc/mtree/BIND.chroot.dist.sample
 @sample etc/mtree/BIND.chroot.local.dist.sample
-@sample %%ETCDIR%%/named.conf.sample
+@sample(root,bind,640) %%ETCDIR%%/named.conf.sample
 %%ETCDIR%%/named.root
 %%ETCDIR%%/primary/empty.db
 %%ETCDIR%%/primary/localhost-forward.db
@@ -27,6 +27,7 @@ sbin/named
 sbin/rndc
 sbin/rndc-confgen
 sbin/tsig-keygen
+@dir(root,bind,750) %%ETCDIR%%
 @dir(bind,bind,) %%ETCDIR%%/dynamic
 @dir(bind,bind,) %%ETCDIR%%/secondary
 @dir(bind,bind,) %%ETCDIR%%/working

@@ -15,6 +15,17 @@
 # other packages of this tree) and no headers of the libraries of BIND (nothing
 # here builds against them); the rest as the official one: the rc script named,
 # /usr/local/etc/namedb with named.conf.sample, the user bind of the base system.
+# The configuration root's, read by the group bind (aZ, 08.12.2026 15:41:
+# «почему бы не делать рута владельцем, а группой юзера программы давать только
+# чтение?», as textproc/manticore): named reads it as root at its start and again
+# as bind at a reload (rndc reload; named drops root after the first load), so
+# ETCDIR root:bind 0750 (root:wheel 0755 until then; BIND.chroot.local.dist the
+# same for a chroot), named.conf.sample, and so the named.conf pkg makes of it,
+# root:bind 0640 (root:wheel 0644), and the rndc.key the rc script makes
+# root:bind 0640 (rndc-confgen -u bind: bind's until then); dynamic/, secondary/
+# and working/ stay bind's, named writes there. pkg changes no configuration
+# installed before: the rc script warns when bind can change any of it, with
+# the commands.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	bind
