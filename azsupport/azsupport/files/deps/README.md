@@ -15,10 +15,10 @@ whether the release file of a take line is the same from every source.
 | `libiconv-1.19.1` | `converters/libiconv/files` at the ports commit of `deps.conf` (libiconv 1.18) | `patch-include-iconv.h.in`: the context line `_LIBICONV_VERSION 0x0113` of 1.19 (it was `0x0112`); the other two as they are |
 
 A directory goes with its take line, once the port has the version.
-`libiconv-1.19.1` stays while its take line is commented out in `deps.conf`
-(04.11.2026: releases are taken before their port only for a vulnerability that
-touches us, or a bug we have; 22.11.2026: and a release of the major version we
-have that fixes a vulnerability): ready for a security release of libiconv 1.19.x.
+`libiconv-1.19.1` is that of the take line of libiconv 1.19.1 since 08.12.2026 (aZ, 08.12.2026
+17:49: every new release of the libraries of PHP taken, «обновляй все»); prepared on
+04.11.2026, when releases were taken before their port only for a vulnerability that
+touches us, or a bug we have.
 
 ## Fixes the port lacks
 
@@ -38,6 +38,6 @@ line brings a release with it (`freetype2-2.14.3.patch`: FreeType 2.15.0, 22.11.
 | `readline-8.3.6.patch` | the prompt with escape sequences in a single-byte locale after a recalled line that wrapped (readline83-004) | Kerin Millar, as [Gentoo](https://github.com/gentoo/gentoo/blob/master/sys-libs/readline/files/readline-8.3_p6-single-byte-prompt-reprint.patch) carries it (bug 984299); `shells/bash` carries it on its own readline |
 | `libde265-1.1.3.patch` | GHSA-gcwv-rhgp-4mpm: the conformance window of the SPS checked with a sum that could wrap, so the window libheif crops HEIC with reached beyond the picture; and the offsets of the window applied as bytes instead of samples to pictures of more than 8 bits | libde265 [`956cd8c`](https://github.com/strukturag/libde265/commit/956cd8c09ba9b368d711d23448588d04df7fb0ba) and [`4fb298e`](https://github.com/strukturag/libde265/commit/4fb298ec1af0686211dc2def73f4f41c2ce19ce5) (30.09.2026, after 1.1.3) |
 | `tidy-5.8.0.patch` | the attribute `type` of `<ol>` taken for one HTML5 does not allow: warned about by `tidy_parse_string()` and `tidy_repair_string()`, and dropped with `drop-proprietary-attributes` (tidy-html5 #1012) | tidy-html5 [`e411ad0`](https://github.com/htacg/tidy-html5/commit/e411ad0d2582471fe0961900b2789ee8b5b9cc4c) (no release after 5.8.0), as Gentoo carries it (bug 916074) |
-| `icu-76_1.patch` | the time zone data of ICU 76.1 is tz 2024b (the port does not update it): the offsets that changed since were wrong in `intl` of PHP and `Intl` of node (Paraguay, British Columbia, Alberta and Manitoba, Cuba, the new `America/Coyhaique`). Brought to tz 2026f as the ICU user guide documents it: `zoneinfo64`, `metaZones`, `timezoneTypes` and `windowsZones` of the time zone update of ICU, compiled by the `genrb` of the build over those it unpacks from the prebuilt data archive (the source tarball has no other data). With the metazones of CLDR 48, `Pacific/Honolulu` is named `GMT-10:00` (its metazone Hawaii has no names in the locale data of 76) | [icu-data](https://github.com/unicode-org/icu-data/tree/6eac2f4d349d9f4a0825103bb41845d8e5ab7add/tzdata/icunew/2026f/44) `tzdata/icunew/2026f/44` (29.10.2026); [Updating the Time Zone Data](https://unicode-org.github.io/icu/userguide/datetime/timezone/#updating-the-time-zone-data) |
+| `icu-79.1.patch` | the time zone data of ICU 79.1 is tz 2026e: there Cuba falls back to -05 on 2026-11-01, which it did not do (tz 2026f: -04 through 2027-11-07), in `intl` of PHP and `Intl` of node, and Brazil ends its daylight time of 1965 and 1966 at other hours. Brought to tz 2026f as the ICU user guide documents it: `zoneinfo64` of the time zone update of ICU, compiled by the `genrb` of the build over the one it unpacks from the prebuilt data archive (the source tarball has no other data); `metaZones`, `timezoneTypes` and `windowsZones` of that update are those of ICU 79.1 byte for byte. Until 08.12.2026 `icu-76_1.patch`: ICU 76.1 (tz 2024b) brought to 2026f with all four | [icu-data](https://github.com/unicode-org/icu-data/tree/6eac2f4d349d9f4a0825103bb41845d8e5ab7add/tzdata/icunew/2026f/44) `tzdata/icunew/2026f/44` (29.10.2026, the newest tz there on 08.12.2026); [Updating the Time Zone Data](https://unicode-org.github.io/icu/userguide/datetime/timezone/#updating-the-time-zone-data) |
 
 © [aZsupport.com](https://azsupport.com)
