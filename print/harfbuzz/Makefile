@@ -14,7 +14,7 @@ CATEGORIES=	print
 MASTER_SITES=	https://github.com/${PORTNAME}/${PORTNAME}/releases/download/${DISTVERSION}/
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	OpenType text shaping engine (of azsupport/ports)
+COMMENT=	OpenType text shaping engine
 WWW=		https://harfbuzz.github.io/ \
 		https://github.com/azsupport/ports
 

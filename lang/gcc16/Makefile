@@ -62,7 +62,7 @@ PKGNAMESUFFIX=	${SUFFIX}${GCC_PART:D-${GCC_PART}}
 DISTFILES=	${DISTNAME}${EXTRACT_SUFX} ${GCC_INFRA:S/$/:infra/}
 
 MAINTAINER=	github@azsupport.com
-COMMENT?=	GNU Compiler Collection 16, C and C++ (of azsupport/ports)
+COMMENT?=	GNU Compiler Collection 16, C and C++
 WWW=		https://gcc.gnu.org/ \
 		https://github.com/azsupport/ports
 

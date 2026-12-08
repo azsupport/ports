@@ -14,7 +14,7 @@ PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	security
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	FFI-based OpenSSL binding for OpenResty / ngx_lua (of azsupport/ports)
+COMMENT=	FFI-based OpenSSL binding for OpenResty / ngx_lua
 WWW=		https://github.com/fffonion/lua-resty-openssl \
 		https://github.com/azsupport/ports
 

@@ -52,7 +52,7 @@ CATEGORIES=	net
 MASTER_SITES=	https://github.com/3proxy/3proxy/releases/download/${DISTVERSION}/
 
 MAINTAINER=	github@azsupport.com
-COMMENT?=	Proxy servers set (support HTTP(S), FTP, SOCKS, POP3, TCP & UDP) (of azsupport/ports)
+COMMENT?=	Proxy servers set (support HTTP(S), FTP, SOCKS, POP3, TCP & UDP)
 WWW=		https://3proxy.org/ \
 		https://github.com/azsupport/ports
 

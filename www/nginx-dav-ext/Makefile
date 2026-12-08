@@ -6,7 +6,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 NGINX_AZ_MODULE=	dav-ext
-COMMENT=	WebDAV PROPFIND, OPTIONS, LOCK and UNLOCK for nginx (of azsupport/ports)
+COMMENT=	WebDAV PROPFIND, OPTIONS, LOCK and UNLOCK for nginx
 # The archive of the module (the distinfo here, www/nginx/Makefile):
 # nginx-dav-ext-module 3.0.1 of sysadmin-labs (01.11.2026), the maintained fork of arut
 # 3.0.0 (17.12.2018, the last of arut) that the official www/nginx-module-dav-ext takes:

@@ -20,7 +20,7 @@ CATEGORIES=	www
 MASTER_SITES=	https://github.com/aria2/aria2/releases/download/release-${PORTVERSION}/
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Yet another download tool (of azsupport/ports)
+COMMENT=	Yet another download tool
 WWW=		https://aria2.github.io/ \
 		https://github.com/aria2/aria2 \
 		https://github.com/azsupport/ports

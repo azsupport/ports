@@ -32,7 +32,7 @@ MASTER_SITES=	https://www.mirrorservice.org/sites/rsync.samba.org/src/ \
 		https://download.samba.org/pub/rsync/src/
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Network file distribution/synchronization utility (of azsupport/ports)
+COMMENT=	Network file distribution/synchronization utility
 WWW=		https://rsync.samba.org/ \
 		https://github.com/azsupport/ports
 

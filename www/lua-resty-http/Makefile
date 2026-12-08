@@ -36,7 +36,7 @@ PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	www
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Lua HTTP client cosocket driver for OpenResty / ngx_lua (of azsupport/ports)
+COMMENT=	Lua HTTP client cosocket driver for OpenResty / ngx_lua
 WWW=		https://github.com/ledgetech/lua-resty-http \
 		https://github.com/azsupport/ports
 

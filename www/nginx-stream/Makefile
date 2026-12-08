@@ -5,7 +5,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 NGINX_AZ_MODULE=	stream
-COMMENT=	Stream (TCP/UDP proxy) module for nginx (of azsupport/ports)
+COMMENT=	Stream (TCP/UDP proxy) module for nginx
 MASTERDIR=	${.CURDIR}/../nginx
 
 .include "${MASTERDIR}/Makefile"

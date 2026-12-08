@@ -30,9 +30,9 @@ PKGNAMESUFFIX=	920
 
 MAINTAINER=	github@azsupport.com
 .if defined(BIND_TOOLS_SLAVE)
-COMMENT=	Command line tools from BIND: delv, dig, host, nslookup... (of azsupport/ports)
+COMMENT=	Command line tools from BIND: delv, dig, host, nslookup...
 .else
-COMMENT=	BIND DNS suite with updated DNSSEC and DNS64 (of azsupport/ports)
+COMMENT=	BIND DNS suite with updated DNSSEC and DNS64
 .endif
 WWW=		https://www.isc.org/bind/ \
 		https://github.com/azsupport/ports

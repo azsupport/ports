@@ -14,7 +14,7 @@ PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	graphics
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Reference codec for the Ultra HDR format (of azsupport/ports)
+COMMENT=	Reference codec for the Ultra HDR format
 WWW=		https://developer.android.com/media/platform/hdr-image-format \
 		https://github.com/google/libultrahdr \
 		https://github.com/azsupport/ports

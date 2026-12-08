@@ -23,7 +23,7 @@ MASTER_SITES=	https://www.microchip.com/en-us/adaptec/
 DISTNAME=	arcconf_B${BUILD}
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Adaptec SCSI/SAS RAID administration tool (of azsupport/ports)
+COMMENT=	Adaptec SCSI/SAS RAID administration tool
 WWW=		https://www.microchip.com/en-us/adaptec/ \
 		https://github.com/azsupport/ports
 

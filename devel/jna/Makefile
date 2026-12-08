@@ -36,7 +36,7 @@ PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	devel java
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Java access to native shared libraries (of azsupport/ports)
+COMMENT=	Java access to native shared libraries
 WWW=		https://github.com/java-native-access/jna \
 		https://github.com/azsupport/ports
 

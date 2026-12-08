@@ -26,7 +26,7 @@ DISTFILES=	IPMITOOL_${PORTVERSION:S/./_/g}${EXTRACT_SUFX}:ipmi \
 EXTRACT_ONLY=	IPMITOOL_${PORTVERSION:S/./_/g}${EXTRACT_SUFX}
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	CLI to manage IPMI systems (of azsupport/ports)
+COMMENT=	CLI to manage IPMI systems
 WWW=		https://codeberg.org/IPMITool/ipmitool \
 		https://github.com/azsupport/ports
 

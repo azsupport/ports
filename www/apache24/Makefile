@@ -19,7 +19,7 @@ DISTNAME=	httpd-${PORTVERSION}
 DIST_SUBDIR=	apache24
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Version 2.4.x of Apache web server (of azsupport/ports)
+COMMENT=	Version 2.4.x of Apache web server
 WWW=		https://httpd.apache.org/ \
 		https://github.com/azsupport/ports
 

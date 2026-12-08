@@ -16,7 +16,7 @@ CATEGORIES=	databases
 MASTER_SITES=	http://www.memcached.org/files/
 
 MAINTAINER=	github@azsupport.com
-COMMENT?=	High-performance distributed memory object cache system (of azsupport/ports)
+COMMENT?=	High-performance distributed memory object cache system
 WWW=		https://memcached.org/ \
 		https://github.com/azsupport/ports
 

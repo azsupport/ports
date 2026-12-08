@@ -8,7 +8,7 @@
 
 PORTNAME=	postgresql
 
-COMMENT?=	PostgreSQL database client (of azsupport/ports)
+COMMENT?=	PostgreSQL database client
 
 MASTERDIR=	${.CURDIR}/../postgresql18-server
 

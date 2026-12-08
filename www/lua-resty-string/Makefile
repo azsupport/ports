@@ -13,7 +13,7 @@ PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	www
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	String utilities and common hash functions for ngx_lua (of azsupport/ports)
+COMMENT=	String utilities and common hash functions for ngx_lua
 WWW=		https://github.com/openresty/lua-resty-string \
 		https://github.com/azsupport/ports
 

@@ -229,7 +229,7 @@ DISTFILES+=	passenger-${NGINX_AZ_PASSENGER}.tar.gz:passenger
 .endif
 
 MAINTAINER=	github@azsupport.com
-COMMENT?=	Robust and small WWW server (of azsupport/ports)
+COMMENT?=	Robust and small WWW server
 WWW=		https://nginx.com/ \
 		https://github.com/azsupport/ports
 

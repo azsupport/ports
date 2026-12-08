@@ -42,7 +42,7 @@ CATEGORIES=	textproc
 DIST_SUBDIR=	manticore
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Columnar, secondary and vector libraries of Manticore Search ${MC_LINE} (of azsupport/ports)
+COMMENT=	Columnar, secondary and vector libraries of Manticore Search ${MC_LINE}
 WWW=		https://github.com/manticoresoftware/columnar \
 		https://github.com/azsupport/ports
 

@@ -3,7 +3,7 @@
 # the two clients.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-COMMENT=	PostgreSQL database client, with OpenSSL (of azsupport/ports)
+COMMENT=	PostgreSQL database client, with OpenSSL
 
 AZSUPPORT_PG_OPENSSL=	yes
 

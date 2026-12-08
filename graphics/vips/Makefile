@@ -37,7 +37,7 @@ CATEGORIES=	graphics
 MASTER_SITES=	https://github.com/libvips/libvips/releases/download/v${PORTVERSION}/
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Free image processing system (of azsupport/ports)
+COMMENT=	Free image processing system
 WWW=		https://www.libvips.org/ \
 		https://github.com/libvips/libvips \
 		https://github.com/azsupport/ports

@@ -101,7 +101,7 @@ DISTFILES=	${DISTNAME}${EXTRACT_SUFX} \
 EXTRACT_ONLY=	${DISTNAME}${EXTRACT_SUFX}
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	V8 JavaScript for client and server (of azsupport/ports)
+COMMENT=	V8 JavaScript for client and server
 WWW=		https://nodejs.org/ \
 		https://github.com/nodejs/node \
 		https://github.com/azsupport/ports

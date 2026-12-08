@@ -71,7 +71,7 @@ DISTFILES=	${DISTNAME}${EXTRACT_SUFX} \
 EXTRACT_ONLY=	${DISTNAME}${EXTRACT_SUFX}
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Node package manager (of azsupport/ports)
+COMMENT=	Node package manager
 WWW=		https://www.npmjs.com/package/npm \
 		https://docs.npmjs.com/ \
 		https://github.com/npm/cli \

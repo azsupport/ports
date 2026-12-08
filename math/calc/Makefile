@@ -14,7 +14,7 @@ DISTVERSIONPREFIX=	v
 CATEGORIES=	math
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Interactive CLI arbitrary-precision calculator (of azsupport/ports)
+COMMENT=	Interactive CLI arbitrary-precision calculator
 WWW=		https://github.com/lcn2/calc \
 		https://github.com/azsupport/ports
 

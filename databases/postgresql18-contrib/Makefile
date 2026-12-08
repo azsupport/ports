@@ -7,7 +7,7 @@
 PORTNAME=	postgresql
 CATEGORIES=	databases
 
-COMMENT?=	The contrib utilities from the PostgreSQL distribution (of azsupport/ports)
+COMMENT?=	The contrib utilities from the PostgreSQL distribution
 
 MASTERDIR=	${.CURDIR}/../postgresql18-server
 

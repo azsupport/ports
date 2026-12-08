@@ -79,7 +79,7 @@ EXTRA_PATCHES=	${.CURDIR}/files/00462-fix-pyssl_seterror-handling-ssl_error_sysc
 		${.CURDIR}/files/00502-cve-2026-103995.patch:-p1
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Interpreted object-oriented programming language (of azsupport/ports)
+COMMENT=	Interpreted object-oriented programming language
 WWW=		https://www.python.org/ \
 		https://github.com/azsupport/ports
 

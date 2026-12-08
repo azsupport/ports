@@ -26,7 +26,7 @@ CATEGORIES=	ftp net www
 MASTER_SITES=	https://curl.se/download/ \
 		https://github.com/curl/curl/releases/download/curl-${PORTVERSION:S|.|_|g}/
 
-COMMENT=	Command line tool and library for transferring data with URLs (of azsupport/ports)
+COMMENT=	Command line tool and library for transferring data with URLs
 WWW=		https://curl.se/ \
 		https://github.com/azsupport/ports
 

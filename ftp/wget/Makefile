@@ -17,7 +17,7 @@ CATEGORIES=	ftp www
 MASTER_SITES=	GNU
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Retrieve files from the Net via HTTP(S) and FTP (of azsupport/ports)
+COMMENT=	Retrieve files from the Net via HTTP(S) and FTP
 WWW=		https://www.gnu.org/s/wget/ \
 		https://github.com/azsupport/ports
 

@@ -30,7 +30,7 @@ EXTRACT_SUFX=	.phar
 DIST_SUBDIR=	${PORTNAME}-${PORTVERSION}
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Dependency Manager for PHP (of azsupport/ports)
+COMMENT=	Dependency Manager for PHP
 WWW=		https://getcomposer.org/ \
 		https://github.com/azsupport/ports
 

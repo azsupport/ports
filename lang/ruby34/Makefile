@@ -46,7 +46,7 @@ MASTER_SITES=	RUBY/${MASTER_SITE_SUBDIR_RUBY}
 DIST_SUBDIR=	ruby
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Object-oriented interpreted scripting language (of azsupport/ports)
+COMMENT=	Object-oriented interpreted scripting language
 WWW=		https://www.ruby-lang.org/en/ \
 		https://github.com/ruby/ruby \
 		https://github.com/azsupport/ports

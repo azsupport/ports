@@ -5,7 +5,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 NGINX_AZ_MODULE=	testcookie
-COMMENT=	Cookie challenge module for nginx (of azsupport/ports)
+COMMENT=	Cookie challenge module for nginx
 # The archive of the module (the distinfo here, www/nginx/Makefile):
 # testcookie at de7ca88 (14.11.2026), with the fixes of that day: two heap buffer
 # overflows (#87), a read past the query (#90), the request body discarded before the

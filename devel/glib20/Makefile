@@ -41,7 +41,7 @@ MASTER_SITES=	GNOME
 DIST_SUBDIR=	gnome
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Some useful routines of C programming (of azsupport/ports)
+COMMENT=	Some useful routines of C programming
 WWW=		https://www.gtk.org/ \
 		https://github.com/azsupport/ports
 

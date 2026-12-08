@@ -17,7 +17,7 @@ MASTER_SITES=	http://fcron.free.fr/archives/ \
 DISTNAME=	${PORTNAME}-${PORTVERSION}.src
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Periodic command scheduler (of azsupport/ports)
+COMMENT=	Periodic command scheduler
 WWW=		http://fcron.free.fr/ \
 		https://github.com/azsupport/ports
 

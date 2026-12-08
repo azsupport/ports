@@ -23,7 +23,7 @@ PKGNAMESUFFIX=	2-rust
 DISTFILES=	${DISTNAME}${EXTRACT_SUFX}
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Library for parsing and rendering SVG files (of azsupport/ports)
+COMMENT=	Library for parsing and rendering SVG files
 WWW=		https://gitlab.gnome.org/GNOME/librsvg \
 		https://github.com/azsupport/ports
 

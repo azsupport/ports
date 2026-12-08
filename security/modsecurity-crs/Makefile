@@ -17,7 +17,7 @@ MASTER_SITES=	https://github.com/coreruleset/coreruleset/releases/download/v${DI
 DISTNAME=	coreruleset-${DISTVERSION}-minimal
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	OWASP CRS, the Core Rule Set for ModSecurity (of azsupport/ports)
+COMMENT=	OWASP CRS, the Core Rule Set for ModSecurity
 WWW=		https://coreruleset.org/ \
 		https://github.com/coreruleset/coreruleset \
 		https://github.com/azsupport/ports

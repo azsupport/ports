@@ -29,7 +29,7 @@ MASTER_SITES:=	${MASTER_SITES:S|$|official/|}
 DIST_SUBDIR=	${PORTNAME}
 
 MAINTAINER=	github@azsupport.com
-COMMENT?=	Secure alternative to widely-used Sendmail (of azsupport/ports)
+COMMENT?=	Secure alternative to widely-used Sendmail
 WWW=		https://www.postfix.org/ \
 		https://github.com/azsupport/ports
 

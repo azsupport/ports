@@ -12,7 +12,7 @@ DISTVERSIONPREFIX=	v
 CATEGORIES=	devel
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	WASI syscall API built atop libuv (of azsupport/ports)
+COMMENT=	WASI syscall API built atop libuv
 WWW=		https://github.com/nodejs/uvwasi \
 		https://github.com/azsupport/ports
 

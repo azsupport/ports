@@ -17,7 +17,7 @@ CATEGORIES=	devel
 MASTER_SITES=	KERNEL_ORG/software/scm/git
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Distributed source code management tool (of azsupport/ports)
+COMMENT=	Distributed source code management tool
 WWW=		https://git-scm.com/ \
 		https://github.com/azsupport/ports
 

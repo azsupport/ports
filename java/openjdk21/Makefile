@@ -72,7 +72,7 @@ MASTER_SITES=	LOCAL/openjdk:boot
 DISTFILES=	${BOOTSTRAPJDKFILE}:boot
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Java Development Kit ${JDK_MAJOR_VERSION}, headless (of azsupport/ports)
+COMMENT=	Java Development Kit ${JDK_MAJOR_VERSION}, headless
 WWW=		https://openjdk.java.net/projects/jdk/21/ \
 		https://github.com/azsupport/ports
 

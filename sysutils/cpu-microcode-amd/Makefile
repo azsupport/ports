@@ -41,7 +41,7 @@ DISTFILES=	microcode_amd.bin?id=${_REV} \
 DIST_SUBDIR=	${PKGNAMEPREFIX}${PORTNAME}${PKGNAMESUFFIX}
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	AMD CPU microcode updates (of azsupport/ports)
+COMMENT=	AMD CPU microcode updates
 WWW=		https://github.com/azsupport/ports
 
 LICENSE=	EULA

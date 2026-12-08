@@ -5,7 +5,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 GCC_PART=	libs
-COMMENT=	Run-time libraries of GCC 16 (of azsupport/ports)
+COMMENT=	Run-time libraries of GCC 16
 MASTERDIR=	${.CURDIR}/../gcc16
 DESCR=		${.CURDIR}/pkg-descr
 PLIST=		${.CURDIR}/pkg-plist

@@ -22,7 +22,7 @@ PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	sysutils
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	This library provides emulation of a Trusted Platform Module (of azsupport/ports)
+COMMENT=	This library provides emulation of a Trusted Platform Module
 WWW=		https://github.com/stefanberger/libtpms
 
 LICENSE=	LIBTPMS

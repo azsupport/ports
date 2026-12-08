@@ -34,7 +34,7 @@ CATEGORIES=	dns
 MASTER_SITES=	https://www.nlnetlabs.nl/downloads/unbound/
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Validating, recursive, and caching DNS resolver (of azsupport/ports)
+COMMENT=	Validating, recursive, and caching DNS resolver
 WWW=		https://www.nlnetlabs.nl/projects/unbound \
 		https://github.com/azsupport/ports
 

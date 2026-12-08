@@ -36,7 +36,7 @@ PKGNAMESUFFIX=	${TBCLOAD_V:S/.//}
 DISTFILES=	tbcload-1.4-6.20061030cvs.el4.src.rpm
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Loader of the byte code of TclPro, version 1.4, for Tcl ${TBCLOAD_TCL} (of azsupport/ports)
+COMMENT=	Loader of the byte code of TclPro, version 1.4, for Tcl ${TBCLOAD_TCL}
 WWW=		https://sourceforge.net/projects/tclpro/
 
 LICENSE=	TclTk

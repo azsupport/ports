@@ -21,7 +21,7 @@ PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	www
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Simple FastCGI wrapper for CGI scripts (of azsupport/ports)
+COMMENT=	Simple FastCGI wrapper for CGI scripts
 WWW=		https://github.com/gnosek/fcgiwrap
 
 LICENSE=	MIT

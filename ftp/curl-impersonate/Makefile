@@ -76,7 +76,7 @@ DIST_SUBDIR=	${PORTNAME}
 EXTRACT_ONLY=	${DISTNAME}${EXTRACT_SUFX}
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Curl with impersonation (of azsupport/ports)
+COMMENT=	Curl with impersonation
 WWW=		https://curl-impersonate.readthedocs.io/en/latest/ \
 		https://github.com/lexiforest/curl-impersonate \
 		https://github.com/azsupport/ports

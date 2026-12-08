@@ -18,7 +18,7 @@ DISTFILES=
 DIST_SUBDIR=	mongosh
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	MongoDB Shell on Node.js 24 (of azsupport/ports)
+COMMENT=	MongoDB Shell on Node.js 24
 WWW=		https://www.mongodb.com/docs/mongodb-shell/ \
 		https://github.com/mongodb-js/mongosh \
 		https://github.com/azsupport/ports

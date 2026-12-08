@@ -5,7 +5,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 NGINX_AZ_MODULE=	vod
-COMMENT=	VOD packager module for nginx (of azsupport/ports)
+COMMENT=	VOD packager module for nginx
 # The archive of the module (the distinfo here, www/nginx/Makefile):
 # nginx-vod-module 1.11.3 of dio-az (30.11.2026), the maintained fork of kaltura that the
 # official www/nginx-devel takes for its option VOD: the line v1.x, not main. 1.11.3

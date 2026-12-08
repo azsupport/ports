@@ -21,7 +21,7 @@ MASTER_SITES=	GNOME
 DIST_SUBDIR=	gnome
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Layout and rendering of international text (of azsupport/ports)
+COMMENT=	Layout and rendering of international text
 WWW=		https://www.gtk.org/docs/architecture/pango \
 		https://github.com/azsupport/ports
 

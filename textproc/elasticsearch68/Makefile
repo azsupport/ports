@@ -105,7 +105,7 @@ MASTER_SITES=	https://artifacts.elastic.co/downloads/${PORTNAME}/
 PKGNAMESUFFIX=	68
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Full-text search engine for Java (of azsupport/ports)
+COMMENT=	Full-text search engine for Java
 WWW=		https://www.elastic.co/ \
 		https://github.com/azsupport/ports
 

@@ -14,7 +14,7 @@ PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	databases
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	MongoDB Database Tools (of azsupport/ports)
+COMMENT=	MongoDB Database Tools
 WWW=		https://www.mongodb.com/docs/database-tools/ \
 		https://github.com/azsupport/ports
 

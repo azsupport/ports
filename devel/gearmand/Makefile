@@ -44,7 +44,7 @@ DISTNAME=	gearmand-${DISTVERSION}
 DISTINFO_FILE=	${MASTERDIR}/distinfo
 
 MAINTAINER=	github@azsupport.com
-COMMENT?=	Gearman job server (of azsupport/ports)
+COMMENT?=	Gearman job server
 WWW=		https://gearman.org/ \
 		https://github.com/gearman/gearmand \
 		https://github.com/azsupport/ports

@@ -21,7 +21,7 @@ MASTER_SITES=	https://github.com/owasp-modsecurity/ModSecurity/releases/download
 PKGNAMESUFFIX=	3
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Intrusion detection and prevention engine (of azsupport/ports)
+COMMENT=	Intrusion detection and prevention engine
 WWW=		https://www.modsecurity.org/
 
 LICENSE=	APACHE20
