@@ -26,6 +26,15 @@ the link current and starts YouTrack, which upgrades its databases as it
 starts; the version before stays in its directory. There is no way back for
 the databases but that copy.
 
+The data of a YouTrack before 2026.3 (the volumes conf, data and backups of
+its Docker installation) go into /var/db/youtrack, owned by the user
+youtrack; then youtrack fetch and youtrack upgrade: it copies them, tells
+YouTrack that there is a backup, and YouTrack moves its configuration and
+upgrades its databases as it starts. Versions before 2026.3 do not run here
+(their image has another layout). A backup of YouTrack goes back with
+youtrack restore <archive>, the service stopped, into an empty
+/var/db/youtrack.
+
 On FreeBSD the text recognition of images is off (Tesseract of JavaCPP is
 built for Linux and Windows only), and the JavaScript of workflows runs in the
 interpreter of GraalJS. Java: youtrack_java (default %%JAVA_HOME%%).
