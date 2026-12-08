@@ -32,6 +32,24 @@ Stop the service before this package replaces the official one: this rc script
 keeps its pid file in /var/run/opensearch_dashboards/, the official one in
 /var/run/opensearch_dashboards.pid (if that one still runs:
 kill `cat /var/run/opensearch_dashboards.pid`).
+
+The configuration is root's, read by the group www, the user OpenSearch
+Dashboards runs as: %%ETCDIR%% root:www 750, opensearch_dashboards.yml and
+node.options in it root:www 640, so that OpenSearch Dashboards reads it
+(at its start and at a reload) and cannot change it. A start warns when
+www can change any of it, with the commands that make it root's.
+EOM
+}
+{ type: upgrade
+  maximum_version: "2.19.7_26120900"
+  message: <<EOM
+The configuration of OpenSearch Dashboards is root's now, read by the
+group www (it was root:wheel, readable by everyone); pkg does not change
+the owners of a configuration installed before. A start warns while
+OpenSearch Dashboards can change any of it; these commands make it root's:
+
+chown -R root:www %%ETCDIR%%
+chmod -R u=rwX,g=rX,o= %%ETCDIR%%
 EOM
 }
 ]

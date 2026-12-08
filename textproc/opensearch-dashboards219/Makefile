@@ -141,6 +141,16 @@
 # joi, ajv, uuid, cookie, aws-sdk, bn.js, @babel/runtime, json-2-csv 5 of
 # reporting, the jsdom, dompurify, ws and form-data of the assistant); those of the
 # browser are compiled into the bundles.
+# The configuration is root's, read by the group of OpenSearch Dashboards, www (aZ,
+# 08.12.2026 15:41: «почему бы не делать рута владельцем, а группой юзера
+# программы давать только чтение?», as textproc/manticore): ETCDIR root:www
+# 0750, the samples of opensearch_dashboards.yml and node.options, and so the configuration pkg makes of
+# them, root:www 0640 (root:wheel 0755 and 0644 until then). OpenSearch Dashboards
+# reads its configuration as www at its start and again at a reload (SIGHUP
+# of the rc script, after newsyslog: bootstrap.ts of its core), and stops when
+# it cannot. pkg changes neither a configuration installed before nor its
+# directory: the rc script warns when www can change any of it, with the
+# commands that make it root's, and pkg-message has them.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	opensearch-dashboards
@@ -291,8 +301,9 @@ post-install:
 		"$$(echo ${n:C/:.*//:R} | ${SED} 's/.*-//')" ] || \
 		{ ${ECHO_MSG} "${n:C/^[^:]*://}: not the version of ${n:C/:.*//}"; ${FALSE}; }
 .endfor
-	${ECHO} "@sample ${ETCDIR}/opensearch_dashboards.yml.sample" >> ${TMPPLIST}
-	${ECHO} "@sample ${ETCDIR}/node.options.sample" >> ${TMPPLIST}
+	${ECHO} "@sample(root,${WWWGRP},640) ${ETCDIR}/opensearch_dashboards.yml.sample" >> ${TMPPLIST}
+	${ECHO} "@dir(root,${WWWGRP},0750) ${ETCDIR}" >> ${TMPPLIST}
+	${ECHO} "@sample(root,${WWWGRP},640) ${ETCDIR}/node.options.sample" >> ${TMPPLIST}
 	${ECHO} "@sample etc/newsyslog.conf.d/opensearch_dashboards.conf.sample" >> ${TMPPLIST}
 	${FIND} -s ${STAGEDIR}${WWWDIR} -not -type d | ${SORT} | \
 		${SED} -e 's#^${STAGEDIR}${PREFIX}/##' >> ${TMPPLIST}

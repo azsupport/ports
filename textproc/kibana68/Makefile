@@ -63,6 +63,16 @@
 # service kibana, its user and group, the paths of its configuration, data, plugins,
 # log and pid are those of before (MOVED; a server renames its package in the
 # database of pkg: README.md, "A server with elasticsearch6 or kibana6").
+# The configuration is root's, read by the group of Kibana, www (aZ,
+# 08.12.2026 15:41: «почему бы не делать рута владельцем, а группой юзера
+# программы давать только чтение?», as textproc/manticore): ETCDIR root:www
+# 0750, the samples of kibana.yml, and so the configuration pkg makes of
+# them, root:www 0640 (root:wheel 0755 and 0644 until then). Kibana
+# reads its configuration as www at its start and again at a reload (SIGHUP
+# of the rc script, after newsyslog: bootstrap.ts of its core), and stops when
+# it cannot. pkg changes neither a configuration installed before nor its
+# directory: the rc script warns when www can change any of it, with the
+# commands that make it root's, and pkg-message has them.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	kibana
@@ -257,7 +267,8 @@ post-install:
 		${GREP} .; then ${ECHO_MSG} "these files must not be in the package"; ${FALSE}; fi
 	@[ "$$(cd ${STAGEDIR}${WWWDIR} && ${FIND} . -name '*.node')" = ./node_modules/re2/build/Release/re2.node ] || \
 		{ ${ECHO_MSG} "native modules other than ours of re2 in the package"; ${FALSE}; }
-	${ECHO} "@sample ${ETCDIR}/kibana.yml.sample" >> ${TMPPLIST}
+	${ECHO} "@sample(root,${WWWGRP},640) ${ETCDIR}/kibana.yml.sample" >> ${TMPPLIST}
+	${ECHO} "@dir(root,${WWWGRP},0750) ${ETCDIR}" >> ${TMPPLIST}
 	${FIND} -s ${STAGEDIR}${WWWDIR} -not -type d | ${SORT} | \
 		${SED} -e 's#^${STAGEDIR}${PREFIX}/##' >> ${TMPPLIST}
 	${ECHO} "@dir(www,www) ${WWWDIR}/data" >> ${TMPPLIST}

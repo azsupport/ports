@@ -118,4 +118,19 @@ enforce_statfs = 1
 for the jail running opensearch instance.
 EOM
 }
+{ type: upgrade
+  maximum_version: "2.19.8_26120900"
+  message: <<EOM
+The configuration of OpenSearch is root's now, read by the group
+opensearch (it was opensearch:opensearch); pkg does not change the owners
+of a configuration installed before. A start warns while OpenSearch can
+change any of it; these commands make it root's (the same for the
+directory of each profile):
+
+chown -R root:opensearch %%ETCDIR%%
+chmod -R u=rwX,g=rX,o= %%ETCDIR%%
+
+The rc script makes and upgrades the keystore as root before each start.
+EOM
+}
 ]

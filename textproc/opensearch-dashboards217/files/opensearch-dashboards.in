@@ -25,6 +25,13 @@
 # plugin): a configuration with a setting of it (%%OSD_CONFIG_OUT%%) is refused at
 # the start, as OpenSearch Dashboards would stop at its start on it ("Unknown
 # configuration key(s)").
+#
+# The configuration is root's, read by the group of OpenSearch Dashboards (www):
+# %%ETCDIR%% root:www 750, opensearch_dashboards.yml and node.options in it
+# root:www 640. OpenSearch Dashboards reads its configuration again at a reload
+# (SIGHUP, after newsyslog), and stops when it cannot. A start says, as a
+# warning, what of it the user of OpenSearch Dashboards can change, with the
+# commands that make it root's; it changes no owner itself.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 . /etc/rc.subr
@@ -65,6 +72,26 @@ command="/usr/sbin/daemon"
 # --no-warnings --max-http-header-size=65536 as bin/opensearch-dashboards has them
 command_args="-f ${opensearch_dashboards_syslog_output_flags} -p ${pidfile} /usr/bin/env NODE_ENV=production ${opensearch_dashboards_env} ${procname} --no-warnings --max-http-header-size=65536 %%WWWDIR%%/src/cli/dist serve --config ${opensearch_dashboards_config} --log-file ${opensearch_dashboards_log} ${opensearch_dashboards_args}"
 
+# opensearch_dashboards_owners: a warning when the user of OpenSearch Dashboards can change its
+# configuration (the directory of the configuration, the configuration and the
+# files of the package beside it: it owns one, or its group or everyone can
+# write one), with the commands that make them root's, read by its group; pkg
+# leaves the owners of a configuration installed before as they are, and so
+# does this script
+opensearch_dashboards_owners()
+{
+	local _d _w _n _p _dd _ff
+	_d="$(dirname "${opensearch_dashboards_config}")"
+	_w="$(/usr/bin/find -H "${_d}" "${opensearch_dashboards_config}" "${_d}/node.options" "${_d}/opensearch_dashboards.keystore" -maxdepth 0 ! -type l \( -user "${opensearch_dashboards_user}" -o -group "${opensearch_dashboards_group}" -perm -g+w -o -perm -o+w \) -print 2>/dev/null)"
+	[ -n "${_w}" ] || return 0
+	_dd=""; _ff=""
+	for _p in ${_w}; do
+		if [ -d "${_p}" ]; then _dd="${_dd} ${_p}"; else _ff="${_ff} ${_p}"; fi
+	done
+	_n="$(echo "${_w}" | /usr/bin/wc -l | /usr/bin/tr -d ' ')"
+	warn "the user ${opensearch_dashboards_user} can change ${_n} files and directories of its configuration, which only root is to change:${_dd}${_ff} - make them root's, read by the group ${opensearch_dashboards_group}: chown root:${opensearch_dashboards_group}${_dd}${_ff}${_dd:+ && chmod 750${_dd}}${_ff:+ && chmod 640${_ff}}"
+}
+
 opensearch_dashboards_precmd()
 {
 	local _re _set _options
@@ -86,6 +113,8 @@ opensearch_dashboards_precmd()
 	if [ ! -f ${opensearch_dashboards_log} ]; then
 		install -o ${opensearch_dashboards_user} -g ${opensearch_dashboards_group} -m 640 /dev/null ${opensearch_dashboards_log}
 	fi
+
+	opensearch_dashboards_owners
 
 	_options="$(dirname ${opensearch_dashboards_config})/node.options"
 	if [ -f "${_options}" ]; then

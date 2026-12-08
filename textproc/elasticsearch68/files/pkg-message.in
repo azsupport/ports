@@ -104,4 +104,19 @@ removes it when it came as a dependency and nothing else needs it
 (pkg delete openjdk17 when it was installed by hand).
 EOM
 }
+{ type: upgrade
+  maximum_version: "6.8.23_26120900"
+  message: <<EOM
+The configuration of Elasticsearch is root's now, read by the group
+elasticsearch (it was elasticsearch:elasticsearch); pkg does not change
+the owners of a configuration installed before. A start warns while
+Elasticsearch can change any of it; these commands make it root's (the
+same for the directory of each profile):
+
+chown -R root:elasticsearch %%ETCDIR%%
+chmod -R u=rwX,g=rX,o= %%ETCDIR%%
+
+The rc script makes and upgrades the keystore as root before each start.
+EOM
+}
 ]
