@@ -22,6 +22,12 @@
 # mongod_config (str):	 Default to "%%PREFIX%%/etc/mongodb.conf"
 #                        Path to config file
 #
+# The configuration is root's, read by the group of mongod: mongodb.conf of
+# the package root:mongodb 640, so that mongod reads it and cannot change it.
+# A start says, as a warning, when the user of mongod can change its
+# configuration or the directory it is in, with the commands that make it
+# root's; it changes no owner itself.
+#
 
 . /etc/rc.subr
 
@@ -48,8 +54,24 @@ mongod_create_dbpath()
         [ $? -eq 0 ] && chown -R ${mongod_user}:${mongod_group} ${mongod_dbpath}
 }
 
+# mongod_owners: a warning when the user of mongod can change its configuration
+# (mongod_config and its directory: it owns one, or its group or everyone can
+# write one), with the commands that make them root's, read by its group
+mongod_owners()
+{
+	local _w _p _dd _ff
+	_w="$(/usr/bin/find -H "$(dirname "${mongod_config}")" "${mongod_config}" -maxdepth 0 ! -type l \( -user "${mongod_user}" -o -group "${mongod_group}" -perm -g+w -o -perm -o+w \) -print 2>/dev/null)"
+	[ -n "${_w}" ] || return 0
+	_dd=""; _ff=""
+	for _p in ${_w}; do
+		if [ -d "${_p}" ]; then _dd="${_dd} ${_p}"; else _ff="${_ff} ${_p}"; fi
+	done
+	warn "the user ${mongod_user} can change its configuration, which only root is to change:${_dd}${_ff} - make it root's, read by the group ${mongod_group}: ${_ff:+chown root:${mongod_group}${_ff} && chmod 640${_ff}}${_dd:+${_ff:+ && }chown root:wheel${_dd} && chmod 755${_dd}}"
+}
+
 mongod_prestart()
 {
+	mongod_owners
         if [ ! -d ${mongod_dbpath} ]; then
                 mongod_create_dbpath || return 1
         fi

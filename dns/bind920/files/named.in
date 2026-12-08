@@ -23,6 +23,13 @@
 # named_auto_forward (str):	    Set up forwarders from /etc/resolv.conf
 # named_auto_forward_only (str):    Do "forward only" instead of "forward first"
 #
+# The configuration is root's, read by the group of named_uid (bind): the
+# directory of named.conf root:bind 750, named.conf and rndc.key root:bind 640;
+# named reads it at its start as root and again at a reload (rndc reload) as
+# named_uid. A start makes rndc.key so when there is none, and says, as a
+# warning, what of the configuration named_uid can change, with the commands
+# that make it root's; it changes no owner itself.
+#
 
 . /etc/rc.subr
 
@@ -309,6 +316,35 @@ rndc()
 	${_named_program_root}/sbin/rndc ${rndc_flags} "$@"
 }
 
+# named_rndc_key: a new rndc.key, root:<group of named_uid> 640
+named_rndc_key()
+{
+	${_named_program_root}/sbin/rndc-confgen -a -b256 \
+	    -c ${_named_confdir}/rndc.key &&
+	    chown root:$(id -gn ${named_uid}) ${_named_confdir}/rndc.key &&
+	    chmod 640 ${_named_confdir}/rndc.key
+}
+
+# named_owners: a warning when named_uid can change the configuration of named,
+# which named reads at its start as root and again at a reload (rndc reload) as
+# named_uid: the directory of named.conf and what is in it but dynamic/,
+# secondary/ and working/, where named writes (named_uid owns one, or its group
+# or everyone can write one), with the commands that make them root's, read by
+# its group; it changes no owner itself
+named_owners()
+{
+	local _g _w _p _dd _ff
+	_g="$(id -gn ${named_uid} 2>/dev/null)"
+	[ -n "${_g}" ] && [ "${named_uid}" != root ] || return 0
+	_w="$(find -H ${_named_confdir} \( -path ${_named_confdir}/dynamic -o -path ${_named_confdir}/secondary -o -path ${_named_confdir}/working \) -prune -o ! -type l \( -user ${named_uid} -o -group ${_g} -perm -g+w -o -perm -o+w \) -print 2>/dev/null)"
+	[ -n "${_w}" ] || return 0
+	_dd=""; _ff=""
+	for _p in ${_w}; do
+		if [ -d "${_p}" ]; then _dd="${_dd} ${_p}"; else _ff="${_ff} ${_p}"; fi
+	done
+	warn "${named_uid} can change the configuration of named, which only root is to change (dynamic zones go into ${_named_confdir}/dynamic):${_dd}${_ff} - make it root's, read by the group ${_g}: chown root:${_g}${_dd}${_ff}${_dd:+ && chmod 750${_dd}}${_ff:+ && chmod 640${_ff}}"
+}
+
 named_prestart()
 {
 	# Is the user using a sandbox?
@@ -354,10 +390,12 @@ named_prestart()
 
 	local line nsip firstns
 
-	# Create an rndc.key file for the user if none exists
+	named_owners
+
+	# Create an rndc.key file for the user if none exists: root's, read by
+	# the group of named_uid (named reads it again at a reload)
 	#
-	confgen_command="${_named_program_root}/sbin/rndc-confgen -a -b256 -u ${named_uid} \
-	    -c ${_named_confdir}/rndc.key"
+	confgen_command="named_rndc_key"
 	if [ -s "${_named_confdir}/rndc.conf" ]; then
 		unset confgen_command
 	fi
