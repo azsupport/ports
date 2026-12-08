@@ -93,11 +93,18 @@ else
 	fi
 fi
 
-# tmpfs(5)
+# tmpfs(5). The master process (root) creates the temp directories in it and
+# chowns them to the worker user by path on every start and reload: owned by that
+# user, a worker could put a symlink in their place and get any file chowned to
+# it (CVE-2016-1247). So it belongs to root, as pkg(8) creates it; one made by
+# this script for the worker user before goes back to root.
 nginx_checktmpdir()
 {
 	if [ ! -d ${_tmpprefix} ] ; then
-		install -d -o %%WWWOWN%% -g %%WWWGRP%% -m 755 ${_tmpprefix}
+		install -d -o root -g wheel -m 755 ${_tmpprefix}
+	elif [ ! -L ${_tmpprefix} ] && \
+	    [ "$(stat -f %Su ${_tmpprefix})" = "%%WWWOWN%%" ] ; then
+		chown root:wheel ${_tmpprefix}
 	fi
 }
 
