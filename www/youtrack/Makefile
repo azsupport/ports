@@ -3,13 +3,18 @@
 # JetBrains on FreeBSD. JetBrains ships it as a Docker image alone since 2025.2
 # (jetbrains/youtrack; the last ZIP is 2025.1.148120, the last JAR 2022.3.65379). Its
 # application, /opt/youtrack of the image (Jetty, Hub and YouTrack, the database Xodus,
-# the start script of Gradle), is Java and runs as it is on the OpenJDK of FreeBSD.
+# the start script of Gradle), is Java and runs as it is on the OpenJDK of FreeBSD:
+# 2026.3.21046 in a jail, started by the command youtrack of this port, on our
+# java/openjdk21 and on the official openjdk25: the setup without the wizard, a token of
+# the Hub API, a project, an issue, a workflow in JavaScript (its comment on the issue), a
+# backup, a restart, the issue and the workflow again; no ERROR in the logs, up in 50 to
+# 60 s, 2.6 to 2.8 GB of memory on 21, 3.1 to 3.3 GB on 25.
 # The package has no file of JetBrains: the YouTrack Server License Agreement (3(e)(vi))
 # lets no one hand YouTrack to others. What it has:
 # - the command youtrack (files/youtrack.sh.in; /bin/sh, curl and the base tools): fetch
 #   takes a version from Docker Hub on the server itself (the newest tag by default; the
-#   layers of the amd64 image that copy into /opt/youtrack, their sha256 checked against
-#   their digests, unpacked as they are into ${PREFIX}/youtrack/<version>), upgrade
+#   layers of the amd64 image whose step copies into /opt/youtrack, their sha256 checked
+#   against their digests, unpacked as they are into ${PREFIX}/youtrack/<version>), upgrade
 #   switches to it (the service stopped, conf and data copied to
 #   /var/db/youtrack/upgrade-backups, the link ${PREFIX}/youtrack/current,
 #   JETBRAINS_YOUTRACK_UPGRADE_BACKUP_CONFIRMED from a version before 2026.3, the service
@@ -17,16 +22,19 @@
 #   the copy), versions lists them, restore runs the restore of the image, run starts
 #   YouTrack as the entrypoint of the image does;
 # - the rc script youtrack: daemon(8) as the user youtrack (UID and GID 3001: files/UIDs and
-#   files/GIDs, after the 3000 of net-im/rocketchat89), its Java in youtrack_java (default
-#   our java/openjdk21: the image runs on Java 21, Amazon Corretto), conf, data, backups in
-#   /var/db/youtrack, the logs in /var/log/youtrack.
+#   files/GIDs, after the 3000 of net-im/rocketchat89), its Java in youtrack_java (our
+#   java/openjdk21 by default: the image runs on Java 21, Amazon Corretto; the official
+#   openjdk25 takes some 0.5 GB more and gives GraalJS nothing on FreeBSD), conf, data,
+#   backups in /var/db/youtrack, the logs in /var/log/youtrack.
 # The name has no version: the port follows YouTrack by itself (aZ, 08.12.2026 01:02:
 # «порт называем www/youtrack раз он будет у нас поддерживать обновления сам»).
 # On FreeBSD: the text recognition of images is off (Tesseract of JavaCPP is built for
-# Linux and Windows only), so is the native CatBoost (Linux, Windows, macOS); GraalJS
-# runs the JavaScript of workflows in the interpreter of Truffle (no TruffleAttach and no
-# polyglot isolate for FreeBSD) with -Dpolyglot.engine.userResourceCache, which it wants on
-# a platform it does not know.
+# Linux and Windows only), so is the native CatBoost (Linux, Windows, macOS). GraalJS runs
+# the JavaScript of workflows in the interpreter of Truffle: there is no TruffleAttach for
+# FreeBSD (no runtime compilation, on Java 25 neither) and no polyglot isolate, which the
+# workflows do without; it needs -Dpolyglot.engine.userResourceCache on a platform it does
+# not know, else YouTrack does not start (its agent of Grazie builds an engine at start):
+# youtrack run gives it.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	youtrack
