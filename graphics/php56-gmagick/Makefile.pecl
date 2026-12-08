@@ -17,8 +17,11 @@ GH_TAGNAME=	6ce19e06ec3ac70e2246846244d6a4dbb939b744
 # graphics/pecl-gmagick of 57eddb3fa57f (1.1.7RC3, for PHP 5.6): GraphicsMagick
 # of the overlay in ${AZSUPPORT_PREFIX} (its libraries and GraphicsMagick-config,
 # which config.m4 runs), not LIB_DEPENDS of the port; not its DEPRECATED and
-# EXPIRATION_DATE. Not with imagick in one PHP: its ini comes off, and the CLI
-# profile gmagick has it on and imagick off (aZ).
+# EXPIRATION_DATE. With imagick in one PHP too, since 08.12.2026: the
+# GraphicsMagick of the overlay exports every name with the prefix Gm
+# (graphics/GraphicsMagick), and imagick no longer refuses gmagick (the patches of
+# php56-imagick7). Its ini still comes off, and the CLI profile gmagick has it on
+# and imagick off (aZ, 08.11.2026).
 COMMENT=	Provides a wrapper to the GraphicsMagick library
 WWW=		https://pecl.php.net/package/gmagick
 
@@ -31,14 +34,14 @@ RUN_DEPENDS+=	${AZSUPPORT_GMAGICK_DEP}
 CONFIGURE_ARGS+=--with-gmagick=${AZSUPPORT_PREFIX}
 
 AZSUPPORT_PROFILE=	${PREFIX}/etc/php${PHP_VER}-gmagick
-AZSUPPORT_INI_OFF=	"Off: imagick and gmagick must not be loaded into one PHP" \
-		"(GraphicsMagick and ImageMagick have the same function names):" \
-		"gmagick is on in the CLI profile gmagick, ${AZSUPPORT_PROFILE}" \
-		"(pkg info -D ${PKGBASE})."
-AZSUPPORT_MSG=		"imagick and gmagick must not be loaded into one PHP: GraphicsMagick" \
-		"and ImageMagick have the same MagickWand function names, so one" \
-		"module could call the library of the other. One of the two per" \
-		"php.ini or profile, so ${AZSUPPORT_INI}" \
+AZSUPPORT_INI_OFF=	"From php${PHP_VER}. Distributed by aZsupport.com, https://azsupport.com" \
+		"Off by default: gmagick is on in the CLI profile gmagick," \
+		"${AZSUPPORT_PROFILE} (pkg info -D ${PKGBASE})." \
+		"It loads next to imagick too: remove the ';' below to load it here."
+AZSUPPORT_MSG=		"gmagick and imagick can be loaded into one PHP: the libraries of" \
+		"the package GraphicsMagick export every name with the prefix Gm," \
+		"none of ImageMagick, so neither module calls the library of the" \
+		"other. Off by default: ${AZSUPPORT_INI}" \
 		"comes with its line commented out, and the CLI profile gmagick," \
 		"${AZSUPPORT_PROFILE}, has gmagick on and imagick off, with" \
 		"the other modules of ${AZSUPPORT_INI:H} (it follows them; made at the" \
@@ -47,9 +50,8 @@ AZSUPPORT_MSG=		"imagick and gmagick must not be loaded into one PHP: GraphicsMa
 		"  php${PHP_VER}-profile gmagick script.php" \
 		"The profile stays when ${PKGBASE} is removed; to remove it:" \
 		"  rm -r ${AZSUPPORT_PROFILE}" \
-		"To load gmagick in ${AZSUPPORT_INI:H} instead of imagick:" \
-		"comment out the line of imagick in ext-*-imagick.ini there, remove" \
-		"the ';' before extension=gmagick.so in ${AZSUPPORT_INI:T}, then" \
-		"restart php${PHP_VER}_fpm or Apache."
+		"To load gmagick in ${AZSUPPORT_INI:H}, next to imagick or" \
+		"without it: remove the ';' before extension=gmagick.so in" \
+		"${AZSUPPORT_INI:T}, then restart php${PHP_VER}_fpm or Apache."
 AZSUPPORT_MSG_REMOVE=	"The CLI profile gmagick, ${AZSUPPORT_PROFILE}, stays; to" \
 		"remove it: rm -r ${AZSUPPORT_PROFILE}"

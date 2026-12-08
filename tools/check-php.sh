@@ -574,7 +574,7 @@ while read -r p; do
     case " $nnok " in *" $nn "*) ;; *) why="priority $nn, not $(echo "$nnok" | sed 's/ / or /');" ;; esac
     if [ -z "$want" ]; then
         case "$mod" in
-            gmagick) because="imagick and gmagick must not be loaded into one PHP" ;;
+            gmagick) because="gmagick is off by default, on in its CLI profile" ;;
             *) because="swoole and openswoole define the same classes" ;;
         esac
         [ -z "$act" ] || why="$why its line is on ($act), it must be off ($because);"

@@ -259,10 +259,11 @@ pkg install -r azsupport php84 php84-fpm nginx
   CVE-2011-0764, CVE-2011-1552, CVE-2011-1553, CVE-2011-1554).
 - `phpXY-swoole` и `phpXY-openswoole` ставятся оба; ini у openswoole выключен (у них
   одни и те же классы), его сообщение пакета говорит, как переключить.
-- `phpXY-imagick7` (или `phpXY-imagick6`) и `phpXY-gmagick` ставятся оба, но в один PHP их грузить нельзя (у
-  GraphicsMagick и ImageMagick одинаковые имена функций): ini у gmagick выключен, а при
-  установке создаётся CLI-профиль gmagick (`/usr/local/etc/php74-gmagick`: gmagick включён,
-  imagick выключен; `php74-profile gmagick script.php`); при удалении пакета профиль остаётся.
+- `phpXY-imagick7` (или `phpXY-imagick6`) и `phpXY-gmagick` ставятся оба и грузятся в один PHP в любом порядке
+  (08.12.2026: наш GraphicsMagick экспортирует все имена с префиксом Gm, ни одного имени ImageMagick, а imagick
+  больше не отказывается грузиться после gmagick); ini у gmagick по умолчанию выключен, а при установке
+  создаётся CLI-профиль gmagick (`/usr/local/etc/php74-gmagick`: gmagick включён, imagick выключен;
+  `php74-profile gmagick script.php`); при удалении пакета профиль остаётся.
 - Не собираются: модули, которым нужна библиотека портов (enchant, imap, ldap, odbc,
   pdf, pdo_dblib, pdo_firebird, pdo_odbc, pdo_pgsql, pgsql, pspell, snmp).
 - Особая сборка (статический PHP, опции конкретного сервера) — не порт здесь: её делает
