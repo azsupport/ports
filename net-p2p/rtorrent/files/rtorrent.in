@@ -61,8 +61,25 @@ required_files="${command} ${procname}"
 
 start_precmd="${name}_start_precmd"
 
+# rtorrent_owners: a warning when the user of rtorrent can change its configuration
+# (it owns one of these files or directories, or its group or everyone can
+# write one), with the commands that make them root's, read by its group; it
+# changes no owner itself
+rtorrent_owners()
+{
+	local _w _p _dd _ff
+	_w="$(/usr/bin/find -H "$(dirname "${rtorrent_config}")" "${rtorrent_config}" -maxdepth 0 ! -type l \( -user ${rtorrent_user} -o -group ${rtorrent_group} -perm -g+w -o -perm -o+w \) -print 2>/dev/null | /usr/bin/sort -u)"
+	[ -n "${_w}" ] || return 0
+	_dd=""; _ff=""
+	for _p in ${_w}; do
+		if [ -d "${_p}" ]; then _dd="${_dd} ${_p}"; else _ff="${_ff} ${_p}"; fi
+	done
+	warn "${rtorrent_user} can change the configuration of rtorrent, which only root is to change:${_dd}${_ff} - make it root's, read by the group ${rtorrent_group}: chown root:${rtorrent_group}${_dd}${_ff}${_dd:+ && chmod 750${_dd}}${_ff:+ && chmod 640${_ff}}"
+}
+
 rtorrent_start_precmd()
 {
+	[ -z "${rtorrent_config}" ] || rtorrent_owners
 	# create the file pid, and directory, with correct permissions
 	if [ ! -d ${rtorrent_run_dir} ]; then
 		install -d -o ${rtorrent_user} -g ${rtorrent_group} ${rtorrent_run_dir}

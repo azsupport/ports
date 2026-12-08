@@ -23,4 +23,18 @@ WITH_SENDMAIL_PORT=	yes
 # stay those of the official port (PATCHDIR)
 FILESDIR=	${.CURDIR}/files
 
+# the configuration root's, read by the group of the milter (aZ, 08.12.2026 15:41:
+# «почему бы не делать рута владельцем, а группой юзера программы давать только
+# чтение?», as textproc/manticore): opendkim reads it as root at its start and
+# again as milteropendkim_uid, mailnull, at a reload (SIGUSR1 of the rc script:
+# dkimf_sighandler and dkimf_config_reload of opendkim/opendkim.c of 2.10.3, after
+# its setuid), so opendkim.conf.sample, and so the opendkim.conf pkg makes of it,
+# root:mailnull 0640 (root:wheel 0644 in the official port): the plist of the
+# official port changed after generate-plist, as security/stunnel does; pkg
+# changes no configuration installed before: the rc script warns, with the
+# commands
+post-stage:
+	@${SED} -i '' -e 's|^@sample etc/mail/opendkim\.conf\.sample$$|@sample(root,mailnull,640) etc/mail/opendkim.conf.sample|' ${TMPPLIST}
+	@${GREP} -q -x '@sample(root,mailnull,640) etc/mail/opendkim.conf.sample' ${TMPPLIST} || \
+		{ ${ECHO_MSG} "the plist of the official port: no @sample etc/mail/opendkim.conf.sample"; ${FALSE}; }
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
