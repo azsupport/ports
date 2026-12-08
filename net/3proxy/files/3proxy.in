@@ -6,6 +6,12 @@
 # BEFORE: LOGIN
 # KEYWORD: shutdown
 
+# 3proxy runs as root until setgid and setuid of its configuration (setgid 548 and
+# setuid 548: the group and the user 3proxy of the package), and opens its log again
+# after that (/var/log/3proxy of 3proxy). The configuration root:wheel 600: 3proxy reads
+# it as root at its start; with monitor it reads it again as the user of setuid when it
+# changes: root:3proxy 640. A start warns when it is not so, with the commands.
+
 # Define these threeproxy_* variables in one of these files:
 #	/etc/rc.conf
 #	/etc/rc.conf.local
@@ -23,5 +29,26 @@ rcvar=threeproxy_enable
 command="%%PREFIX%%/bin/3proxy"
 
 load_rc_config $name
+
+start_precmd="threeproxy_owners"
+
+# threeproxy_owners: a warning when the configuration (the first of threeproxy_flags) is not
+# root:wheel 600, or, when it has monitor (3proxy reads it again, as the user of setuid,
+# when it changes), not root:3proxy 640, with the commands; it changes no owner itself
+threeproxy_owners()
+{
+	local _c _a _w _x _y
+	_c="${threeproxy_flags%% *}"
+	[ -f "${_c}" ] || return 0
+	_a="$(/usr/bin/stat -f '%Su:%Sg %Lp' "${_c}")"
+	if /usr/bin/grep -q -E '^[[:space:]]*monitor[[:space:]]' "${_c}"; then
+		_w="root:3proxy 640"; _y="it has monitor: 3proxy reads it again, as the user of setuid, when it changes"
+		_x="chown root:3proxy ${_c} && chmod 640 ${_c}"
+	else
+		_w="root:wheel 600"; _y="3proxy reads it as root alone, at its start"
+		_x="chown root:wheel ${_c} && chmod 600 ${_c}"
+	fi
+	[ "${_a}" = "${_w}" ] || warn "${_c} is ${_a}, not ${_w} (${_y}): ${_x}"
+}
 
 run_rc_command "$1"
