@@ -38,6 +38,11 @@ accept="application/vnd.oci.image.index.v1+json,application/vnd.docker.distribut
 say() { echo "youtrack: $*"; }
 die() { echo "youtrack: $*" >&2; exit 1; }
 
+# curl of the ports and the tools of the base system, whatever PATH the caller has (cron, env -i)
+PATH="${PATH:+${PATH}:}/sbin:/bin:/usr/sbin:/usr/bin:%%LOCALBASE%%/sbin:%%LOCALBASE%%/bin"
+export PATH
+command -v curl > /dev/null 2>&1 || die "no curl (ftp/curl)"
+
 # a version is three numbers: 2026.3.21046
 isversion() {
 	case "$1" in
