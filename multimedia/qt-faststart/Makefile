@@ -21,7 +21,7 @@ MASTER_SITES=	https://ffmpeg.org/releases/
 DISTNAME=	ffmpeg-${DISTVERSION}
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Move the moov atom of MP4 and MOV files to the front (of azsupport/ports)
+COMMENT=	Move the moov atom of MP4 and MOV files to the front
 WWW=		https://ffmpeg.org/ \
 		https://github.com/azsupport/ports
 

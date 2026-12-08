@@ -36,7 +36,7 @@ PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	mail
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Local mail delivery agent (of azsupport/ports)
+COMMENT=	Local mail delivery agent
 WWW=		https://github.com/BuGlessRB/procmail \
 		https://github.com/azsupport/ports
 

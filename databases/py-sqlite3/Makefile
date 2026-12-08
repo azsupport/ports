@@ -21,7 +21,7 @@ DISTNAME=	Python-${DISTVERSION}
 DIST_SUBDIR=	python
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Standard Python binding to the SQLite3 library (Python ${PYTHON_VER}) (of azsupport/ports)
+COMMENT=	Standard Python binding to the SQLite3 library (Python ${PYTHON_VER})
 WWW=		https://docs.python.org/3/library/sqlite3.html \
 		https://github.com/azsupport/ports
 

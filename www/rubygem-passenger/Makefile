@@ -22,7 +22,7 @@ MASTER_SITES=	RG \
 		https://github.com/phusion/passenger/releases/download/release-${PORTVERSION}/
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Modules for running Ruby on Rails and Rack applications (of azsupport/ports)
+COMMENT=	Modules for running Ruby on Rails and Rack applications
 WWW=		https://www.phusionpassenger.com/ \
 		https://github.com/phusion/passenger \
 		https://github.com/azsupport/ports

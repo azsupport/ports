@@ -5,7 +5,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 NGINX_AZ_MODULE=	vts
-COMMENT=	Virtual host traffic status module for nginx (of azsupport/ports)
+COMMENT=	Virtual host traffic status module for nginx
 # The archive of the module (the distinfo here, www/nginx/Makefile):
 # VTS at 128ccd2 (10.11.2026), not at c382342 (24.05.2025) as the official
 # www/nginx-devel: its fixes since, among them the overCounts of the cache zones in the

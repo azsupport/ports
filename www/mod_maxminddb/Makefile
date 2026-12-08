@@ -16,7 +16,7 @@ PKGNAMEPREFIX=	apache24-
 CONFLICTS_INSTALL=	ap24-mod_maxminddb
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	MaxMind DB Apache Module (of azsupport/ports)
+COMMENT=	MaxMind DB Apache Module
 WWW=		https://github.com/maxmind/mod_maxminddb \
 		https://github.com/azsupport/ports
 

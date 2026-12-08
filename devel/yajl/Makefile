@@ -19,7 +19,7 @@ PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	devel
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Portable JSON parsing and serialization library in ANSI C (of azsupport/ports)
+COMMENT=	Portable JSON parsing and serialization library in ANSI C
 WWW=		http://lloyd.github.com/yajl/
 
 LICENSE=	ISCL

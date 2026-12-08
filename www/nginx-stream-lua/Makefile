@@ -4,7 +4,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 NGINX_AZ_MODULE=	stream-lua
-COMMENT=	Stream Lua module (on LuaJIT) for nginx (of azsupport/ports)
+COMMENT=	Stream Lua module (on LuaJIT) for nginx
 # The archives of ndk and stream-lua-nginx-module (the distinfo here, www/nginx/Makefile):
 # those of OpenResty 1.31.9.1 (22.11.2026), as those of www/nginx-lua (aZ, 04.12.2026 01:27:
 # «я вот думаю что lua* порты надо самим обновлять как ффмпег и имеджмегик»);

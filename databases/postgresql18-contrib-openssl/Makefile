@@ -4,7 +4,7 @@
 # postgresql18-client-openssl; one of the two.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-COMMENT=	The contrib utilities from the PostgreSQL distribution, with OpenSSL (of azsupport/ports)
+COMMENT=	The contrib utilities from the PostgreSQL distribution, with OpenSSL
 
 AZSUPPORT_PG_OPENSSL=	yes
 

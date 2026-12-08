@@ -23,7 +23,7 @@ PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	devel www
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	WHATWG-compliant and fast URL parser (of azsupport/ports)
+COMMENT=	WHATWG-compliant and fast URL parser
 WWW=		https://ada-url.com/ \
 		https://github.com/azsupport/ports
 

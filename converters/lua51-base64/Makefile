@@ -13,7 +13,7 @@ CATEGORIES=	converters
 PKGNAMEPREFIX=	lua51-
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Base64 encoding and decoding in pure Lua (of azsupport/ports)
+COMMENT=	Base64 encoding and decoding in pure Lua
 WWW=		https://github.com/iskolbin/lbase64 \
 		https://github.com/azsupport/ports
 

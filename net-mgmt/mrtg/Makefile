@@ -28,7 +28,7 @@ MASTER_SITES=	https://github.com/oetiker/${PORTNAME}/releases/download/v${DISTVE
 		https://oss.oetiker.ch/${PORTNAME}/pub/
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Multi-router traffic grapher (of azsupport/ports)
+COMMENT=	Multi-router traffic grapher
 WWW=		https://oss.oetiker.ch/mrtg/ \
 		https://github.com/azsupport/ports
 

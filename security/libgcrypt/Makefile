@@ -31,7 +31,7 @@ CATEGORIES=	security
 MASTER_SITES=	GNUPG
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	General purpose cryptographic library based on the code from GnuPG (of azsupport/ports)
+COMMENT=	General purpose cryptographic library based on the code from GnuPG
 WWW=		https://www.gnupg.org/software/libgcrypt/index.html
 
 LICENSE=	GPLv2+ LGPL21+

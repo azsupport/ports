@@ -6,7 +6,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PKGNAMESUFFIX=	-openssl
-COMMENT=	Proxy servers set (support HTTP(S), FTP, SOCKS, POP3, TCP & UDP), with TLS (of azsupport/ports)
+COMMENT=	Proxy servers set (support HTTP(S), FTP, SOCKS, POP3, TCP & UDP), with TLS
 
 MASTERDIR=	${.CURDIR}/../3proxy
 

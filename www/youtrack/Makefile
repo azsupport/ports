@@ -44,7 +44,7 @@ CATEGORIES=	www devel java
 DISTFILES=	# none
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Fetch, upgrade and run YouTrack Server of JetBrains (of azsupport/ports)
+COMMENT=	Fetch, upgrade and run YouTrack Server of JetBrains
 WWW=		https://www.jetbrains.com/youtrack/ \
 		https://github.com/azsupport/ports
 

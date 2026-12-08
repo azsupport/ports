@@ -6,7 +6,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 NGINX_AZ_MODULE=	modsecurity3
-COMMENT=	ModSecurity 3 module for nginx (of azsupport/ports)
+COMMENT=	ModSecurity 3 module for nginx
 # The archive of the module (the distinfo here, www/nginx/Makefile):
 # ModSecurity-nginx at 80e8c64 (07.12.2026), its master, not at b7cf44e (26.09.2026) as
 # the official www/nginx-module-modsecurity3: the fixes since, an intervention of the

@@ -4,7 +4,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 NGINX_AZ_MODULE=	lua
-COMMENT=	Lua module (ndk and lua-nginx-module on LuaJIT) for nginx (of azsupport/ports)
+COMMENT=	Lua module (ndk and lua-nginx-module on LuaJIT) for nginx
 # The archives of ndk and lua-nginx-module (the distinfo here, www/nginx/Makefile): those of
 # OpenResty 1.31.9.1 (22.11.2026), the set of its newest release with the lua-resty-core and
 # LuaJIT of this tree, updated by us, not after the official www/nginx-module-ndk and -lua

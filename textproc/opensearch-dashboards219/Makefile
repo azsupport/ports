@@ -156,7 +156,7 @@ DISTFILES=	${DISTNAME}${EXTRACT_SUFX} \
 EXTRACT_ONLY=	${DISTNAME}${EXTRACT_SUFX}
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Visualization dashboards for OpenSearch (of azsupport/ports)
+COMMENT=	Visualization dashboards for OpenSearch
 WWW=		https://opensearch.org \
 		https://github.com/azsupport/ports
 

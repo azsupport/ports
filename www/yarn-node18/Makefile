@@ -18,7 +18,7 @@ MASTER_SITES=	https://yarnpkg.com/downloads/${PORTVERSION}/
 PKGNAMEPREFIX=	node18-
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Package manager for node, alternative to npm (of azsupport/ports)
+COMMENT=	Package manager for node, alternative to npm
 WWW=		https://classic.yarnpkg.com/ \
 		https://github.com/azsupport/ports
 

@@ -22,7 +22,7 @@ CATEGORIES=	lang tcl
 PKGNAMEPREFIX=	tcl${TBCLOAD_TCL:S/.//}-
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Loader of the byte code of TclPro for Tcl ${TBCLOAD_TCL} (of azsupport/ports)
+COMMENT=	Loader of the byte code of TclPro for Tcl ${TBCLOAD_TCL}
 WWW=		https://github.com/ActiveState/teapot/tree/master/lib/tbcload
 
 LICENSE=	TclTk

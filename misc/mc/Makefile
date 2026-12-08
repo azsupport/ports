@@ -26,7 +26,7 @@ CATEGORIES=	misc shells
 # the distfiles are those of the official ports (their make fetch in post-fetch)
 DISTFILES=
 
-COMMENT=	Midnight Commander, a free Norton Commander clone (of azsupport/ports)
+COMMENT=	Midnight Commander, a free Norton Commander clone
 WWW=		https://midnight-commander.org/ \
 		https://github.com/azsupport/ports
 

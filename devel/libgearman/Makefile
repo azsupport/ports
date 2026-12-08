@@ -6,7 +6,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	libgearman
-COMMENT=	Gearman client library and tools (of azsupport/ports)
+COMMENT=	Gearman client library and tools
 
 MASTERDIR=	${.CURDIR}/../gearmand
 PLIST=		${.CURDIR}/pkg-plist

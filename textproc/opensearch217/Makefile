@@ -146,7 +146,7 @@ MASTER_SITES=	https://artifacts.opensearch.org/releases/bundle/${PORTNAME}/${DIS
 PKGNAMESUFFIX=	217
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Full-text search engine for Java (of azsupport/ports)
+COMMENT=	Full-text search engine for Java
 WWW=		https://opensearch.org/ \
 		https://github.com/azsupport/ports
 

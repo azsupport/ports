@@ -24,7 +24,7 @@ CATEGORIES=	mail
 MASTER_SITES=	https://dovecot.org/releases/2.3/
 
 MAINTAINER=	github@azsupport.com
-COMMENT?=	Secure, fast and powerful IMAP and POP3 server (of azsupport/ports)
+COMMENT?=	Secure, fast and powerful IMAP and POP3 server
 WWW=		https://www.dovecot.org/ \
 		https://github.com/azsupport/ports
 

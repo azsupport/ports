@@ -20,7 +20,7 @@ MASTER_SITES=	https://registry.npmjs.org/${PORTNAME}/-/
 PKGNAMEPREFIX=	node18-
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Bridge between Node projects and their package managers (of azsupport/ports)
+COMMENT=	Bridge between Node projects and their package managers
 WWW=		https://github.com/nodejs/corepack \
 		https://github.com/azsupport/ports
 

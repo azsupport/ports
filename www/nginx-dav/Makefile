@@ -6,7 +6,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 NGINX_AZ_MODULE=	dav
-COMMENT=	WebDAV module of nginx for nginx (of azsupport/ports)
+COMMENT=	WebDAV module of nginx for nginx
 MASTERDIR=	${.CURDIR}/../nginx
 
 .include "${MASTERDIR}/Makefile"

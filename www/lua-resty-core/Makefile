@@ -16,7 +16,7 @@ CATEGORIES=	www
 
 MAINTAINER=	github@azsupport.com
 # This port must be kept in sync with the Lua modules of www/nginx
-COMMENT=	New FFI-based Lua API for OpenResty NGINX Lua modules (of azsupport/ports)
+COMMENT=	New FFI-based Lua API for OpenResty NGINX Lua modules
 WWW=		https://github.com/openresty/lua-resty-core \
 		https://github.com/azsupport/ports
 

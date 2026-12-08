@@ -16,7 +16,7 @@ MASTER_SITES=	PYPI
 PKGNAMEPREFIX=	${PYTHON_PKGNAMEPREFIX}
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Tool for installing and managing Python packages (of azsupport/ports)
+COMMENT=	Tool for installing and managing Python packages
 WWW=		https://pip.pypa.io/en/latest/ \
 		https://github.com/azsupport/ports
 

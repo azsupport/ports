@@ -77,7 +77,7 @@ CATEGORIES=	textproc
 DIST_SUBDIR=	manticore
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Manticore Search ${PKGNAMESUFFIX}, full-text search server (of azsupport/ports)
+COMMENT=	Manticore Search ${PKGNAMESUFFIX}, full-text search server
 WWW=		https://manticoresearch.com/ \
 		https://github.com/manticoresoftware/manticoresearch \
 		https://github.com/azsupport/ports

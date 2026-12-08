@@ -51,7 +51,7 @@ DISTNAME=	${PORTNAME}
 DIST_SUBDIR=	${PORTNAME}/${AZSUPPORT_UPSTREAM_VERSION}
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Command-line program for downloading videos from various platforms (of azsupport/ports)
+COMMENT=	Command-line program for downloading videos from various platforms
 WWW=		https://github.com/yt-dlp/yt-dlp \
 		https://github.com/azsupport/ports
 

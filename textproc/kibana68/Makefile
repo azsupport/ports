@@ -80,7 +80,7 @@ DISTFILES=	${DISTNAME}${EXTRACT_SUFX} \
 EXTRACT_ONLY=	${DISTNAME}${EXTRACT_SUFX}
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Browser based analytics and search interface to Elasticsearch (of azsupport/ports)
+COMMENT=	Browser based analytics and search interface to Elasticsearch
 WWW=		https://www.elastic.co/kibana \
 		https://github.com/azsupport/ports
 

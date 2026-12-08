@@ -4,7 +4,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PKGNAMESUFFIX=	-openssl
-COMMENT=	High-performance distributed memory object cache system, with TLS (of azsupport/ports)
+COMMENT=	High-performance distributed memory object cache system, with TLS
 
 MASTERDIR=	${.CURDIR}/../memcached
 

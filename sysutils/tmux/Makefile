@@ -16,7 +16,7 @@ CATEGORIES=	sysutils
 MASTER_SITES=	https://github.com/tmux/tmux/releases/download/${DISTVERSION}/
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Terminal Multiplexer (of azsupport/ports)
+COMMENT=	Terminal Multiplexer
 WWW=		https://tmux.github.io/ \
 		https://github.com/azsupport/ports
 
