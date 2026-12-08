@@ -74,6 +74,18 @@ service opensearch console
 
 runs it on the terminal.
 
+The configuration is root's, read by the group opensearch: %%ETCDIR%%
+and the directories in it root:opensearch 750, its files root:opensearch
+640, so that OpenSearch reads it and cannot change it. Its keystore
+(opensearch.keystore) is made and upgraded by the rc script as root before
+each start, root:opensearch 640. pkg changes neither a configuration
+installed before nor its directory (opensearch:opensearch in the packages
+before this one): a start warns when OpenSearch can change any of it, and
+these commands make it root's (the same for the directory of each profile):
+
+chown -R root:opensearch %%ETCDIR%%
+chmod -R u=rwX,g=rX,o= %%ETCDIR%%
+
 When running within a jail, it's highly advisable to set:
 
 enforce_statfs = 1
