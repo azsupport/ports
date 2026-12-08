@@ -259,11 +259,12 @@ pkg install -r azsupport php84 php84-fpm nginx
   CVE-2011-0764, CVE-2011-1552, CVE-2011-1553, CVE-2011-1554).
 - `phpXY-swoole` и `phpXY-openswoole` ставятся оба; ini у openswoole выключен (у них
   одни и те же классы), его сообщение пакета говорит, как переключить.
-- `phpXY-imagick7` (или `phpXY-imagick6`) и `phpXY-gmagick` ставятся оба и грузятся в один PHP в любом порядке
-  (08.12.2026: наш GraphicsMagick экспортирует все имена с префиксом Gm, ни одного имени ImageMagick, а imagick
-  больше не отказывается грузиться после gmagick); ini у gmagick по умолчанию выключен, а при установке
-  создаётся CLI-профиль gmagick (`/usr/local/etc/php74-gmagick`: gmagick включён, imagick выключен;
-  `php74-profile gmagick script.php`); при удалении пакета профиль остаётся.
+- `phpXY-imagick7` (или `phpXY-imagick6`) и `phpXY-gmagick` ставятся оба и оба включены в одном PHP
+  (08.12.2026: наш GraphicsMagick экспортирует все имена с префиксом Gm, ни одного имени ImageMagick, imagick
+  больше не отказывается грузиться после gmagick, а тесты phpt каждого модуля дают те же результаты и с другим
+  модулем, в любом порядке); при установке gmagick создаётся и CLI-профиль gmagick
+  (`/usr/local/etc/php74-gmagick`: gmagick включён, imagick выключен; `php74-profile gmagick script.php`) для
+  скриптов, что запускаются с ним; при удалении пакета профиль остаётся.
 - Не собираются: модули, которым нужна библиотека портов (enchant, imap, ldap, odbc,
   pdf, pdo_dblib, pdo_firebird, pdo_odbc, pdo_pgsql, pgsql, pspell, snmp).
 - Особая сборка (статический PHP, опции конкретного сервера) — не порт здесь: её делает
@@ -805,7 +806,7 @@ pkg install -r azsupport php84 php84-fpm nginx
   в исходники форка (aZ, 10.11.2026).
 - **Порты модулей** `phpXY-<модуль>` (59 на версию, у 7.4 — 61, у 8.5 — 58): имена без «pecl», origin как у официальных
   портов или наши (`graphics/php74-gd`, `databases/php74-redis`), ini
-  `ext-NN-<модуль>.ini`, у openswoole и gmagick выключен.
+  `ext-NN-<модуль>.ini`, у openswoole выключен.
 - **Компилятор PHP** (все версии, aZ 09.11.2026): ядра, модули Apache и модули собирает
   GCC 16 из портов (`lang/gcc16`), только как зависимость сборки: ни одному файлу не нужна
   библиотека GCC (`-static-libgcc`, путь поиска библиотек только `/usr/local/azsupport/lib`).

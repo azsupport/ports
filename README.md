@@ -262,11 +262,12 @@ Names and origins as the ports, files at the paths of the ports:
   CVE-2011-1554).
 - `phpXY-swoole` and `phpXY-openswoole` can both be installed; the ini of openswoole is
   off (they define the same classes), its package message says how to switch.
-- `phpXY-imagick7` (or `phpXY-imagick6`) and `phpXY-gmagick` can both be installed and loaded into one PHP,
-  in either order (08.12.2026: our GraphicsMagick exports every name with the prefix Gm, none of
-  ImageMagick, and imagick no longer refuses gmagick); the ini of gmagick is off by default, and
-  installing it makes the CLI profile gmagick (`/usr/local/etc/php74-gmagick`: gmagick on, imagick
-  off; `php74-profile gmagick script.php`), which stays when the package is removed.
+- `phpXY-imagick7` (or `phpXY-imagick6`) and `phpXY-gmagick` can both be installed and are both on in
+  one PHP (08.12.2026: our GraphicsMagick exports every name with the prefix Gm, none of ImageMagick,
+  imagick no longer refuses gmagick, and the phpt tests of each module give the same results with the
+  other loaded, in either order); installing gmagick also makes the CLI profile gmagick
+  (`/usr/local/etc/php74-gmagick`: gmagick on, imagick off; `php74-profile gmagick script.php`) for
+  the scripts that run with it, which stays when the package is removed.
 - Not built: the modules that need a library of the ports (enchant, imap, ldap, odbc,
   pdf, pdo_dblib, pdo_firebird, pdo_odbc, pdo_pgsql, pgsql, pspell, snmp).
 - A special build (a static PHP, the options of a server of its own) is not a port
@@ -863,8 +864,7 @@ Names and origins as the ports, files at the paths of the ports:
   `devel/pcre`), not the one the fork bundles (aZ, 10.11.2026).
 - **The module ports** `phpXY-<module>` (59 per version, 61 for 7.4, 58 for 8.5): the names without
   "pecl", the origins as the official ports or ours (`graphics/php74-gd`,
-  `databases/php74-redis`), the ini `ext-NN-<module>.ini`, those of openswoole and
-  gmagick off.
+  `databases/php74-redis`), the ini `ext-NN-<module>.ini`, that of openswoole off.
 - **The compiler of PHP** (every version, aZ 09.11.2026): GCC 16 of the ports
   (`lang/gcc16`) builds the cores, the Apache modules and the modules, a build dependency
   only: no file needs a library of GCC (`-static-libgcc`, the run path `/usr/local/azsupport/lib`

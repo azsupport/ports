@@ -3,9 +3,9 @@ GraphicsMagick of the package GraphicsMagick in /usr/local/azsupport.
 
 PECL gmagick for php74 of azsupport/ports, built from the archive of
 its commit on GitHub (vitoc/gmagick) with the patches of the port:
-lib/php/20190902/gmagick.so. It loads next to imagick in one PHP: the
-libraries of GraphicsMagick export every name with the prefix Gm, none
-of ImageMagick. Off by default: its ini in etc/php74/conf.d comes with
-its line commented out, and the installation makes the CLI profile
-gmagick (etc/php74-gmagick: gmagick on, imagick off), run by
-php74-profile gmagick <script>.
+lib/php/20190902/gmagick.so. On by default: its ini in
+etc/php74/conf.d loads it next to imagick (the libraries of
+GraphicsMagick export every name with the prefix Gm, none of
+ImageMagick); the installation also makes the CLI profile gmagick
+(etc/php74-gmagick: gmagick on, imagick off), run by php74-profile
+gmagick <script>.
