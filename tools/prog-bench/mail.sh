@@ -16,8 +16,10 @@
 # here; the hash and btree maps of the Berkeley DB of the libc of the base system, the
 # defaults of postfix): PCRE2 of the packages, TLS of the base system; static. The master and its daemons on
 # the last CPU, the queue on a tmpfs; smtp-source (of the build by clang19) on the others: 20000
-# messages of 2 KB, 20 sessions at once, to the default transport discard: until the queue
-# is empty (smtpd, cleanup, trivial-rewrite, qmgr, discard), timed.
+# messages of 2 KB, and 4000 of 50 KB, 20 sessions at once, to the default transport discard:
+# until the queue is empty (smtpd, cleanup, trivial-rewrite, qmgr, discard), timed. Each
+# variant installed into a directory of its own, the configuration directory its programs
+# were built with. The group postfix (tools/prog-bench/postfix.sh) is Postfix alone.
 
 g_progs="dovecot postfix"
 
@@ -68,10 +70,23 @@ g_build() {
     set_cc "$_v"
     fetch dovecot-2.3.21.1.tar.gz 2d90a178c4297611088bf7daae5492a3bc3d5ab6328c3a032eb425d2c249097e \
         https://www.dovecot.org/releases/2.3/dovecot-2.3.21.1.tar.gz
+    postfix_fetch
+    dovecot_build "$_v"
+    postfix_build "$_v"
+}
+
+postfix_fetch() {
     fetch postfix-3.11.8.tar.gz 244bca208c86f678ad0a72ff1f744ec8ef922ccf3310851f6c992ff44bb5b4ff \
         https://de.postfix.org/ftpmirror/official/postfix-3.11.8.tar.gz https://archive.mgm51.com/mirrors/postfix-source/official/postfix-3.11.8.tar.gz \
         https://ftp.porcupine.org/mirrors/postfix-release/official/postfix-3.11.8.tar.gz
-    dovecot_build "$_v"
+}
+
+# postfix_build <variant>: Postfix by the variant (set_cc before), into $W/postfix-<variant>; the
+# configuration directory its programs default to is that of the variant ($W/pf-<variant>/etc,
+# where postfix_round installs it): with one directory for all ($W/pf/etc until 08.12.2026)
+# postfix-install of 45918232254 stopped at "open /pb/pf/etc/main.cf"
+postfix_build() {
+    _v="$1"
     unpack postfix-3.11.8.tar.gz "$W/src/postfix-$_v"
     _b="$W/b-postfix-$_v.log"
     : > "$_b"
@@ -81,7 +96,7 @@ g_build() {
     # its make takes CC, OPT (the flags), CCARGS and AUXLIBS; no maps of Berkeley DB, NIS, LMDB
     _cc="$CC"
     if (cd "$W/src/postfix-$_v" && gmake -f Makefile.init makefiles CC="$_cc" OPT="$CFLAGS" DEBUG= \
-        CCARGS="-DNO_NIS -DNO_LMDB -DNO_EAI -DUSE_TLS -DHAS_PCRE=2 -I/usr/local/include -DDEF_CONFIG_DIR=\\\"$W/pf/etc\\\"" \
+        CCARGS="-DNO_NIS -DNO_LMDB -DNO_EAI -DUSE_TLS -DHAS_PCRE=2 -I/usr/local/include -DDEF_CONFIG_DIR=\\\"$W/pf-$_v/etc\\\"" \
         AUXLIBS="$LDFLAGS -lssl -lcrypto" AUXLIBS_PCRE="$(pcre2-config --libs8)" shared=no dynamicmaps=no &&
         gmake) >> "$_b" 2>&1 && [ -x "$W/src/postfix-$_v/libexec/master" ]; then
         mkdir -p "$W/postfix-$_v"
@@ -136,9 +151,7 @@ EOF
 g_bench() {
     pbrd
     for u in dovecot dovenull pbmail; do pw usershow "$u" > /dev/null 2>&1 || pw useradd "$u" -d /nonexistent -s /usr/sbin/nologin; done
-    pw groupshow postfix > /dev/null 2>&1 || pw groupadd postfix
-    pw usershow postfix > /dev/null 2>&1 || pw useradd postfix -g postfix -d /nonexistent -s /usr/sbin/nologin
-    pw groupshow maildrop > /dev/null 2>&1 || pw groupadd maildrop
+    postfix_users
     mkdir -p "$W/dovecot-run" "$W/dovecot-state"
     # the Maildir: 20000 messages of words of /usr/share/dict/words
     M=/mnt/pbrd/mail/u1/Maildir
@@ -201,9 +214,8 @@ EOF
             rm -f "$W/ok/$group-dovecot-$v"
         fi
     done
-    # Postfix: the main.cf of the benchmark (made once by postfix-install of clang19)
-    Q=/mnt/pbrd/pfq
-    ss="$(ls "$W"/postfix-clang19/bin/smtp-source "$W"/postfix-clang19/libexec/smtp-source 2> /dev/null | head -n 1)"
+    # Postfix: smtp-source of the build by clang19
+    postfix_ss
     for r in $(seq 1 "$rounds"); do
         say "mail: round $r of $rounds"
         for v in $(order "$r"); do
@@ -227,36 +239,60 @@ EOF
                 "$W/dovecot-$v/bin/doveadm" -c "$W/dovecot-$v.conf" stop > /dev/null 2>&1 || pkill -f "$W/dovecot-$v/sbin/dovecot"
                 sleep 2
             fi
-            if have postfix "$v"; then
-                P="$W/pf-$v"
-                rm -rf "$P" "$Q"; mkdir -p "$P/etc"
-                cp "$W/postfix-$v/conf"/* "$P/etc/" 2> /dev/null
-                (cd "$W/postfix-$v" && sh postfix-install -non-interactive install_root=/ tempdir="$W" config_directory="$P/etc" \
-                    command_directory="$P/sbin" daemon_directory="$P/libexec" data_directory="$P/data" queue_directory="$Q" \
-                    meta_directory="$P/etc" shlib_directory=no html_directory=no manpage_directory="$P/man" readme_directory=no \
-                    sendmail_path="$P/sbin/sendmail" newaliases_path="$P/bin/newaliases" mailq_path="$P/bin/mailq" \
-                    mail_owner=postfix setgid_group=maildrop) > "$W/pf-install-$v.log" 2>&1 ||
-                    { say "postfix $v: postfix-install: $(tail -n 3 "$W/pf-install-$v.log" | tr '\n' ' ')"; continue; }
-                pc="$P/sbin/postconf -c $P/etc"
-                $pc -e "inet_interfaces = 127.0.0.1" "inet_protocols = ipv4" "mydestination =" "relay_domains =" \
-                    "mynetworks = 127.0.0.0/8" "default_transport = discard" "local_transport = discard" \
-                    "smtpd_recipient_restrictions = permit_mynetworks, reject" "smtpd_relay_restrictions = permit_mynetworks, reject" \
-                    "alias_maps =" "alias_database =" "maillog_file = $P/maillog" "default_process_limit = 50" \
-                    "smtpd_client_connection_count_limit = 0" "smtpd_client_message_rate_limit = 0" "compatibility_level = 3.11"
-                sed -i '' -e 's/^smtp      inet/2525      inet/' "$P/etc/master.cf"
-                cpuset -l "$last" "$P/sbin/postfix" -c "$P/etc" start > "$W/pf-start-$v.log" 2>&1
-                if waitport 2525; then
-                    timed "$v" postfix "20000 messages of 2 KB, 20 sessions, to discard (until the queue is empty)" sh -c '
-                        cpuset -l "$1" "$2" -c -l 2048 -m 20000 -s 20 -f a@example.com -t b@remote.example 127.0.0.1:2525 || exit 1
-                        n=0; while [ -n "$(find "$3" -type f \( -path "*/incoming/*" -o -path "*/active/*" -o -path "*/deferred/*" -o -path "*/maildrop/*" \) | head -n 1)" ]; do
-                            n=$((n + 1)); [ "$n" -lt 6000 ] || exit 1; sleep 0.05; done' \
-                        sh "$others" "$ss" "$Q"
-                else
-                    say "postfix $v: did not start: $(tail -n 3 "$W/pf-start-$v.log" "$P/maillog" 2> /dev/null | tr '\n' ' ')"
-                fi
-                "$P/sbin/postfix" -c "$P/etc" stop > /dev/null 2>&1
-                sleep 2
-            fi
+            postfix_round "$v"
         done
     done
+}
+
+# postfix_users: the users and groups of Postfix
+postfix_users() {
+    pw groupshow postfix > /dev/null 2>&1 || pw groupadd postfix
+    pw usershow postfix > /dev/null 2>&1 || pw useradd postfix -g postfix -d /nonexistent -s /usr/sbin/nologin
+    pw groupshow maildrop > /dev/null 2>&1 || pw groupadd maildrop
+}
+
+# postfix_ss: smtp-source of the build by clang19 (the client of every variant) into ss, the queue in Q
+postfix_ss() {
+    Q=/mnt/pbrd/pfq
+    ss="$(ls "$W"/postfix-clang19/bin/smtp-source "$W"/postfix-clang19/libexec/smtp-source 2> /dev/null | head -n 1)"
+}
+
+# postfix_round <variant>: Postfix of the variant installed into $W/pf-<variant> (its
+# configuration directory, as its programs were built with), the queue on the tmpfs, started on the
+# last CPU; smtp-source on the others: 20000 messages of 2 KB and 4000 of 50 KB, 20 sessions at
+# once, to the transport discard, each until the queue is empty; stopped
+postfix_round() {
+    v="$1"
+    have postfix "$v" || return 0
+    P="$W/pf-$v"
+    rm -rf "$P" "$Q"; mkdir -p "$P/etc"
+    cp "$W/postfix-$v/conf"/* "$P/etc/" 2> /dev/null
+    (cd "$W/postfix-$v" && sh postfix-install -non-interactive install_root=/ tempdir="$W" config_directory="$P/etc" \
+        command_directory="$P/sbin" daemon_directory="$P/libexec" data_directory="$P/data" queue_directory="$Q" \
+        meta_directory="$P/etc" shlib_directory=no html_directory=no manpage_directory="$P/man" readme_directory=no \
+        sendmail_path="$P/sbin/sendmail" newaliases_path="$P/bin/newaliases" mailq_path="$P/bin/mailq" \
+        mail_owner=postfix setgid_group=maildrop) > "$W/pf-install-$v.log" 2>&1 ||
+        { say "postfix $v: postfix-install: $(tail -n 3 "$W/pf-install-$v.log" | tr '\n' ' ')"; return 0; }
+    pc="$P/sbin/postconf -c $P/etc"
+    $pc -e "inet_interfaces = 127.0.0.1" "inet_protocols = ipv4" "mydestination =" "relay_domains =" \
+        "mynetworks = 127.0.0.0/8" "default_transport = discard" "local_transport = discard" \
+        "smtpd_recipient_restrictions = permit_mynetworks, reject" "smtpd_relay_restrictions = permit_mynetworks, reject" \
+        "alias_maps =" "alias_database =" "maillog_file = $P/maillog" "default_process_limit = 50" \
+        "smtpd_client_connection_count_limit = 0" "smtpd_client_message_rate_limit = 0" "compatibility_level = 3.11"
+    sed -i '' -e 's/^smtp      inet/2525      inet/' "$P/etc/master.cf"
+    cpuset -l "$last" "$P/sbin/postfix" -c "$P/etc" start > "$W/pf-start-$v.log" 2>&1
+    if waitport 2525; then
+        for _pm in 20000:2048:"20000 messages of 2 KB" 4000:51200:"4000 messages of 50 KB"; do
+            _pn="${_pm%%:*}"; _pl="${_pm#*:}"; _pl="${_pl%%:*}"
+            timed "$v" postfix "${_pm##*:}, 20 sessions, to discard (until the queue is empty)" sh -c '
+                cpuset -l "$1" "$2" -c -l "$4" -m "$5" -s 20 -f a@example.com -t b@remote.example 127.0.0.1:2525 || exit 1
+                n=0; while [ -n "$(find "$3" -type f \( -path "*/incoming/*" -o -path "*/active/*" -o -path "*/deferred/*" -o -path "*/maildrop/*" \) | head -n 1)" ]; do
+                    n=$((n + 1)); [ "$n" -lt 6000 ] || exit 1; sleep 0.05; done' \
+                sh "$others" "$ss" "$Q" "$_pl" "$_pn"
+        done
+    else
+        say "postfix $v: did not start: $(tail -n 3 "$W/pf-start-$v.log" "$P/maillog" 2> /dev/null | tr '\n' ' ')"
+    fi
+    "$P/sbin/postfix" -c "$P/etc" stop > /dev/null 2>&1
+    sleep 2
 }
