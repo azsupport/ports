@@ -4,7 +4,7 @@
 
 **FreeBSD 15 packages for production servers: fresh, hardened, tested and built for the processor.**
 PHP 5.6 to 8.5 with all their extensions, nginx with Lua and its modules, FFmpeg, ImageMagick, OpenSearch,
-Elasticsearch, Rocket.Chat, Node.js, Python, Ruby, curl and the rest: <!--n:packages-->779 packages<!--/n--> in the signed pkg repository
+Elasticsearch, Rocket.Chat, Node.js, Python, Ruby, curl and the rest: <!--n:packages-->780 packages<!--/n--> in the signed pkg repository
 **azsupport**, built from this tree, so that nothing is built on a server.
 
 Not affiliated with the FreeBSD Project. Provided as is, without warranty, by [aZsupport.com](https://azsupport.com).
@@ -43,12 +43,12 @@ default options. A production server needs more:
 
 | What | In detail |
 |---|---|
-| **<!--n:packages-->779 packages<!--/n-->, two processor levels** | every package for x86-64-v3 (AVX2, BMI2, FMA) and for x86-64-v2; <!--n:ours_only-->399 of them have<!--/n--> no counterpart in the official ports, <!--n:newer-->31 are<!--/n--> newer than the official port |
+| **<!--n:packages-->780 packages<!--/n-->, two processor levels** | every package for x86-64-v3 (AVX2, BMI2, FMA) and for x86-64-v2; <!--n:ours_only-->400 of them have<!--/n--> no counterpart in the official ports, <!--n:newer-->31 are<!--/n--> newer than the official port |
 | **PHP 5.6, 7.4, 8.1, 8.2, 8.3, 8.4 and 8.5 side by side** | one package per extension, each version in its own directories and with its own php-fpm, all on one server ([the layout](#the-layout-of-php-on-a-server)); the sources of [azsupport/php-src](https://github.com/azsupport/php-src) with the security fixes of every version, for the versions past their end of life the backports of Remi Collet |
 | **Faster PHP** | built with GCC 16: `Zend/bench.php` and `micro_bench.php` 33–44% faster than with the clang of the base system for PHP 7.4, 36–38% for 8.3 without OPcache ([how](#the-libraries-and-programs-with-gcc)) |
 | **Fixes beyond the version** | <!--n:cves_patched-->159 CVEs closed<!--/n--> by patches on top of the releases the packages are built from; <!--n:foreign_seen-->51,947 patches<!--/n--> of <!--n:foreign_systems-->27 other systems<!--/n--> for <!--n:foreign_ports-->251 of our ports<!--/n--> (Debian, Ubuntu, Fedora and the RHEL rebuilds, SUSE, Gentoo, Alpine, Arch, Void, OpenBSD, pkgsrc and others) compared with ours |
 | **Hardened** | every port with PIE, RELRO, BIND_NOW, `_FORTIFY_SOURCE=2`, `-fstack-protector-strong` and `-fstack-clash-protection`: of the <!--n:elf_files-->2,508 ELF files<!--/n--> of the repository <!--n:relro_pct-->98%<!--/n--> have RELRO and <!--n:bind_now_pct-->93%<!--/n--> BIND_NOW, <!--n:pie_pct-->93%<!--/n--> of the programs are PIE |
-| **Tested before it is published** | a publication installs its packages as a server would and runs <!--n:test_suites-->32 test suites<!--/n-->; the one of the servers alone makes <!--n:servers_checks-->475 checks<!--/n--> (nginx with its modules and Lua, PHP, databases, mail, search, Rocket.Chat); one failure, and nothing is published |
+| **Tested before it is published** | a publication installs its packages as a server would and runs <!--n:test_suites-->32 test suites<!--/n-->; the one of the servers alone makes <!--n:servers_checks-->468 checks<!--/n--> (nginx with its modules and Lua, PHP, databases, mail, search, Rocket.Chat); one failure, and nothing is published |
 | **Watched every day** | the releases of the upstreams, the security trackers and the patches of the distributions, port by port |
 | **Its own libraries** | the libraries of the builds in `/usr/local/azsupport`, found by the run path: the packages of the official repository keep working next to them |
 | **A way back** | every publication keeps a snapshot of the whole repository (<!--n:snapshots-->the newest 31<!--/n-->), and a server goes back to one with a line of its `azsupport.conf` ([how](#a-server-and-the-repository-azsupport)) |
