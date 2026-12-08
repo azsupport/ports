@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/lib-bench3.sh <group> [<rounds>]: the speed of the C and C++ libraries of this tree
 # (those of the package azsupport, azsupport/azsupport/files/deps.conf and curl-deps.conf,
 # and the library ports) built by three compilers from the same sources with the same
@@ -8,10 +9,18 @@
 #   clang19  the cc of the base system (clang 19 of FreeBSD 15.1)
 #   clang23  clang 23.1.6 of the package llvm23 (the compiler of devel/llvm23 of this tree:
 #            the same release), with the ar, nm, ranlib and ld of LLVM 23 first in the
-#            PATH, as Mk/bsd.overlay.mk has them (BINARY_ALIAS)
+#            PATH, as Mk/bsd.overlay.mk has them (BINARY_ALIAS); since 08.12.2026 ours, the
+#            package of the repository azsupport (below: the packages as a server has them)
 #   gcc16    GCC 16.2.0 of the package gcc16 of the repository azsupport (lang/gcc16 of
 #            this tree), as Mk/Uses/azgcc.mk builds: -std=gnu17 for C,
 #            -fno-semantic-interposition, libgcc linked in (-static-libgcc)
+# The packages (08.12.2026, the rule of the VMs of the measurements, CLAUDE.md of
+# azsupport/azsupport): as a server of ours has them, the repository azsupport of the release
+# azsupport-fbsd15-amd64v3 with the priority 100 over that of FreeBSD, llvm23 and gcc16 of it,
+# what is installed upgraded from it (pkg upgrade -r azsupport), of FreeBSD only what ours has
+# not; the report lists both. A compiler not of the repository azsupport stops the run. The
+# prepare of .github/workflows/lib-bench.yml of this branch installs llvm23 of FreeBSD and the
+# gcc16 of the release azsupport-fbsd15-amd64-v3 of 26.11.2026: this script puts ours over them.
 # The flags of every variant, those of the libraries of azsupport (tools/azsupport-build.sh)
 # and of the ports (tools/make.conf.in, CPUTYPE x86-64-v3): -O3 -pipe -march=x86-64-v3
 # -fstack-protector-strong -fstack-clash-protection -D_FORTIFY_SOURCE=2
@@ -46,6 +55,14 @@
 # log, and the rest goes on.
 #
 # The groups (tools/lib-bench3.sh list): compress, crypto, text, image, video, net.
+# The libraries added on 08.12.2026 (the ports of the tree the measurement of 26.11.2026 did not
+# have: aZ 08.12.2026 11:06, «или может ты для новых портов не делаешь замеры и флаги не
+# ставишь?»): lzo2 (compress), libgcrypt (crypto), yajl (text), libogg, libvorbis, libvpx
+# (video), libvncserver (net); the libraries of VirtualBox (emulators/virtualbox72) and the
+# JSON of ModSecurity 3. Their drivers: tools/lib-bench3/d-lzo.c, d-gcrypt.c, d-yajl.c,
+# d-ogg.c, d-vorbis.c, d-vnc.c; libvpx by its vpxenc and vpxdec; yajl with the patches and
+# the post-patch of devel/yajl (tools/lib-bench3/patches/yajl/), libvpx with the post-patch
+# of multimedia/libvpx and the options of the ports.
 # Environment: LB_WORK (default /lb), LB_VARIANTS (default "clang19 clang23 gcc16"),
 # LB_LIBS (only these libraries of the group).
 
@@ -72,19 +89,19 @@ PATH0="$PATH"
 
 # --------------------------------------------------------------- the groups
 groups="compress crypto text image video net"
-libs_compress="zstd lz4 xxhash brotli libiconv libmcrypt luajit"
-libs_crypto="libsodium argon2 gmp mpdecimal libffi fmt glib sqlite3"
-libs_text="libxml2 libxslt expat tidy libyaml oniguruma pcre pcre2 icu"
+libs_compress="zstd lz4 xxhash brotli libiconv libmcrypt luajit lzo2"
+libs_crypto="libsodium argon2 gmp mpdecimal libffi fmt glib sqlite3 libgcrypt"
+libs_text="libxml2 libxslt expat tidy libyaml oniguruma pcre pcre2 icu yajl"
 libs_image="png mozjpeg webp gd lcms2 tiff freetype2 harfbuzz fontconfig pixman cairo fribidi"
-libs_video="x264 dav1d svtav1 libde265 libheif"
-libs_net="curl c-ares nghttp2 libidn2 libpsl libuv apr libmaxminddb libmemcached simdjson libada llhttp"
+libs_video="x264 dav1d svtav1 libde265 libheif libogg libvorbis libvpx"
+libs_net="curl c-ares nghttp2 libidn2 libpsl libuv apr libmaxminddb libmemcached simdjson libada llhttp libvncserver"
 # what each group needs of the packages of FreeBSD (besides the compilers and the build tools)
 pkgs_compress=""
-pkgs_crypto="pcre2 libffi gettext-runtime"
+pkgs_crypto="pcre2 libffi gettext-runtime libgpg-error"
 pkgs_text="libxml2"
 pkgs_image="dejavu freetype2 expat fontconfig pixman png glib gperf"
-pkgs_video="x265 svt-av1 dav1d libde265 png jpeg-turbo"
-pkgs_net="bison"
+pkgs_video="x265 svt-av1 dav1d libde265 png jpeg-turbo libogg"
+pkgs_net="bison lzo2 libgcrypt libgpg-error png jpeg-turbo"
 # not measured, and why (aZ: «без осмысленной нагрузки — строка почему»)
 not_measured="readline|line editing of a terminal: no load of a server
 gettext|gettext-runtime (libintl): looking up a message in a .mo catalog is a hash lookup, microseconds per page
@@ -118,7 +135,32 @@ libtlsrpt|TLSRPT reports of Postfix: no load
 fusefs-libs|FUSE: the time is that of the kernel and of the file systems
 fusefs-libs3|FUSE: the time is that of the kernel and of the file systems
 libtorrent|rtorrent: the time is that of the network and of the disks
-fcgi|the FastCGI protocol of fcgiwrap: the time is that of the programs it runs"
+fcgi|the FastCGI protocol of fcgiwrap: the time is that of the programs it runs
+libgpg-error|the error codes and the log of Libgcrypt (security/libgpg-error): no load of its own
+libtpms|the TPM 2.0 of the guests of VirtualBox (sysutils/libtpms): its cryptography is that of the OpenSSL of the base system (RSA, ECC, AES, SHA), its own code reads and writes the commands, a few for each boot of a guest
+modsecurity3|libmodsecurity 3 (security/modsecurity3) is C++: clang23 by the rule for C++ (docs/compiler-choice/decision.md of azsupport/azsupport, rule 2); its JSON is yajl (measured)"
+
+# --------------------------------------------------------------- the packages, as a server has them
+# (the head): the repository azsupport of the level x86-64-v3 with the priority 100, llvm23 and
+# gcc16 of it (-f: over the llvm23 of FreeBSD and the gcc16 of 26.11.2026 the prepare of
+# lib-bench.yml installed), what is installed upgraded from it; a compiler not of it ends the run
+LB_REPO="${LB_REPO:-https://github.com/azsupport/ports/releases/download/azsupport-fbsd15-amd64v3}"
+mkdir -p /usr/local/etc/pkg/repos
+printf '%s\n' "azsupport: { url: \"$LB_REPO\", signature_type: \"pubkey\", pubkey: \"/usr/local/etc/pkg/keys/azsupport.pub\", priority: 100, enabled: yes }" \
+    > /usr/local/etc/pkg/repos/azsupport.conf
+if ! { env ASSUME_ALWAYS_YES=yes pkg update -f && env ASSUME_ALWAYS_YES=yes pkg install -f -y -r azsupport llvm23 gcc16 binutils &&
+    env ASSUME_ALWAYS_YES=yes CONSERVATIVE_UPGRADE=no pkg upgrade -y -r azsupport; } >> "$W/log/pkg.log" 2>&1; then
+    say "FAIL: the packages of the repository azsupport: $(tail -n 3 "$W/log/pkg.log" | tr '\n' ' ')"
+fi
+say "the compilers: $(pkg query '%n-%v of %R' llvm23 gcc16 binutils 2> /dev/null | tr '\n' ';')"
+if [ "$(pkg query %R llvm23 2> /dev/null)" != azsupport ] || [ "$(pkg query %R gcc16 2> /dev/null)" != azsupport ] ||
+    ! gcc16 --version 2> /dev/null | head -n 1 | grep -q ' 16\.2\.0'; then
+    mkdir -p "$R"
+    echo "# lib-bench3: $group" > "$out"
+    echo "FAIL: llvm23 or gcc16 is not ours (the repository azsupport): $(pkg query '%n-%v of %R' llvm23 gcc16 2> /dev/null | tr '\n' ';'); the log: $(tail -n 5 "$W/log/pkg.log" | tr '\n' ' ')" >> "$out"
+    say "FAIL: llvm23 or gcc16 is not of the repository azsupport"
+    exit 0
+fi
 
 # --------------------------------------------------------------- the variants
 # bin-<variant>: cc, c++ (and for clang23 cpp, clang, clang++, ar, nm, ranlib, ld) of the
@@ -730,6 +772,90 @@ b_llhttp() { cm "$2" "$3" -DBUILD_STATIC_LIBS=OFF && drv "$1" "$3" d-llhttp.c -l
 so_llhttp() { echo "lib/libllhttp.so.9.4"; }
 m_llhttp() { DRV llhttp "$1" "$2/bin/d-llhttp" "$W/in/http.txt"; }
 
+# ---- the libraries added on 08.12.2026 (the head)
+# compress: lzo2 (archivers/lzo2: the Ultra encoding of LibVNCServer)
+f_lzo2() { fetch lzo-2.10.tar.gz c0f892943208266f9b6543b3ae308fab6284c5c90e627931446fb49b4221a072 \
+    https://www.oberhumer.com/opensource/lzo/download/lzo-2.10.tar.gz "$DC/lzo-2.10.tar.gz" && V=2.10 A=lzo-2.10.tar.gz; }
+b_lzo2() { ac "$2" "$3" && drv "$1" "$3" d-lzo.c -llzo2; }
+so_lzo2() { echo "lib/liblzo2.so.2"; }
+m_lzo2() { DRV lzo2 "$1" "$2/bin/d-lzo" "$W/in/corpus"; }
+# crypto: libgcrypt (security/libgcrypt 1.12.5, the crypto of LibVNCServer), as its port:
+# -pthread, no DRNG, no AVX512 (FreeBSD 15.1 without LLVM 21 in the base system), no info
+# pages; libgpg-error of the packages
+f_libgcrypt() { fetch libgcrypt-1.12.5.tar.bz2 e44f3071bd66b6b06b7982af42bef28001984f7ea240f9fa74b575202686cbdd \
+    https://gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-1.12.5.tar.bz2 "$DC/libgcrypt-1.12.5.tar.bz2" && V=1.12.5 A=libgcrypt-1.12.5.tar.bz2; }
+b_libgcrypt() {
+    (CFLAGS="$CFLAGS -pthread"; export CFLAGS
+        ac "$2" "$3" --disable-drng-support --disable-avx512-support --disable-doc) && drv "$1" "$3" d-gcrypt.c -lgcrypt -lgpg-error
+}
+so_libgcrypt() { echo "lib/libgcrypt.so.20"; }
+m_libgcrypt() { DRV libgcrypt "$1" "$2/bin/d-gcrypt"; }
+# text: yajl (devel/yajl 2.1.0, the JSON of ModSecurity 3) with the patches of its port (CMake
+# 4; CVE-2023-33460 of yajl_tree.c) and its post-patch (the -O2 of its CMAKE_C_FLAGS_RELEASE
+# out: the -O of CFLAGS)
+f_yajl() { fetch lloyd-yajl-2.1.0_GH0.tar.gz 3fb73364a5a30efe615046d07e6db9d09fd2b41c763c5f7d3bfb121cd5c5ac5a \
+    https://codeload.github.com/lloyd/yajl/tar.gz/2.1.0 "$DC/lloyd-yajl-2.1.0_GH0.tar.gz" && V=2.1.0 A=lloyd-yajl-2.1.0_GH0.tar.gz; }
+b_yajl() {
+    for yp in "$D"/patches/yajl/patch-*; do (cd "$2" && patch -s -p0 < "$yp") || return 1; done
+    sed -i '' -e '/CMAKE_C_FLAGS_RELEASE/s/ -O2//' "$2/CMakeLists.txt" && ! grep -q -e ' -O2' "$2/CMakeLists.txt" &&
+        cm "$2" "$3" && drv "$1" "$3" d-yajl.c -lyajl
+}
+so_yajl() { echo "lib/libyajl.so.2"; }
+m_yajl() { DRV yajl "$1" "$2/bin/d-yajl" "$W/in/in.json"; }
+# video: libogg, libvorbis and libvpx (audio/libogg, audio/libvorbis, multimedia/libvpx: the
+# recording of VirtualBox); libvorbis on the libogg of the packages
+f_libogg() { fetch libogg-1.3.6.tar.xz 5c8253428e181840cd20d41f3ca16557a9cc04bad4a3d04cce84808677fa1061 \
+    https://downloads.xiph.org/releases/ogg/libogg-1.3.6.tar.xz https://github.com/xiph/ogg/releases/download/v1.3.6/libogg-1.3.6.tar.xz \
+    "$DC/libogg-1.3.6.tar.xz" && V=1.3.6 A=libogg-1.3.6.tar.xz; }
+b_libogg() { ac "$2" "$3" && drv "$1" "$3" d-ogg.c -logg; }
+so_libogg() { echo "lib/libogg.so.0"; }
+m_libogg() { DRV libogg "$1" "$2/bin/d-ogg"; }
+f_libvorbis() { fetch libvorbis-1.3.7.tar.xz b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b \
+    https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.xz https://github.com/xiph/vorbis/releases/download/v1.3.7/libvorbis-1.3.7.tar.xz \
+    "$DC/libvorbis-1.3.7.tar.xz" && V=1.3.7 A=libvorbis-1.3.7.tar.xz; }
+b_libvorbis() { ac "$2" "$3" --with-ogg=/usr/local && drv "$1" "$3" d-vorbis.c -lvorbisenc -lvorbis -logg; }
+so_libvorbis() { echo "lib/libvorbis.so.0"; }
+m_libvorbis() { DRV libvorbis "$1" "$2/bin/d-vorbis"; }
+f_libvpx() { fetch webmproject-libvpx-v1.17.0_GH0.tar.gz 1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a \
+    https://codeload.github.com/webmproject/libvpx/tar.gz/v1.17.0 "$DC/webmproject-libvpx-v1.17.0_GH0.tar.gz" && V=1.17.0 A=webmproject-libvpx-v1.17.0_GH0.tar.gz; }
+b_libvpx() {
+    # the post-patch of multimedia/libvpx (its configure asks gcc of the PATH for the target and
+    # links with it: the compiler of the variant), then its options
+    sed -i '' -E '/gcctarget|link_with_cc/s/gcc[[:>:]]/${CC}/' "$2/build/make/configure.sh" &&
+        (cd "$2" && ./configure --prefix="$3" --disable-install-docs --disable-install-srcs --disable-unit-tests \
+            --enable-multi-res-encoding --enable-pic --enable-shared --enable-vp9-highbitdepth --enable-vp9-postproc \
+            --enable-vp9-temporal-denoising --size-limit=16384x16384 && gmake -j"$ncpu" verbose=yes && gmake install)
+}
+so_libvpx() { echo "lib/libvpx.so.12"; }
+m_libvpx() {
+    e="$2/bin/vpxenc"
+    T libvpx "vpxenc VP8 --rt --cpu-used=8 (720p, 60 frames)" "$1" "$e" --codec=vp8 --rt --cpu-used=8 --threads=1 \
+        --target-bitrate=2000 --ivf -q -o /dev/null "$W/in/v720.y4m"
+    T libvpx "vpxenc VP8 --good --cpu-used=2 (720p, 20 frames)" "$1" "$e" --codec=vp8 --good --cpu-used=2 --threads=1 \
+        --target-bitrate=2000 --limit=20 --ivf -q -o /dev/null "$W/in/v720.y4m"
+    T libvpx "vpxenc VP9 --rt --cpu-used=8 (720p, 60 frames)" "$1" "$e" --codec=vp9 --rt --cpu-used=8 --threads=1 \
+        --target-bitrate=2000 --ivf -q -o /dev/null "$W/in/v720.y4m"
+    T libvpx "vpxenc VP9 --good --cpu-used=4 (720p, 8 frames)" "$1" "$e" --codec=vp9 --good --cpu-used=4 --threads=1 \
+        --target-bitrate=2000 --limit=8 --ivf -q -o /dev/null "$W/in/v720.y4m"
+    TN 5 libvpx "vpxdec VP8 (720p, 60 frames)" "$1" "$2/bin/vpxdec" -t 1 --noblit "$W/in/v720-vp8.ivf"
+    TN 5 libvpx "vpxdec VP9 (720p, 60 frames)" "$1" "$2/bin/vpxdec" -t 1 --noblit "$W/in/v720-vp9.ivf"
+}
+# net: libvncserver (net/libvncserver 0.9.15, the VNC server of VirtualBox) with the options of
+# its port (GCRYPT, IPV6, OPENSSL on; GNUTLS, SASL off; LZO, zlib, JPEG, PNG, threads, WebSockets,
+# file transfer, 24 bpp), not its examples and tests; Libgcrypt, LZO, libpng and libjpeg of the
+# packages, OpenSSL and zlib of the base system
+f_libvncserver() { fetch LibVNC-libvncserver-LibVNCServer-0.9.15_GH0.tar.gz 62352c7795e231dfce044beb96156065a05a05c974e5de9e023d688d8ff675d7 \
+    https://codeload.github.com/LibVNC/libvncserver/tar.gz/LibVNCServer-0.9.15 "$DC/LibVNC-libvncserver-LibVNCServer-0.9.15_GH0.tar.gz" &&
+    V=0.9.15 A=LibVNC-libvncserver-LibVNCServer-0.9.15_GH0.tar.gz; }
+b_libvncserver() {
+    cm "$2" "$3" -DWITH_24BPP=ON -DWITH_JPEG=ON -DWITH_LZO=ON -DWITH_PNG=ON -DWITH_THREADS=ON -DWITH_TIGHTVNC_FILETRANSFER=ON \
+        -DWITH_WEBSOCKETS=ON -DWITH_ZLIB=ON -DWITH_FFMPEG=OFF -DWITH_SDL=OFF -DWITH_SYSTEMD=OFF -DWITH_GCRYPT=ON -DWITH_IPv6=ON \
+        -DWITH_SASL=OFF -DWITH_GNUTLS=OFF -DWITH_OPENSSL=ON -DWITH_EXAMPLES=OFF -DWITH_TESTS=OFF -DWITH_GTK=OFF -DWITH_QT=OFF \
+        -DWITH_XCB=OFF -DWITH_LIBSSHTUNNEL=OFF && drv "$1" "$3" d-vnc.c -lvncserver -lpthread
+}
+so_libvncserver() { echo "lib/libvncserver.so.1"; }
+m_libvncserver() { DRV libvncserver "$1" "$2/bin/d-vnc"; }
+
 # --------------------------------------------------------------- inputs of the groups
 FONT=/usr/local/share/fonts/dejavu/DejaVuSans.ttf
 inputs() {
@@ -747,7 +873,7 @@ inputs() {
     crypto) printf 'correct horse battery staple' > "$W/in/pw" ;;
     text)
         "$G" xml 40 > "$W/in/big.xml"; "$G" xml 20 > "$W/in/mid.xml"; "$G" html 10 > "$W/in/big.html"
-        "$G" html 3 > "$W/in/tidy.html"; "$G" yaml 8 > "$W/in/in.yaml" ;;
+        "$G" html 3 > "$W/in/tidy.html"; "$G" yaml 8 > "$W/in/in.yaml"; "$G" json 8 > "$W/in/in.json" ;;
     image)
         "$G" ppm 4000 3000 > "$W/in/in.ppm"; "$G" ppm 2000 1500 > "$W/in/small.ppm"
         "$G" text 2 > "$W/in/shape.txt"; "$G" bidi 8 > "$W/in/bidi.txt"
@@ -764,6 +890,11 @@ inputs() {
         "$G" y4m 2000 1500 1 > "$W/in/still.y4m"
         x265 --preset fast --input "$W/in/v720-120.y4m" --output "$W/in/v720.hevc" > "$W/log/x265.log" 2>&1 || say "x265: $(tail -n 2 "$W/log/x265.log")"
         SvtAv1EncApp --preset 8 -i "$W/in/v720-120.y4m" -b "$W/in/v720.ivf" > "$W/log/svt.log" 2>&1 || say "SvtAv1EncApp: $(tail -n 2 "$W/log/svt.log")"
+        for v in $variants; do p="$W/i/libvpx/$v"; [ -x "$p/bin/vpxenc" ] || continue
+            for c in vp8 vp9; do
+                "$p/bin/vpxenc" --codec=$c --rt --cpu-used=8 --threads=1 --target-bitrate=2000 --ivf -q \
+                    -o "$W/in/v720-$c.ivf" "$W/in/v720.y4m" >> "$W/log/vpxenc.log" 2>&1 || say "vpxenc $c: $(tail -n 2 "$W/log/vpxenc.log")"
+            done; break; done
         for v in $variants; do p="$W/i/libheif/$v"; [ -x "$p/bin/heif-enc" ] || continue
             "$p/bin/heif-enc" -q 60 "$W/in/still.y4m" -o "$W/in/still.heic" > "$W/log/heif-enc.log" 2>&1
             "$p/bin/heif-enc" -A -q 60 "$W/in/still.y4m" -o "$W/in/still.avif" >> "$W/log/heif-enc.log" 2>&1; break; done
@@ -785,9 +916,11 @@ report() {
         echo "units: s (seconds, lower is better), MBps (MB/s), MiBps (MiB/s), Mpixps (megapixels/s); spread: (max - min) / median of the runs, the largest of the variants."
         echo
         echo "- compiler clang19: $(cc --version | head -n 1)"
-        echo "- compiler clang23: $(clang23 --version 2> /dev/null | head -n 1) (the package llvm23 of FreeBSD: the release of devel/llvm23 of this tree, 23.1.6)"
-        echo "- compiler gcc16: $("$gcc_bin" --version 2> /dev/null | head -n 1) (the package $(pkg query '%n-%v (%R)' gcc16 2> /dev/null))"
+        echo "- compiler clang23: $(clang23 --version 2> /dev/null | head -n 1) (ours: the package $(pkg query '%n-%v' llvm23 2> /dev/null) of the repository $(pkg query %R llvm23 2> /dev/null), the release azsupport-fbsd15-amd64v3 of azsupport/ports)"
+        echo "- compiler gcc16: $("$gcc_bin" --version 2> /dev/null | head -n 1) (ours: the package $(pkg query '%n-%v' gcc16 2> /dev/null) of the repository $(pkg query %R gcc16 2> /dev/null), the release azsupport-fbsd15-amd64v3 of azsupport/ports)"
         echo "- linker of clang23: $("$W/bin-clang23/ld" --version 2> /dev/null | head -n 1); of gcc16: $(/usr/local/bin/ld --version 2> /dev/null | head -n 1)"
+        echo "- packages of the repository azsupport: $(pkg query -a '%R %n-%v' 2> /dev/null | awk '$1 == "azsupport" { printf "%s ", $2 }')"
+        echo "- packages of FreeBSD (the repository azsupport has none of that name; those of the base system aside): $(pkg query -a '%R %n-%v' 2> /dev/null | awk '$1 != "azsupport" && $1 != "FreeBSD-base" && $2 !~ /^FreeBSD-/ { printf "%s ", $2 }')"
         echo
         echo "## Summary"
         echo
@@ -885,9 +1018,10 @@ eval "pk=\"\$pkgs_$group\""
 say "group $group: $libs; $rounds rounds, $ncpu CPUs, variants: $variants"
 say "cc: $(cc --version | head -n 1); clang23: $(clang23 --version 2> /dev/null | head -n 1); gcc16: $("$gcc_bin" --version 2> /dev/null | head -n 1)"
 for v in $variants; do [ -x "$W/bin-$v/cc" ] || { echo "| (all) | no compiler $v ($W/bin-$v/cc) |" >> "$notes"; variants="$(echo " $variants " | sed "s/ $v / /; s/^ //; s/ $//")"; }; done
-# one at a time: a package that is not there stops only itself
+# one at a time: a package that is not there stops only itself; ours where the repository
+# azsupport has it (its priority), else that of FreeBSD
 for q in $pk; do
-    env ASSUME_ALWAYS_YES=yes pkg install -y -r FreeBSD-ports "$q" >> "$W/log/pkg.log" 2>&1 ||
+    env ASSUME_ALWAYS_YES=yes pkg install -y "$q" >> "$W/log/pkg.log" 2>&1 ||
         say "pkg install $q: $(tail -n 2 "$W/log/pkg.log" | tr '\n' ' ')"
 done
 : > "$W/summary"; : > "$W/details"

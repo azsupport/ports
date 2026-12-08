@@ -12,6 +12,9 @@
  *   gen urls <n>           URLs as the logs of sites have them
  *   gen http <n>           HTTP/1.1 requests one after another
  *   gen ips <n>            IPv4 and IPv6 addresses
+ *   gen json <MB>          JSON as request bodies and API answers have it: an array of
+ *                          objects of strings (UTF-8, escapes), numbers, booleans, null,
+ *                          nested arrays and objects (yajl: what ModSecurity reads)
  * The output goes to stdout.
  */
 #include <math.h>
@@ -417,6 +420,74 @@ ips(int n)
 	}
 }
 
+static void
+jstr(long *out)
+{
+	char w[64];
+	int i, n = 1 + R(6);
+
+	*out += printf("\"");
+	for (i = 0; i < n; i++) {
+		word(w, sizeof(w));
+		*out += printf("%s%s", w, i + 1 < n ? " " : "");
+		switch (R(25)) {
+		case 0: *out += printf("\\\""); break;
+		case 1: *out += printf("\\n"); break;
+		case 2: *out += printf("\\u00e9"); break;
+		case 3: *out += printf("\\/"); break;
+		default: break;
+		}
+	}
+	*out += printf("\"");
+}
+
+static void
+json(long mb)
+{
+	static const char *keys[] = { "id", "name", "email", "title", "body", "tags", "price", "count",
+		"active", "created", "user", "address", "items", "meta", "score", "parent", "lang" };
+	long bytes = mb * 1048576L, out = 0, id = 0;
+	char w[64];
+	int i, n, k;
+
+	out += printf("[");
+	while (out < bytes) {
+		id++;
+		out += printf("%s{\"id\":%ld,\"name\":", id > 1 ? ",\n" : "\n", id);
+		jstr(&out);
+		asciiword(w, sizeof(w));
+		out += printf(",\"email\":\"%s%d@example.com\",\"price\":%d.%02d,\"count\":%d,\"score\":%d.%de%d,"
+		    "\"active\":%s,\"parent\":%s,\"body\":", w, R(1000), R(5000), R(100), R(100000),
+		    R(10), R(1000), R(3) - 1, R(2) ? "true" : "false", R(3) ? "null" : "17");
+		jstr(&out);
+		out += printf(",\"tags\":[");
+		n = R(6);
+		for (i = 0; i < n; i++) {
+			asciiword(w, sizeof(w));
+			out += printf("%s\"%s\"", i ? "," : "", w);
+		}
+		out += printf("],\"items\":[");
+		n = R(4);
+		for (i = 0; i < n; i++) {
+			out += printf("%s{\"%s\":%d,\"%s\":", i ? "," : "", keys[R(17)], R(100000), keys[R(17)]);
+			jstr(&out);
+			out += printf(",\"n\":[%d,%d,%d.%d]}", R(100), -R(100), R(10), R(1000));
+		}
+		out += printf("],\"meta\":{");
+		n = 1 + R(4);
+		for (i = 0; i < n; i++) {
+			k = R(17);
+			out += printf("%s\"%s%d\":", i ? "," : "", keys[k], i);
+			if (R(2))
+				jstr(&out);
+			else
+				out += printf("%d", R(1000000));
+		}
+		out += printf("}}");
+	}
+	printf("\n]\n");
+}
+
 int
 main(int argc, char **argv)
 {
@@ -445,9 +516,11 @@ main(int argc, char **argv)
 		http((int)a);
 	else if (strcmp(m, "ips") == 0)
 		ips((int)a);
+	else if (strcmp(m, "json") == 0)
+		json(a);
 	else {
 		fprintf(stderr, "usage: gen text|xml|html|yaml|bidi <MB> | ppm <w> <h> | y4m <w> <h> <n> | "
-		    "domains|urls|http|ips <n>\n");
+		    "domains|urls|http|ips <n> | json <MB>\n");
 		return 2;
 	}
 	return ferror(stdout) ? 1 : 0;
