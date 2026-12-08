@@ -111,6 +111,39 @@ command="/usr/sbin/daemon"
 command_args="-f -r -R 5 -P ${pidfile} -u ${_rclone_user:-nobody} -H -o ${rclone_log} -t rclone${profile:+-${profile}} ${rclone_binary} ${rclone_args}"
 start_precmd="rclone_prestart"
 
+# the addresses of --addr in its arguments (--addr <a> or --addr=<a>, each time it
+# is given), without quotes
+rclone_addrs()
+{
+	printf '%s\n' "${rclone_args}" | tr ' \t' '\n\n' | awk '
+		{ gsub(/["\047]/, "") }
+		f { print; f = 0; next }
+		$0 == "--addr" { f = 1; next }
+		/^--addr=/ { sub(/^--addr=/, ""); print }'
+}
+
+# a TCP address of --addr (host:port, :port) that a process listens on already
+# (an rclone of before this script, one whose daemon(8) was killed with -9...): its
+# command, pid and user, which sockstat names; nothing when it is free
+rclone_busy()
+{
+	local _h _p
+	_p="${1##*:}"
+	_h="${1%:*}"
+	case "${_p}" in
+	""|*[!0-9]*)
+		return 0 ;;
+	esac
+	sockstat -46l -P tcp -p "${_p}" | awk -v h="${_h}" -v p="${_p}" '
+		NR > 1 {
+			la = $6
+			if (substr(la, length(la) - length(p)) != ":" p) next
+			if (h == "" || h == "0.0.0.0" || h == "[::]" || index(la, "*:") == 1 || la == h ":" p) {
+				print $2 ", pid " $3 ", user " $1; exit
+			}
+		}'
+}
+
 # the NAME=value lines of the file exported as they are: no expansion, nothing
 # of it run as root; empty lines and comments (#) skipped, any other line
 # skipped with a warning
@@ -144,7 +177,7 @@ rclone_environment()
 
 rclone_prestart()
 {
-	local _p _owner _mode
+	local _p _owner _mode _a _busy
 	_p="rclone${profile:+_${profile}}"
 	if [ -z "${_rclone_user}" ]; then
 		err 1 "no ${_p}_user: the user rclone runs as"
@@ -161,6 +194,16 @@ rclone_prestart()
 	if [ ! -x "${rclone_binary}" ]; then
 		err 1 "no ${rclone_binary}"
 	fi
+	for _a in $(rclone_addrs); do
+		case "${_a}" in
+		unix:*)
+			continue ;;
+		esac
+		_busy="$(rclone_busy "${_a}")"
+		if [ -n "${_busy}" ]; then
+			err 1 "${_a} is in use (${_busy}), not by this script: stop that process first"
+		fi
+	done
 	[ -d /var/run/rclone ] || install -d -o root -g wheel -m 755 /var/run/rclone
 	[ -d "${rclone_log%/*}" ] || install -d -o root -g wheel -m 755 "${rclone_log%/*}"
 	if [ -e "${rclone_envfile}" ]; then
