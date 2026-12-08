@@ -14,4 +14,18 @@
       and %%PREFIX%%/etc/redis-session.conf.
 EOM
 }
+{ type: upgrade
+  maximum_version: "8.2.12_26120707"
+  message: <<EOM
+The configuration of Redis is root's now, read by the group redis:
+redis.conf and redis-session.conf of the package root:redis 640 (they were
+root:wheel 644); pkg does not change the owners of a configuration
+installed before. A start warns while redis can change it; these commands
+make it root's (the same for redis-session.conf and each
+redis-<profile>.conf):
+
+chown root:redis /usr/local/etc/redis.conf
+chmod 640 /usr/local/etc/redis.conf
+EOM
+}
 ]

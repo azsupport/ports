@@ -41,7 +41,7 @@ www can change any of it, with the commands that make it root's.
 EOM
 }
 { type: upgrade
-  maximum_version: "2.19.7_26120900"
+  maximum_version: "2.19.7_26120707"
   message: <<EOM
 The configuration of OpenSearch Dashboards is root's now, read by the
 group www (it was root:wheel, readable by everyone); pkg does not change

@@ -105,7 +105,7 @@ removes it when it came as a dependency and nothing else needs it
 EOM
 }
 { type: upgrade
-  maximum_version: "6.8.23_26120900"
+  maximum_version: "6.8.23_26120722"
   message: <<EOM
 The configuration of Elasticsearch is root's now, read by the group
 elasticsearch (it was elasticsearch:elasticsearch); pkg does not change

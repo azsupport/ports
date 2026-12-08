@@ -34,4 +34,17 @@ If you remove postfix permanent, adjust / remove the the following file:
   - %%MC_PREFIX%%/etc/mail/mailer.conf
 EOM
 }
+{ type: upgrade
+  maximum_version: "3.11.8_26120707,1"
+  message: <<EOM
+The files of maps with a password (mysql: of postfix-mysql) are read by
+proxymap as postfix for the maps of proxy:, by the other daemons as root:
+make them root's, read by the group postfix, and by nobody else (a start
+warns while one is readable by everyone, or postfix can change the
+configuration); for each:
+
+chown root:postfix /usr/local/etc/postfix/mysql-virtual.cf
+chmod 640 /usr/local/etc/postfix/mysql-virtual.cf
+EOM
+}
 ]

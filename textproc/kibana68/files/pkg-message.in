@@ -26,7 +26,7 @@ root's.
 EOM
 }
 { type: upgrade
-  maximum_version: "6.8.23_26120900"
+  maximum_version: "6.8.23_26120722"
   message: <<EOM
 The configuration of Kibana is root's now, read by the group www (it was
 root:wheel, readable by everyone); pkg does not change the owners of a

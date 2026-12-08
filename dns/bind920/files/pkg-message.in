@@ -20,4 +20,19 @@ And then restarting syslogd with: service syslogd restart
 EOT
   type: install
 }
+{ type: upgrade
+  maximum_version: "9.20.31_26120707"
+  message: <<EOM
+The configuration of named is root's now, read by the group bind, as named
+reads it again as bind at rndc reload: namedb root:bind 750, named.conf
+and the rndc.key the rc script makes root:bind 640 (they were root:wheel
+755 and 644, and bind's); pkg does not change the owners of a
+configuration installed before. A start warns while bind can change it;
+these commands make it root's:
+
+chown root:bind /usr/local/etc/namedb /usr/local/etc/namedb/named.conf /usr/local/etc/namedb/rndc.key
+chmod 750 /usr/local/etc/namedb
+chmod 640 /usr/local/etc/namedb/named.conf /usr/local/etc/namedb/rndc.key
+EOM
+}
 ]
