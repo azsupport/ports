@@ -1,0 +1,9 @@
+YouTrack is the issue tracker and knowledge base of JetBrains: projects,
+agile boards, a helpdesk, workflows in JavaScript, time tracking and a REST
+API, with its own accounts (Hub).
+
+The package has the command youtrack, which fetches YouTrack Server from its
+official image on Docker Hub (jetbrains/youtrack) on the server itself and
+upgrades it, and the rc script that runs it on the OpenJDK of FreeBSD. No
+file of JetBrains is in the package: their license does not let anyone hand
+YouTrack on; free for up to 10 users.

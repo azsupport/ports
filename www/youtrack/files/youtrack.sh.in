@@ -1,0 +1,301 @@
+#!/bin/sh
+#
+# youtrack - YouTrack Server of JetBrains on FreeBSD: its versions from Docker Hub
+#
+#   youtrack fetch [version]     fetch a version (default: the newest on Docker Hub): its tag,
+#                                the layers of /opt/youtrack of the amd64 image, their sha256
+#                                checked, unpacked as they are into %%PREFIX%%/youtrack/<version>
+#   youtrack upgrade [version]   fetch it, stop the service, copy conf and data, switch the link
+#                                %%PREFIX%%/youtrack/current, start the service and wait for it;
+#                                the version before stays in its directory (the database has no
+#                                way back but the copy)
+#   youtrack versions            the versions here, the current one and the newest on Docker Hub
+#   youtrack restore <archive>   restore a backup of YouTrack (the service stopped), as the
+#                                restore of the image does
+#   youtrack run                 run YouTrack in the foreground, as the user of the service (the
+#                                rc script youtrack runs it so)
+#
+# The settings are the variables youtrack_* of rc.conf (see the rc script youtrack).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+. /etc/rc.subr
+load_rc_config youtrack
+
+: ${youtrack_java:="%%JAVA_HOME%%"}
+: ${youtrack_user:="%%USERS%%"}
+: ${youtrack_group:="%%GROUPS%%"}
+: ${youtrack_dbdir:="/var/db/youtrack"}
+: ${youtrack_logdir:="/var/log/youtrack"}
+: ${youtrack_port:="8080"}
+: ${youtrack_baseurl:=""}
+: ${youtrack_java_opts:=""}
+: ${youtrack_image:="jetbrains/youtrack"}
+
+appdir="%%PREFIX%%/youtrack"
+registry="https://registry-1.docker.io/v2/${youtrack_image}"
+accept="application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.oci.image.manifest.v1+json,application/vnd.docker.distribution.manifest.v2+json"
+
+say() { echo "youtrack: $*"; }
+die() { echo "youtrack: $*" >&2; exit 1; }
+
+# a version is three numbers: 2026.3.21046
+isversion() {
+	case "$1" in
+	20[0-9][0-9].[0-9]*.[0-9]*) case "$1" in *[!0-9.]*) return 1 ;; esac; return 0 ;;
+	esac
+	return 1
+}
+
+# $1 is older than $2
+older() {
+	[ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -t. -k1,1n -k2,2n -k3,3n | head -n 1)" = "$1" ]
+}
+
+current() {
+	readlink "${appdir}/current" 2> /dev/null
+}
+
+token() {
+	curl -fsS -m 60 "https://auth.docker.io/token?service=registry.docker.io&scope=repository:${youtrack_image}:pull" |
+	    sed -n 's/.*"token":"\([^"]*\)".*/\1/p'
+}
+
+# the newest version of the tags of the image
+newest() {
+	local t
+	t="$(token)" || return 1
+	[ -n "${t}" ] || return 1
+	curl -fsS -m 120 -H "Authorization: Bearer ${t}" "${registry}/tags/list?n=100000" | tr ',' '\n' |
+	    sed -n 's/.*"\(20[0-9][0-9]\.[0-9][0-9]*\.[0-9][0-9]*\)".*/\1/p' |
+	    sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1
+}
+
+# the JSON of the registry with one object of a list per line
+split_objects() {
+	tr -d ' \n\t\r' | awk '{ gsub(/[{]"mediaType"/, "\n{\"mediaType\""); print }'
+}
+
+do_fetch() {
+	local v t tmp index manifest config layers n sel d size f sum
+	v="${1:-}"
+	if [ -z "${v}" ]; then
+		v="$(newest)" || die "no answer of Docker Hub for the tags of ${youtrack_image}"
+		[ -n "${v}" ] || die "no version among the tags of ${youtrack_image}"
+		say "the newest version on Docker Hub: ${v}"
+	fi
+	isversion "${v}" || die "not a version: ${v} (as 2026.3.21046)"
+	if [ -d "${appdir}/${v}" ]; then
+		say "${v} is here already: ${appdir}/${v}"
+		return 0
+	fi
+	[ "$(id -u)" = 0 ] || die "fetch needs root"
+	mkdir -p "${appdir}" || die "no ${appdir}"
+	tmp="${appdir}/.fetch.$$"
+	rm -rf "${tmp}"
+	mkdir -p "${tmp}/root" || die "no ${tmp}"
+	trap 'rm -rf "${tmp}"' EXIT
+	t="$(token)"
+	[ -n "${t}" ] || die "no token of Docker Hub"
+	curl -fsS -m 60 -H "Authorization: Bearer ${t}" -H "Accept: ${accept}" -D "${tmp}/index.h" -o "${tmp}/index.json" \
+	    "${registry}/manifests/${v}" || die "no image ${youtrack_image}:${v} on Docker Hub"
+	if grep -q '"manifests"' "${tmp}/index.json"; then
+		manifest="$(split_objects < "${tmp}/index.json" | grep '"architecture":"amd64"' | grep '"os":"linux"' |
+		    sed -n 's/.*"digest":"\(sha256:[0-9a-f]\{64\}\)".*/\1/p' | head -n 1)"
+		[ -n "${manifest}" ] || die "no amd64 image in ${youtrack_image}:${v}"
+		curl -fsS -m 60 -H "Authorization: Bearer ${t}" -H "Accept: ${accept}" -o "${tmp}/manifest.json" \
+		    "${registry}/manifests/${manifest}" || die "no manifest ${manifest}"
+	else
+		manifest="(the tag)"
+		cp "${tmp}/index.json" "${tmp}/manifest.json"
+	fi
+	config="$(tr -d ' \n\t\r' < "${tmp}/manifest.json" |
+	    sed -n 's/.*"config":{[^}]*"digest":"\(sha256:[0-9a-f]\{64\}\)".*/\1/p')"
+	[ -n "${config}" ] || die "no config in the manifest of ${v}"
+	curl -fsSL -m 60 -H "Authorization: Bearer ${t}" -o "${tmp}/config.json" "${registry}/blobs/${config}" ||
+	    die "no config ${config}"
+	# the layers, in order: digest and size
+	tr -d ' \n\t\r' < "${tmp}/manifest.json" | sed 's/.*"layers":\[//' | split_objects |
+	    awk 'match($0, /"digest":"sha256:[0-9a-f]+"/) { d = substr($0, RSTART + 10, RLENGTH - 11)
+		s = 0; if (match($0, /"size":[0-9]+/)) s = substr($0, RSTART + 7, RLENGTH - 7); print d, s }' > "${tmp}/layers"
+	n="$(wc -l < "${tmp}/layers" | tr -d ' ')"
+	[ "${n}" -gt 0 ] || die "no layers in the manifest of ${v}"
+	# the layers that put files into /opt/youtrack: the steps of the history that make a layer
+	# (no empty_layer), the COPY ... /opt/youtrack/ ones; but those of image-recognition
+	sel="$(tr -d '\n\r' < "${tmp}/config.json" | awk '{
+		i = index($0, "\"history\":["); if (!i) exit
+		n = split(substr($0, i), h, /[{]"created":/); k = 0
+		for (j = 2; j <= n; j++) {
+			if (h[j] ~ /"empty_layer":true/) continue
+			k++
+			m = index(h[j], "\"created_by\":\""); if (!m) continue
+			c = substr(h[j], m + 14, 300)
+			if (c ~ /^COPY .* \/opt\/youtrack\// && c !~ /image-recognition|tessdata/) print k
+		} }')"
+	if [ -z "${sel}" ]; then
+		say "no COPY into /opt/youtrack in the history of ${v}: taking its largest layer"
+		sel="$(awk '{ print NR, $2 }' "${tmp}/layers" | sort -k2,2n | tail -n 1 | cut -d' ' -f1)"
+	fi
+	for k in ${sel}; do
+		d="$(sed -n "${k}p" "${tmp}/layers" | cut -d' ' -f1)"
+		size="$(sed -n "${k}p" "${tmp}/layers" | cut -d' ' -f2)"
+		f="${tmp}/layer-${k}.tgz"
+		say "layer ${k} of ${n}: ${d} (${size} bytes)"
+		curl -fSL -m 3600 --progress-bar -H "Authorization: Bearer ${t}" -o "${f}" "${registry}/blobs/${d}" ||
+		    die "the download of ${d} failed"
+		sum="sha256:$(sha256 -q "${f}")"
+		[ "${sum}" = "${d}" ] || die "the sha256 of the layer ${k} is ${sum}, not ${d}"
+		tar -xzf "${f}" -C "${tmp}/root" --exclude '.wh.*' --exclude '*/.wh.*' || die "cannot unpack the layer ${k}"
+		rm -f "${f}"
+		echo "${d}" >> "${tmp}/taken"
+	done
+	[ -x "${tmp}/root/opt/youtrack/bin/youtrack" ] || die "no opt/youtrack/bin/youtrack in the layers taken of ${v}"
+	[ -f "${tmp}/root/opt/youtrack/lib/youtrack-on-prem-${v}.jar" ] ||
+	    die "no opt/youtrack/lib/youtrack-on-prem-${v}.jar in the layers taken of ${v}"
+	mv "${tmp}/root/opt/youtrack" "${appdir}/${v}" || die "cannot move it to ${appdir}/${v}"
+	{
+		echo "version ${v}"
+		echo "image ${youtrack_image}:${v} $(tr -d '\r' < "${tmp}/index.h" | sed -n 's/^[Dd]ocker-[Cc]ontent-[Dd]igest: *//p')"
+		echo "manifest ${manifest}"
+		echo "config ${config}"
+		sed 's/^/layer /' "${tmp}/taken"
+		echo "fetched $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+	} > "${appdir}/.${v}.fetch"
+	say "${v} is in ${appdir}/${v} ($(du -sh "${appdir}/${v}" | cut -f1)); its digests: ${appdir}/.${v}.fetch"
+	[ -n "$(current)" ] || say "the first version here: youtrack upgrade ${v} makes it the current one"
+}
+
+do_versions() {
+	local c d v n
+	c="$(current)"
+	for d in "${appdir}"/20*; do
+		[ -d "${d}" ] || continue
+		v="${d##*/}"
+		if [ "${v}" = "${c}" ]; then echo "${v} (current)"; else echo "${v}"; fi
+	done
+	[ -n "${c}" ] || echo "no current version (${appdir}/current)"
+	n="$(newest)" && [ -n "${n}" ] && echo "the newest on Docker Hub: ${n}" || echo "the newest on Docker Hub: no answer"
+}
+
+answers() {
+	local i code
+	i=0
+	while [ "${i}" -lt "$1" ]; do
+		code="$(curl -s -o /dev/null -m 5 -w '%{http_code}' "http://127.0.0.1:${youtrack_port}/api/config?fields=version")"
+		case "${code}" in 200|401|403) return 0 ;; esac
+		sleep 5
+		i=$((i + 5))
+	done
+	return 1
+}
+
+do_upgrade() {
+	local v c running copy
+	[ "$(id -u)" = 0 ] || die "upgrade needs root"
+	v="${1:-}"
+	if [ -z "${v}" ]; then
+		v="$(newest)" || die "no answer of Docker Hub for the tags of ${youtrack_image}"
+		[ -n "${v}" ] || die "no version among the tags of ${youtrack_image}"
+	fi
+	isversion "${v}" || die "not a version: ${v}"
+	c="$(current)"
+	[ "${v}" != "${c}" ] || { say "${v} is the current version already"; return 0; }
+	if [ -n "${c}" ] && older "${v}" "${c}"; then
+		die "${v} is older than the current ${c}: YouTrack has no way back for its database; restore a copy made before the upgrade (${youtrack_dbdir}/upgrade-backups) with the link current on the version of that copy"
+	fi
+	do_fetch "${v}" || exit 1
+	running=no
+	if service youtrack status > /dev/null 2>&1; then
+		running=yes
+		service youtrack stop || die "cannot stop the service youtrack"
+	fi
+	if [ -d "${youtrack_dbdir}/data" ]; then
+		mkdir -p "${youtrack_dbdir}/upgrade-backups"
+		chmod 700 "${youtrack_dbdir}/upgrade-backups"
+		copy="${youtrack_dbdir}/upgrade-backups/$(date '+%y%m%d%H%M')-${c:-none}-${v}.tar.gz"
+		say "the copy of conf and data: ${copy}"
+		tar -czf "${copy}" -C "${youtrack_dbdir}" conf data || die "the copy failed: nothing changed (the link current is still ${c})"
+		chmod 600 "${copy}"
+	fi
+	# from a version before 2026.3 the server wants to be told that there is a backup
+	if [ -n "${c}" ] && older "${c}" "2026.3"; then
+		touch "${youtrack_dbdir}/upgrade-backup-confirmed"
+	fi
+	ln -sfh "${v}" "${appdir}/current" || die "cannot switch ${appdir}/current"
+	say "${appdir}/current: ${v} (it was ${c:-none})"
+	if [ "${running}" = yes ] || checkyesno youtrack_enable; then
+		service youtrack start || die "the service youtrack does not start; the way back: ln -sfh ${c} ${appdir}/current and conf and data of ${copy:-the copy}"
+		say "waiting for YouTrack ${v} on the port ${youtrack_port} (it upgrades its databases as it starts)"
+		if answers 1800; then
+			rm -f "${youtrack_dbdir}/upgrade-backup-confirmed"
+			say "YouTrack ${v} answers; ${c:+the version before stays in ${appdir}/${c}}"
+		else
+			die "YouTrack ${v} does not answer in 30 minutes: see ${youtrack_logdir}"
+		fi
+	else
+		say "the service youtrack is not enabled: start it when ready (service youtrack start)"
+	fi
+}
+
+do_restore() {
+	local h
+	[ -n "${1:-}" ] || die "usage: youtrack restore <archive>"
+	[ -r "$1" ] || die "no archive $1"
+	! service youtrack status > /dev/null 2>&1 || die "stop the service youtrack first"
+	h="${appdir}/current"
+	[ -f "${h}/tools/youtrack-tools.jar" ] || die "no ${h}/tools/youtrack-tools.jar: youtrack fetch"
+	su -m "${youtrack_user}" -c "'${youtrack_java}/bin/java' -cp '${h}/tools/youtrack-tools.jar' jetbrains.youtrack.onprem.restore.ArchiveRestorer '$1' '${youtrack_dbdir}/conf' '${youtrack_dbdir}/data'"
+}
+
+do_run() {
+	local h conf
+	h="${appdir}/current"
+	conf="${youtrack_dbdir}/conf"
+	[ -x "${h}/bin/youtrack" ] || die "no YouTrack in ${h}: youtrack fetch, then youtrack upgrade"
+	[ -x "${youtrack_java}/bin/java" ] || die "no Java in ${youtrack_java} (youtrack_java of rc.conf)"
+	JAVA_HOME="${youtrack_java}"
+	JETBRAINS_YOUTRACK_HOME="${youtrack_dbdir}"
+	JETBRAINS_YOUTRACK_CONFDIR="${conf}"
+	JETBRAINS_YOUTRACK_DATADIR="${youtrack_dbdir}/data"
+	JETBRAINS_YOUTRACK_BACKUPSDIR="${youtrack_dbdir}/backups"
+	JETBRAINS_YOUTRACK_LOGSDIR="${youtrack_logdir}"
+	JETBRAINS_YOUTRACK_PORT="${youtrack_port}"
+	# no text recognition on FreeBSD: Tesseract of JavaCPP is built for Linux and Windows only
+	JETBRAINS_YOUTRACK_OCR_ENABLED=false
+	LANG=C.UTF-8
+	export JAVA_HOME JETBRAINS_YOUTRACK_HOME JETBRAINS_YOUTRACK_CONFDIR JETBRAINS_YOUTRACK_DATADIR \
+	    JETBRAINS_YOUTRACK_BACKUPSDIR JETBRAINS_YOUTRACK_LOGSDIR JETBRAINS_YOUTRACK_PORT JETBRAINS_YOUTRACK_OCR_ENABLED LANG
+	if [ -n "${youtrack_baseurl}" ]; then
+		JETBRAINS_YOUTRACK_BASEURL="${youtrack_baseurl}"
+		export JETBRAINS_YOUTRACK_BASEURL
+	fi
+	if [ -f "${youtrack_dbdir}/upgrade-backup-confirmed" ]; then
+		JETBRAINS_YOUTRACK_UPGRADE_BACKUP_CONFIRMED=true
+		export JETBRAINS_YOUTRACK_UPGRADE_BACKUP_CONFIRMED
+	fi
+	# as the entrypoint of the image: the layout of the old bundle moved first
+	if [ -f "${conf}/internal/bundle.properties" ]; then
+		"${JAVA_HOME}/bin/java" -cp "${h}/tools/youtrack-tools.jar" jetbrains.youtrack.onprem.migrator.RingMigrator "${conf}" ||
+		    die "the migration of ${conf} failed"
+	fi
+	# the launcher of YouTrack splits these variables with xargs: each option in single
+	# quotes; GraalJS wants a cache directory on a platform it does not know (FreeBSD)
+	JAVA_OPTS="'-XX:HeapDumpPath=${youtrack_logdir}' '-XX:ErrorFile=${youtrack_logdir}/hs_err_pid%p.log' '-Djava.io.tmpdir=${youtrack_dbdir}/temp' '-Duser.home=${youtrack_dbdir}' '-Dpolyglot.engine.userResourceCache=${youtrack_dbdir}/cache' ${youtrack_java_opts}"
+	export JAVA_OPTS
+	if [ -f "${conf}/youtrack.jvmoptions" ]; then
+		JETBRAINS_YOUTRACK_OPTS="'@${conf}/youtrack.jvmoptions'"
+		export JETBRAINS_YOUTRACK_OPTS
+	fi
+	cd "${youtrack_dbdir}" || die "no ${youtrack_dbdir}"
+	exec "${h}/bin/youtrack"
+}
+
+cmd="${1:-}"
+[ $# -gt 0 ] && shift
+case "${cmd}" in
+fetch)		do_fetch "$@" ;;
+upgrade)	do_upgrade "$@" ;;
+versions)	do_versions ;;
+restore)	do_restore "$@" ;;
+run)		do_run ;;
+*)		sed -n '3,18s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
+esac
