@@ -2247,7 +2247,7 @@ make_port() {
         _cf="$(sh "$top/tools/cflags-check.sh" "$pn" "$log" ${cflags_want:--O3} 2>&1 | head -n 1)"
         echo "$_cf" >> "$res/cflags-check.txt"
         case "$_cf" in
-            "OK $pn: "*) _cf="${_cf#"OK $pn: "}"; note="$note; flags OK in ${_cf%%,*}" ;;
+            "OK $pn: "*) _cf="${_cf#"OK $pn: "}"; note="$note; flags OK in ${_cf%%,*} (${_cf##*compilers: })" ;;
             "WARN $pn: "*) note="$note; flags: ${_cf#"WARN $pn: "} (results/cflags-check.txt)" ;;
             *) note="$note; flags not checked: ${_cf#"UNCHECKED $pn: "}" ;;
         esac
