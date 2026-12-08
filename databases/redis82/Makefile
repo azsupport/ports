@@ -42,7 +42,11 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	redis
-DISTVERSION=	8.2.12
+DISTVERSION=	8.2.13
+# 8.2.13 of 08.12.2026, SECURITY (aZ, 08.12.2026: «обновляй все»): a client whose ACL user
+# was deleted or lost its authentication went on as the user default, until it was
+# freed: the rest of its MULTI and EXEC, a blocked command woken before (491e15c);
+# now the user (unpriv) without permissions, NOPERM
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	databases
 MASTER_SITES=	https://download.redis.io/releases/
