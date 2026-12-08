@@ -8,11 +8,14 @@
 # java/openjdk21 and on the official openjdk25: the setup without the wizard, a token of
 # the Hub API, a project, an issue, a workflow in JavaScript (its comment on the issue), a
 # backup, a restart, the issue and the workflow again; no ERROR in the logs, up in 50 to
-# 60 s, 2.6 to 2.8 GB of memory on 21, 3.1 to 3.3 GB on 25.
+# 60 s, 2.6 to 2.8 GB of memory on 21, 3.1 to 3.3 GB on 25. 2026.3.21549 (08.12.2026): youtrack
+# upgrade from 2026.3.21046 with the service, in a jail of FreeBSD 15.1: the data, an
+# attachment (its sha256 the same), a workflow, no ERROR in the logs.
 # The package has no file of JetBrains: the YouTrack Server License Agreement (3(e)(vi))
 # lets no one hand YouTrack to others. What it has:
 # - the command youtrack (files/youtrack.sh.in; /bin/sh, curl and the base tools): fetch
-#   takes a version from Docker Hub on the server itself (the newest tag by default; the
+#   takes a version from Docker Hub on the server itself (YOUTRACK_VERSION below by default,
+#   the version of the package; newest: the newest tag; the
 #   layers of the amd64 image whose step copies into /opt/youtrack, their sha256 checked
 #   against their digests, unpacked as they are into ${PREFIX}/youtrack/<version>), upgrade
 #   switches to it (the service stopped, conf and data copied to
@@ -38,8 +41,9 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	youtrack
-PORTVERSION=	261208
+PORTVERSION=	${YOUTRACK_VERSION}
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTEPOCH=	1
 CATEGORIES=	www devel java
 DISTFILES=	# none
 
@@ -64,7 +68,15 @@ NO_WRKSUBDIR=	yes
 SUB_FILES=	pkg-message youtrack.sh
 SUB_LIST=	GROUPS=${GROUPS} \
 		JAVA_HOME=${LOCALBASE}/openjdk21 \
-		USERS=${USERS}
+		USERS=${USERS} \
+		YOUTRACK_VERSION=${YOUTRACK_VERSION}
+
+# The version of YouTrack that youtrack fetch and youtrack upgrade take by default, the
+# one this port was last tried with, and the version of the package (aZ, 08.12.2026 19:00:
+# «ну всё равно чтобы порт был свежий?»): a new one comes with the release row of youtrack
+# of freebsd/upstream.conf of azsupport/php-src (the tags of Docker Hub), tried, then here.
+# PORTEPOCH 1: the first packages had the date of the port as their version (261208).
+YOUTRACK_VERSION=	2026.3.21549
 
 USERS=		youtrack
 GROUPS=		youtrack
