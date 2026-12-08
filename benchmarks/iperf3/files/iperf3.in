@@ -11,19 +11,19 @@
 # iperf3_enable="YES"
 # iperf3_args="--bind 192.0.2.1 --port 5201"
 #
-# iperf3_user (str):  the user it runs as, not root (default nobody: a user that
-#                     owns no files, as the DynamicUser of contrib/iperf3.service of
-#                     iperf3). The files of --rsa-private-key-path and
+# iperf3_user (str):  the user it runs as, not root (default iperf3, uid and gid 847
+#                     of the package). The files of --rsa-private-key-path and
 #                     --authorized-users-path are read by this user: root and its
-#                     group, mode 640.
+#                     group, mode 640 (root:iperf3 640).
 # iperf3_args (str):  the arguments of the server after --server --forceflush (default none:
 #                     every address, port 5201), e.g. --bind, --port,
 #                     --server-max-duration, --idle-timeout; not --daemon (-D), which
 #                     daemon(8) does, nor --client (-c). Its port is refused when
 #                     another process listens on it already.
-# iperf3_log (path):  the output of iperf3, its log (default /var/log/iperf3.log).
-#                     daemon(8) opens it again on SIGHUP (-H), which newsyslog sends
-#                     to /var/run/iperf3.pid.
+# iperf3_log (path):  the output of iperf3, its log (default /var/log/iperf3.log),
+#                     which daemon(8) writes as root (mode 600): iperf3 writes to its
+#                     pipe. daemon(8) opens it again on SIGHUP (-H), which newsyslog
+#                     sends to /var/run/iperf3.pid.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 . /etc/rc.subr
@@ -34,7 +34,7 @@ rcvar=iperf3_enable
 load_rc_config $name
 
 : ${iperf3_enable:="NO"}
-: ${iperf3_user:="nobody"}
+: ${iperf3_user:="iperf3"}
 : ${iperf3_args:=""}
 : ${iperf3_log:="/var/log/iperf3.log"}
 # the program: not iperf3_program, which rc.subr would run in the place of daemon

@@ -11,15 +11,26 @@
 # length (#800) does not apply, and iperf3 calls neither cJSON_SetValuestring nor
 # cJSON_InsertItemInArray (CVE-2023-50471, CVE-2023-50472, CVE-2024-31755).
 # The rc.d script iperf3, which the official port has not (files/iperf3.in): the server,
-# iperf3 --server, under daemon(8), as its user, never root (nobody by default: a user that
-# owns no files, as the DynamicUser of contrib/iperf3.service of iperf3; OpenBSD _iperf3),
-# started again 5 s after it exits, its output into its log; a port another process listens
-# on refused (as net/rclone).
+# iperf3 --server, under daemon(8), as its user, never root, started again 5 s after it exits,
+# its output into its log, which daemon(8) writes as root (iperf3 writes to its pipe); a port
+# another process listens on refused (as net/rclone). Its user and group iperf3, uid and gid 847
+# (aZ, 08.12.2026 20:08: «от 847 раз у нас нет domoticz и врядли будет»: 847 of _iperf3 in
+# OpenBSD, domoticz in the UIDs and GIDs of FreeBSD), as net/3proxy and textproc/manticore:
+# files/UIDs and files/GIDs, pkg-pre-install stopping the installation, before anything is
+# made, when 847 is another's; a message on removal with the commands that remove them. The
+# key and the users of the server (--rsa-private-key-path, --authorized-users-path), read by
+# it as iperf3: root:iperf3 0640.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	benchmarks/iperf3
 # files/ here: the official port has no files/ (no patches)
 FILESDIR=	${.CURDIR}/files
 USE_RC_SUBR=	iperf3
+USERS=		iperf3
+GROUPS=		iperf3
+UID_FILES=	${PORTSDIR}/UIDs ${FILESDIR}/UIDs
+GID_FILES=	${PORTSDIR}/GIDs ${FILESDIR}/GIDs
+SUB_FILES=	pkg-message
+PKGPREINSTALL=	${.CURDIR}/pkg-pre-install
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
