@@ -1,13 +1,13 @@
 # security/acme.sh of azsupport/ports: the official port (Mk/azsupport-official.mk), acme.sh
 # 3.1.7 (aZ, 08.12.2026 18:14: «добавь ещё нам порты acme.sh и iperf3»), the ACME client in
 # shell that the servers of aZ run as the user acme, with the options of the official default
-# but two: EXAMPLES on (an OPTIONS_SLAVE: off in the make.conf of the builds), as the hooks of
-# acme.sh are there and not in the script: dnsapi/ (dns_nsupdate.sh, the DNS-01 of the servers
-# through the update-policy of their named), deploy/ and notify/, which acme.sh finds in its
-# home (the official port links them into /var/db/acme/.acme.sh); STANDALONE off: its net/socat,
-# not a port of this tree (aZ, 26.11.2026 13:09: the repository self-contained, no needless
-# dependencies), is only for --standalone and --alpn, which listen on 80 and 443 themselves,
-# where nginx and Apache listen. CURL (curl of ftp/curl of this tree); no BINDTOOLS (nsupdate
+# and EXAMPLES on (an OPTIONS_SLAVE: off in the make.conf of the builds; aZ, 08.12.2026 20:10:
+# «хорошо»), as the hooks of acme.sh are there and not in the script: dnsapi/ (dns_nsupdate.sh,
+# the DNS-01 of the servers through the update-policy of their named), deploy/ and notify/,
+# which acme.sh finds in its home (the official port links them into /var/db/acme/.acme.sh);
+# STANDALONE on, as in the official default (aZ, 08.12.2026 20:10: «добавляй в дерево портов
+# socat»): --standalone and --alpn listen through socat of net/socat of this tree. CURL (curl of
+# ftp/curl of this tree); no BINDTOOLS (nsupdate
 # of dns/bind-tools of this tree: bind920 installs it where named runs, pkg install bind-tools
 # where acme.sh updates the named of another server), IDN, DOCS.
 # files/patch-acme.sh: ACME_PACKAGED on, the variable acme.sh has for the packages of the
@@ -27,7 +27,6 @@
 
 AZSUPPORT_OFFICIAL=	security/acme.sh
 OPTIONS_SLAVE=	EXAMPLES
-OPTIONS_EXCLUDE=	STANDALONE
 FILESDIR=	${.CURDIR}/files
 PKGPOSTINSTALL=	${.CURDIR}/pkg-post-install
 # the example of cron (EXAMPLES): a configuration file a server copies (Mk/azsupport-copyright.sh)
