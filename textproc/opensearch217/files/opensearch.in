@@ -64,6 +64,17 @@
 # opensearch.yml (plugins.security.*, such as plugins.security.disabled: true,
 # or the old opendistro_security.*) is refused, with the lines to remove;
 # OpenSearch itself would stop at them as unknown settings.
+#
+# The configuration is root's, read by the group of OpenSearch: the directory
+# root:opensearch 750, its files root:opensearch 640, so that OpenSearch reads it
+# and cannot change it. Its keystore (opensearch.keystore of that directory),
+# which OpenSearch makes at a start when there is none and writes again when
+# its format is old (a new file in the directory, moved over the old one), is
+# made and upgraded by root before each start (opensearch-keystore create,
+# upgrade), root:opensearch 640; OpenSearch only reads it. A start says, as a
+# warning, what of the configuration the user of OpenSearch can change (its
+# owner, or writable by its group or by everyone), with the commands that make
+# it root's; it changes no owner itself.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 #
 . /etc/rc.subr
@@ -239,6 +250,47 @@ opensearch_memory_facts()
     }' "$1"
 }
 
+# opensearch_owners: a warning when the user of OpenSearch can change its
+# configuration (it owns a file or directory of it, or its group or everyone can
+# write one), with the commands that make it root's, read by the group of
+# OpenSearch; pkg leaves the owners of a configuration installed before as they
+# are, and so does this script
+opensearch_owners()
+{
+    local _w _n
+    _w="$(/usr/bin/find -H "${opensearch_config}" ! -type l \( -user "${opensearch_user}" -o -group "${opensearch_group}" -perm -g+w -o -perm -o+w \) -print 2>/dev/null)"
+    [ -n "${_w}" ] || return 0
+    _n="$(echo "${_w}" | /usr/bin/wc -l | /usr/bin/tr -d ' ')"
+    [ "${_n}" -le 5 ] || _w="$(echo "${_w}" | /usr/bin/head -n 5; echo ...)"
+    warn "the user ${opensearch_user} can change ${_n} files and directories of its configuration, which only root is to change: $(echo "${_w}" | /usr/bin/tr '\n' ' ')- make them root's, read by the group ${opensearch_group}: chown -R root:${opensearch_group} ${opensearch_config} && chmod -R u=rwX,g=rX,o= ${opensearch_config}"
+}
+
+# opensearch_keystore: the keystore of the configuration made by root when there
+# is none (opensearch-keystore create), and brought to the format of this
+# version (opensearch-keystore upgrade, which writes nothing when it has that
+# format and its seed): OpenSearch would do both itself at its start, writing a
+# new file in the directory of the configuration, which is root's. A keystore
+# the tool has written (a new file) becomes root:<group> 640. The tool with a
+# heap of its own (OPENSEARCH_JAVA_OPTS of this script is the heap of the node);
+# on a keystore with a password it fails (it asks for the password on a
+# terminal), a warning: OpenSearch asks for it at its start.
+opensearch_keystore()
+{
+    local _ks _i _o _c
+    _ks="${opensearch_config}/opensearch.keystore"
+    _i="$(/usr/bin/stat -f %i "${_ks}" 2>/dev/null)"
+    _c=upgrade
+    [ -n "${_i}" ] || _c=create
+    if ! _o="$(cd / && /usr/bin/env OPENSEARCH_JAVA_OPTS= %%PREFIX%%/lib/opensearch/bin/opensearch-keystore ${_c} < /dev/null 2>&1)"; then
+        warn "${_ks}: opensearch-keystore ${_c} failed: $(echo "${_o}" | /usr/bin/grep -v '^$' | /usr/bin/tail -n 1)"
+        return 0
+    fi
+    if [ -f "${_ks}" ] && [ "$(/usr/bin/stat -f %i "${_ks}")" != "${_i}" ]; then
+        /usr/sbin/chown root:${opensearch_group} "${_ks}" && /bin/chmod 640 "${_ks}" &&
+            echo "${_ks}: opensearch-keystore ${_c} by root, root:${opensearch_group} 640."
+    fi
+}
+
 # The temporary directory: without OPENSEARCH_TMPDIR bin/opensearch made a new
 # /tmp/opensearch-<number> at every start (TempDirectory) and nothing removed
 # it; this one is the same at every start. /tmp is writable by everyone, so it
@@ -279,6 +331,8 @@ opensearch_precmd()
     /usr/bin/install -d -o ${opensearch_user} -g ${opensearch_group} -m 755 ${pidfile%/*}
     /usr/bin/install -d -o ${opensearch_user} -g ${opensearch_group} -m 755 /var/db/opensearch
     /usr/bin/install -d -o ${opensearch_user} -g ${opensearch_group} -m 755 /var/log/opensearch
+    opensearch_owners
+    opensearch_keystore
     echo "The heap of OpenSearch: ${_heap} (${_heap_why})."
     [ -z "${_lock_warn}" ] || echo "Warning: ${_lock_warn}"
 }
