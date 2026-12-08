@@ -237,7 +237,8 @@ ms() {
         --default-library=shared --wrap-mode=nodownload "$@" && ninja -C _lb -j "$ncpu" && ninja -C _lb install)
 }
 # drv <variant> <prefix> <driver> [<compiler and linker arguments>]: tools/lib-bench3/<driver> built
-# by the variant into <prefix>/bin
+# by the variant into <prefix>/bin (the headers of a library of the packages it includes: an argument
+# -I/usr/local/include, after those of the prefix)
 drv() {
     v_="$1" p_="$2" d_="$3"; shift 3
     case "$d_" in
@@ -786,7 +787,8 @@ f_libgcrypt() { fetch libgcrypt-1.12.5.tar.bz2 e44f3071bd66b6b06b7982af42bef2800
     https://gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-1.12.5.tar.bz2 "$DC/libgcrypt-1.12.5.tar.bz2" && V=1.12.5 A=libgcrypt-1.12.5.tar.bz2; }
 b_libgcrypt() {
     (CFLAGS="$CFLAGS -pthread"; export CFLAGS
-        ac "$2" "$3" --disable-drng-support --disable-avx512-support --disable-doc) && drv "$1" "$3" d-gcrypt.c -lgcrypt -lgpg-error
+        ac "$2" "$3" --disable-drng-support --disable-avx512-support --disable-doc) &&
+        drv "$1" "$3" d-gcrypt.c -I/usr/local/include -lgcrypt -lgpg-error
 }
 so_libgcrypt() { echo "lib/libgcrypt.so.20"; }
 m_libgcrypt() { DRV libgcrypt "$1" "$2/bin/d-gcrypt"; }
@@ -813,7 +815,7 @@ m_libogg() { DRV libogg "$1" "$2/bin/d-ogg"; }
 f_libvorbis() { fetch libvorbis-1.3.7.tar.xz b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b \
     https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.xz https://github.com/xiph/vorbis/releases/download/v1.3.7/libvorbis-1.3.7.tar.xz \
     "$DC/libvorbis-1.3.7.tar.xz" && V=1.3.7 A=libvorbis-1.3.7.tar.xz; }
-b_libvorbis() { ac "$2" "$3" --with-ogg=/usr/local && drv "$1" "$3" d-vorbis.c -lvorbisenc -lvorbis -logg; }
+b_libvorbis() { ac "$2" "$3" --with-ogg=/usr/local && drv "$1" "$3" d-vorbis.c -I/usr/local/include -lvorbisenc -lvorbis -logg; }
 so_libvorbis() { echo "lib/libvorbis.so.0"; }
 m_libvorbis() { DRV libvorbis "$1" "$2/bin/d-vorbis"; }
 f_libvpx() { fetch webmproject-libvpx-v1.17.0_GH0.tar.gz 1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a \
