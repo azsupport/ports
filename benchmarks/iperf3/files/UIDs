@@ -1,0 +1,2 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+iperf3:*:847:847::0:0:iperf3 server:/nonexistent:/usr/sbin/nologin
