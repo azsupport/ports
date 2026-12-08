@@ -23,8 +23,13 @@ GH_ACCOUNT=	lloyd
 # with a pkg-config fix, its message says no reason): its -g put debug information into
 # lib/libyajl_s.a (07.12.2026, tools/debug-check.sh of the full rebuild; strip of
 # install/strip takes it from the programs and the shared library only), and its -O0 did
-# nothing: the CMAKE_C_FLAGS_RELEASE of yajl (-DNDEBUG -O2) come after CMAKE_C_FLAGS on
-# the line of the compiler, and the code of the package was -O2 (08.12.2026)
+# nothing (08.12.2026).
+# The -O of CFLAGS (tools/make.conf.in: -O3): the CMakeLists.txt of yajl sets its own
+# CMAKE_C_FLAGS_RELEASE, -DNDEBUG -O2 -Wuninitialized, over the one of Mk/Uses/cmake.mk
+# (CFLAGS -DNDEBUG), and it comes after CMAKE_C_FLAGS on the line of the compiler: the
+# package was -O2. post-patch takes its -O2 out, post-configure stops the build when
+# build.ninja still has an -O other than the one of CFLAGS (aZ 08.12.2026 09:51: «ну ты
+# поправил на -o3?»).
 # PIE (03.12.2026, hardening-check: json_reformat and json_verify EXEC), as net/3proxy:
 # Mk/Features/pie.mk gives a cmake port -DCMAKE_POSITION_INDEPENDENT_CODE alone, and CMake
 # links a program with -pie only after check_pie_supported() under the policy CMP0083
@@ -45,6 +50,15 @@ post-patch:
 		${WRKSRC}/src/CMakeLists.txt
 	@${REINPLACE_CMD} -e 's|include/yajl|include|' \
 		${WRKSRC}/src/yajl.pc.cmake
+	@${REINPLACE_CMD} -e '/CMAKE_C_FLAGS_RELEASE/s/ -O2//' \
+		${WRKSRC}/CMakeLists.txt
+
+post-configure:
+	@cd ${CONFIGURE_WRKSRC} && [ -f build.ninja ] && \
+		if ${GREP} -n -E -e '(^| )-O([0-2sgz]|fast)( |$$)' build.ninja; then \
+			${ECHO_MSG} "===>  yajl: an -O of its own in build.ninja, not the one of CFLAGS"; \
+			${FALSE}; \
+		fi
 
 # a cmake port: PIE, BIND_NOW and RELRO checked (tools/hardening-check.sh)
 post-install:
