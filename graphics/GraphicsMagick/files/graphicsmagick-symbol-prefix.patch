@@ -1,0 +1,86 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+The prefix Gm for the 28 names GraphicsMagick 1.3.50 exports without it when built with the
+option --enable-symbol-prefix (PREFIX_MAGICK_SYMBOLS, graphicsmagick.conf): 22 of
+libGraphicsMagick in magick/symbols.h, 6 of libGraphicsMagickWand in wand/wand_symbols.h.
+Four of them are names of ImageMagick 6 and 7 too (LogMagickEvent, LogMagickEventList,
+SegmentImage, SetLogMethod): with imagick and gmagick in one PHP, which loads modules with
+RTLD_GLOBAL (FreeBSD has no RTLD_DEEPBIND), the library loaded first answered for both,
+and GraphicsMagick logged through ImageMagick or the other way round (aZ, 08.12.2026: imagick
+and gmagick in one PHP). Why they were left out: both headers are made by
+scripts/gmsymbols.sh from nm of the static libraries (ChangeLog, 2026-11-23: "Update macros
+to prefix function names with 'Gm'"), which drops every line egrep -vi
+'^(Gm)|(GM)|(lt_)|(_)' matches; the alternatives after the first are not anchored and -i
+ignores the case, so it drops every name with an underscore in it (the 16 that begin with
+one: _MagickError, _MagickFatalError and _MagickWarning of the error macros of
+magick/error-private.h, the resource-limited memory of magick/memory.c, _Gm_convert_* of
+magick/floats.c, _SetMagickResourceLimitedMemoryLimitP, _UpdateMagickResourceHighwater) and
+every name with "gm" in any case anywhere in it: GMCommand (magick/command.c, the main of
+gm), the GMPrivate* of wand/magick_compat.c, and LogMagickEvent, LogMagickEventList,
+SetLogMethod and SetLogDefaultLogMethod (Lo-gM-agick, Lo-gM-ethod), SegmentImage (Se-gm-ent).
+What the script leaves out on purpose (MagickError, MagickFatalError, MagickWarning,
+ThrowException, Load/SaveImage(s)Text: magick/error.c and magick/deprecate.c handle them
+under PREFIX_MAGICK_SYMBOLS) stays as it is. The 28 go after its list, in its form; both
+headers come before every declaration (magick/studio.h, magick/api.h, wand/wand_api.h,
+wand/wand_private.h). tools/graphicsmagick-build.sh (check_shared) fails the build on any
+exported name without the prefix, so a release that brings a new one stops there.
+The list of the 28: nm -D of the libraries of the package GraphicsMagick-1.3.50_26120707,1
+(azsupport/azsupport ports/research/261208-gm-symbols.md).
+
+--- a/magick/symbols.h
++++ b/magick/symbols.h
+@@ -1162,6 +1162,34 @@
+ #define WriteImages GmWriteImages
+ #define ZoomImage GmZoomImage
+ 
++/*
++  The names scripts/gmsymbols.sh leaves out of this list: its
++  egrep -vi '^(Gm)|(GM)|(lt_)|(_)' drops every name with an underscore or
++  with "gm" in any case anywhere in it (azsupport/ports, graphics/GraphicsMagick).
++*/
++#define GMCommand GmGMCommand
++#define LogMagickEvent GmLogMagickEvent
++#define LogMagickEventList GmLogMagickEventList
++#define SegmentImage GmSegmentImage
++#define SetLogDefaultLogMethod GmSetLogDefaultLogMethod
++#define SetLogMethod GmSetLogMethod
++#define _Gm_convert_fp16_to_fp32 Gm_Gm_convert_fp16_to_fp32
++#define _Gm_convert_fp24_to_fp32 Gm_Gm_convert_fp24_to_fp32
++#define _Gm_convert_fp32_to_fp16 Gm_Gm_convert_fp32_to_fp16
++#define _Gm_convert_fp32_to_fp24 Gm_Gm_convert_fp32_to_fp24
++#define _MagickAllocateResourceLimitedMemory Gm_MagickAllocateResourceLimitedMemory
++#define _MagickAllocateResourceLimitedMemoryLoc Gm_MagickAllocateResourceLimitedMemoryLoc
++#define _MagickError Gm_MagickError
++#define _MagickFatalError Gm_MagickFatalError
++#define _MagickFreeResourceLimitedMemory Gm_MagickFreeResourceLimitedMemory
++#define _MagickFreeResourceLimitedMemoryLoc Gm_MagickFreeResourceLimitedMemoryLoc
++#define _MagickReallocateResourceLimitedMemory Gm_MagickReallocateResourceLimitedMemory
++#define _MagickReallocateResourceLimitedMemoryLoc Gm_MagickReallocateResourceLimitedMemoryLoc
++#define _MagickResourceLimitedMemoryGetSizeAttribute Gm_MagickResourceLimitedMemoryGetSizeAttribute
++#define _MagickWarning Gm_MagickWarning
++#define _SetMagickResourceLimitedMemoryLimitP Gm_SetMagickResourceLimitedMemoryLimitP
++#define _UpdateMagickResourceHighwater Gm_UpdateMagickResourceHighwater
++
+ #endif /* defined(PREFIX_MAGICK_SYMBOLS) */
+ #endif /* defined(_MAGICK_SYMBOLS_H) */
+ 
+--- a/wand/wand_symbols.h
++++ b/wand/wand_symbols.h
+@@ -419,6 +419,18 @@
+ #define PixelSetYellowQuantum GmPixelSetYellowQuantum
+ #define QueryMagickColor GmQueryMagickColor
+ 
++/*
++  The names scripts/gmsymbols.sh leaves out of this list: its
++  egrep -vi '^(Gm)|(GM)|(lt_)|(_)' drops every name with an underscore or
++  with "gm" in any case anywhere in it (azsupport/ports, graphics/GraphicsMagick).
++*/
++#define GMPrivateConcatenateMagickString GmGMPrivateConcatenateMagickString
++#define GMPrivateImportImagePixels GmGMPrivateImportImagePixels
++#define GMPrivateParseAbsoluteGeometry GmGMPrivateParseAbsoluteGeometry
++#define GMPrivateParseGeometry GmGMPrivateParseGeometry
++#define GMPrivateRelinquishMagickMemory GmGMPrivateRelinquishMagickMemory
++#define GMPrivateResizeMagickMemory GmGMPrivateResizeMagickMemory
++
+ #endif /* defined(PREFIX_MAGICK_SYMBOLS) */
+ #endif /* defined(_MAGICK_WAND_SYMBOLS_H) */
+ 

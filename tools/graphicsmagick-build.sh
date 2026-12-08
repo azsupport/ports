@@ -545,8 +545,12 @@ check_bins() {
 }
 
 # The shared libraries: a SONAME, the run path $A/lib only, RELRO and BIND_NOW, only
-# libraries of $A/lib and of the base system, and the symbols with the prefix Gm
-# (--enable-symbol-prefix; the names it leaves are listed in shared.txt)
+# libraries of $A/lib and of the base system, and every name they export with the prefix
+# Gm (--enable-symbol-prefix and files/graphicsmagick-symbol-prefix.patch: imagick and
+# gmagick in one PHP, where the library loaded first would answer for a name the other
+# exports too): a name without it (but _init, _fini, _edata, _end, __bss_start) fails the
+# build, listed in shared.txt and the summary, so that a new release that exports a new
+# name without the prefix stops here
 check_shared() {
     l="$root$A/lib"
     bad=""; names=""
@@ -559,10 +563,15 @@ check_shared() {
         relro="$(readelf -l "$f" | grep -c GNU_RELRO)"
         now="$(readelf -d "$f" | grep -c -E 'BIND_NOW|FLAGS_1.*NOW')"
         libs="$(LD_LIBRARY_PATH="$l" ldd "$f" | awk 'NR > 1 { print ($3 == "not" ? $1 "(not-found)" : $3) }' | tr '\n' ' ' | sed 's/ *$//')"
-        gmsyms="$(nm -D --defined-only "$f" | awk '$3 ~ /^Gm/' | wc -l | tr -d ' ')"
-        # what the prefix leaves (1.3.42: 30 names, some of them ImageMagick's too)
-        nogm="$(nm -D --defined-only "$f" | awk 'NF == 3 && $2 ~ /^[TDBRVW]$/ && $3 !~ /^(Gm|_Gm|_init$|_fini$|_edata$|_end$|__bss_start$)/ { print $3 }' | sort -u | tr '\n' ' ')"
-        plain="$(nm -D --defined-only "$f" | awk '$3 == "NewMagickWand" || $3 == "MagickReadImage" || $3 == "ReadImage" || $3 == "InitializeMagick" { print $3 }' | tr '\n' ' ')"
+        if ! nm -D --defined-only "$f" > "$work/nm-$b.txt" 2>&1; then
+            bad="$bad $b: nm -D failed: $(tail -n 1 "$work/nm-$b.txt");"
+            continue
+        fi
+        gmsyms="$(awk 'NF == 3 && $3 ~ /^Gm/' "$work/nm-$b.txt" | wc -l | tr -d ' ')"
+        # every name it defines (functions, data, weak, indirect) without the prefix Gm
+        # (1.3.42 left 30; 1.3.50 without the patch 28, 4 of them ImageMagick's too)
+        nogm="$(awk 'NF == 3 && ($2 ~ /^[A-Z]$/ || $2 == "i") && $3 !~ /^Gm/ && $3 !~ /^(_init|_fini|_edata|_end|__bss_start)$/ { print $3 }' \
+            "$work/nm-$b.txt" | LC_ALL=C sort -u | tr '\n' ' ' | sed 's/ *$//')"
         printf '%s: SONAME %s, run path %s, RELRO %s, BIND_NOW %s, %s symbols Gm*; libraries: %s; without the prefix: %s\n' \
             "$b" "${so:-none}" "${rp:-none}" "$relro" "$now" "$gmsyms" "$libs" "${nogm:-none}" >> "$res/shared.txt"
         names="$names ${so:-?}"
@@ -573,7 +582,7 @@ check_shared() {
         [ "$relro" -gt 0 ] || bad="$bad $b: no RELRO;"
         [ "$now" -gt 0 ] || bad="$bad $b: no BIND_NOW;"
         [ "$gmsyms" -gt 0 ] || bad="$bad $b: no symbol with the prefix Gm;"
-        [ -z "$plain" ] || bad="$bad $b: exports $plain without the prefix Gm;"
+        [ -z "$nogm" ] || bad="$bad $b: exports $(echo "$nogm" | wc -w | tr -d ' ') names without the prefix Gm: $nogm;"
         for p in $libs; do
             case "$p" in
                 "$A"/lib/*|"$l"/*|/lib/*|/usr/lib/*) ;;

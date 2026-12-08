@@ -6,9 +6,11 @@
 # libGraphicsMagick.so and libGraphicsMagickWand.so in the shared tree of azsupport
 # (/usr/local/azsupport/lib, run path, with GraphicsMagick-config there), which the PHP
 # module gmagick links too (--with-gmagick=/usr/local/azsupport; the libraries with the
-# symbol prefix Gm: most of their names are those of ImageMagick otherwise); its
-# static libraries, headers and GraphicsMagick-config in the static tree
-# (/usr/local/azsupport/static), for the static gmagick of PHP built on a server.
+# symbol prefix Gm on every name they export, files/graphicsmagick-symbol-prefix.patch
+# too: most of their names are those of ImageMagick otherwise, and imagick and gmagick
+# load into one PHP); its static libraries, headers and GraphicsMagick-config in the
+# static tree (/usr/local/azsupport/static), for the static gmagick of PHP built on a
+# server.
 # tools/graphicsmagick-build.sh makes the official port of the pinned commit (its
 # distfiles, distinfo and patches; fetched in post-fetch), narrows its coders and
 # builds it twice: static against the static tree of azsupport, shared against its shared
