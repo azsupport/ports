@@ -19,10 +19,12 @@ LICENSE=	ISCL
 USE_GITHUB=	yes
 GH_ACCOUNT=	lloyd
 
-# -O0 of the official port kept, its -g not (07.12.2026, tools/debug-check.sh of the full
-# rebuild: lib/libyajl_s.a with debug information; strip of install/strip takes it from the
-# programs and the shared library only)
-CFLAGS+=	-O0
+# no CFLAGS+= -g -O0 of the official port (added by its commit 4d3b3b848c of 10.07.2014
+# with a pkg-config fix, its message says no reason): its -g put debug information into
+# lib/libyajl_s.a (07.12.2026, tools/debug-check.sh of the full rebuild; strip of
+# install/strip takes it from the programs and the shared library only), and its -O0 did
+# nothing: the CMAKE_C_FLAGS_RELEASE of yajl (-DNDEBUG -O2) come after CMAKE_C_FLAGS on
+# the line of the compiler, and the code of the package was -O2 (08.12.2026)
 # PIE (03.12.2026, hardening-check: json_reformat and json_verify EXEC), as net/3proxy:
 # Mk/Features/pie.mk gives a cmake port -DCMAKE_POSITION_INDEPENDENT_CODE alone, and CMake
 # links a program with -pie only after check_pie_supported() under the policy CMP0083
