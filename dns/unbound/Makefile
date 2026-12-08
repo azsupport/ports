@@ -27,17 +27,18 @@
 # out of the link of a shared library.
 # The configuration root's, read by the group unbound (aZ, 08.12.2026 15:41:
 # «почему бы не делать рута владельцем, а группой юзера программы давать только
-# чтение?», as textproc/manticore): unbound reads it as root at its start and
-# again as unbound at a reload (SIGHUP; daemon/unbound.c of 1.26.2), so
-# unbound.conf.sample, and so the unbound.conf pkg makes of it, root:unbound 0640
-# (root:wheel 0644 until then). ETCDIR, which was unbound's, is also the
-# directory where unbound writes root.key (RFC 5011, a new file moved over it)
-# and its pid file, and unbound-anchor of the rc script root.key, as unbound
-# (configure.ac of 1.26.2: the run directory, the chroot, the pid file and
-# root.key of the directory of the configuration): root:unbound 1770, the group
-# writes it and, with the sticky bit, removes or replaces only its own files.
-# pkg changes no configuration installed before: the rc script warns, with the
-# commands.
+# чтение?», as textproc/manticore; 17:27 on the place of what unbound writes): unbound
+# reads it as root at its start and again as unbound at a reload (SIGHUP; daemon/unbound.c
+# of 1.26.2), so ETCDIR root:unbound 0750 (unbound's until then) and unbound.conf.sample,
+# and so the unbound.conf pkg makes of it, root:unbound 0640 (root:wheel 0644). What
+# unbound writes is out of ETCDIR: root.key, which unbound rewrites itself (RFC 5011, a
+# new file beside it moved over it: validator/autotrust.c) and unbound-anchor of the rc
+# script makes as unbound, in ETCDIR/db of unbound (--with-rootkey-file: the default of
+# unbound-anchor -a and of auto-trust-anchor-file of the sample); the pid file, which
+# unbound writes as root before its chroot and its drop and does not give to itself,
+# /var/run/unbound.pid (--with-pidfile). pkg changes no configuration installed before:
+# the rc script warns, with the commands (and stops an unbound of a build before by its
+# pid file of before).
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	unbound
@@ -68,6 +69,8 @@ USE_RC_SUBR=	${PORTNAME}
 
 GNU_CONFIGURE=	yes
 CONFIGURE_ARGS=	--with-libexpat=${AZSUPPORT_PREFIX} \
+		--with-pidfile=/var/run/unbound.pid \
+		--with-rootkey-file=${ETCDIR}/db/root.key \
 		--without-libnghttp2 \
 		--with-ssl=${OPENSSLBASE}
 LDFLAGS+=	-Wl,-rpath,${AZSUPPORT_PREFIX}/lib

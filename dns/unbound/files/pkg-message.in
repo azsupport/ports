@@ -17,16 +17,20 @@ EOM
 { type: upgrade
   maximum_version: "1.26.2_26120707"
   message: <<EOM
-The configuration of unbound is root's now, read by the group unbound, as
-unbound reads it again at a reload: unbound.conf root:unbound 640, its
-directory root:unbound 1770, where unbound writes root.key and its pid
-file, the sticky bit keeping the files of root from it (they were
-root:wheel 644 and unbound's); pkg does not change the owners of a
-configuration installed before. A start warns while unbound can change it;
-these commands make it root's:
+The configuration of unbound is root's now, read by the group unbound: its
+directory root:unbound 750, unbound.conf root:unbound 640 (they were
+unbound's and root:wheel 644); root.key, which unbound and unbound-anchor
+write, is in db/ of unbound (the default of unbound-anchor -a and of auto-
+trust-anchor-file), and the pid file /var/run/unbound.pid (an unbound of
+the package before is stopped by its old one). pkg does not change a
+configuration installed before; these commands make it so, and a line
+auto-trust-anchor-file of the configuration goes to the new place,
+"/usr/local/etc/unbound/db/root.key" (a start warns until then):
 
+mv /usr/local/etc/unbound/root.key /usr/local/etc/unbound/db/
+chown unbound:unbound /usr/local/etc/unbound/db/root.key
 chown root:unbound /usr/local/etc/unbound /usr/local/etc/unbound/unbound.conf
-chmod 1770 /usr/local/etc/unbound
+chmod 750 /usr/local/etc/unbound
 chmod 640 /usr/local/etc/unbound/unbound.conf
 EOM
 }

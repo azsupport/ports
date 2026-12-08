@@ -33,16 +33,14 @@
 # A fib can be set for each profile as in
 # unbound_name1_fib=1
 #
-# The configuration is root's, read by the group unbound: unbound.conf of the
-# package root:unbound 640, the directory of the configuration root:unbound
-# 1770; unbound reads it at its start as root and again at a reload (SIGHUP)
-# as unbound, in its chroot. The directory is also where unbound and
-# unbound-anchor (as unbound) write root.key, a new file moved over it, and
-# the pid file, so the group writes it; with the sticky bit it removes or
-# replaces only its own files there, not those of root. A start says, as a
-# warning, when unbound can change the configuration or the directory has
-# no sticky bit, with the commands that make them root's; it changes no owner
-# itself.
+# The configuration is root's, read by the group unbound: the directory of the
+# configuration and unbound.conf root:unbound 750 and 640; unbound reads it at its
+# start as root and again at a reload (SIGHUP) as unbound, in its chroot. What unbound
+# writes is out of it: root.key in db/ of unbound (unbound-anchor here, as unbound, and
+# unbound itself, RFC 5011), the pid file in /var/run. A start says, as a warning, when
+# unbound can change the configuration, when the keys of remote-control are not
+# root:unbound 640, and when auto-trust-anchor-file is in a directory unbound cannot
+# write, with the commands; it changes no owner itself.
 #
 
 . /etc/rc.subr
@@ -66,18 +64,24 @@ unbound_startfib()
 	esac
 }
 
-# unbound_owners: a warning when unbound can change its configuration: the
-# configuration (unbound owns it, or its group or everyone can write it), its
-# directory (unbound owns it, everyone can write it, or its group can and the
-# sticky bit is not set), with the commands that make them root's
+# unbound_owners: a warning when unbound can change the configuration (it owns the
+# directory of unbound_config, unbound.conf or a key of remote-control there, or its
+# group or everyone can write one), when such a key can be read by everyone (unbound
+# reads them as root at its start, unbound-control as root), and when an
+# auto-trust-anchor-file is in a directory unbound cannot write (unbound rewrites it), with
+# the commands that make them so; it changes no owner itself
 unbound_owners()
 {
-	local _d _w _f
+	local _d _w _k _a _f
 	_d="$(dirname "${unbound_config}")"
-	_w="$(/usr/bin/find -H "${_d}" -maxdepth 0 \( -user unbound -o -perm -o+w -o ! -perm -1000 -perm -g+w \) -print 2>/dev/null)"
-	_f="$(/usr/bin/find -H "${unbound_config}" -maxdepth 0 ! -type l \( -user unbound -o -group unbound -perm -g+w -o -perm -o+w \) -print 2>/dev/null)"
-	[ -n "${_w}${_f}" ] || return 0
-	warn "unbound can change its configuration, which only root is to change:${_w:+ ${_w}}${_f:+ ${_f}} - make it root's, read by the group unbound: ${_w:+chown root:unbound ${_w} && chmod 1770 ${_w}}${_f:+${_w:+ && }chown root:unbound ${_f} && chmod 640 ${_f}}"
+	_w="$(/usr/bin/find -H "${_d}" "${unbound_config}" -maxdepth 0 ! -type l \( -user unbound -o -group unbound -perm -g+w -o -perm -o+w \) -print 2>/dev/null | /usr/bin/sort -u)"
+	_k="$(/usr/bin/find -H "${_d}" -maxdepth 1 -type f \( -name 'unbound_server.*' -o -name 'unbound_control.*' \) \( -user unbound -o -perm -g+w -o -perm -o+r -o -perm -o+w \) -print 2>/dev/null)"
+	[ -z "${_w}${_k}" ] || warn "unbound can change its configuration, or everyone can read a key of remote-control, which only root is to change:" ${_w} ${_k} "- make them root's, read by the group unbound: chown root:unbound" ${_w} ${_k} "&& chmod g-w,o-rwx" ${_w} ${_k}
+	for _a in $(%%PREFIX%%/sbin/unbound-checkconf -o auto-trust-anchor-file "${unbound_config}" 2>/dev/null); do
+		_f="${_a##*/}"
+		su -m unbound -c "test -w '${_a%/*}'" 2>/dev/null ||
+			warn "auto-trust-anchor-file ${_a}: unbound rewrites it (a new file beside it moved over it), and unbound cannot write ${_a%/*}: mv ${_a} %%ETCDIR%%/db/${_f} && chown unbound:unbound %%ETCDIR%%/db/${_f}, and in ${unbound_config}: auto-trust-anchor-file: \"%%ETCDIR%%/db/${_f}\""
+	done
 }
 
 start_precmd()
@@ -173,6 +177,13 @@ else
 		done
 		exit 0
 	fi
+fi
+
+# a running unbound of a build before this one: its pid file in the directory of the
+# configuration, taken while there is no new one, and removed by its stop
+if [ ! -e "${pidfile}" ] && [ -e %%ETCDIR%%/unbound.pid ]; then
+	pidfile=%%ETCDIR%%/unbound.pid
+	stop_postcmd="rm -f %%ETCDIR%%/unbound.pid"
 fi
 
 run_rc_command "$1"
