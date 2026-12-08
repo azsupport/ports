@@ -58,6 +58,18 @@
 # the user of Elasticsearch, and not to the terminal; no process runs beside
 # the JVM for it. Elasticsearch itself logs into its path.logs. "service
 # elasticsearch console" runs it on the terminal.
+#
+# The configuration is root's, read by the group of Elasticsearch: the
+# directory root:elasticsearch 750, its files root:elasticsearch 640, so that
+# Elasticsearch reads it and cannot change it. Its keystore
+# (elasticsearch.keystore of that directory), which Elasticsearch makes at a
+# start when there is none and writes again when its format is old (a new
+# file in the directory, moved over the old one), is made and upgraded by
+# root before each start (elasticsearch-keystore create, upgrade),
+# root:elasticsearch 640; Elasticsearch only reads it. A start says, as a
+# warning, what of the configuration the user of Elasticsearch can change (its
+# owner, or writable by its group or by everyone), with the commands that make
+# it root's; it changes no owner itself.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 #
 . /etc/rc.subr
@@ -182,6 +194,46 @@ elasticsearch_memory_facts()
     }' "$1"
 }
 
+# elasticsearch_owners: a warning when the user of Elasticsearch can change its
+# configuration (it owns a file or directory of it, or its group or everyone can
+# write one), with the commands that make it root's, read by the group of
+# Elasticsearch; pkg leaves the owners of a configuration installed before as
+# they are, and so does this script
+elasticsearch_owners()
+{
+    local _w _n
+    _w="$(/usr/bin/find -H "${elasticsearch_config}" ! -type l \( -user "${elasticsearch_user}" -o -group "${elasticsearch_group}" -perm -g+w -o -perm -o+w \) -print 2>/dev/null)"
+    [ -n "${_w}" ] || return 0
+    _n="$(echo "${_w}" | /usr/bin/wc -l | /usr/bin/tr -d ' ')"
+    [ "${_n}" -le 5 ] || _w="$(echo "${_w}" | /usr/bin/head -n 5; echo ...)"
+    warn "the user ${elasticsearch_user} can change ${_n} files and directories of its configuration, which only root is to change: $(echo "${_w}" | /usr/bin/tr '\n' ' ')- make them root's, read by the group ${elasticsearch_group}: chown -R root:${elasticsearch_group} ${elasticsearch_config} && chmod -R u=rwX,g=rX,o= ${elasticsearch_config}"
+}
+
+# elasticsearch_keystore: the keystore of the configuration made by root when
+# there is none (elasticsearch-keystore create), and brought to the format of
+# this version (elasticsearch-keystore upgrade, which writes nothing when it
+# has that format and its seed): Elasticsearch would do both itself at its
+# start, writing a new file in the directory of the configuration, which is
+# root's. A keystore the tool has written (a new file) becomes root:<group>
+# 640. The tool with a heap of its own (ES_JAVA_OPTS of this script is the heap
+# of the node).
+elasticsearch_keystore()
+{
+    local _ks _i _o _c
+    _ks="${elasticsearch_config}/elasticsearch.keystore"
+    _i="$(/usr/bin/stat -f %i "${_ks}" 2>/dev/null)"
+    _c=upgrade
+    [ -n "${_i}" ] || _c=create
+    if ! _o="$(cd / && /usr/bin/env ES_JAVA_OPTS= %%PREFIX%%/lib/elasticsearch/bin/elasticsearch-keystore ${_c} < /dev/null 2>&1)"; then
+        warn "${_ks}: elasticsearch-keystore ${_c} failed: $(echo "${_o}" | /usr/bin/grep -v '^$' | /usr/bin/tail -n 1)"
+        return 0
+    fi
+    if [ -f "${_ks}" ] && [ "$(/usr/bin/stat -f %i "${_ks}")" != "${_i}" ]; then
+        /usr/sbin/chown root:${elasticsearch_group} "${_ks}" && /bin/chmod 640 "${_ks}" &&
+            echo "${_ks}: elasticsearch-keystore ${_c} by root, root:${elasticsearch_group} 640."
+    fi
+}
+
 # The temporary directory: without ES_TMPDIR bin/elasticsearch-env makes a new
 # /tmp/elasticsearch-<number> at every start (TempDirectory) and nothing removes
 # it; this one is the same at every start. /tmp is writable by everyone, so it is
@@ -213,6 +265,8 @@ elasticsearch_precmd()
     /usr/bin/install -d -o ${elasticsearch_user} -g ${elasticsearch_group} -m 755 ${pidfile%/*}
     /usr/bin/install -d -o ${elasticsearch_user} -g ${elasticsearch_group} -m 755 /var/db/elasticsearch
     /usr/bin/install -d -o ${elasticsearch_user} -g ${elasticsearch_group} -m 755 /var/log/elasticsearch
+    elasticsearch_owners
+    elasticsearch_keystore
     echo "The heap of Elasticsearch: ${_heap} (${_heap_why})."
     [ -z "${_lock_warn}" ] || echo "Warning: ${_lock_warn}"
 }
