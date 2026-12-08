@@ -1,5 +1,5 @@
 # PECL excimer 1.2.8 for PHP 8.5: the archive of the tag 1.2.8 of
-# https://github.com/wikimedia/excimer on GitHub (commit 563e37489270), its patches (files/)
+# https://github.com/wikimedia/php-excimer on GitHub (commit 563e37489270), its patches (files/)
 # and the rules of the module, which lang/php85/Makefile.ext had, for devel/php85-excimer:
 # their Makefiles name this directory (AZSUPPORT_PECL), and lang/php85/Makefile.ext includes
 # this file. Until 07.12.2026 the source was ext/excimer of the tarball of PHP of
@@ -11,7 +11,7 @@ AZSUPPORT_PECL_NAME=	excimer
 DISTVERSION=	1.2.8
 USE_GITHUB=	yes
 GH_ACCOUNT=	wikimedia
-GH_PROJECT=	excimer
+GH_PROJECT=	php-excimer
 GH_TAGNAME=	1.2.8
 
 COMMENT=	Interrupting timer and a low-overhead sampling profiler
