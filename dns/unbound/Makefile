@@ -158,6 +158,10 @@ post-patch-FILTER_AAAA-on:
 post-build:
 	${STRIP_CMD} ${STRIP_FILES:S|^|${WRKSRC}/|}
 
+# the directory of root.key, of unbound (pkg-plist @dir ETCDIR/db)
+post-install:
+	@${MKDIR} ${STAGEDIR}${ETCDIR}/db
+
 post-install-DOCS-on:
 	${MKDIR} ${STAGEDIR}${DOCSDIR}
 	${INSTALL_DATA} ${PORTDOCS:S|^|${WRKSRC}/doc/|} \
