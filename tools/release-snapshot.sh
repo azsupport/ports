@@ -42,7 +42,8 @@
 # installation" (the requests of an hour of the token of the runs, which both levels spend;
 # run 47887224634) and "You have exceeded a secondary rate limit" (a burst of uploads; run
 # 47887230414). The wait: Retry-After of the answer when it gives one, else up to
-# X-RateLimit-Reset when no request of the hour is left, else 1, 2, 4, 8, then 15 minutes
+# X-RateLimit-Reset when no request of the hour is left (from GET /rate_limit when the answer
+# has no such header), else 1, 2, 4, 8, then 15 minutes
 # (docs.github.com, "Rate limits for the REST API"). The files go up one by one, a pause of
 # 15 s after each 20, as the publish takes them (778 packages without a limit, run
 # 47887230414). The waits end at a deadline: AZSUPPORT_SNAPSHOT_WAIT seconds from the start
@@ -158,7 +159,18 @@ gh_req() {
                         _z=$((_rs - $(date +%s) + 5))
                         [ "$_z" -ge 5 ] || _z=5
                     else
-                        case "$_lim" in 1) _z=60 ;; 2) _z=120 ;; 3) _z=240 ;; 4) _z=480 ;; *) _z=900 ;; esac
+                        # no Retry-After and no reset in the answer: the reset of the limit of the hour
+                        # from GET /rate_limit (no limit counts it), when it has no request left; the
+                        # 403 "API rate limit exceeded for installation" of the list of the assets of a
+                        # snapshot gave neither (runs 48002825301 and 48002828899: the pauses 60 … 900 s,
+                        # 45 minutes, while the limit came back in their last 900 s)
+                        _rs="$(gh api rate_limit --jq '.resources.core | select(.remaining == 0) | .reset' < /dev/null 2> /dev/null)"
+                        if num "$_rs"; then
+                            _z=$((_rs - $(date +%s) + 5))
+                            [ "$_z" -ge 5 ] || _z=5
+                        else
+                            case "$_lim" in 1) _z=60 ;; 2) _z=120 ;; 3) _z=240 ;; 4) _z=480 ;; *) _z=900 ;; esac
+                        fi
                     fi
                 fi
                 ;;
