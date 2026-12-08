@@ -14,6 +14,14 @@
 # base system (llvm-strip) writes a stripped copy in the place of the link and leaves the
 # library libgcrypt.so.20.<x>.<y> as it was, not stripped (build run 45834704428: the debug
 # check of tools/debug-check.sh failed). post-stage: the library stripped, the link again.
+# Compiled by GCC 16 (USES=azgcc; AZSUPPORT_USES=azgcc when it is the official port again), the
+# rule of the choice of the compiler (a C library that gcc16 makes clearly faster:
+# docs/compiler-choice/decision.md of azsupport/azsupport; for the ports that came after the
+# measurement of 26.11.2026, aZ 08.12.2026 11:06): lib-bench3 (MD5, SHA-1, SHA-2, AES-CBC,
+# AES-GCM, ChaCha20-Poly1305, 3DES, the DES of the VNC authentication, a Diffie-Hellman of 2048
+# bits, RSA 2048; its options here) faster with gcc16 than with clang 23 by 2.3 % (Intel Xeon
+# 6975P-C, ahead in 7 of 7 rounds, lib-bench.yml 48049121134) and 1.4 % (AMD EPYC 9V45, 5 of 7,
+# 48049117129); the most in its MD5 of C (-17 %), its assembler (AES-NI, SHA, AVX2) the same.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	libgcrypt
@@ -32,7 +40,7 @@ LICENSE_COMB=	multi
 BUILD_DEPENDS=	libgpg-error>=1.32:security/libgpg-error
 RUN_DEPENDS=	libgpg-error>=1.32:security/libgpg-error
 
-USES=		cpe libtool pathfix tar:bzip2
+USES=		azgcc cpe libtool pathfix tar:bzip2
 
 CPE_VENDOR=	gnupg
 USE_LDCONFIG=	yes
