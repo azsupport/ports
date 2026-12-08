@@ -1039,10 +1039,15 @@ jobs:
           # rate limit exceeded for installation" once the catalog was up)
           gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$rid/assets?per_page=100" \
             --jq '.[] | "\(.name) \(.digest)"' > "$AZSUPPORT_RUNS_STATE/release-digests.txt"
-          pk="$(ls "$dir" | grep -E '^[^/]+-[0-9][^/]*\.pkg$' | while read -r f; do
+          # the packages of the repository: every *.pkg but the files of the catalog (packagesite,
+          # data, digests, filesite), the catalog is the rest; a version may begin with a letter
+          # (edk2-bhyve-g202508 went up with the catalog in every publication while this wanted a
+          # digit, until 08.12.2026)
+          ls "$dir" | grep -E '\.pkg$' | grep -v -x -E '(packagesite|data|digests|filesite)\.pkg' > "$AZSUPPORT_RUNS_STATE/pkgs.txt" || :
+          pk="$(while read -r f; do
             grep -qxF "$f sha256:$(sha256sum "$dir/$f" | cut -d ' ' -f 1)" "$AZSUPPORT_RUNS_STATE/release-digests.txt" || echo "$dir/$f"
-          done)"
-          echo "packages to upload: $(printf '%s\n' "$pk" | grep -c . || :) of $(ls "$dir" | grep -cE '^[^/]+-[0-9][^/]*\.pkg$' || :) (the others are in the release with the same sha256)"
+          done < "$AZSUPPORT_RUNS_STATE/pkgs.txt")"
+          echo "packages to upload: $(printf '%s\n' "$pk" | grep -c . || :) of $(grep -c . "$AZSUPPORT_RUNS_STATE/pkgs.txt" || :) (the others are in the release with the same sha256)"
           # in batches of 20 with a pause between them, each batch again up to six times:
           # GitHub answers a run of uploads with HTTP 403 "You have exceeded a secondary
           # rate limit" (run 44949024609, 21.11.2026: 526 packages at once, the publish
@@ -1066,7 +1071,7 @@ jobs:
             done
           fi
           # shellcheck disable=SC2046
-          up_batch $(ls -d "$dir"/* | grep -v -E '/[^/]+-[0-9][^/]*\.pkg$') ||
+          up_batch $(ls "$dir" | grep -v -x -F -f "$AZSUPPORT_RUNS_STATE/pkgs.txt" | sed "s|^|$dir/|") ||
             { echo "::error title=publish::the catalog not uploaded"; exit 1; }
           assets_of || :
           while read -r id a; do
