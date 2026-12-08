@@ -173,6 +173,7 @@ Names and origins as the ports, files at the paths of the ports:
 | `glib`, `libexif`, `cgif`, `libimagequant`, `highway`<br>`devel/glib20`, `graphics/libexif`, `graphics/cgif`, `graphics/libimagequant`, `devel/highway` | the libraries of `vips` (GLib of `mc` too, libimagequant of the libgd of azsupport too: LIQ, the palette of `imagegif()` and `imagetruecolortopalette()` of PHP 5.6 to 8.4; GPLv3 or later): GLib 2.90 shared, without introspection, NLS, documents and manual pages, on libffi, libintl and libiconv of azsupport and PCRE2 of `pcre2`; the others the official ports as they are (libexif without NLS). The packages on GLib (`vips`, `cairo`, `harfbuzz`, `pango`, `librsvg2-rust`, `fusefs-sshfs`) without the official `gettext-runtime` that `USE_GNOME=glib20` adds (aZ, 26.11.2026: none of them but `vips` links a libintl, and `vips` that of azsupport) |
 | `rocketchat89`<br>`net-im/rocketchat89` | Rocket.Chat 8.9.2, the Meteor bundle on our node24 (`/usr/local/www/rocketchat89`, rc script `rocketchat89`, the user `rocketchat`; `rocketchat8` until 07.12.2026), its npm modules checked against the advisory database of npm and fixed as aZ agreed, every native module built here (sharp on a libvips 8.18.8 of its own, static in it) |
 | `rocketchat91`<br>`net-im/rocketchat91` | Rocket.Chat 9.1.0 as `rocketchat89` (aZ, 03.12.2026): the Meteor bundle on our node24 (`/usr/local/www/rocketchat91`, rc script `rocketchat91`, the user `rocketchat`), its npm modules checked against the advisory database of npm and fixed within the ranges of the modules that need them, every native module built here (argon2, bcrypt, isolated-vm, deasync, sodium-native, gc-stats, pinyin, esbuild 0.28.2, sharp on a static libvips 8.18.8); MongoDB 8.0 as a replica set |
+| `youtrack`<br>`www/youtrack` | YouTrack Server of JetBrains, which ships it as a Docker image alone: no file of JetBrains in the package, only the command `youtrack` (`fetch`, `upgrade`, `versions`: the version from Docker Hub on the server, its sha256 checked, as it is in `/usr/local/youtrack/<version>`) and the rc script `youtrack` (the user `youtrack`, the Java of `youtrack_java`: our `openjdk21`), the data in `/var/db/youtrack`; no text recognition on FreeBSD |
 | `tiff`, `harfbuzz`, `fribidi`, `pixman`, `cairo`, `pango`, `librsvg2-rust`, `libultrahdr`<br>`graphics/tiff`, `print/harfbuzz`, `converters/fribidi`, `x11/pixman`, `graphics/cairo`, `x11-toolkits/pango`, `graphics/librsvg2-rust`, `graphics/libultrahdr` | the libraries of the libvips of sharp in `rocketchat89` and `rocketchat91` that `vips` does not take (TIFF, text, SVG, Ultra HDR), shared, with the options of sharp-libvips: no X11, documents, NLS, tests, introspection, tools |
 | `dejavu`<br>`x11-fonts/dejavu` | the DejaVu fonts 2.37 (the letters of the avatars of `rocketchat89` and `rocketchat91`, the text of ImageMagick and Java), the official port with `USES=fonts:fc` (aZ, 26.11.2026): fc-cache of fontconfig to run it and when it installs, no mkfontscale (X11) |
 | `qt-faststart`<br>`multimedia/qt-faststart` | qt-faststart (the moov atom of an MP4 first), back for compatibility: the official port expired on 30.06.2022 |
@@ -699,6 +700,23 @@ Names and origins as the ports, files at the paths of the ports:
   `openjdk21` failed: no libfontconfig). `rocketchat89` and `rocketchat91` need them (the sans-serif of the
   letters of its avatars). `USES=fonts:fc` since 26.11.2026: no mkfontscale, an X11 tool
   (the font index of an X server).
+- **`www/youtrack`** (aZ, 08.12.2026): YouTrack Server of JetBrains, which ships it only as the
+  Docker image `jetbrains/youtrack` since 2025.2; its application (`/opt/youtrack` of the image:
+  Jetty, Hub and YouTrack, the database Xodus) is Java and runs as it is on the OpenJDK of FreeBSD
+  (2026.3.21046 in a jail on our `openjdk21` and on the official `openjdk25`: the setup, a project,
+  an issue, a workflow in JavaScript, a backup, a restart). No file of JetBrains is in the package
+  (the YouTrack Server License Agreement lets no one hand YouTrack to others): the command
+  `youtrack` fetches a version from Docker Hub on the server (`youtrack fetch [version]`: the
+  layers that copy into `/opt/youtrack`, their sha256 checked against their digests, unpacked as
+  they are into `/usr/local/youtrack/<version>`), switches to it (`youtrack upgrade [version]`:
+  the service stopped, conf and data copied to `/var/db/youtrack/upgrade-backups`, the link
+  `/usr/local/youtrack/current`, the service started; the version before stays, and the databases
+  have no way back but the copy) and lists them (`youtrack versions`); the rc script `youtrack`
+  runs it with daemon(8) as the user `youtrack` on the Java of `youtrack_java` (our `openjdk21` by
+  default: the image runs on Java 21), the data in `/var/db/youtrack`, the logs in
+  `/var/log/youtrack`. On FreeBSD the text recognition of images is off (Tesseract of JavaCPP is
+  built for Linux and Windows only), and GraalJS runs the JavaScript of workflows in its
+  interpreter.
 - **`multimedia/qt-faststart`**: `bin/qt-faststart`, `tools/qt-faststart.c` of FFmpeg
   9.1 (public domain): the official port expired on 30.06.2022 (ffmpeg `-movflags
   +faststart` does the same); kept for compatibility until it is no longer needed (aZ,
@@ -1654,4 +1672,7 @@ the CPUs of the servers.
 - Each program and library: its own licence, in its package (`/usr/local/share/licenses/<package>/`,
   `/usr/local/azsupport/LICENSES/`); FFmpeg with x264: GPL version 2 or later, and nonfree with
   `libfdk_aac` (see `ffmpeg` above).
+- YouTrack Server: JetBrains, its [YouTrack Server License Agreement](https://www.jetbrains.com/legal/docs/youtrack/license/)
+  (free for up to 10 users and 3 agents); none of its files is in this tree or its packages: `youtrack fetch`
+  takes them from Docker Hub on the server.
 - The files of this tree written for it: BSD-2-Clause, see [LICENSE](LICENSE).
