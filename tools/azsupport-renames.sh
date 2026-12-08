@@ -10,7 +10,10 @@
 # php56-phpmyadmin as php56-phpmyadmin49, phpXY-phpmyadmin as phpXY-phpmyadmin52, rocketchat8
 # as rocketchat89, and the new directories of the ports of apache24-phpXY (www/apache24-phpXY,
 # before www/mod_phpXY) and of virtualbox72, -kmod and -additions (emulators/virtualbox72...,
-# before emulators/virtualbox-ose-72...), whose names stay.
+# before emulators/virtualbox-ose-72...), whose names stay; and to those of 08.12.2026, the
+# ports named in lower case, in place as well: ImageMagick6, ImageMagick7, ImageMagick67,
+# GraphicsMagick and p5-SNMP_Session as imagemagick6, imagemagick7, imagemagick67,
+# graphicsmagick and p5-snmp_session (graphics/imagemagick6 ... net-mgmt/p5-snmp_session).
 #
 # Usage (as root, FreeBSD, the repository azsupport configured):
 #   sh azsupport-renames.sh            what it would do; nothing is changed
@@ -21,8 +24,9 @@
 #   2. the packages of the repository azsupport installed under an old name: the new name
 #      for each (a package of another repository under an old name is left alone:
 #      the official ruby is not ours);
-#   2b. the names and directories of 07.12.2026: a package of azsupport installed under its old
-#      name or origin (pkg info -e, so that a second run renames nothing again), when no other
+#   2b. the names and directories of 07.12.2026 and 08.12.2026: a package of azsupport installed
+#      under its old name or origin (pkg info -e, so that a second run renames nothing again; the
+#      package of FreeBSD of the same old name, ImageMagick7, is not ours), when no other
 #      installed package has the old name or origin in its own (pkg set -p replaces a part: it
 #      would rename that one too); rocketchat8: rocketchat8.conf copied to rocketchat89.conf
 #      when there is none, and Rocket.Chat stopped when it runs (its rc.d script rocketchat8
@@ -107,11 +111,11 @@ rubygem-logger:ruby34-logger rubygem-rack:ruby34-rack rubygem-rackup:ruby34-rack
 rubygem-rake:ruby34-rake rubygem-bundler:ruby34-bundler
 rubygem-passenger-nginx:ruby34-passenger-nginx virtualbox-ose-nox11-72:virtualbox72
 virtualbox-ose-kmod-72:virtualbox72-kmod virtualbox-ose-additions-nox11-72:virtualbox72-additions"
-# the renames of 07.12.2026, in place: <old name>:<new name>:<old origin>:<new origin>, the
-# name the same where only the directory moved; in this order, a name or an origin that is a
-# part of another one renamed before it (nginx-devel-stream-lua before nginx-devel-stream,
-# the modules before nginx-devel, databases/phpmyadmin5-phpXY before databases/phpmyadmin5
-# before databases/phpmyadmin)
+# the renames of 07.12.2026 and 08.12.2026, in place: <old name>:<new name>:<old origin>:<new
+# origin>, the name the same where only the directory moved; in this order, a name or an origin
+# that is a part of another one renamed before it (nginx-devel-stream-lua before
+# nginx-devel-stream, the modules before nginx-devel, databases/phpmyadmin5-phpXY before
+# databases/phpmyadmin5 before databases/phpmyadmin, ImageMagick67 before ImageMagick6)
 map2="nginx-devel-stream-lua:nginx-stream-lua:www/nginx-devel-stream-lua:www/nginx-stream-lua
 nginx-devel-stream:nginx-stream:www/nginx-devel-stream:www/nginx-stream
 nginx-devel-dav-ext:nginx-dav-ext:www/nginx-devel-dav-ext:www/nginx-dav-ext
@@ -144,7 +148,12 @@ apache24-php82:apache24-php82:www/mod_php82:www/apache24-php82
 apache24-php83:apache24-php83:www/mod_php83:www/apache24-php83
 apache24-php84:apache24-php84:www/mod_php84:www/apache24-php84
 apache24-php85:apache24-php85:www/mod_php85:www/apache24-php85
-rocketchat8:rocketchat89:net-im/rocketchat8:net-im/rocketchat89"
+rocketchat8:rocketchat89:net-im/rocketchat8:net-im/rocketchat89
+ImageMagick67:imagemagick67:graphics/ImageMagick67:graphics/imagemagick67
+ImageMagick6:imagemagick6:graphics/ImageMagick6:graphics/imagemagick6
+ImageMagick7:imagemagick7:graphics/ImageMagick7:graphics/imagemagick7
+GraphicsMagick:graphicsmagick:graphics/GraphicsMagick:graphics/graphicsmagick
+p5-SNMP_Session:p5-snmp_session:net-mgmt/p5-SNMP_Session:net-mgmt/p5-snmp_session"
 
 say "== 1. the catalog of the repository azsupport (pkg update changes no package)"
 pkg update -q -r azsupport || { say "pkg update -r azsupport failed: is the repository azsupport configured?"; exit 1; }
@@ -165,7 +174,7 @@ for m in $map; do
     case "$o" in mod_php*|ap24-*) apache=1 ;; rubygem-passenger-nginx) nginx=1 ;; esac
 done
 
-say "== 2b. the names and the directories of 07.12.2026, in place (pkg set)"
+say "== 2b. the names and the directories of 07.12.2026 and 08.12.2026, in place (pkg set)"
 ren=""; want2=""; rocket=0; ngx=0
 # the old names and origins of the renames taken so far (done before the next ones, in order)
 acc=""
