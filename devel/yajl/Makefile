@@ -7,9 +7,10 @@
 # gcc16 makes clearly faster: docs/compiler-choice/decision.md of azsupport/azsupport, aZ
 # 27.11.2026 08:43; for the ports that came after that measurement, aZ 08.12.2026 11:06):
 # lib-bench3 (the callbacks of ModSecurity on 8 MB of JSON in chunks of 64 KB, yajl_tree_parse,
-# yajl_gen, json_reformat), gcc16 against clang 23 faster by 7.4 %, 8.1 % and 10.4 % on three CPUs,
-# in 7 of 7 rounds each (lib-bench.yml 48043390030, 48046122546 and 48046127035). Its CMakeLists
-# gives GCC -fvisibility=hidden, as it did in the measurement.
+# yajl_gen, json_reformat) faster with gcc16 than with clang 23 by 8.0 % (AMD EPYC 9V45,
+# lib-bench.yml 48043390030), 8.3 % (Intel Xeon 6975P-C, 48046122546) and 10.5 % (AMD EPYC 7763,
+# 48046127035), ahead in 7 of 7 rounds in each. Its CMakeLists gives GCC -fvisibility=hidden, as
+# it did in the measurement.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	yajl
