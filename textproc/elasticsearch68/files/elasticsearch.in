@@ -225,7 +225,7 @@ elasticsearch_keystore()
     _c=upgrade
     [ -n "${_i}" ] || _c=create
     if ! _o="$(cd / && /usr/bin/env ES_JAVA_OPTS= %%PREFIX%%/lib/elasticsearch/bin/elasticsearch-keystore ${_c} < /dev/null 2>&1)"; then
-        warn "${_ks}: elasticsearch-keystore ${_c} failed: $(echo "${_o}" | /usr/bin/grep -v '^$' | /usr/bin/tail -n 1)"
+        warn "${_ks}: elasticsearch-keystore ${_c} failed: $(echo "${_o}" | /usr/bin/grep -v -E '^[[:space:]]|^$' | /usr/bin/head -n 1)"
         return 0
     fi
     if [ -f "${_ks}" ] && [ "$(/usr/bin/stat -f %i "${_ks}")" != "${_i}" ]; then
