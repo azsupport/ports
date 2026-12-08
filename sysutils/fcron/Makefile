@@ -6,6 +6,15 @@
 # the others did is done by post-patch on the texts of 3.4.1, whose lines moved: the
 # readline search of configure without libedit, the default paths of /var in
 # fcron.conf.5 and fcrontab.1, pam_loginuid (Linux) out of files/fcron.pam.
+# The configuration root's, read by the group fcron (aZ, 08.12.2026 15:41:
+# «почему бы не делать рута владельцем, а группой юзера программы давать только
+# чтение?», as textproc/manticore): fcrontab and fcrondyn, setuid fcron, read
+# fcron.conf, fcron.allow and fcron.deny; fcron.conf root:fcron 0640 (fcron and
+# fcrontab refuse another: fcronconf.c of 3.4.1), and fcron.allow and fcron.deny
+# root:fcron 0640 as the install of fcron itself makes them (Makefile.in of 3.4.1;
+# fcron:fcron in the official port, which fcron does not ask: allow.c opens them
+# only). pkg changes no configuration installed before: the rc script warns,
+# with the commands.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	fcron
