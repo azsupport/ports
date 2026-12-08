@@ -16,8 +16,8 @@
 #                 5.6 with T1lib (php56-gd-t1lib), imagick on ImageMagick 6
 #                 (php74-imagick6, next to php74-imagick7; tools/check-variants.sh puts
 #                 them in, one by one); php74-gmagick
-#                 too (its ini is off, so it does not
-#                 clash with imagick; its CLI profile has it on)
+#                 too (its ini is on, next to imagick: no
+#                 name of GraphicsMagick is one of ImageMagick)
 #   --openssl     the variants with OpenSSL in the places of their modules (the
 #                 others as without it), for their checks: CHECK_TAG=openssl sh
 #                 tools/check-php.sh 7.4; the log install-php-<version>-openssl.log

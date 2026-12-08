@@ -8,9 +8,9 @@
 #     (ext-<NN>-<module>.ini, from the @sample of the package: opcache 10 with
 #     zend_extension, session 18, the others 20 or 30, the ionCube Loader
 #     (devel/phpXY-ioncube) 05 with zend_extension=ioncube_loader.so, before
-#     opcache; the lines of openswoole and gmagick off) and the module in php -m
-#     (the loader as the Zend module "the ionCube PHP Loader"; gmagick in its CLI
-#     profile instead:
+#     opcache; the line of openswoole off) and the module in php -m
+#     (the loader as the Zend module "the ionCube PHP Loader"; gmagick next to
+#     imagick, and in its CLI profile too:
 #     php74-profile gmagick -m lists gmagick and not imagick; openswoole loaded on
 #     its own, with the modules of
 #     conf.d but swoole: they define the same classes);
@@ -568,15 +568,12 @@ while read -r p; do
         opcache) want="zend_extension=opcache.so"; nnok=10 ;;
         ioncube) want="zend_extension=ioncube_loader.so"; nnok=05 ;;
         session) nnok=18 ;;
-        openswoole|gmagick) want="" ;;
+        openswoole) want="" ;;
     esac
     why=""
     case " $nnok " in *" $nn "*) ;; *) why="priority $nn, not $(echo "$nnok" | sed 's/ / or /');" ;; esac
     if [ -z "$want" ]; then
-        case "$mod" in
-            gmagick) because="gmagick is off by default, on in its CLI profile" ;;
-            *) because="swoole and openswoole define the same classes" ;;
-        esac
+        because="swoole and openswoole define the same classes"
         [ -z "$act" ] || why="$why its line is on ($act), it must be off ($because);"
         grep -q "^;[[:space:]]*extension[[:space:]]*=[[:space:]]*\"\{0,1\}$mod\.so" "$ini" || why="$why no line ;extension=$mod.so;"
     else
@@ -600,9 +597,17 @@ while read -r p; do
             fail "openswoole in php$short -m" "with the modules of conf.d but swoole: $(last3 "$(grep -v '^\[' "$tmp/m-os")")"
         fi
     elif [ "$mod" = gmagick ]; then
-        # off in conf.d, on in its CLI profile (etc/php74-gmagick, made when the package
-        # is installed), with imagick off there
-        has_module "$tmp/m" gmagick && fail "gmagick off in php$short -m" "php$short -m lists gmagick: its ini in conf.d must be off"
+        # on in conf.d, next to imagick when phpXY-imagick7 or -imagick6 is installed (the
+        # GraphicsMagick of the overlay exports every name with the prefix Gm, and imagick no
+        # longer refuses gmagick: 08.12.2026); and on in its CLI profile (etc/php74-gmagick,
+        # made when the package is installed), with imagick off there
+        if ! has_module "$tmp/m" gmagick; then
+            fail "gmagick in php$short -m" "$p is installed, php$short -m has no gmagick"
+        elif pkg query -g '%n' "php$short-imagick*" 2> /dev/null | grep -q . && ! has_module "$tmp/m" imagick; then
+            fail "gmagick in php$short -m" "next to $(pkg query -g '%n' "php$short-imagick*" | tr '\n' ' ')php$short -m has gmagick and not imagick"
+        else
+            ok "gmagick in php$short -m" "$p$(has_module "$tmp/m" imagick && echo ', next to imagick')"
+        fi
         pf="$P/bin/php$short-profile"
         if [ ! -x "$pf" ]; then
             fail "gmagick in php$short-profile gmagick -m" "no $pf"

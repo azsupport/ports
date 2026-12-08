@@ -17,11 +17,13 @@ GH_TAGNAME=	6ce19e06ec3ac70e2246846244d6a4dbb939b744
 # graphics/pecl-gmagick of 57eddb3fa57f (1.1.7RC3, for PHP 5.6): GraphicsMagick
 # of the overlay in ${AZSUPPORT_PREFIX} (its libraries and GraphicsMagick-config,
 # which config.m4 runs), not LIB_DEPENDS of the port; not its DEPRECATED and
-# EXPIRATION_DATE. With imagick in one PHP too, since 08.12.2026: the
-# GraphicsMagick of the overlay exports every name with the prefix Gm
-# (graphics/GraphicsMagick), and imagick no longer refuses gmagick (the patches of
-# php56-imagick7). Its ini still comes off, and the CLI profile gmagick has it on
-# and imagick off (aZ, 08.11.2026).
+# EXPIRATION_DATE. On by default, next to imagick (aZ, 08.12.2026 19:22: on once
+# the two work together and each does all it does alone; off until then, aZ
+# 08.11.2026): the GraphicsMagick of the overlay exports every name with the prefix
+# Gm (graphics/GraphicsMagick), imagick no longer refuses gmagick (the patches of
+# php56-imagick7), and the phpt tests of both modules give the same results alone and
+# together, in both orders (the test imagick-gmagick of the packages). Its CLI profile
+# gmagick (gmagick on, imagick off) stays: scripts and cron jobs run with it.
 COMMENT=	Provides a wrapper to the GraphicsMagick library
 WWW=		https://pecl.php.net/package/gmagick
 
@@ -34,24 +36,41 @@ RUN_DEPENDS+=	${AZSUPPORT_GMAGICK_DEP}
 CONFIGURE_ARGS+=--with-gmagick=${AZSUPPORT_PREFIX}
 
 AZSUPPORT_PROFILE=	${PREFIX}/etc/php${PHP_VER}-gmagick
-AZSUPPORT_INI_OFF=	"From php${PHP_VER}. Distributed by aZsupport.com, https://azsupport.com" \
-		"Off by default: gmagick is on in the CLI profile gmagick," \
-		"${AZSUPPORT_PROFILE} (pkg info -D ${PKGBASE})." \
-		"It loads next to imagick too: remove the ';' below to load it here."
-AZSUPPORT_MSG=		"gmagick and imagick can be loaded into one PHP: the libraries of" \
-		"the package GraphicsMagick export every name with the prefix Gm," \
-		"none of ImageMagick, so neither module calls the library of the" \
-		"other. Off by default: ${AZSUPPORT_INI}" \
-		"comes with its line commented out, and the CLI profile gmagick," \
-		"${AZSUPPORT_PROFILE}, has gmagick on and imagick off, with" \
-		"the other modules of ${AZSUPPORT_INI:H} (it follows them; made at the" \
-		"first installation by php${PHP_VER}-profile --create gmagick --follow" \
-		"--off imagick --on gmagick --cli). Run a script with it:" \
+# The ini of Mk/Uses/php.mk (extension=gmagick.so), on. The message of the package in the
+# place of that of php.mk (which names the ini alone): at the installation, at an upgrade
+# from a version whose ini came with its line commented out (built until the hour
+# AZSUPPORT_GMAGICK_OFF_UNTIL, yymmddhh UTC: the revision of our packages is the hour of
+# their build, Mk/bsd.overlay.mk), at the removal. Lines as words in double quotes,
+# without '"' or '$'.
+AZSUPPORT_GMAGICK_OFF_UNTIL=	26120900
+AZSUPPORT_GMAGICK_MSG=	"gmagick is on: ${AZSUPPORT_INI}" \
+		"loads it, next to imagick: the libraries of the package GraphicsMagick" \
+		"export every name with the prefix Gm, none of ImageMagick, so neither" \
+		"module calls the library of the other. Restart php${PHP_VER}_fpm or Apache" \
+		"to load it there. The installation also makes the CLI profile gmagick," \
+		"${AZSUPPORT_PROFILE}, with gmagick on and imagick off and the" \
+		"other modules of ${AZSUPPORT_INI:H} (it follows them; made by" \
+		"php${PHP_VER}-profile --create gmagick --follow --off imagick --on gmagick" \
+		"--cli), for the scripts and cron jobs that run with it:" \
 		"  php${PHP_VER}-profile gmagick script.php" \
 		"The profile stays when ${PKGBASE} is removed; to remove it:" \
-		"  rm -r ${AZSUPPORT_PROFILE}" \
-		"To load gmagick in ${AZSUPPORT_INI:H}, next to imagick or" \
-		"without it: remove the ';' before extension=gmagick.so in" \
-		"${AZSUPPORT_INI:T}, then restart php${PHP_VER}_fpm or Apache."
-AZSUPPORT_MSG_REMOVE=	"The CLI profile gmagick, ${AZSUPPORT_PROFILE}, stays; to" \
+		"  rm -r ${AZSUPPORT_PROFILE}"
+AZSUPPORT_GMAGICK_MSG_UPGRADE=	"gmagick is on now: ${AZSUPPORT_INI}" \
+		"loads it next to imagick (the libraries of the package GraphicsMagick" \
+		"export every name with the prefix Gm), in php${PHP_VER}_fpm and Apache too" \
+		"after their restart. pkg put the new file in the place of that of the" \
+		"version before (its line commented out) when that was not changed; one" \
+		"changed by hand stays: remove the ';' before extension=gmagick.so there to" \
+		"load gmagick. The CLI profile gmagick, ${AZSUPPORT_PROFILE}," \
+		"is no longer needed for gmagick; it stays for the scripts and cron jobs" \
+		"that run with it (php${PHP_VER}-profile gmagick script.php); to remove it:" \
+		"  rm -r ${AZSUPPORT_PROFILE}"
+AZSUPPORT_GMAGICK_MSG_REMOVE=	"The CLI profile gmagick, ${AZSUPPORT_PROFILE}, stays; to" \
 		"remove it: rm -r ${AZSUPPORT_PROFILE}"
+POST_PLIST+=	azsupport-gmagick-message
+azsupport-gmagick-message:
+	@${PRINTF} '%s\n' '[' '{' '  message: <<EOD' ${AZSUPPORT_GMAGICK_MSG} 'EOD' '  type: install' '},' \
+		'{' '  message: <<EOD' ${AZSUPPORT_GMAGICK_MSG_UPGRADE} 'EOD' '  type: upgrade' \
+		'  maximum_version: "${PORTVERSION}_${AZSUPPORT_GMAGICK_OFF_UNTIL}"' '},' \
+		'{' '  message: <<EOD' ${AZSUPPORT_GMAGICK_MSG_REMOVE} 'EOD' '  type: remove' '}' ']' \
+		> ${PHP_EXT_PKGMESSAGE}
