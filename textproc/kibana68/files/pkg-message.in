@@ -17,6 +17,24 @@ builds them again in %%WWWDIR%%/optimize at its start, which takes
 minutes and more than 1 GB of memory.
 
 service kibana reload opens the log file again (after its rotation).
+
+The configuration is root's, read by the group www, the user Kibana runs
+as: %%ETCDIR%% root:www 750, kibana.yml in it root:www 640, so that Kibana
+reads it (at its start and at a reload) and cannot change it. A start
+warns when www can change any of it, with the commands that make it
+root's.
+EOM
+}
+{ type: upgrade
+  maximum_version: "6.8.23_26120900"
+  message: <<EOM
+The configuration of Kibana is root's now, read by the group www (it was
+root:wheel, readable by everyone); pkg does not change the owners of a
+configuration installed before. A start warns while Kibana can change any
+of it; these commands make it root's:
+
+chown -R root:www %%ETCDIR%%
+chmod -R u=rwX,g=rX,o= %%ETCDIR%%
 EOM
 }
 ]
