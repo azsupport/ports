@@ -263,10 +263,11 @@ do_restore() {
 		die "${youtrack_dbdir}/data is not empty: restore into an empty youtrack_dbdir (move the data there away first)"
 	fi
 	install -d -o "${youtrack_user}" -g "${youtrack_group}" -m 750 "${youtrack_dbdir}" "${youtrack_dbdir}/conf" \
-	    "${youtrack_dbdir}/data" || die "cannot make ${youtrack_dbdir}"
+	    "${youtrack_dbdir}/data" "${youtrack_dbdir}/temp" "${youtrack_logdir}" || die "cannot make ${youtrack_dbdir} and ${youtrack_logdir}"
 	su -m "${youtrack_user}" -c "test -r '${a}'" || die "the user ${youtrack_user} cannot read ${a}"
 	say "restoring ${a} into ${youtrack_dbdir}/conf and ${youtrack_dbdir}/data"
-	su -m "${youtrack_user}" -c "'${youtrack_java}/bin/java' -cp '${h}/tools/youtrack-tools.jar' jetbrains.youtrack.onprem.restore.ArchiveRestorer '${a}' '${youtrack_dbdir}/conf' '${youtrack_dbdir}/data'" ||
+	# the directories as youtrack run gives them, for the log of the restorer too
+	su -m "${youtrack_user}" -c "env JETBRAINS_YOUTRACK_HOME='${youtrack_dbdir}' JETBRAINS_YOUTRACK_CONFDIR='${youtrack_dbdir}/conf' JETBRAINS_YOUTRACK_DATADIR='${youtrack_dbdir}/data' JETBRAINS_YOUTRACK_BACKUPSDIR='${youtrack_dbdir}/backups' JETBRAINS_YOUTRACK_LOGSDIR='${youtrack_logdir}' '${youtrack_java}/bin/java' '-Djetbrains.youtrack.logDir=${youtrack_logdir}' '-Djava.io.tmpdir=${youtrack_dbdir}/temp' -cp '${h}/tools/youtrack-tools.jar' jetbrains.youtrack.onprem.restore.ArchiveRestorer '${a}' '${youtrack_dbdir}/conf' '${youtrack_dbdir}/data'" ||
 	    die "the restore failed"
 	say "restored: service youtrack start"
 }
