@@ -23,7 +23,8 @@ pkg-audit(8): the vuxml of FreeBSD as it is, but for these entries of our packag
 3. Aliased: an entry for a package of FreeBSD that one of ours stands for under another name
    (tools/vuxml/aliases.tsv: mod_phpXY for apache24-phpXY, phpXY for phpXY-fpm and phpXY-cgi,
    virtualbox-ose-72 for virtualbox72...) gets a <package> of ours with the same ranges, then
-   checked as above. With an epoch in the row (nginx: 4, the mainline, for nginx-devel) the
+   checked as above; one for the same ranges (ImageMagick7 and ImageMagick7-nox11, the flavours
+   of graphics/ImageMagick7 of FreeBSD, give our imagemagick7 one). With an epoch in the row (nginx: 4, the mainline, for nginx-devel) the
    ranges are those of our epoch: each bound at it, and the range within it (a range with no
    lower bound from 0,<epoch>, one with no upper bound below 0,<epoch + 1>), so that they judge
    our package alone, not a package of FreeBSD of our name at another epoch.
@@ -1022,6 +1023,12 @@ class Builder:
                         if any(x[0] == a and x[1] is p for x in extra):
                             continue
                         self.alias_seen.setdefault(a, set()).add(fname)
+                        # once for the same ranges: two <package> of the entry with the same ranges
+                        # (ImageMagick7 and ImageMagick7-nox11 of FreeBSD, the flavours of one port)
+                        # would give ours two, and pkg audit lists the entry twice for it
+                        # (pkg_audit_add_entry of libpkg/pkg_audit.c adds an issue a <package>)
+                        if any(x[0] == a and x[1]["ranges"] == p["ranges"] for x in extra):
+                            continue
                         rr, wa = p["ranges"], "%s of FreeBSD stands for our %s (%s)" % (fname, a, w)
                         if a in self.alias_epoch:
                             rr = epoch_ranges(rr, self.alias_epoch[a])
