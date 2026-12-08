@@ -103,7 +103,7 @@ NO_OPTIONS_SORT=yes
 
 # the dated release of the fork: its tag freebsd-7.4-<date>-<commit>; DISTNAME
 # without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
-AZSUPPORT_PHP_RELEASE=	261207-c9410b00
+AZSUPPORT_PHP_RELEASE=	261208-c9410b00
 
 # the files of this port that the ports needing it need not see (tools/build.sh):
 # they are installed and used at run time only (post-install, USE_RC_SUBR,
