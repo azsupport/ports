@@ -9,7 +9,8 @@ the image jetbrains/youtrack of Docker Hub on this server (its layers of
 Agreement of JetBrains (https://www.jetbrains.com/legal/docs/youtrack/license/):
 free for up to 10 users and 3 agents; YouTrack is not to be handed to others.
 
-  youtrack fetch               the newest version (or: youtrack fetch 2026.3.21046)
+  youtrack fetch               YouTrack %%YOUTRACK_VERSION%%, the version of this package
+                               (youtrack fetch newest: the newest on Docker Hub)
   youtrack upgrade             make it the current one (%%PREFIX%%/youtrack/current)
   sysrc youtrack_enable=YES
   sysrc youtrack_baseurl=https://youtrack.example.org
@@ -20,7 +21,8 @@ At its first start YouTrack has a configuration wizard on the port 8080
 /var/log/youtrack/youtrack-on-prem.log. Its data are in /var/db/youtrack
 (conf, data, backups), its logs in /var/log/youtrack.
 
-Later versions: youtrack versions, then youtrack upgrade [version]: it stops
+Later versions: youtrack versions (the version of this package and the newest
+on Docker Hub), then youtrack upgrade [version|newest]: it stops
 the service, copies conf and data to /var/db/youtrack/upgrade-backups, switches
 the link current and starts YouTrack, which upgrades its databases as it
 starts; the version before stays in its directory. There is no way back for
