@@ -2,14 +2,16 @@
 #
 # youtrack - YouTrack Server of JetBrains on FreeBSD: its versions from Docker Hub
 #
-#   youtrack fetch [version]     fetch a version, 2026.3 or newer (default: the newest on Docker
-#                                Hub): the layers of /opt/youtrack of its amd64 image, their
-#                                sha256 checked, unpacked as they are into %%PREFIX%%/youtrack/<version>
-#   youtrack upgrade [version]   fetch it, stop the service, copy conf and data, switch the link
-#                                %%PREFIX%%/youtrack/current, start the service and wait for it;
-#                                the version before stays in its directory (the database has no
-#                                way back but the copy)
-#   youtrack versions            the versions here, the current one and the newest on Docker Hub
+#   youtrack fetch [version]     fetch a version, 2026.3 or newer (default: %%YOUTRACK_VERSION%%, that
+#                                of this package; newest: the newest on Docker Hub): the layers of
+#                                /opt/youtrack of its amd64 image, their sha256 checked, unpacked
+#                                as they are into %%PREFIX%%/youtrack/<version>
+#   youtrack upgrade [version]   fetch it (the same default), stop the service, copy conf and data,
+#                                switch the link %%PREFIX%%/youtrack/current, start the service and
+#                                wait for it; the version before stays in its directory (the
+#                                database has no way back but the copy)
+#   youtrack versions            the versions here, the current one, that of this package and the
+#                                newest on Docker Hub
 #   youtrack restore <archive>   restore a backup of YouTrack into an empty youtrack_dbdir (the
 #                                service stopped), as the restore of the image does
 #   youtrack run                 run YouTrack in the foreground, as the user of the service (the
@@ -43,7 +45,7 @@ PATH="${PATH:+${PATH}:}/sbin:/bin:/usr/sbin:/usr/bin:%%LOCALBASE%%/sbin:%%LOCALB
 export PATH
 command -v curl > /dev/null 2>&1 || die "no curl (ftp/curl)"
 
-# a version is three numbers: 2026.3.21046
+# a version is three numbers: %%YOUTRACK_VERSION%%
 isversion() {
 	case "$1" in
 	20[0-9][0-9].[0-9]*.[0-9]*) case "$1" in *[!0-9.]*) return 1 ;; esac; return 0 ;;
@@ -82,13 +84,13 @@ split_objects() {
 
 do_fetch() {
 	local v t index manifest config layers n sel d size f sum
-	v="${1:-}"
-	if [ -z "${v}" ]; then
+	v="${1:-%%YOUTRACK_VERSION%%}"
+	if [ "${v}" = newest ]; then
 		v="$(newest)" || die "no answer of Docker Hub for the tags of ${youtrack_image}"
 		[ -n "${v}" ] || die "no version among the tags of ${youtrack_image}"
 		say "the newest version on Docker Hub: ${v}"
 	fi
-	isversion "${v}" || die "not a version: ${v} (as 2026.3.21046)"
+	isversion "${v}" || die "not a version: ${v} (as %%YOUTRACK_VERSION%%, or newest)"
 	# before 2026.3 the image has the bundle of JetBrains (bin/youtrack.sh, its launcher and
 	# conf/internal/bundle.properties), which this command does not run; the data of such a
 	# version move to 2026.3 and later by youtrack upgrade (the message of the package)
@@ -186,6 +188,7 @@ do_versions() {
 		if [ "${v}" = "${c}" ]; then echo "${v} (current)"; else echo "${v}"; fi
 	done
 	[ -n "${c}" ] || echo "no current version (${appdir}/current)"
+	echo "the version of this package: %%YOUTRACK_VERSION%%"
 	n="$(newest)" && [ -n "${n}" ] && echo "the newest on Docker Hub: ${n}" || echo "the newest on Docker Hub: no answer"
 }
 
@@ -204,14 +207,19 @@ answers() {
 do_upgrade() {
 	local v c running copy
 	[ "$(id -u)" = 0 ] || die "upgrade needs root"
-	v="${1:-}"
-	if [ -z "${v}" ]; then
+	v="${1:-%%YOUTRACK_VERSION%%}"
+	if [ "${v}" = newest ]; then
 		v="$(newest)" || die "no answer of Docker Hub for the tags of ${youtrack_image}"
 		[ -n "${v}" ] || die "no version among the tags of ${youtrack_image}"
 	fi
-	isversion "${v}" || die "not a version: ${v}"
+	isversion "${v}" || die "not a version: ${v} (as %%YOUTRACK_VERSION%%, or newest)"
 	c="$(current)"
 	[ "${v}" != "${c}" ] || { say "${v} is the current version already"; return 0; }
+	# no version asked for, and the current one is newer than that of this package: nothing to do
+	if [ -z "${1:-}" ] && [ -n "${c}" ] && older "${v}" "${c}"; then
+		say "the current ${c} is newer than ${v}, the version of this package: nothing to do (youtrack upgrade newest: the newest on Docker Hub)"
+		return 0
+	fi
 	if [ -n "${c}" ] && older "${v}" "${c}"; then
 		die "${v} is older than the current ${c}: YouTrack has no way back for its database; restore a copy made before the upgrade (${youtrack_dbdir}/upgrade-backups) with the link current on the version of that copy"
 	fi
@@ -323,5 +331,5 @@ upgrade)	do_upgrade "$@" ;;
 versions)	do_versions ;;
 restore)	do_restore "$@" ;;
 run)		do_run ;;
-*)		sed -n '3,18s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
+*)		sed -n '3,20s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
 esac
