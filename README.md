@@ -424,7 +424,7 @@ Names and origins as the ports, files at the paths of the ports:
   `gearmand_queue`; TLS by `gearmand_flags`).
 - **`textproc/manticore14`** and **`textproc/manticore32`** (aZ, 16.11.2026; the line 32 in the
   place of 31 since 20.11.2026): Manticore Search 14.7.6 of 29.11.2025 (the last of the line 14)
-  and 32.2.5 of 07.12.2026 (upstream fixes no older line), one of the two;
+  and 32.2.8 of 07.12.2026 (upstream fixes no older line), one of the two;
   the FreeBSD tree has no port of it (`textproc/sphinxsearch` only). searchd, indexer,
   indextool, spelldump, wordbreaker, index_converter; Galera (replication: `CREATE
   CLUSTER`), its module in `share/manticore/modules` (Boost 1.89+ fixed); ICU of azsupport; OpenSSL
@@ -443,7 +443,7 @@ Names and origins as the ports, files at the paths of the ports:
   searchd loads from `share/manticore/modules` — columnar storage, secondary indexes, KNN
   and the auto embeddings (Rust: models of HuggingFace by candle, OpenAI, Voyage and Jina
   over HTTPS with rustls; Oniguruma of azsupport) — and their `_avx2` builds (and `_avx512` for
-  32), as upstream builds them; Manticore Columnar 9.0.0 for 14.7.6, 14.5.9 (`28b95bcd`) for 32.2.5.
+  32), as upstream builds them; Manticore Columnar 9.0.0 for 14.7.6, 14.5.9 (`28b95bcd`) for 32.2.8.
 - **`databases/mariadb1011-server`** and **`databases/mariadb1011-client`**: MariaDB 10.11
   with the options of aZ (of the engines of the options InnoDB only; no GSSAPI, wsrep,
   RocksDB, Spider, Mroonga, S3, CONNECT with ODBC and XML, HashiCorp Vault, AWS key

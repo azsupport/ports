@@ -1,6 +1,6 @@
 # textproc/manticore32 of azsupport/ports (aZ, 16.11.2026: Manticore Search 14 and the
 # current line, one of the two installed; 20.11.2026: «manticore32 уже вышла, так что на
-# неё переходи, а manticore31 удаляем (нигде ещё не ставил)»): Manticore Search 32.2.5 of
+# неё переходи, а manticore31 удаляем (нигде ещё не ставил)»): Manticore Search 32.2.8 of
 # 07.12.2026, the current line (upstream fixes no older line: a release is a tag of its
 # master; after 32.1.6: the permissions of the tables in the HTTP API compatible with
 # Elasticsearch, the NULLs of a JOIN, the terms aggregation of mixed numeric JSON arrays;
@@ -26,12 +26,17 @@
 # cmake/ and the dependencies as in 32.1.6, mcl as in 32.1.15); 32.2.5 (07.12.2026): no crash
 # of searchd on an HTTP request whose target has no path or does not parse (8548a8d: an
 # absolute URL without a path is /, a target that does not parse answers 400, a missing
-# endpoint handled), the rest as 32.2.4.
+# endpoint handled), the rest as 32.2.4; 32.2.6 to 32.2.8 (07.12.2026; aZ, 08.12.2026: «обновляй
+# все»): no crash of searchd on a JSON match_phrase with a multi-word wordform (981e2e3, #4206:
+# an AND node of plain words took the query position 0), highlighting marks phrases, field
+# ends and multi-word wordforms at the positions of the index (e3159fa), the overshort words
+# and stars of a phrase at the same positions in JSON and SQL (dbd4519); src/ alone, cmake/
+# and mcl as in 32.2.5.
 # The build (Galera, the libraries, the patches, the rc.d script with profiles, the sample,
 # the user): textproc/manticore/Makefile.common, which textproc/manticore14 reads too (a
 # slave of textproc/manticore14 until 07.12.2026, when every change of that port built this
 # one again; aZ, 19:43: «конечно!» on what is common in a file of its own); here what the
-# line 32 has of its own: cctz 8ca8e32, nlohmann/json 3.12.0 (cmake/ of 32.2.5
+# line 32 has of its own: cctz 8ca8e32, nlohmann/json 3.12.0 (cmake/ of 32.2.8
 # is that of 31.0.24), and the API of columnar from its submodule mcl (columnar 28b95bc
 # of 27.11.2026, the tag 14.5.9: the cutoff of the secondary index lost the rows of an
 # IN list of more than eight values or of a range, and let excluded rows pass;
@@ -44,7 +49,7 @@
 # CRoaring of both lines with the fix for clang 23 (textproc/manticore/files).
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-DISTVERSION=	32.2.5
+DISTVERSION=	32.2.8
 PKGNAMESUFFIX=	32
 
 MC_TUPLES=	manticoresoftware:cctz:8ca8e325cb3d8a0b768f7530d0e31a907982c6d4:cctz/freebsd-deps/cctz \
