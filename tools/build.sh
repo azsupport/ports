@@ -203,10 +203,10 @@
 # (the screen lines as they come), logs/<category>_<port>.log, logs/chroots.log (the
 # catalogs and the official packages fetched at the start), pkg-repo.log, cc-path-check.txt
 # (tools/cc-path-check.sh on the packages built: the compilers of the build named in their
-# files, a line "compiler path:" each in the summary, the run fails), olevel-check.txt
-# (tools/olevel-check.sh on the logs of the ports built: the -O of the lines of their compilers
-# against the -O of CFLAGS of the make.conf of the run, a note each in the summary; it reports
-# only); with AZSUPPORT_CONFIGURE_CHECK=1
+# files, a line "compiler path:" each in the summary, the run fails), cflags-check.txt
+# (tools/cflags-check.sh on the logs of the ports built: the flags of the lines of their
+# compilers against those every port gets from the make.conf of the run, a note each in the
+# summary; it reports only); with AZSUPPORT_CONFIGURE_CHECK=1
 # configure-check.txt (each port with differences, the checks with their diagnostic,
 # then the others) and configure-check/ (a file per port, the two config.log files of
 # a port with differences).
@@ -479,10 +479,13 @@ export __MAKE_CONF
 AZBSD_BUILD=ports
 export AZBSD_BUILD
 cp "$work/make.conf" "$res/make.conf"
-# the -O of CFLAGS of the make.conf of the run (-O3), which tools/olevel-check.sh wants on every
-# line of a compiler in the log of a port built
-olevel="$(sed -n 's/^CFLAGS=//p' "$work/make.conf" | tr '\t' ' ' | tr ' ' '\n' | grep -E '^-O' | tail -n 1)"
-[ -n "$olevel" ] || olevel=-O3
+# the flags every port gets from the make.conf of the run, which tools/cflags-check.sh wants on
+# every line of a compiler in the log of a port built: -O and -f of CFLAGS, of the CFLAGS+= of the
+# ports and of SSP_CFLAGS (the feature SSP, on by default), -march of CPUTYPE, and
+# -D_FORTIFY_SOURCE=2 of WITH_FORTIFY (FORTIFY_SOURCE of Mk/Features/fortify.mk)
+cflags_want="$(sed -n -e 's/^CFLAGS+*=//p' -e 's/^SSP_CFLAGS=//p' "$work/make.conf" | tr '\t' ' ' | tr ' ' '\n' |
+    grep -E '^-(O|f)' | awk '!s[$0]++' | tr '\n' ' ')-march=$cputype"
+grep -q '^WITH_FORTIFY=' "$work/make.conf" && cflags_want="$cflags_want -D_FORTIFY_SOURCE=2"
 
 # --- helpers ---------------------------------------------------------------------------
 # key <origin>: the origin as a file name (lang/php74 -> lang_php74)
@@ -1299,7 +1302,7 @@ base_hash="$({ echo "freebsd-ports files $off_hash"; echo "cputype $cputype"; ec
 base_hash_old="$({ echo "freebsd-ports $ports_head"; echo "cputype $cputype"; echo "builder chroot"; cat "$top/tools/make.conf.in"; } | hin)"
 mkdir -p "$q/dhash" "$q/hash-old" "$q/dhash-old" "$q/hash-prev" "$q/dhash-prev" "$q/azcov" "$q/uncov" "$q/abifail" "$q/ccpath"
 : > "$res/cc-path-check.txt"
-: > "$res/olevel-check.txt"
+: > "$res/cflags-check.txt"
 : > "$q/legacy"
 : > "$res/hashes.txt"
 : > "$q/deferred"
@@ -2234,17 +2237,19 @@ make_port() {
             note="$note; compiler path: $(grep -c . "$q/ccpath/$k") files of its packages name the compilers of the build (results/cc-path-check.txt): not into the repository"
         fi
     fi
-    # the -O of the lines of the compilers in its log against the -O of CFLAGS (tools/olevel-check.sh;
-    # aZ 08.12.2026 11:07: «делай так окей»): a line each in results/olevel-check.txt and a note in
-    # the summary, OK, WARN (another -O, or none, on some of them) or not checked (no such lines:
-    # a quiet build, or no C and C++); it reports only, the packages go on
-    if [ -f "$top/tools/olevel-check.sh" ]; then
-        _ol="$(sh "$top/tools/olevel-check.sh" "${olevel:--O3}" "$pn" "$log" 2>&1 | head -n 1)"
-        echo "$_ol" >> "$res/olevel-check.txt"
-        case "$_ol" in
-            "OK $pn: "*) note="$note; ${_ol#"OK $pn: "}" ;;
-            "WARN $pn: "*) note="$note; -O: ${_ol#"WARN $pn: "} (results/olevel-check.txt)" ;;
-            *) note="$note; -O not checked: ${_ol#"UNCHECKED $pn: "}" ;;
+    # the flags of the lines of the compilers in its log against those every port gets
+    # (tools/cflags-check.sh; aZ 08.12.2026 11:07: «делай так окей», 11:18: «а другое флаги сборки?
+    # защиты всякие проверяются ли добавлены? и новым портам дается?»): a line each in
+    # results/cflags-check.txt and a note in the summary, OK, WARN (a flag lost or overridden on some
+    # of them) or not checked (no such lines: a quiet build, or no C and C++); it reports only
+    if [ -f "$top/tools/cflags-check.sh" ]; then
+        # shellcheck disable=SC2086
+        _cf="$(sh "$top/tools/cflags-check.sh" "$pn" "$log" ${cflags_want:--O3} 2>&1 | head -n 1)"
+        echo "$_cf" >> "$res/cflags-check.txt"
+        case "$_cf" in
+            "OK $pn: "*) _cf="${_cf#"OK $pn: "}"; note="$note; flags OK in ${_cf%%,*}" ;;
+            "WARN $pn: "*) note="$note; flags: ${_cf#"WARN $pn: "} (results/cflags-check.txt)" ;;
+            *) note="$note; flags not checked: ${_cf#"UNCHECKED $pn: "}" ;;
         esac
     fi
     # shellcheck disable=SC2046
