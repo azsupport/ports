@@ -416,7 +416,7 @@ pkg install -r azsupport php84 php84-fpm nginx
   двух. Скрипт rc.d: на 127.0.0.1:4730, очередь в `/var/db/gearmand/gearmand.sqlite`
   (`gearmand_listen`, `gearmand_port`, `gearmand_queue`; TLS — через `gearmand_flags`).
 - **`textproc/manticore14`** и **`textproc/manticore32`** (aZ, 16.11.2026; линия 32 вместо 31 с
-  20.11.2026): Manticore Search 14.7.6 от 29.11.2025 (последний выпуск линии 14) и 32.2.5 от
+  20.11.2026): Manticore Search 14.7.6 от 29.11.2025 (последний выпуск линии 14) и 32.2.8 от
   07.12.2026 (старые линии апстрим не исправляет), ставится один из двух; в дереве FreeBSD порта нет (только `textproc/sphinxsearch`). searchd, indexer,
   indextool, spelldump, wordbreaker, index_converter; Galera (репликация: `CREATE CLUSTER`),
   её модуль в `share/manticore/modules` (исправлена под Boost 1.89+); ICU из azsupport; OpenSSL базы
@@ -435,7 +435,7 @@ pkg install -r azsupport php84 php84-fpm nginx
   searchd загружает из `share/manticore/modules`, — колоночное хранение, вторичные индексы,
   KNN и автоматические embeddings (Rust: модели HuggingFace через candle, OpenAI, Voyage и
   Jina по HTTPS с rustls; Oniguruma из azsupport), — и их сборки `_avx2` (у 32 и `_avx512`), как у
-  апстрима; Manticore Columnar 9.0.0 для 14.7.6, 14.5.9 (`28b95bcd`) для 32.2.5.
+  апстрима; Manticore Columnar 9.0.0 для 14.7.6, 14.5.9 (`28b95bcd`) для 32.2.8.
 - **`databases/mariadb1011-server`** и **`databases/mariadb1011-client`**: MariaDB 10.11 с
   опциями aZ (из движков опций только InnoDB; без GSSAPI, wsrep, RocksDB, Spider,
   Mroonga, S3, CONNECT с ODBC и XML, HashiCorp Vault, AWS key management), сокет
