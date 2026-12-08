@@ -18,12 +18,15 @@
 # a line with none is -O0), -march=<x>, -f[no-]<x>, -D<x>[=<v>] and -U<x>, and
 # -fstack-protector[-strong|-all] with -fno-stack-protector. Stronger counts as given:
 # -fstack-protector-all for -strong, a higher -D_FORTIFY_SOURCE=<n>.
+# The compilers of the lines (the name of the word, gcc16, clang23, cc...) say which compiler
+# built the port, which the .comment of its files cannot when the stripping took it away (the
+# programs and the library of devel/yajl, 08.12.2026).
 # A line of a compiler: a word cc, c++, clang<N>, clang++<N>, gcc<N>, g++<N> (with or without
 # a path, after a prefix such as "[12/40]" of ninja or "libtool: compile:"), with -c and a
 # source of C or C++ (.c .cc .cpp .cxx .C .m .mm); the lines of configure (conftest) do not
 # count. One line on the standard output:
-#   OK <package>: <n> compiler lines, all with <flags>
-#   WARN <package>: <n> compiler lines; <flag>: <m> lines with <what> x<k> (<files>), ...; ...
+#   OK <package>: <n> compiler lines, all with <flags>; compilers: <name> x<k>, ...
+#   WARN <package>: <n> compiler lines; <flag>: <m> lines with <what> x<k> (<files>), ...; ...; compilers: ...
 #   UNCHECKED <package>: no compiler lines in the log (a quiet build, or no C and C++)
 # tools/build.sh runs it on the log of each port it builds (results/cflags-check.txt and a
 # note in the line of the port in summary.txt); it reports, the build goes on.
@@ -71,8 +74,10 @@ check() {
             gsub("^[(\"" q "]+", "", x)
             gsub("[)\"" q ";,]+$", "", x)
             if (!cc) {
-                if (base(x) ~ /^(cc|c[+][+]|clang|clang[+][+]|clang[0-9]+|clang[+][+][0-9]+|clang-[0-9]+|clang[+][+]-[0-9]+|gcc|g[+][+]|gcc[0-9]+|g[+][+][0-9]+)$/)
+                if (base(x) ~ /^(cc|c[+][+]|clang|clang[+][+]|clang[0-9]+|clang[+][+][0-9]+|clang-[0-9]+|clang[+][+]-[0-9]+|gcc|g[+][+]|gcc[0-9]+|g[+][+][0-9]+)$/) {
                     cc = 1
+                    ccname = base(x)
+                }
                 continue
             }
             if (x == "-c") { c = 1; continue }
@@ -82,6 +87,8 @@ check() {
         }
         if (!cc || !c || src == "") next
         total++
+        if (!(ccname in ncc)) occ[++nocc] = ccname
+        ncc[ccname]++
         for (j = 1; j <= nw; j++) {
             got = (WF[j] in last) ? last[WF[j]] : ""
             if (got == "" && WF[j] == "O") got = "-O0"
@@ -113,8 +120,10 @@ check() {
             }
             s = s "; " W[j] ": " badf[j] " lines with " t
         }
-        if (s == "") { printf "OK %s: %d compiler lines, all with %s\n", pn, total, want; exit }
-        printf "WARN %s: %d compiler lines%s\n", pn, total, s
+        cs = ""
+        for (m = 1; m <= nocc; m++) cs = cs (cs != "" ? ", " : "") occ[m] " x" ncc[occ[m]]
+        if (s == "") { printf "OK %s: %d compiler lines, all with %s; compilers: %s\n", pn, total, want, cs; exit }
+        printf "WARN %s: %d compiler lines%s; compilers: %s\n", pn, total, s, cs
     }' "$_log"
 }
 
@@ -136,9 +145,9 @@ if [ "${1:-}" = --test ]; then
     case_ ninja-all "OK p-1: 2 compiler lines, all with -O3 -march=x86-64-v3" "[1/3] /usr/local/bin/clang23 $A -c ../src/a.c -o a.o
 [2/3] /usr/local/bin/clang23 $A -fPIC -c ../src/b.c -o b.o
 [3/3] : && /usr/local/bin/clang23 -O3 -shared -o liba.so a.o b.o"
-    case_ cmake-release-o2 "WARN p-1: 2 compiler lines; -O3: 2 lines with -O2 x2 (a.c, b.c)" "[1/2] /usr/local/bin/clang23 $A -Wall -DNDEBUG -O2 -Wuninitialized -c /w/yajl/src/a.c -o a.o
+    case_ cmake-release-o2 "WARN p-1: 2 compiler lines; -O3: 2 lines with -O2 x2 (a.c, b.c); compilers: clang23 x2" "[1/2] /usr/local/bin/clang23 $A -Wall -DNDEBUG -O2 -Wuninitialized -c /w/yajl/src/a.c -o a.o
 [2/2] /usr/local/bin/clang23 $A -Wall -DNDEBUG -O2 -Wuninitialized -c /w/yajl/src/b.c -o b.o"
-    case_ libtool-gcc "OK p-1: 1 compiler lines" "libtool: compile:  gcc16 -DHAVE_CONFIG_H -I. $A -c foo.c  -fPIC -DPIC -o .libs/foo.o"
+    case_ libtool-gcc "OK p-1: 1 compiler lines, all with $F; compilers: gcc16 x1" "libtool: compile:  gcc16 -DHAVE_CONFIG_H -I. $A -c foo.c  -fPIC -DPIC -o .libs/foo.o"
     case_ no-flags "WARN p-1: 1 compiler lines; -O3: 1 lines with -O0 x1 (x.cc); -march=x86-64-v3: 1 lines with none x1 (x.cc)" "c++ -std=c++17 -c x.cc -o x.o"
     case_ quiet "UNCHECKED p-1: no compiler lines in the log" "  CC       foo.lo
   CCLD     libfoo.la"
