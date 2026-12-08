@@ -34,13 +34,17 @@ EOM
   maximum_version: "10.11.20_26120707"
   message: <<EOM
 The configuration of the server alone is root's now, read by the group
-mysql (mariadbd runs as mysql): conf.d/server.cnf root:mysql 640 (it was
-root:wheel 644); my.cnf and conf.d/client.cnf, which every user's client
-reads, stay readable by everyone. pkg does not change the owners of a
-configuration installed before; these commands make it so:
+mysql (mariadbd runs as mysql): conf.d/server.cnf, spider.cnf, s3.cnf,
+hashicorp_key_management.cnf, wsrep.cnf.sample, provider_*.cnf and
+enable_encryption.preset root:mysql 640 (they were root:wheel 644);
+my.cnf, conf.d/client.cnf and conf.d/mysql-clients.cnf, which every user's
+client reads, stay readable by everyone (a client passes over a file it
+cannot read). pkg does not change a configuration installed before; these
+commands make it so:
 
-chown root:mysql /usr/local/etc/mysql/conf.d/server.cnf
-chmod 640 /usr/local/etc/mysql/conf.d/server.cnf
+cd /usr/local/etc/mysql/conf.d
+chown root:mysql server.cnf spider.cnf s3.cnf hashicorp_key_management.cnf wsrep.cnf.sample provider_*.cnf enable_encryption.preset
+chmod 640 server.cnf spider.cnf s3.cnf hashicorp_key_management.cnf wsrep.cnf.sample provider_*.cnf enable_encryption.preset
 EOM
 }
 ]
