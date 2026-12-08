@@ -180,6 +180,10 @@ if [ -n "$gcc_bin" ]; then
     printf '#!/bin/sh\nexec %s -static-libgcc "$@"\n' "$(command -v g++16)" > "$W/bin-gcc16/c++"
     chmod +x "$W/bin-gcc16/cc" "$W/bin-gcc16/c++"
     ln -sf "$W/bin-gcc16/cc" "$W/bin-gcc16/gcc"; ln -sf "$W/bin-gcc16/c++" "$W/bin-gcc16/g++"
+    # ar, nm and ranlib of the binutils of the ports first, as USE_BINUTILS of bsd.gcc.mk has them:
+    # gcc-ranlib16 runs the ranlib of the PATH with --plugin, which that of the base system (LLVM)
+    # refuses (48046122546: the static libcompat.la of libgcrypt, "Invalid option: '--plugin'")
+    for t in ar nm ranlib; do [ -x "/usr/local/bin/$t" ] && ln -sf "/usr/local/bin/$t" "$W/bin-gcc16/$t"; done
 fi
 # set_cc <variant> <prefix>: the compilers, flags and PATH of the variant for a build into <prefix>
 set_cc() {
