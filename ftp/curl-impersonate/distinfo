@@ -1,4 +1,4 @@
-TIMESTAMP = 1795995878
+TIMESTAMP = 1796748632
 SHA256 (curl-impersonate/156c7b75ae9b8c3b3f847acf264f17594c3859fb.zip) = 450e169b284697c6eafe523cb7679f4221fbe1a0993f773a566c33b188762844
 SIZE (curl-impersonate/156c7b75ae9b8c3b3f847acf264f17594c3859fb.zip) = 80313844
 SHA256 (curl-impersonate/curl-8_23_0.tar.gz) = d0605d5883124ef5ae64c6d2b307e1417c482b362583b57491fdf37d9a99a792
@@ -9,5 +9,5 @@ SHA256 (curl-impersonate/ngtcp2-1.20.0.tar.bz2) = 871ec97ad86803cf312901b0c393b0
 SIZE (curl-impersonate/ngtcp2-1.20.0.tar.bz2) = 898205
 SHA256 (curl-impersonate/nghttp3-1.15.0.tar.bz2) = c6c491a52804814098e446630e6efc459afc0d3da7952ffe6cbdc0b3f99b2b62
 SIZE (curl-impersonate/nghttp3-1.15.0.tar.bz2) = 519681
-SHA256 (curl-impersonate/lexiforest-curl-impersonate-v2.3.3_GH0.tar.gz) = 7667300ac44accd34db5fd56006a401d6c3e16695299051a47acd53b5111101a
-SIZE (curl-impersonate/lexiforest-curl-impersonate-v2.3.3_GH0.tar.gz) = 283995
+SHA256 (curl-impersonate/lexiforest-curl-impersonate-v2.4.2_GH0.tar.gz) = 9f8343a4f43f552e25bfbaee609d1d84257aec47ead58828667fd0eaa88d9bd7
+SIZE (curl-impersonate/lexiforest-curl-impersonate-v2.4.2_GH0.tar.gz) = 291117
