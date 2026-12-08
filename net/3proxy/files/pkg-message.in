@@ -1,0 +1,47 @@
+[
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+{ type: install
+  message: <<EOM
+3proxy runs as root until the setgid and setuid of its configuration;
+%%PREFIX%%/etc/3proxy.cfg (a copy of 3proxy.cfg.sample) has them, after the
+services on ports below 1024:
+
+setgid 548
+setuid 548
+
+the group and the user 3proxy of this package (3proxy takes the number; a
+name is not found in a chroot). Its log, which it opens again after setuid,
+goes into %%3PROXY_LOGDIR%%, of 3proxy. The configuration is root:wheel
+600: 3proxy reads it as root at its start, and it can hold passwords; with
+monitor in it, 3proxy reads it again as the user of setuid when it
+changes: then root:3proxy 640. A start warns when it is not so.
+EOM
+}
+{ type: upgrade
+  maximum_version: "0.9.9.5_26120707"
+  message: <<EOM
+3proxy has a user and a group of its own now, 3proxy, uid and gid 548. A
+configuration installed before is not changed by pkg: put setgid 548 and
+setuid 548 into it after the services on ports below 1024 (in the place of
+another user, such as nobody), give the log directory to 3proxy, and make
+the configuration root's alone (root:3proxy 640 when it has monitor):
+
+chown 3proxy:3proxy %%3PROXY_LOGDIR%%
+chmod 750 %%3PROXY_LOGDIR%%
+chown root:wheel %%PREFIX%%/etc/3proxy.cfg
+chmod 600 %%PREFIX%%/etc/3proxy.cfg
+EOM
+}
+{ type: remove
+  message: <<EOM
+3proxy is removed. The user and the group 3proxy and the logs stay; to
+remove them as well, when 3proxy is not to be installed again:
+
+pw userdel 3proxy
+pw groupshow 3proxy > /dev/null 2>&1 && pw groupdel 3proxy
+rm -r %%3PROXY_LOGDIR%%
+
+and a configuration that was changed stays in %%PREFIX%%/etc (3proxy.cfg).
+EOM
+}
+]

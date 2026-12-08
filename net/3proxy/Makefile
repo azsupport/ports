@@ -43,6 +43,21 @@
 # and NT passwords and a pcre rule without an ACL; on a keep-alive connection a
 # request without credentials after one with them: 200 without the fix d82b780 (then
 # files/patch-src_proxy.c on 0.9.9.3), 407 with it.
+# The user and the group 3proxy, uid and gid 548 (aZ, 08.12.2026 17:24: «setuid/setgid
+# есть, а монитора нету (пока что) так что давай для прокси свой uid/gid сделаем»; 548 of
+# 3proxy in Gentoo, free in the UIDs and GIDs of FreeBSD: ports/research/261208-3proxy-user.md
+# of azsupport/azsupport), as textproc/manticore (312): files/UIDs and files/GIDs, and
+# pkg-pre-install stopping the installation, before anything is made, when 548 is another's;
+# a pkg-message on removal with the commands that remove them. 3proxy runs as root until
+# setgid 548 and setuid 548 of its configuration (the sample has them, after the services
+# on ports below 1024: files/patch-cfg_3proxy.cfg.sample), and reopens its log after that:
+# /var/log/3proxy 3proxy:3proxy 0750. The configuration root:wheel 0600 (aZ, 08.12.2026
+# 15:41: «Группу юзера вообще не давать тем кто изначально рутом читает»: 3proxy reads it as
+# root at its start, h_setuid and h_setgid of src/conf.c take effect where they stand; it can
+# hold passwords); with monitor in it 3proxy reads it again as the user of setuid, which
+# needs root:3proxy 0640: the rc script warns by what the configuration has, with the
+# commands. pidfile of the configuration, when there is one, is written where it stands (as
+# root before setuid); the rc script names none.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	3proxy
@@ -63,6 +78,12 @@ LIB_DEPENDS=	libpcre2-8.so:devel/pcre2
 
 USES=		cmake cpe pkgconfig
 USE_RC_SUBR=	3proxy
+USERS=		3proxy
+GROUPS=		3proxy
+UID_FILES=	${PORTSDIR}/UIDs ${FILESDIR}/UIDs
+GID_FILES=	${PORTSDIR}/GIDs ${FILESDIR}/GIDs
+SUB_FILES=	pkg-message
+SUB_LIST=	3PROXY_LOGDIR=${3PROXY_LOGDIR}
 
 CMAKE_ARGS=	-D3PROXY_BINARY_PREFIX= \
 		-D3PROXY_USE_WOLFSSL=OFF \
