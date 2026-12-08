@@ -1,0 +1,25 @@
+# benchmarks/iperf3 of azsupport/ports: the official port (Mk/azsupport-official.mk), iperf3
+# 3.22.1 (aZ, 08.12.2026 18:14: «добавь ещё нам порты acme.sh и iperf3»), the tool that
+# measures the throughput of TCP, UDP and SCTP between two hosts, with the options of the
+# official default (no STATIC: libiperf.so alone; DOCS off in the make.conf of the builds) and
+# the OpenSSL of the base system (USES=ssl: the authentication of the users of a server,
+# --rsa-private-key-path and --authorized-users-path); built by clang23, the default
+# (tests/ports/compiler/ports.tsv of azsupport/azsupport: not measured, its time is that of
+# the network stack of the kernel). Its cJSON is the one iperf3 bundles (1.7.15), as in the
+# official port: iperf3 parses with it only the JSON its peer sends, read into a buffer
+# ended by a NUL (JSON_read, src/iperf_api.c), so the fix of cJSON 1.7.18 for a parse with a
+# length (#800) does not apply, and iperf3 calls neither cJSON_SetValuestring nor
+# cJSON_InsertItemInArray (CVE-2023-50471, CVE-2023-50472, CVE-2024-31755).
+# The rc.d script iperf3, which the official port has not (files/iperf3.in): the server,
+# iperf3 --server, under daemon(8), as its user, never root (nobody by default: a user that
+# owns no files, as the DynamicUser of contrib/iperf3.service of iperf3; OpenBSD _iperf3),
+# started again 5 s after it exits, its output into its log; a port another process listens
+# on refused (as net/rclone).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+AZSUPPORT_OFFICIAL=	benchmarks/iperf3
+# files/ here: the official port has no files/ (no patches)
+FILESDIR=	${.CURDIR}/files
+USE_RC_SUBR=	iperf3
+
+.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
