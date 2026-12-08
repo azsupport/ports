@@ -118,7 +118,7 @@ pkg install -r azsupport php84 php84-fpm nginx
   (the clang of the base system has none), and `-fno-semantic-interposition`:
   `Zend/bench.php` and `micro_bench.php` run 33–44% faster with PHP 7.4 than with clang
   19, 36–38% with 8.3 without OPcache (5–15% with its JIT), and mod_php gets as much
-  ([the benchmark](https://github.com/azsupport/php-src#benchmark-of-the-builds));
+  ([the benchmark](https://github.com/azsupport/php-src#what-it-is), the line Speed);
   sqlite3, expat, lcms2 and xxhash of azsupport, Python 3.12 and Redis 8.2 with GCC too ([The
   libraries and programs with GCC](#the-libraries-and-programs-with-gcc)).
 - PHP 5.6, 7.4, 8.1, 8.2, 8.3, 8.4 and 8.5, for x86-64-v3 and x86-64-v2 (a CPU without
