@@ -76,7 +76,7 @@ split_objects() {
 }
 
 do_fetch() {
-	local v t tmp index manifest config layers n sel d size f sum
+	local v t index manifest config layers n sel d size f sum
 	v="${1:-}"
 	if [ -z "${v}" ]; then
 		v="$(newest)" || die "no answer of Docker Hub for the tags of ${youtrack_image}"
@@ -160,6 +160,8 @@ do_fetch() {
 		sed 's/^/layer /' "${tmp}/taken"
 		echo "fetched $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	} > "${appdir}/.${v}.fetch"
+	rm -rf "${tmp}"
+	trap - EXIT
 	say "${v} is in ${appdir}/${v} ($(du -sh "${appdir}/${v}" | cut -f1)); its digests: ${appdir}/.${v}.fetch"
 	[ -n "$(current)" ] || say "the first version here: youtrack upgrade ${v} makes it the current one"
 }
