@@ -16,7 +16,7 @@
 #                     iperf3). The files of --rsa-private-key-path and
 #                     --authorized-users-path are read by this user: root and its
 #                     group, mode 640.
-# iperf3_args (str):  the arguments of the server after --server (default none:
+# iperf3_args (str):  the arguments of the server after --server --forceflush (default none:
 #                     every address, port 5201), e.g. --bind, --port,
 #                     --server-max-duration, --idle-timeout; not --daemon (-D), which
 #                     daemon(8) does, nor --client (-c). Its port is refused when
@@ -48,7 +48,8 @@ unset iperf3_user
 pidfile="/var/run/iperf3.pid"
 procname="/usr/sbin/daemon"
 command="/usr/sbin/daemon"
-command_args="-f -r -R 5 -P ${pidfile} -u ${_iperf3_user} -H -o ${iperf3_log} -t iperf3 ${iperf3_binary} --server ${iperf3_args}"
+# --forceflush: its output into the log as it comes (to a pipe stdio would hold it)
+command_args="-f -r -R 5 -P ${pidfile} -u ${_iperf3_user} -H -o ${iperf3_log} -t iperf3 ${iperf3_binary} --server --forceflush ${iperf3_args}"
 start_precmd="iperf3_prestart"
 
 # the words of iperf3_args, a line each, without quotes
