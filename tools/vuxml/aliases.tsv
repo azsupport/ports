@@ -20,7 +20,9 @@
 # software in FreeBSD: its entries judge the package of FreeBSD alone (their ranges without the
 # versions of our epoch), not ours.
 # Found 07.12.2026 by the origins of our catalog against the catalog of FreeBSD 15 latest
-# (the same origin under another name), and by the ports of ours that split a package of FreeBSD.
+# (the same origin under another name), and by the ports of ours that split a package of FreeBSD;
+# 08.12.2026 the ports renamed in lower case (MOVED: imagemagick6, imagemagick7, graphicsmagick,
+# p5-snmp_session), whose packages had the names of FreeBSD before.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 #
 # our name (regex)	names of FreeBSD	why	epoch
@@ -50,5 +52,8 @@
 ^elasticsearch([0-9]+)$	elasticsearch\1 elasticsearch	textproc/elasticsearch\1, the package elasticsearch before it
 ^kibana([0-9]+)$	kibana\1 kibana	textproc/kibana\1, the package kibana before it
 ^nginx$	nginx-devel !nginx	the mainline of nginx, www/nginx-devel of FreeBSD (ours was www/nginx-devel until 07.12.2026); nginx of FreeBSD is its stable branch, epoch 3	4
+^imagemagick([67])$	ImageMagick\1 ImageMagick\1-nox11	ImageMagick \1: graphics/ImageMagick\1 of FreeBSD (ours graphics/imagemagick\1, the package ImageMagick\1 until 08.12.2026, when the ports of this tree took names in lower case)
+^graphicsmagick$	GraphicsMagick GraphicsMagick-nox11	graphics/GraphicsMagick of FreeBSD (ours graphics/graphicsmagick, the package GraphicsMagick until 08.12.2026)
+^p5-snmp_session$	p5-SNMP_Session	net-mgmt/p5-SNMP_Session of FreeBSD (ours net-mgmt/p5-snmp_session, the package p5-SNMP_Session until 08.12.2026)
 # not ours: nginx-<module> (www/nginx-<module>): the versions of the nginx-module-* of FreeBSD are
 # those of the modules, ours those of nginx

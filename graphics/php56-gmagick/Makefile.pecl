@@ -24,7 +24,7 @@ WWW=		https://pecl.php.net/package/gmagick
 
 LICENSE=	PHP301
 
-AZSUPPORT_GMAGICK_DEP=	${AZSUPPORT_PREFIX}/lib/libGraphicsMagickWand.so:graphics/GraphicsMagick
+AZSUPPORT_GMAGICK_DEP=	${AZSUPPORT_PREFIX}/lib/libGraphicsMagickWand.so:graphics/graphicsmagick
 BUILD_DEPENDS+=	${AZSUPPORT_GMAGICK_DEP}
 RUN_DEPENDS+=	${AZSUPPORT_GMAGICK_DEP}
 

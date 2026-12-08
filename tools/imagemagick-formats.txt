@@ -3,7 +3,7 @@
 # (AcquireMagickInfo("<module>", "<name>", ...) in coders/*.c, 14.11.2026);
 # ImageMagick 6 knows mostly the same names. tools/imagemagick-test.sh and
 # tools/check-variants.sh check that each name of a module the policy does not allow
-# (graphics/ImageMagick7/files/policy.xml), and MNG and JNG, is refused in upper,
+# (graphics/imagemagick7/files/policy.xml), and MNG and JNG, is refused in upper,
 # lower and mixed case (aZ, 14.11.2026). Made again from the source of a new release:
 #   git grep -h -o -E 'AcquireMagickInfo\("[A-Z0-9]+", *"[A-Za-z0-9+_-]+"' <tag> -- coders/ |
 #     sed -E 's/AcquireMagickInfo\("([A-Z0-9]+)", *"([A-Za-z0-9+_-]+)"/\1 \2/' | sort -u

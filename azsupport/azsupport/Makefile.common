@@ -1,5 +1,5 @@
-# What the ports azsupport/azsupport, ftp/curl, multimedia/ffmpeg, graphics/ImageMagick6,
-# graphics/ImageMagick7, graphics/GraphicsMagick and misc/mc share (the design: the head of
+# What the ports azsupport/azsupport, ftp/curl, multimedia/ffmpeg, graphics/imagemagick6,
+# graphics/imagemagick7, graphics/graphicsmagick and misc/mc share (the design: the head of
 # azsupport/azsupport/Makefile). Each of
 # them includes this file before bsd.port.mk; AZSUPPORT_PREFIX (/usr/local/azsupport),
 # AZSUPPORT_STATIC (/usr/local/azsupport/static) and AZSUPPORT_STAMP come from Mk/bsd.overlay.mk.

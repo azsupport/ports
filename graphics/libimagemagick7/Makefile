@@ -1,13 +1,13 @@
 # graphics/libimagemagick7: the libraries of the ImageMagick 7 of azsupport/ports in
-# a package of their own (aZ, 14.11.2026), which the programs (ImageMagick7,
-# ImageMagick67) and imagick7 of PHP depend on, so that PHP needs no programs: its
+# a package of their own (aZ, 14.11.2026), which the programs (imagemagick7,
+# imagemagick67) and imagick7 of PHP depend on, so that PHP needs no programs: its
 # shared libMagickCore-7.so and libMagickWand-7.so with lib/ImageMagick-7.* in
 # /usr/local/azsupport/lib, its headers (include/ImageMagick-7), .pc files and
 # bin/MagickWand-config, bin/MagickCore-config there (the link line with the run
 # path), which imagick7 runs; its static libraries, headers and config scripts in
 # /usr/local/azsupport/static, for the static imagick of PHP built on a server
 # (azsupport-menu.sh); etc/ImageMagick-7 (its configuration, with the policy
-# graphics/ImageMagick7/files/policy.xml, which the libraries read) and
+# graphics/imagemagick7/files/policy.xml, which the libraries read) and
 # share/ImageMagick-7 in /usr/local, the licences and share/doc/ImageMagick7/VERSIONS.
 # tools/imagemagick-build.sh makes the official port of the pinned commit with the
 # release of the take line of imagemagick.conf (a distfile of this port), builds it
@@ -18,7 +18,7 @@
 PORTNAME=	libimagemagick
 DISTVERSION=	7.1.2-37
 CATEGORIES=	graphics
-# the take line of graphics/ImageMagick7/files/imagemagick.conf
+# the take line of graphics/imagemagick7/files/imagemagick.conf
 MASTER_SITES=	https://download.imagemagick.org/archive/releases/ \
 		https://ftp.acc.umu.se/mirror/imagemagick.org/ftp/releases/ \
 		https://mirror.dogado.de/imagemagick/releases/
@@ -52,17 +52,18 @@ USES=		gmake perl5 pkgconfig
 USE_PERL5=	build
 
 # the official package (both flavors) has its configuration in etc/ImageMagick-7
-CONFLICTS_INSTALL=	ImageMagick7-nox11
+# (ImageMagick7 listed since 08.12.2026: until then the name of our programs too)
+CONFLICTS_INSTALL=	ImageMagick7 ImageMagick7-nox11
 
 NO_WRKSUBDIR=	yes
 EXTRACT_ONLY=
 
 .include "${.CURDIR:H:H}/azsupport/azsupport/Makefile.common"
 
-AZSUPPORT_IM_ENV=	AZSUPPORT_IM_CONF=${.CURDIR:H}/ImageMagick7/files/imagemagick.conf AZSUPPORT_IM_PART=lib
-# the conf and the policy of graphics/ImageMagick7, which tools/imagemagick-build.sh
+AZSUPPORT_IM_ENV=	AZSUPPORT_IM_CONF=${.CURDIR:H}/imagemagick7/files/imagemagick.conf AZSUPPORT_IM_PART=lib
+# the conf and the policy of graphics/imagemagick7, which tools/imagemagick-build.sh
 # reads: in its azsupport_hash (tools/build.sh)
-AZSUPPORT_HASH_FILES=	${.CURDIR:H}/ImageMagick7/files
+AZSUPPORT_HASH_FILES=	${.CURDIR:H}/imagemagick7/files
 
 post-fetch:
 	@${SETENV} ${AZSUPPORT_ENV} ${AZSUPPORT_IM_ENV} ${SH} ${AZSUPPORT_TOOLS}/imagemagick-build.sh --fetch imagemagick7

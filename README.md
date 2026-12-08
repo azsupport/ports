@@ -135,12 +135,12 @@ Names and origins as the ports, files at the paths of the ports:
 | `curl-impersonate`<br>`ftp/curl-impersonate` | curl-impersonate 2.3.2, built from source: `curl-impersonate` and the wrappers `curl_<browser>` (the TLS, HTTP/2 and HTTP/3 handshakes of Chrome, Edge, Firefox, Safari and Tor Browser), `libcurl-impersonate.so` (for `py-curl-cffi`; not the libcurl of the other packages); BoringSSL, nghttp2 1.63.0, nghttp3 and ngtcp2 inside it (patched by upstream for the browsers), c-ares, brotli, zstd, libidn2 (IDN) and libpsl (PSL) of azsupport, zlib of the base system |
 | `py312-curl-cffi`<br>`ftp/py-curl-cffi` | curl_cffi 0.17.0 for our `python312`, on the `libcurl-impersonate.so` of `curl-impersonate`: the impersonation of `yt-dlp` (`--impersonate`); the official port as it is, with `py312-cffi` and `py312-certifi` of this tree (below) |
 | `ffmpeg`<br>`multimedia/ffmpeg` | `ffmpeg` and `ffprobe` with only the formats the video sites need; JPEG pictures also by the encoder `libjpeg` on mozjpeg of `azsupport` (`files/ffmpeg/libjpeg-encoder.patch`): the formats of a screenshot straight from the frame of the video, one compression instead of the screenshot and its recompression by ImageMagick, the same bytes as ImageMagick writes from the same picture, the accurate DCT, the colours of the video |
-| `ImageMagick6`<br>`graphics/ImageMagick6` | the programs of ImageMagick 6 by their usual names (`convert`, `identify`, ...); conflicts with `ImageMagick7` and `ImageMagick67` |
-| `ImageMagick7`<br>`graphics/ImageMagick7` | the programs of ImageMagick 7 (`magick` and the usual names linked to it); conflicts with `ImageMagick6` and `ImageMagick67` |
-| `ImageMagick67`<br>`graphics/ImageMagick67` | the programs of both: ImageMagick 7 as in `ImageMagick7` and ImageMagick 6 with 6 at the end (`convert6`, `identify6`, ...); conflicts with `ImageMagick6` and `ImageMagick7` |
-| `libimagemagick6`<br>`graphics/libimagemagick6` | the libraries of ImageMagick 6 (`libMagickCore-6`, `libMagickWand-6` in `/usr/local/azsupport/lib`), their headers, `.pc` files, `MagickWand-config` (`/usr/local/azsupport/libexec/ImageMagick-6/bin`) and `etc/ImageMagick-6` with our policy; a dependency of `ImageMagick6`, `ImageMagick67` and the module imagick6 |
-| `libimagemagick7`<br>`graphics/libimagemagick7` | the libraries of ImageMagick 7 (`libMagickCore-7.so`, `libMagickWand-7.so` in `/usr/local/azsupport/lib`), their headers, `.pc` files, `MagickWand-config` and static build, and `etc/ImageMagick-7` with our policy; a dependency of `ImageMagick7`, `ImageMagick67` and the module imagick7 |
-| `GraphicsMagick`<br>`graphics/GraphicsMagick` | GraphicsMagick (`gm`) with the formats of our ImageMagick; its libraries in `/usr/local/azsupport/lib`, which `gm` and the module gmagick link |
+| `imagemagick6`<br>`graphics/imagemagick6` | the programs of ImageMagick 6 by their usual names (`convert`, `identify`, ...); conflicts with `imagemagick7` and `imagemagick67` (`ImageMagick6` and `graphics/ImageMagick6` until 08.12.2026: [a server with ImageMagick, GraphicsMagick or p5-SNMP_Session](#a-server-with-imagemagick-graphicsmagick-or-p5-snmp_session)) |
+| `imagemagick7`<br>`graphics/imagemagick7` | the programs of ImageMagick 7 (`magick` and the usual names linked to it); conflicts with `imagemagick6` and `imagemagick67` (`ImageMagick7` and `graphics/ImageMagick7` until 08.12.2026: [a server with ImageMagick, GraphicsMagick or p5-SNMP_Session](#a-server-with-imagemagick-graphicsmagick-or-p5-snmp_session)) |
+| `imagemagick67`<br>`graphics/imagemagick67` | the programs of both: ImageMagick 7 as in `imagemagick7` and ImageMagick 6 with 6 at the end (`convert6`, `identify6`, ...); conflicts with `imagemagick6` and `imagemagick7` (`ImageMagick67` and `graphics/ImageMagick67` until 08.12.2026: [a server with ImageMagick, GraphicsMagick or p5-SNMP_Session](#a-server-with-imagemagick-graphicsmagick-or-p5-snmp_session)) |
+| `libimagemagick6`<br>`graphics/libimagemagick6` | the libraries of ImageMagick 6 (`libMagickCore-6`, `libMagickWand-6` in `/usr/local/azsupport/lib`), their headers, `.pc` files, `MagickWand-config` (`/usr/local/azsupport/libexec/ImageMagick-6/bin`) and `etc/ImageMagick-6` with our policy; a dependency of `imagemagick6`, `imagemagick67` and the module imagick6 |
+| `libimagemagick7`<br>`graphics/libimagemagick7` | the libraries of ImageMagick 7 (`libMagickCore-7.so`, `libMagickWand-7.so` in `/usr/local/azsupport/lib`), their headers, `.pc` files, `MagickWand-config` and static build, and `etc/ImageMagick-7` with our policy; a dependency of `imagemagick7`, `imagemagick67` and the module imagick7 |
+| `graphicsmagick`<br>`graphics/graphicsmagick` | GraphicsMagick (`gm`) with the formats of our ImageMagick; its libraries in `/usr/local/azsupport/lib`, which `gm` and the module gmagick link (`GraphicsMagick` and `graphics/GraphicsMagick` until 08.12.2026: [a server with ImageMagick, GraphicsMagick or p5-SNMP_Session](#a-server-with-imagemagick-graphicsmagick-or-p5-snmp_session)) |
 | `mc`<br>`misc/mc` | Midnight Commander: the editor, the subshell, the charsets, SFTP; the screen of S-Lang of azsupport (the default of mc; no 200 ms of ESCDELAY of ncurses on an Esc), GLib of `glib`, libssh2 of azsupport, PCRE2 of `pcre2`; zip, 7z, rar and ISO images through `tar` of the base system (the names of a zip of Windows in CP866); fixes of mc after 4.8.33 ([`misc/mc/files/*.patch`](misc/mc/files), each with its source): the overflow of `%cd` with a long name in an archive, Reget spoiling the next files of a copy, the mouse with `TERM=xterm` (Gentoo) and a crash of a drag, the exit of the subshell on FreeBSD (NetBSD), the prompt of tcsh kept, a prompt with bytes not UTF-8, the descriptor of the subshell's pipe (Debian), "ls -l" lines with names of one byte (Alpine), ftp: reconnect after an idle timeout, the password of `~/.netrc`; copies that clone the blocks on ZFS (`copy_file_range`, upstream #5082); ours: none of mc's own lines (its cd, its init, the user menu) in the history of a tcsh subshell |
 | `pcre2`, `pcre`<br>`devel/pcre2`, `devel/pcre` | PCRE2 10.49 and PCRE 8.45, the official ports: the PCRE of every package (PHP, Apache, git, wget, mc, MariaDB; nginx later) |
 | `modsecurity3`, `yajl`<br>`security/modsecurity3`, `devel/yajl` | libmodsecurity 3.0.17 for `nginx-modsecurity3` (aZ, 03.12.2026), on the libxml2 and libmaxminddb of `azsupport` (one copy of each in the process of nginx), the libcurl of `ftp/curl` and PCRE2 of `devel/pcre2`, without LMDB, ssdeep, Lua and GeoIP 1; YAJL 2.1.0 (its JSON bodies) with the fix of CVE-2023-33460 the official port has not |
@@ -223,7 +223,7 @@ Names and origins as the ports, files at the paths of the ports:
 | `ipmitool`, `mtr`, `trafshow`, `gitup`<br>`sysutils/ipmitool`, `net/mtr` (flavor nox11), `net/trafshow`, `net/gitup` | the tools of an old server of aZ: the official ports with the options of aZ (`mtr` and `trafshow` with IPv6, `mtr` without GTK and JSON) and fixes they lack: `ipmitool` (its `shell` on the readline of azsupport, not the package of `devel/readline`) with CVE-2011-4339 (the PID file of ipmievd writable by every user), a stack overflow of `tsol` `options=no-timeout` of `chassis bootparam` (Debian) and the time of the timestamps of `sel get` (upstream after 1.8.19, as Ubuntu), `mtr` (setuid root) with CVE-2026-14461 (a buffer overrun of the ASN lookup, as Debian) and no privileged source port of its UDP probes (upstream after 0.96) |
 | `calc`, `ipcalc`<br>`math/calc`, `net-mgmt/ipcalc` | the calculators of aZ (20.11.2026): calc 2.17.0.2 of Landon Curt Noll, the arbitrary precision calculator, the official port with FULL (libcalc, libcustcalc, the headers, the resource files and cscripts) and HELP (the help files of its `help`), without the flavor tiny, its command line on the readline of azsupport (not the package of `devel/readline`); ipcalc 0.51 of Krischan Jodies, the IPv4 address calculator in Perl: the official port as it is ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)) on the `perl5` of this tree |
 | `fcgiwrap`<br>`www/fcgiwrap` | fcgiwrap 1.1.1 (30.11.2026; aZ, 02.12.2026), the FastCGI server that runs CGI scripts for nginx (aZ, 20.11.2026): our port ahead of the official 1.1.0, on the libfcgi of `fcgi-devkit` (`www/fcgi` of this tree, the official port as it is), the rc script `fcgiwrap` with profiles of the official port; 1.1.1 reads the input of a request to its end before it accepts the next one (a body a script left unread could be taken for a request of its own on a kept connection, `fastcgi_keep_conn on`), has `FCGI_CHDIR`, `-p`, the unix socket removed at the stop and the fix of the parent of the preforked children busy in its SIGCHLD handler; our fixes: the CGI child of a failed request not stopped (`kill()` with its arguments swapped; upstream pull request #44, as Gentoo carries it) and the address of the socket zeroed before `bind()` (of the official port) |
-| `net-snmp`, `mrtg`, `p5-SNMP_Session`<br>`net-mgmt/net-snmp`, `net-mgmt/mrtg`, `net-mgmt/p5-SNMP_Session` | the SNMP agent and tools and the traffic graphs (aZ, 20.11.2026: for Nagios and MRTG): net-snmp 5.9.5.2, the official port ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)) on the OpenSSL of the base system and the libpkg of `pkg`, its tools (snmpget, snmpwalk: Nagios) and libnetsnmp; snmpd, not run on aZ's servers, with MFD_REWRITES (the ifXTable with the 64-bit counters ifHCInOctets and ifHCOutOctets, which MRTG takes over SNMPv2c), should it be run; without PERL, PERL_EMBEDDED, DUMMY, SMUX (no TCP listener on port 199) and NEWSYSLOG; MRTG 2.17.10, the official port with its options DOCS, EXAMPLES and SNMPV3 off and without IPV6 (SNMP over IPv6: IO::Socket::INET6 and Socket6, not needed on aZ's servers), but `rateup`, which draws the graphs, on the libgd and libpng of azsupport (not the packages of `graphics/gd` and `graphics/png`), and SNMP_Session 1.13 of this tree (the official port as it is), not Pod::Parser and Module::CoreList (Pod::Usage and Module::CoreList of the core of our perl 5.42), with two fixes of upstream after 2.17.10, as Debian carries them: CVE-2026-72694 (the pid file of `mrtg --daemon`, which root created and chowned through a symbolic link of the user of the daemon) and the options of a target of RouterUpTime |
+| `net-snmp`, `mrtg`, `p5-snmp_session`<br>`net-mgmt/net-snmp`, `net-mgmt/mrtg`, `net-mgmt/p5-snmp_session` | the SNMP agent and tools and the traffic graphs (aZ, 20.11.2026: for Nagios and MRTG): net-snmp 5.9.5.2, the official port ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)) on the OpenSSL of the base system and the libpkg of `pkg`, its tools (snmpget, snmpwalk: Nagios) and libnetsnmp; snmpd, not run on aZ's servers, with MFD_REWRITES (the ifXTable with the 64-bit counters ifHCInOctets and ifHCOutOctets, which MRTG takes over SNMPv2c), should it be run; without PERL, PERL_EMBEDDED, DUMMY, SMUX (no TCP listener on port 199) and NEWSYSLOG; MRTG 2.17.10, the official port with its options DOCS, EXAMPLES and SNMPV3 off and without IPV6 (SNMP over IPv6: IO::Socket::INET6 and Socket6, not needed on aZ's servers), but `rateup`, which draws the graphs, on the libgd and libpng of azsupport (not the packages of `graphics/gd` and `graphics/png`), and SNMP_Session 1.13 of this tree (the official port as it is), not Pod::Parser and Module::CoreList (Pod::Usage and Module::CoreList of the core of our perl 5.42), with two fixes of upstream after 2.17.10, as Debian carries them: CVE-2026-72694 (the pid file of `mrtg --daemon`, which root created and chowned through a symbolic link of the user of the daemon) and the options of a target of RouterUpTime (`p5-SNMP_Session` and `net-mgmt/p5-SNMP_Session` until 08.12.2026: [a server with ImageMagick, GraphicsMagick or p5-SNMP_Session](#a-server-with-imagemagick-graphicsmagick-or-p5-snmp_session)) |
 | `arcconf`<br>`sysutils/arcconf` | arcconf 5.12.00 build 28542 of Microchip (Adaptec RAID), the binary of its archive for FreeBSD 15 with the periodic script of the official port; its `libstdc++.so.6` from `gcc16-libs`, not the whole `lang/gcc14`; the archive may not be fetched or mirrored: the build takes it from the private repository of aZ, the package may be given out |
 | `fcron`<br>`sysutils/fcron` | fcron 3.4.1 ahead of the official 3.2.1 (aZ, 16.11.2026): the official port on 3.4.1, without the docs and the examples |
 | `ca_root_nss`, `cpu-microcode-intel`, `cpu-microcode-rc`, `rclone`, `fusefs-libs`, `fusefs-sshfs`, `fusefs-libs3`, `libtlsrpt`<br>their official origins | the official ports as they are ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)): the root certificates of Mozilla (NSS 3.134: the official port of freebsd-ports b64078572ff3, after the pinned commit, copied into this tree as it is until the pin moves past it; aZ, 19.11.2026), the microcode of Intel CPUs with RC and SPLIT (its rc.d script `cpu-microcode-rc` and the split files), rclone with `rclone mount` (libfuse 2 of `fusefs-libs`, with the fix of libfuse #571 for `-o remember`), sshfs 3.7.7 (libfuse 3 of `fusefs-libs3`, the GLib of `glib`; with two fixes of master after 3.7.7: bracketed IPv6 sources, readlink targets longer than the FUSE buffer), the TLSRPT library of `postfix` |
@@ -334,22 +334,22 @@ Names and origins as the ports, files at the paths of the ports:
   static libraries and `MagickWand-config` in `/usr/local/azsupport/static`, for the static
   imagick of `azsupport-ports.sh`. JPEG, PNG, WebP, GIF, HEIC and AVIF only; ImageMagick 6 with
   the fix OpenBSD carries for an image with a broken EXIF or 8BIM profile, which
-  6.9.13-60 did not write at all ([`files/imagemagick6-write-profiles.patch`](graphics/ImageMagick6/files/imagemagick6-write-profiles.patch),
+  6.9.13-60 did not write at all ([`files/imagemagick6-write-profiles.patch`](graphics/imagemagick6/files/imagemagick6-write-profiles.patch),
   ImageMagick6 issue 427). JPEG with the accurate DCT of mozjpeg at every quality, where
   ImageMagick takes the fast one up to `-quality 90`: at the same quality about 1% smaller
   at 80 and about 9% at 90 (aZ, 25.11.2026;
-  [`ImageMagick7/files/imagemagick7-jpeg-accurate-dct.patch`](graphics/ImageMagick7/files/imagemagick7-jpeg-accurate-dct.patch),
-  [`ImageMagick6/files/imagemagick6-jpeg-accurate-dct.patch`](graphics/ImageMagick6/files/imagemagick6-jpeg-accurate-dct.patch));
+  [`imagemagick7/files/imagemagick7-jpeg-accurate-dct.patch`](graphics/imagemagick7/files/imagemagick7-jpeg-accurate-dct.patch),
+  [`imagemagick6/files/imagemagick6-jpeg-accurate-dct.patch`](graphics/imagemagick6/files/imagemagick6-jpeg-accurate-dct.patch));
   `-define jpeg:dct-method=ifast` still takes the fast one. Build and run: azsupport.
-- **`graphics/ImageMagick6`**, **`graphics/ImageMagick7`** and
-  **`graphics/ImageMagick67`** (aZ, 14.11.2026): the programs, which conflict with each
-  other: `ImageMagick6` has `bin/convert`, `identify`, `mogrify`, `composite` and the
-  others of ImageMagick 6, `ImageMagick7` `bin/magick` and the usual names linked to it,
-  `ImageMagick67` both, ImageMagick 6 with 6 at the end (`convert6`, `identify6`, ...);
-  each depends on the libraries of its ImageMagick (`ImageMagick67` on both). The
+- **`graphics/imagemagick6`**, **`graphics/imagemagick7`** and
+  **`graphics/imagemagick67`** (aZ, 14.11.2026): the programs, which conflict with each
+  other: `imagemagick6` has `bin/convert`, `identify`, `mogrify`, `composite` and the
+  others of ImageMagick 6, `imagemagick7` `bin/magick` and the usual names linked to it,
+  `imagemagick67` both, ImageMagick 6 with 6 at the end (`convert6`, `identify6`, ...);
+  each depends on the libraries of its ImageMagick (`imagemagick67` on both). The
   modules `phpXY-imagick7` and `phpXY-imagick6` (the same `imagick.so`, so they conflict
   too) depend on `libimagemagick7` and `libimagemagick6`. Build and run: azsupport.
-- **`graphics/GraphicsMagick`**: the package `GraphicsMagick` in the place of the official
+- **`graphics/graphicsmagick`**: the package `graphicsmagick` in the place of the official
   one: `bin/gm`, built as our ImageMagick, with JPEG, PNG, WebP, GIF, BMP, HEIC and
   AVIF only; with no policy file, the coders it registers and an empty `delegates.mgk` take
   its place (`files/graphicsmagick.conf`). `gm` links its shared `libGraphicsMagick` and
@@ -1033,6 +1033,44 @@ pkg set -y -p -o emulators/virtualbox-ose-kmod-72:emulators/virtualbox72-kmod
 pkg set -y -p -o emulators/virtualbox-ose-additions-72:emulators/virtualbox72-additions
 ```
 
+### A server with ImageMagick, GraphicsMagick or p5-SNMP_Session
+
+The ports of this tree are named in lower case since 08.12.2026 (aZ), as most systems name the
+packages of this software: `ImageMagick6`, `ImageMagick7` and `ImageMagick67` are `imagemagick6`,
+`imagemagick7` and `imagemagick67` (`graphics/imagemagick6`, `-7`, `-67`), `GraphicsMagick` is
+`graphicsmagick` (`graphics/graphicsmagick`) and `p5-SNMP_Session` is `p5-snmp_session`
+(`net-mgmt/p5-snmp_session`; the module of Perl is `SNMP_Session` as it was). The programs, the
+configuration (`etc/ImageMagick-6`, `etc/ImageMagick-7` with our policy) and the libraries
+(`libimagemagick6`, `libimagemagick7`, which keep their names) are those of before. The repository
+has the new names only, and pkg moves to them only when it is told: a server renames its packages
+in the database of pkg, then upgrades them in place. Each line renames one package only where it
+is installed (`pkg info -e`), so the block may run again; `ImageMagick67` comes before
+`ImageMagick6`, whose name is a part of its own:
+
+```sh
+pkg query -g '%n-%v %o %R' '*ImageMagick*' '*GraphicsMagick*' '*SNMP_Session*'
+pkg update
+pkg info -e ImageMagick67 && pkg set -y -p -o graphics/ImageMagick67:graphics/imagemagick67 && pkg set -y -p -n ImageMagick67:imagemagick67
+pkg info -e ImageMagick6 && pkg set -y -p -o graphics/ImageMagick6:graphics/imagemagick6 && pkg set -y -p -n ImageMagick6:imagemagick6
+pkg info -e ImageMagick7 && pkg set -y -p -o graphics/ImageMagick7:graphics/imagemagick7 && pkg set -y -p -n ImageMagick7:imagemagick7
+pkg info -e GraphicsMagick && pkg set -y -p -o graphics/GraphicsMagick:graphics/graphicsmagick && pkg set -y -p -n GraphicsMagick:graphicsmagick
+pkg info -e p5-SNMP_Session && pkg set -y -p -o net-mgmt/p5-SNMP_Session:net-mgmt/p5-snmp_session && pkg set -y -p -n p5-SNMP_Session:p5-snmp_session
+pkg upgrade -y -r azsupport
+pkg query -g '%n-%v %o %R' 'imagemagick*' 'graphicsmagick' 'p5-snmp_session'
+```
+
+The first command lists what is renamed: every line must name the repository `azsupport` (the
+packages of FreeBSD have the old names: `ImageMagick7` of the repository `FreeBSD`, or a package
+of another repository with such a name, would be renamed as well: stop then). `pkg set -p -o`
+replaces the old origin with the new one, `pkg set -p -n` the old name with the new one, in the
+package and in the dependencies of others (`mrtg` on `p5-snmp_session`, the modules gmagick of PHP
+on `graphicsmagick`); nothing is installed or removed. `pkg upgrade -r azsupport` then upgrades
+them from the repository they came from, with the same files, an edited policy kept (`@config`);
+nothing is restarted for it. [`tools/azsupport-renames.sh`](tools/azsupport-renames.sh) does the
+same, the repository of each package checked. A server that is not moved keeps the old packages,
+no longer upgraded, until the packages of FreeBSD of these names are newer than ours: `pkg upgrade`
+then puts those in their place, without our policy and options.
+
 ### A server of the repository az
 
 Until 25.11.2026 the repository, its package of libraries and its releases were named
@@ -1080,7 +1118,7 @@ pkg upgrade -r azsupport
 
 `priority: 100`: for a package both have (`curl`), pkg prefers azsupport to the repository
 of FreeBSD. `pkg update -r azsupport` refuses a catalog whose signature does not verify.
-`ffmpeg`, `libimagemagick6`, `libimagemagick7` and `GraphicsMagick` of azsupport do not have the
+`ffmpeg`, `libimagemagick6`, `libimagemagick7` and `graphicsmagick` of azsupport do not have the
 shared libraries of the official packages (`libavcodec.so`, `libMagickWand-7.so` in
 `/usr/local/lib`, ...): when another package needs them (`pkg info -r ffmpeg`), keep the
 official package.
@@ -1124,7 +1162,7 @@ pkg install -r azsupport php84 apache24-php84 php84-opcache php84-gd php84-mbstr
 The programs:
 
 ```sh
-pkg install -r azsupport curl ffmpeg ImageMagick67 mc
+pkg install -r azsupport curl ffmpeg imagemagick67 mc
 ```
 
 yt-dlp: its Python packages and `node24` are in the repository too (aZ, 26.11.2026):
@@ -1357,8 +1395,8 @@ the run, `yymmddhh` UTC) as its `PORTREVISION`, so that each build is an upgrade
 pkg (`php74-7.4.33_26110817`), and `AZSUPPORT_HASH`, which goes into the package as the
 annotation `azsupport_hash` (`pkg info -A php74`): the SHA-256 of the files of the port (with
 those of its `MASTERDIR`, of its `EXTRA_PATCHES` and `AZSUPPORT_HASH_FILES` in this tree: the
-files of the directory of another port its build reads, `graphics/ImageMagick6` the
-`imagemagick.conf` and `policy.xml` of `graphics/ImageMagick7`), of the makefiles of
+files of the directory of another port its build reads, `graphics/imagemagick6` the
+`imagemagick.conf` and `policy.xml` of `graphics/imagemagick7`), of the makefiles of
 `Mk/` of this tree it reads
 (`Mk/bsd.overlay.mk`; `Mk/Uses/php.mk` only for the PHP ports), of the official commit,
 the level, parts 1 and 3 and the paths of `tools/make.conf.in` (not part 2, the world
@@ -1393,7 +1431,7 @@ closure of what a library requires. A port takes the interface hash of each libr
 the closure of those it uses (those whose manifests have the files of azsupport its
 dependencies name, `${AZSUPPORT_PREFIX}/lib/libxml2.so:azsupport/azsupport`: libxml2, and those its
 `AZSUPPORT_HASH_LIBS` names: a program that links more than its dependencies name, `ftp/curl`,
-`multimedia/ffmpeg`, `graphics/ImageMagick*`, `graphics/GraphicsMagick`) and of
+`multimedia/ffmpeg`, `graphics/imagemagick*`, `graphics/graphicsmagick`) and of
 `common.txt`. So a fix inside the code of a library (the same headers, `.pc` files,
 SONAMEs, version and options) builds again only azsupport; a new version, a changed header or
 `.pc` file, a new SONAME or a changed option builds again the ports that use that
@@ -1402,7 +1440,7 @@ package in the repository has the same `azsupport_hash` (its manifests), after i
 is built (azsupport is the first stage); a package of azsupport without manifests is built again.
 
 Static use: no port of this tree links the archives of azsupport (`/usr/local/azsupport/static`) into
-its package; `graphics/ImageMagick7` and `graphics/GraphicsMagick` build their own static
+its package; `graphics/imagemagick7` and `graphics/graphicsmagick` build their own static
 libraries against that tree, for PHP built on a server (`AZSUPPORT_STATIC_LIBS= none`: their
 headers and `.pc` files are in the interfaces, both trees). A port that would link them
 names them in `AZSUPPORT_STATIC_LIBS` (the content hash of those libraries, archives too, goes

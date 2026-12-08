@@ -1,5 +1,5 @@
 GraphicsMagick with JPEG, PNG, WebP, GIF, BMP, HEIC and AVIF only, as the
-ImageMagick of azsupport/ports (graphics/GraphicsMagick/files/graphicsmagick.conf:
+ImageMagick of azsupport/ports (graphics/graphicsmagick/files/graphicsmagick.conf:
 only those coders are registered, no delegate program is run): bin/gm, static,
 in the place of the port's; its static libraries in /usr/local/azsupport/static and its
 shared libGraphicsMagick and libGraphicsMagickWand in /usr/local/azsupport, with

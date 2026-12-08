@@ -18,18 +18,18 @@
 #                                        include/curl...
 #   ffmpeg        multimedia/ffmpeg      bin/ffmpeg, bin/ffprobe (the libraries of
 #                                        FFmpeg in them)
-#   ImageMagick6  graphics/ImageMagick6  bin/*6, etc/ImageMagick-6 (our policy),
+#   imagemagick6  graphics/imagemagick6  bin/*6, etc/ImageMagick-6 (our policy),
 #                                        share/ImageMagick-6; its shared
 #                                        libMagickCore-6.Q16 and libMagickWand-6.Q16
 #                                        and lib/ImageMagick-6.* in azsupport/lib
-#   ImageMagick7  graphics/ImageMagick7  bin/magick and its links,
+#   imagemagick7  graphics/imagemagick7  bin/magick and its links,
 #                                        etc/ImageMagick-7 (our policy), ...; its
 #                                        shared libMagickCore-7.so and
 #                                        libMagickWand-7.so in azsupport/lib, with
 #                                        MagickWand-config (imagick links them
 #                                        too), and its static libraries in
 #                                        azsupport/static
-#   GraphicsMagick graphics/GraphicsMagick
+#   graphicsmagick graphics/graphicsmagick
 #                                        bin/gm, share/GraphicsMagick; its shared
 #                                        libGraphicsMagick.so and
 #                                        libGraphicsMagickWand.so in azsupport/lib, with
@@ -78,10 +78,10 @@
 #                          build-deps.sh)
 #   multimedia/ffmpeg      tools/ffmpeg-build.sh, files/ffmpeg.conf,
 #                          files/ffmpeg/*.patch
-#   graphics/ImageMagick6  tools/imagemagick-build.sh, one ImageMagick per run;
-#   graphics/ImageMagick7  ImageMagick7/files/imagemagick.conf and policy.xml
+#   graphics/imagemagick6  tools/imagemagick-build.sh, one ImageMagick per run;
+#   graphics/imagemagick7  imagemagick7/files/imagemagick.conf and policy.xml
 #                          (one copy for both), the patches in files/ of each
-#   graphics/GraphicsMagick
+#   graphics/graphicsmagick
 #                          tools/graphicsmagick-build.sh, files/graphicsmagick.conf
 #                          (the coders it registers: GraphicsMagick has no policy),
 #                          files/delegates.mgk (none)
@@ -109,12 +109,12 @@
 #
 # Dependencies on our packages: on azsupport by a file, never LIB_DEPENDS (no ldconfig
 # hints for /usr/local/azsupport/lib); on pcre2, pcre and curl (in /usr/local/lib)
-# LIB_DEPENDS. curl, ffmpeg, ImageMagick6 and mc: the shared tree to build and to
-# run. ImageMagick7 and GraphicsMagick: the static and the shared tree to build,
-# the shared tree to run. The PHP ports: azsupport, ImageMagick7 (lib/libMagickWand-7.so,
-# for imagick), GraphicsMagick (lib/libGraphicsMagickWand.so, for gmagick), pcre2
+# LIB_DEPENDS. curl, ffmpeg, imagemagick6 and mc: the shared tree to build and to
+# run. imagemagick7 and graphicsmagick: the static and the shared tree to build,
+# the shared tree to run. The PHP ports: azsupport, imagemagick7 (lib/libMagickWand-7.so,
+# for imagick), graphicsmagick (lib/libGraphicsMagickWand.so, for gmagick), pcre2
 # or pcre (the core) and curl (the module curl). Build order: azsupport, pcre2, pcre;
-# then curl, ffmpeg, ImageMagick6, ImageMagick7, GraphicsMagick (any order); then
+# then curl, ffmpeg, imagemagick6, imagemagick7, graphicsmagick (any order); then
 # PHP.
 #
 # Distfiles: all of them in the fetch phase, so that the build needs no network

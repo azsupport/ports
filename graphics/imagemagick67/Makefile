@@ -1,18 +1,20 @@
-# graphics/ImageMagick67: the programs of ImageMagick 6 and 7 of azsupport/ports in
+# graphics/imagemagick67: the programs of ImageMagick 6 and 7 of azsupport/ports in
 # one package (aZ, 14.11.2026), as ImageMagick6 and ImageMagick7 were side by side
-# before: ImageMagick 7 as in graphics/ImageMagick7 (bin/magick and the usual names
-# linked to it), ImageMagick 6 as in graphics/ImageMagick6 with a 6 at the end of the
+# before; the package imagemagick67 (graphics/ImageMagick67 and the package ImageMagick67
+# until 08.12.2026, when aZ named the ports of this tree in lower case: 17:56, 18:05):
+# ImageMagick 7 as in graphics/imagemagick7 (bin/magick and the usual names
+# linked to it), ImageMagick 6 as in graphics/imagemagick6 with a 6 at the end of the
 # name of every program (convert6, identify6, mogrify6, composite6...: AZSUPPORT_IM6_SUFFIX=6
 # of tools/imagemagick-build.sh). Their libraries, headers, configuration and
 # policy are the packages libimagemagick6 and libimagemagick7, which it depends on;
-# the conf and the policy of graphics/ImageMagick7/files, the patches of
-# graphics/ImageMagick6/files. It conflicts with ImageMagick6 and ImageMagick7 (their
+# the conf and the policy of graphics/imagemagick7/files, the patches of
+# graphics/imagemagick6/files. It conflicts with imagemagick6 and imagemagick7 (their
 # programs). The script builds each ImageMagick into a stage of its own (it starts
 # the stage of the one it builds anew); the package has the programs of both
 # (AZSUPPORT_IM_PART=bin).
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-PORTNAME=	ImageMagick
+PORTNAME=	imagemagick
 IM6_VERSION=	6.9.13-62
 IM7_VERSION=	7.1.2-37
 # both releases (the take lines of imagemagick.conf), ImageMagick 7 first: a new
@@ -23,7 +25,8 @@ MASTER_SITES=	https://download.imagemagick.org/archive/releases/ \
 		https://ftp.acc.umu.se/mirror/imagemagick.org/ftp/releases/ \
 		https://mirror.dogado.de/imagemagick/releases/
 PKGNAMESUFFIX=	67
-DISTFILES=	${PORTNAME}-${IM6_VERSION}.tar.xz ${PORTNAME}-${IM7_VERSION}.tar.xz
+# the names of the releases of ImageMagick, not that of the package
+DISTFILES=	ImageMagick-${IM6_VERSION}.tar.xz ImageMagick-${IM7_VERSION}.tar.xz
 
 COMMENT=	ImageMagick 7 (magick) and 6 (convert6, identify6, ...) for the video sites
 WWW=		https://imagemagick.org/ \
@@ -49,22 +52,22 @@ AZSUPPORT_HASH_LIBS=	fontconfig freetype2 lcms2 mozjpeg png webp
 USES=		gmake perl5 pkgconfig
 USE_PERL5=	build
 
-# ImageMagick6 and ImageMagick7 have its programs, the official packages in both
-# flavors too
-CONFLICTS_INSTALL=	ImageMagick6 ImageMagick6-nox11 ImageMagick7 \
-			ImageMagick7-nox11
+# imagemagick6 and imagemagick7 have its programs, the official packages in both
+# flavors too; ImageMagick67 its own package until 08.12.2026
+CONFLICTS_INSTALL=	imagemagick6 ImageMagick6 ImageMagick6-nox11 imagemagick7 \
+			ImageMagick7 ImageMagick7-nox11 ImageMagick67
 
 NO_WRKSUBDIR=	yes
 EXTRACT_ONLY=
 
 .include "${.CURDIR:H:H}/azsupport/azsupport/Makefile.common"
 
-AZSUPPORT_IM_ENV=	AZSUPPORT_IM_CONF=${.CURDIR:H}/ImageMagick7/files/imagemagick.conf AZSUPPORT_IM_PART=bin
+AZSUPPORT_IM_ENV=	AZSUPPORT_IM_CONF=${.CURDIR:H}/imagemagick7/files/imagemagick.conf AZSUPPORT_IM_PART=bin
 # what tools/imagemagick-build.sh reads of the other ports: the conf and the policy
-# of graphics/ImageMagick7, the patches of graphics/ImageMagick6 (in its azsupport_hash,
+# of graphics/imagemagick7, the patches of graphics/imagemagick6 (in its azsupport_hash,
 # tools/build.sh, so that a change of them builds it again)
-AZSUPPORT_HASH_FILES=	${.CURDIR:H}/ImageMagick6/files \
-		${.CURDIR:H}/ImageMagick7/files
+AZSUPPORT_HASH_FILES=	${.CURDIR:H}/imagemagick6/files \
+		${.CURDIR:H}/imagemagick7/files
 
 post-fetch:
 .for im in imagemagick6 imagemagick7

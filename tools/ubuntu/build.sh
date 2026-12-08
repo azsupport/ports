@@ -3,7 +3,7 @@
 # Debian 13 and 12 (amd64): the
 # versions, patches and configure lines of multimedia/ffmpeg (files/ffmpeg.conf,
 # files/ffmpeg-nonfree.conf, files/ffmpeg/*.patch; tools/ffmpeg-build.sh) and of
-# graphics/ImageMagick7 (files/imagemagick.conf, files/policy.xml,
+# graphics/imagemagick7 (files/imagemagick.conf, files/policy.xml,
 # files/imagemagick7-*.patch; tools/imagemagick-build.sh) of this tree, with the
 # libraries of the package azsupport they link built with the options of tools/azsupport-build.sh
 # (and files/deps/<name>-<version>.patch of azsupport/azsupport), from the release files of
@@ -82,8 +82,8 @@ deps_conf="$tree/azsupport/azsupport/files/deps.conf"
 ffconf="$tree/multimedia/ffmpeg/files/ffmpeg.conf"
 ffnonfree="$tree/multimedia/ffmpeg/files/ffmpeg-nonfree.conf"
 ffnvidia="$here/ffmpeg-nvidia.conf"
-imconf="$tree/graphics/ImageMagick7/files/imagemagick.conf"
-policy="$tree/graphics/ImageMagick7/files/policy.xml"
+imconf="$tree/graphics/imagemagick7/files/imagemagick.conf"
+policy="$tree/graphics/imagemagick7/files/policy.xml"
 cputype="${AZSUPPORT_CPUTYPE:-x86-64-v3}"
 case "$cputype" in x86-64-v2|x86-64-v3) ;; *) echo "ubuntu/build: AZSUPPORT_CPUTYPE is x86-64-v3 or x86-64-v2, not $cputype" >&2; exit 2 ;; esac
 level="${cputype#x86-64-}"
@@ -431,7 +431,7 @@ b_ffmpeg() {
 # config scripts), etc/ImageMagick-7 with our policy, share/ImageMagick-7,
 # lib/ImageMagick-<version> (configure.xml) and the licence
 b_imagemagick7() {
-    for p in "$tree"/graphics/ImageMagick7/files/imagemagick7-*.patch; do
+    for p in "$tree"/graphics/imagemagick7/files/imagemagick7-*.patch; do
         [ -f "$p" ] || continue
         echo "== ${p#"$tree/"}"
         patch -p1 -N -s -d "$1" < "$p" || { echo "== ${p##*/} does not apply"; return 1; }
@@ -603,7 +603,7 @@ manifest() {
             b="${p##*/}"
             for n in $names; do [ "$b" = "$n-$(src_ver "$n").patch" ] && echo "  azsupport/azsupport/files/deps/$b: $(head -n 1 "$p" | cut -c 1-150)"; done
         done
-        for p in "$tree"/multimedia/ffmpeg/files/ffmpeg/*.patch "$here"/ffmpeg/*.patch "$tree"/graphics/ImageMagick7/files/imagemagick7-*.patch; do
+        for p in "$tree"/multimedia/ffmpeg/files/ffmpeg/*.patch "$here"/ffmpeg/*.patch "$tree"/graphics/imagemagick7/files/imagemagick7-*.patch; do
             [ -f "$p" ] && echo "  ${p#"$tree/"}: $(head -n 1 "$p" | cut -c 1-150)"
         done
         echo

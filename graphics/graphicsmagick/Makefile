@@ -1,5 +1,7 @@
-# graphics/GraphicsMagick: the GraphicsMagick of azsupport/ports in the place of
+# graphics/graphicsmagick: the GraphicsMagick of azsupport/ports in the place of
 # the official graphics/GraphicsMagick (the design: the head of azsupport/azsupport/Makefile),
+# the package graphicsmagick (graphics/GraphicsMagick and the package GraphicsMagick until
+# 08.12.2026, when aZ named the ports of this tree in lower case: 17:56, 18:05),
 # built as our ImageMagick 7: bin/gm with only the formats of our ImageMagick
 # (files/graphicsmagick.conf: which, and how the coders not registered take the
 # place of a policy, which GraphicsMagick does not have), linking its shared
@@ -15,7 +17,7 @@
 # tree (our ports link each other's shared libraries: aZ, 10.11.2026).
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-PORTNAME=	GraphicsMagick
+PORTNAME=	graphicsmagick
 PORTVERSION=	1.3.50
 PORTEPOCH=	1
 CATEGORIES=	graphics
@@ -42,8 +44,15 @@ AZSUPPORT_STATIC_LIBS=	none
 
 USES=		gmake pkgconfig
 
-# the official package in its other flavor has the same files
-CONFLICTS_INSTALL=	GraphicsMagick-nox11
+# the official packages in both flavors have the same files (GraphicsMagick its own
+# package until 08.12.2026 too)
+CONFLICTS_INSTALL=	GraphicsMagick GraphicsMagick-nox11
+
+# the official port of the same software, in the directory of its name in capitals (this
+# one graphics/graphicsmagick since 08.12.2026), against which this one is compared and whose
+# commits and vulnerability entries are reviewed for it (the tools of azsupport/azsupport:
+# tools/ports-fresh.py, tools/db); nothing of the build reads it
+AZSUPPORT_TWIN=	graphics/GraphicsMagick
 
 NO_WRKSUBDIR=	yes
 EXTRACT_ONLY=

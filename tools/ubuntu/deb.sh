@@ -180,7 +180,7 @@ EOF
 cat > "$work/imagemagick7.desc" <<EOF
 magick in $F/bin, and the names linked to it (convert, identify, mogrify, composite,
 montage, compare, stream, animate, display, import, magick-script; not conjure), with
-only what the video sites need (graphics/ImageMagick7/files/imagemagick.conf of
+only what the video sites need (graphics/imagemagick7/files/imagemagick.conf of
 azsupport/ports): JPEG (mozjpeg), PNG, WebP, GIF and BMP, HEIC and AVIF (libheif with
 libde265, dav1d and SVT-AV1: AVIF in 8 or 10 bits), text (FreeType, fontconfig: the
 fonts of the system), colour profiles (lcms2); Q16 HDRI, no modules.

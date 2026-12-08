@@ -1,5 +1,7 @@
-# graphics/ImageMagick7: the programs of the ImageMagick 7 of azsupport/ports in the
-# place of the official graphics/ImageMagick7 (the design: the head of azsupport/azsupport/Makefile):
+# graphics/imagemagick7: the programs of the ImageMagick 7 of azsupport/ports in the
+# place of the official graphics/ImageMagick7 (the design: the head of azsupport/azsupport/Makefile),
+# the package imagemagick7 (graphics/ImageMagick7 and the package ImageMagick7 until
+# 08.12.2026, when aZ named the ports of this tree in lower case: 17:56, 18:05):
 # bin/magick and the usual names linked to it, with only what the video sites need
 # (files/imagemagick.conf: why, and the options). Its libraries, headers, config
 # scripts, configuration and policy (files/policy.xml as etc/ImageMagick-7/policy.xml)
@@ -9,12 +11,12 @@
 # release of the take line of imagemagick.conf (a distfile of this port), builds it
 # against the shared tree of azsupport (run path /usr/local/azsupport/lib: our ports link each
 # other's shared libraries, aZ 10.11.2026) and keeps the programs (AZSUPPORT_IM_PART=bin).
-# The conf and the policy here are those of graphics/ImageMagick6, ImageMagick67,
-# libimagemagick6 and libimagemagick7 too. It conflicts with ImageMagick6 and
-# ImageMagick67 (aZ, 14.11.2026), whose ImageMagick 7 is this one.
+# The conf and the policy here are those of graphics/imagemagick6, imagemagick67,
+# libimagemagick6 and libimagemagick7 too. It conflicts with imagemagick6 and
+# imagemagick67 (aZ, 14.11.2026), whose ImageMagick 7 is this one.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-PORTNAME=	ImageMagick
+PORTNAME=	imagemagick
 DISTVERSION=	7.1.2-37
 CATEGORIES=	graphics
 # the take line of files/imagemagick.conf (the release before the port's)
@@ -22,6 +24,8 @@ MASTER_SITES=	https://download.imagemagick.org/archive/releases/ \
 		https://ftp.acc.umu.se/mirror/imagemagick.org/ftp/releases/ \
 		https://mirror.dogado.de/imagemagick/releases/
 PKGNAMESUFFIX=	7
+# the name of the release of ImageMagick, not that of the package
+DISTNAME=	ImageMagick-${DISTVERSION}
 DISTFILES=	${DISTNAME}.tar.xz
 
 COMMENT=	ImageMagick 7 for the video sites (magick, convert, identify, ...)
@@ -47,18 +51,25 @@ AZSUPPORT_HASH_LIBS=	fontconfig freetype2 lcms2 mozjpeg png webp
 USES=		gmake perl5 pkgconfig
 USE_PERL5=	build
 
-# the official package in its other flavor has the same files; ImageMagick6 the
-# same names of the programs, ImageMagick67 these files (aZ, 14.11.2026: none of the
-# three with another)
-CONFLICTS_INSTALL=	ImageMagick7-nox11 ImageMagick6 ImageMagick6-nox11 \
-			ImageMagick67
+# the official packages in both flavors have the same files; imagemagick6 and the
+# official ImageMagick6 the same names of the programs, imagemagick67 these files (aZ,
+# 14.11.2026: none of the three with another); ImageMagick67 the package of
+# imagemagick67 until 08.12.2026
+CONFLICTS_INSTALL=	ImageMagick7 ImageMagick7-nox11 imagemagick6 ImageMagick6 \
+			ImageMagick6-nox11 imagemagick67 ImageMagick67
+
+# the official port of the same software, in the directory of its name in capitals (this
+# one graphics/imagemagick7 since 08.12.2026), against which this one is compared and whose
+# commits and vulnerability entries are reviewed for it (the tools of azsupport/azsupport:
+# tools/ports-fresh.py, tools/db); nothing of the build reads it
+AZSUPPORT_TWIN=	graphics/ImageMagick7
 
 NO_WRKSUBDIR=	yes
 EXTRACT_ONLY=
 
 .include "${.CURDIR:H:H}/azsupport/azsupport/Makefile.common"
 
-AZSUPPORT_IM_ENV=	AZSUPPORT_IM_CONF=${.CURDIR:H}/ImageMagick7/files/imagemagick.conf AZSUPPORT_IM_PART=bin
+AZSUPPORT_IM_ENV=	AZSUPPORT_IM_CONF=${.CURDIR:H}/imagemagick7/files/imagemagick.conf AZSUPPORT_IM_PART=bin
 
 post-fetch:
 	@${SETENV} ${AZSUPPORT_ENV} ${AZSUPPORT_IM_ENV} ${SH} ${AZSUPPORT_TOOLS}/imagemagick-build.sh --fetch imagemagick7

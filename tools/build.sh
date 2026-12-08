@@ -835,7 +835,7 @@ port_info() {
 # FILESDIR, PATCHDIR, PKGDIR and DISTINFO_FILE, the files of this tree its EXTRA_PATCHES
 # name and those of AZSUPPORT_HASH_FILES (files, or directories: their files; the files of
 # the directory of another port its build reads, which tools/check-tree.sh asks for:
-# graphics/ImageMagick6 the conf and policy of graphics/ImageMagick7), and the
+# graphics/imagemagick6 the conf and policy of graphics/imagemagick7), and the
 # makefiles of this tree it reads
 # (.MAKE.MAKEFILES: Mk/bsd.overlay.mk, which every port reads, taken also when make
 # does not say; Mk/Uses/php.mk only by the ports that read it); and the files of

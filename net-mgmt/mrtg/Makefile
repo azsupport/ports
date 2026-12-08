@@ -8,7 +8,7 @@
 # not do on aZ's servers; aZ, 20.11.2026: «выключай и удаляй зависимости p5 эти»); but
 # rateup, which draws the graphs, on the libgd and libpng of azsupport (/usr/local/azsupport/lib,
 # our ports link each other's shared libraries: aZ, 10.11.2026), not the packages of
-# graphics/gd and graphics/png; SNMP_Session of net-mgmt/p5-SNMP_Session of this tree
+# graphics/gd and graphics/png; SNMP_Session of net-mgmt/p5-snmp_session of this tree
 # (aZ, 20.11.2026: «давай в наши порты»), not Pod::Parser and Module::CoreList, which
 # the official port takes: the scripts of MRTG use Pod::Usage, which the perl 5.42 of
 # this tree has without Pod::Parser, and Module::CoreList is in its core. With two
@@ -37,7 +37,7 @@ LICENSE=	GPLv2
 # libgd.so and libpng.so of azsupport (rateup links -lgd -lpng -lz: its configure)
 BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libgd.so:azsupport/azsupport
 RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libgd.so:azsupport/azsupport \
-		p5-SNMP_Session>=0:net-mgmt/p5-SNMP_Session
+		p5-snmp_session>=0:net-mgmt/p5-snmp_session
 
 USES=		perl5 shebangfix
 

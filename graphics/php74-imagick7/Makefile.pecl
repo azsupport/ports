@@ -28,8 +28,8 @@ CPE_PRODUCT=	imagick
 
 # phpXY-imagick7 on ImageMagick 7, phpXY-imagick6 on ImageMagick 6 (aZ,
 # 14.11.2026): a dependency on the package of the libraries, libimagemagick7 or
-# libimagemagick6, not on the programs (ImageMagick7, ImageMagick6 or
-# ImageMagick67, which depend on those too); the same imagick.so and ini, so the
+# libimagemagick6, not on the programs (imagemagick7, imagemagick6 or
+# imagemagick67, which depend on those too); the same imagick.so and ini, so the
 # two conflict
 AZSUPPORT_IMAGICK=	${PKGNAMESUFFIX:S/^-imagick//}
 .if ${AZSUPPORT_IMAGICK} == 6
