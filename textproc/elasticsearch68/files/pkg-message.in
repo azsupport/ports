@@ -50,6 +50,19 @@ service elasticsearch console
 
 runs it on the terminal.
 
+The configuration is root's, read by the group elasticsearch: %%ETCDIR%%
+root:elasticsearch 750, its files root:elasticsearch 640, so that
+Elasticsearch reads it and cannot change it. Its keystore
+(elasticsearch.keystore) is made and upgraded by the rc script as root
+before each start, root:elasticsearch 640. pkg changes neither a
+configuration installed before nor its directory (elasticsearch:elasticsearch
+in the packages before this one): a start warns when Elasticsearch can
+change any of it, and these commands make it root's (the same for the
+directory of each profile):
+
+chown -R root:elasticsearch %%ETCDIR%%
+chmod -R u=rwX,g=rX,o= %%ETCDIR%%
+
 !!! PLUGINS NOTICE !!!
 
 ElasticSearch plugins should only be installed via the elasticsearch-plugin
@@ -59,15 +72,12 @@ This is different than upstream which expects all of the files to be
 owned by the user and for you to execute the elasticsearch-plugin script
 as said user.
 
-You will encounter permissions errors with configuration files and
-directories created by plugins which you will have to manually correct.
-This is the price we have to pay to protect ourselves in the face of
-a poorly designed security model.
+The configuration a plugin installs takes the owner and group of
+%%ETCDIR%%, its files writable by the group (rw-rw----): make them read
+only for the group, as the rest of the configuration (the rc script warns
+until then):
 
-e.g., after installing X-Pack you will have to correct:
-
-%%ETCDIR%%/elasticsearch.keystore file to be owned by elasticsearch:elasticsearch
-%%ETCDIR%%/x-pack directory/files to be owned by elasticsearch:elasticsearch
+chmod -R u=rwX,g=rX,o= %%ETCDIR%%
 
 !!! PLUGINS NOTICE !!!
 EOM

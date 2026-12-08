@@ -95,6 +95,20 @@
 # service elasticsearch, its user and group, the paths of its configuration, data,
 # logs and pid are those of before (MOVED; a server renames its package in the
 # database of pkg: README.md, "A server with elasticsearch6 or kibana6").
+# The configuration is root's, read by the group of Elasticsearch (aZ,
+# 08.12.2026 15:41: «почему бы не делать рута владельцем, а группой юзера
+# программы давать только чтение?», as textproc/manticore): ETCDIR
+# root:elasticsearch 0750 (elasticsearch:elasticsearch 0755 until then), the
+# samples, and so the configuration pkg makes of them, root:elasticsearch 0640
+# (root:wheel until then). Elasticsearch 6.8 made its keystore in ETCDIR itself
+# at its first start, and writes it again when its format is old (Bootstrap and
+# KeyStoreWrapper of 6.8.23: a new file in the directory, moved over the
+# keystore), which it cannot do in a directory of root: the rc script makes it
+# and upgrades it as root before each start (elasticsearch-keystore create and
+# upgrade), root:elasticsearch 0640. pkg changes neither a configuration
+# installed before nor its directory: the rc script warns when the user of
+# Elasticsearch can change any of it, with the commands that make it root's,
+# and pkg-message has them.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	elasticsearch
@@ -385,18 +399,19 @@ post-install:
 		${GREP} -q '_facts="$$(elasticsearch_memory_facts "$${elasticsearch_config}/elasticsearch.yml")"' ${WRKDIR}/elasticsearch && \
 		${GREP} -q '^    _heap="$${elasticsearch_heap}"$$' ${WRKDIR}/elasticsearch && \
 		${GREP} -q '^export ES_TMPDIR="$${elasticsearch_tmpdir}"$$' ${WRKDIR}/elasticsearch && \
+		${GREP} -q -x '    elasticsearch_owners' ${WRKDIR}/elasticsearch && \
+		${GREP} -q -x '    elasticsearch_keystore' ${WRKDIR}/elasticsearch && \
+		${GREP} -q -F 'ES_JAVA_OPTS= ${PREFIX}/lib/elasticsearch/bin/elasticsearch-keystore $${_c}' ${WRKDIR}/elasticsearch && \
 		[ "$$(${GREP} -c '^[[:space:]]*command_args="-d --pidfile=\$${pidfile} > \$${_consolelog} 2>&1"$$' ${WRKDIR}/elasticsearch)" = 2 ] && \
 		${SH} -n ${WRKDIR}/elasticsearch || \
-		{ ${ECHO_MSG} "rc.d/elasticsearch: no heap of elasticsearch_heap or of the roles of the node, no ES_TMPDIR, no console log of a start (with profiles too), or not a script of sh"; ${FALSE}; }
-	${ECHO} "@sample ${ETCDIR}/elasticsearch.yml.sample" >> ${TMPPLIST}
-	${ECHO} "@sample ${ETCDIR}/log4j2.properties.sample" >> ${TMPPLIST}
-	${ECHO} "@sample ${ETCDIR}/jvm.options.sample" >> ${TMPPLIST}
-	${ECHO} "@sample ${ETCDIR}/roles.yml.sample" >> ${TMPPLIST}
-	${ECHO} "@sample ${ETCDIR}/role_mapping.yml.sample" >> ${TMPPLIST}
+		{ ${ECHO_MSG} "rc.d/elasticsearch: no heap of elasticsearch_heap or of the roles of the node, no ES_TMPDIR, no warning on the owners of the configuration or no keystore of root, no console log of a start (with profiles too), or not a script of sh"; ${FALSE}; }
+.for f in ${CONFIG_FILES}
+	${ECHO} "@sample(root,${SEARCHGROUP},640) ${ETCDIR}/${f}.sample" >> ${TMPPLIST}
+.endfor
 	${FIND} -s ${STAGEDIR}${PREFIX}/lib/elasticsearch -not -type d | ${SORT} | \
 		${SED} -e 's#^${STAGEDIR}${PREFIX}/##' >> ${TMPPLIST}
 	${ECHO} "@dir lib/elasticsearch/plugins" >> ${TMPPLIST}
 	${ECHO} "@dir libexec/elasticsearch" >> ${TMPPLIST}
-	${ECHO} "@dir(elasticsearch,elasticsearch,0755) ${ETCDIR}" >> ${TMPPLIST}
+	${ECHO} "@dir(root,${SEARCHGROUP},0750) ${ETCDIR}" >> ${TMPPLIST}
 
 .include <bsd.port.mk>
