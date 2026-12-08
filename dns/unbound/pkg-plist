@@ -1,4 +1,4 @@
-@sample %%ETCDIR%%/unbound.conf.sample
+@sample(root,unbound,640) %%ETCDIR%%/unbound.conf.sample
 include/unbound.h
 %%EVAPI%%include/unbound-event.h
 libdata/pkgconfig/libunbound.pc
@@ -54,4 +54,4 @@ sbin/unbound-control
 sbin/unbound-control-setup
 sbin/unbound-host
 %%MUNIN_PLUGIN%%share/munin/plugins/unbound_munin_
-@dir(unbound,,) %%ETCDIR%%
+@dir(root,unbound,1770) %%ETCDIR%%

@@ -29,6 +29,13 @@
 # mysql_instances (str): Set to "" by default. 
 #			If defined, list of instances to enable
 
+# The configuration is root's: %%ETCDIR%%, its files the clients read too
+# (my.cnf, conf.d/client.cnf) readable by everyone, those of the server alone
+# (conf.d/server.cnf) root:mysql 640; mariadbd-safe and mariadbd run as
+# mysql_user and read it as that user. A start says, as a warning, when
+# mysql_user can change any of it, with the commands; it changes no owner
+# itself.
+
 . /etc/rc.subr
 
 name="mysql"
@@ -113,8 +120,27 @@ mysql_create_auth_tables()
         [ $? -eq 0 ] && chown -R ${mysql_user}:$(id -gn $mysql_user) ${mysql_dbdir}
 }
 
+# mysql_owners: a warning when mysql_user, which runs mariadbd-safe and
+# mariadbd and so reads the configuration, can change it: the directories of
+# mysql_optfile and %%ETCDIR%%, conf.d of them, and their files (mysql_user owns
+# one, or its group or everyone can write one), with the commands that take
+# that from it (the files the clients read stay readable by everyone, those
+# of the server alone root:<group> 640, as server.cnf of the package); it
+# changes no owner itself
+mysql_owners()
+{
+	local _g _w _p
+	_g="$(/usr/bin/id -gn ${mysql_user} 2>/dev/null)"
+	[ -n "${_g}" ] || return 0
+	_w="$(/usr/bin/find -H $(/usr/bin/dirname ${mysql_optfile}) %%ETCDIR%% -maxdepth 2 ! -type l \( -type d -o -name '*.cnf' -o -name 'my.cnf' \) \( -user ${mysql_user} -o -group ${_g} -perm -g+w -o -perm -o+w \) -print 2>/dev/null | /usr/bin/sort -u)"
+	[ -n "${_w}" ] || return 0
+	_w="$(echo ${_w})"
+	warn "${mysql_user} can change the configuration of MariaDB, which only root is to change: ${_w} - make it root's, not writable by others: chown root ${_w} && chmod go-w ${_w}"
+}
+
 mysql_prestart()
 {
+	mysql_owners
 	local dir
 	for dir in /etc /usr/local/etc /etc/mysql /var/db/mysql; do
 		if [ -f "${dir}/my.cnf" ]; then

@@ -27,6 +27,19 @@
 # 19, run 45900388811: GCC 16 -5.1%, clang 23 -2.1% by the median, GCC 16 faster than clang
 # 23 by 3.1%, clear in 2 of 2. libunbound.so by libtool, which leaves the -pie of LDFLAGS
 # out of the link of a shared library.
+# The configuration root's, read by the group unbound (aZ, 08.12.2026 15:41:
+# «почему бы не делать рута владельцем, а группой юзера программы давать только
+# чтение?», as textproc/manticore): unbound reads it as root at its start and
+# again as unbound at a reload (SIGHUP; daemon/unbound.c of 1.26.2), so
+# unbound.conf.sample, and so the unbound.conf pkg makes of it, root:unbound 0640
+# (root:wheel 0644 until then). ETCDIR, which was unbound's, is also the
+# directory where unbound writes root.key (RFC 5011, a new file moved over it)
+# and its pid file, and unbound-anchor of the rc script root.key, as unbound
+# (configure.ac of 1.26.2: the run directory, the chroot, the pid file and
+# root.key of the directory of the configuration): root:unbound 1770, the group
+# writes it and, with the sticky bit, removes or replaces only its own files.
+# pkg changes no configuration installed before: the rc script warns, with the
+# commands.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	unbound

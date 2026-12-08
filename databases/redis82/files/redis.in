@@ -15,6 +15,13 @@
 #redis_profiles="foo bar" #  Script uses %%PREFIX%%/etc/redis-NAME.conf respectively.
 #			     For correct script working please update pidfile entries in
 #			     redis-NAME.conf files.
+#
+# The configuration is root's, read by the group of Redis: redis.conf and
+# redis-session.conf of the package root:redis 640, so that Redis reads it and
+# cannot change it (CONFIG REWRITE cannot write it either). A start says, as a
+# warning, when the user of Redis can change its configuration or the
+# directory it is in, with the commands that make it root's; it changes no
+# owner itself.
 
 . /etc/rc.subr
 
@@ -34,6 +41,26 @@ load_rc_config "$name"
 
 command_args="${redis_config}"
 required_files="${redis_config}"
+start_precmd="redis_owners"
+
+# redis_owners: a warning when the user of Redis can change its configuration
+# (the file of command_args, the configuration of this start, and its
+# directory: it owns one, or its group or everyone can write one), with the
+# commands that make them root's, read by its group
+redis_owners()
+{
+	local _c _g _w _p _dd _ff
+	_c="${command_args%% *}"
+	_g="$(/usr/bin/id -gn "${redis_user}" 2>/dev/null)"
+	[ -n "${_g}" ] || return 0
+	_w="$(/usr/bin/find -H "$(dirname "${_c}")" "${_c}" -maxdepth 0 ! -type l \( -user "${redis_user}" -o -group "${_g}" -perm -g+w -o -perm -o+w \) -print 2>/dev/null)"
+	[ -n "${_w}" ] || return 0
+	_dd=""; _ff=""
+	for _p in ${_w}; do
+		if [ -d "${_p}" ]; then _dd="${_dd} ${_p}"; else _ff="${_ff} ${_p}"; fi
+	done
+	warn "the user ${redis_user} can change its configuration, which only root is to change:${_dd}${_ff} - make it root's, read by the group ${_g}: ${_ff:+chown root:${_g}${_ff} && chmod 640${_ff}}${_dd:+${_ff:+ && }chown root:wheel${_dd} && chmod 755${_dd}}"
+}
 
 _profile_exists() {
 	for _p in ${redis_profiles}; do
