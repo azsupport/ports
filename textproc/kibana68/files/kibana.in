@@ -16,6 +16,12 @@
 #			Elasticsearch, Reporting the Chromium or PhantomJS that Kibana
 #			brings; FreeBSD has none of them and the package has neither
 #			browser: off for a kibana.yml of before too)
+#
+# The configuration is root's, read by the group of Kibana (www): %%ETCDIR%%
+# root:www 750, kibana.yml in it root:www 640. Kibana reads it again at a
+# reload (SIGHUP, after newsyslog), and stops when it cannot. A start says, as
+# a warning, what of it the user of Kibana can change, with the commands that
+# make it root's; it changes no owner itself.
 
 . /etc/rc.subr
 
@@ -44,8 +50,29 @@ command="/usr/sbin/daemon"
 # --max-http-header-size=65536 as bin/kibana has it
 command_args="-f -p ${pidfile} ${procname} --no-warnings --max-http-header-size=65536 %%WWWDIR%%/src/cli serve --config ${kibana_config} --log-file ${kibana_log} ${kibana_args}"
 
+# kibana_owners: a warning when the user of Kibana can change its
+# configuration (the directory of the configuration, the configuration and the
+# files of the package beside it: it owns one, or its group or everyone can
+# write one), with the commands that make them root's, read by its group; pkg
+# leaves the owners of a configuration installed before as they are, and so
+# does this script
+kibana_owners()
+{
+	local _d _w _n _p _dd _ff
+	_d="$(dirname "${kibana_config}")"
+	_w="$(/usr/bin/find -H "${_d}" "${kibana_config}" -maxdepth 0 ! -type l \( -user "${kibana_user}" -o -group "${kibana_group}" -perm -g+w -o -perm -o+w \) -print 2>/dev/null)"
+	[ -n "${_w}" ] || return 0
+	_dd=""; _ff=""
+	for _p in ${_w}; do
+		if [ -d "${_p}" ]; then _dd="${_dd} ${_p}"; else _ff="${_ff} ${_p}"; fi
+	done
+	_n="$(echo "${_w}" | /usr/bin/wc -l | /usr/bin/tr -d ' ')"
+	warn "the user ${kibana_user} can change ${_n} files and directories of its configuration, which only root is to change:${_dd}${_ff} - make them root's, read by the group ${kibana_group}: chown root:${kibana_group}${_dd}${_ff}${_dd:+ && chmod 750${_dd}}${_ff:+ && chmod 640${_ff}}"
+}
+
 kibana_precmd()
 {
+	kibana_owners
 	if [ ! -d $(dirname ${pidfile}) ]; then
 		install -d -o ${kibana_user} -g ${kibana_group} $(dirname ${pidfile})
 	fi
