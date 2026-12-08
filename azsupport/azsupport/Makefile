@@ -148,13 +148,17 @@ MASTER_SITES=	https://github.com/curl/curl/releases/download/curl-8_23_0/:curl \
 		https://github.com/libssh2/libssh2/releases/download/libssh2-1.11.1/:libssh2 \
 		https://codeload.github.com/publicsuffix/list/tar.gz/38e0f38?dummy=/:psllist \
 		https://github.com/strukturag/libde265/releases/download/v1.1.3/:libde265 \
-		https://github.com/libffi/libffi/releases/download/v3.8.1/:libffi \
+		https://github.com/libffi/libffi/releases/download/v3.8.3/:libffi \
 		https://github.com/fmtlib/fmt/releases/download/12.2.1/:fmt \
 		https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/2.18.4/:fontconfig \
 		https://code.videolan.org/videolan/dav1d/-/archive/1.5.5/:dav1d \
 		https://download.savannah.gnu.org/releases/freetype/:freetype \
 		https://downloads.sourceforge.net/project/freetype/freetype2/2.15.0/:freetype \
-		https://dist.libuv.org/dist/v1.53.0/:libuv
+		https://dist.libuv.org/dist/v1.53.0/:libuv \
+		https://github.com/unicode-org/icu/releases/download/release-79.1/:icu \
+		GNU/libiconv:libiconv \
+		https://sqlite.org/2026/:sqlite \
+		https://www.sqlite.org/2026/:sqlite
 # The names are those tools/azsupport-curl-sources.sh keeps them under (the distfile of
 # curl-deps.conf, / made _) and the take lines of files/deps.conf give.
 DISTFILES=	curl-8.23.0.tar.xz:curl \
@@ -167,12 +171,15 @@ DISTFILES=	curl-8.23.0.tar.xz:curl \
 		libssh2-1.11.1.tar.xz:libssh2 \
 		publicsuffix-list-20261130-38e0f38_GH0.tar.gz:psllist \
 		libde265-1.1.3.tar.gz:libde265 \
-		libffi-3.8.1.tar.gz:libffi \
+		libffi-3.8.3.tar.gz:libffi \
 		fmt-12.2.1.zip:fmt \
 		fontconfig-2.18.4.tar.xz:fontconfig \
 		dav1d-1.5.5.tar.bz2:dav1d \
 		freetype-2.15.0.tar.xz:freetype \
-		libuv-v1.53.0-dist.tar.gz:libuv
+		libuv-v1.53.0-dist.tar.gz:libuv \
+		icu4c-79.1-sources.tgz:icu \
+		libiconv-1.19.1.tar.gz:libiconv \
+		sqlite-src-3550000.zip:sqlite
 
 COMMENT=	Static and shared libraries of /usr/local/azsupport, for PHP and the programs
 WWW=		https://github.com/azsupport/ports
