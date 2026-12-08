@@ -1,0 +1,122 @@
+#!/bin/sh
+
+# PROVIDE: iperf3
+# REQUIRE: LOGIN NETWORKING
+# KEYWORD: shutdown
+#
+# The server of iperf3 as a service: iperf3 --server under daemon(8), which runs
+# it as its user (never root), puts its output into its log and starts it again
+# 5 s after it exits. Add to /etc/rc.conf:
+#
+# iperf3_enable="YES"
+# iperf3_args="--bind 192.0.2.1 --port 5201"
+#
+# iperf3_user (str):  the user it runs as, not root (default nobody: a user that
+#                     owns no files, as the DynamicUser of contrib/iperf3.service of
+#                     iperf3). The files of --rsa-private-key-path and
+#                     --authorized-users-path are read by this user: root and its
+#                     group, mode 640.
+# iperf3_args (str):  the arguments of the server after --server (default none:
+#                     every address, port 5201), e.g. --bind, --port,
+#                     --server-max-duration, --idle-timeout; not --daemon (-D), which
+#                     daemon(8) does, nor --client (-c). Its port is refused when
+#                     another process listens on it already.
+# iperf3_log (path):  the output of iperf3, its log (default /var/log/iperf3.log).
+#                     daemon(8) opens it again on SIGHUP (-H), which newsyslog sends
+#                     to /var/run/iperf3.pid.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+. /etc/rc.subr
+
+name=iperf3
+rcvar=iperf3_enable
+
+load_rc_config $name
+
+: ${iperf3_enable:="NO"}
+: ${iperf3_user:="nobody"}
+: ${iperf3_args:=""}
+: ${iperf3_log:="/var/log/iperf3.log"}
+# the program: not iperf3_program, which rc.subr would run in the place of daemon
+: ${iperf3_binary:="%%PREFIX%%/bin/iperf3"}
+
+# the user goes to daemon -u, not to rc.subr, which would run daemon itself as
+# that user through su (and then the pid file and the log as that user)
+_iperf3_user="${iperf3_user}"
+unset iperf3_user
+
+pidfile="/var/run/iperf3.pid"
+procname="/usr/sbin/daemon"
+command="/usr/sbin/daemon"
+command_args="-f -r -R 5 -P ${pidfile} -u ${_iperf3_user} -H -o ${iperf3_log} -t iperf3 ${iperf3_binary} --server ${iperf3_args}"
+start_precmd="iperf3_prestart"
+
+# the words of iperf3_args, a line each, without quotes
+iperf3_words()
+{
+	printf '%s\n' "${iperf3_args}" | tr ' \t' '\n\n' | awk '{ gsub(/["\047]/, "") } NF'
+}
+
+# the value of the option (-p and --port, -B and --bind) of iperf3_args, the last one
+# given: -p 5201, -p5201, --port 5201, --port=5201
+iperf3_opt()
+{
+	iperf3_words | awk -v s="$1" -v l="$2" '
+		f { v = $0; f = 0; next }
+		$0 == s || $0 == l { f = 1; next }
+		index($0, l "=") == 1 { v = substr($0, length(l) + 2); next }
+		index($0, s) == 1 && length($0) > length(s) && substr($0, 2, 1) != "-" { v = substr($0, length(s) + 1) }
+		END { print v }'
+}
+
+# a process that listens on the TCP port of the server (on its --bind address, or
+# on any): its command, pid and user, which sockstat names; nothing when it is free
+iperf3_busy()
+{
+	local _h _p
+	_p="$(iperf3_opt -p --port)"
+	_p="${_p:-5201}"
+	_h="$(iperf3_opt -B --bind)"
+	_h="${_h%%%*}"
+	case "${_p}" in
+	""|*[!0-9]*)
+		return 0 ;;
+	esac
+	sockstat -46l -P tcp -p "${_p}" | awk -v h="${_h}" -v p="${_p}" '
+		NR > 1 {
+			la = $6
+			if (substr(la, length(la) - length(p)) != ":" p) next
+			if (h == "" || index(la, "*:") == 1 || la == h ":" p) {
+				print $2 ", pid " $3 ", user " $1, "on " la; exit
+			}
+		}'
+}
+
+iperf3_prestart()
+{
+	local _w _busy
+	if ! id -u "${_iperf3_user}" > /dev/null 2>&1; then
+		err 1 "iperf3_user: no user ${_iperf3_user}"
+	fi
+	if [ "$(id -u "${_iperf3_user}")" = 0 ]; then
+		err 1 "iperf3_user: ${_iperf3_user} is root; iperf3 runs as another user"
+	fi
+	if [ ! -x "${iperf3_binary}" ]; then
+		err 1 "no ${iperf3_binary}"
+	fi
+	for _w in $(iperf3_words); do
+		case "${_w}" in
+		-D|--daemon)
+			err 1 "iperf3_args: ${_w}: daemon(8) keeps iperf3 in the background" ;;
+		-c|-c*|--client|--client=*)
+			err 1 "iperf3_args: ${_w}: the service is the server" ;;
+		esac
+	done
+	_busy="$(iperf3_busy)"
+	if [ -n "${_busy}" ]; then
+		err 1 "the port of iperf3 is in use (${_busy}), not by this script: stop that process first"
+	fi
+	[ -d "${iperf3_log%/*}" ] || install -d -o root -g wheel -m 755 "${iperf3_log%/*}"
+}
+
+run_rc_command "$1"
