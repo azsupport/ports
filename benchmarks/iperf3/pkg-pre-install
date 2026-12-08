@@ -1,0 +1,36 @@
+#!/bin/sh
+# The pre-install of iperf3, which pkg runs before the script bsd.port.mk makes of USERS and
+# GROUPS: the group and the user iperf3 of the server of the rc.d script get the gid and uid 847
+# (files/GIDs, files/UIDs), those of _iperf3 in OpenBSD; in the UIDs and GIDs of FreeBSD 847 is
+# domoticz, which the servers of this tree have not. When they are not there yet and 847 is
+# another's, the installation stops here, before anything is made, and says what to do: the
+# script of bsd.port.mk would stop at pw groupadd, or, the group made, at pw useradd, and leave
+# the group behind. A user and a group iperf3 that are there are taken as they are.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+if [ -n "${PKG_ROOTDIR}" ] && [ "${PKG_ROOTDIR}" != "/" ]; then
+	_ip_pw="/usr/sbin/pw -R ${PKG_ROOTDIR}"
+else
+	_ip_pw=/usr/sbin/pw
+fi
+_ip_why=""
+if ! ${_ip_pw} groupshow iperf3 > /dev/null 2>&1; then
+	_ip_g=$(${_ip_pw} groupshow -g 847 2> /dev/null | /usr/bin/cut -d: -f1)
+	[ -z "${_ip_g}" ] || _ip_why="the gid 847 is of the group ${_ip_g}"
+elif ! ${_ip_pw} usershow iperf3 > /dev/null 2>&1; then
+	_ip_gid=$(${_ip_pw} groupshow iperf3 2> /dev/null | /usr/bin/cut -d: -f3)
+	[ "${_ip_gid}" = 847 ] ||
+		_ip_why="the group iperf3 has the gid ${_ip_gid}, not 847, and the user would be made in the group of 847"
+fi
+if ! ${_ip_pw} usershow iperf3 > /dev/null 2>&1; then
+	_ip_u=$(${_ip_pw} usershow -u 847 2> /dev/null | /usr/bin/cut -d: -f1)
+	[ -z "${_ip_u}" ] || _ip_why="${_ip_why:+${_ip_why}; }the uid 847 is of the user ${_ip_u}"
+fi
+if [ -n "${_ip_why}" ]; then
+	echo "===> iperf3: the user and the group iperf3 of its server need the uid and gid 847: ${_ip_why}."
+	echo "     Free 847 (pw usershow -u 847; pw groupshow -g 847: another id for them, or remove"
+	echo "     them when nothing uses them), or make the group and the user iperf3 first"
+	echo "     (pw groupadd iperf3; pw useradd iperf3 -g iperf3 -d /nonexistent -s /usr/sbin/nologin),"
+	echo "     then install again."
+	echo "     Nothing was made: no group, no user, no file."
+	exit 1
+fi

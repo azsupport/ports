@@ -1,0 +1,27 @@
+[
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+{ type: install
+  message: <<EOM
+The rc.d script iperf3 runs the server, iperf3 --server, under daemon(8) as
+the user iperf3 (uid and gid 847, of this package; never root):
+
+sysrc iperf3_enable=YES
+sysrc iperf3_args="--bind 192.0.2.1 --port 5201"
+service iperf3 start
+
+Its output goes into /var/log/iperf3.log, which daemon(8) writes as root
+(mode 600). The key and the users of --rsa-private-key-path and
+--authorized-users-path are read by the server as iperf3: root:iperf3 640.
+EOM
+}
+{ type: remove
+  message: <<EOM
+iperf3 is removed. The user and the group iperf3 stay; to remove them as
+well, when iperf3 is not to be installed again (pw userdel removes the group
+too when nothing else is in it; then pw groupdel says it is unknown):
+
+pw userdel iperf3
+pw groupdel iperf3
+EOM
+}
+]
