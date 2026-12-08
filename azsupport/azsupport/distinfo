@@ -31,3 +31,5 @@ SHA256 (azsupport/freetype-2.15.0.tar.xz) = 93cd47eb719c325107f2d3cf087d06299e94
 SIZE (azsupport/freetype-2.15.0.tar.xz) = 2716928
 SHA256 (azsupport/libuv-v1.53.0-dist.tar.gz) = 21425fa398be98b51181a1885df31428092d5435c4373a396351e427322e5f1b
 SIZE (azsupport/libuv-v1.53.0-dist.tar.gz) = 3802599
+SHA256 (azsupport/libgd-2.4.0pre20261007.tar.gz) = bb3de719120df8661f822171adb337d20158d5f5ae51398d8964b9db90a74d08
+SIZE (azsupport/libgd-2.4.0pre20261007.tar.gz) = 23898713

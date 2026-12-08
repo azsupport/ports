@@ -154,7 +154,8 @@ MASTER_SITES=	https://github.com/curl/curl/releases/download/curl-8_23_0/:curl \
 		https://code.videolan.org/videolan/dav1d/-/archive/1.5.5/:dav1d \
 		https://download.savannah.gnu.org/releases/freetype/:freetype \
 		https://downloads.sourceforge.net/project/freetype/freetype2/2.15.0/:freetype \
-		https://dist.libuv.org/dist/v1.53.0/:libuv
+		https://dist.libuv.org/dist/v1.53.0/:libuv \
+		https://codeload.github.com/libgd/libgd/tar.gz/3e04b12b67e91bd60528421bbff490eb4b181247?dummy=/:gd
 # The names are those tools/azsupport-curl-sources.sh keeps them under (the distfile of
 # curl-deps.conf, / made _) and the take lines of files/deps.conf give.
 DISTFILES=	curl-8.23.0.tar.xz:curl \
@@ -172,7 +173,8 @@ DISTFILES=	curl-8.23.0.tar.xz:curl \
 		fontconfig-2.18.4.tar.xz:fontconfig \
 		dav1d-1.5.5.tar.bz2:dav1d \
 		freetype-2.15.0.tar.xz:freetype \
-		libuv-v1.53.0-dist.tar.gz:libuv
+		libuv-v1.53.0-dist.tar.gz:libuv \
+		libgd-2.4.0pre20261007.tar.gz:gd
 
 COMMENT=	Static and shared libraries of /usr/local/azsupport, for PHP and the programs
 WWW=		https://github.com/azsupport/ports
