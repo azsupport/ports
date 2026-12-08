@@ -1,0 +1,4 @@
+sbin/youtrack
+@dir youtrack
+@dir(%%USERS%%,%%GROUPS%%,750) /var/db/youtrack
+@dir(%%USERS%%,%%GROUPS%%,750) /var/log/youtrack

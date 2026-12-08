@@ -1,0 +1,34 @@
+[
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+{ type: install
+  message: <<EOM
+No file of YouTrack is in this package: the command youtrack fetches it from
+the image jetbrains/youtrack of Docker Hub on this server (its layers of
+/opt/youtrack, their sha256 checked, as they are) into
+%%PREFIX%%/youtrack/<version>. Using it you take the YouTrack Server License
+Agreement of JetBrains (https://www.jetbrains.com/legal/docs/youtrack/license/):
+free for up to 10 users and 3 agents; YouTrack is not to be handed to others.
+
+  youtrack fetch               the newest version (or: youtrack fetch 2026.3.21046)
+  youtrack upgrade             make it the current one (%%PREFIX%%/youtrack/current)
+  sysrc youtrack_enable=YES
+  sysrc youtrack_baseurl=https://youtrack.example.org
+  service youtrack start
+
+At its first start YouTrack has a configuration wizard on the port 8080
+(youtrack_port): its link, with the token, is in
+/var/log/youtrack/youtrack-on-prem.log. Its data are in /var/db/youtrack
+(conf, data, backups), its logs in /var/log/youtrack.
+
+Later versions: youtrack versions, then youtrack upgrade [version]: it stops
+the service, copies conf and data to /var/db/youtrack/upgrade-backups, switches
+the link current and starts YouTrack, which upgrades its databases as it
+starts; the version before stays in its directory. There is no way back for
+the databases but that copy.
+
+On FreeBSD the text recognition of images is off (Tesseract of JavaCPP is
+built for Linux and Windows only), and the JavaScript of workflows runs in the
+interpreter of GraalJS. Java: youtrack_java (default %%JAVA_HOME%%).
+EOM
+}
+]

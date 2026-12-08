@@ -1,0 +1,68 @@
+#!/bin/sh
+
+# PROVIDE: youtrack
+# REQUIRE: LOGIN
+# KEYWORD: shutdown
+#
+# YouTrack Server of JetBrains: the version of %%PREFIX%%/youtrack/current (youtrack fetch,
+# youtrack upgrade), run by daemon(8) as the user youtrack. Add to /etc/rc.conf:
+#
+# youtrack_enable="YES"
+#
+# youtrack_java (path):     the Java it runs on (default %%JAVA_HOME%%)
+# youtrack_port (int):      the port of its HTTP listener (default 8080)
+# youtrack_baseurl (str):   its base URL, as its users reach it (default: none, that of
+#                           its settings; -Djetbrains.youtrack.baseUrl of
+#                           conf/youtrack.jvmoptions wins)
+# youtrack_java_opts (str): more options of the JVM, as -Xmx4g (default: none; then the
+#                           heap is half of the memory)
+# youtrack_user (str):      the user it runs as (default %%USERS%%)
+# youtrack_group (str):     its group (default %%GROUPS%%)
+# youtrack_dbdir (path):    its conf, data, backups, temp and cache (default
+#                           /var/db/youtrack)
+# youtrack_logdir (path):   its logs (default /var/log/youtrack)
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+. /etc/rc.subr
+
+name=youtrack
+rcvar=youtrack_enable
+
+load_rc_config $name
+
+: ${youtrack_enable:="NO"}
+: ${youtrack_user:="%%USERS%%"}
+: ${youtrack_group:="%%GROUPS%%"}
+: ${youtrack_dbdir:="/var/db/youtrack"}
+: ${youtrack_logdir:="/var/log/youtrack"}
+
+pidfile="/var/run/${name}/${name}.pid"
+procname="/usr/sbin/daemon"
+command="/usr/sbin/daemon"
+command_args="-f -r -R 30 -P ${pidfile} -o ${youtrack_logdir}/youtrack.out -t ${name} %%PREFIX%%/sbin/youtrack run"
+start_precmd="${name}_prestart"
+stop_postcmd="${name}_poststop"
+
+youtrack_prestart()
+{
+	if [ ! -x "%%PREFIX%%/youtrack/current/bin/youtrack" ]; then
+		err 1 "no YouTrack in %%PREFIX%%/youtrack/current: youtrack fetch, then youtrack upgrade"
+	fi
+	install -d -o "${youtrack_user}" -g "${youtrack_group}" -m 755 "/var/run/${name}"
+	install -d -o "${youtrack_user}" -g "${youtrack_group}" -m 750 "${youtrack_dbdir}" \
+	    "${youtrack_dbdir}/conf" "${youtrack_dbdir}/data" "${youtrack_dbdir}/backups" \
+	    "${youtrack_dbdir}/temp" "${youtrack_dbdir}/cache" "${youtrack_logdir}"
+}
+
+# YouTrack stops its databases on SIGTERM, which may take a while: wait for the JVM
+youtrack_poststop()
+{
+	local _i
+	_i=0
+	while pgrep -U "${youtrack_user}" -f "jetbrains.youtrack.onprem.YouTrackOnPrem" > /dev/null && [ ${_i} -lt 180 ]; do
+		sleep 1
+		_i=$((_i + 1))
+	done
+}
+
+run_rc_command "$1"
