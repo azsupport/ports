@@ -5,11 +5,12 @@
 # the OpenSSL of the base system (USES=ssl: the authentication of the users of a server,
 # --rsa-private-key-path and --authorized-users-path); built by clang23, the default
 # (tests/ports/compiler/ports.tsv of azsupport/azsupport: not measured, its time is that of
-# the network stack of the kernel). Its cJSON is the one iperf3 bundles (1.7.15), as in the
-# official port: iperf3 parses with it only the JSON its peer sends, read into a buffer
-# ended by a NUL (JSON_read, src/iperf_api.c), so the fix of cJSON 1.7.18 for a parse with a
-# length (#800) does not apply, and iperf3 calls neither cJSON_SetValuestring nor
-# cJSON_InsertItemInArray (CVE-2023-50471, CVE-2023-50472, CVE-2024-31755).
+# the network stack of the kernel). files/patch-cjson-1.7.19: the cJSON iperf3 bundles (1.7.15
+# with its 64-bit valueint, which a libcjson of a system has not, and no option of configure
+# for another) brought to cJSON 1.7.19, the changes of iperf3 kept (aZ, 08.12.2026 20:09, on
+# keeping 1.7.15 as the official port does: «не аргумент, стоит версию подтянуть?»): the fixes
+# of 1.7.16 to 1.7.19 and their CVEs (CVE-2023-50471, CVE-2023-50472, CVE-2024-31755,
+# CVE-2023-53154), none of which iperf3 reached; the master of iperf3 has 1.7.15 still.
 # The rc.d script iperf3, which the official port has not (files/iperf3.in): the server,
 # iperf3 --server, under daemon(8), as its user, never root, started again 5 s after it exits,
 # its output into its log, which daemon(8) writes as root (iperf3 writes to its pipe); a port
@@ -23,7 +24,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	benchmarks/iperf3
-# files/ here: the official port has no files/ (no patches)
+# files/ here: the official port has no files/ (no patches); ours, the patch of cJSON among them
 FILESDIR=	${.CURDIR}/files
 USE_RC_SUBR=	iperf3
 USERS=		iperf3

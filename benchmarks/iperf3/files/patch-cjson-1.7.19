@@ -1,0 +1,316 @@
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+The cJSON that iperf3 bundles (src/cjson.c, src/cjson.h: cJSON 1.7.15 with the changes of
+iperf3) brought to cJSON 1.7.19, its last release (09.09.2025), the changes of iperf3 kept: the
+64-bit valueint (int64_t, saturated at LLONG_MAX and LLONG_MIN) and its printing (PRId64), the
+sizes of the print buffer by SIZE_MAX, iperf_config.h, stdint.h, inttypes.h, cjson.h. Ours
+(azsupport/ports, 08.12.2026): iperf3 3.22.1 and its master have 1.7.15, and no other cJSON can
+take its place (configure.ac has no option for one; the libcjson of the systems has an int
+valueint, and iperf3 keeps 64-bit counters in it). Merged three-way (git merge-file: the copy of
+iperf3, cJSON v1.7.15, cJSON v1.7.19); its one conflict, the integers of print_number (cJSON
+d321fa9 prints them with "%d"), resolved as iperf3 has them (PRId64 of the int64_t valueint).
+The commits of cJSON in it (cJSON.c and cJSON.h, v1.7.15..v1.7.19):
+  d321fa9 integers printed without decimal places (#630); a6424b8 cJSON_SetBoolValue (#639: iperf3
+  had it already); b45f48e the allocation of replace_item_in_object checked (#675: iperf3 had it
+  already); 766dd9d a null pointer in cJSON_ReplaceItemViaPointer (#726); 60ff122 and f66cbab
+  NULL checks (#809, #810: CVE-2023-50471 of cJSON_InsertItemInArray, CVE-2023-50472 of
+  cJSON_SetValuestring); 7e4d5da the NULL check of cJSON_SetValuestring (#839, CVE-2024-31755);
+  3ef4e4e nothing after the last comma of an object (#800, CVE-2023-53154, a heap over-read with
+  cJSON_ParseWithLength); 542fb0e freed pointers set to NULL; f28a468 and a78d975 NULL in
+  cJSON_DetachItemViaPointer (#882); d6d5449 overlapping strings of cJSON_SetValuestring (#881);
+  9d1b229 and 12c4bf1 the depth of cJSON_Duplicate limited (#880); a328d65 the buffer of
+  parse_number of the length of the number (#939); 8a334b0 indentation; the releases cb8693b
+  (1.7.16), 87d8f09 (1.7.17), 76be8fc (1.7.18), c859b25 (1.7.19).
+The CVEs before it, for iperf3: none reachable. iperf3 parses only the JSON of its peer, with
+cJSON_Parse, read into a buffer ended by a NUL (JSON_read, src/iperf_api.c): CVE-2023-53154
+needs cJSON_ParseWithLength; it calls neither cJSON_InsertItemInArray nor cJSON_SetValuestring
+(CVE-2023-50471, CVE-2023-50472, CVE-2024-31755); CVE-2025-57052 is of cJSON_Utils.c, which
+iperf3 has not. With it they are fixed in its copy too.
+
+--- src/cjson.c.orig
++++ src/cjson.c
+@@ -128,7 +128,7 @@
+ }
+ 
+ /* This is a safeguard to prevent copy-pasters from using incompatible C and header files */
+-#if (CJSON_VERSION_MAJOR != 1) || (CJSON_VERSION_MINOR != 7) || (CJSON_VERSION_PATCH != 15)
++#if (CJSON_VERSION_MAJOR != 1) || (CJSON_VERSION_MINOR != 7) || (CJSON_VERSION_PATCH != 19)
+     #error cJSON.h and cJSON.c have different versions. Make sure that both have the same.
+ #endif
+ 
+@@ -274,10 +274,12 @@
+         if (!(item->type & cJSON_IsReference) && (item->valuestring != NULL))
+         {
+             global_hooks.deallocate(item->valuestring);
++            item->valuestring = NULL;
+         }
+         if (!(item->type & cJSON_StringIsConst) && (item->string != NULL))
+         {
+             global_hooks.deallocate(item->string);
++            item->string = NULL;
+         }
+         global_hooks.deallocate(item);
+         item = next;
+@@ -317,9 +319,11 @@
+ {
+     double number = 0;
+     unsigned char *after_end = NULL;
+-    unsigned char number_c_string[64];
++    unsigned char *number_c_string;
+     unsigned char decimal_point = get_decimal_point();
+     size_t i = 0;
++    size_t number_string_length = 0;
++    cJSON_bool has_decimal_point = false;
+ 
+     if ((input_buffer == NULL) || (input_buffer->content == NULL))
+     {
+@@ -329,7 +333,7 @@
+     /* copy the number into a temporary buffer and replace '.' with the decimal point
+      * of the current locale (for strtod)
+      * This also takes care of '\0' not necessarily being available for marking the end of the input */
+-    for (i = 0; (i < (sizeof(number_c_string) - 1)) && can_access_at_index(input_buffer, i); i++)
++    for (i = 0; can_access_at_index(input_buffer, i); i++)
+     {
+         switch (buffer_at_offset(input_buffer)[i])
+         {
+@@ -347,11 +351,12 @@
+             case '-':
+             case 'e':
+             case 'E':
+-                number_c_string[i] = buffer_at_offset(input_buffer)[i];
++                number_string_length++;
+                 break;
+ 
+             case '.':
+-                number_c_string[i] = decimal_point;
++                number_string_length++;
++                has_decimal_point = true;
+                 break;
+ 
+             default:
+@@ -359,11 +364,33 @@
+         }
+     }
+ loop_end:
+-    number_c_string[i] = '\0';
++    /* malloc for temporary buffer, add 1 for '\0' */
++    number_c_string = (unsigned char *) input_buffer->hooks.allocate(number_string_length + 1);
++    if (number_c_string == NULL)
++    {
++        return false; /* allocation failure */
++    }
++
++    memcpy(number_c_string, buffer_at_offset(input_buffer), number_string_length);
++    number_c_string[number_string_length] = '\0';
++
++    if (has_decimal_point)
++    {
++        for (i = 0; i < number_string_length; i++)
++        {
++            if (number_c_string[i] == '.')
++            {
++                /* replace '.' with the decimal point of the current locale (for strtod) */
++                number_c_string[i] = decimal_point;
++            }
++        }
++    }
+ 
+     number = strtod((const char*)number_c_string, (char**)&after_end);
+     if (number_c_string == after_end)
+     {
++        /* free the temporary buffer */
++        input_buffer->hooks.deallocate(number_c_string);
+         return false; /* parse_error */
+     }
+ 
+@@ -386,6 +413,8 @@
+     item->type = cJSON_Number;
+ 
+     input_buffer->offset += (size_t)(after_end - number_c_string);
++    /* free the temporary buffer */
++    input_buffer->hooks.deallocate(number_c_string);
+     return true;
+ }
+ 
+@@ -408,16 +437,33 @@
+     return object->valuedouble = number;
+ }
+ 
++/* Note: when passing a NULL valuestring, cJSON_SetValuestring treats this as an error and return NULL */
+ CJSON_PUBLIC(char*) cJSON_SetValuestring(cJSON *object, const char *valuestring)
+ {
+     char *copy = NULL;
++    size_t v1_len;
++    size_t v2_len;
+     /* if object's type is not cJSON_String or is cJSON_IsReference, it should not set valuestring */
+-    if (!(object->type & cJSON_String) || (object->type & cJSON_IsReference))
++    if ((object == NULL) || !(object->type & cJSON_String) || (object->type & cJSON_IsReference))
+     {
+         return NULL;
+     }
+-    if (strlen(valuestring) <= strlen(object->valuestring))
++    /* return NULL if the object is corrupted or valuestring is NULL */
++    if (object->valuestring == NULL || valuestring == NULL)
+     {
++        return NULL;
++    }
++
++    v1_len = strlen(valuestring);
++    v2_len = strlen(object->valuestring);
++
++    if (v1_len <= v2_len)
++    {
++        /* strcpy does not handle overlapping string: [X1, X2] [Y1, Y2] => X2 < Y1 or Y2 < X1 */
++        if (!( valuestring + v1_len < object->valuestring || object->valuestring + v2_len < valuestring ))
++        {
++            return NULL;
++        }
+         strcpy(object->valuestring, valuestring);
+         return object->valuestring;
+     }
+@@ -899,6 +945,7 @@
+     if (output != NULL)
+     {
+         input_buffer->hooks.deallocate(output);
++        output = NULL;
+     }
+ 
+     if (input_pointer != NULL)
+@@ -1241,6 +1288,7 @@
+ 
+         /* free the buffer */
+         hooks->deallocate(buffer->buffer);
++        buffer->buffer = NULL;
+     }
+ 
+     return printed;
+@@ -1249,11 +1297,13 @@
+     if (buffer->buffer != NULL)
+     {
+         hooks->deallocate(buffer->buffer);
++        buffer->buffer = NULL;
+     }
+ 
+     if (printed != NULL)
+     {
+         hooks->deallocate(printed);
++        printed = NULL;
+     }
+ 
+     return NULL;
+@@ -1294,6 +1344,7 @@
+     if (!print_value(item, &p))
+     {
+         global_hooks.deallocate(p.buffer);
++        p.buffer = NULL;
+         return NULL;
+     }
+ 
+@@ -1665,6 +1716,11 @@
+             current_item = new_item;
+         }
+ 
++        if (cannot_access_at_index(input_buffer, 1))
++        {
++            goto fail; /* nothing comes after the comma */
++        }
++
+         /* parse the name of the child */
+         input_buffer->offset++;
+         buffer_skip_whitespace(input_buffer);
+@@ -2197,7 +2253,7 @@
+ 
+ CJSON_PUBLIC(cJSON *) cJSON_DetachItemViaPointer(cJSON *parent, cJSON * const item)
+ {
+-    if ((parent == NULL) || (item == NULL))
++    if ((parent == NULL) || (item == NULL) || (item != parent->child && item->prev == NULL))
+     {
+         return NULL;
+     }
+@@ -2275,7 +2331,7 @@
+ {
+     cJSON *after_inserted = NULL;
+ 
+-    if (which < 0)
++    if (which < 0 || newitem == NULL)
+     {
+         return false;
+     }
+@@ -2286,6 +2342,11 @@
+         return add_item_to_array(array, newitem);
+     }
+ 
++    if (after_inserted != array->child && after_inserted->prev == NULL) {
++        /* return false if after_inserted is a corrupted array item */
++        return false;
++    }
++
+     newitem->next = after_inserted;
+     newitem->prev = after_inserted->prev;
+     after_inserted->prev = newitem;
+@@ -2302,7 +2363,7 @@
+ 
+ CJSON_PUBLIC(cJSON_bool) cJSON_ReplaceItemViaPointer(cJSON * const parent, cJSON * const item, cJSON * replacement)
+ {
+-    if ((parent == NULL) || (replacement == NULL) || (item == NULL))
++    if ((parent == NULL) || (parent->child == NULL) || (replacement == NULL) || (item == NULL))
+     {
+         return false;
+     }
+@@ -2714,8 +2775,15 @@
+ }
+ 
+ /* Duplication */
++cJSON * cJSON_Duplicate_rec(const cJSON *item, size_t depth, cJSON_bool recurse);
++
+ CJSON_PUBLIC(cJSON *) cJSON_Duplicate(const cJSON *item, cJSON_bool recurse)
+ {
++    return cJSON_Duplicate_rec(item, 0, recurse );
++}
++
++cJSON * cJSON_Duplicate_rec(const cJSON *item, size_t depth, cJSON_bool recurse)
++{
+     cJSON *newitem = NULL;
+     cJSON *child = NULL;
+     cJSON *next = NULL;
+@@ -2761,7 +2829,10 @@
+     child = item->child;
+     while (child != NULL)
+     {
+-        newchild = cJSON_Duplicate(child, true); /* Duplicate (with recurse) each item in the ->next chain */
++        if(depth >= CJSON_CIRCULAR_LIMIT) {
++            goto fail;
++        }
++        newchild = cJSON_Duplicate_rec(child, depth + 1, true); /* Duplicate (with recurse) each item in the ->next chain */
+         if (!newchild)
+         {
+             goto fail;
+@@ -3127,4 +3198,5 @@
+ CJSON_PUBLIC(void) cJSON_free(void *object)
+ {
+     global_hooks.deallocate(object);
++    object = NULL;
+ }
+--- src/cjson.h.orig
++++ src/cjson.h
+@@ -83,7 +83,7 @@
+ /* project version */
+ #define CJSON_VERSION_MAJOR 1
+ #define CJSON_VERSION_MINOR 7
+-#define CJSON_VERSION_PATCH 15
++#define CJSON_VERSION_PATCH 19
+ 
+ #include <stddef.h>
+ 
+@@ -139,6 +139,12 @@
+ #define CJSON_NESTING_LIMIT 1000
+ #endif
+ 
++/* Limits the length of circular references can be before cJSON rejects to parse them.
++ * This is to prevent stack overflows. */
++#ifndef CJSON_CIRCULAR_LIMIT
++#define CJSON_CIRCULAR_LIMIT 10000
++#endif
++
+ /* returns the version of cJSON as a string */
+ CJSON_PUBLIC(const char*) cJSON_Version(void);
+ 
