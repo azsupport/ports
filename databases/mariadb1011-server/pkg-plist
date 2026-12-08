@@ -56,18 +56,18 @@ bin/test-connect-t
 %%WSREP%%bin/wsrep_sst_rsync_wan
 %%WSREP%%bin/wsrep_sst_backup
 @comment %%ETCDIR%%/conf.d/client.cnf
-%%ETCDIR%%/conf.d/enable_encryption.preset
-%%HASHICORP_VAULT%%%%ETCDIR%%/conf.d/hashicorp_key_management.cnf
+@(root,%%MARIADB_GROUP%%,640) %%ETCDIR%%/conf.d/enable_encryption.preset
+%%HASHICORP_VAULT%%@(root,%%MARIADB_GROUP%%,640) %%ETCDIR%%/conf.d/hashicorp_key_management.cnf
 %%ETCDIR%%/conf.d/mysql-clients.cnf
-%%ETCDIR%%/conf.d/provider_bzip2.cnf
-%%ETCDIR%%/conf.d/provider_lz4.cnf
-%%ETCDIR%%/conf.d/provider_lzma.cnf
-%%LZO%%%%ETCDIR%%/conf.d/provider_lzo.cnf
-%%SNAPPY%%%%ETCDIR%%/conf.d/provider_snappy.cnf
-%%S3%%%%ETCDIR%%/conf.d/s3.cnf
+@(root,%%MARIADB_GROUP%%,640) %%ETCDIR%%/conf.d/provider_bzip2.cnf
+@(root,%%MARIADB_GROUP%%,640) %%ETCDIR%%/conf.d/provider_lz4.cnf
+@(root,%%MARIADB_GROUP%%,640) %%ETCDIR%%/conf.d/provider_lzma.cnf
+%%LZO%%@(root,%%MARIADB_GROUP%%,640) %%ETCDIR%%/conf.d/provider_lzo.cnf
+%%SNAPPY%%@(root,%%MARIADB_GROUP%%,640) %%ETCDIR%%/conf.d/provider_snappy.cnf
+%%S3%%@(root,%%MARIADB_GROUP%%,640) %%ETCDIR%%/conf.d/s3.cnf
 @sample(root,%%MARIADB_GROUP%%,640) %%ETCDIR%%/conf.d/server.cnf.sample
 %%SPIDER%%@sample(root,%%MARIADB_GROUP%%,640) %%ETCDIR%%/conf.d/spider.cnf.sample
-%%WSREP%%%%ETCDIR%%/conf.d/wsrep.cnf.sample
+%%WSREP%%@(root,%%MARIADB_GROUP%%,640) %%ETCDIR%%/conf.d/wsrep.cnf.sample
 @comment %%ETCDIR%%/my.cnf
 @comment %%ETCDIR%%/server.cnf
 @sample %%ETCDIR%%/user_map.conf.sample
