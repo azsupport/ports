@@ -1,6 +1,6 @@
 # www/npm-node18 of azsupport/ports: npm of our www/node18 (aZ, 11.11.2026: Node.js
 # 18 for a legacy project), the official www/npm-node24 of the pinned tree with npm
-# 10.9.10, the last npm for Node 18 (npm 10: ^18.17.0 || >=20.5.0; npm 11 and later
+# 10.9.11, the last npm for Node 18 (npm 10: ^18.17.0 || >=20.5.0; npm 11 and later
 # need Node 20 or later), its own distinfo and pkg-plist (the plist of the official
 # port made the same way for this tarball) and the fixes below. Without
 # USES=nodejs: the official Mk/Uses/nodejs.mk of the pin knows Node 22, 24 and 26
@@ -11,7 +11,12 @@
 # -node18, written here (the prefix node18-). node18-npm and node24-npm, one of the
 # two (CONFLICTS_INSTALL, the same files). Of what it takes, gmake and Python
 # (node-gyp) are official packages.
-# The vulnerabilities of what npm 10.9.10 bundles (the audit database of the
+# npm 10.9.11 of 17.11.2026 (aZ, 08.12.2026: «обновляй все»): @npmcli/arborist 8.0.6
+# keeps the registry credentials of a dependency installed under an alias (the
+# name of its spec, not that of its package metadata: lib/registry-package-name.js,
+# #10218), and a supported prerelease of Node.js no longer warned of at start
+# (#10236); the bundled dependencies are those of 10.9.10.
+# The vulnerabilities of what npm 10.9.10 and 10.9.11 bundle (the audit database of the
 # registry, 13.11.2026; no npm 10.x release has their fixes): CVE-2026-9496 of its
 # pacote 19.0.3 and of the pacote 20.0.1 of @npmcli/metavuln-calculator (fixed in
 # pacote 21.5.1) by files/patch-CVE-2026-9496; four bundled dependencies replaced
@@ -36,7 +41,8 @@
 #     the audit database yet) and has its own copy of cssesc (the cssesc npm
 #     bundles stays, with its bin); not 7.2.x, which adds features and changes
 #     behaviour (7.2.0 escaped class and id values, which 7.2.1 took back)
-# The plist is that of npm 10.9.10 with the two files postcss-selector-parser 7.1.8
+# The plist is that of npm 10.9.11 (that of 10.9.10 and lib/registry-package-name.js of
+# @npmcli/arborist 8.0.6) with the two files postcss-selector-parser 7.1.8
 # adds (dist/util/cssesc.js, dist/util/maxNestingDepth.js).
 # Not taken: what has its fix only in a new major version, outside the ranges of
 # the packages of npm that take it: glob 10.5.0 (CVE-2026-118773, fixed in 14.0.2,
@@ -53,7 +59,7 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	npm
-PORTVERSION=	10.9.10
+PORTVERSION=	10.9.11
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	www
 MASTER_SITES=	https://registry.npmjs.org/${PORTNAME}/-/ \

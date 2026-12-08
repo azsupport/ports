@@ -479,6 +479,7 @@ lib/node_modules/npm/node_modules/@npmcli/arborist/lib/place-dep.js
 lib/node_modules/npm/node_modules/@npmcli/arborist/lib/printable.js
 lib/node_modules/npm/node_modules/@npmcli/arborist/lib/query-selector-all.js
 lib/node_modules/npm/node_modules/@npmcli/arborist/lib/realpath.js
+lib/node_modules/npm/node_modules/@npmcli/arborist/lib/registry-package-name.js
 lib/node_modules/npm/node_modules/@npmcli/arborist/lib/relpath.js
 lib/node_modules/npm/node_modules/@npmcli/arborist/lib/reset-dep-flags.js
 lib/node_modules/npm/node_modules/@npmcli/arborist/lib/retire-path.js
