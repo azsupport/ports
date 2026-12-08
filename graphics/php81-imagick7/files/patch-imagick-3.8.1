@@ -6,7 +6,9 @@
 # config.m4: m4_sinclude of both places of imagemagick.m4 (07.12.2026), not the include of
 # ext/imagick/imagemagick.m4 the fork had, which this port took back with a patch-config.m4
 # of its own until then.
-Description: Build inside php-src as ext/imagick (bundled by this fork): buildconf runs in the top of the PHP tree, where m4_include of imagemagick.m4 finds no file, so config.m4 now includes ext/imagick/imagemagick.m4 there and imagemagick.m4 next to config.m4 under phpize, each where it is (m4_sinclude); and set the version that PECL packaging fills in ("@PACKAGE_VERSION@" in the git sources) to 3.8.1, for phpversion('imagick').
+# imagick.c: no ZEND_MOD_CONFLICTS("gmagick") (08.12.2026, aZ: imagick and gmagick in one
+# PHP, with the GraphicsMagick whose every name has the prefix Gm).
+Description: Build inside php-src as ext/imagick (bundled by this fork): buildconf runs in the top of the PHP tree, where m4_include of imagemagick.m4 finds no file, so config.m4 now includes ext/imagick/imagemagick.m4 there and imagemagick.m4 next to config.m4 under phpize, each where it is (m4_sinclude); and set the version that PECL packaging fills in ("@PACKAGE_VERSION@" in the git sources) to 3.8.1, for phpversion('imagick'); and imagick loads after gmagick: no ZEND_MOD_CONFLICTS("gmagick") in imagick_deps. It refused imagick after gmagick (PHP: Cannot load module "imagick" because conflicting module "gmagick" is already loaded; Zend/zend_API.c of 8.3 at 2515), and conf.d loads ext-20-gmagick.ini first; it is there because GraphicsMagick and ImageMagick export the same function names, so that the library loaded first answers for both. The GraphicsMagick of azsupport/ports exports every name with the prefix Gm (graphics/GraphicsMagick, whose build fails on a name without it), none of ImageMagick. A PHP with both inside it is still refused by the configure of gmagick (its patch).
 Origin: azsupport
 
 --- config.m4
@@ -35,3 +37,13 @@ Origin: azsupport
  #define PHP_IMAGICK_EXTNUM     30801
  
  /* Import configure options when building 
+--- imagick.c
++++ imagick.c
+@@ -1303,7 +1303,6 @@
+ 
+ #if ZEND_MODULE_API_NO >= 20050922
+ static const zend_module_dep imagick_deps[] = {
+-    ZEND_MOD_CONFLICTS("gmagick")
+     ZEND_MOD_REQUIRED("standard")
+ 	ZEND_MOD_REQUIRED("spl")
+ 	ZEND_MOD_END
