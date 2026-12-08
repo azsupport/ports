@@ -49,8 +49,29 @@ fi
 # may be installed in ERL_LIBS.
 unset ERL_LIBS
 
+# rabbitmq_owners: a warning when rabbitmq can change the configuration: the
+# directory %%PREFIX%%/etc/rabbitmq (rabbitmq owns it, everyone can write it, or
+# its group can and the sticky bit is not set: root:rabbitmq 1770, where
+# rabbitmq-plugins run as rabbitmq and the node write enabled_plugins, a new
+# file moved over it) and its files but enabled_plugins (rabbitmq owns one, or
+# its group or everyone can write one: root:rabbitmq 640); it changes no owner
+# itself
+rabbitmq_owners()
+{
+	local _d _w _f _c
+	_d=%%PREFIX%%/etc/rabbitmq
+	_w="$(/usr/bin/find -H "${_d}" -maxdepth 0 \( -user ${rabbitmq_user} -o -perm -o+w -o ! -perm -1000 -perm -g+w \) -print 2>/dev/null)"
+	_f="$(/usr/bin/find -H "${_d}" -mindepth 1 -maxdepth 1 ! -type l ! -name enabled_plugins ! -name 'enabled_plugins.*' \( -user ${rabbitmq_user} -o -group ${rabbitmq_user} -perm -g+w -o -perm -o+w \) -print 2>/dev/null)"
+	[ -n "${_w}${_f}" ] || return 0
+	_c=""
+	[ -z "${_w}" ] || _c="chown root:${rabbitmq_user} ${_w} && chmod 1770 ${_w}"
+	[ -z "${_f}" ] || _c="${_c:+${_c} && }chown root:${rabbitmq_user} $(echo ${_f}) && chmod 640 $(echo ${_f})"
+	warn "${rabbitmq_user} can change the configuration of RabbitMQ, which only root is to change: $(echo ${_w} ${_f}) - make it root's, read by the group ${rabbitmq_user}: ${_c}"
+}
+
 rabbitmq_start()
 {
+	rabbitmq_owners
 	echo "Starting ${name}."
 
 	if [ -d ${RABBITMQ_HOME} ]; then

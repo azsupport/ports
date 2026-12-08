@@ -20,4 +20,22 @@ load_rc_config $name
 command="%%PREFIX%%/sbin/${name}"
 pidfile="/var/run/${name}.pid"
 
+start_precmd="fcron_owners"
+
+# fcron_owners: a warning when fcron can change the configuration of fcron (fcrontab, setuid fcron, reads it) (it
+# owns one of these files or directories, or its group or everyone can write
+# one), with the commands that make them root's, read by the group fcron;
+# it changes no owner itself
+fcron_owners()
+{
+	local _w _p _dd _ff
+	_w="$(/usr/bin/find -H %%PREFIX%%/etc/fcron.conf %%PREFIX%%/etc/fcron.allow %%PREFIX%%/etc/fcron.deny -maxdepth 0 ! -type l \( -user fcron -o -group fcron -perm -g+w -o -perm -o+w \) -print 2>/dev/null | /usr/bin/sort -u)"
+	[ -n "${_w}" ] || return 0
+	_dd=""; _ff=""
+	for _p in ${_w}; do
+		if [ -d "${_p}" ]; then _dd="${_dd} ${_p}"; else _ff="${_ff} ${_p}"; fi
+	done
+	warn "fcron can change the configuration of fcron (fcrontab, setuid fcron, reads it), which only root is to change:${_dd}${_ff} - make it root's, read by the group fcron: chown root:fcron${_dd}${_ff}${_dd:+ && chmod 750${_dd}}${_ff:+ && chmod 640${_ff}}"
+}
+
 run_rc_command "$1"
