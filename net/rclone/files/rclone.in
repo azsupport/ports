@@ -1,0 +1,180 @@
+#!/bin/sh
+
+# PROVIDE: rclone
+# REQUIRE: LOGIN
+# KEYWORD: shutdown
+#
+# rclone as a service (rclone serve s3, webdav, http, sftp...): each instance
+# under daemon(8), which runs it as its user (never root), puts its output into
+# its log and starts it again 5 s after it exits. Add to /etc/rc.conf, one
+# instance:
+#
+# rclone_enable="YES"
+# rclone_user="s3"
+# rclone_args="serve s3 /home/s3/db --addr 192.0.2.1:9666 --log-level INFO"
+#
+# or several, a profile each:
+#
+# rclone_enable="YES"
+# rclone_profiles="s3 dav"
+# rclone_s3_user="s3"
+# rclone_s3_args="serve s3 /home/s3/db --addr 192.0.2.1:9666 --log-level INFO"
+# rclone_dav_user="dav"
+# rclone_dav_args="serve webdav /home/dav/files --addr 127.0.0.1:8080"
+#
+# rclone_<profile>_enable: YES or NO (default rclone_enable).
+# rclone_user (str):     the user it runs as, required, not root; daemon -u gives
+#                        it its HOME, where rclone finds its rclone.conf.
+#                        With profiles: rclone_<profile>_user.
+# rclone_args (str):     the arguments of rclone, its command and flags, required.
+#                        With profiles: rclone_<profile>_args.
+# rclone_envfile (path): NAME=value lines exported to rclone: its secrets out of
+#                        rc.conf and of the command line, which every user sees
+#                        in ps; the --auth-key of serve s3 as
+#                        RCLONE_AUTH_KEY='"<access key>,<secret key>"' (rclone
+#                        reads a flag that can be given more than once as CSV
+#                        from its variable: the double quotes keep the pair one
+#                        value). A value may be in single or double quotes, which
+#                        are taken off; nothing of the file is run. root and mode
+#                        600: only root reads it (rclone gets the environment,
+#                        not the file). Default %%PREFIX%%/etc/rclone/rclone.env;
+#                        none: nothing exported. With profiles:
+#                        rclone_<profile>_envfile, default
+#                        %%PREFIX%%/etc/rclone/<profile>.env.
+# rclone_log (path):     the output of rclone, its log (default
+#                        /var/log/rclone/rclone.log; with profiles:
+#                        rclone_<profile>_log, default /var/log/rclone/<profile>.log).
+#                        daemon(8) opens it again on SIGHUP (-H), which newsyslog
+#                        sends to /var/run/rclone/rclone.pid
+#                        (/var/run/rclone/<profile>.pid).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+. /etc/rc.subr
+
+name=rclone
+rcvar=rclone_enable
+
+load_rc_config $name
+
+: ${rclone_enable:="NO"}
+# the program: not rclone_program, which rc.subr would run in the place of daemon
+: ${rclone_binary:="%%PREFIX%%/bin/rclone"}
+
+if [ -n "$2" ]; then
+	profile="$2"
+	case "${profile}" in
+	""|*[!A-Za-z0-9_]*)
+		err 1 "not a name of a profile: ${profile}" ;;
+	esac
+	if [ -n "${rclone_profiles}" ]; then
+		eval rclone_enable="\${rclone_${profile}_enable:-${rclone_enable}}"
+		eval rclone_user="\${rclone_${profile}_user:-}"
+		eval rclone_args="\${rclone_${profile}_args:-}"
+		eval rclone_envfile="\${rclone_${profile}_envfile:-%%PREFIX%%/etc/rclone/${profile}.env}"
+		eval rclone_log="\${rclone_${profile}_log:-/var/log/rclone/${profile}.log}"
+		echo "===> rclone profile: ${profile}"
+	else
+		echo "$0: extra argument ignored"
+		profile=""
+	fi
+elif [ -n "${rclone_profiles}" ] && [ -n "$1" ]; then
+	for profile in ${rclone_profiles}; do
+		eval _enable="\${rclone_${profile}_enable}"
+		case "${_enable:-${rclone_enable}}" in
+		[Nn][Oo]|[Nn][Oo][Nn][Ee]|"")
+			case "$1" in
+			one*) ;;
+			*) continue ;;
+			esac ;;
+		[Yy][Ee][Ss]) ;;
+		*)
+			warn "bad value '${_enable:-${rclone_enable}}' of rclone_${profile}_enable: profile ${profile} skipped"
+			continue ;;
+		esac
+		%%PREFIX%%/etc/rc.d/rclone "$1" "${profile}" || _failed="${_failed} ${profile}"
+	done
+	[ -z "${_failed}" ] || err 1 "failed:${_failed}"
+	exit 0
+fi
+
+: ${rclone_envfile:="%%PREFIX%%/etc/rclone/rclone.env"}
+: ${rclone_log:="/var/log/rclone/rclone.log"}
+
+# the user goes to daemon -u, not to rc.subr, which would run daemon itself as
+# that user through su (and then the pid file and the log as that user)
+_rclone_user="${rclone_user}"
+unset rclone_user
+
+pidfile="/var/run/rclone/${profile:-rclone}.pid"
+procname="/usr/sbin/daemon"
+command="/usr/sbin/daemon"
+command_args="-f -r -R 5 -P ${pidfile} -u ${_rclone_user:-nobody} -H -o ${rclone_log} -t rclone${profile:+-${profile}} ${rclone_binary} ${rclone_args}"
+start_precmd="rclone_prestart"
+
+# the NAME=value lines of the file exported as they are: no expansion, nothing
+# of it run as root; empty lines and comments (#) skipped, any other line
+# skipped with a warning
+rclone_environment()
+{
+	local _l _k _v
+	while IFS= read -r _l || [ -n "${_l}" ]; do
+		case "${_l}" in
+		""|\#*)
+			continue ;;
+		[A-Za-z_]*=*)
+			_k="${_l%%=*}"
+			_v="${_l#*=}"
+			case "${_k}" in
+			*[!A-Za-z0-9_]*)
+				warn "${rclone_envfile}: not NAME=value, skipped: ${_k}=..."
+				continue ;;
+			esac
+			case "${_v}" in
+			\"*\")
+				_v="${_v#\"}"; _v="${_v%\"}" ;;
+			\'*\')
+				_v="${_v#\'}"; _v="${_v%\'}" ;;
+			esac
+			export "${_k}=${_v}" ;;
+		*)
+			warn "${rclone_envfile}: not NAME=value, a line skipped" ;;
+		esac
+	done < "${rclone_envfile}"
+}
+
+rclone_prestart()
+{
+	local _p _owner _mode
+	_p="rclone${profile:+_${profile}}"
+	if [ -z "${_rclone_user}" ]; then
+		err 1 "no ${_p}_user: the user rclone runs as"
+	fi
+	if ! id -u "${_rclone_user}" > /dev/null 2>&1; then
+		err 1 "${_p}_user: no user ${_rclone_user}"
+	fi
+	if [ "$(id -u "${_rclone_user}")" = 0 ]; then
+		err 1 "${_p}_user: ${_rclone_user} is root; rclone runs as another user"
+	fi
+	if [ -z "${rclone_args}" ]; then
+		err 1 "no ${_p}_args: the command of rclone and its flags"
+	fi
+	if [ ! -x "${rclone_binary}" ]; then
+		err 1 "no ${rclone_binary}"
+	fi
+	[ -d /var/run/rclone ] || install -d -o root -g wheel -m 755 /var/run/rclone
+	[ -d "${rclone_log%/*}" ] || install -d -o root -g wheel -m 755 "${rclone_log%/*}"
+	if [ -e "${rclone_envfile}" ]; then
+		_owner="$(stat -f %Su "${rclone_envfile}")"
+		_mode="$(stat -f %Lp "${rclone_envfile}")"
+		if [ "${_owner}" != root ]; then
+			err 1 "${rclone_envfile}: owned by ${_owner}, not root"
+		fi
+		case "${_mode}" in
+		?00) ;;
+		*) warn "${rclone_envfile}: mode ${_mode}, others can read it (chmod 600)" ;;
+		esac
+		rclone_environment
+	fi
+}
+
+run_rc_command "$1"
