@@ -24,7 +24,13 @@ pkg-audit(8): the vuxml of FreeBSD as it is, but for these entries of our packag
    (tools/vuxml/aliases.tsv: mod_phpXY for apache24-phpXY, phpXY for phpXY-fpm and phpXY-cgi,
    virtualbox-ose-72 for virtualbox72...) gets a <package> of ours with the same ranges, then
    checked as above; one for the same ranges (ImageMagick7 and ImageMagick7-nox11, the flavours
-   of graphics/ImageMagick7 of FreeBSD, give our imagemagick7 one). With an epoch in the row (nginx: 4, the mainline, for nginx-devel) the
+   of graphics/ImageMagick7 of FreeBSD, give our imagemagick7 one). The rows of the first regex
+   that matches our name all apply (each with its epoch and part: ImageMagick67, the entries of
+   ImageMagick7 as they are, those of ImageMagick6 for a part of its version). With a part in the
+   row (after:<n>: the version of FreeBSD is the part of ours after its first n components) each
+   range is given to every prefix of our published versions (the first n components in the
+   catalogs) within the versions of that prefix: <lt>6.9.13.63</lt> of ImageMagick6 is
+   <ge>7.1.2.37</ge><lt>7.1.2.37.6.9.13.63</lt> for our ImageMagick67 7.1.2.37.6.9.13.62. With an epoch in the row (nginx: 4, the mainline, for nginx-devel) the
    ranges are those of our epoch: each bound at it, and the range within it (a range with no
    lower bound from 0,<epoch>, one with no upper bound below 0,<epoch + 1>), so that they judge
    our package alone, not a package of FreeBSD of our name at another epoch.
@@ -546,29 +552,38 @@ class Builder:
         self.alias_rules = read_aliases(getattr(a, "aliases", None))
         self.alias_of, self.alias_globs = {}, []
         # our names whose aliased ranges are at an epoch of ours, and our names whose package of
-        # FreeBSD of the same name is another line (a "!" name of aliases.tsv)
+        # FreeBSD of the same name is another line (a "!" name of aliases.tsv); the rows of a name
+        # of ours: all those of the first regex that matches it, each with its epoch and part
         self.alias_epoch, self.not_own, self.excluded_short = {}, {}, {}
+        # (our name, name of FreeBSD) -> (epoch or None, part or None) of its row
+        self.alias_how = {}
         for n in sorted(self.ours):
-            for rx, pats, why, epoch in self.alias_rules:
+            hit = None
+            for rx, pats, why, epoch, part in self.alias_rules:
+                if hit is not None and rx.pattern != hit:
+                    continue
                 m = rx.match(n)
-                if m:
-                    # the why of the row with the groups of our name (emulators/virtualbox\1\2)
-                    why = m.expand(why)
-                    if epoch is not None:
-                        self.alias_epoch[n] = epoch
-                    for pat in pats:
-                        pat = m.expand(pat)
-                        if pat.startswith("!"):
-                            if pat[1:] != n:
-                                raise SystemExit("build.py: aliases.tsv: %s for %s: a name with ! is our own name" % (pat, n))
-                            self.not_own[n] = why
-                            continue
-                        if any(c in pat for c in "*?[{\\"):
-                            self.alias_globs.append((pat, n, why))
-                        else:
-                            self.alias_of.setdefault(pat, []).append((n, why))
-                    break
+                if not m:
+                    continue
+                hit = rx.pattern
+                # the why of the row with the groups of our name (emulators/virtualbox\1\2)
+                why = m.expand(why)
+                if epoch is not None and part is None:
+                    self.alias_epoch[n] = epoch
+                for pat in pats:
+                    pat = m.expand(pat)
+                    if pat.startswith("!"):
+                        if pat[1:] != n:
+                            raise SystemExit("build.py: aliases.tsv: %s for %s: a name with ! is our own name" % (pat, n))
+                        self.not_own[n] = why
+                        continue
+                    if any(c in pat for c in "*?[{\\"):
+                        self.alias_globs.append((pat, n, why, epoch, part))
+                    else:
+                        self.alias_of.setdefault(pat, []).append((n, why, epoch, part))
         self.alias_seen = {}
+        # (our name, n of after:<n>) -> the prefixes of its published versions
+        self._prefixes = {}
         self.az = load_bundled(getattr(a, "bundled", None))
         self.bundled_by_fbsd = {}
         for b in self.az:
@@ -856,6 +871,50 @@ class Builder:
                         out.append(b)
         return out, opened
 
+    def prefixes(self, name, k):
+        """The first k components of the versions of our package name in the catalogs (its builds
+        published now, on each level), for a row of aliases.tsv with after:<k>: sorted, once each."""
+        if (name, k) not in self._prefixes:
+            out = set()
+            for v in self.ours.get(name, {}).get("versions", {}).values():
+                comps = split_version(v)[0].split(".")
+                if len(comps) > k:
+                    out.add(".".join(comps[:k]))
+            self._prefixes[(name, k)] = sorted(out, key=pkgver_key)
+        return self._prefixes[(name, k)]
+
+    def their_epoch(self, fname):
+        """The epoch of the package of FreeBSD fname: the one every bound of its entries has
+        (ImageMagick6: 1), else 0 (none, or mixed as those of nginx-devel)."""
+        if not hasattr(self, "_their_epoch"):
+            eps = {}
+            for e in self.entries:
+                for p in e["packages"]:
+                    for n in p["names"]:
+                        for r in p["ranges"]:
+                            for _op, v in r:
+                                eps.setdefault(n, set()).add(split_version(v)[2])
+            self._their_epoch = {n: int(list(x)[0][1:]) if len(x) == 1 and list(x)[0] else 0 for n, x in eps.items()}
+        return self._their_epoch.get(fname, 0)
+
+    def their_version(self, name, fname, v):
+        """The version of the package of FreeBSD fname that a version v of our name stands for (the
+        cases of check.sh): the same; for an alias at an epoch of ours, v at the epoch of theirs; for
+        an alias with after:<k>, the part of v after its first k components at the epoch of theirs
+        (None: v has no such part, or its first k components are none of the published ones, the
+        only ones its ranges are given to)."""
+        ep_, pt_ = self.alias_how.get((name, fname), (None, None))
+        ver, rev, _ep = split_version(v)
+        if pt_ is not None:
+            comps = ver.split(".")
+            if len(comps) <= pt_ or ".".join(comps[:pt_]) not in self.prefixes(name, pt_):
+                return None
+            te = self.their_epoch(fname)
+            return ".".join(comps[pt_:]) + rev + (",%d" % te if te else "")
+        if ep_ is not None:
+            return with_epoch(v, self.their_epoch(fname))
+        return v
+
     # ------------------------------------------------ one package of ours in one entry
 
     def target(self, e, name, ranges, kind0, why0):
@@ -987,6 +1046,8 @@ class Builder:
         for e in entries:
             named = {n for p in e["packages"] for n in p["names"]}
             new_blocks, extra, touched, dropped_all = [], [], False, True
+            # (our name, the <package> of FreeBSD) -> (epoch, part) of the alias that gave it
+            how_of = {}
             for p in e["packages"]:
                 ours = [n for n in p["names"] if n in self.ours or n in self.db.formats]
                 pats = [x for x in p["names"] if any(c in x for c in "*?[{\\")]
@@ -1016,8 +1077,9 @@ class Builder:
                         self.firsts[(e["vid"], n)] = first
                 # the packages of ours named otherwise in FreeBSD, and the libraries in azsupport
                 for fname in p["names"]:
-                    al = list(self.alias_of.get(fname, [])) + [(a, w) for pat, a, w in self.alias_globs if matches(pat, fname)]
-                    for a, w in al:
+                    al = list(self.alias_of.get(fname, [])) + [(a, w, ep_, pt_) for pat, a, w, ep_, pt_ in self.alias_globs
+                                                               if matches(pat, fname)]
+                    for a, w, ep_, pt_ in al:
                         # also when the entry names ours itself: its ranges and those of the name of
                         # FreeBSD both apply (never fewer)
                         if any(x[0] == a and x[1] is p for x in extra):
@@ -1027,14 +1089,28 @@ class Builder:
                         # (ImageMagick7 and ImageMagick7-nox11 of FreeBSD, the flavours of one port)
                         # would give ours two, and pkg audit lists the entry twice for it
                         # (pkg_audit_add_entry of libpkg/pkg_audit.c adds an issue a <package>)
-                        if any(x[0] == a and x[1]["ranges"] == p["ranges"] for x in extra):
+                        self.alias_how[(a, fname)] = (ep_, pt_)
+                        if any(x[0] == a and x[1]["ranges"] == p["ranges"] and how_of.get((a, id(x[1]))) == (ep_, pt_)
+                               for x in extra):
                             continue
                         rr, wa = p["ranges"], "%s of FreeBSD stands for our %s (%s)" % (fname, a, w)
-                        if a in self.alias_epoch:
-                            rr = epoch_ranges(rr, self.alias_epoch[a])
-                            wa += ", its ranges at our epoch %d" % self.alias_epoch[a]
+                        if pt_ is not None:
+                            pres = self.prefixes(a, pt_)
+                            rr = after_ranges(rr, pres, ep_ or 0)
+                            wa += ", its ranges for the part of our version after its first %d components, in our " \
+                                  "builds of %s%s" % (pt_, ", ".join(pres) or "none", ", at our epoch %d" % ep_ if ep_ else "")
+                        elif ep_ is not None:
+                            rr = epoch_ranges(rr, ep_)
+                            wa += ", its ranges at our epoch %d" % ep_
+                        if pt_ is not None and not rr:
+                            continue
                         ivs, kinds, why, short, first, problems = self.target(e, a, rr, "aliased", wa)
-                        self.escape_of[(e["vid"], a)] = self._last_escape
+                        # a second <package> of the same name of ours in the entry (another row): the
+                        # escapes of both
+                        prev = self.escape_of.get((e["vid"], a)) if any(x[0] == a for x in extra) else None
+                        self.escape_of[(e["vid"], a)] = self._last_escape if prev is None else \
+                            prev + [x for x in self._last_escape if x not in prev]
+                        how_of[(a, id(p))] = (ep_, pt_)
                         extra.append((a, p, ivs, kinds, why, short, first, problems))
                     if fname in self.bundled_by_fbsd and "azsupport" not in named and not any(x[0] == "azsupport" for x in extra):
                         bd = self.bundled(e, fname, p["ranges"])
@@ -1071,7 +1147,8 @@ class Builder:
                 if first:
                     self.firsts[(e["vid"], a)] = first
                 self.changes.append({"vid": e["vid"], "topic": e["topic"], "package": a, "kind": "+".join(kinds),
-                                     "ivs": ivs, "first": first, "from": p["names"],
+                                     "ivs": ivs, "first": first, "from": p["names"], "how": how_of.get((a, id(p))),
+                                     "ranges": p["ranges"],
                                      "escape": self.escape_of.get((e["vid"], a), []) if a != "azsupport" else [],
                                      "bounds": [v for r in p["ranges"] for _op, v in r],
                                      "before": "(%s) %s" % (", ".join(p["names"]), show_ranges([Iv.of(r) for r in p["ranges"]])),
@@ -1087,7 +1164,7 @@ class Builder:
                     repl.append((p["start"], p["end"], self.block_text(flat, p, plan, e["vid"])))
             if extra:
                 last = e["packages"][-1]
-                adds = [self.extra_text(flat, last, a, ivs, e["vid"]) for a, p, ivs, kinds, why, short, first, pr in extra]
+                adds = [self.extra_text(flat, last, a, ivs, e["vid"], short) for a, p, ivs, kinds, why, short, first, pr in extra]
                 adds = [x for x in adds if x]
                 if adds:
                     repl.append((last["end"], last["end"], "".join(adds)))
@@ -1136,13 +1213,15 @@ class Builder:
             parts.append("\n".join(lines))
         return ("\n" + ind).join(parts)
 
-    def extra_text(self, flat, last, name, ivs, vid):
+    def extra_text(self, flat, last, name, ivs, vid, short=None):
         """A <package> of ours added after the last <package> of the entry (an alias, the
-        libraries of azsupport); nothing when no range is left."""
+        libraries of azsupport), with its own reason (two of one name in an entry: ImageMagick67,
+        from ImageMagick7 and from ImageMagick6); nothing when no range is left."""
         ls = flat.rfind("\n", 0, last["start"]) + 1
         ind = re.match(r"[ \t]*", flat[ls:last["start"]]).group(0)
         sub = ind + ("\t" if "\t" in ind else "  ")
-        short = self.shorts.get((vid, name), "")
+        if short is None:
+            short = self.shorts.get((vid, name), "")
         if not ivs:
             return "\n" + ind + comment("aZsupport.com: %s: nothing left to flag: %s" % (name, short))
         lines = ["", ind + "<package>", sub + comment("aZsupport.com: " + short), sub + "<name>%s</name>" % esc(name)]
@@ -1179,9 +1258,39 @@ def epoch_ranges(ranges, epoch):
     return out
 
 
+def next_prefix(pre):
+    """The least version above every version that has the prefix pre: its last component one
+    more (7.1.2.37 -> 7.1.2.38)."""
+    m = re.match(r"^(.*?)([0-9]+)$", pre)
+    if not m:
+        raise SystemExit("build.py: aliases.tsv: the prefix %s does not end in a number" % pre)
+    return m.group(1) + str(int(m.group(2)) + 1)
+
+
+def after_ranges(ranges, prefixes, epoch):
+    """The ranges (lists of bounds) of a package of FreeBSD whose version is the part of ours after
+    a prefix (after:<n> of aliases.tsv), for each prefix of ours: each bound X, its epoch left out,
+    as <prefix>.X at our epoch, within the versions of that prefix (from it to below
+    next_prefix): <lt>6.9.13.63,1</lt> is <ge>7.1.2.37</ge><lt>7.1.2.37.6.9.13.63</lt>."""
+    out = []
+    ep = ",%d" % epoch if epoch else ""
+    for pre in prefixes:
+        win = Iv(lo=pre + ep, lo_inc=True, hi=next_prefix(pre) + ep, hi_inc=False)
+        for r in ranges:
+            bs = []
+            for op, v in r[:2]:
+                ver, rev, _e = split_version(v)
+                bs.append((op, "%s.%s%s%s" % (pre, ver, rev, ep)))
+            iv = Iv.of(bs) & win
+            if not iv.empty() and iv.bounds() not in out:
+                out.append(iv.bounds())
+    return out
+
+
 def read_aliases(path):
     """[(regex of our names, [patterns of FreeBSD names with \\1..., "!<our name>" for another line
-    of FreeBSD of our name], why, epoch or None)] of tools/vuxml/aliases.tsv."""
+    of FreeBSD of our name], why, epoch or None, part or None)] of tools/vuxml/aliases.tsv; part: n
+    of after:<n>, the components of our version before the version of FreeBSD."""
     out = []
     if not path or not os.path.exists(path):
         return out
@@ -1194,7 +1303,12 @@ def read_aliases(path):
             ep = f[3].strip() if len(f) > 3 else ""
             if ep and not ep.isdigit():
                 raise SystemExit("build.py: aliases.tsv: the epoch %r of %s is not a number" % (ep, f[0]))
-            out.append((re.compile(f[0]), f[1].split(), f[2] if len(f) > 2 else "", int(ep) if ep else None))
+            pt = f[4].strip() if len(f) > 4 else ""
+            m = re.match(r"^after:([1-9][0-9]*)$", pt)
+            if pt and not m:
+                raise SystemExit("build.py: aliases.tsv: the part %r of %s is not after:<n>" % (pt, f[0]))
+            out.append((re.compile(f[0]), f[1].split(), f[2] if len(f) > 2 else "", int(ep) if ep else None,
+                        int(m.group(1)) if m else None))
     return out
 
 
@@ -1425,6 +1539,23 @@ def main():
             for lo, hi in c.get("escape", []):
                 if cmp(v, lo) >= 0 and cmp(v, hi) <= 0:
                     added.add(c["vid"])
+            # an alias at an epoch of ours whose entry gives the package of FreeBSD bounds at another
+            # epoch than its own (addc71b8: nginx-devel at ,3, its versions at none): our ranges are
+            # its bounds at our epoch and judge our versions by them; FreeBSD's never judge its own
+            # by them the same way: the difference is ours (gained, or taken away)
+            how = c.get("how")
+            if how and how[0] is not None and how[1] is None and c.get("ranges"):
+                src = [x for x in c.get("from", []) if (name, x) in b.alias_how]
+                if src:
+                    te = b.their_epoch(src[0])
+                    if any(split_version(x)[2] != (",%d" % te if te else "") for x in c.get("bounds", [])):
+                        tv = b.their_version(name, src[0], v)
+                        mine = any(iv.has(v) for iv in c["ivs"])
+                        theirs_ = tv is not None and any(Iv.of(r).has(tv) for r in c["ranges"])
+                        if mine and not theirs_:
+                            added.add(c["vid"])
+                        elif theirs_ and not mine:
+                            gone.add(c["vid"])
         return gone, added
 
     def sources(name):
@@ -1450,16 +1581,20 @@ def main():
         for lo, hi in c.get("escape", []):
             ver, rev, ep = split_version(lo)
             vs |= {"%s_26120800%s" % (ver, ep), "%s_1%s" % (ver, ep)}
-        # the version of the names of FreeBSD a version of ours stands for: the same, or for an alias
-        # at an epoch of ours the version without it (a bound of an aliased range: as it is there)
-        theirs = {}
+        # the version of the names of FreeBSD a version of ours stands for (Builder.their_version):
+        # the version of ours of a bound of an aliased range stands for the bound at the epoch of
+        # the package of FreeBSD (as it is, but where FreeBSD gave a bound another epoch: nginx-devel
+        # 1.27.1,3 of addc71b8 is 1.27.1 there)
         if "aliased" in c["kind"]:
+            ep_, pt_ = c.get("how") or (None, None)
             for v in c.get("bounds", []):
                 if v == "0":
                     continue
-                if n in b.alias_epoch:
-                    theirs[with_epoch(v, b.alias_epoch[n])] = v
-                    vs.add(with_epoch(v, b.alias_epoch[n]))
+                if pt_ is not None:
+                    ver, rev, _e = split_version(v)
+                    vs |= {"%s.%s%s%s" % (pre, ver, rev, ",%d" % ep_ if ep_ else "") for pre in b.prefixes(n, pt_)}
+                elif ep_ is not None:
+                    vs.add(with_epoch(v, ep_))
                 else:
                     vs.add(v)
         # a version of the new format of version-map.tsv (a package published since the change of
@@ -1467,10 +1602,13 @@ def main():
         nf = b.db.formats.get(n)
         for v in sorted(vs):
             g, ad = gone_added(n, v)
-            tv = theirs.get(v, with_epoch(v, 0) if n in b.alias_epoch else v)
-            ov, tv = (nf.to_old(v), nf.to_old(tv)) if nf else (v, tv)
+            ov = nf.to_old(v) if nf else v
             # a name of ours whose package of FreeBSD is another line is not judged by its entries
-            items = ([] if n in b.not_own else ["%s-%s" % (n, ov)]) + ["%s-%s" % (x, tv) for x in sources(n)]
+            items = [] if n in b.not_own else ["%s-%s" % (n, ov)]
+            for x in sources(n):
+                tv = b.their_version(n, x, v)
+                if tv is not None:
+                    items.append("%s-%s" % (x, nf.to_old(tv) if nf else tv))
             cases.append(("published", n, v, items, g, c.get("first") or "-", ad))
     for bb in b.az:
         for v in sorted({bb["version"]} | ({fmt.to_new(bb["version"])} if fmt and fmt.to_new(bb["version"]) else set())):
@@ -1556,8 +1694,17 @@ def write_report(a, b):
     L.append("- entries: %d; changed: %d translated, %d narrowed, %d dropped, %d aliased, %d bundled, %d flagged, %d excluded (%d entries)" % (
         len(b.entries), b.counts["translated"], b.counts["narrowed"], b.counts["dropped"], b.counts["aliased"],
         b.counts["bundled"], b.counts["flagged"], b.counts["excluded"], len({c["vid"] for c in b.changes})))
-    L.append("- aliases: %s" % (", ".join("%s <- %s%s" % (k, " ".join(sorted(v)), " (at the epoch %d)" % b.alias_epoch[k] if k in b.alias_epoch else "")
-                                          for k, v in sorted(b.alias_seen.items())) or "none"))
+    def rows_of(k, names):
+        by = {}
+        for x in sorted(names):
+            by.setdefault(b.alias_how.get((k, x), (None, None)), []).append(x)
+        out = []
+        for (ep_, pt_), xs in sorted(by.items(), key=lambda t: (t[0][1] is not None, t[0][1] or 0, t[0][0] or 0)):
+            how = (["after the first %d components of ours" % pt_] if pt_ is not None else []) + \
+                  (["at the epoch %d" % ep_] if ep_ is not None else [])
+            out.append(" ".join(xs) + (" (%s)" % ", ".join(how) if how else ""))
+        return "; ".join(out)
+    L.append("- aliases: %s" % (", ".join("%s <- %s" % (k, rows_of(k, v)) for k, v in sorted(b.alias_seen.items())) or "none"))
     L.append("- names of FreeBSD of another line than ours: %s" % (", ".join(sorted(b.not_own)) or "none"))
     L.append("- azsupport builds known (azsupport-libs.tsv): %d" % len(b.az))
     L.append("- version-map.tsv: %s" % ", ".join("%s %s -> %s (split %s, new %s)" % (
