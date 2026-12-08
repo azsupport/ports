@@ -607,7 +607,7 @@ Names and origins as the ports, files at the paths of the ports:
   official port misses, its notice of the missing lua-resty-openssl at the debug level and
   the client chain of its mTLS counted with count() (our LuaJIT is built without
   LUA52COMPAT); `www/lua-resty-http-openssl` the same with `security/lua-resty-openssl`
-  (1.10.0, a port of this tree) for its mTLS, one of the two installs; lua-vips
+  (1.10.1, a port of this tree) for its mTLS, one of the two installs; lua-vips
   (`graphics/lua51-vips`, on the libvips of `graphics/vips`) and lbase64
   (`converters/lua51-base64`) ports of this tree in the place of luarocks; not built:
   inspect, patch, lua-fs-module, luasocket (the scripts of aZ do not need them). Tested by

@@ -583,7 +583,7 @@ pkg install -r azsupport php84 php84-fpm nginx
   официальному порту зависимостью `www/lua-resty-string` (0.19, порт этого дерева),
   сообщением об отсутствии lua-resty-openssl на уровне debug и цепочкой клиента mTLS,
   посчитанной через count() (наш LuaJIT собран без LUA52COMPAT);
-  `www/lua-resty-http-openssl` — он же с `security/lua-resty-openssl` (1.10.0, порт этого
+  `www/lua-resty-http-openssl` — он же с `security/lua-resty-openssl` (1.10.1, порт этого
   дерева) для mTLS, ставится один из двух; lua-vips (`graphics/lua51-vips`, на libvips из
   `graphics/vips`) и lbase64 (`converters/lua51-base64`) — порты этого дерева вместо
   luarocks; не собираются: inspect, patch, lua-fs-module, luasocket (скриптам aZ не
