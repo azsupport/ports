@@ -54,4 +54,5 @@ sbin/unbound-control
 sbin/unbound-control-setup
 sbin/unbound-host
 %%MUNIN_PLUGIN%%share/munin/plugins/unbound_munin_
-@dir(root,unbound,1770) %%ETCDIR%%
+@dir(unbound,unbound,750) %%ETCDIR%%/db
+@dir(root,unbound,750) %%ETCDIR%%
