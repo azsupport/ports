@@ -15,6 +15,15 @@
 # port, as the variants of our other ports. The security fixes of 2.3 after 2.3.21.1
 # as Ubuntu noble and RHEL 10 apply them to their 2.3.21 (aZ, 16.11.2026: the patches
 # on 2.3.21.1): see DOVECOT_CVE_PATCHES.
+# The configuration root's, read by root alone (aZ, 08.12.2026 15:41: «Группу
+# юзера вообще не давать тем кто изначально рутом читает»): the master and its
+# config process read it as root, and the auth process reads the arguments of
+# passdb and userdb (dovecot-sql.conf.ext, dovecot-ldap.conf.ext) in its preinit,
+# as root, before it drops to $default_internal_user (src/auth/main.c of
+# 2.3.21.1; «This file is opened as root, so it should be owned by root and mode
+# 0600», doc/example-config/dovecot-sql.conf.ext). The rc script warns when
+# dovecot or dovenull can change the configuration, or those files are readable
+# by others than root, with the commands.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	dovecot

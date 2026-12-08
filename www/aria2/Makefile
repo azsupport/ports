@@ -11,6 +11,9 @@
 # libssh2 of azsupport for the options off; OpenSSL and zlib of the base system (the
 # official one takes libxml2 and sqlite3 of the ports). With the fix of openSUSE for
 # IOFile::getLine() (files/patch-src_IOFile.cc; aZ, 16.11.2026).
+# The configuration root's, read by the group of the program (aZ, 08.12.2026
+# 15:41, as textproc/manticore): the package installs none, read by aria2_user (nobody), which runs aria2c;
+# the rc script warns when that user can change it, with the commands.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	aria2

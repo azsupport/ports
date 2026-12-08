@@ -12,6 +12,17 @@
 # databases/mariadb1011-client (mysql=10.11m of tools/make.conf.in; the official one takes icu, pcre2, libtlsrpt and
 # the MySQL 8.4 client of the ports); the OpenSSL of the base system. No flavors:
 # postfix-mysql is a slave port, as the variants of our other ports.
+# The configuration root's (aZ, 08.12.2026 15:41: «почему бы не делать рута
+# владельцем, а группой юзера программы давать только чтение?», as
+# textproc/manticore): master and the daemons read main.cf
+# and master.cf as root, and sendmail and postdrop of any user too (root:wheel
+# 0644, as they are); the configuration of a map with a password (mysql: of
+# postfix-mysql) is opened by the daemons as root before they drop to mail_owner
+# (single_server.c of 3.11.8: pre_init, then chroot_uid), and by proxymap, at the
+# first request, as mail_owner (proxymap.c: proxy_map_find), for the maps of
+# proxy:, which aZ's servers use: root:postfix 0640. The rc script warns when
+# postfix can change the configuration, or a file of a map with a password is
+# readable by everyone, with the commands.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	postfix
