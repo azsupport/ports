@@ -260,7 +260,9 @@ postfix_ss() {
 # postfix_round <variant>: Postfix of the variant installed into $W/pf-<variant> (its
 # configuration directory, as its programs were built with), the queue on the tmpfs, started on the
 # last CPU; smtp-source on the others: 20000 messages of 2 KB and 4000 of 50 KB, 20 sessions at
-# once, to the transport discard, each until the queue is empty; stopped
+# once, to the transport discard, each until the queue is empty; stopped. Its log to a file of that
+# directory (maillog_file, the prefix allowed by maillog_file_prefixes: postfix start refused it
+# under the default /var, /dev/stdout, run 48043399814)
 postfix_round() {
     v="$1"
     have postfix "$v" || return 0
@@ -277,7 +279,7 @@ postfix_round() {
     $pc -e "inet_interfaces = 127.0.0.1" "inet_protocols = ipv4" "mydestination =" "relay_domains =" \
         "mynetworks = 127.0.0.0/8" "default_transport = discard" "local_transport = discard" \
         "smtpd_recipient_restrictions = permit_mynetworks, reject" "smtpd_relay_restrictions = permit_mynetworks, reject" \
-        "alias_maps =" "alias_database =" "maillog_file = $P/maillog" "default_process_limit = 50" \
+        "alias_maps =" "alias_database =" "maillog_file_prefixes = $P" "maillog_file = $P/maillog" "default_process_limit = 50" \
         "smtpd_client_connection_count_limit = 0" "smtpd_client_message_rate_limit = 0" "compatibility_level = 3.11"
     sed -i '' -e 's/^smtp      inet/2525      inet/' "$P/etc/master.cf"
     cpuset -l "$last" "$P/sbin/postfix" -c "$P/etc" start > "$W/pf-start-$v.log" 2>&1
