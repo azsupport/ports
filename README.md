@@ -43,18 +43,18 @@ default options. A production server needs more:
 
 | What | In detail |
 |---|---|
-| **<!--n:packages-->779 packages<!--/n-->, two processor levels** | every package for x86-64-v3 (AVX2, BMI2, FMA) and for x86-64-v2; <!--n:ours_only-->395 of them have<!--/n--> no counterpart in the official ports, <!--n:newer-->27 are<!--/n--> newer than the official port |
+| **<!--n:packages-->779 packages<!--/n-->, two processor levels** | every package for x86-64-v3 (AVX2, BMI2, FMA) and for x86-64-v2; <!--n:ours_only-->399 of them have<!--/n--> no counterpart in the official ports, <!--n:newer-->30 are<!--/n--> newer than the official port |
 | **PHP 5.6, 7.4, 8.1, 8.2, 8.3, 8.4 and 8.5 side by side** | one package per extension, each version in its own directories and with its own php-fpm, all on one server ([the layout](#the-layout-of-php-on-a-server)); the sources of [azsupport/php-src](https://github.com/azsupport/php-src) with the security fixes of every version, for the versions past their end of life the backports of Remi Collet |
 | **Faster PHP** | built with GCC 16: `Zend/bench.php` and `micro_bench.php` 33–44% faster than with the clang of the base system for PHP 7.4, 36–38% for 8.3 without OPcache ([how](#the-libraries-and-programs-with-gcc)) |
 | **Fixes beyond the version** | <!--n:cves_patched-->158 CVEs closed<!--/n--> by patches on top of the releases the packages are built from; <!--n:foreign_seen-->51,944 patches<!--/n--> of <!--n:foreign_systems-->26 other systems<!--/n--> for <!--n:foreign_ports-->251 of our ports<!--/n--> (Debian, Ubuntu, Fedora and the RHEL rebuilds, SUSE, Gentoo, Alpine, Arch, Void, OpenBSD, pkgsrc and others) compared with ours |
 | **Hardened** | every port with PIE, RELRO, BIND_NOW, `_FORTIFY_SOURCE=2`, `-fstack-protector-strong` and `-fstack-clash-protection`: of the <!--n:elf_files-->2,508 ELF files<!--/n--> of the repository <!--n:relro_pct-->98%<!--/n--> have RELRO and <!--n:bind_now_pct-->93%<!--/n--> BIND_NOW, <!--n:pie_pct-->93%<!--/n--> of the programs are PIE |
-| **Tested before it is published** | a publication installs its packages as a server would and runs <!--n:test_suites-->32 test suites<!--/n-->; the one of the servers alone makes <!--n:servers_checks-->469 checks<!--/n--> (nginx with its modules and Lua, PHP, databases, mail, search, Rocket.Chat); one failure, and nothing is published |
+| **Tested before it is published** | a publication installs its packages as a server would and runs <!--n:test_suites-->32 test suites<!--/n-->; the one of the servers alone makes <!--n:servers_checks-->475 checks<!--/n--> (nginx with its modules and Lua, PHP, databases, mail, search, Rocket.Chat); one failure, and nothing is published |
 | **Watched every day** | the releases of the upstreams, the security trackers and the patches of the distributions, port by port |
 | **Its own libraries** | the libraries of the builds in `/usr/local/azsupport`, found by the run path: the packages of the official repository keep working next to them |
 | **A way back** | every publication keeps a snapshot of the whole repository (<!--n:snapshots-->the newest 31<!--/n-->), and a server goes back to one with a line of its `azsupport.conf` ([how](#a-server-and-the-repository-azsupport)) |
 | **Lighter pictures, true colours** | FFmpeg 9.1 and ImageMagick 7.1.2 on mozjpeg: at the same quality a JPEG is 6.5% smaller than with libjpeg-turbo (the median of 24 photos); the accurate DCT; thumbnails straight from the frame of a video, in its colours; a strict policy of ImageMagick and only the formats that are needed |
 
-The numbers come from <!--n:asof-->our database of the ports of 07.12.2026, the tests of the publication of 07.12.2026 and the audit of the ELF files of the packages of 07.12.2026<!--/n-->; they are counted anew with each publication and each review of the ports.
+The numbers come from <!--n:asof-->our database of the ports of 08.12.2026, the tests of the publication of 08.12.2026 and the audit of the ELF files of the packages of 08.12.2026<!--/n-->; they are counted anew with each publication and each review of the ports.
 
 ## Quick start
 
