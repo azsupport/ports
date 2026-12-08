@@ -43,13 +43,21 @@
 #        true; out of the package entirely, with its tools and the demo
 #        certificates of its installer: OpenSearch runs without it, and the rc
 #        script refuses a start with a setting of it in opensearch.yml, which
-#        OpenSearch would stop at as unknown), opensearch-knn (its engines faiss
-#        and nmslib are libraries of Linux, with libgomp, loaded through JNI,
-#        which a JVM of FreeBSD cannot load: an index of them would fail with an
-#        Error, which stops a node of OpenSearch), opensearch-neural-search (it
-#        extends opensearch-knn), opensearch-performance-analyzer (Linux only:
-#        /proc, /dev/shm and its agent);
-#   in:  opensearch-alerting, opensearch-anomaly-detection,
+#        OpenSearch would stop at as unknown), opensearch-performance-analyzer
+#        (Linux only: /proc, /dev/shm and its agent);
+#   in:  opensearch-knn without its native libraries (KNN_NATIVE_LIBS below:
+#        its engines faiss and nmslib are libraries of Linux, with libgomp,
+#        loaded through JNI, which a JVM of FreeBSD cannot load: an index of
+#        them would fail with an Error, which stops a node of OpenSearch; its
+#        engine lucene and the rest of it are Java), opensearch-neural-search
+#        (it extends opensearch-knn; its query neural_sparse searches the
+#        rank_features of Lucene): out of the package until 08.12.2026 for the
+#        Linux code of opensearch-knn, when the searches neural_sparse of a site
+#        of aZ through a node of this port in his cluster failed: the node that
+#        takes a search parses its query, so every node a client sends searches
+#        to needs the plugins of their queries, and the check of 12.11.2026
+#        looked for the indices of k-NN alone (aZ, 08.12.2026 14:38);
+#        opensearch-alerting, opensearch-anomaly-detection,
 #        opensearch-asynchronous-search, opensearch-cross-cluster-replication,
 #        opensearch-custom-codecs (its zstd codecs on the zstd-jni of the
 #        server, which has a library for FreeBSD amd64; its QAT codecs need
@@ -184,14 +192,18 @@ OPENSEARCH_PLUGINS= \
 		opensearch-cross-cluster-replication opensearch-custom-codecs \
 		opensearch-flow-framework opensearch-geospatial \
 		opensearch-index-management opensearch-job-scheduler \
-		opensearch-ml opensearch-notifications \
-		opensearch-notifications-core opensearch-observability \
-		opensearch-reports-scheduler opensearch-security-analytics \
-		opensearch-skills opensearch-sql opensearch-system-templates \
-		query-insights
+		opensearch-knn opensearch-ml opensearch-neural-search \
+		opensearch-notifications opensearch-notifications-core \
+		opensearch-observability opensearch-reports-scheduler \
+		opensearch-security-analytics opensearch-skills opensearch-sql \
+		opensearch-system-templates query-insights
 OPENSEARCH_PLUGINS_OUT= \
-		opensearch-knn opensearch-neural-search \
 		opensearch-performance-analyzer opensearch-security
+
+# the native libraries of opensearch-knn in the bundle, out (above): faiss and
+# nmslib, with the libgomp of GCC, built for Linux
+KNN_NATIVE_LIBS=	libgomp.so.1 libopensearchknn_common.so libopensearchknn_faiss.so \
+		libopensearchknn_faiss_avx2.so libopensearchknn_nmslib.so libopensearchknn_util.so
 
 # the two jars of opensearch-ml with the native code of its local models, out
 # (above)
@@ -244,6 +256,11 @@ post-patch:
 .for p in ${OPENSEARCH_PLUGINS_OUT}
 	@${RM} -r ${WRKSRC}/plugins/${p} ${WRKSRC}/config/${p} ${WRKSRC}/bin/${p}
 .endfor
+	# opensearch-knn without its native libraries (KNN_NATIVE_LIBS: those of
+	# the bundle, then gone with their directory)
+	@[ "$$(cd ${WRKSRC}/plugins/opensearch-knn/lib && ls | LC_ALL=C ${SORT} | ${TR} '\n' ' ')" = "$$(echo ${KNN_NATIVE_LIBS} | ${TR} ' ' '\n' | LC_ALL=C ${SORT} | ${TR} '\n' ' ')" ] || \
+		{ ${ECHO_MSG} "plugins/opensearch-knn/lib: not the libraries this port takes out: $$(cd ${WRKSRC}/plugins/opensearch-knn/lib && ls | ${TR} '\n' ' ')"; ${FALSE}; }
+	@${RM} -r ${WRKSRC}/plugins/opensearch-knn/lib
 	@${RM} -r ${WRKSRC}/performance-analyzer-rca
 	@[ "$$(cd ${WRKSRC}/plugins && ls | LC_ALL=C ${SORT} | ${TR} '\n' ' ')" = "$$(echo ${OPENSEARCH_PLUGINS} | ${TR} ' ' '\n' | LC_ALL=C ${SORT} | ${TR} '\n' ' ')" ] && \
 		[ "$$(cd ${WRKSRC}/config && ${FIND} . -type f ! -name '*.orig' ! -name '*.bak' | ${SED} 's|^\./||' | LC_ALL=C ${SORT} | ${TR} '\n' ' ')" = "$$(echo ${CONFIG_FILES} ${PLUGINS_CONFIG_FILES} | ${TR} ' ' '\n' | LC_ALL=C ${SORT} | ${TR} '\n' ' ')" ] && \

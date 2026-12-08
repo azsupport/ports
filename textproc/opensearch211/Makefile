@@ -17,12 +17,13 @@
 # 01.12.2026). The jvm.options of 2.11.1 adds the module jdk.incubator.vector for
 # JDK 20 alone (20:, where 2.17.1 has 20-:): a JVM of 21 runs without it.
 #
-# The plugins (aZ, 01.12.2026): those of the bundle without the four that
+# The plugins (aZ, 01.12.2026): those of the bundle without the two that
 # textproc/opensearch217 leaves out, for the same reasons; the final list after
 # a check of the nodes of that cluster:
-#   out: opensearch-security, opensearch-knn, opensearch-neural-search,
-#        opensearch-performance-analyzer;
-#   in:  opensearch-alerting, opensearch-anomaly-detection,
+#   out: opensearch-security, opensearch-performance-analyzer;
+#   in:  opensearch-knn without its native libraries (KNN_NATIVE_LIBS below)
+#        and opensearch-neural-search, since 08.12.2026 as in
+#        textproc/opensearch217, opensearch-alerting, opensearch-anomaly-detection,
 #        opensearch-asynchronous-search, opensearch-cross-cluster-replication,
 #        opensearch-custom-codecs, opensearch-geospatial,
 #        opensearch-index-management, opensearch-job-scheduler, opensearch-ml
@@ -99,13 +100,17 @@ OPENSEARCH_PLUGINS= \
 		opensearch-asynchronous-search \
 		opensearch-cross-cluster-replication opensearch-custom-codecs \
 		opensearch-geospatial opensearch-index-management \
-		opensearch-job-scheduler opensearch-ml opensearch-notifications \
+		opensearch-job-scheduler opensearch-knn opensearch-ml \
+		opensearch-neural-search opensearch-notifications \
 		opensearch-notifications-core opensearch-observability \
 		opensearch-reports-scheduler opensearch-security-analytics \
 		opensearch-sql
 OPENSEARCH_PLUGINS_OUT= \
-		opensearch-knn opensearch-neural-search \
 		opensearch-performance-analyzer opensearch-security
+
+# the native libraries of opensearch-knn in the bundle, out (above): faiss and
+# nmslib, with the libgomp of GCC, built for Linux
+KNN_NATIVE_LIBS=	libgomp.so.1 libopensearchknn_common.so libopensearchknn_faiss.so libopensearchknn_nmslib.so
 
 # the two jars of opensearch-ml with the native code of its local models, out
 # (above)
@@ -147,6 +152,11 @@ post-patch:
 .for p in ${OPENSEARCH_PLUGINS_OUT}
 	@${RM} -r ${WRKSRC}/plugins/${p} ${WRKSRC}/config/${p} ${WRKSRC}/bin/${p}
 .endfor
+	# opensearch-knn without its native libraries (KNN_NATIVE_LIBS: those of
+	# the bundle, then gone with their directory)
+	@[ "$$(cd ${WRKSRC}/plugins/opensearch-knn/lib && ls | LC_ALL=C ${SORT} | ${TR} '\n' ' ')" = "$$(echo ${KNN_NATIVE_LIBS} | ${TR} ' ' '\n' | LC_ALL=C ${SORT} | ${TR} '\n' ' ')" ] || \
+		{ ${ECHO_MSG} "plugins/opensearch-knn/lib: not the libraries this port takes out: $$(cd ${WRKSRC}/plugins/opensearch-knn/lib && ls | ${TR} '\n' ' ')"; ${FALSE}; }
+	@${RM} -r ${WRKSRC}/plugins/opensearch-knn/lib
 	@${RM} -r ${WRKSRC}/performance-analyzer-rca
 	@[ "$$(cd ${WRKSRC}/plugins && ls | LC_ALL=C ${SORT} | ${TR} '\n' ' ')" = "$$(echo ${OPENSEARCH_PLUGINS} | ${TR} ' ' '\n' | LC_ALL=C ${SORT} | ${TR} '\n' ' ')" ] && \
 		[ "$$(cd ${WRKSRC}/config && ${FIND} . -type f ! -name '*.orig' ! -name '*.bak' | ${SED} 's|^\./||' | LC_ALL=C ${SORT} | ${TR} '\n' ' ')" = "$$(echo ${CONFIG_FILES} ${PLUGINS_CONFIG_FILES} | ${TR} ' ' '\n' | LC_ALL=C ${SORT} | ${TR} '\n' ' ')" ] && \
