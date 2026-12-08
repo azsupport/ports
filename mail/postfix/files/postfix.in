@@ -38,7 +38,27 @@ reload_cmd="${name}_reload"
 pidfile=${postfix_pidfile}
 procname=${postfix_procname}
 
+# postfix_owners: a warning when postfix can change the configuration (it owns
+# the directory or a file of it, or its group or everyone can write one), and
+# when a file of the directory with a password (the configuration of a map of
+# mysql: and the like) is readable by everyone: root:postfix 640, as proxymap,
+# which opens the maps of proxy: as postfix, reads it; it changes no owner itself
+postfix_owners()
+{
+	local _d _w _s _p
+	_d="$(%%PREFIX%%/sbin/postconf -h config_directory 2>/dev/null)"
+	[ -d "${_d}" ] || return 0
+	_w="$(/usr/bin/find -H "${_d}" -maxdepth 1 ! -type l \( -user postfix -o -group postfix -perm -g+w -o -perm -o+w \) -print 2>/dev/null | /usr/bin/sort -u)"
+	_s=""
+	for _p in $(/usr/bin/find -H "${_d}" -maxdepth 1 -type f -name '*.cf' -perm -o+r 2>/dev/null); do
+		/usr/bin/grep -q -i -E '^[[:space:]]*password[[:space:]]*=' "${_p}" && _s="${_s} ${_p}"
+	done
+	[ -z "${_w}" ] || warn "postfix can change the configuration of Postfix, which only root is to change:" ${_w} "- make it root's: chown root" ${_w} "&& chmod go-w" ${_w}
+	[ -z "${_s}" ] || warn "the files of maps with a password are readable by everyone:${_s} - make them root's, read by the group postfix (proxymap, as postfix, opens the maps of proxy:): chown root:postfix${_s} && chmod 640${_s}"
+}
+
 postfix_start() {
+	postfix_owners
 	%%PREFIX%%/sbin/postfix ${postfix_flags} start
 	wait_for_pids $rc_pid
 }

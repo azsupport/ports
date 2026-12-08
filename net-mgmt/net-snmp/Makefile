@@ -18,6 +18,9 @@
 # of the index parsing of the VACM of snmpd, the read past a value formatted with a
 # DISPLAY-HINT in libnetsnmp (the tools), the use after free and the state transition
 # of AgentX.
+# The configuration root's, read by the group of the program (aZ, 08.12.2026
+# 15:41, as textproc/manticore): the package installs none, read by snmpd, which reads it again at a reload after its -u snmpd;
+# the rc script warns when that user can change it, with the commands.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	net-mgmt/net-snmp

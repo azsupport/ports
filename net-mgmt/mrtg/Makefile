@@ -17,6 +17,9 @@
 # link of the user of the daemon) and files/patch-bin_mrtg-RouterUpTime (the options of
 # a target of RouterUpTime dropped); the other fixes of Debian are in the official port
 # (cfgmaker: ubiquiti, the counter value 0 of noHC) or are of its documents and builds.
+# The configuration root's, read by the group of the program (aZ, 08.12.2026
+# 15:41, as textproc/manticore): the package installs none, read by mrtg, which reads it again when it changes;
+# the rc script warns when that user can change it, with the commands.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	mrtg

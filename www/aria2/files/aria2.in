@@ -29,4 +29,22 @@ aria2_group=${aria2_group:-"nobody"}
 required_files=${aria2_config}
 command_args="-D --conf-path=${aria2_config} ${aria2_flags}"
 
+start_precmd="aria2_owners"
+
+# aria2_owners: a warning when ${aria2_user} can change the configuration of aria2 (it
+# owns one of these files or directories, or its group or everyone can write
+# one), with the commands that make them root's, read by the group ${aria2_group};
+# it changes no owner itself
+aria2_owners()
+{
+	local _w _p _dd _ff
+	_w="$(/usr/bin/find -H "${aria2_config}" -maxdepth 0 ! -type l \( -user ${aria2_user} -o -group ${aria2_group} -perm -g+w -o -perm -o+w \) -print 2>/dev/null | /usr/bin/sort -u)"
+	[ -n "${_w}" ] || return 0
+	_dd=""; _ff=""
+	for _p in ${_w}; do
+		if [ -d "${_p}" ]; then _dd="${_dd} ${_p}"; else _ff="${_ff} ${_p}"; fi
+	done
+	warn "${aria2_user} can change the configuration of aria2, which only root is to change:${_dd}${_ff} - make it root's, read by the group ${aria2_group}: chown root:${aria2_group}${_dd}${_ff}${_dd:+ && chmod 750${_dd}}${_ff:+ && chmod 640${_ff}}"
+}
+
 run_rc_command "$1"
