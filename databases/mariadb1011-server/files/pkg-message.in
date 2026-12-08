@@ -30,4 +30,17 @@ the first time you start the MySQL server after an upgrade from an
 earlier version.
 EOM
 }
+{ type: upgrade
+  maximum_version: "10.11.20_26120707"
+  message: <<EOM
+The configuration of the server alone is root's now, read by the group
+mysql (mariadbd runs as mysql): conf.d/server.cnf root:mysql 640 (it was
+root:wheel 644); my.cnf and conf.d/client.cnf, which every user's client
+reads, stay readable by everyone. pkg does not change the owners of a
+configuration installed before; these commands make it so:
+
+chown root:mysql /usr/local/etc/mysql/conf.d/server.cnf
+chmod 640 /usr/local/etc/mysql/conf.d/server.cnf
+EOM
+}
 ]

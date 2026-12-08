@@ -23,4 +23,19 @@ See https://www.rabbitmq.com/docs for install help, and
 https://www.rabbitmq.com/docs/configure for further options.
 EOM
 }
+{ type: upgrade
+  maximum_version: "4.4.1_26120707"
+  message: <<EOM
+The configuration of RabbitMQ is root's now, read by the group rabbitmq:
+etc/rabbitmq root:rabbitmq 1770, where rabbitmq-plugins (as rabbitmq) and
+the node write enabled_plugins, the sticky bit keeping the files of root
+from them, and its other files root:rabbitmq 640 (the directory was
+rabbitmq's); pkg does not change the owners of a configuration installed
+before. A start warns while rabbitmq can change it; these commands make it
+root's (enabled_plugins stays rabbitmq's):
+
+chown root:rabbitmq /usr/local/etc/rabbitmq
+chmod 1770 /usr/local/etc/rabbitmq
+EOM
+}
 ]
