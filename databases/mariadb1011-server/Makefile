@@ -27,6 +27,15 @@
 # test suite (lib/mysql/plugin/test_pam_modules/pam_mariadb_mtr.so) is installed only
 # with INSTALL_MYSQLTESTDIR since 10.11.20 (plugin/auth_pam/testing/CMakeLists.txt),
 # which this port leaves empty, so it is out of the plist.
+# The configuration root's (aZ, 08.12.2026 15:41: «почему бы не делать рута
+# владельцем, а группой юзера программы давать только чтение?», as
+# textproc/manticore): the rc script runs mariadbd-safe, and so mariadbd, as
+# mysql_user (rc.subr), which reads the configuration; the files of the server
+# alone, conf.d/server.cnf.sample and spider.cnf.sample, and so the configuration
+# pkg makes of them, root:mysql 0640 (root:wheel 0644 until then); my.cnf and
+# conf.d/client.cnf of the client package, which every user's client reads,
+# stay root:wheel 0644. pkg changes no configuration installed before: the rc
+# script warns when mysql can change any of it, with the commands.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME?=	mariadb

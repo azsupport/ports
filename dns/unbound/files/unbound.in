@@ -33,6 +33,17 @@
 # A fib can be set for each profile as in
 # unbound_name1_fib=1
 #
+# The configuration is root's, read by the group unbound: unbound.conf of the
+# package root:unbound 640, the directory of the configuration root:unbound
+# 1770; unbound reads it at its start as root and again at a reload (SIGHUP)
+# as unbound, in its chroot. The directory is also where unbound and
+# unbound-anchor (as unbound) write root.key, a new file moved over it, and
+# the pid file, so the group writes it; with the sticky bit it removes or
+# replaces only its own files there, not those of root. A start says, as a
+# warning, when unbound can change the configuration or the directory has
+# no sticky bit, with the commands that make them root's; it changes no owner
+# itself.
+#
 
 . /etc/rc.subr
 
@@ -55,8 +66,23 @@ unbound_startfib()
 	esac
 }
 
+# unbound_owners: a warning when unbound can change its configuration: the
+# configuration (unbound owns it, or its group or everyone can write it), its
+# directory (unbound owns it, everyone can write it, or its group can and the
+# sticky bit is not set), with the commands that make them root's
+unbound_owners()
+{
+	local _d _w _f
+	_d="$(dirname "${unbound_config}")"
+	_w="$(/usr/bin/find -H "${_d}" -maxdepth 0 \( -user unbound -o -perm -o+w -o ! -perm -1000 -perm -g+w \) -print 2>/dev/null)"
+	_f="$(/usr/bin/find -H "${unbound_config}" -maxdepth 0 ! -type l \( -user unbound -o -group unbound -perm -g+w -o -perm -o+w \) -print 2>/dev/null)"
+	[ -n "${_w}${_f}" ] || return 0
+	warn "unbound can change its configuration, which only root is to change:${_w:+ ${_w}}${_f:+ ${_f}} - make it root's, read by the group unbound: ${_w:+chown root:unbound ${_w} && chmod 1770 ${_w}}${_f:+${_w:+ && }chown root:unbound ${_f} && chmod 640 ${_f}}"
+}
+
 start_precmd()
 {
+	unbound_owners
 	unbound_startfib
 
 	echo -n "Obtaining a trust anchor.."

@@ -39,6 +39,16 @@
 # missed every redisAsync* (build runs 44301381623 and 44307117115, 18.11.2026).
 # MAKE=gmake for the lto-wrapper of GCC: it runs the parallel part of the link
 # (LTRANS) by $MAKE, else by make, which is BSD make here.
+# The configuration root's, read by the group of Redis (aZ, 08.12.2026 15:41:
+# «почему бы не делать рута владельцем, а группой юзера программы давать только
+# чтение?», as textproc/manticore): redis.conf.sample and redis-session.conf.sample,
+# and so the configuration pkg makes of them, root:redis 0640 (root:wheel 0644
+# until then); Redis reads it as redis at its start (the rc script runs it as
+# redis_user), and CONFIG REWRITE cannot write it. sentinel.conf stays
+# redis:redis, as the official port has it: Sentinel writes its state into its
+# configuration (and the rc script sentinel refuses another owner). pkg changes
+# no configuration installed before: the rc script warns when redis can change
+# it, with the commands.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	redis
