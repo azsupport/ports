@@ -1,0 +1,118 @@
+# security/openssl of azsupport/ports: OpenSSL 3.5, the long-term support branch (upstream support to
+# 08.04.2030), to take the place of the OpenSSL of the base system in the packages of this tree (aZ,
+# 12.12.2026 18:32: a port of its own, not inside the libraries of azsupport, and everything of ours that
+# needs SSL linked to it instead of the base). No port of this tree takes it yet (DEFAULT_VERSIONS ssl=base
+# of tools/make.conf.in): the switch is a step of its own. Why: certificate compression (RFC 8879), which
+# the OpenSSL 3.5.9 of the base system of FreeBSD 15.1 cannot do (built without zlib, brotli and zstd:
+# OPENSSL_NO_COMP_ALG). The release of the official port, 3.5.10 (the pinned commit; main of 12.12.2026).
+# The choices, measured on FreeBSD 15.1 (ports/research/261212-openssl-port.md of azsupport/azsupport):
+# - the libraries of the official port: libcrypto.so.<N> and libssl.so.<N>, N the OPENSSL_SHLIBVER of
+#   its version.mk (17), the file Mk/Uses/ssl.mk reads for a port built with DEFAULT_VERSIONS ssl=openssl,
+#   and the symbol versions of upstream, OPENSSL_3.0.0 to OPENSSL_3.5.0. Those of the base system are
+#   libcrypto.so.35 and libssl.so.35, whose versions are its own (OPENSSL_1_1_0 to OPENSSL_3_5_0,
+#   secure/lib/libcrypto/Version.map): a process with both (ours, and a library of the base that links
+#   the base one, such as libarchive, libfetch, libradius or a module of PAM) binds every reference to
+#   the library it was linked with;
+# - certificate compression: zlib of the base system, brotli and zstd of azsupport, linked (our ports
+#   link each other's shared libraries, aZ 10.11.2026); OpenSSL offers and prefers brotli, zlib, zstd in
+#   this order (ssl/ssl_lib.c);
+# - the options of the base system (crypto/openssl/BSDmakefile of releng/15.1: no ARIA, EGD, IDEA,
+#   MDC2, SM2, SM3, SM4; ec_nistp_64_gcc_128, KTLS, SCTP), so that what works with the OpenSSL of the
+#   base works with this one; the legacy provider (RC4, which the PHP sites take through the modules
+#   phpXY-openssl-legacy; the official port leaves it out by default); not the engine CAPI (the
+#   CryptoAPI of Windows; Debian: no-capieng);
+# - OPENSSLDIR /etc/ssl, that of the base system: its openssl.cnf and the certificates of certctl(8)
+#   (/etc/ssl/cert.pem, /etc/ssl/certs), as the base OpenSSL reads them; the port installs nothing
+#   there (install_sw);
+# - no static libraries (one OpenSSL, shared), no documentation, no c_rehash (certctl), no tests;
+# - the fix of openSUSE for a NULL read in ocsp_find_signer_sk() (files/); the files of the official
+#   port are for other architectures, for OpenSSL 3.0 or for the documentation, and every other patch
+#   of Debian, Ubuntu, Fedora, RHEL, openSUSE, Alpine, Arch, Gentoo and pkgsrc is in 3.5.10 or not
+#   for this build (db/distro-patches.tsv of azsupport/azsupport).
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+PORTNAME=	openssl
+DISTVERSION=	3.5.10
+PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTEPOCH=	1
+CATEGORIES=	security devel
+MASTER_SITES=	https://github.com/openssl/openssl/releases/download/${DISTNAME}/
+
+MAINTAINER=	github@azsupport.com
+COMMENT=	TLSv1.3 capable SSL and crypto library (of azsupport/ports)
+WWW=		https://www.openssl.org/ \
+		https://github.com/azsupport/ports
+
+LICENSE=	APACHE20
+LICENSE_FILE=	${WRKSRC}/LICENSE.txt
+
+ONLY_FOR_ARCHS=	amd64
+ONLY_FOR_ARCHS_REASON=	the x86-64 levels of azsupport/ports only (the target BSD-x86_64 of OpenSSL)
+
+CONFLICTS_INSTALL=	boringssl libressl libressl-devel openssl[34]?
+
+USES=		cpe perl5
+USE_PERL5=	build
+USE_LDCONFIG=	yes
+
+# brotli and zstd of azsupport (the include directory of the work with their headers alone, the
+# libraries of ${AZSUPPORT_PREFIX}/lib with its run path: Mk/azsupport-libs.mk)
+AZSUPPORT_LIBS=	brotli:libbrotlienc.so zstd:libzstd.so
+.include "${.CURDIR:H:H}/Mk/azsupport-libs.mk"
+
+HAS_CONFIGURE=	yes
+CONFIGURE_SCRIPT=	Configure
+CONFIGURE_ENV=	PERL="${PERL}"
+CONFIGURE_ARGS=	BSD-x86_64 \
+		--libdir=lib \
+		--openssldir=/etc/ssl \
+		--prefix=${PREFIX} \
+		--with-brotli-include=${AZSUPPORT_LIBS_DIR}/include \
+		--with-brotli-lib=${AZSUPPORT_PREFIX}/lib \
+		--with-zstd-include=${AZSUPPORT_LIBS_DIR}/include \
+		--with-zstd-lib=${AZSUPPORT_PREFIX}/lib \
+		disable-aria \
+		disable-capieng \
+		disable-egd \
+		disable-idea \
+		disable-mdc2 \
+		disable-sm2 \
+		disable-sm3 \
+		disable-sm4 \
+		enable-brotli \
+		enable-ec_nistp_64_gcc_128 \
+		enable-ktls \
+		enable-sctp \
+		enable-zstd \
+		no-docs \
+		no-tests \
+		shared \
+		zlib
+
+MAKE_ARGS+=	WHOLE_ARCHIVE_FLAG=--whole-archive CNF_LDFLAGS="${LDFLAGS}"
+MAKE_ENV+=	LIBRPATH="${PREFIX}/lib" GREP_OPTIONS=
+INSTALL_TARGET=	install_sw
+
+# OPENSSL_SHLIBVER: that of the official port at the pinned commit, the one Mk/Uses/ssl.mk asks of
+# security/openssl (${LOCALBASE}/lib/libcrypto.so.<N>) for DEFAULT_VERSIONS ssl=openssl
+.include "${PORTSDIR:U/usr/ports}/security/openssl/version.mk"
+PLIST_SUB+=	SHLIBVER=${OPENSSL_SHLIBVER}
+
+PORTSCOUT=	limit:^${DISTVERSION:R:S/./\./g}\.
+
+post-patch:
+	${REINPLACE_CMD} 's|SHLIB_VERSION=3|SHLIB_VERSION=${OPENSSL_SHLIBVER}|' ${WRKSRC}/VERSION.dat
+
+post-configure:
+	(cd ${WRKSRC} && ${PERL} configdata.pm --dump)
+
+post-install:
+	${RM} ${STAGEDIR}${PREFIX}/bin/c_rehash ${STAGEDIR}${PREFIX}/lib/libcrypto.a \
+		${STAGEDIR}${PREFIX}/lib/libssl.a
+	${STRIP_CMD} ${STAGEDIR}${PREFIX}/bin/openssl \
+		${STAGEDIR}${PREFIX}/lib/libcrypto.so.${OPENSSL_SHLIBVER} \
+		${STAGEDIR}${PREFIX}/lib/libssl.so.${OPENSSL_SHLIBVER} \
+		${STAGEDIR}${PREFIX}/lib/engines-${OPENSSL_SHLIBVER}/*.so \
+		${STAGEDIR}${PREFIX}/lib/ossl-modules/legacy.so
+
+.include <bsd.port.mk>
