@@ -21,7 +21,7 @@
 #   work), not ${LOCALBASE}/include and ${LOCALBASE}/lib of USES=readline and NLS:
 #   no other package of the build machine gets into a module;
 # - after the install: libpython and the modules link the libraries of azsupport by their
-#   run path, _decimal libmpdec, _ssl and _hashlib the OpenSSL of the base system;
+#   run path, _decimal libmpdec, _ssl and _hashlib the OpenSSL of security/openssl of this tree;
 # - the C compiled by clang 23 of devel/llvm23 (Mk/bsd.overlay.mk: the compiler of the
 #   ports GCC does not build; a build dependency only), with ThinLTO (LTO: configure
 #   takes the flags of LTO for a compiler with clang or gcc in its name), aZ 27.11.2026
@@ -116,8 +116,12 @@ CONFIGURE_ENV+=		ac_cv_prog_cc_g=no
 CONFIGURE_ENV+=		LLVM_AR=${LOCALBASE}/bin/llvm-ar${AZSUPPORT_CLANG}
 # azsupport and the base system: the include directory and the libraries of azsupport (expat.h
 # and -lexpat of --with-system-expat, libintl), with their run path; pkg-config
-# (libffi, readline) sees the .pc files of azsupport and of the base system only
+# (libffi, readline) sees the .pc files of azsupport and of the base system only; the OpenSSL
+# of security/openssl of this tree (USES=ssl, DEFAULT_VERSIONS ssl=openssl: aZ, 12.12.2026
+# 18:32) by its directory: --with-openssl (AX_CHECK_OPENSSL of configure takes that one and no
+# pkg-config, which would give the openssl.pc of the base system)
 CONFIGURE_ENV+=		PKG_CONFIG_LIBDIR=${AZSUPPORT_PREFIX}/lib/pkgconfig:/usr/libdata/pkgconfig
+CONFIGURE_ARGS+=	--with-openssl=${OPENSSLBASE}
 CPPFLAGS+=		-I${AZSUPPORT_PREFIX}/include
 LDFLAGS+=		-L${AZSUPPORT_PREFIX}/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib
 
@@ -276,7 +280,7 @@ post-install:
 	${INSTALL_DATA} ${WRKSRC}/Tools/gdb/libpython.py \
 		${STAGEDIR}${PREFIX}/lib/libpython${PYTHON_VER}${ABIFLAGS}.so.1.0-gdb.py
 # the libraries of azsupport by the run path of libpython and of the modules, libmpdec of
-# math/mpdecimal, the OpenSSL of the base system
+# math/mpdecimal, the OpenSSL of security/openssl of this tree
 	@${READELF} -d ${STAGEDIR}${PREFIX}/lib/libpython${PYTHON_VER}${ABIFLAGS}.so.1.0 | \
 		${GREP} -E -q '(RUNPATH|RPATH).*${AZSUPPORT_PREFIX}/lib' || \
 		{ ${ECHO_MSG} "libpython${PYTHON_VER}${ABIFLAGS}.so.1.0 has no run path ${AZSUPPORT_PREFIX}/lib"; ${FALSE}; }

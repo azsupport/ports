@@ -5,8 +5,8 @@
 # the jemalloc of Redis (deps/jemalloc), which its active defragmentation needs
 # (aZ, 15.11.2026: «jemalloc врубаем по умолчанию»), and without TLS, which the
 # official one has on (as databases/memcached of this tree); redis82-openssl
-# (PKGNAMESUFFIX 82-openssl, the same files) has it, on the OpenSSL of the base
-# system. No library of the ports: Redis bundles hiredis, linenoise, lua, fpconv,
+# (PKGNAMESUFFIX 82-openssl, the same files) has it, on the OpenSSL of security/openssl
+# of this tree. No library of the ports: Redis bundles hiredis, linenoise, lua, fpconv,
 # hdr_histogram and jemalloc (deps/). The configurations of aZ for Redis 8.2 in the
 # place of the redis.conf of Redis (aZ, 15.11.2026: «Составь из трёх конфигов
 # идеальный конфиг», «кеш по умолчанию не сохранять»): files/redis.conf, the main
@@ -113,6 +113,10 @@ TLS_DESC=	Use TLS (openssl req.)
 JEMALLOC_MAKE_ENV=	USE_JEMALLOC=yes
 TLS_USES=		ssl
 TLS_MAKE_ENV=		BUILD_TLS=yes
+# the OpenSSL of security/openssl of this tree (DEFAULT_VERSIONS ssl=openssl: aZ, 12.12.2026
+# 18:32): the Makefile of redis takes -lssl -lcrypto, found by these flags
+TLS_CFLAGS=		-I${OPENSSLINC}
+TLS_LDFLAGS=		-L${OPENSSLLIB}
 
 BIN_FILES=	redis-benchmark redis-check-aof redis-check-rdb redis-cli \
 		redis-sentinel redis-server

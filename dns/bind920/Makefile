@@ -76,10 +76,14 @@ CONFIGURE_ARGS=	--enable-dnsrps \
 # headers alone in directories of the work (pre-configure: the include directory
 # of azsupport has others, GNU iconv.h among them; the code includes <editline/readline.h>,
 # the base system has edit/readline/readline.h), -L of azsupport, which has no other
-# library BIND links; pkg-config only the base system (OpenSSL, zlib), so that
-# nothing of /usr/local is taken (lmdb, libxml2, json-c, libmaxminddb: by their
-# options below)
+# library BIND links; pkg-config only the base system (zlib), so that nothing of /usr/local
+# is taken (lmdb, libxml2, json-c, libmaxminddb: by their options below); the OpenSSL of
+# security/openssl of this tree (DEFAULT_VERSIONS ssl=openssl: aZ, 12.12.2026 18:32) by
+# OPENSSL_CFLAGS and OPENSSL_LIBS, which the PKG_CHECK_MODULES of configure takes before
+# pkg-config (that would give the OpenSSL of the base system)
 CONFIGURE_ENV=	PKG_CONFIG_LIBDIR=/usr/libdata/pkgconfig \
+		OPENSSL_CFLAGS="-I${OPENSSLINC}" \
+		OPENSSL_LIBS="-L${OPENSSLLIB} -lssl -lcrypto" \
 		LIBUV_CFLAGS="-I${WRKDIR}/azsupport/include" \
 		LIBUV_LIBS="-L${AZSUPPORT_PREFIX}/lib -luv" \
 		LIBURCU_CFLAGS="-I${WRKDIR}/azsupport/include" \

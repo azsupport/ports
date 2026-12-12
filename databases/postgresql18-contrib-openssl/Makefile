@@ -1,5 +1,5 @@
 # databases/postgresql18-contrib-openssl: the contrib modules of PostgreSQL 18 of
-# azsupport/ports with the OpenSSL of the base system: pgcrypto and sslinfo too
+# azsupport/ports with the OpenSSL of security/openssl of this tree: pgcrypto and sslinfo too
 # (databases/postgresql18-contrib: the rest); with the client
 # postgresql18-client-openssl; one of the two.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)

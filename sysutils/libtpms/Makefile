@@ -2,7 +2,7 @@
 # freebsd-ports 3c9affb17b35, pkg-descr, pkg-plist and distinfo): libtpms, the emulated
 # TPM of the option TPM of emulators/virtualbox72 (aZ, 26.11.2026 13:09: «Делаем
 # его самодостаточным — лишние зависимости убираем, нужные собираем у нас.»), on the
-# OpenSSL of the base system (USES=ssl, ssl=base of tools/make.conf.in). 0.10.3 ahead of
+# OpenSSL of security/openssl of this tree (USES=ssl, ssl=openssl of tools/make.conf.in). 0.10.3 ahead of
 # the pin of tools/build.sh, which has 0.10.2: a release of the version we have that
 # fixes vulnerabilities (the rule of aZ of 04.11.2026), in what a guest sends to its TPM
 # and what the TPM state loads: CVE-2026-85769 (a read past the buffer of the state

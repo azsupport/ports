@@ -97,7 +97,7 @@ LIB_DEPENDS=	libcairo.so:graphics/cairo \
 RUN_DEPENDS=	dejavu>0:x11-fonts/dejavu \
 		node24>=24.15:www/node24
 
-USES=		cargo compiler:c++20-lang gmake pkgconfig python:build tar:bzip2
+USES=		cargo compiler:c++20-lang gmake pkgconfig python:build ssl tar:bzip2
 USE_GITHUB=	nodefault
 GH_TUPLE=	meteor:node-source-map-support:81bce1f99625e62af73338f63afcf2b44c6cfa5e:sms \
 		evanw:esbuild:v0.28.1:esb1 \
@@ -216,9 +216,9 @@ RC_NODE_GYP=	${LOCALBASE}/lib/node_modules/npm/node_modules/node-gyp/bin/node-gy
 RC_ENV=		HOME=${WRKDIR} \
 		CC="${CC}" \
 		CXX="${CXX}" \
-		CFLAGS="${CFLAGS} -flto=thin -idirafter ${AZSUPPORT_PREFIX}/include" \
-		CXXFLAGS="${CXXFLAGS} -flto=thin -idirafter ${AZSUPPORT_PREFIX}/include" \
-		LDFLAGS="${LDFLAGS} -flto=thin" \
+		CFLAGS="${CFLAGS} -flto=thin -I${WRKDIR}/rc-ssl/include -idirafter ${AZSUPPORT_PREFIX}/include" \
+		CXXFLAGS="${CXXFLAGS} -flto=thin -I${WRKDIR}/rc-ssl/include -idirafter ${AZSUPPORT_PREFIX}/include" \
+		LDFLAGS="${LDFLAGS} -flto=thin -L${OPENSSLLIB}" \
 		AR=llvm-ar \
 		RANLIB=llvm-ranlib \
 		MAKE=${GMAKE} \
@@ -363,6 +363,12 @@ post-patch:
 		${ECHO_MSG} "@napi-rs/pinyin: a mimalloc of Cargo.toml without local_dynamic_tls"; exit 1; fi
 
 do-build:
+# the headers of the OpenSSL of security/openssl of this tree alone (USES=ssl, DEFAULT_VERSIONS
+# ssl=openssl: aZ, 12.12.2026 18:32) before /usr/include, whose OpenSSL the native modules took
+# before (node-gyp gives include/node of node24 only, built with --shared-openssl); its
+# libssl and libcrypto by -L${OPENSSLLIB} (RC_ENV)
+	@${MKDIR} ${WRKDIR}/rc-ssl/include
+	@${LN} -sfh ${OPENSSLINC}/openssl ${WRKDIR}/rc-ssl/include/openssl
 	@${ECHO_MSG} "===>  libsodium ${RC_SODIUM} (static, PIC)"
 	cd ${WRKDIR}/libsodium-${RC_SODIUM} && ${SETENV} ${RC_ENV} ./configure \
 		--prefix=${WRKDIR}/sodium --disable-shared --enable-static --with-pic \

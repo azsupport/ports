@@ -58,7 +58,7 @@ USE_LDCONFIG=	yes
 
 # brotli and zstd of this tree (aZ, 12.12.2026 20:04: ports of their own, not of azsupport, whose
 # libraries are to link this OpenSSL)
-LIB_DEPENDS=	libbrotlienc.so:archivers/brotli \
+LIB_DEPENDS+=	libbrotlienc.so:archivers/brotli \
 		libzstd.so:archivers/zstd
 
 HAS_CONFIGURE=	yes

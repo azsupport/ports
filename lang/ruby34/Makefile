@@ -67,7 +67,10 @@ PIE_UNSAFE=	GCC links libruby and the extensions as programs with -shared -pie
 CPE_VENDOR=	ruby-lang
 CPE_UPDATE=	p0
 
+# --with-openssl-dir: the OpenSSL of security/openssl of this tree for ext/openssl (USES=ssl,
+# DEFAULT_VERSIONS ssl=openssl: aZ, 12.12.2026 18:32; no USES=localbase here)
 CONFIGURE_ARGS=	${RUBY_CONFIGURE_ARGS} \
+		--with-openssl-dir=${OPENSSLBASE} \
 		--disable-rpath \
 		--enable-install-static-library \
 		--enable-pthread \

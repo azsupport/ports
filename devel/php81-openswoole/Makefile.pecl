@@ -31,7 +31,7 @@ USES+=		compiler:c11
 # C++: the base clang, not GCC (Mk/Uses/azgcc.mk)
 AZSUPPORT_GCC=		no
 USE_PHP=	sockets:build mysqlnd:build
-LIB_DEPENDS=	libbrotlienc.so:archivers/brotli
+LIB_DEPENDS+=	libbrotlienc.so:archivers/brotli
 # its configure finds brotli by a link test only (AC_CHECK_LIB) and has no option for its
 # directory: the headers and the library of archivers/brotli by -I and -L of ${LOCALBASE}
 # (brotli/encode.h was not found for 7.4 without the headers; build.yml 42519391339)

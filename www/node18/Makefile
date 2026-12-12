@@ -118,7 +118,7 @@ ONLY_FOR_ARCHS=	aarch64 amd64 armv6 armv7 i386 powerpc64 powerpc64le
 # the libraries of azsupport that node links, with their run path
 AZSUPPORT_NODE_LIBS=	libcares.so libicui18n.so libnghttp2.so libuv.so
 BUILD_DEPENDS=	${AZSUPPORT_NODE_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsupport@}
-LIB_DEPENDS=	libbrotlidec.so:archivers/brotli \
+LIB_DEPENDS+=	libbrotlidec.so:archivers/brotli \
 		libllhttp.so:www/llhttp
 RUN_DEPENDS=	${AZSUPPORT_NODE_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsupport@} \
 		node18-corepack>=0:www/corepack-node18

@@ -1,4 +1,4 @@
-# PECL swoole for PHP 8.1, with the OpenSSL of the base system: the version, archive,
+# PECL swoole for PHP 8.1, with the OpenSSL of security/openssl of this tree: the version, archive,
 # patches and rules of devel/php81-swoole (its Makefile.pecl, distinfo and files/:
 # AZSUPPORT_PECL)
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)

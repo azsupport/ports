@@ -72,11 +72,11 @@ DOVECOT_CVE_PATCHES=	01-CVE-2022-30550 02-CVE-2026-0394-1 03-CVE-2026-0394-2 \
 			48-CVE-2026-52687
 EXTRA_PATCHES=	${DOVECOT_CVE_PATCHES:@p@${FILESDIR}/cve/${p}.patch:-p1@}
 
-# zstd of azsupport, with its run path: its headers and library alone in a directory of the
-# work (the pkg-config check of configure takes ZSTD_CFLAGS and ZSTD_LIBS, the
-# checks of zstd_errors.h and of ZSTD_getErrorCode CPPFLAGS and LDFLAGS)
-BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libzstd.so:azsupport/azsupport
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libzstd.so:azsupport/azsupport
+# zstd of archivers/zstd of this tree (aZ, 12.12.2026 20:04: a port of its own, no longer of
+# azsupport): its headers and library alone in a directory of the work (the pkg-config check
+# of configure takes ZSTD_CFLAGS and ZSTD_LIBS, the checks of zstd_errors.h and of
+# ZSTD_getErrorCode CPPFLAGS and LDFLAGS)
+LIB_DEPENDS+=	libzstd.so:archivers/zstd
 CONFIGURE_ENV=	ZSTD_CFLAGS="-I${WRKDIR}/azsupport" \
 		ZSTD_LIBS="-L${WRKDIR}/azsupport/lib -lzstd"
 
@@ -198,8 +198,8 @@ TEXTCAT_CONFIGURE_WITH=		textcat
 
 pre-configure:
 	@${MKDIR} ${WRKDIR}/azsupport/lib
-	@${LN} -sf ${AZSUPPORT_PREFIX}/include/zstd.h ${AZSUPPORT_PREFIX}/include/zstd_errors.h ${WRKDIR}/azsupport/
-	@${LN} -sf ${AZSUPPORT_PREFIX}/lib/libzstd.so ${WRKDIR}/azsupport/lib/
+	@${LN} -sf ${LOCALBASE}/include/zstd.h ${LOCALBASE}/include/zstd_errors.h ${WRKDIR}/azsupport/
+	@${LN} -sf ${LOCALBASE}/lib/libzstd.so ${WRKDIR}/azsupport/lib/
 
 post-patch:
 	@${REINPLACE_CMD} -e 's,/etc/dovecot,${ETCDIR},g; \

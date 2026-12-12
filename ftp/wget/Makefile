@@ -1,5 +1,5 @@
 # ftp/wget: the wget of azsupport/ports in the place of the official ftp/wget (aZ,
-# 10.11.2026): the official port with IPv6, IRI and the OpenSSL of the base system,
+# 10.11.2026): the official port with IPv6, IRI and the OpenSSL of security/openssl of this tree,
 # IDN (libidn2) and PSL (libpsl) the shared libraries of azsupport (those of curl, with
 # the run path /usr/local/azsupport/lib), and PCRE2 the shared library of devel/pcre2 of
 # this tree: our ports link each other's shared libraries (aZ, 10.11.2026), so that
@@ -43,8 +43,8 @@ GNU_CONFIGURE_MANPREFIX=	${PREFIX}/share
 # libiconv of azsupport), -lidn2 and -lpsl from the -L of azsupport, which has no other library
 # wget links, its run path in LDFLAGS; PCRE2 of devel/pcre2 by hand too: pcre2.h
 # alone in a directory of the work (no other header of /usr/local),
-# libpcre2-8.so by its path (no -L/usr/local/lib for the others); OpenSSL of the
-# base system (--with-libssl-prefix)
+# libpcre2-8.so by its path (no -L/usr/local/lib for the others); OpenSSL of
+# security/openssl of this tree (--with-libssl-prefix)
 CONFIGURE_ARGS=	--with-ssl=openssl \
 		--with-libssl-prefix=${OPENSSLBASE} \
 		--enable-ipv6 \

@@ -10,7 +10,7 @@
 # (its headers alone in a directory of the work), PCRE2 of devel/pcre2, libtlsrpt
 # of mail/libtlsrpt and, in postfix-mysql, the client library of
 # databases/mariadb1011-client (mysql=10.11m of tools/make.conf.in; the official one takes icu, pcre2, libtlsrpt and
-# the MySQL 8.4 client of the ports); the OpenSSL of the base system. No flavors:
+# the MySQL 8.4 client of the ports); the OpenSSL of security/openssl of this tree. No flavors:
 # postfix-mysql is a slave port, as the variants of our other ports.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 

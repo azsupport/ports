@@ -35,7 +35,7 @@
 #   (dlopen, as upstream builds it): zstd, expat (xmlpipe2 of indexer); libcurl (Buddy)
 #   that of our ftp/curl, the libcurl of every package (azsupport has it static only, for PHP);
 #   the client of MariaDB (MySQL sources of indexer) of databases/mariadb1011-client,
-#   loaded the same way; OpenSSL of the base system, shared (HTTPS and SSL of the MySQL
+#   loaded the same way; OpenSSL of security/openssl of this tree, shared (HTTPS and SSL of the MySQL
 #   listener; upstream links the static one); Boost.Context and Boost.Filesystem the
 #   archives of the official devel/boost-libs, at build time, alone in a directory of the
 #   work (as devel/gearmand);
@@ -89,12 +89,11 @@ BUILD_DEPENDS=	${LOCALBASE}/lib/libboost_context.a:devel/boost-libs \
 		bison:devel/bison \
 		${AZSUPPORT_PREFIX}/lib/libexpat.so:azsupport/azsupport \
 		${AZSUPPORT_PREFIX}/lib/libicuuc.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libxxhash.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libzstd.so:azsupport/azsupport
-LIB_DEPENDS=	libcurl.so:ftp/curl
+		${AZSUPPORT_PREFIX}/lib/libxxhash.so:azsupport/azsupport
+LIB_DEPENDS=	libcurl.so:ftp/curl \
+		libzstd.so:archivers/zstd
 RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libexpat.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libicuuc.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libzstd.so:azsupport/azsupport
+		${AZSUPPORT_PREFIX}/lib/libicuuc.so:azsupport/azsupport
 
 USES=		cmake compiler:c++17-lang mysql ssl
 USE_GITHUB=	yes
@@ -196,12 +195,18 @@ pre-configure:
 	@${LN} -sf ${LOCALBASE}/include/boost ${WRKDIR}/deps/include/boost
 	@${LN} -sf ${LOCALBASE}/lib/libboost_context.a ${LOCALBASE}/lib/libboost_filesystem.a \
 		${WRKDIR}/deps/lib/
-.for i in unicode expat.h expat_external.h expat_config.h xxhash.h xxh3.h zstd.h zdict.h zstd_errors.h
+.for i in unicode expat.h expat_external.h expat_config.h xxhash.h xxh3.h
 	@if [ -e ${AZSUPPORT_PREFIX}/include/${i} ]; then ${LN} -sf ${AZSUPPORT_PREFIX}/include/${i} ${WRKDIR}/azsupport/include/${i}; fi
 .endfor
-.for l in libicuuc libicudata libicui18n libexpat libzstd
+.for l in libicuuc libicudata libicui18n libexpat
 	@${LN} -sf ${AZSUPPORT_PREFIX}/lib/${l}.so ${WRKDIR}/azsupport/lib/${l}.so
 .endfor
+# zstd of archivers/zstd of this tree (aZ, 12.12.2026 20:04: a port of its own), loaded by its
+# SONAME (dlopen), found by the hints of ldconfig
+.for i in zstd.h zdict.h zstd_errors.h
+	@${LN} -sf ${LOCALBASE}/include/${i} ${WRKDIR}/azsupport/include/${i}
+.endfor
+	@${LN} -sf ${LOCALBASE}/lib/libzstd.so ${WRKDIR}/azsupport/lib/libzstd.so
 	@${LN} -sf ${LOCALBASE}/include/curl ${WRKDIR}/azsupport/include/curl
 	@${LN} -sf ${LOCALBASE}/lib/libcurl.so ${WRKDIR}/azsupport/lib/libcurl.so
 # xxHash of azsupport for cmake/GetxxHash.cmake (find_package CONFIG): its header only,

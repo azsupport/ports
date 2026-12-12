@@ -1,11 +1,11 @@
 # net/rsync: the rsync of azsupport/ports in the place of the official net/rsync
 # (aZ, 10.11.2026): the official port (its patches, the extra patch of the option
 # FLAGS: the flags of the files, --fileflags; ssh; zlib of the base system; the popt
-# it bundles; its rc.d script, pkg-plist, pkg-descr, pkg-message) with lz4, zstd and
-# xxhash the shared libraries of azsupport, with the run path /usr/local/azsupport/lib (our
-# ports link each other's shared libraries: aZ, 10.11.2026), so that it takes no
-# package but azsupport (the official one takes liblz4, zstd and xxhash), and the
-# OpenSSL of the base system (MD4, MD5). Without ICONV (--iconv: GNU libiconv)
+# it bundles; its rc.d script, pkg-plist, pkg-descr, pkg-message) with lz4 and xxhash the
+# shared libraries of azsupport, with the run path /usr/local/azsupport/lib (our ports link
+# each other's shared libraries: aZ, 10.11.2026), zstd of archivers/zstd of this tree (aZ,
+# 12.12.2026 20:04: a port of its own) and the OpenSSL of security/openssl of this tree
+# (MD4, MD5; USES=ssl, DEFAULT_VERSIONS ssl=openssl: aZ, 12.12.2026 18:32). Without ICONV (--iconv: GNU libiconv)
 # and IDN.
 # rsync 3.5.2 (04.11.2026) ahead of the official port (3.5.1 with the fix of the
 # delta-transfer sender, CVE-2026-119741, which 3.5.2 has): the rest of the fixes of
@@ -40,11 +40,10 @@ LICENSE=	GPLv3+
 LICENSE_FILE=	${WRKSRC}/COPYING
 
 BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/liblz4.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libxxhash.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libzstd.so:azsupport/azsupport
+		${AZSUPPORT_PREFIX}/lib/libxxhash.so:azsupport/azsupport
+LIB_DEPENDS+=	libzstd.so:archivers/zstd
 RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/liblz4.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libxxhash.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libzstd.so:azsupport/azsupport
+		${AZSUPPORT_PREFIX}/lib/libxxhash.so:azsupport/azsupport
 
 USES=		autoreconf:build cpe python shebangfix ssl
 CPE_VENDOR=	samba
@@ -72,9 +71,10 @@ CONFIGURE_ARGS=		--disable-debug \
 INSTALL_TARGET=	install-strip
 
 # the shared tree of azsupport, with its run path (iconv is off, so its GNU iconv.h does
-# not matter); libcrypto is that of the base system
-CPPFLAGS+=	-I${AZSUPPORT_PREFIX}/include
-LDFLAGS+=	-L${AZSUPPORT_PREFIX}/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib
+# not matter), then the OpenSSL of security/openssl and the zstd of archivers/zstd
+# (${OPENSSLINC} and ${OPENSSLLIB} are ${LOCALBASE}/include and ${LOCALBASE}/lib)
+CPPFLAGS+=	-I${AZSUPPORT_PREFIX}/include -I${OPENSSLINC} -I${LOCALBASE}/include
+LDFLAGS+=	-L${AZSUPPORT_PREFIX}/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib -L${OPENSSLLIB} -L${LOCALBASE}/lib
 
 SUB_LIST=	NAME=rsyncd
 EXTRA_PATCHES=	${FILESDIR}/extra-patch-file-flags.diff

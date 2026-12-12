@@ -41,7 +41,7 @@ LICENSE_FILE=	${WRKSRC}/COPYING
 AZSUPPORT_HASH_LIBS=	libidn2 libpsl libssh2
 BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libnghttp2.so:azsupport/azsupport \
 		python3:lang/python3
-LIB_DEPENDS=	libbrotlidec.so:archivers/brotli \
+LIB_DEPENDS+=	libbrotlidec.so:archivers/brotli \
 		libzstd.so:archivers/zstd
 RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libnghttp2.so:azsupport/azsupport
 

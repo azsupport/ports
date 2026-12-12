@@ -3,8 +3,8 @@
 # наши порты ещё»), with the options of aZ (23.11.2026: «да»): IPV6 and the PTHREAD
 # model of threads (the defaults of the official port); without FIPS (the FIPS mode of
 # OpenSSL), LIBWRAP (TCP wrappers: none in his configurations), the FORK and UCONTEXT
-# models, DOCS and EXAMPLES (the make.conf of the builds); the OpenSSL of the base
-# system, its rc.d script stunnel, the user and the group stunnel; no bin/stunnel3.
+# models, DOCS and EXAMPLES (the make.conf of the builds); the OpenSSL of security/openssl
+# of this tree, its rc.d script stunnel, the user and the group stunnel; no bin/stunnel3.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	security/stunnel

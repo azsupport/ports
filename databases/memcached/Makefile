@@ -5,8 +5,8 @@
 # azsupport (the official one takes libevent), without DOCS, DTRACE and SASL (the
 # options of aZ's servers) and
 # without TLS, which the official one has on FreeBSD; databases/memcached-openssl
-# (PKGNAMESUFFIX -openssl, the same files) has it, on the OpenSSL of the base
-# system.
+# (PKGNAMESUFFIX -openssl, the same files) has it, on the OpenSSL of security/openssl
+# of this tree.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	memcached
@@ -72,6 +72,10 @@ SASL_CONFIGURE_ENABLE=	sasl
 .if ${PKGNAMESUFFIX:U} == "-openssl"
 CONFIGURE_ARGS+=	--enable-tls
 USES+=			ssl
+# the OpenSSL of security/openssl of this tree (DEFAULT_VERSIONS ssl=openssl: aZ, 12.12.2026
+# 18:32): configure finds it by the flags only
+CPPFLAGS+=		-I${OPENSSLINC}
+LDFLAGS+=		-L${OPENSSLLIB}
 CONFLICTS_INSTALL=	memcached
 .else
 CONFLICTS_INSTALL=	memcached-openssl

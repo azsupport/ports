@@ -1,5 +1,5 @@
 FTP with OpenSSL: the module ftp of php84-ftp built with FTP over SSL
-(ftp_ssl_connect()) on the OpenSSL of the base system. The same files as
+(ftp_ssl_connect()) on the OpenSSL of security/openssl of this tree. The same files as
 php84-ftp: install one of the two.
 
 The module ftp of PHP 8.4 for php84 of azsupport/ports, which installs

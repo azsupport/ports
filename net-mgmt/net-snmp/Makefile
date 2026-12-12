@@ -1,7 +1,7 @@
 # net-mgmt/net-snmp of azsupport/ports: the official port (Mk/azsupport-official.mk; aZ,
 # 20.11.2026: the tools of Nagios and MRTG, «максимум что я юзать буду так это в нагиосе
 # и мртг», and snmpd not run: «он же демоном у меня не будет, а только как консольная
-# утилита для мртг и нагиоса»), net-snmp 5.9.5.2 on the OpenSSL of the base system and
+# утилита для мртг и нагиоса»), net-snmp 5.9.5.2 on the OpenSSL of security/openssl of this tree and
 # the libpkg of pkg: snmpget, snmpwalk and the others with libnetsnmp; snmpd is in the
 # package, should it be run one day, with MFD_REWRITES on (aZ 19:58: «включи, хуже же не
 # будет, тем более вдруг демона запустить можно»: if-mib, the ifXTable with the 64-bit

@@ -14,8 +14,8 @@
 # outgoing ranges), THREADS and TFOCL, TFOSE (TCP Fast Open, as TCP_FASTOPEN of our
 # dns/bind920) on; off: DNSCRYPT (DNSCrypt to clients, libsodium), DYNLIB (modules of
 # other libraries), EVAPI (the event API of libunbound for programs that embed it),
-# GOST (GOST R 34.10-2001 of DNSSEC, RFC 8624: not to be used; the OpenSSL of the
-# base system has no GOST), and as in the official one DEP-RSA1024, DNSTAP,
+# GOST (GOST R 34.10-2001 of DNSSEC, RFC 8624: not to be used; OpenSSL 3 has no GOST
+# algorithms without the external gost-engine), and as in the official one DEP-RSA1024, DNSTAP,
 # FILTER_AAAA, HIREDIS, MUNIN_PLUGIN, PYTHON, SUBNET; no DNS over HTTPS for clients
 # (nghttp2, always on in the official port); no DOCS and no manual pages (the
 # make.conf of the servers). The rest as the official port: the rc.d

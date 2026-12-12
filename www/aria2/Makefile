@@ -8,7 +8,7 @@
 # shared libraries of azsupport with the run path /usr/local/azsupport/lib (our ports link each
 # other's shared libraries: aZ, 10.11.2026), given to configure by their FOO_CFLAGS
 # and FOO_LIBS (no pkg-config, no other header of azsupport seen); expat, libuv, SQLite and
-# libssh2 of azsupport for the options off; OpenSSL and zlib of the base system (the
+# libssh2 of azsupport for the options off; OpenSSL of security/openssl and the zlib of the base system (the
 # official one takes libxml2 and sqlite3 of the ports). With the fix of openSUSE for
 # IOFile::getLine() (files/patch-src_IOFile.cc; aZ, 16.11.2026).
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)

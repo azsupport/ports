@@ -663,7 +663,7 @@ while read -r p; do
         intl_checks "$@"; intl_done=1
     fi
     # ssh2: the key exchange with the sshd of this machine (the VM has one): libssh2
-    # of azsupport with the OpenSSL of the base system; curl: SCP and SFTP among its
+    # of azsupport with the OpenSSL of security/openssl of this tree; curl: SCP and SFTP among its
     # protocols (libcurl.so.4 of the package curl, with libssh2); the same way as intl
     if [ "$mod" = ssh2 ]; then
         if nc -z -w 5 127.0.0.1 22 2>/dev/null; then

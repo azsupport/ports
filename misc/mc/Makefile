@@ -4,8 +4,8 @@
 # tools/mc-build.sh with the configure lines of files/mc.conf (what is on and off,
 # and why), against the shared libraries of our ports (aZ, 10.11.2026: our ports
 # link each other's shared libraries): GLib of devel/glib20 (mc had a static GLib of
-# its own before 11.11.2026) and libssh2 of azsupport (with the OpenSSL of the base
-# system), with the run path /usr/local/azsupport/lib. So mc needs the packages azsupport and glib
+# its own before 11.11.2026) and libssh2 of azsupport (with the OpenSSL of security/openssl
+# of this tree), with the run path /usr/local/azsupport/lib. So mc needs the packages azsupport and glib
 # (with pcre2) at run time (the official one needs glib with Python, libssh2,
 # gettext-runtime, libiconv, pcre2, libffi, zip, Perl and Python) and libraries of
 # the base system (libutil, libz, libcrypto; libtinfow through S-Lang), with the S-Lang

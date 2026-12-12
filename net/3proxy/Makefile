@@ -37,7 +37,7 @@
 # PCRE2 the shared library of devel/pcre2 of this tree, PAM (PamAuth) of the base
 # system; without TLS (the TLS servers and clients and the MITM inside 3proxy since
 # 0.9.7), as the official port: net/3proxy-openssl (PKGNAMESUFFIX -openssl, the same
-# files) has it, on the OpenSSL of the base system (aZ, 11.11.2026); no ODBC, no LDAP
+# files) has it, on the OpenSSL of security/openssl of this tree (aZ, 11.11.2026); no ODBC, no LDAP
 # plugin. Not the install of CMake: it puts files in /opt, an rc.d script and a
 # config directory of its own. Built with it on Linux: users with CL, CR ($1$, $3$)
 # and NT passwords and a pcre rule without an ACL; on a keep-alive connection a
@@ -72,7 +72,8 @@ CMAKE_ARGS=	-D3PROXY_BINARY_PREFIX= \
 
 # TLS only in 3proxy-openssl
 .if ${PKGNAMESUFFIX:U} == "-openssl"
-CMAKE_ARGS+=	-D3PROXY_USE_OPENSSL=ON
+CMAKE_ARGS+=	-D3PROXY_USE_OPENSSL=ON \
+		-DOPENSSL_ROOT_DIR=${OPENSSLBASE}
 USES+=		ssl
 CONFLICTS_INSTALL=	3proxy
 .else

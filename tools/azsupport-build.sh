@@ -731,7 +731,7 @@ s_libffi() {
     (case "$CC" in *gcc[0-9]*) ;; *) LDFLAGS="$LDFLAGS -Wl,--undefined-version"; export LDFLAGS ;; esac
         at_so "$1" --disable-multi-os-directory --disable-docs)
 }
-# libevent: as the static one (b_libevent), with the OpenSSL of the base system
+# libevent: as the static one (b_libevent), with the OpenSSL of security/openssl of this tree
 # (libevent_openssl), for databases/memcached
 # libevent_openssl: the OpenSSL of security/openssl by its pkg-config (ports_so), out of its .pc
 s_libevent() {
@@ -1492,7 +1492,8 @@ manifest() {
         echo "The shared tree $S (lib/, include/, lib/pkgconfig/, bin/pkg-config and the *-config"
         echo "scripts), for the PHP modules of pkg mode: the libraries of the kind shared above, built"
         echo "from the same patched sources with the same options, with the run path $S/lib and the"
-        echo "OpenSSL of the base system (libcurl, libzip); built with the base clang, but ${gcc_so:-none} with"
+        echo "OpenSSL of security/openssl (libssh2, libzip, libevent_openssl; the static tree: that of the base system)"
+        echo "and the libzstd of archivers/zstd (libzip); built with the base clang, but ${gcc_so:-none} with"
         echo "GCC of the packages (tools/lib-bench.sh: at least 2% faster with it); SONAME, DT_NEEDED,"
         echo "run path and compiler of each:"
         sed 's/^/    /' "$res/shared.txt" 2>/dev/null

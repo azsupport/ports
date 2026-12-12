@@ -37,7 +37,7 @@ USES+=		compiler:c11
 # C++: the base clang, not GCC (Mk/Uses/azgcc.mk)
 AZSUPPORT_GCC=		no
 USE_PHP=	hash:build pcre mysqlnd:build
-LIB_DEPENDS=	libbrotlienc.so:archivers/brotli
+LIB_DEPENDS+=	libbrotlienc.so:archivers/brotli
 
 CONFIGURE_ARGS+=	--enable-swoole \
 			--enable-mysqlnd \

@@ -6,7 +6,7 @@
 # component installs (CONFLICTS_INSTALL):
 #   postgresql18-server, -client, -contrib            without OpenSSL;
 #   postgresql18-server-openssl, -client-openssl,
-#   postgresql18-contrib-openssl                      with the OpenSSL of the base system
+#   postgresql18-contrib-openssl                      with the OpenSSL of security/openssl of this tree
 # (aZ: «ssl в отдельный порт -openssl и для клиента и сервера»; the contrib modules
 # likewise, aZ 16.11.2026: «contrib и contrib-openssl»: pgcrypto and sslinfo only in
 # contrib-openssl). The server and the contrib modules of a chain take the client of
@@ -20,10 +20,12 @@
 # off as everywhere (tools/make.conf.in), OPTIMIZED_CFLAGS on (-O3 -funroll-loops, as
 # the make.conf of his servers), the time zones of the base system (TZDATA off), the
 # man pages of the client off (MANPAGES, as everywhere: no docbook to build them).
-# The libraries of azsupport (ICU, lz4, zstd, libxml2, libxslt) with the run path
-# /usr/local/azsupport/lib, alone in a directory of the work with .pc files of their own (as
+# The libraries of azsupport (ICU, lz4, libxml2, libxslt) with the run path
+# /usr/local/azsupport/lib, and zstd of archivers/zstd of this tree (aZ, 12.12.2026 20:04: a
+# port of its own), alone in a directory of the work with .pc files of their own (as
 # mail/postfix: no other header or library of /usr/local/azsupport); libedit of the base
-# system for psql.
+# system for psql; the OpenSSL of security/openssl of this tree (USES=ssl, DEFAULT_VERSIONS
+# ssl=openssl: aZ, 12.12.2026 18:32), by the -I and -L of ${LOCALBASE}.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME?=	postgresql
@@ -70,8 +72,8 @@ PG_USER?=	postgres
 PG_GROUP?=	postgres
 PG_UID?=	770
 
-# the libraries of azsupport of the component (AZSUPPORT_PG_LIBS: icu lz4 zstd xml2 xslt), alone in
-# ${WRKDIR}/azsupport (pre-configure), with the run path of azsupport
+# the libraries of azsupport (and zstd of archivers/zstd) of the component (AZSUPPORT_PG_LIBS: icu lz4
+# zstd xml2 xslt), alone in ${WRKDIR}/azsupport (pre-configure), with the run path of azsupport
 LDFLAGS+=	-L${WRKDIR}/azsupport/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib -L${LOCALBASE}/lib
 INCLUDES+=	-I${WRKDIR}/azsupport/include -I${WRKDIR}/azsupport/include/libxml2 -I${LOCALBASE}/include
 CONFIGURE_ARGS+=--with-libraries=${PREFIX}/lib \
@@ -188,8 +190,7 @@ OPTIONS_DEFINE+=	ZSTD
 OPTIONS_DEFAULT+=	ZSTD
 ZSTD_DESC=		Build with ZSTD compression support
 ZSTD_CONFIGURE_WITH=	zstd
-ZSTD_BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libzstd.so:azsupport/azsupport
-ZSTD_RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libzstd.so:azsupport/azsupport
+ZSTD_LIB_DEPENDS=	libzstd.so:archivers/zstd
 USES+=			pkgconfig
 .endif
 
@@ -239,20 +240,21 @@ INSTALL_DIRS+=		src/backend/jit/llvm
 pre-configure:
 	@${MKDIR} ${WRKDIR}/azsupport/include ${WRKDIR}/azsupport/lib ${WRKDIR}/azsupport/pc
 	@for l in ${AZSUPPORT_PG_LIBS:O:u}; do \
+	    src=${AZSUPPORT_PREFIX}; pcd=${AZSUPPORT_PREFIX}/lib/pkgconfig; \
 	    case $$l in \
 	    icu) pc="icu-uc:-licuuc,-licudata icu-i18n:-licui18n"; \
 		libs="libicuuc libicui18n libicudata"; incs="unicode" ;; \
 	    lz4) pc="liblz4:-llz4"; libs="liblz4"; incs="lz4.h lz4hc.h lz4frame.h" ;; \
-	    zstd) pc="libzstd:-lzstd"; libs="libzstd"; incs="zstd.h zdict.h zstd_errors.h" ;; \
+	    zstd) pc="libzstd:-lzstd"; libs="libzstd"; incs="zstd.h zdict.h zstd_errors.h"; src=${LOCALBASE}; pcd=${LOCALBASE}/libdata/pkgconfig ;; \
 	    xml2) pc="libxml-2.0:-lxml2"; libs="libxml2"; incs="libxml2" ;; \
 	    xslt) pc=""; libs="libxslt libexslt"; incs="libxslt libexslt" ;; \
 	    *) ${ECHO_MSG} "AZSUPPORT_PG_LIBS: unknown $$l"; exit 1 ;; \
 	    esac; \
-	    for i in $$incs; do ${LN} -sf ${AZSUPPORT_PREFIX}/include/$$i ${WRKDIR}/azsupport/include/$$i; done; \
-	    for f in $$libs; do ${LN} -sf ${AZSUPPORT_PREFIX}/lib/$$f.so ${WRKDIR}/azsupport/lib/$$f.so; done; \
+	    for i in $$incs; do ${LN} -sf $$src/include/$$i ${WRKDIR}/azsupport/include/$$i; done; \
+	    for f in $$libs; do ${LN} -sf $$src/lib/$$f.so ${WRKDIR}/azsupport/lib/$$f.so; done; \
 	    for p in $$pc; do n=$${p%%:*}; L=$$(${ECHO_CMD} "$${p#*:}" | ${TR} , ' '); \
-		v=$$(${SED} -n 's/^Version: *//p' ${AZSUPPORT_PREFIX}/lib/pkgconfig/$$n.pc); \
-		[ -n "$$v" ] || { ${ECHO_MSG} "no ${AZSUPPORT_PREFIX}/lib/pkgconfig/$$n.pc"; exit 1; }; \
+		v=$$(${SED} -n 's/^Version: *//p' $$pcd/$$n.pc); \
+		[ -n "$$v" ] || { ${ECHO_MSG} "no $$pcd/$$n.pc"; exit 1; }; \
 		r=""; [ $$n = icu-i18n ] && r="Requires: icu-uc"; \
 		c="-I${WRKDIR}/azsupport/include"; [ $$n = libxml-2.0 ] && c="$$c -I${WRKDIR}/azsupport/include/libxml2"; \
 		${PRINTF} 'Name: %s\nDescription: %s of azsupport\nVersion: %s\n%s\nCflags: %s\nLibs: -L${WRKDIR}/azsupport/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib %s\n' \

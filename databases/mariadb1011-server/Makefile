@@ -6,9 +6,11 @@
 # Snappy, ColumnStore, Mroonga, OQGraph, RocksDB, S3, SphinxSE, Spider, ZeroMQ,
 # MsgPack and the docs; the client without GSSAPI. The libraries of our ports, as
 # shared ones (aZ, 10.11.2026: our ports link each other's shared libraries): PCRE2
-# of devel/pcre2, lz4 (the compression provider provider_lz4) and zstd (that of the
-# client library) of azsupport with the run path /usr/local/azsupport/lib, fmt of azsupport
-# (header-only); of the base system: OpenSSL, zlib (MariaDB would take its own
+# of devel/pcre2, lz4 (the compression provider provider_lz4) of azsupport with the run path
+# /usr/local/azsupport/lib, zstd (that of the client library) of archivers/zstd and the
+# OpenSSL of security/openssl (USES=ssl, DEFAULT_VERSIONS ssl=openssl; aZ, 12.12.2026: ports
+# of their own, everything of ours that needs SSL on it), fmt of azsupport
+# (header-only); of the base system: zlib (MariaDB would take its own
 # copy: WITH_ZLIB=system), libedit (the line editing of the client), ncurses,
 # libwrap, PAM, bzip2 and lzma (their providers). The official one takes libfmt,
 # liblz4, pcre2, zstd, libedit, libiconv and readline (the client) of the ports. Their
@@ -57,14 +59,13 @@ LICENSE_FILE=	${WRKSRC}/COPYING
 
 #EXPIRATION_DATE=	2028-02-01
 
-# fmt (its headers), lz4 and zstd of azsupport, to build and to run (no ldconfig hints for
-# /usr/local/azsupport/lib: by a file); PCRE2 of devel/pcre2
+# fmt (its headers) and lz4 of azsupport, to build and to run (no ldconfig hints for
+# /usr/local/azsupport/lib: by a file); PCRE2 of devel/pcre2, zstd of archivers/zstd
 BUILD_DEPENDS+=	${AZSUPPORT_PREFIX}/lib/libfmt.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/liblz4.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libzstd.so:azsupport/azsupport
-RUN_DEPENDS+=	${AZSUPPORT_PREFIX}/lib/liblz4.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libzstd.so:azsupport/azsupport
-LIB_DEPENDS+=	libpcre2-8.so:devel/pcre2
+		${AZSUPPORT_PREFIX}/lib/liblz4.so:azsupport/azsupport
+RUN_DEPENDS+=	${AZSUPPORT_PREFIX}/lib/liblz4.so:azsupport/azsupport
+LIB_DEPENDS+=	libpcre2-8.so:devel/pcre2 \
+		libzstd.so:archivers/zstd
 
 # the run path of the libraries of azsupport (cmake takes LDFLAGS for every link); no
 # -L/usr/local/lib of the official port: cmake/os/FreeBSD.cmake of MariaDB has it
@@ -168,7 +169,7 @@ CMAKE_ARGS+=	-DCMAKE_PREFIX_PATH=${PREFIX} \
 		-DLZ4_INCLUDE_DIRS=${WRKDIR}/azsupport/include \
 		-DLZ4_LIBRARIES=${AZSUPPORT_PREFIX}/lib/liblz4.so \
 		-DZSTD_INCLUDE_DIRS=${WRKDIR}/azsupport/include \
-		-DZSTD_LIBRARIES=${AZSUPPORT_PREFIX}/lib/libzstd.so \
+		-DZSTD_LIBRARIES=${LOCALBASE}/lib/libzstd.so \
 		-DWITH_ZLIB=system \
 		-DLIBEDIT_INCLUDE_DIR=/usr/include/edit/readline \
 		-DLIBEDIT_LIBRARY=/usr/lib/libedit.so \
@@ -307,7 +308,7 @@ post-patch:
 pre-configure:
 	@${MKDIR} ${WRKDIR}/azsupport/include ${WRKDIR}/azsupport/lib ${WRKDIR}/azsupport/pkgconfig
 	@${LN} -sf ${AZSUPPORT_PREFIX}/include/fmt ${AZSUPPORT_PREFIX}/include/lz4.h \
-		${AZSUPPORT_PREFIX}/include/zstd.h ${AZSUPPORT_PREFIX}/include/zstd_errors.h \
+		${LOCALBASE}/include/zstd.h ${LOCALBASE}/include/zstd_errors.h \
 		${LOCALBASE}/include/pcre2.h ${LOCALBASE}/include/pcre2posix.h \
 		${WRKDIR}/azsupport/include/
 	@${LN} -sf ${LOCALBASE}/lib/libpcre2-8.so ${LOCALBASE}/lib/libpcre2-posix.so \

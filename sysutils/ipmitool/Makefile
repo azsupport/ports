@@ -6,7 +6,7 @@
 # readline of "ipmitool shell": that of azsupport (/usr/local/azsupport/lib, our ports link each
 # other's shared libraries: aZ, 10.11.2026), not the package of devel/readline the
 # official USES=readline takes. The open interface of the base system (/dev/ipmi, the
-# ipmi(4) driver), the OpenSSL of the base system; without FREEIPMI (the in-band
+# ipmi(4) driver), the OpenSSL of security/openssl of this tree; without FREEIPMI (the in-band
 # driver of GNU FreeIPMI: ipmi(4) does it) and DOCS (the make.conf of the build). With
 # the fixes of the distributions the official port lacks: CVE-2011-4339, the PID file
 # of ipmievd writable by every user, and a stack buffer overflow of "ipmitool tsol"

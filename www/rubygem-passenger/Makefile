@@ -7,7 +7,7 @@
 #   Apache of aZ runs PHP), the package ruby34-passenger-nginx (aZ, 21.11.2026: the
 #   name with the version first, as php84), not rubygem-passenger-nginx;
 # - no APR (devel/apr1): only the Apache module links it, not the agent; libcurl of
-#   ftp/curl of this tree (the agent), OpenSSL of the base system;
+#   ftp/curl of this tree (the agent), OpenSSL of security/openssl of this tree;
 # - our gems: ruby34-etc, -logger, -rack, -rackup and -rake of this tree, on lang/ruby34;
 # - CFLAGS and LDFLAGS of the framework to rake too, not CXXFLAGS alone: PassengerAgent a
 #   PIE with BIND_NOW (26.11.2026), checked by tools/hardening-check.sh.
@@ -45,6 +45,12 @@ USES=		compiler:c++14-lang cpe gem libtool python:env ssl
 
 CXXFLAGS+=	-I${LOCALBASE}/include/utf8cpp
 USE_CXXSTD=	c++14
+# the OpenSSL of security/openssl of this tree (USES=ssl, DEFAULT_VERSIONS ssl=openssl: aZ,
+# 12.12.2026 18:32): its headers before those of /usr/include and its libraries, by the flags
+# the rake of post-build takes (EXTRA_CFLAGS, EXTRA_CXXFLAGS, EXTRA_LDFLAGS)
+CFLAGS+=	-I${OPENSSLINC}
+CXXFLAGS+=	-I${OPENSSLINC}
+LDFLAGS+=	-L${OPENSSLLIB}
 
 PLIST_FILES=	bin/passenger \
 		bin/passenger-config \

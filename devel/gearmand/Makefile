@@ -2,7 +2,7 @@
 # Gearman 2.2.0 of 18.10.2026 in three packages of one build of the source:
 # - gearmand, the job server (sbin/gearmand, its rc.d script), without TLS, and
 #   devel/gearmand-openssl (PKGNAMESUFFIX -openssl, the same files) with TLS on
-#   the OpenSSL of the base system (aZ, 16.11.2026: two variants, as memcached and
+#   the OpenSSL of security/openssl of this tree (aZ, 16.11.2026: two variants, as memcached and
 #   redis82); one of the two;
 # - devel/libgearman (a slave, PORTNAME libgearman): the client library libgearman
 #   with its headers, and the tools gearman and gearadmin; with TLS (it is used only

@@ -23,7 +23,7 @@
 # devel/pcre2; mc had a static GLib of its own before 11.11.2026), seen through a .pc
 # of its own in the work (AZSUPPORT_WORK/mc/deps: glib-2.0 with the include directories of
 # GLib and libglib-2.0.so alone in a directory, nothing else of /usr/local), and
-# libssh2 of azsupport (with the OpenSSL of the base system, which it was built with), with
+# libssh2 of azsupport (with the OpenSSL of security/openssl of this tree, which it was built with), with
 # the run path /usr/local/azsupport/lib, into the stage AZSUPPORT_STAGEDIR (default
 # AZSUPPORT_WORK/stage/mc) and runs the unit test of upstream for file cloning
 # (tests/lib/vfs/vfs_clone_file.c, with check of devel/check, in a build of its own),
@@ -297,7 +297,7 @@ manifest() {
         echo "freebsd-ports $ports_commit; CFLAGS: $cflags"
         echo "GLib: libglib-2.0.so of devel/glib20 ($(pkgconf --modversion /usr/local/libdata/pkgconfig/glib-2.0.pc 2>/dev/null));"
         echo "libssh2: the shared library of $A/lib (the package azsupport, with that run path), with the"
-        echo "OpenSSL of the base system:"
+        echo "OpenSSL of security/openssl of this tree:"
         awk '$1 == "libssh2" { print "    " $0 }' \
             "$A/share/doc/azsupport/VERSIONS" 2>/dev/null
         echo "S-Lang, the screen of mc: the shared library of $A/lib (the package azsupport):"

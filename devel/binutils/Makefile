@@ -5,9 +5,9 @@
 # and RELRO off (the defaults), no NLS (the official port).
 # Without zstd (the official port: --with-zstd on archivers/zstd, zstd the default
 # compression of the debug sections): our builds have no debug information
-# (tools/debug-check.sh), and on the zstd of azsupport the binutils would need azsupport to
-# run, while azsupport/azsupport builds with lang/gcc16, which runs with the binutils (a
-# cycle, since lang/gcc16 is the compiler of azsupport/azsupport: 40a6951); the debug
+# (tools/debug-check.sh); until 12.12.2026 the zstd was that of azsupport, a cycle (azsupport/azsupport
+# builds with lang/gcc16, which runs with the binutils: 40a6951), and archivers/zstd of this tree
+# since then makes none, but there is nothing to compress; the debug
 # sections it compresses with the zlib of the base system (--with-system-zlib of the
 # official port). After the official Makefile, which sets them: CONFIGURE_ARGS without
 # --with-zstd and --enable-default-compressed-debug-sections-algorithm=zstd and with

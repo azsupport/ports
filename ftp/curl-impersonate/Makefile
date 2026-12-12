@@ -112,7 +112,7 @@ BROKEN_i386=	compilation fails: x86 assembly requires SSE2
 # for /usr/local/azsupport/lib); brotli and zstd of archivers/ of this tree
 AZSUPPORT_CI_LIBS=	libcares.so libidn2.so libpsl.so
 BUILD_DEPENDS=	${AZSUPPORT_CI_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsupport@}
-LIB_DEPENDS=	libbrotlidec.so:archivers/brotli \
+LIB_DEPENDS+=	libbrotlidec.so:archivers/brotli \
 		libzstd.so:archivers/zstd
 RUN_DEPENDS=	${AZSUPPORT_CI_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsupport@}
 
