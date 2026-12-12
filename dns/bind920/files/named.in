@@ -30,9 +30,11 @@
 # warning, what of the configuration named_uid can change, with the commands
 # that make it root's, but where named writes (named-writes.awk on named-checkconf
 # -p: the files of its secondary and dynamic zones and their journals, directory,
-# key-directory, managed-keys-directory); a zone whose file named writes in the
-# directory of named.conf, or where named_uid cannot write, it names with the
-# commands that move it into dynamic/ (secondary/). It changes nothing itself.
+# key-directory, managed-keys-directory, new-zones-directory, the files of the
+# options and of logging named writes); a zone whose file or journal named writes
+# in the directory of named.conf, or where named_uid cannot write, it names with
+# the commands that move it into dynamic/ (secondary/). It changes nothing itself,
+# and a check it cannot make it skips with a warning.
 #
 
 . /etc/rc.subr
@@ -336,25 +338,55 @@ named_can_write()
 	su -m ${named_uid} -c "test -w '$1'" > /dev/null 2>&1
 }
 
+# named_dir_state <directory>: for named_owners, sets _st - conf (the directory
+# of named.conf), ok (named_uid can write it) or no - and adds the directory, as
+# find prints it, to _prune
+named_dir_state()
+{
+	local _rd _pp
+	case "${_seen}" in
+	*" $1=ok "*) _st=ok; return 0 ;;
+	*" $1=conf "*) _st=conf; return 0 ;;
+	*" $1=no "*) _st=no; return 0 ;;
+	esac
+	_rd="$(/bin/realpath "$1" 2>/dev/null)" || _rd="$1"
+	case "${_rd}" in
+	"${_cd}"|"${_cd}"/*) _pp="${_named_confdir}${_rd#"${_cd}"}" ;;
+	*) _pp="$1" ;;
+	esac
+	_prune="${_prune} ${_pp}"
+	if [ "${_rd}" = "${_cd}" ]; then
+		_st=conf
+	elif named_can_write "$1"; then
+		_st=ok
+	else
+		_st=no
+	fi
+	_seen="${_seen}$1=${_st} "
+}
+
 # named_owners: the warnings of a start on the configuration of named, which named
 # reads at its start as root and again at a reload (rndc reload) as named_uid; it
 # changes nothing. Where named writes comes from the configuration
 # (named-checkconf -p, in the chroot when there is one, and %%DATADIR%%/named-writes.awk):
 # - a zone whose file named writes (secondary, or dynamic: update-policy,
-#   allow-update, inline-signing, dnssec-policy), with the journal beside it, in the
+#   allow-update, inline-signing, dnssec-policy), with its journal, in the
 #   directory of named.conf, which is to be root's and read by the group alone, or
 #   in a directory named_uid cannot write: the commands that move it into dynamic/
 #   (secondary/ for a secondary zone) and its file in named.conf;
-# - directory, key-directory, managed-keys-directory in the directory of named.conf
-#   or where named_uid cannot write: point it to working/;
+# - directory, key-directory, managed-keys-directory, new-zones-directory in the
+#   directory of named.conf or where named_uid cannot write, and a file named
+#   writes (pid-file, dump-file, statistics-file, a channel of logging...) in the
+#   directory of named.conf: point it to working/;
 # - what of the rest of the configuration named_uid can change: the commands that
 #   make it root's, read by its group; never a directory named writes (dynamic/,
 #   secondary/, working/ and those of the configuration), and nothing while named
 #   writes in the directory of named.conf.
-# A configuration named-checkconf -p does not print skips the check, with a warning.
+# When named-checkconf -p fails or prints what is not read, the check is skipped
+# with a warning, and the start goes on as without it.
 named_owners()
 {
-	local _g _cf _out="" _t _k _v _z _f _j _hf _hd _hj _cd _rd _pp _st _why _dest _cdest _x _mv _ch _jn _seen _prune _n _more _w _p _dd _ff
+	local _g _cf _out _t _k _v _z _f _j _hf _hj _hd _hx _cd _st _sf _why _dest _cdest _x _mv _ch _jn _seen _prune _n _more _w _p _dd _ff
 	_g="$(id -gn ${named_uid} 2>/dev/null)"
 	[ -n "${_g}" ] && [ "${named_uid}" != root ] || return 0
 	if [ ! -r %%DATADIR%%/named-writes.awk ]; then
@@ -362,10 +394,11 @@ named_owners()
 		return 0
 	fi
 	if [ -n "${named_chrootdir}" ]; then
-		_cf="$(${_named_program_root}/bin/named-checkconf -t ${named_chrootdir} -p ${named_conf} 2>/dev/null)"
+		_cf="$(${_named_program_root}/bin/named-checkconf -t ${named_chrootdir} -p ${named_conf} 2>/dev/null)" || _cf=""
 	else
-		_cf="$(${_named_program_root}/bin/named-checkconf -p ${named_conf} 2>/dev/null)"
+		_cf="$(${_named_program_root}/bin/named-checkconf -p ${named_conf} 2>/dev/null)" || _cf=""
 	fi
+	_out=""
 	[ -z "${_cf}" ] ||
 	    _out="$(printf '%s\n' "${_cf}" | /usr/bin/awk -f %%DATADIR%%/named-writes.awk 2>/dev/null)"
 	_cf=""
@@ -378,42 +411,26 @@ named_owners()
 	_seen=" "; _prune=""; _n=0; _more=""
 	while IFS='	' read -r _t _k _v _z _f _j; do
 		case "${_t}" in
-		dir)	_hd="${named_chrootdir}${_v}" ;;
-		zone)	_hf="${named_chrootdir}${_f}"; _hj="${named_chrootdir}${_j}"
-			_hd="${_hf%/*}"; [ -n "${_hd}" ] || _hd=/ ;;
+		dir)	named_dir_state "${named_chrootdir}${_v}"
+			case "${_st}" in
+			conf) warn "named writes into ${_v} (${_k} of ${named_conf}), the directory of named.conf, which only root is to write: point it to ${_named_confdirroot}/working, which is ${named_uid}'s" ;;
+			no) warn "named writes into ${_v} (${_k} of ${named_conf}), and ${named_uid} cannot write it: point it to ${_named_confdirroot}/working, which is ${named_uid}'s" ;;
+			esac
+			continue ;;
+		file)	_hd="${named_chrootdir}${_v}"; _hd="${_hd%/*}"
+			named_dir_state "${_hd:-/}"
+			[ "${_st}" != conf ] ||
+			    warn "named writes ${_v} (${_k} of ${named_conf}) in the directory of named.conf, which only root is to write: point it to ${_named_confdirroot}/working/${_v##*/}, which is ${named_uid}'s"
+			continue ;;
+		zone)	;;
 		*)	continue ;;
 		esac
-		# the directory: the directory of named.conf (conf), one named_uid
-		# cannot write (no) or one it can (ok); its path as find prints it
-		case "${_seen}" in
-		*" ${_hd}=ok "*) _st=ok ;;
-		*" ${_hd}=conf "*) _st=conf ;;
-		*" ${_hd}=no "*) _st=no ;;
-		*)	_rd="$(/bin/realpath "${_hd}" 2>/dev/null)" || _rd="${_hd}"
-			case "${_rd}" in
-			"${_cd}"|"${_cd}"/*) _pp="${_named_confdir}${_rd#"${_cd}"}" ;;
-			*) _pp="${_hd}" ;;
-			esac
-			_prune="${_prune} ${_pp}"
-			if [ "${_rd}" = "${_cd}" ]; then
-				_st=conf
-			elif named_can_write "${_hd}"; then
-				_st=ok
-			else
-				_st=no
-			fi
-			_seen="${_seen}${_hd}=${_st} " ;;
-		esac
-		if [ "${_t}" = dir ]; then
-			case "${_st}" in
-			conf) warn "named writes into ${_v} (${_k} of ${named_conf}), the directory of named.conf, which only root is to write: point ${_k} to ${_named_confdirroot}/working, which is ${named_uid}'s" ;;
-			no) warn "named writes into ${_v} (${_k} of ${named_conf}), and ${named_uid} cannot write it: point ${_k} to ${_named_confdirroot}/working, which is ${named_uid}'s" ;;
-			esac
-			continue
-		fi
-		_x="${_hj%/*}"
-		case " ${_prune} " in *" ${_x} "*) ;; *) _prune="${_prune} ${_x}" ;; esac
-		[ "${_st}" != ok ] || continue
+		_hf="${named_chrootdir}${_f}"; _hj="${named_chrootdir}${_j}"
+		_hd="${_hf%/*}"; _hd="${_hd:-/}"
+		_hx="${_hj%/*}"; _hx="${_hx:-/}"
+		named_dir_state "${_hd}"; _sf="${_st}"
+		named_dir_state "${_hx}"
+		[ "${_sf}" != ok ] || [ "${_st}" != ok ] || continue
 		_n=$((_n + 1))
 		if [ "${_n}" -gt 10 ]; then
 			_more="${_more} ${_z}"
@@ -422,6 +439,18 @@ named_owners()
 		[ "${_v}" = - ] && _v="" || _v=" (view ${_v})"
 		_dest="${_named_confdir}/${_k}"
 		_cdest="${_named_confdirroot}/${_k}"
+		if [ "${_sf}" = ok ]; then
+			# the file where named writes, the journal of the zone elsewhere
+			if [ "${_st}" = conf ]; then
+				_why="${_hx} is the directory of named.conf, which only root is to write"
+			else
+				_why="${named_uid} cannot write ${_hx}"
+			fi
+			_mv=""
+			[ ! -e "${_hj}" ] || _mv=" && mv ${_hj} ${_hf}.jnl && chown ${named_uid}:${_g} ${_hf}.jnl"
+			warn "zone ${_z}${_v}: named writes its journal ${_j}, and ${_why}: keep it beside the file of the zone: service named stop${_mv}, in ${named_conf} no journal in zone \"${_z}\", then service named start"
+			continue
+		fi
 		if [ "${_hd}" = "${_dest}" ]; then
 			warn "zone ${_z}${_v}: named writes its file ${_f} and the journal beside it in ${_cdest}, and ${named_uid} cannot write it: make it ${named_uid}'s: chown ${named_uid}:${_g} ${_dest}"
 			continue
@@ -433,7 +462,7 @@ named_owners()
 		done
 		_jn=""
 		[ "${_j}" = "${_f}.jnl" ] || _jn=" journal \"${_cdest}/${_j##*/}\";"
-		if [ "${_st}" = conf ]; then
+		if [ "${_sf}" = conf ]; then
 			_why="${_cd} is the directory of named.conf, which only root is to write"
 		else
 			_why="${named_uid} cannot write ${_hd}"
@@ -453,7 +482,7 @@ named_owners()
 	for _p in ${_w}; do
 		if [ -d "${_p}" ]; then _dd="${_dd} ${_p}"; else _ff="${_ff} ${_p}"; fi
 	done
-	warn "${named_uid} can change the configuration of named, which only root is to change (dynamic zones go into ${_named_confdir}/dynamic):${_dd}${_ff} - make it root's, read by the group ${_g}: chown root:${_g}${_dd}${_ff}${_dd:+ && chmod 750${_dd}}${_ff:+ && chmod 640${_ff}}"
+	warn "${named_uid} can change the configuration of named, which only root is to change (dynamic zones go into ${_named_confdir}/dynamic):${_dd}${_ff} - make it root's, read by the group ${_g} (a file another program reads too, as an ACME client its key of nsupdate, first gets a copy of its own): chown root:${_g}${_dd}${_ff}${_dd:+ && chmod 750${_dd}}${_ff:+ && chmod 640${_ff}}"
 }
 
 named_prestart()
