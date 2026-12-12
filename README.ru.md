@@ -399,7 +399,7 @@ pkg install -r azsupport php84 php84-fpm nginx
 - **`devel/git`**: git без Perl (send-email, svn, скрипты cvs), Python, Tcl/Tk, gettext,
   expat (`git http-push`), man-страниц, пользователя и скрипта rc.d git daemon; HTTPS через
   наш `curl`, PCRE2 (`git grep -P`) из `pcre2`, iconv из libc.
-- **`www/apache24`** и **`www/mod_maxminddb`**: Apache 2.4.71 только с prefork (модулем)
+- **`www/apache24`** и **`www/mod_maxminddb`**: Apache 2.4.72 только с prefork (модулем)
   и модулями серверов (и cgi, env, headers; всё остальное выключено), без SSL, APR и APR-util из azsupport
   (разделяемые: те же, что у mod_php), PCRE2 из `pcre2`; mod_maxminddb с libmaxminddb из azsupport.
 - **`databases/memcached`** и **`databases/memcached-openssl`**: memcached без TLS, SASL,

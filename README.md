@@ -403,7 +403,7 @@ Names and origins as the ports, files at the paths of the ports:
 - **`devel/git`**: git without Perl (send-email, svn, the cvs scripts), Python, Tcl/Tk,
   gettext, expat (`git http-push`), the manual pages and the user and rc.d script of git
   daemon; HTTPS through our `curl`, PCRE2 (`git grep -P`) of `pcre2`, iconv of libc.
-- **`www/apache24`** and **`www/mod_maxminddb`**: Apache 2.4.71 with prefork only (a
+- **`www/apache24`** and **`www/mod_maxminddb`**: Apache 2.4.72 with prefork only (a
   module) and the modules of the servers (cgi, env and headers too; everything else off), no SSL,
   APR and APR-util of azsupport (shared: those of mod_php too), PCRE2 of `pcre2`;
   mod_maxminddb with libmaxminddb of azsupport.

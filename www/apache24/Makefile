@@ -11,7 +11,13 @@
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	apache24
-PORTVERSION=	2.4.71
+PORTVERSION=	2.4.72
+# 2.4.72, a security release ahead of the pin of tools/build.sh (2.4.71): the update of
+# the official port, freebsd-ports 9fac3b5737 (distinfo; files/patch-support__apachectl.in
+# refreshed: apachectl.in passes the arguments after configtest on to httpd now), vuxml
+# 173d984d9b. Of its 14 CVEs our modules have CVE-2026-130902 alone (htcacheclean, which
+# refuses to run as root without -u USER now); the others are in mod_http2, mod_ssl,
+# mod_authn_socache, mod_authnz_ldap and the event MPM, which ours does not build
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	www
 MASTER_SITES=	APACHE_HTTPD
