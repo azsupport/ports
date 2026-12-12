@@ -24,6 +24,8 @@
 #   of their patches: docs/distro-patches-go-261212.md of azsupport/azsupport): the go command
 #   fetches and runs no other toolchain when a go.mod asks for a newer Go.
 # - make.bash with CC=cc, the default C compiler of cgo of the toolchain (do-build).
+# - No testdata directories in the package (do-install), as Gentoo and Alpine install Go:
+#   with them 18 ELF programs not stripped, which tools/debug-check.sh fails.
 # - The programs of the toolchain stay static and not PIE: cmd/dist builds them with
 #   CGO_ENABLED=0 (toolenv of src/cmd/dist/build.go), and Go 1.27 has no internal linking of
 #   PIE on freebsd/amd64 (InternalLinkPIESupported of src/internal/platform/supported.go).
@@ -166,6 +168,11 @@ do-install:
 	@${CP} -a ${WRKSRC}/* ${STAGEDIR}${PREFIX}/go${GO_SUFFIX}
 	@${STRIP_CMD} ${STAGEDIR}${PREFIX}/go${GO_SUFFIX}/bin/*
 	@${STRIP_CMD} ${STAGEDIR}${PREFIX}/go${GO_SUFFIX}/pkg/tool/${OPSYS:tl}_${GOARCH_${ARCH}}/*
+# ours: no testdata directories in the package, as Gentoo (dev-lang/go) and Alpine (community/go)
+# install it (Homebrew: those of debug/elf, debug/dwarf and runtime/pprof): the data of the tests
+# of Go, not needed by a build; among them 18 ELF programs that are not stripped (debug/elf,
+# debug/dwarf, runtime/pprof), which tools/debug-check.sh fails
+	@cd ${STAGEDIR}${PREFIX}/go${GO_SUFFIX} && ${FIND} . -type d -name testdata -prune -exec ${RM} -r {} +
 .for f in go gofmt
 	${LN} -sf ../go${GO_SUFFIX}/bin/${f} ${STAGEDIR}${PREFIX}/bin/${f}${GO_SUFFIX}
 	@${ECHO_CMD} bin/${f}${GO_SUFFIX} >> ${TMPPLIST}
