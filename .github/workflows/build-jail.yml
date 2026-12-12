@@ -41,6 +41,9 @@ name: Build the packages of the repository azsupport in the jails
 #   (the VM of build.yml: 4 builds of make -j 4 in 12 GB);
 # - a job has up to 23 hours (GITHUB_TOKEN lasts 24): no port starts after 18, the
 #   builds still going stop at 19; the next run goes on as in build.yml;
+# - the snapshot of a publish (tools/release-snapshot.sh after) is made by the job snapshot on
+#   the runner azlight<N> of the same jail, and the build job ends without waiting for it (the
+#   end of the step Publish says how);
 # - the progress report (tools/runs-progress.sh, RUNS_LOCAL) reads the files here;
 # - the checks of PHP and the tests can go another way than one after another in this
 #   job (aZ, 03.12.2026: 35 of the 57 minutes of a run that built nothing), by
@@ -163,6 +166,15 @@ jobs:
     concurrency:
       group: azsupport-ports-${{ inputs.release }}-${{ matrix.cputype }}-${{ github.ref_name }}
       cancel-in-progress: false
+    # the repository this job published, handed over to the job snapshot (the step Publish
+    # says how): empty when it was not handed over
+    outputs:
+      snapshot_dir: ${{ steps.publish.outputs.snapshot_dir }}
+      snapshot_tag: ${{ steps.publish.outputs.snapshot_tag }}
+      snapshot_stamp: ${{ steps.publish.outputs.snapshot_stamp }}
+      snapshot_at: ${{ steps.publish.outputs.snapshot_at }}
+      snapshot_keep: ${{ steps.publish.outputs.snapshot_keep }}
+      snapshot_runner: ${{ steps.publish.outputs.snapshot_runner }}
     steps:
       # the start of the job (the time of the build is reckoned from it) and the files of
       # this job (AZSUPPORT_RUNS_STATE: in its temporary directory, which goes with the job)
@@ -1123,6 +1135,10 @@ jobs:
           CPUTYPE: ${{ matrix.cputype }}
           PUBLISH_ONLY: ${{ inputs.publish_only }}
           AZSUPPORT_SNAPSHOTS: 31
+          # the snapshot handed over to the job snapshot (the end of this step): one level in
+          # the run, and the name of this runner, azbuild<N>, as the step of the build takes it
+          HANDOFF: ${{ inputs.cputype != 'both' && '1' || '' }}
+          AZSUPPORT_RUNNER: ${{ runner.name || (inputs.runner == 'level' || inputs.runner == '') && (matrix.cputype == 'x86-64-v2' && 'azbuild2' || 'azbuild1') || inputs.runner }}
         run: |
           summary="${GITHUB_STEP_SUMMARY:-/dev/null}"
           major="${RELEASE%%.*}"
@@ -1268,8 +1284,75 @@ jobs:
           done
           echo "published: $url ($(ls "$dir" | wc -l | tr -d ' ') files)"
           echo "$tag" > "$AZSUPPORT_RUNS_STATE/published"
-          sh tools/release-snapshot.sh after "$dir" "$tag" "$AZSUPPORT_SNAPSHOTS" ||
-            echo "::warning title=snapshot::the repository just published is not kept as a snapshot (tools/release-snapshot.sh): the next publish keeps it first"
+          # the snapshot of the repository just published, <tag>-<YYMMDDHHMM> of this moment (UTC),
+          # by tools/release-snapshot.sh after: its uploads, one by one, held this runner 25-35
+          # minutes after each publish (runs 48968739073 and 48968741044, 12.12.2026). So it is
+          # handed over to the job snapshot on the runner azlight<N> of this server (the jail of
+          # azbuild<N>), and this job ends (aZ, 12.12.2026 14:25: «да»): the directory
+          # /var/azbuild/cache/snapshots/<run>-<attempt>-<level>, on the file system of the
+          # repository, with hard links of its packages (no room taken while the repository has
+          # them; tools/build.sh takes a package away and copies the new one in, never writes over
+          # one) and a copy of its catalog (meta, meta.conf, packagesite.pkg, data.pkg: pkg repo
+          # of the next build writes them over in place, a link would change with them), and the
+          # name and the time of the snapshot as the outputs of this job. Made here, as before,
+          # when it cannot be handed over: cputype both (the outputs of a job are those of its
+          # last level, and github-act-runner sends the empty ones too), the runner of this job
+          # not known as azbuild<N>, the directory not on the file system of the repository, a
+          # link or a copy that failed
+          set -- $(date -u '+%y%m%d%H%M %Y-%m-%d %H:%M')
+          stamp="$1"; at="$2 $3"
+          nfiles() { ls "$1" | wc -l | tr -d ' '; }
+          handoff() {
+            sd=""; lr=""
+            [ -n "$HANDOFF" ] || { why="cputype both"; return 1; }
+            me="$AZSUPPORT_RUNNER"
+            case "$me" in
+              azbuild[0-9]*) ;;
+              # the runner "any": the name GitHub gives the runner of this job (runner.name is
+              # empty on github-act-runner)
+              *) me="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+                   --jq ".jobs[] | select(.name == \"build ($CPUTYPE)\") | .runner_name" < /dev/null 2> /dev/null | head -n 1)" ;;
+            esac
+            case "$me" in
+              azbuild[0-9]*) lr="azlight${me#azbuild}" ;;
+              *) why="the runner of this job is not known as azbuild<N> (${me:-no name})"; return 1 ;;
+            esac
+            r="$(realpath "$dir")" && [ -d "$r" ] || { why="no real path of $dir"; return 1; }
+            base=/var/azbuild/cache/snapshots
+            mkdir -p "$base" || { why="no directory $base"; return 1; }
+            if [ "$(df -kP "$r" | awk 'NR == 2 { print $NF }')" != "$(df -kP "$base" | awk 'NR == 2 { print $NF }')" ] ||
+              [ "$(stat -f %d "$r")" != "$(stat -f %d "$base")" ]; then
+              why="$base is not on the file system of $r"; return 1
+            fi
+            sd="$base/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$CPUTYPE"
+            rm -rf "$sd" && mkdir "$sd" || { why="no directory $sd"; sd=""; return 1; }
+            why=""
+            while read -r f; do
+              ln "$r/$f" "$sd/$f" || { why="no hard link of $r/$f"; break; }
+            done < "$AZSUPPORT_RUNS_STATE/pkgs.txt"
+            if [ -z "$why" ]; then
+              for f in $(ls "$r" | grep -v -x -F -f "$AZSUPPORT_RUNS_STATE/pkgs.txt"); do
+                cp -p "$r/$f" "$sd/$f" || { why="no copy of $r/$f"; break; }
+              done
+            fi
+            [ -n "$why" ] || [ "$(nfiles "$sd")" = "$(nfiles "$r")" ] || why="$(nfiles "$sd") files in $sd, $(nfiles "$r") in $r"
+            if [ -z "$why" ] && [ -n "${GITHUB_OUTPUT:-}" ] &&
+              printf 'snapshot_dir=%s\nsnapshot_tag=%s\nsnapshot_stamp=%s\nsnapshot_at=%s\nsnapshot_keep=%s\nsnapshot_runner=%s\n' \
+                "$sd" "$tag" "$stamp" "$at" "$AZSUPPORT_SNAPSHOTS" "$lr" >> "$GITHUB_OUTPUT"; then
+              return 0
+            fi
+            [ -n "$why" ] || why="no outputs of this step (GITHUB_OUTPUT)"
+            rm -rf "$sd"
+            return 1
+          }
+          if handoff; then
+            echo "the snapshot $tag-$stamp: handed over to the job snapshot on $lr ($(nfiles "$sd") files: $sd)"
+            printf '\nsnapshot: %s-%s, handed over to the job snapshot on %s\n' "$tag" "$stamp" "$lr" >> report.md
+          else
+            echo "the snapshot of $tag: made here, not handed over ($why)"
+            sh tools/release-snapshot.sh after "$dir" "$tag" "$AZSUPPORT_SNAPSHOTS" ||
+              echo "::warning title=snapshot::the repository just published is not kept as a snapshot (tools/release-snapshot.sh): the next publish keeps it first"
+          fi
 
       - name: The drafts of the packages saved, once the release has them
         if: ${{ always() && steps.publish.outcome == 'success' }}
@@ -1363,3 +1446,121 @@ jobs:
             echo "x86-64-v3 goes on in the next run: this run stops, so that x86-64-v2 does not start before it"
             gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
           fi
+
+  # the snapshot of the repository the job build published (tools/release-snapshot.sh after: the
+  # release <tag>-<YYMMDDHHMM>, the time of the publish, the newest 31 kept), on the runner
+  # azlight<N> of the server of the runner azbuild<N> that published it, from the directory that
+  # job handed over (the end of its step Publish says what is in it). Only this job reads that
+  # directory, and takes it away at its end, whatever the snapshot came to. What a job snapshot
+  # that did not end left there goes at the start of each, once more than 2 days old (a job
+  # waits for a runner 24 hours at most, and the waits of the script for the limits of GitHub
+  # end 2 hours after its start), as the directories of tools/jail-checks.sh. Not after a cancel
+  # of the run: then, as after a snapshot that failed, the next publish of the release keeps
+  # the release as it is first (tools/release-snapshot.sh before); a publish of the same release
+  # while this job has not ended (it waits for its runner, or for the limits of GitHub) does the
+  # same, and this job then tops up or makes its own snapshot of the same files
+  snapshot:
+    needs: build
+    if: ${{ !cancelled() && needs.build.outputs.snapshot_dir != '' }}
+    runs-on: ${{ fromJSON(format('["self-hosted", "azlight", "{0}"]', needs.build.outputs.snapshot_runner || 'azlight')) }}
+    # as AZSUPPORT_JOB_MINUTES below: tools/release-snapshot.sh ends its waits 20 minutes before
+    # the end of the job, and 2 hours after its start at most
+    timeout-minutes: 180
+    name: snapshot (${{ needs.build.outputs.snapshot_tag || inputs.cputype }})
+    steps:
+      - name: The start of the job
+        run: echo "AZSUPPORT_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v5
+
+      # a snapshot that failed is an error of the run (its annotation, the summary, the report:
+      # snapshot=failure) and not a failed job, as it was not a failed step Publish before
+      - name: The snapshot of the repository published
+        id: snapshot
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIR: ${{ needs.build.outputs.snapshot_dir }}
+          TAG: ${{ needs.build.outputs.snapshot_tag }}
+          STAMP: ${{ needs.build.outputs.snapshot_stamp }}
+          AT: ${{ needs.build.outputs.snapshot_at }}
+          KEEP: ${{ needs.build.outputs.snapshot_keep }}
+          AZSUPPORT_JOB_MINUTES: 180
+        run: |
+          printf '### %s: the snapshot %s-%s\n\n' "$GITHUB_REPOSITORY" "$TAG" "$STAMP" > report.md
+          fail() {
+            echo "::error title=snapshot::$*"
+            printf 'ERROR: %s\n' "$*" >> report.md
+            exit 1
+          }
+          # only the directory of this run: <the snapshots>/<run>-<attempt>-<level>
+          case "${DIR##*/}" in
+            "$GITHUB_RUN_ID"-[0-9]*-x86-64-v[0-9]) ;;
+            *) fail "$DIR is not a directory of run $GITHUB_RUN_ID: not read" ;;
+          esac
+          case "$STAMP" in
+            [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) ;;
+            *) fail "the time of the publish is not YYMMDDHHMM: '$STAMP'" ;;
+          esac
+          # more than 2 days (find(1): -mmin, minutes)
+          for d in $(find "${DIR%/*}" -mindepth 1 -maxdepth 1 -type d -mmin +2880 ! -name "${DIR##*/}" 2> /dev/null); do
+            if rm -rf "$d"; then
+              echo "away: $d, more than 2 days old (a job snapshot that did not end)" | tee -a report.md
+            else
+              echo "::warning title=snapshot::$d, more than 2 days old: not away"
+            fi
+          done
+          [ -d "$DIR" ] ||
+            fail "no $DIR on this runner: the snapshot $TAG-$STAMP is not made, the next publish of $TAG keeps the release as it is first (tools/release-snapshot.sh before)"
+          echo "$TAG-$STAMP: the repository published at $AT UTC, $(ls "$DIR" | wc -l | tr -d ' ') files of $DIR"
+          # tools/release-snapshot.sh after names the snapshot and dates its notes by date(1) as it
+          # runs: a date of its own first in PATH gives it the time of the publish, and any other
+          # call (the seconds of its waits) goes to date(1)
+          b="$(mktemp -d)"
+          cat > "$b/date" << 'EOF'
+          #!/bin/sh
+          case "$*" in
+            '-u +%y%m%d%H%M') printf '%s\n' "$STAMP" ;;
+            '-u +%Y-%m-%d %H:%M') printf '%s\n' "$AT" ;;
+            *) exec /bin/date "$@" ;;
+          esac
+          EOF
+          chmod 755 "$b/date"
+          set +e
+          PATH="$b:$PATH" sh tools/release-snapshot.sh after "$DIR" "$TAG" "$KEEP" 2>&1 | tee "$b/log"
+          rc="${PIPESTATUS[0]}"
+          set -e
+          { printf '\n```\n'; cat "$b/log"; printf '```\n\ntools/release-snapshot.sh after: exit %s\n' "$rc"; } >> report.md
+          rm -rf "$b"
+          exit "$rc"
+
+      - name: The directory of the snapshot away
+        if: always()
+        env:
+          DIR: ${{ needs.build.outputs.snapshot_dir }}
+        run: |
+          case "${DIR##*/}" in
+            "$GITHUB_RUN_ID"-[0-9]*-x86-64-v[0-9]) ;;
+            *) echo "$DIR is not a directory of run $GITHUB_RUN_ID: not touched"; exit 0 ;;
+          esac
+          if [ ! -d "$DIR" ]; then
+            echo "no $DIR on this runner"
+          elif rm -rf "$DIR"; then
+            echo "away: $DIR"
+          else
+            echo "::warning title=snapshot::$DIR not away: a job snapshot of this server takes it once it is 2 days old"
+          fi
+
+      - name: Report to azsupport/azsupport
+        if: always()
+        continue-on-error: true
+        env:
+          RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
+          RUNS_INPUTS: release=${{ inputs.release }} snapshot=${{ needs.build.outputs.snapshot_tag }}-${{ needs.build.outputs.snapshot_stamp }} runner=${{ needs.build.outputs.snapshot_runner }}
+          RUNS_STEPS: snapshot=${{ steps.snapshot.outcome }}
+          DIR: ${{ needs.build.outputs.snapshot_dir }}
+        run: |
+          [ -f report.md ] || echo "the step of the snapshot did not run" > report.md
+          l="${DIR##*/}"; l="${l#*-*-}"
+          case "$l" in x86-64-v[0-9]) ;; *) l=level ;; esac
+          sh tools/runs-report.sh report.md "snapshot-$l"
