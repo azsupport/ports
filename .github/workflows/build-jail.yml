@@ -34,7 +34,7 @@ name: Build the packages of the repository azsupport in the jails
 #   that the check of another branch built in this jail, of the same level (tools/build.sh,
 #   AZSUPPORT_TAKE_FROM; aZ, 12.12.2026 19:43: the publish of that day built again the
 #   node24, kibana68 and opensearch-dashboards a check had built with the same hashes):
-#   the repositories of the other branches and, for 2 days after a branch is gone from
+#   the repositories of the other branches and, for 7 days after a branch is gone from
 #   GitHub, the packages its checks built (repo-checks on the disk of the caches); a run of
 #   a branch takes so only from the branches of its input drafts (the step "The work
 #   directory and the caches of the jail");
@@ -320,11 +320,11 @@ jobs:
             done
           done
           # the packages of the checks of the branches gone, kept for the builds of main (below):
-          # 2 days after they came there, then away
+          # 7 days after they came there (aZ, 12.12.2026 20:20), then away
           K="$C/repo-checks"
           if [ -d "$K" ]; then
-            for d in $(find "$K" -mindepth 2 -maxdepth 2 -type d -mmin +2880 2> /dev/null); do
-              rm -rf "$d" && echo "the packages of the checks of ${d#"$K"/} kept for main: away (2 days)"
+            for d in $(find "$K" -mindepth 2 -maxdepth 2 -type d -mmin +10080 2> /dev/null); do
+              rm -rf "$d" && echo "the packages of the checks of ${d#"$K"/} kept for main: away (7 days)"
             done
             find "$K" -mindepth 1 -maxdepth 1 -type d -empty -exec rmdir {} + 2> /dev/null || :
           fi
@@ -361,7 +361,7 @@ jobs:
                   kn=$((kn + kl))
                 done
                 rmdir "$K/$n" 2> /dev/null || :
-                [ "$kn" = 0 ] || echo "the packages of the checks of the branch $n, not on GitHub, that main has not: $kn, kept 2 days for main in $K/$n"
+                [ "$kn" = 0 ] || echo "the packages of the checks of the branch $n, not on GitHub, that main has not: $kn, kept 7 days for main in $K/$n"
                 s="$(du -sk "$d" | awk '{ print $1 }')"
                 if rm -rf "$d"; then
                   echo "the repository of the branch $n, not on GitHub: away from $(name "$p") ($(gb "$s"), $d)"
