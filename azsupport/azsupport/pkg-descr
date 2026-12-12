@@ -1,10 +1,9 @@
-The libraries of /usr/local/azsupport (azsupport/azsupport/files/deps.conf of azsupport/ports) in
-two trees. /usr/local/azsupport/static: static, position independent libraries with
-the curl of PHP (the static libcurl, only what PHP needs), on the OpenSSL of the
-base system: PHP built against them on a server needs no library of /usr/local/lib.
-/usr/local/azsupport: shared libraries with the run path /usr/local/azsupport/lib, on
-the OpenSSL of security/openssl (libssh2, libzip, libevent_openssl) and the zstd of
-archivers/zstd (libzip), for the PHP modules of pkg mode and the programs (also
-sqlite3, gmp, libxslt, libffi, tidy). brotli, zstd and lz4 are in the static tree only:
-their shared libraries are the ports archivers/brotli, archivers/zstd and archivers/liblz4.
-Versions: /usr/local/azsupport/share/doc/azsupport/VERSIONS.
+The static libraries of /usr/local/azsupport/static (azsupport/azsupport/files/deps.conf
+of azsupport/ports): static, position independent libraries with the curl of PHP (the
+static libcurl, only what PHP needs), on the OpenSSL of security/openssl (its headers
+and libssl.so.17 and libcrypto.so.17 by links in the tree; the package openssl a
+dependency), for PHP built against them on a server, which then needs no other library
+of /usr/local/lib. The shared libraries of /usr/local/azsupport are the packages
+azsupport-<name>; brotli, zstd and lz4 are in the static tree only, their shared
+libraries are the ports archivers/brotli, archivers/zstd and archivers/liblz4. Versions:
+/usr/local/azsupport/share/doc/azsupport/VERSIONS.

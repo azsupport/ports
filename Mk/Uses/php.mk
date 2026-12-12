@@ -20,9 +20,10 @@
 # - The modules of USE_PHP and their origins: Mk/php-modules.mk of the
 #   overlay, <module>_DEPENDS=<origin> and <module>_PRIO=<NN> (the priority of
 #   its ini file, the default of PHP_MOD_PRIO), for every module.
-# - A module links the shared tree of the package azsupport (${AZSUPPORT_PREFIX} of
-#   Mk/bsd.overlay.mk) with its run path (no ldconfig hints) and finds it with
-#   its pkg-config (set in the post part, after USES=pkgconfig set pkgconf).
+# - A module links the shared libraries of azsupport (${AZSUPPORT_PREFIX} of
+#   Mk/bsd.overlay.mk, a port azsupport/<name> each) with their run path (no ldconfig
+#   hints) and finds them with the pkg-config of Mk/azsupport-pkg-config.mk (set in the
+#   post part, after USES=pkgconfig set pkgconf).
 # - phpize reads config.m4 only: a config0.m4 or config9.m4 (so that php-src
 #   runs it first or last) becomes config.m4 before phpize.
 # - make EXTRA_CFLAGS="-include config.h": every source file of a module sees
@@ -328,8 +329,8 @@ BUILD_DEPENDS+=	${PHPBASE}/bin/phpize${PHP_VER}:${PHP_PORT} \
 		autoconf>0:devel/autoconf
 GNU_CONFIGURE=	yes
 CONFIGURE_ARGS+=--with-php-config=${PHPBASE}/bin/php-config${PHP_VER}
-# the shared tree of the package azsupport: its libraries with their run path (no
-# ldconfig hints for ${AZSUPPORT_PREFIX}/lib); its pkg-config below (post part)
+# the shared libraries of azsupport: with their run path (no ldconfig hints for
+# ${AZSUPPORT_PREFIX}/lib); their pkg-config below (post part)
 LDFLAGS+=	-L${AZSUPPORT_PREFIX}/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib
 # every source file of the module sees its config.h first (mysqlnd's do not
 # include it)
@@ -365,11 +366,13 @@ _INCLUDE_USES_PHP_POST_MK=yes
 # <module>_PRIO (the priority of its ini file)
 .include "${.PARSEDIR}/../php-modules.mk"
 
-# the pkg-config of the package azsupport (it runs pkgconf with the .pc files of
-# ${AZSUPPORT_PREFIX} first), here in the post part: USES=pkgconfig adds
-# PKG_CONFIG=pkgconf to CONFIGURE_ENV, and the last one is the one configure gets
+# the pkg-config of the shared libraries of azsupport (Mk/azsupport-pkg-config.mk: pkgconf with
+# the .pc files of ${AZSUPPORT_PREFIX} and of the base system), here in the post part:
+# USES=pkgconfig adds PKG_CONFIG=pkgconf to CONFIGURE_ENV, and the last one is the one
+# configure gets
 .  if ${php_ARGS:Mphpize} || ${php_ARGS:Mext} || ${php_ARGS:Mzend}
-CONFIGURE_ENV+=	PKG_CONFIG=${AZSUPPORT_PREFIX}/bin/pkg-config
+.include "${.PARSEDIR}/../azsupport-pkg-config.mk"
+CONFIGURE_ENV+=	PKG_CONFIG=${AZSUPPORT_PKG_CONFIG}
 .  endif
 
 .  if ${php_ARGS:Mext} || ${php_ARGS:Mzend}
