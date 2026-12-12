@@ -27,12 +27,43 @@ The configuration of named is root's now, read by the group bind, as named
 reads it again as bind at rndc reload: namedb root:bind 750, named.conf
 and the rndc.key the rc script makes root:bind 640 (they were root:wheel
 755 and 644, and bind's); pkg does not change the owners of a
-configuration installed before. A start warns while bind can change it;
-these commands make it root's:
+configuration installed before. A start warns while bind can change it,
+and names, with the commands, a zone whose file named writes where it
+cannot, or could not once namedb is root:bind 750.
 
-chown root:bind /usr/local/etc/namedb /usr/local/etc/namedb/named.conf /usr/local/etc/namedb/rndc.key
-chmod 750 /usr/local/etc/namedb
-chmod 640 /usr/local/etc/namedb/named.conf /usr/local/etc/namedb/rndc.key
+Before the commands at the end, two checks. named writes the files of its
+secondary and dynamic zones (update-policy, allow-update, inline-signing,
+dnssec-policy) and the journal (.jnl) beside each; this lists them, and
+directory, key-directory and managed-keys-directory (for a named in a
+chroot, the paths are under the chroot):
+
+named-checkconf -p %%ETCDIR%%/named.conf | awk -f %%DATADIR%%/named-writes.awk
+
+A zone with its file in %%ETCDIR%% itself is to move into
+%%ETCDIR%%/dynamic (secondary/ for a secondary zone): stop named, move the
+file and its .jnl there, owned by bind, set the file of the zone in
+named.conf to the new place, start named (a start names each such zone
+with these commands). And an ACME client such as acme.sh, which updates
+its records with nsupdate as its own user, not in the group bind, cannot
+read a key in a namedb of root:bind 750; this shows the key it reads:
+
+find -H /var/db/acme /root /home -maxdepth 3 -path '*/.acme.sh/account.conf' -exec grep -H NSUPDATE_KEY {} +
+
+If that key is in %%ETCDIR%%: a copy for the user acme, 600, and acme.sh
+pointed to it:
+
+install -o acme -g acme -m 600 `sed -n -E "s/^(SAVED_)?NSUPDATE_KEY='([^']*)'.*/\2/p" ~acme/.acme.sh/account.conf | head -n 1` ~acme/nsupdate.key
+sed -i '' -e '/NSUPDATE_KEY=/d' ~acme/.acme.sh/account.conf
+printf "SAVED_NSUPDATE_KEY='%s/nsupdate.key'\n" ~acme >> ~acme/.acme.sh/account.conf
+chown acme:acme ~acme/.acme.sh/account.conf
+
+Then these commands make the configuration root's (namedb of a named in
+a chroot stays root:wheel 755: mtree of the rc script keeps it so at each
+start):
+
+chown root:bind %%ETCDIR%% %%ETCDIR%%/named.conf %%ETCDIR%%/rndc.key
+chmod 750 %%ETCDIR%%
+chmod 640 %%ETCDIR%%/named.conf %%ETCDIR%%/rndc.key
 EOM
 }
 ]
