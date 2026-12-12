@@ -1,6 +1,8 @@
 # textproc/manticore32-columnar of azsupport/ports (aZ, 16.11.2026: Manticore Search 14
 # and the current line with embeddings; 20.11.2026: the line 32 in the place of 31): the
-# libraries of Manticore Columnar for Manticore 32.1.15 (its submodule mcl: columnar
+# libraries of Manticore Columnar for Manticore 32.2.16 (its submodule mcl: columnar
+# 2cb6761 of 11.12.2026, the tag 14.5.10: the string reads returned the value of another row
+# after a block change, accessorstr.cpp and accessormva.cpp, nothing else changed since 14.5.9;
 # 28b95bc of 27.11.2026, the tag 14.5.9; after b5ffd362 of the line 31 fixes of the
 # accessors: the rows of a chunk in a columnar scan, a slowdown, and of the secondary
 # index (28b95bc: its cutoff lost the rows of an IN list of more than eight values or of
@@ -22,9 +24,9 @@
 #   OpenAI, Voyage and Jina work.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-DISTVERSION=	14.5.9
+DISTVERSION=	14.5.10
 PKGNAMESUFFIX=	32-columnar
-GH_TAGNAME=	28b95bcd4fcf1aec15a8eae237c3c9d702bbac05
+GH_TAGNAME=	2cb6761d62f8825f4ad1285ee52784a59ff24176
 MC_HNSW=	manticoresoftware:hnswlib:65c9db8c2c049c6d64318a137c553e06bc3deb5e:hnsw/freebsd-deps/hnswlib
 MC_BUILDS=	plain _avx2 _avx512
 MC_CMAKE_ARGS=	-DEMBEDDINGS_ONNX=OFF

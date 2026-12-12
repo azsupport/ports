@@ -1,7 +1,7 @@
 # textproc/manticore32 of azsupport/ports (aZ, 16.11.2026: Manticore Search 14 and the
 # current line, one of the two installed; 20.11.2026: «manticore32 уже вышла, так что на
-# неё переходи, а manticore31 удаляем (нигде ещё не ставил)»): Manticore Search 32.2.8 of
-# 07.12.2026, the current line (upstream fixes no older line: a release is a tag of its
+# неё переходи, а manticore31 удаляем (нигде ещё не ставил)»): Manticore Search 32.2.16 of
+# 11.12.2026, the current line (upstream fixes no older line: a release is a tag of its
 # master; after 32.1.6: the permissions of the tables in the HTTP API compatible with
 # Elasticsearch, the NULLs of a JOIN, the terms aggregation of mixed numeric JSON arrays;
 # 32.1.11: the crashes of indexer on the field lengths of an SQL source and of searchd
@@ -31,13 +31,21 @@
 # an AND node of plain words took the query position 0), highlighting marks phrases, field
 # ends and multi-word wordforms at the positions of the index (e3159fa), the overshort words
 # and stars of a phrase at the same positions in JSON and SQL (dbd4519); src/ alone, cmake/
-# and mcl as in 32.2.5.
+# and mcl as in 32.2.5; 32.2.9 to 32.2.16 (11.12.2026): the permissions of
+# SHOW THREADS and @@system.sessions need the global SCHEMA (c08b02e: READ on '?' no longer
+# gives a full BACKUP), a highlight of phrases on bigram_index tables (9f911cd), no crash on
+# merging an empty keyword of the remotes (16bb3d8), an empty csvpipe or tsvpipe source builds
+# an empty table (b19b539), a transaction on an RT table whose definition ATTACH replaced is
+# refused (8e659d2), the columnar string attributes no longer return the value of another
+# document (268cd82, #5201: the submodule mcl moved to columnar 2cb6761, the tag 14.5.10);
+# cmake/ and CMakeLists.txt as in 32.2.8.
 # The build (Galera, the libraries, the patches, the rc.d script with profiles, the sample,
 # the user): textproc/manticore/Makefile.common, which textproc/manticore14 reads too (a
 # slave of textproc/manticore14 until 07.12.2026, when every change of that port built this
 # one again; aZ, 19:43: «конечно!» on what is common in a file of its own); here what the
-# line 32 has of its own: cctz 8ca8e32, nlohmann/json 3.12.0 (cmake/ of 32.2.8
-# is that of 31.0.24), and the API of columnar from its submodule mcl (columnar 28b95bc
+# line 32 has of its own: cctz 8ca8e32, nlohmann/json 3.12.0 (cmake/ of 32.2.16
+# is that of 31.0.24), and the API of columnar from its submodule mcl (columnar 2cb6761
+# of 11.12.2026, the tag 14.5.10; the fix of the string reads after a block change; 28b95bc
 # of 27.11.2026, the tag 14.5.9: the cutoff of the secondary index lost the rows of an
 # IN list of more than eight values or of a range, and let excluded rows pass;
 # MCL_LOCAL_RUNTIME=OFF: the libraries are textproc/manticore32-columnar).
@@ -49,12 +57,12 @@
 # CRoaring of both lines with the fix for clang 23 (textproc/manticore/files).
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-DISTVERSION=	32.2.8
+DISTVERSION=	32.2.16
 PKGNAMESUFFIX=	32
 
 MC_TUPLES=	manticoresoftware:cctz:8ca8e325cb3d8a0b768f7530d0e31a907982c6d4:cctz/freebsd-deps/cctz \
 		nlohmann:json:v3.12.0:nljson/freebsd-deps/nljson \
-		manticoresoftware:columnar:28b95bcd4fcf1aec15a8eae237c3c9d702bbac05:mcl/mcl
+		manticoresoftware:columnar:2cb6761d62f8825f4ad1285ee52784a59ff24176:mcl/mcl
 MC_COLUMNAR_ENV=
 MC_COLUMNAR_ARGS=	-DMCL_LOCAL_RUNTIME=OFF
 # the other line, and Sphinx: bin/indexer, indextool, spelldump, wordbreaker
