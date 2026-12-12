@@ -24,8 +24,10 @@
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	benchmarks/iperf3
-# files/ here: the official port has no files/ (no patches); ours, the patch of cJSON among them
+# files/ here: the official port has no files/; ours, the patch of cJSON among them, applied
+# as EXTRA_PATCHES (the PATCHDIR of the port is the files/ of the official one)
 FILESDIR=	${.CURDIR}/files
+EXTRA_PATCHES=	${.CURDIR}/files/patch-cjson-1.7.19
 USE_RC_SUBR=	iperf3
 USERS=		iperf3
 GROUPS=		iperf3
