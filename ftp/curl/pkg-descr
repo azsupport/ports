@@ -1,5 +1,7 @@
 curl with the options of the port ftp/curl (HTTP/2, the protocols of
-the port, NTLM, IDN, the Public Suffix List, brotli, zstd, the threaded
-resolver; no SCP and SFTP, no GSSAPI), the OpenSSL of the package azsupport inside:
-bin/curl (static) and lib/libcurl.so.4 in the place of those of the port.
+the port, IDN, the Public Suffix List, brotli, zstd, the threaded
+resolver; no NTLM, which curl 8.24.0 removed) and SCP and SFTP (libssh2),
+without GSSAPI, on the OpenSSL and zlib of the base system and the shared
+libraries of the package azsupport: bin/curl and lib/libcurl.so.4 (only
+curl_* exported) in the place of those of the port.
 Versions: share/doc/curl/VERSIONS.

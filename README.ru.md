@@ -285,7 +285,8 @@ pkg install -r azsupport php84 php84-fpm nginx
   Зависимостей нет.
 - **`ftp/curl`**: пакет `curl` вместо официального: `bin/curl` и `lib/libcurl.so.4`
   (наружу только `curl_*`) — libcurl всех пакетов (модуль curl PHP, git: libcurl одна,
-  aZ 10.11.2026), опции официального порта, против разделяемых библиотек azsupport
+  aZ 10.11.2026), опции официального порта, кроме NTLM (его убрал curl 8.24.0), против
+  разделяемых библиотек azsupport
   ([`tools/curl-build.sh`](tools/curl-build.sh)). Сборка и работа: azsupport.
 - **`ftp/curl-impersonate`** (aZ, 16.11.2026): curl-impersonate 2.3.2 от lexiforest вместо
   официального порта, сборка из исходников, программа и библиотека:

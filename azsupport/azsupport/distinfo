@@ -1,6 +1,6 @@
 TIMESTAMP = 1795354531
-SHA256 (azsupport/curl-8.23.0.tar.xz) = 8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5
-SIZE (azsupport/curl-8.23.0.tar.xz) = 2990916
+SHA256 (azsupport/curl-8.24.0.tar.xz) = fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174
+SIZE (azsupport/curl-8.24.0.tar.xz) = 3043492
 SHA256 (azsupport/c-ares-1.34.9.tar.gz) = 9364b70a12eb59a06830fb488d9357f90100dff0d98b23ea3593a183d43e6f2f
 SIZE (azsupport/c-ares-1.34.9.tar.gz) = 1083895
 SHA256 (azsupport/nghttp2-1.71.0.tar.xz) = c0f55121d88650e4b9227aec28cebaf664d2417ca60fe70be0f8d38829f52116
