@@ -20,6 +20,6 @@ WWW=		https://pecl.php.net/package/mcrypt
 
 LICENSE=	PHP301
 
-AZSUPPORT_LIBS=	libmcrypt.so
+AZSUPPORT_LIBS=	libmcrypt:libmcrypt.so
 CONFIGURE_ARGS+=--with-mcrypt=${AZSUPPORT_PREFIX}
 # not the post-patch of the port (1.0.5): 1.0.9 ends RETURN_FALSE/TRUE with ;

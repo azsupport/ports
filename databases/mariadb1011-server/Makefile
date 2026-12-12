@@ -59,9 +59,9 @@ LICENSE_FILE=	${WRKSRC}/COPYING
 
 #EXPIRATION_DATE=	2028-02-01
 
-# fmt of azsupport (its headers), to build; PCRE2 of devel/pcre2, lz4 of archivers/liblz4,
-# zstd of archivers/zstd
-BUILD_DEPENDS+=	${AZSUPPORT_PREFIX}/lib/libfmt.so:azsupport/azsupport
+# fmt of azsupport (its headers: azsupport/fmt), to build; PCRE2 of devel/pcre2, lz4 of
+# archivers/liblz4, zstd of archivers/zstd
+BUILD_DEPENDS+=	${AZSUPPORT_PREFIX}/lib/libfmt.so:azsupport/fmt
 LIB_DEPENDS+=	liblz4.so:archivers/liblz4 \
 		libpcre2-8.so:devel/pcre2 \
 		libzstd.so:archivers/zstd

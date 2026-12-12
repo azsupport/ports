@@ -30,13 +30,16 @@ WWW=		https://graphicsmagick.sourceforge.io/ \
 
 LICENSE=	MIT
 
-# the static tree for the static libraries, the shared tree for gm and the shared
-# libraries, which link it
+# the static tree (azsupport/azsupport) for the static libraries; for gm and the shared
+# libraries, which link them (their NEEDED), the libraries of azsupport, to build and to
+# run (by a file: no ldconfig hints for /usr/local/azsupport/lib)
+AZSUPPORT_GM_LIBS=	freetype2:libfreetype.so lcms2:liblcms2.so libheif:libheif.so \
+		libzip:libzip.so mozjpeg:libjpeg.so png:libpng16.so webp:libwebp.so
 BUILD_DEPENDS=	${AZSUPPORT_STATIC}/lib/libheif.a:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libheif.so:azsupport/azsupport
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libheif.so:azsupport/azsupport
-# the libraries of azsupport in its hash (tools/build.sh) besides libheif: those its shared
-# libraries and gm link (their NEEDED), and their headers in the static tree
+		${AZSUPPORT_GM_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l:C/^[^:]*://}:azsupport/${l:C/:.*//}@}
+RUN_DEPENDS=	${AZSUPPORT_GM_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l:C/^[^:]*://}:azsupport/${l:C/:.*//}@}
+# the libraries of the static tree in its hash (tools/build.sh) besides libheif: those its
+# static libraries are built against (their headers in the static tree)
 AZSUPPORT_HASH_LIBS=	freetype2 lcms2 libzip mozjpeg png webp
 # its static libraries are its own objects (PHP built on a server links them with the
 # archives of azsupport): no code of azsupport in its package

@@ -40,10 +40,10 @@ WWW=		https://rsync.samba.org/ \
 LICENSE=	GPLv3+
 LICENSE_FILE=	${WRKSRC}/COPYING
 
-BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libxxhash.so:azsupport/azsupport
+BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libxxhash.so:azsupport/xxhash
 LIB_DEPENDS+=	liblz4.so:archivers/liblz4 \
 		libzstd.so:archivers/zstd
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libxxhash.so:azsupport/azsupport
+RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libxxhash.so:azsupport/xxhash
 
 USES=		autoreconf:build cpe python shebangfix ssl
 CPE_VENDOR=	samba

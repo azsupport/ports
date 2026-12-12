@@ -26,7 +26,7 @@ WWW=		https://pecl.php.net/package/memcached \
 LICENSE=	PHP30
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
-AZSUPPORT_LIBS=	libmemcached.so
+AZSUPPORT_LIBS=	libmemcached:libmemcached.so
 
 USE_PHP=	session:build
 

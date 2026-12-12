@@ -30,8 +30,8 @@ LICENSE_FILE=	${WRKSRC}/COPYING
 # 150 MB of text, 200x50) against the base clang 19, run 45944300277: GCC 16 -10.1%, clang
 # 23 -0.9%, GCC 16 faster than clang 23 by 10.2% in 5 of 5 rounds; -2.5%, -15.3% and
 # -10.2% on three other runs (45938357673, 45941929373, 45943132901).
-BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libevent.so:azsupport/azsupport
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libevent.so:azsupport/azsupport
+BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libevent.so:azsupport/libevent
+RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libevent.so:azsupport/libevent
 
 USES=		cpe ncurses pkgconfig
 # GCC of the ports for the C, at build time only (Mk/Uses/azgcc.mk)

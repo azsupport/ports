@@ -34,7 +34,7 @@
 #   build files of phpize81), include/php81, share/php81, etc/rc.d/php81_fpm,
 #   libexec/apache24/libphp81.so (www/mod_php81); the modules in
 #   lib/php/20210902 as the ports. No CONFLICTS_INSTALL with other versions.
-# - Libraries: libxml2 and argon2 of the package azsupport (${AZSUPPORT_PREFIX}), by a file,
+# - Libraries: libxml2 and argon2 of azsupport (azsupport/libxml2, azsupport/argon2), by a file,
 #   with its run path and pkg-config; PCRE2 the shared library of devel/pcre2
 #   of this tree, not the one the fork bundles (no option PCRE). OpenSSL is
 #   not in the core (the official one has
@@ -101,10 +101,10 @@ AZSUPPORT_HASH_NOT_FOR_DEPENDENTS=	${MASTERDIR}/files/php.ini-az-81.in ${MASTERD
 
 .if !defined(PKGNAMESUFFIX)
 
-BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libargon2.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libxml2.so:azsupport/azsupport
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libargon2.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libxml2.so:azsupport/azsupport
+BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libargon2.so:azsupport/argon2 \
+		${AZSUPPORT_PREFIX}/lib/libxml2.so:azsupport/libxml2
+RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libargon2.so:azsupport/argon2 \
+		${AZSUPPORT_PREFIX}/lib/libxml2.so:azsupport/libxml2
 
 GNU_CONFIGURE=	yes
 CONFIGURE_ARGS+=	\
@@ -242,9 +242,10 @@ PLIST_SUB+=	SAPI_INC="@comment "
 CONFIGURE_ENV+=	ac_cv_decimal_fp_supported="no" \
 		lt_cv_path_SED="sed"
 
-# the pkg-config of the package azsupport, after the PKG_CONFIG=pkgconf of
-# USES=pkgconfig (the last one in CONFIGURE_ENV is the one configure gets)
-CONFIGURE_ENV+=	PKG_CONFIG=${AZSUPPORT_PREFIX}/bin/pkg-config
+# the pkg-config of the shared libraries of azsupport (Mk/azsupport-pkg-config.mk), after the
+# PKG_CONFIG=pkgconf of USES=pkgconfig (the last one in CONFIGURE_ENV is the one configure gets)
+.include "${.CURDIR:H:H}/Mk/azsupport-pkg-config.mk"
+CONFIGURE_ENV+=	PKG_CONFIG=${AZSUPPORT_PKG_CONFIG}
 
 post-patch:
 	@${TOUCH} ${WRKSRC}/ext/php_config.h

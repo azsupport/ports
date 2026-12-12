@@ -79,10 +79,10 @@ AZSUPPORT_HASH_NOT_FOR_DEPENDENTS=	${MASTERDIR}/files/php.ini-az-85.in ${MASTERD
 				${MASTERDIR}/files/pkg-message.in
 
 .if !defined(PKGNAMESUFFIX)
-BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libargon2.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libxml2.so:azsupport/azsupport
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libargon2.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libxml2.so:azsupport/azsupport
+BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libargon2.so:azsupport/argon2 \
+		${AZSUPPORT_PREFIX}/lib/libxml2.so:azsupport/libxml2
+RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libargon2.so:azsupport/argon2 \
+		${AZSUPPORT_PREFIX}/lib/libxml2.so:azsupport/libxml2
 
 GNU_CONFIGURE=	yes
 CONFIGURE_ARGS+=	\
@@ -237,9 +237,10 @@ PLIST_SUB+=	SAPI_INC="@comment "
 CONFIGURE_ENV+=	ac_cv_decimal_fp_supported="no" \
 		lt_cv_path_SED="sed"
 
-# the pkg-config of the package azsupport, after the PKG_CONFIG=pkgconf of
-# USES=pkgconfig (the last one in CONFIGURE_ENV is the one configure gets)
-CONFIGURE_ENV+=	PKG_CONFIG=${AZSUPPORT_PREFIX}/bin/pkg-config
+# the pkg-config of the shared libraries of azsupport (Mk/azsupport-pkg-config.mk), after the
+# PKG_CONFIG=pkgconf of USES=pkgconfig (the last one in CONFIGURE_ENV is the one configure gets)
+.include "${.CURDIR:H:H}/Mk/azsupport-pkg-config.mk"
+CONFIGURE_ENV+=	PKG_CONFIG=${AZSUPPORT_PKG_CONFIG}
 
 post-patch:
 	@${TOUCH} ${WRKSRC}/ext/php_config.h

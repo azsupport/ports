@@ -110,11 +110,11 @@ BROKEN_i386=	compilation fails: x86 assembly requires SSE2
 
 # c-ares, libidn2 and libpsl of azsupport, to build and to run (by a file: no ldconfig hints
 # for /usr/local/azsupport/lib); brotli and zstd of archivers/ of this tree
-AZSUPPORT_CI_LIBS=	libcares.so libidn2.so libpsl.so
-BUILD_DEPENDS=	${AZSUPPORT_CI_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsupport@}
+AZSUPPORT_CI_LIBS=	c-ares:libcares.so libidn2:libidn2.so libpsl:libpsl.so
+BUILD_DEPENDS=	${AZSUPPORT_CI_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l:C/^[^:]*://}:azsupport/${l:C/:.*//}@}
 LIB_DEPENDS+=	libbrotlidec.so:archivers/brotli \
 		libzstd.so:archivers/zstd
-RUN_DEPENDS=	${AZSUPPORT_CI_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsupport@}
+RUN_DEPENDS=	${AZSUPPORT_CI_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l:C/^[^:]*://}:azsupport/${l:C/:.*//}@}
 
 # no localbase (no library of /usr/local/lib is linked) and no ssl (the TLS library is
 # the BoringSSL inside; nothing of OpenSSL is linked)

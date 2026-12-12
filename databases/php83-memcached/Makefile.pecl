@@ -31,7 +31,7 @@ LICENSE_FILE=	${WRKSRC}/LICENSE
 CPE_VENDOR=	php
 CPE_PRODUCT=	memcached
 
-AZSUPPORT_LIBS=	libmemcached.so
+AZSUPPORT_LIBS=	libmemcached:libmemcached.so
 
 USE_PHP=	session:build
 
