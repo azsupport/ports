@@ -29,6 +29,16 @@ PKGMESSAGE=	${.CURDIR}/pkg-message
 # 00-daemon.conf root:stunnel 0640 (root:wheel 0755 and 0644 in the official
 # port); pkg changes no configuration installed before: the rc script warns,
 # with the commands
+# A new ETCDIR is made by pkg-install (files/pkg-install.in, made in the same
+# post-stage) before the extraction, root:stunnel 0750: pkg (2.9.2 of the builds,
+# 2.9.4, and its main of 11.12.2026) extracts a directory that is not there into a
+# temporary one, makes conf.d in it as it writes conf.d/00-daemon.conf, which pkg
+# create puts before the directories, and keeps the owner and mode of a directory
+# it then finds there (create_dir of libpkg/pkg_add.c): conf.d was root:wheel 0755
+# on a system without stunnel; in an ETCDIR that is there conf.d is a new one, and
+# gets the owner and mode of the plist (the same as textproc/opensearch217, the
+# check of 08.12.2026, build-jail.yml 48130713140)
+PKGINSTALL=	${WRKDIR}/pkg-install
 post-stage:
 	${RM} ${STAGEDIR}${PREFIX}/bin/stunnel3
 	@${SED} -i '' -e '/^bin\/stunnel3$$/d' \
@@ -38,5 +48,11 @@ post-stage:
 		-e 's|^etc/stunnel/conf\.d/00-daemon\.conf$$|@(root,${STUNNEL_GROUP},0640) etc/stunnel/conf.d/00-daemon.conf|' ${TMPPLIST}
 	@[ "$$(${GREP} -c -E '^@(dir)?\(root,${STUNNEL_GROUP},0(750|640)\) etc/stunnel' ${TMPPLIST})" = 4 ] || \
 		{ ${ECHO_MSG} "the plist of the official port: not the two directories and two files of etc/stunnel: $$(${GREP} 'etc/stunnel' ${TMPPLIST} | ${TR} '\n' ' ')"; ${FALSE}; }
+	@${SED} -e 's|%%ETCDIR%%|${ETCDIR}|g' -e 's|%%STUNNEL_GROUP%%|${STUNNEL_GROUP}|g' \
+		${FILESDIR}/pkg-install.in > ${PKGINSTALL}
+	@${GREP} -q -F 'etc="$${PKG_ROOTDIR%/}${ETCDIR}"' ${PKGINSTALL} && \
+		${GREP} -q -F 'groupshow ${STUNNEL_GROUP} ' ${PKGINSTALL} && \
+		! ${GREP} -q '%%' ${PKGINSTALL} && ${SH} -n ${PKGINSTALL} || \
+		{ ${ECHO_MSG} "pkg-install: no ETCDIR made before the extraction, root:${STUNNEL_GROUP} 0750, or not a script of sh"; ${FALSE}; }
 
 .include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
