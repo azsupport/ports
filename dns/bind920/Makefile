@@ -6,10 +6,11 @@
 # TCP_FASTOPEN, IDN (libidn2) and no GSSAPI; DNSTAP, LMDB, STATS_JSON and
 # STATS_XML, on in the official one, off. The libraries of our ports, as shared
 # ones (aZ, 10.11.2026: our ports link each other's shared libraries): libuv,
-# liburcu, nghttp2 (DNS over HTTPS) and libidn2 of azsupport, with the run path
-# /usr/local/azsupport/lib, and by their options libxml2 (STATS_XML) and libmaxminddb
-# (GEOIP) of azsupport; of the base system OpenSSL, zlib and libedit (the line editing of
-# nslookup and nsupdate). The other options take the libraries of the ports, as
+# liburcu, nghttp2 (DNS over HTTPS), libidn2 and readline (the line editing of nslookup and
+# nsupdate: aZ 20.11.2026 19:58 «переводи», 12.12.2026 23:54 «делаем», in the place of the
+# libedit of the base system) of azsupport, with the run path /usr/local/azsupport/lib, and
+# by their options libxml2 (STATS_XML) and libmaxminddb (GEOIP) of azsupport; zlib of the
+# base system, the OpenSSL of security/openssl. The other options take the libraries of the ports, as
 # the official one: fstrm and protobuf-c (DNSTAP), lmdb0 (LMDB), json-c
 # (STATS_JSON). No manual pages (MANPAGES of the make.conf of the servers, as the
 # other packages of this tree) and no headers of the libraries of BIND (nothing
@@ -44,10 +45,12 @@ LICENSE_FILE=	${WRKSRC}/COPYRIGHT
 # by a file)
 BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libuv.so:azsupport/libuv \
 		${AZSUPPORT_PREFIX}/lib/liburcu.so:azsupport/liburcu \
-		${AZSUPPORT_PREFIX}/lib/libnghttp2.so:azsupport/nghttp2
+		${AZSUPPORT_PREFIX}/lib/libnghttp2.so:azsupport/nghttp2 \
+		${AZSUPPORT_PREFIX}/lib/libreadline.so:azsupport/readline
 RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libuv.so:azsupport/libuv \
 		${AZSUPPORT_PREFIX}/lib/liburcu.so:azsupport/liburcu \
-		${AZSUPPORT_PREFIX}/lib/libnghttp2.so:azsupport/nghttp2
+		${AZSUPPORT_PREFIX}/lib/libnghttp2.so:azsupport/nghttp2 \
+		${AZSUPPORT_PREFIX}/lib/libreadline.so:azsupport/readline
 .if !defined(BIND_TOOLS_SLAVE)
 RUN_DEPENDS+=	bind-tools>0:dns/bind-tools
 .endif
@@ -70,14 +73,14 @@ CONFIGURE_ARGS=	--enable-dnsrps \
 		--localstatedir=/var \
 		--sysconfdir=${ETCDIR} \
 		--with-openssl=${OPENSSLBASE} \
-		--with-readline=libedit \
+		--with-readline=readline \
 		--disable-tracing
-# libuv, liburcu, nghttp2 of azsupport and libedit of the base system by hand, their
-# headers alone in directories of the work (pre-configure: the include directory
-# of azsupport has others, GNU iconv.h among them; the code includes <editline/readline.h>,
-# the base system has edit/readline/readline.h), -L of azsupport, which has no other
-# library BIND links; pkg-config only the base system (zlib), so that nothing of /usr/local
-# is taken (lmdb, libxml2, json-c, libmaxminddb: by their options below); the OpenSSL of
+# libuv, liburcu, nghttp2 and readline of azsupport by hand, their headers alone in
+# directories of the work (pre-configure: the include directory of azsupport has others,
+# GNU iconv.h among them; the code includes <readline/readline.h> and
+# <readline/history.h>), -L of azsupport, which has no other library BIND links;
+# pkg-config only the base system (zlib), so that nothing of /usr/local is taken (lmdb,
+# libxml2, json-c, libmaxminddb: by their options below); the OpenSSL of
 # security/openssl of this tree (DEFAULT_VERSIONS ssl=openssl: aZ, 12.12.2026 18:32) by
 # OPENSSL_CFLAGS and OPENSSL_LIBS, which the PKG_CHECK_MODULES of configure takes before
 # pkg-config (that would give the OpenSSL of the base system)
@@ -91,7 +94,7 @@ CONFIGURE_ENV=	PKG_CONFIG_LIBDIR=/usr/libdata/pkgconfig \
 		LIBNGHTTP2_CFLAGS="-I${WRKDIR}/azsupport/include" \
 		LIBNGHTTP2_LIBS="-L${AZSUPPORT_PREFIX}/lib -lnghttp2" \
 		READLINE_CFLAGS="-I${WRKDIR}/rl" \
-		READLINE_LIBS="-ledit"
+		READLINE_LIBS="-L${AZSUPPORT_PREFIX}/lib -lreadline"
 LDFLAGS+=	-Wl,-rpath,${AZSUPPORT_PREFIX}/lib
 
 MAKE_JOBS_UNSAFE=	yes
@@ -240,7 +243,7 @@ pre-configure:
 	@${MKDIR} ${WRKDIR}/azsupport/include ${WRKDIR}/rl ${WRKDIR}/idn2/include ${WRKDIR}/idn2/lib
 	@${LN} -sf ${AZSUPPORT_PREFIX}/include/uv.h ${AZSUPPORT_PREFIX}/include/uv \
 		${AZSUPPORT_PREFIX}/include/nghttp2 ${AZSUPPORT_PREFIX}/include/urcu* ${WRKDIR}/azsupport/include/
-	@${LN} -sf /usr/include/edit/readline ${WRKDIR}/rl/editline
+	@${LN} -sf ${AZSUPPORT_PREFIX}/include/readline ${WRKDIR}/rl/readline
 	@${LN} -sf ${AZSUPPORT_PREFIX}/include/idn2.h ${WRKDIR}/idn2/include/
 	@${LN} -sf ${AZSUPPORT_PREFIX}/lib/libidn2.so ${WRKDIR}/idn2/lib/
 

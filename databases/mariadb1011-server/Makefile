@@ -11,7 +11,11 @@
 # OpenSSL of security/openssl (USES=ssl, DEFAULT_VERSIONS ssl=openssl; aZ, 12.12.2026: ports
 # of their own, everything of ours that needs SSL on it), fmt of azsupport
 # (header-only); of the base system: zlib (MariaDB would take its own
-# copy: WITH_ZLIB=system), libedit (the line editing of the client), ncurses,
+# copy: WITH_ZLIB=system), libedit (the line editing of the client: not the GNU readline of
+# azsupport/readline, which bash, psql and the tools of BIND take since 12.12.2026, aZ 23:54:
+# MariaDB is GPLv2 only and GNU readline 6 and later GPLv3, so cmake/readline.cmake of
+# MariaDB takes such a readline only when the build is marked not for distribution
+# (NOT_FOR_DISTRIBUTION), and a package built so may not be published), ncurses,
 # libwrap, PAM, bzip2 and lzma (their providers). The official one takes libfmt,
 # liblz4, pcre2, zstd, libedit, libiconv and readline (the client) of the ports. Their
 # headers alone in a directory of the work (pre-configure: no other header of

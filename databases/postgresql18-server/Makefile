@@ -24,8 +24,10 @@
 # /usr/local/azsupport/lib, and lz4 and zstd of archivers/liblz4 and archivers/zstd of this
 # tree (aZ, 12.12.2026 20:04 and 23:10: ports of their own), alone in a directory of the work
 # with .pc files of their own (as
-# mail/postfix: no other header or library of /usr/local/azsupport); libedit of the base
-# system for psql; the OpenSSL of security/openssl of this tree (USES=ssl, DEFAULT_VERSIONS
+# mail/postfix: no other header or library of /usr/local/azsupport); the readline of azsupport
+# for psql (azsupport/readline; aZ 20.11.2026 19:58 «переводи», 12.12.2026 23:54 «делаем»: GNU
+# readline in the place of the libedit of the base system, as the PHP and the Python of this
+# tree have it); the OpenSSL of security/openssl of this tree (USES=ssl, DEFAULT_VERSIONS
 # ssl=openssl: aZ, 12.12.2026 18:32), by the -I and -L of ${LOCALBASE}.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
@@ -74,7 +76,7 @@ PG_GROUP?=	postgres
 PG_UID?=	770
 
 # the libraries of azsupport (and lz4 and zstd of archivers/) of the component (AZSUPPORT_PG_LIBS: icu
-# lz4 zstd xml2 xslt), alone in ${WRKDIR}/azsupport (pre-configure), with the run path of azsupport
+# lz4 zstd xml2 xslt readline), alone in ${WRKDIR}/azsupport (pre-configure), with the run path of azsupport
 LDFLAGS+=	-L${WRKDIR}/azsupport/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib -L${LOCALBASE}/lib
 INCLUDES+=	-I${WRKDIR}/azsupport/include -I${WRKDIR}/azsupport/include/libxml2 -I${LOCALBASE}/include
 CONFIGURE_ARGS+=--with-libraries=${PREFIX}/lib \
@@ -117,8 +119,8 @@ AZSUPPORT_PG_LIBS=	icu lz4 zstd xml2
 
 # the server and the contrib modules take the client of their chain (not the one
 # USES=pgsql would give: WANT_PGSQL empty); they have no line editing (only psql of
-# the client has it, with the libedit of the base system), so configure looks for no
-# readline in them
+# the client has it, with the readline of azsupport), so configure looks for no readline
+# in them
 .if !defined(CLIENT_ONLY)
 WANT_PGSQL=
 LIB_DEPENDS+=	libpq.so.5:databases/postgresql${PORTVERSION:R}-client${AZSUPPORT_PG_SSL}
@@ -248,6 +250,7 @@ pre-configure:
 	    zstd) pc="libzstd:-lzstd"; libs="libzstd"; incs="zstd.h zdict.h zstd_errors.h"; src=${LOCALBASE}; pcd=${LOCALBASE}/libdata/pkgconfig ;; \
 	    xml2) pc="libxml-2.0:-lxml2"; libs="libxml2"; incs="libxml2" ;; \
 	    xslt) pc=""; libs="libxslt libexslt"; incs="libxslt libexslt" ;; \
+	    readline) pc=""; libs="libreadline libhistory"; incs="readline" ;; \
 	    *) ${ECHO_MSG} "AZSUPPORT_PG_LIBS: unknown $$l"; exit 1 ;; \
 	    esac; \
 	    for i in $$incs; do ${LN} -sf $$src/include/$$i ${WRKDIR}/azsupport/include/$$i; done; \
