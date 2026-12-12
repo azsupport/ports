@@ -86,6 +86,28 @@
 # nodejs/node 554fff40f0) fixes the check of header values in its SIMD code of
 # arm64 (NEON) and WebAssembly; the C and SSE4.2 code of amd64 parses as 9.4.3
 # does, the llhttp of www/llhttp (a differential fuzzing of the two, 12.11.2026).
+#
+# Of the Node.js security release of 09.12.2026 (22.24.0, 24.24.0; aZ,
+# 12.12.2026), in files/upstream as well, applied after those above, each with
+# its commit of nodejs/node (22.24.0) and how the backport differs:
+# CVE-2026-143937 (PSK servers without a session id context), CVE-2026-143938
+# (an SNI context with ca: []), CVE-2026-143941 (HTTP/2 respondWithFD(): use
+# after free), CVE-2026-143942 (authorized over a TLS 1.2 renegotiation),
+# CVE-2026-143943 (bracketed IPv6 hosts in checkServerIdentity()),
+# CVE-2026-144276 (http.request() with an https.Agent and a checkServerIdentity
+# of its own), CVE-2026-143948 (no passphrase prompt for a public key in PEM),
+# CVE-2026-143947 (external TLS session caches bound to the SNI, here to that
+# of the ClientHello, which upstream misses), CVE-2026-144277 (client sessions
+# of unverified connections), CVE-2026-143940 (the crl of an SNI context
+# without a certificate), CVE-2026-144283 (no dispatch on destroyed sockets:
+# HTTP/1, TLS and HTTP/2). Not taken: CVE-2026-144275 (the proxy support of
+# http and https, which Node 18 does not have), CVE-2026-143949 (its record
+# names Node 24 alone). Open: CVE-2026-143884 (HTTP/2 termination after a
+# GOAWAY: the fix rests on the graceful close of HTTP/2 sessions of Node 20 and
+# later, which 18 does not have) and CVE-2026-143936 (inbound DATA charged to
+# maxSessionMemory until consumed, which completes the fix of CVE-2026-123868
+# taken above: it is written on the HTTP/2 receive code after nodejs/node
+# 4355d35994, which took out the paused receive of nghttp2 that 18 still has).
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	node
@@ -127,7 +149,8 @@ USES=		compiler:c++11-lib gmake localbase pkgconfig python:3.9-3.13,build \
 # the security fixes (see the top): those of SUSE in its order, then those of
 # Node.js 22 and 24, made on them in this order (later ones build on earlier ones
 # where they touch the same files: src/crypto/crypto_tls.cc,
-# src/crypto/crypto_context.cc, src/node_http2.cc and lib/tls.js)
+# src/crypto/crypto_context.cc, src/node_http2.cc, lib/tls.js and
+# lib/_tls_wrap.js)
 EXTRA_PATCHES=	${FILESDIR}/suse/CVE-2026-21637.patch:-p1 \
 		${FILESDIR}/suse/CVE-2025-59465.patch:-p1 \
 		${FILESDIR}/suse/cves.patch:-p1 \
@@ -149,7 +172,18 @@ EXTRA_PATCHES=	${FILESDIR}/suse/CVE-2026-21637.patch:-p1 \
 		${FILESDIR}/upstream/CVE-2026-123872.patch:-p1 \
 		${FILESDIR}/upstream/CVE-2026-123868.patch:-p1 \
 		${FILESDIR}/upstream/CVE-2026-123828.patch:-p1 \
-		${FILESDIR}/upstream/CVE-2026-123874.patch:-p1
+		${FILESDIR}/upstream/CVE-2026-123874.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143937.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143938.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143941.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143942.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143943.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-144276.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143948.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143947.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-144277.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143940.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-144283.patch:-p1
 
 # undici: deps/undici/undici.js of this release of Node.js 22 (see the top), a
 # distfile of its own; the framework puts the name of the distfile after the site,
