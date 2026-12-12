@@ -31,6 +31,20 @@ The package of azsupport/ports:
 * The package keeps acme.sh up to date (ACME_PACKAGED): acme.sh --upgrade
   and the AUTO_UPGRADE of its cron refuse, pkg upgrade updates it.
 
+* Its defaults: the CA of new certificates Let's Encrypt (DEFAULT_ACME_SERVER
+  of account.conf.sample); domain keys ec-256 (ECDSA P-256), kept on renewal;
+  account keys ec-384; no wait for the TXT records of dns-01 and no checks
+  through public DNS without --dnssleep (DEFAULT_DNS_SLEEP of account.conf,
+  0 unless it sets another; --dnssleep <seconds> at --issue for a zone with
+  secondary servers, saved for the renewals of the domain).
+
+* The example of cron sets the PATH of nsupdate, curl and socat
+  (%%LOCALBASE%%/bin, %%LOCALBASE%%/sbin).
+
+* The key exchange of nginx with these certificates, the hybrid of ML-KEM
+  first (OpenSSL 3.5 or later; nginx -t refuses the line with OpenSSL 3.0):
+    ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;
+
 * Run acme.sh as the user acme only (its cron, or
   su -m acme -c '%%PREFIX%%/sbin/acme.sh ... --home /var/db/acme/.acme.sh'):
   acme.sh writes account.conf itself (the keys of a DNS API, the account)
@@ -62,14 +76,27 @@ EOM
 { type: upgrade
   maximum_version: "3.1.8"
   message: <<EOM
-acme.sh 3.1.8 makes new keys ec-384 by default, refuses a new key of
-ec-256 without --force, and renews a certificate of an ec-256 key on a new
-key of ec-384, in the same files: the paths given to --install-cert get
-the new key, and its reload command runs. A certificate signed from a CSR
-of your own, or issued with --keylength ec-256 --force, keeps its key.
-Where the key itself is pinned (DANE TLSA records of the key, a client
-that pins it), update the pin after the renewal, or issue the certificate
-again with --keylength ec-256 --force to keep ec-256.
+The acme.sh 3.1.8 of this package:
+
+* Makes domain keys ec-256 by default and keeps the key length of each
+  certificate on renewal, as before. acme.sh 3.1.8 itself makes them
+  ec-384, refuses ec-256 without --force and renews an ec-256 certificate
+  on a new ec-384 key. New account keys are ec-384, as in acme.sh 3.1.8;
+  an account key made before is kept.
+
+* Without --dnssleep, dns-01 waits DEFAULT_DNS_SLEEP seconds of
+  account.conf, 0 unless it sets another, with no checks through public
+  DNS: before, acme.sh waited 20 seconds and asked public DNS over HTTPS
+  for each TXT record for up to 20 minutes, and read no DEFAULT_DNS_SLEEP.
+  A DEFAULT_DNS_SLEEP line of an account.conf works now. A zone with
+  secondary servers: DEFAULT_DNS_SLEEP for all, or --issue ... --dnssleep
+  <seconds> (saved for the renewals of the domain) for one.
+
+* account.conf.sample has Let's Encrypt as the CA of new certificates
+  (acme.sh itself: ZeroSSL). An account.conf of before is kept as it is;
+  without a DEFAULT_ACME_SERVER line its CA is ZeroSSL, and this sets
+  Let's Encrypt there:
+    su -m acme -c '%%PREFIX%%/sbin/acme.sh --set-default-ca --server letsencrypt --home /var/db/acme/.acme.sh'
 EOM
 }
 ]

@@ -8,6 +8,10 @@
 # mail any output to here, no matter whose crontab this is
 #MAILTO=me@example.org
 
+# the programs of acme.sh and its hooks: nsupdate (dnsapi/dns_nsupdate.sh), curl, socat;
+# the USER_PATH that acme.sh saves in account.conf is the PATH of its last run outside cron
+PATH=/etc:/bin:/sbin:/usr/bin:/usr/sbin:%%LOCALBASE%%/bin:%%LOCALBASE%%/sbin
+
 # uncomment, set mm and hh to the time (e.g. hh:mm) of day you want the
 # cronjob to run - pick one of the following and enable it. Running more
 # than one won't hurt, but you should avoid running them concurrently.
