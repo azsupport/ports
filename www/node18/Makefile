@@ -100,14 +100,15 @@
 # of the ClientHello, which upstream misses), CVE-2026-144277 (client sessions
 # of unverified connections), CVE-2026-143940 (the crl of an SNI context
 # without a certificate), CVE-2026-144283 (no dispatch on destroyed sockets:
-# HTTP/1, TLS and HTTP/2). Not taken: CVE-2026-144275 (the proxy support of
-# http and https, which Node 18 does not have), CVE-2026-143949 (its record
-# names Node 24 alone). Open: CVE-2026-143884 (HTTP/2 termination after a
-# GOAWAY: the fix rests on the graceful close of HTTP/2 sessions of Node 20 and
-# later, which 18 does not have) and CVE-2026-143936 (inbound DATA charged to
-# maxSessionMemory until consumed, which completes the fix of CVE-2026-123868
-# taken above: it is written on the HTTP/2 receive code after nodejs/node
-# 4355d35994, which took out the paused receive of nghttp2 that 18 still has).
+# HTTP/1, TLS and HTTP/2), CVE-2026-143884 (an HTTP/2 termination by nghttp2
+# after a GOAWAY of the session reported, the peer closing the connection seen
+# after a GOAWAY; without the graceful close of HTTP/2 sessions of Node 20 and
+# later, which 18 does not have, with its hasPendingData()), CVE-2026-143936
+# (inbound DATA charged to maxSessionMemory until JavaScript consumes it, which
+# completes the fix of CVE-2026-123868 taken above; on the paused receive of
+# nghttp2 that 18 keeps, which nodejs/node 4355d35994 took out of 22). Not
+# taken: CVE-2026-144275 (the proxy support of http and https, which Node 18
+# does not have), CVE-2026-143949 (its record names Node 24 alone).
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	node
@@ -183,7 +184,9 @@ EXTRA_PATCHES=	${FILESDIR}/suse/CVE-2026-21637.patch:-p1 \
 		${FILESDIR}/upstream/CVE-2026-143947.patch:-p1 \
 		${FILESDIR}/upstream/CVE-2026-144277.patch:-p1 \
 		${FILESDIR}/upstream/CVE-2026-143940.patch:-p1 \
-		${FILESDIR}/upstream/CVE-2026-144283.patch:-p1
+		${FILESDIR}/upstream/CVE-2026-144283.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143884.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143936.patch:-p1
 
 # undici: deps/undici/undici.js of this release of Node.js 22 (see the top), a
 # distfile of its own; the framework puts the name of the distfile after the site,
