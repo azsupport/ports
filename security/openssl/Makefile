@@ -29,6 +29,11 @@
 #   negotiation of those versions: TLSv1_method() and the like stay (not no-tls1-method), so that
 #   what calls them still builds and links; the deprecated elliptic curves of TLS
 #   (no-tls-deprecated-ec) and Next Protocol Negotiation (no-nextprotoneg: ALPN replaced it);
+#   GOST (no-gost; aZ, 12.12.2026 20:38: «тогда точно не использовал gost, точно вырубай»): the
+#   cipher suites of GOST (RFC 9189, Informational, not endorsed by the IETF) for TLS servers that
+#   take only those; OpenSSL 3 has no GOST algorithms of its own, they come from the external
+#   gost-engine (security/gost-engine of the ports), which this tree does not build: without it
+#   the OpenSSL of the base system has no GOST either (it builds the GOST code of libssl only);
 # - OPENSSLDIR /etc/ssl, that of the base system: its openssl.cnf and the certificates of certctl(8)
 #   (/etc/ssl/cert.pem, /etc/ssl/certs), as the base OpenSSL reads them; the port installs nothing
 #   there (install_sw);
@@ -93,6 +98,7 @@ CONFIGURE_ARGS=	BSD-x86_64 \
 		enable-zstd \
 		no-docs \
 		no-dtls1 \
+		no-gost \
 		no-nextprotoneg \
 		no-sctp \
 		no-tests \
