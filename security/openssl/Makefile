@@ -22,6 +22,13 @@
 #   uses it; DTLS over SCTP alone needs it); the legacy provider (RC4, which the PHP sites take
 #   through the modules phpXY-openssl-legacy; the official port leaves it out by default); not the
 #   engine CAPI (the CryptoAPI of Windows; Debian: no-capieng);
+# - not built (aZ, 12.12.2026 20:16, «чтобы меньше кода тянуть»): TLS 1.0, TLS 1.1 and DTLS 1.0
+#   (no-tls1, no-tls1_1, no-dtls1: RFC 8996 deprecated the three together; OpenSSL 3.5 allows them
+#   only at the security level 0, ssl/ssl_cert.c, and its default level is 2, include/openssl/tls1.h:
+#   they did not work without @SECLEVEL=0 with the OpenSSL of the base either), only the
+#   negotiation of those versions: TLSv1_method() and the like stay (not no-tls1-method), so that
+#   what calls them still builds and links; the deprecated elliptic curves of TLS
+#   (no-tls-deprecated-ec) and Next Protocol Negotiation (no-nextprotoneg: ALPN replaced it);
 # - OPENSSLDIR /etc/ssl, that of the base system: its openssl.cnf and the certificates of certctl(8)
 #   (/etc/ssl/cert.pem, /etc/ssl/certs), as the base OpenSSL reads them; the port installs nothing
 #   there (install_sw);
@@ -85,8 +92,13 @@ CONFIGURE_ARGS=	BSD-x86_64 \
 		enable-ktls \
 		enable-zstd \
 		no-docs \
+		no-dtls1 \
+		no-nextprotoneg \
 		no-sctp \
 		no-tests \
+		no-tls-deprecated-ec \
+		no-tls1 \
+		no-tls1_1 \
 		shared \
 		zlib
 
