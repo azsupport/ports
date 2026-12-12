@@ -34,8 +34,9 @@ cannot, or could not once namedb is root:bind 750.
 Before the commands at the end, two checks. named writes the files of its
 secondary and dynamic zones (update-policy, allow-update, inline-signing,
 dnssec-policy) and the journal (.jnl) beside each; this lists them, and
-directory, key-directory and managed-keys-directory (for a named in a
-chroot, the paths are under the chroot):
+directory, key-directory, managed-keys-directory and the other files
+named writes (for a named in a chroot: named-checkconf -t and the chroot
+directory, the paths are under the chroot):
 
 named-checkconf -p %%ETCDIR%%/named.conf | awk -f %%DATADIR%%/named-writes.awk
 
@@ -44,10 +45,12 @@ A zone with its file in %%ETCDIR%% itself is to move into
 file and its .jnl there, owned by bind, set the file of the zone in
 named.conf to the new place, start named (a start names each such zone
 with these commands). And an ACME client such as acme.sh, which updates
-its records with nsupdate as its own user, not in the group bind, cannot
-read a key in a namedb of root:bind 750; this shows the key it reads:
+its records with nsupdate as its own user (acme, of the port of acme.sh),
+not in the group bind, cannot read a key in a namedb of root:bind 750;
+this shows the key it reads (for another user, the account.conf in its
+home):
 
-find -H /var/db/acme /root /home -maxdepth 3 -path '*/.acme.sh/account.conf' -exec grep -H NSUPDATE_KEY {} +
+grep -n NSUPDATE_KEY ~acme/.acme.sh/account.conf
 
 If that key is in %%ETCDIR%%: a copy for the user acme, 600, and acme.sh
 pointed to it:
