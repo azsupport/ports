@@ -57,6 +57,8 @@ SUB_FILES=	pkg-install pkg-deinstall
 
 # Fallback MPM after switching from static to modular MPM
 SUB_LIST+=	MPMF="000_mpm_prefork_fallback.conf"
+# htcacheclean.in: the user it switches to (-u, asked of root since 2.4.72)
+SUB_LIST+=	WWWOWN=${WWWOWN}
 
 USERS?=		${WWWOWN}
 GROUPS?=	${WWWGRP}
