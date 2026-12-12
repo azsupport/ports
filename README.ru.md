@@ -166,7 +166,7 @@ pkg install -r azsupport php84 php84-fpm nginx
 | `aria2`, `aria2-ssh2`<br>`www/aria2`, `www/aria2-ssh2` | aria2 1.37.0: Metalink и XML-RPC (libxml2 из azsupport), асинхронный DNS (c-ares из azsupport), BitTorrent, HTTPS (OpenSSL базы), опрос событий kqueue; без libuv, без SQLite (cookies браузеров), без NLS и статической сборки; SFTP (libssh2 из azsupport) — только в `aria2-ssh2`, ставится один из двух |
 | `php56-composer` … `php85-composer`<br>`devel/php56-composer` … `devel/php85-composer` | Composer 2.11.2 (для PHP 5.6 — 2.2.32, его LTS-линия) как `bin/composerXY`, который запускает его через `bin/phpXY`: по одному на каждый PHP, рядом друг с другом |
 | `bind920`, `bind-tools`<br>`dns/bind920`, `dns/bind-tools` | BIND 9.20: DNS-сервер `named` с TCP Fast Open, без GSSAPI, DNSTAP, LMDB и каналов статистики; dig, host, nslookup, delv, nsupdate и утилиты DNSSEC, с IDN |
-| `unbound`<br>`dns/unbound` | Unbound 1.26.2 — валидирующий рекурсивный кеширующий DNS-резолвер, вместо local_unbound базы (aZ, 20.11.2026): резолвер самого сервера, с ECDSA, libevent, потоками и TCP Fast Open; скрипт rc.d unbound |
+| `unbound`<br>`dns/unbound` | Unbound 1.26.3 — валидирующий рекурсивный кеширующий DNS-резолвер, вместо local_unbound базы (aZ, 20.11.2026): резолвер самого сервера, с ECDSA, libevent, потоками и TCP Fast Open; скрипт rc.d unbound |
 | `vips`<br>`graphics/vips` | libvips 8.19 для скриптов Lua в nginx, перекодирующих картинки на лету: JPEG (mozjpeg), PNG, WebP, HEIC (чтение), AVIF (чтение и запись), GIF, с ICC-профилями, EXIF и SIMD (Highway); `vips`, `vipsthumbnail`, `vipsheader`, `vipsedit` |
 | `glib`, `libexif`, `cgif`, `libimagequant`, `highway`<br>`devel/glib20`, `graphics/libexif`, `graphics/cgif`, `graphics/libimagequant`, `devel/highway` | библиотеки `vips` (GLib — и `mc`, libimagequant — и libgd из azsupport: LIQ, палитра `imagegif()` и `imagetruecolortopalette()` PHP 5.6–8.4; GPLv3 или новее): GLib 2.90 разделяемая, без introspection, NLS, документации и man-страниц, на libffi, libintl и libiconv из azsupport и PCRE2 из `pcre2`; остальные — официальные порты как есть (libexif без NLS). Пакеты на GLib (`vips`, `cairo`, `harfbuzz`, `pango`, `librsvg2-rust`, `fusefs-sshfs`) — без официального `gettext-runtime`, который добавляет `USE_GNOME=glib20` (aZ, 26.11.2026: никто из них, кроме `vips`, не линкует libintl, а `vips` — тот, что из azsupport) |
 | `rocketchat89`<br>`net-im/rocketchat89` | Rocket.Chat 8.9.2 — бандл Meteor на нашем node24 (`/usr/local/www/rocketchat89`, скрипт rc `rocketchat89`, пользователь `rocketchat`; до 07.12.2026 — `rocketchat8`), его модули npm сверены с базой уязвимостей npm и исправлены, как согласовал aZ, все нативные модули собраны здесь (sharp на своей libvips 8.18.8, статически в нём) |
@@ -614,7 +614,7 @@ pkg install -r azsupport php84 php84-fpm nginx
   `named` со скриптом rc.d и `/usr/local/etc/namedb`, как в официальном порту; утилиты
   (dig, host, nslookup, delv, nsupdate, утилиты DNSSEC) с IDN. libuv, liburcu, nghttp2
   (DNS over HTTPS) и libidn2 из azsupport, OpenSSL, zlib и libedit базы.
-- **`dns/unbound`**: Unbound 1.26.2 вместо local_unbound базы, которую серверы собирают
+- **`dns/unbound`**: Unbound 1.26.3 вместо local_unbound базы, которую серверы собирают
   WITHOUT_UNBOUND (aZ, 20.11.2026: пакет обновляется как остальные, резолвер базы — только с
   системой, обрезанный и со своими стартовыми скриптами): официальный порт как резолвер
   самого сервера, с ECDSA (алгоритмы DNSSEC 13 и 14), LIBEVENT, THREADS и TCP Fast Open
