@@ -15,7 +15,7 @@
 EOM
 }
 { type: upgrade
-  maximum_version: "8.2.12_26120707"
+  maximum_version: "8.2.13_26121206"
   message: <<EOM
 The configuration of Redis is root's now, read by the group redis:
 redis.conf and redis-session.conf of the package root:redis 640 (they were
