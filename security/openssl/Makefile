@@ -17,10 +17,11 @@
 #   link each other's shared libraries, aZ 10.11.2026); OpenSSL offers and prefers brotli, zlib, zstd in
 #   this order (ssl/ssl_lib.c);
 # - the options of the base system (crypto/openssl/BSDmakefile of releng/15.1: no ARIA, EGD, IDEA,
-#   MDC2, SM2, SM3, SM4; ec_nistp_64_gcc_128, KTLS, SCTP), so that what works with the OpenSSL of the
-#   base works with this one; the legacy provider (RC4, which the PHP sites take through the modules
-#   phpXY-openssl-legacy; the official port leaves it out by default); not the engine CAPI (the
-#   CryptoAPI of Windows; Debian: no-capieng);
+#   MDC2, SM2, SM3, SM4; ec_nistp_64_gcc_128, KTLS), so that what works with the OpenSSL of the
+#   base works with this one, but no SCTP, which the base builds (aZ, 12.12.2026: nothing of ours
+#   uses it; DTLS over SCTP alone needs it); the legacy provider (RC4, which the PHP sites take
+#   through the modules phpXY-openssl-legacy; the official port leaves it out by default); not the
+#   engine CAPI (the CryptoAPI of Windows; Debian: no-capieng);
 # - OPENSSLDIR /etc/ssl, that of the base system: its openssl.cnf and the certificates of certctl(8)
 #   (/etc/ssl/cert.pem, /etc/ssl/certs), as the base OpenSSL reads them; the port installs nothing
 #   there (install_sw);
@@ -82,9 +83,9 @@ CONFIGURE_ARGS=	BSD-x86_64 \
 		enable-brotli \
 		enable-ec_nistp_64_gcc_128 \
 		enable-ktls \
-		enable-sctp \
 		enable-zstd \
 		no-docs \
+		no-sctp \
 		no-tests \
 		shared \
 		zlib
