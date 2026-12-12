@@ -6,6 +6,16 @@
 # the dependency: another one in its place (the official package, of the same
 # name and version, has no lib/jna) is a conflict, and the install of this
 # package stops.
+# The directory of the configuration, made here before the files of the
+# package are extracted when it is not there yet: root:%%SEARCHGROUP%% 0750, as
+# in the plist. pkg extracts a directory that is not there into a temporary
+# one, where it makes the directories of the plugins (opensearch-notifications
+# and the others) as it writes their samples, which come before the directories
+# in the archive; their entries then find them there, and pkg keeps the owner
+# and mode of a directory that was there before (root:wheel 0755). With the
+# directory of the configuration there, the directory of each plugin is a new
+# one of its own and gets the owner and mode of the plist. A directory (or a
+# symbolic link) that is there is left as it is.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 case "$2" in
@@ -15,6 +25,26 @@ PRE-INSTALL)
 		echo "$1: conflict: the jna installed is not the jna of azsupport (no ${jna}, the native library of JNA, without which OpenSearch runs without mlockall and the system call filter, and bootstrap.memory_lock stops it); put ours in its place, then install $1 again:" >&2
 		echo "    pkg install -f -r azsupport jna" >&2
 		exit 1
+	fi
+	etc="${PKG_ROOTDIR%/}%%ETCDIR%%"
+	if [ ! -e "${etc}" ] && [ ! -L "${etc}" ]; then
+		if [ -n "${PKG_ROOTDIR}" ] && [ "${PKG_ROOTDIR}" != "/" ]; then
+			_pw="/usr/sbin/pw -R ${PKG_ROOTDIR}"
+		else
+			_pw=/usr/sbin/pw
+		fi
+		gid="$(${_pw} groupshow %%SEARCHGROUP%% 2> /dev/null | /usr/bin/cut -d: -f3)"
+		if [ -z "${gid}" ]; then
+			why="no group %%SEARCHGROUP%%"
+		elif ! /usr/bin/install -d -o root -g "${gid}" -m 0750 "${etc}"; then
+			why="install -d failed"
+		else
+			why=""
+		fi
+		if [ -n "${why}" ]; then
+			echo "$1: ${etc} not made before the extraction (${why}): pkg makes it, and the directories of the plugins in it root:wheel 0755; after the installation:" >&2
+			echo "    chown -R root:%%SEARCHGROUP%% ${etc} && chmod -R u=rwX,g=rX,o= ${etc}" >&2
+		fi
 	fi
 	;;
 esac

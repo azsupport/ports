@@ -58,6 +58,15 @@
 # (pkg 2.9.0 and later keep the owners of a directory that is there): the rc
 # script warns when the user of OpenSearch can change any of it, with the
 # commands that make it root's, and pkg-message has them.
+# A new ETCDIR is made by files/pkg-install before the extraction, root:opensearch
+# 0750 (the check of 08.12.2026, build-jail.yml 48130713140: on a system without
+# OpenSearch the directories of the plugins were root:wheel 0755): pkg (2.9.2 of
+# the builds, 2.9.4, and its main of 11.12.2026) extracts a directory that is not
+# there into a temporary one, makes the directories in it as it writes their
+# files, which pkg create puts before the directories, and keeps the owner and
+# mode of a directory it then finds there (create_dir of libpkg/pkg_add.c); in an
+# ETCDIR that is there the directory of each plugin is a new one, and gets the
+# owner and mode of the plist.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	opensearch
@@ -156,7 +165,8 @@ GROUPS=		${SEARCHGROUP}
 
 SUB_FILES=	pkg-install pkg-message
 SUB_LIST=	ETCDIR=${ETCDIR} \
-		JAVA_HOME=${JAVA_HOME}
+		JAVA_HOME=${JAVA_HOME} \
+		SEARCHGROUP=${SEARCHGROUP}
 
 post-patch:
 	# the plugins: those of the bundle this was written for, without the ones
@@ -323,6 +333,13 @@ post-install:
 		[ "$$(${GREP} -c '^[[:space:]]*command_args="-d --pidfile=\$${pidfile} > \$${_consolelog} 2>&1"$$' ${WRKDIR}/opensearch)" = 2 ] && \
 		${SH} -n ${WRKDIR}/opensearch || \
 		{ ${ECHO_MSG} "rc.d/opensearch: no heap of opensearch_heap or of the roles of the node, no OPENSEARCH_TMPDIR, no check of the settings of the security plugin, no warning on the owners of the configuration or no keystore of root, no console log of a start (with profiles too), or not a script of sh"; ${FALSE}; }
+	# pkg-install: ETCDIR made before the extraction when it is not there,
+	# root:${SEARCHGROUP} 0750 (above)
+	@${GREP} -q -F 'etc="$${PKG_ROOTDIR%/}${ETCDIR}"' ${WRKDIR}/pkg-install && \
+		${GREP} -q -F 'groupshow ${SEARCHGROUP} ' ${WRKDIR}/pkg-install && \
+		${GREP} -q -F '/usr/bin/install -d -o root -g "$${gid}" -m 0750 "$${etc}"' ${WRKDIR}/pkg-install && \
+		! ${GREP} -q '%%' ${WRKDIR}/pkg-install && ${SH} -n ${WRKDIR}/pkg-install || \
+		{ ${ECHO_MSG} "pkg-install: no ETCDIR made before the extraction, root:${SEARCHGROUP} 0750, or not a script of sh"; ${FALSE}; }
 .for f in ${CONFIG_FILES} ${PLUGINS_CONFIG_FILES}
 	${ECHO} "@sample(root,${SEARCHGROUP},640) ${ETCDIR}/${f}.sample" >> ${TMPPLIST}
 .endfor
