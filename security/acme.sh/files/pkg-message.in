@@ -59,4 +59,17 @@ You may wish to delete the old files/directory and edit the new files to
 enable the log rotation. Instructions contained within.
 EOM
 }
+{ type: upgrade
+  maximum_version: "3.1.8"
+  message: <<EOM
+acme.sh 3.1.8 makes new keys ec-384 by default, refuses a new key of
+ec-256 without --force, and renews a certificate of an ec-256 key on a new
+key of ec-384, in the same files: the paths given to --install-cert get
+the new key, and its reload command runs. A certificate signed from a CSR
+of your own, or issued with --keylength ec-256 --force, keeps its key.
+Where the key itself is pinned (DANE TLSA records of the key, a client
+that pins it), update the pin after the renewal, or issue the certificate
+again with --keylength ec-256 --force to keep ec-256.
+EOM
+}
 ]
