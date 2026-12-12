@@ -8,7 +8,7 @@
 NGINX_AZ_MODULE=	modsecurity3
 COMMENT=	ModSecurity 3 module for nginx (of azsupport/ports)
 # The archive of the module (the distinfo here, www/nginx/Makefile):
-# ModSecurity-nginx at 496dbba (08.12.2026), its master, not at b7cf44e (26.09.2026) as
+# ModSecurity-nginx at e661e12 (10.12.2026), its master, not at b7cf44e (26.09.2026) as
 # the official www/nginx-module-modsecurity3: the fixes since, an intervention of the
 # rules (a deny) final under "satisfy any" (d61d45e: at b7cf44e, whose handler is in the
 # access phase, allow, auth_basic or auth_request let a request the rules denied
@@ -31,8 +31,23 @@ COMMENT=	ModSecurity 3 module for nginx (of azsupport/ports)
 # (89fb89c, 04a7036), a Content-Length of 0 (cca7e2d), Server, Date and Last-Modified under the
 # names nginx sends (111cafa), Transfer-Encoding and Connection (ef5e97b), none of Connection and
 # Keep-Alive on HTTP/2 and 3 (d34fb57), HTTP/3 as "HTTP 3.0" (aac926d); modsecurity_transaction_id
-# takes exactly one argument (e21361f: more fail nginx -t now, dropped silently before)
-NGINX_AZ_GH_TUPLE=	owasp-modsecurity:ModSecurity-nginx:496dbba:modsecurity3
+# takes exactly one argument (e21361f: more fail nginx -t now, dropped silently before); after
+# 496dbba (ours 08.12.2026 to 12.12.2026), the commits of its master up to e661e12: under "satisfy
+# any" the access phase ends at the first access handler that admits the client, and in a dynamic
+# build, as ours, the handler of an access module loaded with load_module runs before that of the
+# connector, whatever the order of the load_module lines: phases 1 and 2 never ran, nothing was
+# denied or logged (a bypass of the rules); they run then in the precontent phase, after limit_req
+# and limit_conn, before try_files and mirror, subrequests not inspected as before (a3f4b1a,
+# 6a7c949); a request phase the library reports as not processed fails the request with a 500,
+# where it went on uninspected (dcb2f4b; the releases of libmodsecurity always report it
+# processed), with that 500 in the audit log (963861a) and the intervention of a rule that matched
+# before the failure enforced (fddc8d1); phase 5 and the audit log run once per transaction, the
+# result of msc_process_logging() checked (ec26fd5); the rules see the absolute Location nginx
+# sends (8ef8243); an empty client or server address refused with a 500, where NULL went to the
+# library, a header the library refuses logged, and nothing appended to the transaction after the
+# last buffer of the response body (32989a8); the results of an intervention checked (e9e7126,
+# 70b8914), the error log of a refused redirect by modsecurity_use_error_log (67aede5)
+NGINX_AZ_GH_TUPLE=	owasp-modsecurity:ModSecurity-nginx:e661e12:modsecurity3
 MASTERDIR=	${.CURDIR}/../nginx
 
 .include "${MASTERDIR}/Makefile"
