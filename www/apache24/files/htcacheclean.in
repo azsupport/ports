@@ -23,6 +23,12 @@
 # Set to "10" by default
 # Sets how frequently in munutes htcacheclean wakes up and prunes the cache
 #
+# htcacheclean_runas (str)
+# Set to "%%WWWOWN%%" by default
+# The user htcacheclean switches to once it has started as root (its option -u,
+# which htcacheclean asks of root since 2.4.72); the owner of the files of the
+# cache. Not added when htcacheclean_args has an option -u of its own.
+#
 # htcacheclean_args (str)
 # Set to "-t -n -i" by default
 # Sets extra command-line arguments to htcacheclean
@@ -42,13 +48,18 @@ htcacheclean_cache="${htcacheclean_cache:-"%%PREFIX%%/www/proxy"}"
 htcacheclean_cachelimit="${htcacheclean_cachelimit:-"512M"}"
 htcacheclean_interval="${htcacheclean_interval:-"60"}"
 htcacheclean_args="${htcacheclean_args:-"-t -n -i"}"
+htcacheclean_runas="${htcacheclean_runas:-"%%WWWOWN%%"}"
 
 start_precmd="htc_check"
 restart_precmd="htc_check"
 restart_reload="htc_check"
 
 command="%%PREFIX%%/sbin/htcacheclean"
-flags="-p${htcacheclean_cache} -d${htcacheclean_interval} -l${htcacheclean_cachelimit} ${htcacheclean_args}"
+case " ${htcacheclean_args} " in
+*" -u"*)	_htc_user="" ;;
+*)	_htc_user="-u${htcacheclean_runas} " ;;
+esac
+flags="-p${htcacheclean_cache} -d${htcacheclean_interval} -l${htcacheclean_cachelimit} ${_htc_user}${htcacheclean_args}"
 required_dirs="${htcacheclean_cache}"
 
 htc_check()
