@@ -1,6 +1,6 @@
-TIMESTAMP = 1796663122
-SHA256 (nginx-1.31.10.tar.gz) = a9b690957fca84abdae8a9b52d66b1bb459282d7f01fe4b94b498ed8e977bdb3
-SIZE (nginx-1.31.10.tar.gz) = 1388715
+TIMESTAMP = 1797005189
+SHA256 (nginx-1.31.11.tar.gz) = 70a9423c0adb82c6092ce2aed7b724c0fb5a50ca15749b1be36f5d76eb19915e
+SIZE (nginx-1.31.11.tar.gz) = 1391900
 SHA256 (google-ngx_brotli-a71f931_GH0.tar.gz) = b3312a045d5303a40d02beb34711b8ca27f7b72d647e9ee2012a8eddd14d9b22
 SIZE (google-ngx_brotli-a71f931_GH0.tar.gz) = 16376
 SHA256 (openresty-headers-more-nginx-module-v0.42_GH0.tar.gz) = 6f0e023e40149b19c8f9548a648ac53ac010e27829aee109abe88106609c041f

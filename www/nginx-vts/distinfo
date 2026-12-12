@@ -1,5 +1,5 @@
-TIMESTAMP = 1796663122
-SHA256 (nginx-1.31.10.tar.gz) = a9b690957fca84abdae8a9b52d66b1bb459282d7f01fe4b94b498ed8e977bdb3
-SIZE (nginx-1.31.10.tar.gz) = 1388715
+TIMESTAMP = 1797005189
+SHA256 (nginx-1.31.11.tar.gz) = 70a9423c0adb82c6092ce2aed7b724c0fb5a50ca15749b1be36f5d76eb19915e
+SIZE (nginx-1.31.11.tar.gz) = 1391900
 SHA256 (vozlt-nginx-module-vts-128ccd2_GH0.tar.gz) = a7575c445704872fa23c3319fbdeda2b3cd1ae2bc9e4e8b3def352ee43ffba56
 SIZE (vozlt-nginx-module-vts-128ccd2_GH0.tar.gz) = 304809

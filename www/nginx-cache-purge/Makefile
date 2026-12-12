@@ -10,7 +10,8 @@ COMMENT=	Cache purge module for nginx (of azsupport/ports)
 # ngx_cache_purge 4.0.2 of nginx-modules (aZ, 02.12.2026: «переходим»), the version of
 # the official www/nginx-module-cache-purge: the configuration of proxy from the
 # ngx_http_proxy_module.h nginx exports since 1.29.4, its copies of the fastcgi, scgi and
-# uwsgi configuration structures match those of nginx 1.31.10; a missing entry
+# uwsgi configuration structures match those of nginx 1.31.11 (as of 1.31.10: nginx did
+# not change those three modules in between); a missing entry
 # is 200 no_match (412 before), JSON the default response; partial keys (a trailing *),
 # purge_all, its background queue, status, generation keys and REFRESH opt-in
 NGINX_AZ_GH_TUPLE=	nginx-modules:ngx_cache_purge:4.0.2:cache_purge
