@@ -19,8 +19,10 @@
 #                                        first line are those the fork reads)
 #   azsupport-<lib>  azsupport/<lib>     a library of the shared tree, one for each lib
 #                                        line of the kind shared of files/deps.conf
-#                                        (45; tools/azsupport-lib-ports.sh makes them,
-#                                        Makefile.lib): its lib/*.so (SONAME, run path
+#                                        (42; tools/azsupport-lib-ports.sh makes them,
+#                                        Makefile.lib; brotli, zstd and lz4 are the
+#                                        ports archivers/brotli, archivers/zstd and
+#                                        archivers/liblz4): its lib/*.so (SONAME, run path
 #                                        /usr/local/azsupport/lib, no ldconfig),
 #                                        include/, lib/pkgconfig/, *-config scripts,
 #                                        LICENSES/<lib>-*, its manifest
@@ -30,8 +32,8 @@
 #                                        the trigger of pkg that names the services
 #                                        to restart (share/pkg/triggers/
 #                                        azsupport-services.ucl)
-#   fontconfig    x11-fonts/fontconfig   the official port at the release of the take
-#                                        line of fontconfig, in /usr/local, on the
+#   fontconfig    x11-fonts/fontconfig   the official port as it is (2.18.4), in
+#                                        /usr/local, on the
 #                                        shared expat and freetype2 of azsupport, with
 #                                        its manifest (prefix /usr/local)
 #   curl          ftp/curl               bin/curl, lib/libcurl.so.4 (only curl_*
