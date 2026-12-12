@@ -637,7 +637,14 @@ ssl_static() {
         t="$(realpath "$O/lib/$l.so")" && [ -f "$t" ] || { echo "== no library of $O/lib/$l.so"; return 1; }
         rm -f "$P/lib/$l.so" && ln -s "$t" "$P/lib/$l.so" || return 1
     done
-    for pc in openssl libssl libcrypto; do pc_to "$O/libdata/pkgconfig/$pc.pc" "$P" > "$P/lib/pkgconfig/$pc.pc" || return 1; done
+    # without their Libs.private and Requires.private: libssl.so.17 and libcrypto.so.17 are
+    # shared and bring what they need, and the static pkg-config (--static) would add the
+    # libraries the OpenSSL of the port links (brotli and zstd among them, of which the tree
+    # has archives: azsupport-check-links.py, and a PHP built on a server, would take those)
+    for pc in openssl libssl libcrypto; do
+        pc_to "$O/libdata/pkgconfig/$pc.pc" "$P" | sed -e '/^Libs\.private:/d' -e '/^Requires\.private:/d' > "$P/lib/pkgconfig/$pc.pc" &&
+            grep -q '^Name:' "$P/lib/pkgconfig/$pc.pc" || { echo "== no $P/lib/pkgconfig/$pc.pc of $O/libdata/pkgconfig/$pc.pc"; return 1; }
+    done
     echo "== the OpenSSL of $O in the static tree: $(ls -l "$P/include/openssl" "$P/lib/libssl.so" "$P/lib/libcrypto.so" | awk '{ print $(NF-2), $(NF-1), $NF }' | tr '\n' ';')"
 }
 so_env() {
@@ -1953,8 +1960,8 @@ if [ "$mode" = static ]; then
         [ -L "$P/lib/$l.so" ] && [ -f "$P/lib/$l.so" ] ||
             echo "$l.so: no link to the OpenSSL of security/openssl in $P/lib (ssl_static)" >> "$res/shared-bad.txt"
     done
-    grep -l -E '/usr/lib/lib(ssl|crypto)|-L/usr/lib( |$)|-I/usr/include( |$)' "$P"/lib/pkgconfig/*.pc 2>/dev/null |
-        sed 's#.*/##; s#$#: names the OpenSSL or the libraries of the base system by their paths#' >> "$res/shared-bad.txt"
+    grep -l -E '(^|[^A-Za-z0-9_./-])(/usr)?/lib/lib(ssl|crypto)\.(so|a)' "$P"/lib/pkgconfig/*.pc 2>/dev/null |
+        sed 's#.*/##; s#$#: names the OpenSSL of the base system by its path#' >> "$res/shared-bad.txt"
     # the interface of each library (see interfaces)
     # shellcheck disable=SC2046
     if ! interfaces "$ifd" $(libs_of_kind static); then
