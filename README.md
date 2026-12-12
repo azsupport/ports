@@ -288,8 +288,9 @@ Names and origins as the ports, files at the paths of the ports:
   No dependencies.
 - **`ftp/curl`**: the package `curl` in the place of the official one: `bin/curl` and
   `lib/libcurl.so.4` (only `curl_*` exported), the libcurl of every package (the PHP
-  module curl, git: one libcurl, aZ 10.11.2026), the options of the official port,
-  against the shared libraries of azsupport ([`tools/curl-build.sh`](tools/curl-build.sh)).
+  module curl, git: one libcurl, aZ 10.11.2026), the options of the official port but
+  NTLM, which curl 8.24.0 removed, against the shared libraries of azsupport
+  ([`tools/curl-build.sh`](tools/curl-build.sh)).
   Build and run: azsupport.
 - **`ftp/curl-impersonate`** (aZ, 16.11.2026): curl-impersonate 2.3.2 of lexiforest in the
   place of the official port, built from source, the program and the library:
