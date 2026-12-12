@@ -2,11 +2,13 @@
 # and of local_unbound of the base system (aZ, 20.11.2026: «давай удалять и делать
 # свой unbound порт потому как всё равно трудно в системе его обновлять чем пакет,
 # да и он там весь обрезанный и с кривыми стартуп скриптами»; the base system of the
-# servers is built WITHOUT_UNBOUND): the official port of the pinned commit (Unbound
-# 1.26.2, the newest release) with expat and libevent the shared libraries of azsupport,
-# with the run path /usr/local/azsupport/lib (our ports link each other's shared libraries:
-# aZ, 10.11.2026), so that it takes no package but azsupport (the official one takes expat2,
-# libnghttp2, libevent and libsodium); OpenSSL of the base system. A resolver of the
+# servers is built WITHOUT_UNBOUND): the official port (its Makefile, distinfo and
+# pkg-plist at freebsd-ports dce03d625e, Unbound 1.26.3, the newest release, ahead of
+# the pin of tools/build.sh, which has 1.26.2) with expat and libevent the shared
+# libraries of azsupport, with the run path /usr/local/azsupport/lib (our ports link
+# each other's shared libraries: aZ, 10.11.2026), so that it takes no package but
+# azsupport (the official one takes expat2, libnghttp2, libevent and libsodium); OpenSSL
+# of the base system. A resolver of the
 # server itself (aZ, 20.11.2026 18:20: «а нужны ли EVAPI, GOST? да и DNSCRYPT,
 # DYNLIB?»): ECDSA (the DNSSEC algorithms 13 and 14), LIBEVENT (kqueue, large
 # outgoing ranges), THREADS and TFOCL, TFOSE (TCP Fast Open, as TCP_FASTOPEN of our
@@ -28,7 +30,15 @@
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	unbound
-DISTVERSION=	1.26.2
+DISTVERSION=	1.26.3
+# 1.26.3 of 09.12.2026, a security release (freebsd-ports dce03d625e, vuxml f7c7057fa9):
+# CVE-2026-129515 (a crash on an empty CNAME RRset of ANY and RRSIG queries),
+# CVE-2026-129554 (heap use after free when a query over TCP or TLS is jostled out),
+# CVE-2026-134904 and CVE-2026-134918 (crashes of fast_reload), CVE-2026-134909 (a race
+# of outgoing TCP, denial of service), CVE-2026-134912 (DNS64 PTR synthesis),
+# CVE-2026-137154 (denial of service with tcp-connection-limit); DNS over QUIC
+# (CVE-2026-131913, CVE-2026-133557, CVE-2026-133569) and DNSCrypt (CVE-2026-133572) are
+# not in our build: no libngtcp2, DNSCRYPT off
 PORTREVISION=	${AZSUPPORT_STAMP:U0}
 CATEGORIES=	dns
 MASTER_SITES=	https://www.nlnetlabs.nl/downloads/unbound/
@@ -92,7 +102,7 @@ TFOSE_DESC=		Enable TCP Fast Open for server mode
 
 # the library itself, not its link .libs/libunbound.so: strip writes a stripped copy in
 # the place of a link, and libtool installs the file the link points to
-STRIP_FILES=	.libs/libunbound.so.8.1.41 unbound-checkconf unbound unbound-control \
+STRIP_FILES=	.libs/libunbound.so.8.1.42 unbound-checkconf unbound unbound-control \
 		.libs/unbound-host .libs/unbound-anchor
 
 DEP-RSA1024_CONFIGURE_ON=	--with-deprecate-rsa-1024
