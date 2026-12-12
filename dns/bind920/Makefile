@@ -19,13 +19,25 @@
 # «почему бы не делать рута владельцем, а группой юзера программы давать только
 # чтение?», as textproc/manticore): named reads it as root at its start and again
 # as bind at a reload (rndc reload; named drops root after the first load), so
-# ETCDIR root:bind 0750 (root:wheel 0755 until then; BIND.chroot.local.dist the
-# same for a chroot), named.conf.sample, and so the named.conf pkg makes of it,
-# root:bind 0640 (root:wheel 0644), and the rndc.key the rc script makes
-# root:bind 0640 (rndc-confgen -u bind: bind's until then); dynamic/, secondary/
-# and working/ stay bind's, named writes there. pkg changes no configuration
-# installed before: the rc script warns when bind can change any of it, with
-# the commands.
+# ETCDIR root:bind 0750 (root:wheel 0755 until then), named.conf.sample, and so
+# the named.conf pkg makes of it, root:bind 0640 (root:wheel 0644), and the rndc.key
+# the rc script makes root:bind 0640 (rndc-confgen -u bind: bind's until then);
+# dynamic/, secondary/ and working/ stay bind's, named writes there. pkg changes no
+# configuration installed before: the rc script warns when bind can change any of
+# it, with the commands. BIND.chroot.local.dist stays the official one, namedb of a
+# chroot root:wheel 0755 (aZ, 12.12.2026, on the questions of the branch: «почему?
+# фикси»): the rc script runs mtree with it at each start of a named in a chroot, so
+# it would change namedb of a server by itself and shut out who reads or writes
+# there as another user (an ACME client reading the key of nsupdate, named writing
+# the journal of a dynamic zone kept in namedb); a server with the package before
+# gets the warnings and the commands alone, as with every other port of the branch,
+# a new install root:bind 0750 by @dir of pkg-plist. Where named writes the rc
+# script learns from the configuration: named-checkconf -p and files/named-writes.awk
+# (DATADIR, for the commands of pkg-message too) give the files of its secondary
+# and dynamic zones and their journals, directory, key-directory and
+# managed-keys-directory; it never says to make one of their directories root's,
+# and a zone in namedb itself, or where bind cannot write, it names with the
+# commands that move it into dynamic/ (secondary/).
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	bind
@@ -289,6 +301,8 @@ post-install:
 	${INSTALL_DATA} ${FILESDIR}/localhost-reverse.db ${STAGEDIR}${ETCDIR}/primary
 	${INSTALL_DATA} ${FILESDIR}/BIND.chroot.dist ${STAGEDIR}${PREFIX}/etc/mtree/BIND.chroot.dist.sample
 	${INSTALL_DATA} ${FILESDIR}/BIND.chroot.local.dist ${STAGEDIR}${PREFIX}/etc/mtree/BIND.chroot.local.dist.sample
+	${MKDIR} ${STAGEDIR}${DATADIR}
+	${INSTALL_DATA} ${FILESDIR}/named-writes.awk ${STAGEDIR}${DATADIR}
 	${STRIP_CMD} ${STAGEDIR}${PREFIX}/lib/*.so ${STAGEDIR}${PREFIX}/lib/bind/*.so
 
 post-install-DOCS-on:
