@@ -14,10 +14,27 @@
 # goes into the test program cctest only, which is not installed. No DTrace (the
 # configure of Node.js has it off on FreeBSD), JIT on, no documents (DOCS off).
 #
-# Makefile.version and distinfo: 24.23.0 (30.11.2026), as the official port since
-# freebsd-ports 9b20a5e3c4 (its distinfo; its files/patch-configure, Python 3.15 in
-# configure, is in 24.23.0 and gone, as there), the other patches as they were, no
-# security fix in it, the libraries it bundles at the versions of 24.22.3. Before it,
+# Makefile.version and distinfo: 24.24.0 (09.12.2026), ahead of the official port at
+# 24.23.0 (freebsd-ports main of 11.12.2026), for the security release of Node.js of
+# December 2026: CVE-2026-123873 (listed with 24.22.3 already; its fix, nodejs/node
+# 55b87211d6, came with 24.24.0), CVE-2026-143884, CVE-2026-143936, CVE-2026-143937,
+# CVE-2026-143938, CVE-2026-143940, CVE-2026-143941, CVE-2026-143942,
+# CVE-2026-143943, CVE-2026-143947, CVE-2026-143948, CVE-2026-143949,
+# CVE-2026-144275, CVE-2026-144276, CVE-2026-144277 and CVE-2026-144283. The
+# distinfo: node-v24.24.0.tar.xz as the distinfo of lang/node of OpenBSD (openbsd/ports
+# 4cd7ec760c) has it, its size as the Manifest of Gentoo (b12199b09bd3); the tarball of
+# nodejs.org against its SHASUMS256.txt: the distinfo.yml run 48946666361. The patches
+# as they were (the files they touch are the same in 24.23.0 and 24.24.0). The
+# libraries it bundles moved (llhttp 9.5.0, simdjson 5.3.0, zstd 1.6.0, OpenSSL
+# 3.5.10 ...); ours stay: llhttp 9.4.4 (www/llhttp, the official port at the pinned
+# commit: the one new use of it in 24.24.0, HPE_PAUSED given to the JavaScript of
+# node, is in 9.4.4), simdjson 5.4.1, nbytes 0.1.5, the zstd of azsupport, the OpenSSL
+# of the base system. USES=cpe, CPE_VENDOR and CPE_PRODUCT as the official port since
+# freebsd-ports 9d221e4c0e (and where 625995a1b0 put them). Before it, 24.23.0
+# (30.11.2026), as the official port since freebsd-ports 9b20a5e3c4 (its distinfo;
+# its files/patch-configure, Python 3.15 in configure, is in 24.23.0 and gone, as
+# there), the other patches as they were, no security fix in it, the libraries it
+# bundles at the versions of 24.22.3. Before it,
 # 24.22.3 (11.11.2026), ahead of the official port at
 # 24.22.2 (freebsd-ports at the pinned commit and main of 12.11.2026), for the
 # security release of Node.js of November 2026 (aZ, 12.11.2026: node patched fully;
@@ -70,7 +87,7 @@ LIB_DEPENDS=	libada.so:devel/libada \
 RUN_DEPENDS=	${AZSUPPORT_NODE_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsupport@} \
 		node24-corepack>=0:www/corepack-node24
 
-USES=		compiler:c++20-lang gmake localbase pkgconfig python:build shebangfix tar:xz
+USES=		compiler:c++20-lang cpe gmake localbase pkgconfig python:build shebangfix tar:xz
 
 # merve stays bundled: devel/merve links the system libsimdutf, while node
 # bundles and exports its own simdutf. rtld binds libsimdutf's internal calls
@@ -114,6 +131,9 @@ MAKE_ENV=	CC.host="${CCACHE_BIN} ${CC}" \
 REINPLACE_ARGS=	-i ''
 
 CONFLICTS_INSTALL=	node[0-9][0-9]
+
+CPE_VENDOR=	nodejs
+CPE_PRODUCT=	node.js
 
 SHEBANG_FILES=	deps/v8/third_party/inspector_protocol/*.py \
 		deps/v8/tools/*.py \
