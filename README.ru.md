@@ -164,7 +164,7 @@ pkg install -r azsupport php84 php84-fpm nginx
 | `nginx`, `nginx-stream`, `nginx-image-filter`, `nginx-lua`, `nginx-stream-lua`, `nginx-vts`, `nginx-cache-purge`, `nginx-testcookie`, `nginx-dav`, `nginx-dav-ext`, `nginx-vod`, `nginx-passenger`, `nginx-modsecurity3`<br>`www/nginx`, `www/nginx-stream`, `www/nginx-image-filter`, `www/nginx-lua`, `www/nginx-stream-lua`, `www/nginx-vts`, `www/nginx-cache-purge`, `www/nginx-testcookie`, `www/nginx-dav`, `www/nginx-dav-ext`, `www/nginx-vod`, `www/nginx-passenger`, `www/nginx-modsecurity3` | nginx 1.31.11, ветка mainline (до 07.12.2026 — `nginx-devel*` и `www/nginx-devel*`: [сервер с nginx-devel](#сервер-с-nginx-devel)), вкомпилены brotli, headers-more и geoip2 (`--with-compat`); stream, image_filter, Lua (LuaJIT), VTS, cache_purge, testcookie, WebDAV (DAV, dav-ext), VOD (nginx-vod-module 1.11.3, HLS и DASH на лету, без FFmpeg) и Phusion Passenger 6.2.2 (его агент — из `ruby34-passenger-nginx`) — отдельными пакетами (`load_module`) |
 | `lua51-vips`, `lua51-base64`<br>`graphics/lua51-vips`, `converters/lua51-base64` | lua-vips 1.1-12 и lbase64 1.5.3 для LuaJIT nginx (`share/lua/5.1`) |
 | `aria2`, `aria2-ssh2`<br>`www/aria2`, `www/aria2-ssh2` | aria2 1.37.0: Metalink и XML-RPC (libxml2 из azsupport), асинхронный DNS (c-ares из azsupport), BitTorrent, HTTPS (OpenSSL базы), опрос событий kqueue; без libuv, без SQLite (cookies браузеров), без NLS и статической сборки; SFTP (libssh2 из azsupport) — только в `aria2-ssh2`, ставится один из двух |
-| `php56-composer` … `php85-composer`<br>`devel/php56-composer` … `devel/php85-composer` | Composer 2.11.2 (для PHP 5.6 — 2.2.32, его LTS-линия) как `bin/composerXY`, который запускает его через `bin/phpXY`: по одному на каждый PHP, рядом друг с другом |
+| `php56-composer` … `php85-composer`<br>`devel/php56-composer` … `devel/php85-composer` | Composer 2.11.4 (для PHP 5.6 — 2.2.34, его LTS-линия) как `bin/composerXY`, который запускает его через `bin/phpXY`: по одному на каждый PHP, рядом друг с другом |
 | `bind920`, `bind-tools`<br>`dns/bind920`, `dns/bind-tools` | BIND 9.20: DNS-сервер `named` с TCP Fast Open, без GSSAPI, DNSTAP, LMDB и каналов статистики; dig, host, nslookup, delv, nsupdate и утилиты DNSSEC, с IDN |
 | `unbound`<br>`dns/unbound` | Unbound 1.26.3 — валидирующий рекурсивный кеширующий DNS-резолвер, вместо local_unbound базы (aZ, 20.11.2026): резолвер самого сервера, с ECDSA, libevent, потоками и TCP Fast Open; скрипт rc.d unbound |
 | `vips`<br>`graphics/vips` | libvips 8.19 для скриптов Lua в nginx, перекодирующих картинки на лету: JPEG (mozjpeg), PNG, WebP, HEIC (чтение), AVIF (чтение и запись), GIF, с ICC-профилями, EXIF и SIMD (Highway); `vips`, `vipsthumbnail`, `vipsheader`, `vipsedit` |
@@ -601,7 +601,7 @@ pkg install -r azsupport php84 php84-fpm nginx
   официальной 23.3.2 (CVE-2025-8869), из исходника PyPI через flit_core; только
   `bin/pip`, как в официальном пакете.
 - **`devel/php84-composer`** и его подчинённые `devel/php56-composer` …
-  `php83-composer`, `php85-composer` (aZ, 15.11.2026): Composer 2.11.2 (для 5.6 — 2.2.32) из релизов
+  `php83-composer`, `php85-composer` (aZ, 15.11.2026): Composer 2.11.4 (для 5.6 — 2.2.34) из релизов
   GitHub (тот же файл, что на getcomposer.org) как `bin/composerXY`, который запускает
   `libexec/composerXY.phar` через `bin/phpXY`, для всех PHP рядом; модули официального
   порта (ctype, filter, intl, mbstring, phar, curl; json для 5.6 и 7.4). Проверки в

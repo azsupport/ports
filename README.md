@@ -166,7 +166,7 @@ Names and origins as the ports, files at the paths of the ports:
 | `nginx`, `nginx-stream`, `nginx-image-filter`, `nginx-lua`, `nginx-stream-lua`, `nginx-vts`, `nginx-cache-purge`, `nginx-testcookie`, `nginx-dav`, `nginx-dav-ext`, `nginx-vod`, `nginx-passenger`, `nginx-modsecurity3`<br>`www/nginx`, `www/nginx-stream`, `www/nginx-image-filter`, `www/nginx-lua`, `www/nginx-stream-lua`, `www/nginx-vts`, `www/nginx-cache-purge`, `www/nginx-testcookie`, `www/nginx-dav`, `www/nginx-dav-ext`, `www/nginx-vod`, `www/nginx-passenger`, `www/nginx-modsecurity3` | nginx 1.31.11, the mainline (`nginx-devel*` and `www/nginx-devel*` until 07.12.2026: [a server with nginx-devel](#a-server-with-nginx-devel)), with brotli, headers-more and geoip2 built in (`--with-compat`); stream, image_filter, Lua (LuaJIT), VTS, cache_purge, testcookie, WebDAV (DAV, dav-ext), VOD (nginx-vod-module 1.11.3, HLS and DASH on the fly, without FFmpeg) and Phusion Passenger 6.2.2 (its agent of `ruby34-passenger-nginx`) as packages of their own (`load_module`) |
 | `lua51-vips`, `lua51-base64`<br>`graphics/lua51-vips`, `converters/lua51-base64` | lua-vips 1.1-12 and lbase64 1.5.3 for the LuaJIT of nginx (`share/lua/5.1`) |
 | `aria2`, `aria2-ssh2`<br>`www/aria2`, `www/aria2-ssh2` | aria2 1.37.0: Metalink and XML-RPC (libxml2 of azsupport), asynchronous DNS (c-ares of azsupport), BitTorrent, HTTPS (the OpenSSL of the base system), the event poll kqueue; no libuv, no SQLite (the cookies of the browsers), no NLS, no static build; SFTP (libssh2 of azsupport) only in `aria2-ssh2`, one of the two |
-| `php56-composer` … `php85-composer`<br>`devel/php56-composer` … `devel/php85-composer` | Composer 2.11.2 (for PHP 5.6 2.2.32, its LTS line) as `bin/composerXY`, which runs it with `bin/phpXY`: one for each PHP, side by side |
+| `php56-composer` … `php85-composer`<br>`devel/php56-composer` … `devel/php85-composer` | Composer 2.11.4 (for PHP 5.6 2.2.34, its LTS line) as `bin/composerXY`, which runs it with `bin/phpXY`: one for each PHP, side by side |
 | `bind920`, `bind-tools`<br>`dns/bind920`, `dns/bind-tools` | BIND 9.20: the DNS server `named` with TCP Fast Open, no GSSAPI, DNSTAP, LMDB and statistics channels; dig, host, nslookup, delv, nsupdate and the DNSSEC tools, with IDN |
 | `unbound`<br>`dns/unbound` | Unbound 1.26.3, the validating, recursive and caching DNS resolver, in the place of local_unbound of the base system (aZ, 20.11.2026): the resolver of the server itself, with ECDSA, libevent, threads and TCP Fast Open; the rc.d script unbound |
 | `vips`<br>`graphics/vips` | libvips 8.19 for the Lua scripts of nginx that convert images on the fly: JPEG (mozjpeg), PNG, WebP, HEIC (load), AVIF (load and save), GIF, with ICC profiles, EXIF and SIMD (Highway); `vips`, `vipsthumbnail`, `vipsheader`, `vipsedit` |
@@ -626,7 +626,7 @@ Names and origins as the ports, files at the paths of the ports:
   official 23.3.2 (CVE-2025-8869), from its source of PyPI by flit_core; `bin/pip`
   only, as the official package.
 - **`devel/php84-composer`** and its slaves `devel/php56-composer` … `php83-composer`, `php85-composer`
-  (aZ, 15.11.2026): Composer 2.11.2 (2.2.32 for 5.6) of the releases of GitHub (the
+  (aZ, 15.11.2026): Composer 2.11.4 (2.2.34 for 5.6) of the releases of GitHub (the
   file of getcomposer.org) as `bin/composerXY`, which runs `libexec/composerXY.phar`
   with `bin/phpXY`, for every PHP side by side; the modules of the official port
   (ctype, filter, intl, mbstring, phar, curl; json for 5.6 and 7.4). Tested by
