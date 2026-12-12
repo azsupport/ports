@@ -30,6 +30,14 @@ name: Build the packages of the repository azsupport in the jails
 #   draft releases (tools/runs-save.sh needs the VM): the packages of a job that stopped
 #   before tools/build.sh put them there go there at the start of the next job; the
 #   drafts of other runs (build.yml, inputs.drafts) are taken and dropped as there;
+# - a port a run of main is to build takes instead the package of the same azsupport_hash
+#   that the check of another branch built in this jail, of the same level (tools/build.sh,
+#   AZSUPPORT_TAKE_FROM; aZ, 12.12.2026 19:43: the publish of that day built again the
+#   node24, kibana68 and opensearch-dashboards a check had built with the same hashes):
+#   the repositories of the other branches and, for 2 days after a branch is gone from
+#   GitHub, the packages its checks built (repo-checks on the disk of the caches); a run of
+#   a branch takes so only from the branches of its input drafts (the step "The work
+#   directory and the caches of the jail");
 # - the checks of PHP and the tests run in a root of their own made for the job (the
 #   world of the level, read only; a copy of /etc; /var, /usr/local and /tmp empty;
 #   this tree, the repository and the work directory at their paths), torn down after
@@ -117,7 +125,7 @@ on:
         required: false
         default: '0'
       drafts:
-        description: 'Other branches whose drafts wip-<level>-<branch>-* this run takes too, as those of its own (separated by spaces), once those branches went into this one'
+        description: 'Other branches whose drafts wip-<level>-<branch>-* this run takes too, as those of its own (separated by spaces), once those branches went into this one; also the packages of the same azsupport_hash their checks built in this jail (a run of main takes those of every branch)'
         required: false
         default: ''
       php_checks:
@@ -226,6 +234,7 @@ jobs:
         env:
           LEVEL: ${{ matrix.cputype }}
           SPLIT: ${{ inputs.split_checks && '1' || '' }}
+          DRAFTS: ${{ inputs.drafts }}
         run: |
           W="/var/azbuild/work/$LEVEL"; CR="/var/azbuild/work/check-$LEVEL"; C=/var/azbuild/cache
           T=/var/azbuild/work; F=/var/azbuild/fast
@@ -235,13 +244,37 @@ jobs:
           fi
           b="$(printf '%s' "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._-' '-')"
           o="$(cat "$W/.owner" 2> /dev/null || :)"
+          # as tools/build.sh puts them there: not the packages of a port whose files name the
+          # compilers of the build (queue/ccpath/<key>: it took them out of the repository), each
+          # by the name it gives them there (a dot for the comma of an epoch: the comma
+          # names came back beside the dot ones, 12.12.2026), a copy, then the name (no package
+          # cut short there); in the repository of a branch with the run of the job before
+          # (.az-runs, as tools/build.sh with AZSUPPORT_RUN)
           if [ -n "$o" ] && [ -d "$o" ] && [ -d "$W/packages/All" ]; then
+            orun=""
+            if read -r orp orb orr ora 2> /dev/null < "$W/.owner-run" && [ "$orp" = "$o" ] && [ "$orb" != main ]; then
+              orun="$orb $orr $ora"
+            fi
             n=0
-            for f in $(cat "$W"/queue/made-* 2> /dev/null | LC_ALL=C sort -u); do
-              p="$W/packages/All/${f##*/}"
-              case "$p" in *.pkg) ;; *) continue ;; esac
-              [ -f "$p" ] && [ ! -e "$o/${p##*/}" ] || continue
-              cp -p "$p" "$o/" && n=$((n + 1))
+            for m in "$W"/queue/made-*; do
+              k="${m##*/made-}"
+              [ -f "$m" ] && [ "$k" != names ] || continue
+              if [ -f "$W/queue/ccpath/$k" ]; then
+                echo "the packages of $k of the job before: not into its repository (their files name the compilers of the build, queue/ccpath/$k)"
+                continue
+              fi
+              for f in $(cat "$m"); do
+                p="$W/packages/All/${f##*/}"
+                case "$p" in *.pkg) ;; *) continue ;; esac
+                t="$(printf '%s' "${p##*/}" | tr ',' '.')"
+                [ -f "$p" ] && [ ! -e "$o/$t" ] || continue
+                if cp -p "$p" "$o/.$t.part" && mv -f "$o/.$t.part" "$o/$t"; then
+                  n=$((n + 1))
+                  [ -z "$orun" ] || echo "$t $orun" >> "$o/.az-runs"
+                else
+                  rm -f "$o/.$t.part"
+                fi
+              done
             done
             echo "the packages of the job before that its repository lacked, there now: $n"
           fi
@@ -286,7 +319,21 @@ jobs:
               if [ -d "$x" ]; then rm -rf "$x"; fi
             done
           done
-          # the repositories of the branches no longer on GitHub, from all three places
+          # the packages of the checks of the branches gone, kept for the builds of main (below):
+          # 2 days after they came there, then away
+          K="$C/repo-checks"
+          if [ -d "$K" ]; then
+            for d in $(find "$K" -mindepth 2 -maxdepth 2 -type d -mmin +2880 2> /dev/null); do
+              rm -rf "$d" && echo "the packages of the checks of ${d#"$K"/} kept for main: away (2 days)"
+            done
+            find "$K" -mindepth 1 -maxdepth 1 -type d -empty -exec rmdir {} + 2> /dev/null || :
+          fi
+          # the repositories of the branches no longer on GitHub, from all three places; the
+          # packages their checks built (those the repository of main of the level has not by
+          # name) first to $K/<branch>/<level> (a link, else a copy, then the name; .az-runs
+          # with them), where a build of main takes the packages of a port of the same
+          # azsupport_hash from (tools/build.sh, AZSUPPORT_TAKE_FROM; the branch of a check is
+          # deleted once it went into main, before the publish)
           heads="$(git ls-remote --heads origin 2> /dev/null | sed -n 's#^[0-9a-f]*[[:space:]]*refs/heads/##p' | sed 's/[^A-Za-z0-9._-]/-/g')" || heads=""
           if printf '%s\n' "$heads" | grep -qxF main; then
             echo "the branches on GitHub: $(printf '%s\n' "$heads" | grep -c .) (git ls-remote --heads origin)"
@@ -294,6 +341,27 @@ jobs:
               for d in "$p"/repo/*; do
                 n="${d##*/}"
                 if [ ! -d "$d" ] || [ "$n" = main ] || [ "$n" = "$b" ] || printf '%s\n' "$heads" | grep -qxF -e "$n"; then continue; fi
+                kn=0
+                for l in "$d"/*; do
+                  kd="$K/$n/${l##*/}"
+                  [ -d "$l" ] && mkdir -p "$kd" || continue
+                  kl=0
+                  for f in "$l"/*.pkg; do
+                    t="${f##*/}"
+                    case "$t" in packagesite.pkg|data.pkg|digests.pkg|filesite.pkg) continue ;; esac
+                    [ -f "$f" ] && [ ! -e "$C/repo/main/${l##*/}/$t" ] && [ ! -e "$kd/$t" ] || continue
+                    if ln "$f" "$kd/$t" 2> /dev/null || { cp -p "$f" "$kd/.$t.part" && mv -f "$kd/.$t.part" "$kd/$t"; }; then
+                      kl=$((kl + 1))
+                    else
+                      rm -f "$kd/.$t.part"
+                    fi
+                  done
+                  if [ "$kl" -gt 0 ] && [ -f "$l/.az-runs" ]; then cat "$l/.az-runs" >> "$kd/.az-runs"; fi
+                  rmdir "$kd" 2> /dev/null || :
+                  kn=$((kn + kl))
+                done
+                rmdir "$K/$n" 2> /dev/null || :
+                [ "$kn" = 0 ] || echo "the packages of the checks of the branch $n, not on GitHub, that main has not: $kn, kept 2 days for main in $K/$n"
                 s="$(du -sk "$d" | awk '{ print $1 }')"
                 if rm -rf "$d"; then
                   echo "the repository of the branch $n, not on GitHub: away from $(name "$p") ($(gb "$s"), $d)"
@@ -405,6 +473,32 @@ jobs:
             echo "  $(name "$p") ($p): $(gb "$(kb "$p")") free of $(gb "$(all "$p")")"
           done
           echo "$R" > "$W/.owner"
+          echo "$R $b $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT" > "$W/.owner-run"
+          # what the checks of other branches built here, of this level: a port tools/build.sh is
+          # to build takes its package of the same azsupport_hash from there instead
+          # (AZSUPPORT_TAKE_FROM; aZ, 12.12.2026 19:43: «конечно!» to a publish that takes the
+          # packages a check of the branch built): a run of main from the repositories of every
+          # other branch and from $K, a branch only from those of the branches of its input
+          # drafts; the packages a branch builds with its run in .az-runs there (AZSUPPORT_RUN)
+          want=""
+          if [ "$b" != main ]; then
+            for x in $DRAFTS; do want="$want $(printf '%s' "$x" | tr -c 'A-Za-z0-9._-' '-')"; done
+          fi
+          tf=""
+          for d in "$F"/repo/*/"$LEVEL" "$T"/repo/*/"$LEVEL" "$C"/repo/*/"$LEVEL" "$K"/*/"$LEVEL"; do
+            [ -d "$d" ] || continue
+            n="${d%/*}"; n="${n##*/}"
+            [ "$n" != main ] && [ "$n" != "$b" ] || continue
+            if [ "$b" != main ]; then
+              case " $want " in *" $n "*) ;; *) continue ;; esac
+            fi
+            tf="$tf $d"
+          done
+          if [ -n "$tf" ]; then
+            echo "AZSUPPORT_TAKE_FROM=${tf# }" >> "$GITHUB_ENV"
+            echo "the packages of the checks a port to be built may take (tools/build.sh, AZSUPPORT_TAKE_FROM):$(for d in $tf; do x="${d%/*}"; printf ' %s' "${x##*/}"; done)"
+          fi
+          [ "$b" = main ] || echo "AZSUPPORT_RUN=$b $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
           for l in work packages distfiles repo portcache; do
             [ -e "$l" ] && [ ! -L "$l" ] && { echo "::error title=work::$l is in the tree already"; exit 1; }
           done
@@ -870,6 +964,12 @@ jobs:
           sh tools/build.sh ${AZSUPPORT_FORCE:+--force} --repo repo $AZSUPPORT_PORTS || rc=$?
           mkdir -p results
           echo "$rc" > results/rc
+          # the packages taken from the checks of other branches (tools/build.sh, results/taken.txt):
+          # new in this repository as those of the drafts, so the checks of PHP take them too
+          if [ -s results/taken.txt ]; then
+            awk '{ print $2 }' results/taken.txt >> drafts-packages.txt
+            echo "taken from the checks of other branches instead of built: $(awk '{ printf "%s%s (%s, run %s)", (n++ ? ", " : ""), $2, $3, $4 }' results/taken.txt)"
+          fi
           : > results/checks.txt
           if [ -s results/debug-check.txt ]; then
             nd="$(grep -c . results/debug-check.txt || :)"

@@ -67,6 +67,17 @@
 #                    the summary); the repository gets what was built
 #   AZSUPPORT_CONFIGURE_CHECK  1: the configure check of the PHP ports the run configures
 #                    (tools/configure-check.sh; results/configure-check.txt)
+#   AZSUPPORT_TAKE_FROM     the repositories of the checks of other branches on this machine,
+#                    of the level of the run (<...>/<branch>/<level>, separated by spaces;
+#                    build-jail.yml: those of every other branch for a run of main, those of
+#                    the branches of its input drafts for a branch): a port to be built takes
+#                    its package of the same origin and azsupport_hash from there instead
+#                    (take_check: a newer build than that of the repository, which passes
+#                    what a package built now passes; results/taken.txt). Not with --force,
+#                    never azsupport/azsupport; AZSUPPORT_PLAN and AZSUPPORT_DRYRUN only say it
+#   AZSUPPORT_RUN           "<branch> <run> <attempt>" (build-jail.yml, a branch): the packages
+#                    the run puts into the repository, each with it in .az-runs there, by
+#                    which a run that takes one of them says the run that built it
 #   AZSUPPORT_CFLAGS, AZSUPPORT_GCC_SO, AZSUPPORT_CC_BASE, AZSUPPORT_GCC_BIN, MAKE_CONF  given to the builds (the scripts of
 #                    tools/ read them); a build sees no other variable of the caller
 #   MAKE_JOBS_NUMBER given to the builds too: the make -j of each port (bsd.port.mk;
@@ -143,6 +154,18 @@
 # - a port whose origin has a package with the same azsupport_hash in the repository is not
 #   built again (an incremental build) unless --force; a port that fails stops those
 #   that need it (skipped, with the reason);
+# - with AZSUPPORT_TAKE_FROM (aZ, 12.12.2026 19:43: a publish takes what the checks of the
+#   branches built): a port with no such package in the repository takes the package of its
+#   origin and azsupport_hash that a check of another branch built on this machine (the
+#   level is in the base of the hash), into the place of the old one of the repository, the
+#   newest such build first, when it is a newer build than that one (pkg upgrades only to a
+#   newer version) and passes what make_port asks of a package built now (the Kerberos of
+#   the base, tools/debug-check.sh, tools/cc-path-check.sh) and was built with the azsupport
+#   of the run (the version of its dependency azsupport); azsupport/azsupport itself is built
+#   here, as the ABI check of the packages kept is against it. Its line of the summary says
+#   "taken from the check of <branch> (run <run>)" (.az-runs of that repository, AZSUPPORT_RUN),
+#   results/taken.txt lists them ("<origin> <file> <branch> <run> <attempt> <directory>",
+#   "-" for a run not recorded);
 # - a port of a kernel module (USES=kmod) builds against the sources of the kernel in
 #   /usr/src, as do the ports of AZSUPPORT_KERNEL_SOURCES (below: VirtualBox): when one is to
 #   be built and the machine has none, gitup of the branch
@@ -1582,6 +1605,18 @@ for og in $(awk '{ print $2 }' "$q/repo-all" | LC_ALL=C sort -u); do
     h="$(pkg_hash "$repo/$best")"
     echo "$bn $og ${h:--} $best" >> "$q/repo-had"
 done
+# the repositories of the checks a port to be built takes its package from (AZSUPPORT_TAKE_FROM,
+# take_check): said once; the real path of the repository, which is never one of them
+repor="$(cd "$repo" && pwd -P)"
+if [ -n "${AZSUPPORT_TAKE_FROM:-}" ]; then
+    _tl=""
+    for _td in $AZSUPPORT_TAKE_FROM; do
+        [ -d "$_td" ] || continue
+        _tb="${_td%/*}"
+        _tl="$_tl ${_tb##*/} ($(npkg "$_td"))"
+    done
+    say "the checks of other branches on this machine (AZSUPPORT_TAKE_FROM), a port to be built takes its package of the same azsupport_hash from there:${_tl:- none there}"
+fi
 
 # the azsupport of the repository (the one the packages kept were built or checked with):
 # its manifests in $q/azold, for what changed (azsupport_report)
@@ -1785,6 +1820,100 @@ ksrc_get() {
     return 0
 }
 
+# take_ok <package file>: what make_port asks of a package built now (no library of the
+# Kerberos of the base: krb_needs; tools/debug-check.sh; tools/cc-path-check.sh, into
+# $q/take-debug and $q/take-ccp), and, when it needs azsupport (its dependency azsupport, or a
+# SONAME of azsupport it requires), built with the azsupport of this run: the version of that
+# dependency is the version of the package of azsupport/azsupport of the run (kept or built
+# now: the one the ABI check of the repository is made against). 1, said, when it fails
+take_ok() {
+    if _okk="$(krb_needs "$1")"; then echo "it needs the Kerberos of the base ($_okk)"; return 1; fi
+    : > "$q/take-debug"; : > "$q/take-ccp"
+    if [ -f "$top/tools/debug-check.sh" ] && ! sh "$top/tools/debug-check.sh" "$1" > "$q/take-debug" 2>&1; then
+        echo "tools/debug-check.sh: $(grep -v '^OK ' "$q/take-debug" | head -n 1 | cut -c1-160)"; return 1
+    fi
+    if [ -f "$top/tools/cc-path-check.sh" ] && ! TMPDIR="$work" sh "$top/tools/cc-path-check.sh" "$1" > "$q/take-ccp" 2>&1; then
+        echo "tools/cc-path-check.sh: $(grep -v -E '^(OK|SKIP) ' "$q/take-ccp" | head -n 1 | cut -c1-160)"; return 1
+    fi
+    _okz="$(pkg query -F "$1" '%dn %dv' 2> /dev/null | awk '$1 == "azsupport" { print $2; exit }')"
+    if [ -z "$_okz" ] && [ -s "$q/azif.sonames.names" ] &&
+        pkg query -F "$1" '%B' 2> /dev/null | grep -qxF -f "$q/azif.sonames.names"; then
+        _okz="of no dependency"
+    fi
+    if [ -n "$_okz" ]; then
+        _oka="$(cat "$q/file/azsupport_azsupport" 2> /dev/null)"
+        _okv=""
+        [ -n "$_oka" ] && [ -f "$_oka" ] && _okv="$(pkg query -F "$_oka" '%v' 2> /dev/null)"
+        if [ "$_okz" != "$_okv" ]; then echo "built with azsupport $_okz, this run has ${_okv:-none}"; return 1; fi
+    fi
+    return 0
+}
+
+# take_check <origin>: a port to be built (pre_port: no package of its azsupport_hash in the
+# repository, or one that failed the ABI check) whose package of that origin, name and
+# azsupport_hash a check of another branch built on this machine (AZSUPPORT_TAKE_FROM; see the
+# head; a file the repository has by its name is no build of a check): the newest such build
+# that is newer than the package of the repository (pkg upgrades only to a newer version)
+# and passes take_ok goes into the repository (a copy, then the name: never a package cut
+# short there) in the place of that package. Its run: the last line of the file in .az-runs
+# of its repository ($q/runs-taken: AZSUPPORT_RUN). AZSUPPORT_PLAN and AZSUPPORT_DRYRUN only say
+# it. 0: taken, its line of the summary and of results/taken.txt; 1: not, tk_why says why
+# when a check has a package of its azsupport_hash (k, pn, h, hs and had of pre_port)
+take_check() {
+    tk_why=""
+    [ -n "${AZSUPPORT_TAKE_FROM:-}" ] && [ "$force" = 0 ] && [ "$1" != azsupport/azsupport ] || return 1
+    _tn="${pn%-*}"
+    for _td in $AZSUPPORT_TAKE_FROM; do
+        [ -d "$_td" ] && [ "$(cd "$_td" && pwd -P)" != "$repor" ] || continue
+        _tb="${_td%/*}"; _tb="${_tb##*/}"
+        for _tf in "$_td/$_tn"-*.pkg; do
+            [ -f "$_tf" ] && [ ! -e "$repo/${_tf##*/}" ] || continue
+            [ "$(pkg query -F "$_tf" '%o %n' 2> /dev/null)" = "$1 $_tn" ] || continue
+            [ "$(pkg_hash "$_tf")" = "$h" ] || continue
+            _tv="$(pkg query -F "$_tf" '%v' 2> /dev/null)"
+            echo "$(build_stamp "$_tv") $_tv $_tf $_tb"
+        done
+    done < /dev/null | LC_ALL=C sort -r > "$q/take-$k"
+    [ -s "$q/take-$k" ] || return 1
+    if [ "$plan" = 1 ] || [ "$dryrun" = 1 ]; then
+        read -r _ts _tv _tf _tb < "$q/take-$k"
+        tk_why="the check of $_tb has ${_tf##*/} of this azsupport_hash: a build takes it when it is newer than that of the repository and passes the checks of a package built now"
+        return 1
+    fi
+    _thv=""
+    [ -n "$had" ] && _thv="$(pkg query -F "$repo/${had#* }" '%v' 2> /dev/null)"
+    while read -r _ts _tv _tf _tb <&3; do
+        _tt="${_tf##*/}"
+        if [ -n "$_thv" ] && [ "$(newer_build "$_tv" "$_thv")" != ">" ]; then
+            tk_why="${tk_why:+$tk_why; }$_tt of the check of $_tb: no newer build than ${had#* } of the repository"
+            continue
+        fi
+        if ! _tw="$(take_ok "$_tf" < /dev/null)"; then
+            tk_why="${tk_why:+$tk_why; }$_tt of the check of $_tb: $_tw"
+            continue
+        fi
+        if ! { cp -p "$_tf" "$repo/.$_tt.part" && mv -f "$repo/.$_tt.part" "$repo/$_tt"; }; then
+            rm -f "$repo/.$_tt.part"
+            tk_why="${tk_why:+$tk_why; }$_tt of the check of $_tb: no copy of it into $repo"
+            continue
+        fi
+        [ -n "$had" ] && [ "${had#* }" != "$_tt" ] && rm -f "$repo/${had#* }"
+        echo "$repo/$_tt" > "$q/file/$k"
+        _tr="$(awk -v f="$_tt" '$1 == f && NF >= 4 { l = $1 " " $2 " " $3 " " $4 } END { print l }' "${_tf%/*}/.az-runs" 2> /dev/null)"
+        [ -n "$_tr" ] || _tr="$_tt $_tb - -"
+        echo "$_tr" >> "$q/runs-taken"
+        _tb="$(printf '%s\n' "$_tr" | awk '{ print $2 }')"
+        _trn="$(printf '%s\n' "$_tr" | awk -v s="$_ts" '$3 == "-" { print "run not recorded; the stamp of its build " (s == "" ? "none" : s); next }
+            { print "run " $3 ($4 > 1 ? ", attempt " $4 : "") }')"
+        echo "$1 $_tr ${_tf%/*}" >> "$res/taken.txt"
+        cat "$q/take-debug" >> "$res/debug-check.txt"
+        cat "$q/take-ccp" >> "$res/cc-path-check.txt"
+        record "$1" repo "$_tt: in the repository already with the same azsupport_hash $hs, taken from the check of $_tb ($_trn)$(azsupport_cover_check "$1" "$repo/$_tt")"
+        return 0
+    done 3< "$q/take-$k"
+    return 1
+}
+
 # libraries of azsupport checked against its hash (azsupport_cover_check)
 pre_port() {
     k="$(key "$1")"
@@ -1840,6 +1969,10 @@ pre_port() {
     elif [ "${had%% *}" = - ]; then why="${had#* } in the repository has no azsupport_hash"
     else why="azsupport_hash $hs, not $(printf '%s' "${had%% *}" | cut -c1-12) of ${had#* } in the repository"
     fi
+    # its package of that azsupport_hash built by the check of another branch on this machine
+    # (AZSUPPORT_TAKE_FROM): into the repository instead of a build, or why not
+    take_check "$1" && return 1
+    [ -n "$tk_why" ] && why="$why; $tk_why"
     # AZSUPPORT_PLAN: only azsupport/azsupport and the ports it needs are built; the libraries of azsupport the
     # package of the repository links checked against the new hash (the same build)
     if [ "$plan" = 1 ] && ! grep -qxF "$1" "$q/azpre"; then
@@ -2735,6 +2868,20 @@ for f in "$repo"/*,*.pkg; do
     t="$(printf '%s' "${f##*/}" | tr ',' '.')"
     mv -f "$f" "$repo/$t" && say "the repository: ${f##*/} as $t (a comma does not reach the release)"
 done
+# the runs that built the packages of the repository of a check (AZSUPPORT_RUN; see the head):
+# .az-runs there, "<file> <branch> <run> <attempt>" a line, for the packages built now and
+# those taken (the run that built them, take_check); the lines of the files no longer
+# there go. ls and the globs of the packages do not see it, nor does pkg repo (no .pkg)
+if [ -n "${AZSUPPORT_RUN:-}" ]; then
+    for f in $(cat "$q/made"); do
+        t="$(printf '%s' "${f##*/}" | tr ',' '.')"
+        [ -f "$repo/$t" ] && echo "$t $AZSUPPORT_RUN"
+    done > "$q/runs-made"
+    cat "$repo/.az-runs" "$q/runs-taken" "$q/runs-made" 2> /dev/null |
+        awk 'NF >= 4 { l[$1] = $1 " " $2 " " $3 " " $4 } END { for (f in l) print l[f] }' |
+        while read -r f rest; do [ -f "$repo/$f" ] && echo "$f $rest"; done | LC_ALL=C sort > "$repo/.az-runs.new" &&
+        mv -f "$repo/.az-runs.new" "$repo/.az-runs"
+fi
 # no manual pages, docs or info pages in a package (aZ, 20.11.2026): every package of the
 # repository, built now or kept (tools/docs-check.sh); results/docs-check.txt, of which
 # build.yml makes "docs: OK|FAIL" of the checks (a FAIL keeps the run from being published)
@@ -2816,6 +2963,8 @@ uncov="$(cd "$q/uncov" && ls | sed 's/_/\//' | tr '\n' ' ' | sed 's/ $//')"
 # the files of packages built now that name the compilers of the build (make_port): a line each
 ccpath="$(cd "$q/ccpath" && ls | sed 's/_/\//' | tr '\n' ' ' | sed 's/ $//')"
 [ -z "$ccpath" ] || cat "$q"/ccpath/* | sed 's/^FAIL /compiler path: /' >> "$sum"
+# the packages taken from the checks of other branches (take_check), counted among those kept
+[ -s "$res/taken.txt" ] && echo "taken:    $(grep -c . "$res/taken.txt") of the packages kept, from the checks of other branches on this machine instead of built (AZSUPPORT_TAKE_FROM; results/taken.txt):$(awk '{ printf "%s%s (%s)", (n++ ? ", " : " "), $1, $3 }' "$res/taken.txt")" >> "$sum"
 echo "built:    $nok, kept from the repository: $nkept$( [ "$plan" = 1 ] && echo ", to be built (AZSUPPORT_PLAN): $nplan")${failed:+, failed:$failed}${skipped:+, not built:$skipped}" >> "$sum"
 if [ -z "$failed" ] && [ -z "$skipped" ] && [ "$repo_ok" = 1 ] && [ -z "$uncov" ] && [ -z "$ccpath" ]; then
     echo "result:   OK" >> "$sum"
