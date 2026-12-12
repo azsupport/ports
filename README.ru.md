@@ -298,7 +298,8 @@ pkg install -r azsupport php84 php84-fpm nginx
   апстрима, и только в ней, статически, со скрытыми символами: BoringSSL с патчем
   апстрима, nghttp2 1.63.0 (в 1.65 убраны приоритеты, которые шлёт HTTP/2 браузеров),
   nghttp3 1.15.0 и ngtcp2 1.20.0 с патчами апстрима (HTTP/3 браузеров); исправления
-  CVE-2026-27135 (nghttp2), CVE-2026-40170 (ngtcp2) и conncache из `ftp/curl`; без
+  CVE-2026-27135 (nghttp2), CVE-2026-40170 (ngtcp2), conncache из `ftp/curl` и исправления
+  curl 8.24.0 для CVE-2026-111480, 111481, 111950, 111951, 111954, 125700 и 125701; без
   статических библиотек; сертификаты CA базы. Сборка и работа: azsupport.
 - **`ftp/py-curl-cffi`** (aZ, 16.11.2026): пакет `py312-curl-cffi` нашего `python312`,
   официальный порт как есть ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)): curl_cffi 0.17.0,

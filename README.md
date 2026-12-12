@@ -302,8 +302,9 @@ Names and origins as the ports, files at the paths of the ports:
   patch of upstream, with these in it alone, static, their symbols hidden: BoringSSL with
   the patch of upstream, nghttp2 1.63.0 (1.65 dropped the priorities the HTTP/2 of the
   browsers sends), nghttp3 1.15.0 and ngtcp2 1.20.0 with the patches of upstream (the
-  HTTP/3 of the browsers); the fixes of CVE-2026-27135 (nghttp2), CVE-2026-40170 (ngtcp2)
-  and the conncache fix of `ftp/curl`; no static libraries; the CA certificates of the
+  HTTP/3 of the browsers); the fixes of CVE-2026-27135 (nghttp2), CVE-2026-40170 (ngtcp2),
+  the conncache fix of `ftp/curl` and those of curl 8.24.0 for CVE-2026-111480, 111481,
+  111950, 111951, 111954, 125700 and 125701; no static libraries; the CA certificates of the
   base system. Build and run: azsupport.
 - **`ftp/py-curl-cffi`** (aZ, 16.11.2026): the package `py312-curl-cffi` of our
   `python312`, the official port as it is ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)):
