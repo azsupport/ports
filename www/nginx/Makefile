@@ -3,7 +3,15 @@
 # branch of nginx in this tree: 18:08, «да»), in the place of the official www/nginx (the
 # stable branch) and the twin of the official www/nginx-devel (the same mainline:
 # AZSUPPORT_TWIN below) (aZ, 15.11.2026: «давай еще свой nginx-devel добавим», «может
-# модулями его разбить»): nginx 1.31.10 (the security update of the twin,
+# модулями его разбить»): nginx 1.31.11 (the security update of the twin, 513e6868ac,
+# 11.12.2026, vuxml f9d5ff6a63: CVE-2026-137663, a use after free with a subrequest made
+# while the request body is discarded, files/patch-src_http_ngx__http__request.c on the
+# fix; CVE-2026-141128, a crash of TLSv1.3 at the switch to keepalive with a write
+# pending; CVE-2026-141132, an overflow with underscores_in_headers to FastCGI, SCGI and
+# uwsgi; CVE-2026-141133, uninitialized memory in $document_root by root or alias with
+# null characters; CVE-2026-141135, a use after free of HTTP/3 with OCSP;
+# CVE-2026-141138, an overflow of the mp4 module with a crafted file, in
+# ngx_http_mp4_read_atom(), which neither patch of mp4 below changes; 1.31.10 before,
 # 5c56ee8695, 24.11.2026: CVE-2026-132779, a worker that spins on a send that never
 # makes progress with ssl_early_data, and the CPU hogged with SSL to backends: a send
 # chain no longer repeated when it sent nothing, src/core/ngx_output_chain.c and
@@ -143,11 +151,10 @@
 # Of the open pull requests of nginx (aZ, 22.11.2026: «бери разобрав их сам, вдруг там
 # говно написали»; each read against the code of 1.31.9, its files/patch-* says how it
 # was checked): ACK frames with ECN counts of QUIC handled (949 and 1005; a client that
-# sends them got no response), no use of a QUIC path retired while its packet is handled
-# (1634), the length of a slice response checked (1966: an origin that sends a slice too long or too
-# short had its bytes go out among those of the object, nothing in the log), a 101 of a
-# backend taken only where an upgrade is under way (1941), the lengths of names in the
-# resolver (1858); of 23.11.2026 (aZ, 00:21: «бери»): the context of a slice subrequest
+# sends them got no response), the length of a slice response checked (1966: an origin
+# that sends a slice too long or too short had its bytes go out among those of the
+# object, nothing in the log), a 101 of a backend taken only where an upgrade is under
+# way (1941); of 23.11.2026 (aZ, 00:21: «бери»): the context of a slice subrequest
 # that an error_page sends to a named location (1611: $slice_range was empty there, and
 # the whole object of the origin went into the response at the offset of the slice), no
 # signed overflow with a Content-Range near the largest offset (1942), and the request
@@ -162,7 +169,12 @@
 # of an HTTP/3 request: nginx 1.31.9 has it fixed its own way, st->skip). Out since
 # 1.31.10: 2004 (no busy loop when SSL_write() wants to read, with ssl_early_data; taken
 # 22.11.2026), closed without a merge on 23.11.2026, the case fixed in 1.31.10 its own
-# way (CVE-2026-132779 above).
+# way (CVE-2026-132779 above). Out since 1.31.11, merged in nginx: 1634 (no use of a QUIC
+# path retired while its packet is handled; c9486339d, 27.11.2026) and 1858 (the lengths
+# of names in the resolver; 5856b2b3b, cae53f32b and 2402d2f96, 24.11.2026), taken
+# 22.11.2026; the files of 1.31.10 with their patches were those of the commits of nginx
+# byte for byte, files/patch-src_event_quic_ngx__event__quic__migration.c and
+# patch-src_core_ngx__resolver.c out.
 #
 # Libraries: OpenSSL of the base system (HTTP/3 too: the configure of nginx finds the
 # QUIC API of OpenSSL 3.5, SSL_set_quic_tls_cbs, else it builds its compatibility layer),
