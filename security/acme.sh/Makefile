@@ -1,5 +1,5 @@
 # security/acme.sh of azsupport/ports: the official port (Mk/azsupport-official.mk), acme.sh
-# 3.1.7 (aZ, 08.12.2026 18:14: «добавь ещё нам порты acme.sh и iperf3»), the ACME client in
+# 3.1.8 (aZ, 08.12.2026 18:14: «добавь ещё нам порты acme.sh и iperf3»), the ACME client in
 # shell that the servers of aZ run as the user acme, with the options of the official default
 # and EXAMPLES on (an OPTIONS_SLAVE: off in the make.conf of the builds; aZ, 08.12.2026 20:10:
 # «хорошо»), as the hooks of acme.sh are there and not in the script: dnsapi/ (dns_nsupdate.sh,
@@ -24,10 +24,25 @@
 # shell code of account.conf (acme.sh sources it). The samples of newsyslog and cron: root's.
 # files/ here: those of the official port with the line of aZsupport.com (the message: with
 # the notes of this package), and the patch; pkg-post-install too (the log of acme.sh).
+#
+# acme.sh 3.1.8 (10.12.2026) ahead of the official port at the pin (3.1.7_1): the version (a
+# variable of the command line: the PORTVERSION= of the official Makefile does not replace
+# it), the distinfo and the pkg-plist (five hooks more in dnsapi/) of freebsd-ports
+# 0a2dfacc5b, its update to 3.1.8 (10.12.2026), here; the files of the official port are the
+# same at both. 3.1.8 keeps the data of the CA out of the eval of the deploy hooks (b90c487c:
+# only whole CERTIFICATE blocks of its answer go into ca.cer and fullchain.cer), refuses a new
+# key of ec-256 without --force and renews a certificate of ec-256 on a new key of ec-384
+# (b2ef1dda, as Let's Encrypt recommends; a certificate of a CSR of the user's own, or issued
+# with --keylength ec-256 --force, keeps its key), makes new keys ec-384 by default (5891cc04,
+# f394df7d), and has NSUPDATE_FOLLOW_CNAME for dns_nsupdate.sh (22d14408). Back to the
+# official port as it is once the pin has 3.1.8 or later.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZSUPPORT_OFFICIAL=	security/acme.sh
 OPTIONS_SLAVE=	EXAMPLES
+DISTINFO_FILE=	${.CURDIR}/distinfo
+PLIST=		${.CURDIR}/pkg-plist
+.MAKEFLAGS:	PORTVERSION=3.1.8
 FILESDIR=	${.CURDIR}/files
 PKGPOSTINSTALL=	${.CURDIR}/pkg-post-install
 # the example of cron (EXAMPLES): a configuration file a server copies (Mk/azsupport-copyright.sh)

@@ -11,7 +11,7 @@ An environment that sets ACME_PACKAGED, empty included, keeps its value.
 +++ acme.sh
 @@ -2,6 +2,10 @@
  
- VER=3.1.7
+ VER=3.1.8
  
 +#the script of a package: acme.sh --upgrade, --install-online and the AUTO_UPGRADE
 +#of --cron refuse, --install copies nothing into the home (ACME_PACKAGED, 7fa30182)
