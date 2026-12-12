@@ -131,7 +131,7 @@ pkg install -r azsupport php84 php84-fpm nginx
 |---|---|
 | `azsupport`<br>`azsupport/azsupport` | библиотеки сборок в `/usr/local/azsupport`: `lib` (разделяемые, с run path `/usr/local/azsupport/lib`, без ldconfig), `lib/pkgconfig`, `include`, `bin` (`pkg-config`, `*-config`), с ними линкуется каждый пакет; статические — в `/usr/local/azsupport/static`, только для особых сборок `azsupport-ports.sh`. OpenSSL, zlib и bzip2 — из базовой системы |
 | `curl`<br>`ftp/curl` | `bin/curl` и `libcurl.so.4`, вместо пакета порта, с SCP и SFTP (libssh2 из azsupport, без старых алгоритмов SSH: MAC на MD5, 3DES, RC4, Blowfish, CAST; так же у `ssh2` PHP и SFTP в `mc`); его `libcurl.so.4` — libcurl всех пакетов (модуль curl PHP, git) |
-| `curl-impersonate`<br>`ftp/curl-impersonate` | curl-impersonate 2.3.2, сборка из исходников: `curl-impersonate` и обёртки `curl_<браузер>` (рукопожатия TLS, HTTP/2 и HTTP/3 Chrome, Edge, Firefox, Safari и Tor Browser), `libcurl-impersonate.so` (для `py-curl-cffi`; не libcurl остальных пакетов); BoringSSL, nghttp2 1.63.0, nghttp3 и ngtcp2 внутри неё (с патчами апстрима под браузеры), c-ares, brotli, zstd, libidn2 (IDN) и libpsl (PSL) из azsupport, zlib базы |
+| `curl-impersonate`<br>`ftp/curl-impersonate` | curl-impersonate 2.4.2, сборка из исходников: `curl-impersonate` и обёртки `curl_<браузер>` (рукопожатия TLS, HTTP/2 и HTTP/3 Chrome, Edge, Firefox, Safari и Tor Browser), `libcurl-impersonate.so` (для `py-curl-cffi`; не libcurl остальных пакетов); BoringSSL, nghttp2 1.63.0, nghttp3 и ngtcp2 внутри неё (с патчами апстрима под браузеры), c-ares, brotli, zstd, libidn2 (IDN) и libpsl (PSL) из azsupport, zlib базы |
 | `py312-curl-cffi`<br>`ftp/py-curl-cffi` | curl_cffi 0.17.0 для нашего `python312`, на `libcurl-impersonate.so` из `curl-impersonate`: имперсонация `yt-dlp` (`--impersonate`); официальный порт как есть, с `py312-cffi` и `py312-certifi` этого дерева (ниже) |
 | `ffmpeg`<br>`multimedia/ffmpeg` | `ffmpeg` и `ffprobe` только с теми форматами, что нужны видеосайтам; JPEG — ещё и кодером `libjpeg` на mozjpeg из `azsupport` (`files/ffmpeg/libjpeg-encoder.patch`): форматы скриншота прямо из кадра ролика, одно сжатие вместо скриншота и его пересжатия ImageMagick, те же байты, что пишет ImageMagick из той же картинки, точный DCT, цвета ролика |
 | `ImageMagick6`<br>`graphics/ImageMagick6` | программы ImageMagick 6 под обычными именами (`convert`, `identify`, ...); конфликтует с `ImageMagick7` и `ImageMagick67` |
@@ -287,9 +287,9 @@ pkg install -r azsupport php84 php84-fpm nginx
   (наружу только `curl_*`) — libcurl всех пакетов (модуль curl PHP, git: libcurl одна,
   aZ 10.11.2026), опции официального порта, против разделяемых библиотек azsupport
   ([`tools/curl-build.sh`](tools/curl-build.sh)). Сборка и работа: azsupport.
-- **`ftp/curl-impersonate`** (aZ, 16.11.2026): curl-impersonate 2.3.2 от lexiforest вместо
+- **`ftp/curl-impersonate`** (aZ, 16.11.2026): curl-impersonate 2.4.2 от lexiforest вместо
   официального порта, сборка из исходников, программа и библиотека:
-  `bin/curl-impersonate`, 47 обёрток `curl_<браузер>` (POSIX sh, без bash),
+  `bin/curl-impersonate`, 49 обёрток `curl_<браузер>` (POSIX sh, без bash),
   `lib/libcurl-impersonate.so.4` (программа связана с ней) с заголовками в
   `include/curl-impersonate`, `curl-impersonate-config` и её `.pc`: раскладка
   официального порта, чтобы `ftp/py-curl-cffi` (ниже) собирался на ней. c-ares,
@@ -298,7 +298,8 @@ pkg install -r azsupport php84 php84-fpm nginx
   апстрима, и только в ней, статически, со скрытыми символами: BoringSSL с патчем
   апстрима, nghttp2 1.63.0 (в 1.65 убраны приоритеты, которые шлёт HTTP/2 браузеров),
   nghttp3 1.15.0 и ngtcp2 1.20.0 с патчами апстрима (HTTP/3 браузеров); исправления
-  CVE-2026-27135 (nghttp2), CVE-2026-40170 (ngtcp2) и conncache из `ftp/curl`; без
+  CVE-2026-27135 (nghttp2), CVE-2026-40170 (ngtcp2), conncache из `ftp/curl` и исправления
+  curl 8.24.0 для CVE-2026-111480, 111481, 111950, 111951, 111954, 125700 и 125701; без
   статических библиотек; сертификаты CA базы. Сборка и работа: azsupport.
 - **`ftp/py-curl-cffi`** (aZ, 16.11.2026): пакет `py312-curl-cffi` нашего `python312`,
   официальный порт как есть ([`Mk/azsupport-official.mk`](Mk/azsupport-official.mk)): curl_cffi 0.17.0,
@@ -1456,7 +1457,7 @@ sha256), недостающее доливается первым, и пока �
 **Подмена браузера.** `--impersonate` (опция `IMPERSONATE` порта `www/yt-dlp`, включена по
 умолчанию) работает сразу: yt-dlp берёт `py312-curl-cffi`
 ([`ftp/py-curl-cffi`](ftp/py-curl-cffi), curl_cffi 0.17) на `libcurl-impersonate.so.4` нашего
-[`ftp/curl-impersonate`](ftp/curl-impersonate) (curl-impersonate 2.3.2, сборка из исходников),
+[`ftp/curl-impersonate`](ftp/curl-impersonate) (curl-impersonate 2.4.2, сборка из исходников),
 который повторяет рукопожатия TLS, HTTP/2 и HTTP/3 браузеров Chrome, Edge, Firefox и Safari, — для
 сайтов, которые отказывают клиенту по его рукопожатию. В нашем curl-impersonate — наше исправление
 CVE-2026-144579 ([`files/bundled-curl-ssrf.patch`](ftp/curl-impersonate/files/bundled-curl-ssrf.patch):

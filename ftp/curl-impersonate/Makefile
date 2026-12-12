@@ -44,7 +44,16 @@
 #   CVE-2026-144579 (the SSRF protection of the redirects in the safe mode let
 #   0.0.0.0 and the IPv4 addresses inside IPv6 through: bundled-curl-ssrf.patch, ours,
 #   no fix upstream in 2.4.2 nor in the main of curl_cffi of 08.12.2026; ftp/py-curl-cffi
-#   0.17.0 links this library). The end of the ALPN selection without the HTTPS record
+#   0.17.0 links this library); the fixes of curl 8.24.0 for the 7 of its advisories that
+#   touch this curl 8.23.0 (upstream 2.4.2 and its main, 2c7e888 on 12.12.2026, are on
+#   8.23.0): CVE-2026-111480, 111481, 111950, 111951, 111954, 125700 and 125701
+#   (bundled-curl-cve-2026-<number>.patch, those of upstream curl; the fix of 111950
+#   brought to the session key of 8.23.0 and that of 125700 to the context of the patch
+#   of curl-impersonate, as their heads say; aZ, 12.12.2026: the fixes, the version
+#   stays). Not 111482 and 124334 (no libssh2 here), 111878 and
+#   111952 (OpenSSL 3 providers: none in BoringSSL), 124333 (no TLS early data with
+#   BoringSSL: HAVE_OPENSSL_EARLYDATA of lib/vtls/openssl.h), nor those of GnuTLS,
+#   SecTrust, wolfSSL and Schannel. The end of the ALPN selection without the HTTPS record
 #   (curl 228bd15, curl-impersonate e600127) and an empty value in the h3 settings string
 #   taken as a QUIC transport parameter of length zero (ec2a2317f14f), which this port
 #   carried on 2.3.2, are in the patches/curl.patch of upstream since 2.3.3;
@@ -146,6 +155,13 @@ post-patch:
 	${CAT} ${FILESDIR}/bundled-ngtcp2.patch >> ${WRKSRC}/patches/ngtcp2.patch
 	${CAT} ${FILESDIR}/bundled-curl.patch >> ${WRKSRC}/patches/curl.patch
 	${CAT} ${FILESDIR}/bundled-curl-ssrf.patch >> ${WRKSRC}/patches/curl.patch
+	${CAT} ${FILESDIR}/bundled-curl-cve-2026-111480.patch \
+		${FILESDIR}/bundled-curl-cve-2026-111481.patch \
+		${FILESDIR}/bundled-curl-cve-2026-111950.patch \
+		${FILESDIR}/bundled-curl-cve-2026-111951.patch \
+		${FILESDIR}/bundled-curl-cve-2026-111954.patch \
+		${FILESDIR}/bundled-curl-cve-2026-125700.patch \
+		${FILESDIR}/bundled-curl-cve-2026-125701.patch >> ${WRKSRC}/patches/curl.patch
 
 # the headers of c-ares, brotli, zstd, libidn2 and libpsl of azsupport and of zlib of the base
 # system alone in a directory of the work: no other header of azsupport or of /usr/include (the
