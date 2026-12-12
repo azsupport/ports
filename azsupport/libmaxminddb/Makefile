@@ -13,6 +13,7 @@ WWW=		https://github.com/azsupport/ports
 LICENSE=	APACHE20
 
 BUILD_DEPENDS=	gcc16:lang/gcc16
+AZSUPPORT_LIB_CC=	gcc16
 
 AZSUPPORT_LIB=		libmaxminddb
 AZSUPPORT_LIB_PORT=	net/libmaxminddb

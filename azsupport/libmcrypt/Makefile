@@ -13,6 +13,7 @@ WWW=		https://github.com/azsupport/ports
 LICENSE=	LGPL21+
 
 BUILD_DEPENDS=	gcc16:lang/gcc16
+AZSUPPORT_LIB_CC=	gcc16
 
 AZSUPPORT_LIB=		libmcrypt
 AZSUPPORT_LIB_PORT=	security/libmcrypt

@@ -15,6 +15,7 @@ WWW=		https://github.com/azsupport/ports
 LICENSE=	GPLv3
 
 BUILD_DEPENDS=	gcc16:lang/gcc16
+AZSUPPORT_LIB_CC=	gcc16
 
 AZSUPPORT_LIB=		libidn2
 AZSUPPORT_LIB_PORT=	bundle

@@ -12,6 +12,8 @@ WWW=		https://github.com/azsupport/ports
 
 LICENSE=	BSD2CLAUSE
 
+AZSUPPORT_LIB_CC=	base
+
 AZSUPPORT_LIB=		oniguruma
 AZSUPPORT_LIB_PORT=	devel/oniguruma
 AZSUPPORT_LIB_CONF=	lib oniguruma devel/oniguruma static,shared

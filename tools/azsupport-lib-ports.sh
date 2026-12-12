@@ -30,8 +30,9 @@
 # and, for the port of the static tree, Makefile.distfiles (the MASTER_SITES and
 # DISTFILES of the bundled curl, curl.conf and curl-deps.conf, and of the take lines
 # of the libraries of the kind static) and its distinfo. The extras: GCC 16 to build
-# the libraries of gcc_so of tools/azsupport-build.sh (AZSUPPORT_GCC_SO), libimagequant
-# for gd (LIQ), and what the shared build of a library takes of the ports of this tree
+# the libraries of gcc_so of tools/azsupport-build.sh (AZSUPPORT_GCC_SO), AZSUPPORT_LIB_CC
+# (gcc16 for those, base for those of cc_base: the annotation azsupport_cc of the package,
+# Makefile.lib), libimagequant for gd (LIQ), and what the shared build of a library takes of the ports of this tree
 # (ports_of of tools/azsupport-build.sh, 12.12.2026): ssl, USES=ssl (the OpenSSL of
 # security/openssl: DEFAULT_VERSIONS ssl=openssl of tools/make.conf.in), zstd, the
 # libzstd of archivers/zstd. A take line or a line of curl-deps.conf with $ # or \ in it
@@ -134,6 +135,8 @@ done
 libs_all="$(awk '$1 == "lib" { print $2 }' "$conf")"
 gcc_so="$(sed -n 's/^gcc_so="\${AZSUPPORT_GCC_SO-\(.*\)}"$/\1/p' "$bs")"
 [ -n "$gcc_so" ] || { echo "azsupport-lib-ports: no gcc_so in $bs" >&2; exit 2; }
+cc_base="$(sed -n 's/^cc_base="\${AZSUPPORT_CC_BASE-\(.*\)}"$/\1/p' "$bs")"
+[ -n "$cc_base" ] || { echo "azsupport-lib-ports: no cc_base in $bs" >&2; exit 2; }
 libs="$(libs_of_kind shared)"
 
 rc=0
@@ -428,7 +431,10 @@ for n in $libs; do
             lg="$(offvar "$origin" "LICENSE_GROUPS_$l" "$@")"; [ -z "$lg" ] || printf 'LICENSE_GROUPS_%s=\t%s\n' "$l" "$lg"
             printf 'LICENSE_TEXT_%s=\tthe licence files of %s are in /usr/local/azsupport/LICENSES\n' "$l" "$n"
         done
-        case " $gcc_so " in *" $n "*) echo; printf 'BUILD_DEPENDS=\tgcc16:lang/gcc16\n' ;; esac
+        # the compiler of the library (gcc_so, cc_base of tools/azsupport-build.sh): the annotation
+        # azsupport_cc of its package (Makefile.lib), GCC 16 to build
+        case " $gcc_so " in *" $n "*) echo; printf 'BUILD_DEPENDS=\tgcc16:lang/gcc16\n'; printf 'AZSUPPORT_LIB_CC=\tgcc16\n' ;; esac
+        case " $cc_base " in *" $n "*) echo; printf 'AZSUPPORT_LIB_CC=\tbase\n' ;; esac
         ld=""
         [ "$n" != gd ] || ld="libimagequant.so:graphics/libimagequant"
         po="$(ports_of "$n")"

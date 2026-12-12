@@ -13,6 +13,7 @@ WWW=		https://github.com/azsupport/ports
 LICENSE=	BSD3CLAUSE
 
 BUILD_DEPENDS=	gcc16:lang/gcc16
+AZSUPPORT_LIB_CC=	gcc16
 
 AZSUPPORT_LIB=		webp
 AZSUPPORT_LIB_PORT=	graphics/webp

@@ -20,6 +20,7 @@ LICENSE_PERMS_FTL=	dist-mirror dist-sell pkg-mirror pkg-sell auto-accept
 LICENSE_TEXT_FTL=	the licence files of freetype2 are in /usr/local/azsupport/LICENSES
 
 BUILD_DEPENDS=	gcc16:lang/gcc16
+AZSUPPORT_LIB_CC=	gcc16
 
 AZSUPPORT_LIB=		freetype2
 AZSUPPORT_LIB_PORT=	print/freetype2

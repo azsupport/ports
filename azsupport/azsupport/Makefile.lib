@@ -71,6 +71,20 @@ EXTRACT_ONLY=
 # no distfiles but those of its Makefile (a take line, the bundled curl)
 DISTFILES?=
 
+# The compiler of the library as the annotation azsupport_cc of its package (pkg info -A;
+# tests/ports/compiler-test.sh of azsupport/azsupport compares it with the decision of the
+# port): tools/azsupport-build.sh builds a library of gcc_so with GCC 16 and one of cc_base
+# with the cc of the base system, not with the clang of Mk/bsd.overlay.mk, whose annotation
+# would say clang<N>; AZSUPPORT_LIB_CC of the Makefile of the port (gcc16, or base: the
+# major version of /usr/bin/cc), a variable of the command line, so that the PKG_NOTE= of
+# Mk/bsd.overlay.mk does not replace it. None: that of Mk/bsd.overlay.mk.
+.if defined(AZSUPPORT_LIB_CC) && ${AZSUPPORT_LIB_CC} == base
+_AZSUPPORT_LIB_BASE_CC!=	/usr/bin/cc --version 2> /dev/null | sed -n '1s/.*clang version \([0-9][0-9]*\).*/\1/p'
+.MAKEFLAGS:	PKG_NOTE_azsupport_cc=clang${_AZSUPPORT_LIB_BASE_CC}
+.elif defined(AZSUPPORT_LIB_CC)
+.MAKEFLAGS:	PKG_NOTE_azsupport_cc=${AZSUPPORT_LIB_CC}
+.endif
+
 # this directory, with the confs (files/) and Makefile.common
 _AZSUPPORT_LIB_DIR:=	${.PARSEDIR}
 AZSUPPORT_HASH_FILES+=	${AZSUPPORT_LIB_FILES:@f@${_AZSUPPORT_LIB_DIR}/files/${f}@}

@@ -13,6 +13,7 @@ WWW=		https://github.com/azsupport/ports
 LICENSE=	PD
 
 BUILD_DEPENDS=	gcc16:lang/gcc16
+AZSUPPORT_LIB_CC=	gcc16
 
 AZSUPPORT_LIB=		sqlite3
 AZSUPPORT_LIB_PORT=	databases/sqlite3

@@ -1385,6 +1385,10 @@ finish_so() {
                 # the OpenSSL of security/openssl and the libzstd of archivers/zstd (ports_so, 12.12.2026)
                 "$O"/lib/libssl.so.*|"$O"/lib/libcrypto.so.*|"$L"/lib/libzstd.so.*) ;;
                 /usr/local/*) echo "$b: $l of /usr/local ($lp)" ;;
+                # no library of ours on the OpenSSL of the base system (aZ, 12.12.2026 23:23: «линкуй
+                # весь ссл на наш порт openssl, а не на базу»): that of security/openssl, ports_of
+                /lib/libssl.so*|/lib/libcrypto.so*|/usr/lib/libssl.so*|/usr/lib/libcrypto.so*)
+                    echo "$b: $l of the base system ($lp), not that of security/openssl (ports_of: ssl, USES=ssl of its port)" ;;
                 /lib/*|/usr/lib/*) ;;
                 *) echo "$b: $l not found in $S/lib or the base system (${lp:-?})" ;;
             esac
@@ -1943,6 +1947,14 @@ sed 's/^/    /' "$res/cc-names.txt"
 if [ "$mode" = static ]; then
     finish
     : > "$res/shared-bad.txt"
+    # the OpenSSL of the tree is that of security/openssl (ssl_static): its links there, no .pc
+    # of the tree naming that of the base system
+    for l in libssl libcrypto; do
+        [ -L "$P/lib/$l.so" ] && [ -f "$P/lib/$l.so" ] ||
+            echo "$l.so: no link to the OpenSSL of security/openssl in $P/lib (ssl_static)" >> "$res/shared-bad.txt"
+    done
+    grep -l -E '/usr/lib/lib(ssl|crypto)|-L/usr/lib( |$)|-I/usr/include( |$)' "$P"/lib/pkgconfig/*.pc 2>/dev/null |
+        sed 's#.*/##; s#$#: names the OpenSSL or the libraries of the base system by their paths#' >> "$res/shared-bad.txt"
     # the interface of each library (see interfaces)
     # shellcheck disable=SC2046
     if ! interfaces "$ifd" $(libs_of_kind static); then
