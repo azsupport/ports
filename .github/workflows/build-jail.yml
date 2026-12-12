@@ -14,11 +14,18 @@ name: Build the packages of the repository azsupport in the jails
 #   (buildworld, installworld and distribution, then it takes the place of the old one);
 #   the public log says "up to date" or "built" and why, nothing of the files;
 # - the work directory (WRKDIRPREFIX, the chroots, the queue, the packages of the run)
-#   is /var/azbuild/work/<level> of the jail (tmpfs), and the caches are directories of
-#   the jail that stay between the runs (/var/azbuild/cache): the repository of each
-#   branch and level, the distribution files, the official ports tree (AZSUPPORT_PORTSDIR at
-#   the commit of tools/build.sh), the caches of the ports (AZSUPPORT_PORT_CACHE), the objects
-#   of the worlds; no actions/cache, no draft releases portcache-*;
+#   is /var/azbuild/work/<level> of the jail (tmpfs), and what stays between the runs is
+#   on the fastest of three places of the jail that has room for it (aZ, 11.12.2026; the
+#   step "The work directory and the caches of the jail" says how): the root file system
+#   of the jail (/var/azbuild/fast, NVMe), while more than 6 GB stay free there: the
+#   official ports tree (AZSUPPORT_PORTSDIR at the commit of tools/build.sh) and the
+#   repositories of branches; the tmpfs (/var/azbuild/work/repo): the repository of the
+#   branch of the job, when the root has no room for it; the disk of the caches
+#   (/var/azbuild/cache, HDD): the repository of main of each level, the distribution
+#   files, the caches of the ports (AZSUPPORT_PORT_CACHE), the objects of the worlds, the
+#   cache of pkg (/var/cache/pkg of the jail, that of the jail of the second runner too)
+#   and the repositories of branches with no room above; the repositories of the branches
+#   no longer on GitHub go; no actions/cache, no draft releases portcache-*;
 # - the packages built are saved in the repository of the level in the jail, not as
 #   draft releases (tools/runs-save.sh needs the VM): the packages of a job that stopped
 #   before tools/build.sh put them there go there at the start of the next job; the
@@ -172,23 +179,49 @@ jobs:
 
       - uses: actions/checkout@v5
 
-      # work/, packages/, distfiles/, repo/ and portcache/ of this tree: the directories of
-      # the jail (tmpfs for the work, the caches that stay between the runs). The
-      # repository of a branch starts as a copy of that of main (as a branch reads the
-      # caches of main in build.yml). What a job before left under the work directory
-      # (stopped: a chroot of a port, the root of the checks) is unmounted first, and the
-      # packages it built that its repository lacks go there
+      # work/, packages/, distfiles/, repo/ and portcache/ of this tree: directories of the
+      # jail. The work directory is /var/azbuild/work/<level> (tmpfs); what stays between
+      # the runs is on the fastest of three places that has room for it (aZ, 11.12.2026
+      # 23:27: the fastest first, the disk of the caches last, when the room runs out; 23:40
+      # «да»):
+      # - the root file system of the jail (/var/azbuild/fast, NVMe; the checkouts and /tmp
+      #   of the runners of the jail are there too): while more than 6 GB stay free
+      #   there, the official ports tree (the next step; its room is kept until it is there)
+      #   and the repositories of branches. When 6 GB or less are free there at the start of
+      #   a job, the repositories of the other branches go to the disk of the caches, the
+      #   least recently used first;
+      # - the tmpfs (/var/azbuild/work/repo, 32 GB): the repository of the branch of the job
+      #   when the root has no room for it and 28 GB of the tmpfs stay free after it (the
+      #   work of a run of all the ports took up to 25.2 GB of it at once: lang/rust,
+      #   www/node18, www/node24 and a fourth port, the packages of the run among them; run
+      #   47772655640, 07.12.2026). It keeps the repository of the branch and level of the
+      #   job only: those of the others go to the disk of the caches at the start of a job.
+      #   A restart of the server empties it: the next run of that branch makes a new
+      #   repository, and builds again what the branch built;
+      # - the disk of the caches (/var/azbuild/cache, HDD): the repository of main of each
+      #   level (the jail of the second runner reads it: checks-jail.yml), with split_checks
+      #   that of the branch too (the second runner reads only there), the distribution
+      #   files, the caches of the ports, the cache of pkg, and the repositories of branches
+      #   with no room above.
+      # The repository of a branch is the one it has, wherever it is (the root, the tmpfs,
+      # the disk of the caches: in that order), so that a run again keeps its packages; a
+      # new one is a copy of that of main (as a branch reads the caches of main in
+      # build.yml). The repositories of the branches no longer on GitHub (git ls-remote
+      # --heads; none when that fails) go from all three places. What a job before left
+      # under the work directory (stopped: a chroot of a port, the root of the checks) is
+      # unmounted first, and the packages it built that its repository lacks go there
       - name: The work directory and the caches of the jail
         env:
           LEVEL: ${{ matrix.cputype }}
+          SPLIT: ${{ inputs.split_checks && '1' || '' }}
         run: |
           W="/var/azbuild/work/$LEVEL"; CR="/var/azbuild/work/check-$LEVEL"; C=/var/azbuild/cache
-          if [ ! -d /var/azbuild/work ] || [ ! -d "$C" ]; then
+          T=/var/azbuild/work; F=/var/azbuild/fast
+          if [ ! -d "$T" ] || [ ! -d "$C" ]; then
             echo "::error title=jail::no /var/azbuild/work or /var/azbuild/cache: this runner is not the jail of a build server"
             exit 1
           fi
           b="$(printf '%s' "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._-' '-')"
-          R="$C/repo/$b/$LEVEL"
           o="$(cat "$W/.owner" 2> /dev/null || :)"
           if [ -n "$o" ] && [ -d "$o" ] && [ -d "$W/packages/All" ]; then
             n=0
@@ -211,15 +244,154 @@ jobs:
             chflags -R 0 "$d" 2> /dev/null || :
             rm -rfx "$d"
           done
-          mkdir -p "$W/packages" "$C/distfiles" "$C/portcache/$LEVEL" "$C/repo/$b"
-          if [ ! -d "$R" ]; then
-            if [ "$b" != main ] && [ -d "$C/repo/main/$LEVEL" ]; then
-              cp -Rp "$C/repo/main/$LEVEL" "$R"
-              echo "the repository of $b: a copy of that of main ($(ls "$R" | wc -l | tr -d ' ') files)"
+          mkdir -p "$W/packages" "$C/distfiles" "$C/portcache/$LEVEL" "$C/repo" "$T/repo"
+          # kb <dir>: the KB free on its file system, all <dir>: its size in KB, mnt <dir>: its
+          # mount point; gb <KB>: in GB
+          kb() { df -kP "$1" | awk 'NR == 2 { print $4 }'; }
+          all() { df -kP "$1" | awk 'NR == 2 { print $2 }'; }
+          mnt() { df -kP "$1" | awk 'NR == 2 { print $NF }'; }
+          gb() { awk -v k="$1" 'BEGIN { printf "%.1fG", k / 1048576 }'; }
+          keep_f=$((6 * 1048576)); keep_t=$((28 * 1048576))
+          # the root of the jail: only when it is a file system of its own beside the two others
+          mkdir -p "$F/repo" 2> /dev/null || :
+          if [ -d "$F/repo" ] && [ "$(mnt "$F")" != "$(mnt "$C")" ] && [ "$(mnt "$F")" != "$(mnt "$T")" ]; then
+            places="$F $T $C"
+            echo "AZSUPPORT_FAST=$F" >> "$GITHUB_ENV"
+          else
+            echo "::warning title=storage::$F is not a file system of its own beside $T and $C: nothing goes there"
+            F=""; places="$T $C"
+          fi
+          name() {
+            case "$1" in
+              "$F") echo "the root of the jail" ;;
+              "$T") echo "the tmpfs" ;;
+              *) echo "the disk of the caches" ;;
+            esac
+          }
+          # what a copy stopped halfway left (.<level>.new beside the repositories of a branch)
+          for p in $places; do
+            for x in "$p"/repo/*/.*.new; do
+              if [ -d "$x" ]; then rm -rf "$x"; fi
+            done
+          done
+          # the repositories of the branches no longer on GitHub, from all three places
+          heads="$(git ls-remote --heads origin 2> /dev/null | sed -n 's#^[0-9a-f]*[[:space:]]*refs/heads/##p' | sed 's/[^A-Za-z0-9._-]/-/g')" || heads=""
+          if printf '%s\n' "$heads" | grep -qxF main; then
+            echo "the branches on GitHub: $(printf '%s\n' "$heads" | grep -c .) (git ls-remote --heads origin)"
+            for p in $places; do
+              for d in "$p"/repo/*; do
+                n="${d##*/}"
+                if [ ! -d "$d" ] || [ "$n" = main ] || [ "$n" = "$b" ] || printf '%s\n' "$heads" | grep -qxF -e "$n"; then continue; fi
+                s="$(du -sk "$d" | awk '{ print $1 }')"
+                if rm -rf "$d"; then
+                  echo "the repository of the branch $n, not on GitHub: away from $(name "$p") ($(gb "$s"), $d)"
+                else
+                  echo "::warning title=storage::the repository of the branch $n, not on GitHub: not all of $d away"
+                fi
+              done
+            done
+          else
+            echo "::warning title=storage::no list of the branches on GitHub (git ls-remote --heads origin): no repository of a branch removed"
+          fi
+          # to_cache <dir> <branch> <level> <why>: a repository moved to the disk of the caches
+          # (copied there, then the old one away)
+          to_cache() {
+            _t="$C/repo/$2/$3"; _n="$C/repo/$2/.$3.new"
+            _s="$(du -sk "$1" | awk '{ print $1 }')"
+            if mkdir -p "$C/repo/$2" && rm -rf "$_n" && cp -Rp "$1" "$_n" && rm -rf "$_t" && mv "$_n" "$_t" && rm -rf "$1"; then
+              rmdir "${1%/*}" 2> /dev/null || :
+              echo "the repository of $2 ($3): from $(name "${1%%/repo/*}") to the disk of the caches, $(gb "$_s") ($4)"
+              return 0
+            fi
+            rm -rf "$_n"
+            echo "::warning title=storage::the repository of $2 ($3), $1: not moved to the disk of the caches ($(gb "$(kb "$C")") free there)"
+            return 1
+          }
+          # the tmpfs: the repository of the branch and level of this job only
+          for d in "$T"/repo/*/*; do
+            [ -d "$d" ] || continue
+            n="${d%/*}"; n="${n##*/}"
+            if [ "$n" != main ] && [ "$n/${d##*/}" != "$b/$LEVEL" ]; then
+              to_cache "$d" "$n" "${d##*/}" "the tmpfs keeps the repository of the branch and level of the job only" || :
+            fi
+          done
+          # the root of the jail with 6 GB free or less: the repositories of the other branches
+          # there to the disk of the caches, the least recently used first (the time of a
+          # repository: its job touches it)
+          if [ -n "$F" ] && [ "$(kb "$F")" -le "$keep_f" ]; then
+            for d in $(ls -dtr "$F"/repo/*/* 2> /dev/null); do
+              [ "$(kb "$F")" -le "$keep_f" ] || break
+              n="${d%/*}"; n="${n##*/}"
+              if [ "$n" != main ] && [ "$n/${d##*/}" != "$b/$LEVEL" ]; then
+                to_cache "$d" "$n" "${d##*/}" "$(gb "$(kb "$F")") free on the root of the jail, not more than 6G" || :
+              fi
+            done
+          fi
+          if [ "$b" = main ]; then
+            R="$C/repo/main/$LEVEL"
+            mkdir -p "$R"
+            why="that of main: on the disk of the caches always (the jail of the second runner reads it)"
+          else
+            R=""
+            for p in $places; do
+              if [ -d "$p/repo/$b/$LEVEL" ]; then R="$p/repo/$b/$LEVEL"; break; fi
+            done
+            if [ -n "$R" ]; then
+              why="the one it has"
+              if [ -n "$SPLIT" ] && [ "${R%%/repo/*}" != "$C" ]; then
+                to_cache "$R" "$b" "$LEVEL" "split_checks: the second runner reads the repositories of the disk of the caches only" || exit 1
+                R="$C/repo/$b/$LEVEL"
+                why="the one it has, moved for split_checks"
+              fi
             else
-              mkdir -p "$R"
+              M="$C/repo/main/$LEVEL"; need=0
+              if [ -d "$M" ]; then need="$(du -sk "$M" | awk '{ print $1 }')"; fi
+              # the room of the official tree on the root of the jail, until it is there
+              pend=0
+              if [ -n "$F" ] && ! git -C "$F/freebsd-ports" rev-parse -q --verify HEAD > /dev/null 2>&1; then pend=$((2 * 1048576)); fi
+              nof="no root of the jail of its own"
+              if [ -n "$F" ]; then nof="the root of the jail would keep $(gb $(($(kb "$F") - pend - need))) free, not more than 6G"; fi
+              if [ -n "$SPLIT" ]; then
+                p="$C"; why="split_checks: the second runner reads the repositories of the disk of the caches only"
+              elif [ -n "$F" ] && [ $(($(kb "$F") - pend - need)) -gt "$keep_f" ]; then
+                p="$F"; why="$(gb $(($(kb "$F") - pend - need))) stay free there$( [ "$pend" = 0 ] || echo ' with the room of the official tree'), more than 6G"
+              elif [ $(($(kb "$T") - need)) -ge "$keep_t" ]; then
+                p="$T"; why="$nof; $(gb $(($(kb "$T") - need))) of the tmpfs stay free for the work, 28G or more"
+              else
+                p="$C"; why="$nof; the tmpfs would keep $(gb $(($(kb "$T") - need))) free for the work, less than 28G"
+              fi
+              # new_repo <place>: the repository there, a copy of that of main (empty without one)
+              new_repo() {
+                _n="$1/repo/$b/.$LEVEL.new"
+                mkdir -p "$1/repo/$b" && rm -rf "$_n" || return 1
+                if [ -d "$M" ]; then
+                  if ! cp -Rp "$M" "$_n"; then rm -rf "$_n"; return 1; fi
+                else
+                  mkdir -p "$_n" || return 1
+                fi
+                mv "$_n" "$1/repo/$b/$LEVEL"
+              }
+              if ! new_repo "$p"; then
+                if [ "$p" = "$C" ]; then
+                  echo "::error title=storage::no repository of $b ($LEVEL) on the disk of the caches ($(gb "$(kb "$C")") free there)"
+                  exit 1
+                fi
+                echo "::warning title=storage::no copy of the repository of main on $(name "$p") ($(gb "$(kb "$p")") free there): on the disk of the caches"
+                p="$C"; why="the copy on the faster place failed"
+                if ! new_repo "$C"; then
+                  echo "::error title=storage::no repository of $b ($LEVEL) on the disk of the caches ($(gb "$(kb "$C")") free there)"
+                  exit 1
+                fi
+              fi
+              R="$p/repo/$b/$LEVEL"
+              if [ -d "$M" ]; then why="new, a copy of that of main ($(gb "$need")); $why"; else why="new and empty (no repository of main of $LEVEL here); $why"; fi
             fi
           fi
+          touch "$R"
+          echo "the repository of $b ($LEVEL): $(name "${R%%/repo/*}"), $R, $(ls "$R" | wc -l | tr -d ' ') files: $why"
+          for p in $places; do
+            echo "  $(name "$p") ($p): $(gb "$(kb "$p")") free of $(gb "$(all "$p")")"
+          done
           echo "$R" > "$W/.owner"
           for l in work packages distfiles repo portcache; do
             [ -e "$l" ] && [ ! -L "$l" ] && { echo "::error title=work::$l is in the tree already"; exit 1; }
@@ -230,32 +402,65 @@ jobs:
           echo "the work directory: $(df -h "$W" | awk 'NR == 2 { print $4 " free of " $2 }'); the repository: $(ls repo | wc -l | tr -d ' ') files"
 
       # the official tree at the commit of tools/build.sh, kept between the runs (git,
-      # depth 1); tools/build.sh takes it as it is (AZSUPPORT_PORTSDIR)
+      # depth 1) on the root of the jail (AZSUPPORT_FAST of the step before): made there
+      # from GitHub (no copy of its files from the disk of the caches) while more than 6 GB
+      # stay free there, then the one of the disk of the caches goes; else, or when it could
+      # not be made there, on the disk of the caches as before; tools/build.sh takes it as
+      # it is (AZSUPPORT_PORTSDIR)
       - name: The official ports tree at the commit of tools/build.sh
         run: |
-          P=/var/azbuild/cache/freebsd-ports
+          Ph=/var/azbuild/cache/freebsd-ports; P=""
           commit="$(sed -n 's/^ports_commit="\([0-9a-f]*\)".*/\1/p' tools/build.sh)"
           [ -n "$commit" ] || { echo "::error title=ports tree::no ports_commit in tools/build.sh"; exit 1; }
-          if [ "$(git -C "$P" rev-parse HEAD 2> /dev/null)" != "$commit" ]; then
-            ok=0
+          kb() { df -kP "$1" | awk 'NR == 2 { print $4 }'; }
+          gb() { awk -v k="$1" 'BEGIN { printf "%.1fG", k / 1048576 }'; }
+          # tree_at <dir>: the tree there at the commit (fetched when it is not), 1 when it is not
+          tree_at() {
+            [ "$(git -C "$1" rev-parse HEAD 2> /dev/null)" != "$commit" ] || return 0
             for i in 1 2 3; do
-              if [ ! -d "$P/.git" ]; then
-                rm -rf "$P"; mkdir -p "$P"
-                git -C "$P" init -q && git -C "$P" remote add origin https://github.com/freebsd/freebsd-ports
+              if [ ! -d "$1/.git" ]; then
+                rm -rf "$1"; mkdir -p "$1"
+                git -C "$1" init -q && git -C "$1" remote add origin https://github.com/freebsd/freebsd-ports
               fi
-              if timeout 1800 git -C "$P" fetch -q --depth 1 origin "$commit" && git -C "$P" checkout -q -f FETCH_HEAD &&
-                git -C "$P" clean -q -f -d -x; then
-                ok=1; break
+              if timeout 1800 git -C "$1" fetch -q --depth 1 origin "$commit" && git -C "$1" checkout -q -f FETCH_HEAD &&
+                git -C "$1" clean -q -f -d -x; then
+                git -C "$1" reflog expire --expire=now --all 2> /dev/null || :
+                git -C "$1" gc -q --prune=now 2> /dev/null || :
+                return 0
               fi
-              echo "the official tree: try $i of 3 failed"
+              echo "the official tree: try $i of 3 failed ($1)"
               sleep $((i * 30))
             done
-            [ "$ok" = 1 ] || { echo "::error title=ports tree::no official tree at $commit"; exit 1; }
-            git -C "$P" reflog expire --expire=now --all 2> /dev/null || :
-            git -C "$P" gc -q --prune=now 2> /dev/null || :
+            return 1
+          }
+          if [ -n "${AZSUPPORT_FAST:-}" ]; then
+            Pf="$AZSUPPORT_FAST/freebsd-ports"
+            # a tree there (a checkout at any commit), or the room of one: about 2 GB (1.7)
+            have="$(git -C "$Pf" rev-parse -q --verify HEAD 2> /dev/null || :)"
+            left=$(($(kb "$AZSUPPORT_FAST") - 2 * 1048576))
+            if [ -z "$have" ] && [ "$left" -le $((6 * 1048576)) ]; then
+              echo "the official tree: on the disk of the caches (the root of the jail would keep $(gb "$left") free, not more than 6G)"
+            elif tree_at "$Pf"; then
+              P="$Pf"
+              echo "the official tree: on the root of the jail ($(gb "$(kb "$AZSUPPORT_FAST")") free there)"
+              if [ -e "$Ph" ]; then
+                t0="$(date +%s)"
+                if rm -rf "$Ph"; then
+                  echo "the official tree of the disk of the caches: away, $(($(date +%s) - t0)) s (that of the root of the jail is used)"
+                else
+                  echo "::warning title=ports tree::the official tree of the disk of the caches: not all away"
+                fi
+              fi
+            else
+              echo "::warning title=ports tree::no official tree at $commit on the root of the jail: that of the disk of the caches"
+            fi
+          fi
+          if [ -z "$P" ]; then
+            tree_at "$Ph" || { echo "::error title=ports tree::no official tree at $commit"; exit 1; }
+            P="$Ph"
           fi
           echo "AZSUPPORT_PORTSDIR=$P" >> "$GITHUB_ENV"
-          echo "the official ports tree at $commit"
+          echo "the official ports tree at $commit: $P"
 
       # with the files of the release (tools/build.sh keeps the newer package of an origin)
       - name: The repository of the release, if there is one
