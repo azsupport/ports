@@ -1630,8 +1630,9 @@ lines of `azsupport/azsupport/files/curl.conf` and `curl-deps.conf` and the patc
 those of `freebsd/` on its master, or on the branch of the fork that the input `fork_ref` names; a difference stops the run there too), runs
 `tools/build.sh` in a FreeBSD VM
 ([vmactions/freebsd-vm](https://github.com/vmactions/freebsd-vm)), checks that every run
-dependency of a package of the new repository is a package of it, pkg aside, and that the
-`libpkg.so` net-snmp needs is that of the pkg of the build
+dependency of a package of the new repository is a package of it, `pkg` too (the `libpkg.so`
+of net-snmp: `ports-mgmt/pkg`, a port of this tree since 13.12.2026), and that no package links
+the OpenSSL of the base system
 ([`tools/repo-deps-check.sh`](tools/repo-deps-check.sh); aZ, 26.11.2026: a warning for
 now, `results/repo-deps.txt`, a line in `results/checks.txt`), then, for each PHP
 version a package of which was built, installs its packages from the new repository and

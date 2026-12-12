@@ -1556,8 +1556,9 @@ https://github.com/azsupport/ports/actions/workflows/build.yml, кнопка
 `azsupport/azsupport/files/curl.conf` и `curl-deps.conf` и патчи `curl/` — с теми, что в `freebsd/` на
 его master или на ветке форка из входа `fork_ref`; отличие тоже останавливает прогон там), запускает `tools/build.sh` в ВМ FreeBSD
 ([vmactions/freebsd-vm](https://github.com/vmactions/freebsd-vm)), проверяет, что каждая
-зависимость времени выполнения каждого пакета нового репозитория — его же пакет, кроме pkg,
-и что `libpkg.so`, нужная net-snmp, — та, что даёт pkg сборки
+зависимость времени выполнения каждого пакета нового репозитория — его же пакет, и `pkg` тоже
+(`libpkg.so` для net-snmp: `ports-mgmt/pkg` — порт этого дерева с 13.12.2026), и что ни один пакет
+не связан с OpenSSL базы
 ([`tools/repo-deps-check.sh`](tools/repo-deps-check.sh); aZ, 26.11.2026: пока только
 предупреждение, `results/repo-deps.txt`, строка в `results/checks.txt`), потом для каждой
 версии PHP, пакет которой собран, ставит её пакеты из нового репозитория и проверяет их
