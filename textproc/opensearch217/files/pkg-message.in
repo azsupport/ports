@@ -98,7 +98,7 @@ for the jail running opensearch instance.
 EOM
 }
 { type: upgrade
-  maximum_version: "2.17.1_26120707"
+  maximum_version: "2.17.1_26120815"
   message: <<EOM
 The configuration of OpenSearch is root's now, read by the group
 opensearch (it was opensearch:opensearch); pkg does not change the owners
