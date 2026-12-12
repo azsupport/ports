@@ -1,10 +1,12 @@
 # security/openssl of azsupport/ports: OpenSSL 3.5, the long-term support branch (upstream support to
 # 08.04.2030), to take the place of the OpenSSL of the base system in the packages of this tree (aZ,
 # 12.12.2026 18:32: a port of its own, not inside the libraries of azsupport, and everything of ours that
-# needs SSL linked to it instead of the base). No port of this tree takes it yet (DEFAULT_VERSIONS ssl=base
-# of tools/make.conf.in): the switch is a step of its own. Why: certificate compression (RFC 8879), which
-# the OpenSSL 3.5.9 of the base system of FreeBSD 15.1 cannot do (built without zlib, brotli and zstd:
-# OPENSSL_NO_COMP_ALG). The release of the official port, 3.5.10 (the pinned commit; main of 12.12.2026).
+# needs SSL linked to it instead of the base): the ports of USES=ssl take it (DEFAULT_VERSIONS ssl=openssl of
+# tools/make.conf.in), azsupport/azsupport and ftp/curl through OPENSSLBASE (tools/azsupport-build.sh,
+# tools/curl-build.sh); the world and the kernel keep the OpenSSL of the base system. Why: certificate
+# compression (RFC 8879), which the OpenSSL 3.5.9 of the base system of FreeBSD 15.1 cannot do (built
+# without zlib, brotli and zstd: OPENSSL_NO_COMP_ALG). The release of the official port, 3.5.10 (the
+# pinned commit; main of 12.12.2026).
 # The choices, measured on FreeBSD 15.1 (ports/research/261212-openssl-port.md of azsupport/azsupport):
 # - the libraries of the official port: libcrypto.so.<N> and libssl.so.<N>, N the OPENSSL_SHLIBVER of
 #   its version.mk (17), the file Mk/Uses/ssl.mk reads for a port built with DEFAULT_VERSIONS ssl=openssl,
