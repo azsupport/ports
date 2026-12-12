@@ -27,6 +27,7 @@ sbin/named
 sbin/rndc
 sbin/rndc-confgen
 sbin/tsig-keygen
+%%DATADIR%%/named-writes.awk
 @dir(root,bind,750) %%ETCDIR%%
 @dir(bind,bind,) %%ETCDIR%%/dynamic
 @dir(bind,bind,) %%ETCDIR%%/secondary
