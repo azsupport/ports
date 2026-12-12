@@ -25,20 +25,22 @@
 # 19, run 45900388811: GCC 16 -5.1%, clang 23 -2.1% by the median, GCC 16 faster than clang
 # 23 by 3.1%, clear in 2 of 2. libunbound.so by libtool, which leaves the -pie of LDFLAGS
 # out of the link of a shared library.
-# The configuration root's, read by the group unbound (aZ, 08.12.2026 15:41:
-# «почему бы не делать рута владельцем, а группой юзера программы давать только
-# чтение?», as textproc/manticore; 17:27 on the place of what unbound writes): unbound
-# reads it as root at its start and again as unbound at a reload (SIGHUP; daemon/unbound.c
-# of 1.26.2), so ETCDIR root:unbound 0750 (unbound's until then) and unbound.conf.sample,
-# and so the unbound.conf pkg makes of it, root:unbound 0640 (root:wheel 0644). What
-# unbound writes is out of ETCDIR: root.key, which unbound rewrites itself (RFC 5011, a
-# new file beside it moved over it: validator/autotrust.c) and unbound-anchor of the rc
-# script makes as unbound, in ETCDIR/db of unbound (--with-rootkey-file: the default of
-# unbound-anchor -a and of auto-trust-anchor-file of the sample); the pid file, which
-# unbound writes as root before its chroot and its drop and does not give to itself,
-# /var/run/unbound.pid (--with-pidfile). pkg changes no configuration installed before:
-# the rc script warns, with the commands (and stops an unbound of a build before by its
-# pid file of before).
+# The configuration root's, read by the group unbound (aZ, 08.12.2026 15:41: «почему бы не
+# делать рута владельцем, а группой юзера программы давать только чтение?», as
+# textproc/manticore; 17:27 on the place of what unbound writes): unbound reads it as root
+# at its start and again as unbound at a reload (SIGHUP; daemon/unbound.c of 1.26.2, the
+# same file in 1.26.3), so ETCDIR root:unbound 0750 (unbound's until then) and
+# unbound.conf.sample, and so the unbound.conf pkg makes of it, root:unbound 0640
+# (root:wheel 0644). What unbound writes is out of ETCDIR: root.key, which unbound
+# rewrites itself (RFC 5011, a new file beside it moved over it: validator/autotrust.c)
+# and unbound-anchor of the rc script makes as unbound, in ETCDIR/db of unbound
+# (--with-rootkey-file: the default of unbound-anchor -a and of auto-trust-anchor-file of
+# the sample); the pid file, which unbound writes as root before its chroot and its drop
+# and does not give to itself, /var/run/unbound.pid (--with-pidfile).
+# validator/autotrust.c, smallapp/unbound-anchor.c and these two options of configure.ac
+# are the same in 1.26.3. pkg changes no configuration installed before: the rc script
+# warns, with the commands (and stops an unbound of a build before by its pid file of
+# before).
 # Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	unbound
