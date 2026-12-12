@@ -577,10 +577,8 @@ s_libssh2() {
         so_mk libssh2 -j"$ncpu" -C src && so_mk libssh2 -C src install &&
         so_mk libssh2 install-includeHEADERS install-pkgconfigDATA
 }
-s_lz4() {
-    (cd "$1/lib" && gmake -j"$ncpu" liblz4 liblz4.pc PREFIX="$S" LIBDIR="$S/lib" BUILD_STATIC=no &&
-        gmake install PREFIX="$S" LIBDIR="$S/lib" PKGCONFIGDIR="$S/lib/pkgconfig" BUILD_STATIC=no)
-}
+# lz4: static only here (b_lz4); its shared library is the port archivers/liblz4 of this tree
+# (aZ, 12.12.2026 23:10), which the packages link
 s_libxml2() { at_so "$1" --sysconfdir="$S/share" --without-python --with-iconv="$S" --with-zlib --without-icu --without-lzma --without-readline --without-history --with-http; }
 s_icu() { at_so "$1" --with-data-packaging=library --disable-layoutex --disable-tests --disable-samples --disable-extras; }
 s_oniguruma() { cm_so "$1" -DBUILD_TEST=OFF -DENABLE_POSIX_API=ON; }

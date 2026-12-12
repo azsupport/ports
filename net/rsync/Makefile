@@ -1,10 +1,11 @@
 # net/rsync: the rsync of azsupport/ports in the place of the official net/rsync
 # (aZ, 10.11.2026): the official port (its patches, the extra patch of the option
 # FLAGS: the flags of the files, --fileflags; ssh; zlib of the base system; the popt
-# it bundles; its rc.d script, pkg-plist, pkg-descr, pkg-message) with lz4 and xxhash the
-# shared libraries of azsupport, with the run path /usr/local/azsupport/lib (our ports link
-# each other's shared libraries: aZ, 10.11.2026), zstd of archivers/zstd of this tree (aZ,
-# 12.12.2026 20:04: a port of its own) and the OpenSSL of security/openssl of this tree
+# it bundles; its rc.d script, pkg-plist, pkg-descr, pkg-message) with xxhash the shared
+# library of azsupport, with the run path /usr/local/azsupport/lib (our ports link each
+# other's shared libraries: aZ, 10.11.2026), zstd and lz4 of archivers/zstd and
+# archivers/liblz4 of this tree (aZ, 12.12.2026 20:04 and 23:10: ports of their own) and the
+# OpenSSL of security/openssl of this tree
 # (MD4, MD5; USES=ssl, DEFAULT_VERSIONS ssl=openssl: aZ, 12.12.2026 18:32). Without ICONV (--iconv: GNU libiconv)
 # and IDN.
 # rsync 3.5.2 (04.11.2026) ahead of the official port (3.5.1 with the fix of the
@@ -39,11 +40,10 @@ WWW=		https://rsync.samba.org/ \
 LICENSE=	GPLv3+
 LICENSE_FILE=	${WRKSRC}/COPYING
 
-BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/liblz4.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libxxhash.so:azsupport/azsupport
-LIB_DEPENDS+=	libzstd.so:archivers/zstd
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/liblz4.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libxxhash.so:azsupport/azsupport
+BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libxxhash.so:azsupport/azsupport
+LIB_DEPENDS+=	liblz4.so:archivers/liblz4 \
+		libzstd.so:archivers/zstd
+RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libxxhash.so:azsupport/azsupport
 
 USES=		autoreconf:build cpe python shebangfix ssl
 CPE_VENDOR=	samba

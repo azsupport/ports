@@ -20,9 +20,10 @@
 # off as everywhere (tools/make.conf.in), OPTIMIZED_CFLAGS on (-O3 -funroll-loops, as
 # the make.conf of his servers), the time zones of the base system (TZDATA off), the
 # man pages of the client off (MANPAGES, as everywhere: no docbook to build them).
-# The libraries of azsupport (ICU, lz4, libxml2, libxslt) with the run path
-# /usr/local/azsupport/lib, and zstd of archivers/zstd of this tree (aZ, 12.12.2026 20:04: a
-# port of its own), alone in a directory of the work with .pc files of their own (as
+# The libraries of azsupport (ICU, libxml2, libxslt) with the run path
+# /usr/local/azsupport/lib, and lz4 and zstd of archivers/liblz4 and archivers/zstd of this
+# tree (aZ, 12.12.2026 20:04 and 23:10: ports of their own), alone in a directory of the work
+# with .pc files of their own (as
 # mail/postfix: no other header or library of /usr/local/azsupport); libedit of the base
 # system for psql; the OpenSSL of security/openssl of this tree (USES=ssl, DEFAULT_VERSIONS
 # ssl=openssl: aZ, 12.12.2026 18:32), by the -I and -L of ${LOCALBASE}.
@@ -72,8 +73,8 @@ PG_USER?=	postgres
 PG_GROUP?=	postgres
 PG_UID?=	770
 
-# the libraries of azsupport (and zstd of archivers/zstd) of the component (AZSUPPORT_PG_LIBS: icu lz4
-# zstd xml2 xslt), alone in ${WRKDIR}/azsupport (pre-configure), with the run path of azsupport
+# the libraries of azsupport (and lz4 and zstd of archivers/) of the component (AZSUPPORT_PG_LIBS: icu
+# lz4 zstd xml2 xslt), alone in ${WRKDIR}/azsupport (pre-configure), with the run path of azsupport
 LDFLAGS+=	-L${WRKDIR}/azsupport/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib -L${LOCALBASE}/lib
 INCLUDES+=	-I${WRKDIR}/azsupport/include -I${WRKDIR}/azsupport/include/libxml2 -I${LOCALBASE}/include
 CONFIGURE_ARGS+=--with-libraries=${PREFIX}/lib \
@@ -141,8 +142,7 @@ DTRACE_LDFLAGS=		-lelf
 DTRACE_INSTALL_TARGET=	install
 
 LZ4_CONFIGURE_WITH=	lz4
-LZ4_BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/liblz4.so:azsupport/azsupport
-LZ4_RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/liblz4.so:azsupport/azsupport
+LZ4_LIB_DEPENDS=	liblz4.so:archivers/liblz4
 
 LLVM_CONFIGURE_WITH=	llvm
 LLVM_CONFIGURE_ENV=	LLVM_CONFIG=${LLVM_CONFIG} \
@@ -244,7 +244,7 @@ pre-configure:
 	    case $$l in \
 	    icu) pc="icu-uc:-licuuc,-licudata icu-i18n:-licui18n"; \
 		libs="libicuuc libicui18n libicudata"; incs="unicode" ;; \
-	    lz4) pc="liblz4:-llz4"; libs="liblz4"; incs="lz4.h lz4hc.h lz4frame.h" ;; \
+	    lz4) pc="liblz4:-llz4"; libs="liblz4"; incs="lz4.h lz4hc.h lz4frame.h"; src=${LOCALBASE}; pcd=${LOCALBASE}/libdata/pkgconfig ;; \
 	    zstd) pc="libzstd:-lzstd"; libs="libzstd"; incs="zstd.h zdict.h zstd_errors.h"; src=${LOCALBASE}; pcd=${LOCALBASE}/libdata/pkgconfig ;; \
 	    xml2) pc="libxml-2.0:-lxml2"; libs="libxml2"; incs="libxml2" ;; \
 	    xslt) pc=""; libs="libxslt libexslt"; incs="libxslt libexslt" ;; \

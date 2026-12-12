@@ -1,4 +1,4 @@
-# PECL redis for PHP 8.4, with the lz4 compression of azsupport (liblz4): the version,
+# PECL redis for PHP 8.4, with the lz4 compression of archivers/liblz4 (liblz4): the version,
 # archive, patches and rules of databases/php84-redis (its Makefile.pecl, distinfo and
 # files/: AZSUPPORT_PECL)
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)

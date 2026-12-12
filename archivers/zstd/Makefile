@@ -8,8 +8,9 @@
 #   libzstd of azsupport had it: clang 23 and GCC 16 decompress 10-14 % slower (prog-bench run 45894859965,
 #   docs/compiler-choice/decision.md of azsupport/azsupport, rule 3);
 # - LEGACY on: the frames of zstd 0.5 to 0.7 decoded, as the libzstd of azsupport did;
-# - no LZ4: the zstd program reads and writes no .lz4, and takes no liblz4 (the official default links
-#   archivers/liblz4; the liblz4 of ours is in the package azsupport, which links this libzstd: a cycle);
+# - LZ4 on, as the official default: the zstd program reads and writes .lz4 with the liblz4 of
+#   archivers/liblz4 of this tree (aZ, 12.12.2026 23:10: «выносим в отдельный порт»; the liblz4 of the
+#   package azsupport, which links this libzstd, would have been a cycle);
 # - the revision of the build (AZSUPPORT_STAMP), and the flags and protections of the ports of this tree.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
@@ -59,13 +60,15 @@ CPE_PRODUCT=	zstandard
 
 BUILD_TYPE=	${defined(WITH_DEBUG) :?Debug:Release}
 
-OPTIONS_DEFINE=	LEGACY OPTIMIZED_CFLAGS
-OPTIONS_DEFAULT=LEGACY OPTIMIZED_CFLAGS
+OPTIONS_DEFINE=	LEGACY LZ4 OPTIMIZED_CFLAGS
+OPTIONS_DEFAULT=LEGACY LZ4 OPTIMIZED_CFLAGS
 LEGACY_DESC=	Decoding of legacy v0.5-v0.7 formats
 
 LEGACY_MAKE_ARGS=	ZSTD_LEGACY_SUPPORT=5
 LEGACY_MAKE_ARGS_OFF=	ZSTD_LEGACY_SUPPORT=0
-MAKE_ARGS+=		HAVE_LZ4=0
+LZ4_LIB_DEPENDS=	liblz4.so:archivers/liblz4
+LZ4_MAKE_ARGS=		HAVE_LZ4=1
+LZ4_MAKE_ARGS_OFF=	HAVE_LZ4=0
 OPTIMIZED_CFLAGS_VARS=	CFLAGS+=-O3
 
 post-install:

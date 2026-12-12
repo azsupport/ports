@@ -16,7 +16,7 @@ GH_PROJECT=	phpredis
 GH_TAGNAME=	6.3.0
 
 # The packages of redis (aZ, 11.11.2026): phpXY-redis without compression, and
-# phpXY-redis-lz4, phpXY-redis-zstd and phpXY-redis-lz4-zstd with the lz4 of azsupport
+# phpXY-redis-lz4, phpXY-redis-zstd and phpXY-redis-lz4-zstd with the lz4 of archivers/liblz4
 # and the zstd of archivers/zstd of this tree; the same files, so one of the four at a time
 AZSUPPORT_REDIS_PKGS=	redis redis-lz4 redis-zstd redis-lz4-zstd
 AZSUPPORT_REDIS=	${PKGNAMESUFFIX:S/^-//}
@@ -26,7 +26,7 @@ AZSUPPORT_REDIS_COMMENT.redis-zstd=	with zstd compression
 AZSUPPORT_REDIS_COMMENT.redis-lz4-zstd=	with lz4 and zstd compression
 
 # not with zstd always but as four packages (aZ, 11.11.2026: AZSUPPORT_REDIS above):
-# without compression, lz4, zstd, lz4 and zstd, with the liblz4 of azsupport and the libzstd of archivers/zstd;
+# without compression, lz4, zstd, lz4 and zstd, with the liblz4 of archivers/liblz4 and the libzstd of archivers/zstd;
 # IGBINARY on (ext.conf); json: the json serializer of redis is on by default
 COMMENT=	Extension to access Redis, ${AZSUPPORT_REDIS_COMMENT.${AZSUPPORT_REDIS}}
 WWW=		https://pecl.php.net/package/redis
@@ -40,8 +40,8 @@ USE_PHP=	hash:build json:build session:build
 CONFIGURE_ARGS+=--enable-redis
 .if ${AZSUPPORT_REDIS:M*-lz4*}
 CONFIGURE_ARGS+=--enable-redis-lz4 \
-		--with-liblz4=${AZSUPPORT_PREFIX}
-AZSUPPORT_LIBS+=	liblz4.so
+		--with-liblz4=${LOCALBASE}
+LIB_DEPENDS+=	liblz4.so:archivers/liblz4
 .endif
 .if ${AZSUPPORT_REDIS:M*-zstd}
 CONFIGURE_ARGS+=--enable-redis-zstd \
