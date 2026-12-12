@@ -34,6 +34,9 @@
 #   take only those; OpenSSL 3 has no GOST algorithms of its own, they come from the external
 #   gost-engine (security/gost-engine of the ports), which this tree does not build: without it
 #   the OpenSSL of the base system has no GOST either (it builds the GOST code of libssl only);
+#   Certificate Transparency (no-ct; aZ 20:18: «нужен ли ct и gost в реальном сценарии?»): the
+#   client checks the SCTs (the browsers with code of their own), and none of the 90 packages of
+#   this tree that link OpenSSL calls a function of CT (their undefined symbols, 12.12.2026);
 # - OPENSSLDIR /etc/ssl, that of the base system: its openssl.cnf and the certificates of certctl(8)
 #   (/etc/ssl/cert.pem, /etc/ssl/certs), as the base OpenSSL reads them; the port installs nothing
 #   there (install_sw);
@@ -96,6 +99,7 @@ CONFIGURE_ARGS=	BSD-x86_64 \
 		enable-ec_nistp_64_gcc_128 \
 		enable-ktls \
 		enable-zstd \
+		no-ct \
 		no-docs \
 		no-dtls1 \
 		no-gost \
