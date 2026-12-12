@@ -49,7 +49,8 @@
 #   - gd (phpXY-gd): the libgd of azsupport, imageantialias(), no XPM, a PNG; imagerotate()
 #     of a palette image by 0, 180 and, with IMG_NEAREST_NEIGHBOUR, 45 degrees
 #     (libgd #810 and #929, azsupport/azsupport/files/deps/gd-2.3.3.patch): truecolor images
-#     of the right sizes and pixels, the image of the caller still there;
+#     of the right sizes and pixels (by 45 degrees the frame of the libgd: 36x36 with
+#     libgd 2.3, 37x36 with 2.4), the image of the caller still there;
 #   - xsl (phpXY-xsl): a stylesheet with result tree fragments in variables,
 #     exsl:node-set() of them, a fragment per call of a template and key() on a
 #     fragment, 50 transformations in a row (libxslt of azsupport, whose fragments are
@@ -698,7 +699,14 @@ while read -r p; do
         # the image of the caller and rotated it then; #929: by 45 degrees with
         # IMG_NEAREST_NEIGHBOUR it read the truecolor pixels of a palette image): by 0
         # its truecolor copy, by 180 the red corner at the other end, by 45 with
-        # IMG_NEAREST_NEIGHBOUR a truecolor 36x36, the image of the caller unchanged
+        # IMG_NEAREST_NEIGHBOUR a truecolor image of the frame of the libgd (GD_MAJOR_VERSION,
+        # GD_MINOR_VERSION), the image of the caller unchanged. The frame of a rotation:
+        # libgd 2.3 the extent rounded up, ceil(max - min) (36x36: x -14.14..21.21, y
+        # 0..35.36); libgd 2.4 (master since 8ef09c0b, 28.05.2026) the pixels the rotated
+        # corners reach, ceil(max) - floor(min) (37x36: x -15..22): the same pixels and one
+        # column of the background more. libgd asserts that frame in its own test
+        # (tests/gdimagerotate/gd223.c, b941ecd9: 64x64 by 45 is 92x91), php-src master
+        # took it for its tests (d826d4948: bug73272.png 138x137, gd223.png 92x91)
         intl_check "gd: imagerotate() of a palette image" '
             $p = imagecreate(30, 20);
             $bg = imagecolorallocate($p, 255, 255, 255);
@@ -715,12 +723,14 @@ while read -r p; do
                 "180" => $a ? imagesx($a) . "x" . imagesy($a) . ", 29,19 " . $c["red"] . "/" . $c["green"] : "false",
                 "45 NN" => $n ? (imageistruecolor($n) ? "truecolor " : "palette ") . imagesx($n) . "x" . imagesy($n) : "false",
                 "the source 0,0" => $s["red"] . "/" . $s["green"]);
-            $w = array("0" => "truecolor 30x20", "180" => "30x20, 29,19 255/0", "45 NN" => "truecolor 36x36",
+            $gv = defined("GD_MAJOR_VERSION") && defined("GD_MINOR_VERSION") ? GD_MAJOR_VERSION . "." . GD_MINOR_VERSION : "unknown";
+            $f = version_compare($gv, "2.4", ">=") ? "truecolor 37x36" : "truecolor 36x36";
+            $w = array("0" => "truecolor 30x20", "180" => "30x20, 29,19 255/0", "45 NN" => $f,
                 "the source 0,0" => "255/0");
             $t = array();
             foreach ($g as $k => $v) { $t[] = "$k: $v"; }
-            echo $g === $w ? "OK " . implode("; ", $t)
-                : "FAIL " . implode("; ", $t) . " (wanted 0: truecolor 30x20; 180: 30x20, 29,19 255/0; 45 NN: truecolor 36x36; the source 0,0: 255/0)";' "$@"
+            echo $g === $w ? "OK " . implode("; ", $t) . " (the frame of libgd $gv)"
+                : "FAIL " . implode("; ", $t) . " (wanted with libgd $gv: 0: truecolor 30x20; 180: 30x20, 29,19 255/0; 45 NN: $f; the source 0,0: 255/0)";' "$@"
     fi
     # xsl: fragments of results in variables, exsl:node-set() of them, a local fragment
     # per call of a template, key() on a fragment, 50 times (libxslt of azsupport: its
