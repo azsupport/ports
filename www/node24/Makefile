@@ -2,13 +2,16 @@
 # yarn, for yt-dlp and Kibana 6), the official port (its patches, Makefile.version,
 # pkg-plist, pkg-descr) on the shared libraries of azsupport, with the run path
 # /usr/local/azsupport/lib (our ports link each other's shared libraries: aZ,
-# 10.11.2026): brotli, c-ares, ICU, nghttp2, libuv, zstd and SQLite of azsupport (azsupport
+# 10.11.2026): c-ares, ICU, nghttp2, libuv and SQLite of azsupport (azsupport
 # builds SQLite with the session extension that node:sqlite needs), instead of
-# archivers/brotli, dns/c-ares, devel/icu, www/libnghttp2, devel/libuv,
-# archivers/zstd and databases/sqlite3; ada, llhttp, nbytes, nghttp3, ngtcp2,
+# dns/c-ares, devel/icu, www/libnghttp2, devel/libuv and databases/sqlite3; brotli and
+# zstd of archivers/brotli and archivers/zstd of this tree (aZ, 12.12.2026 20:04: ports of
+# their own, no longer of azsupport); ada, llhttp, nbytes, nghttp3, ngtcp2,
 # simdjson, uvwasi and hdr_histogram, which Node.js bundles, of the ports of this
 # tree (aZ, 11.11.2026: the official ones as they are, uvwasi on the libuv of azsupport);
-# OpenSSL (with the CA store of the base system) and zlib of the base system.
+# the OpenSSL of security/openssl of this tree (USES=ssl, DEFAULT_VERSIONS ssl=openssl: aZ,
+# 12.12.2026 18:32), with the CA store of the base system (its OPENSSLDIR /etc/ssl), and
+# the zlib of the base system.
 # GoogleTest stays bundled, so the package takes no devel/googletest (a LIB_DEPENDS
 # of the official port): node uses its header gtest_prod.h only, and its library
 # goes into the test program cctest only, which is not installed. No DTrace (the
@@ -73,17 +76,18 @@ BROKEN_SSL_REASON=	Node.js ${PORTVERSION:R:R}.x requires OpenSSL or the BUNDLED_
 ONLY_FOR_ARCHS=	aarch64 amd64 armv6 armv7 i386 powerpc64 powerpc64le
 
 # the libraries of azsupport that node links, with their run path
-AZSUPPORT_NODE_LIBS=	libbrotlidec.so libcares.so libicui18n.so libnghttp2.so libsqlite3.so \
-		libuv.so libzstd.so
+AZSUPPORT_NODE_LIBS=	libcares.so libicui18n.so libnghttp2.so libsqlite3.so libuv.so
 BUILD_DEPENDS=	${AZSUPPORT_NODE_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsupport@}
 LIB_DEPENDS=	libada.so:devel/libada \
+		libbrotlidec.so:archivers/brotli \
 		libhdr_histogram.so:graphics/hdr_histogram \
 		libllhttp.so:www/llhttp \
 		libnbytes.so:www/nbytes \
 		libnghttp3.so:www/libnghttp3 \
 		libngtcp2.so:net/libngtcp2 \
 		libsimdjson.so:devel/simdjson \
-		libuvwasi.so:devel/uvwasi
+		libuvwasi.so:devel/uvwasi \
+		libzstd.so:archivers/zstd
 RUN_DEPENDS=	${AZSUPPORT_NODE_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsupport@} \
 		node24-corepack>=0:www/corepack-node24
 
@@ -114,9 +118,9 @@ CONFIGURE_ARGS=	--prefix=${PREFIX:S|^${DESTDIR}||} \
 		--without-corepack \
 		--without-npm
 # The configure of node takes the include directories and the -L of the shared
-# libraries from pkg-config: those of azsupport first (brotli, c-ares, ICU, nghttp2,
-# libuv, zstd, sqlite3), then those of the ports of this tree, then libssl and
-# zlib of the base system. The -L of azsupport goes before the -L${LOCALBASE}/lib of
+# libraries from pkg-config: those of azsupport first (c-ares, ICU, nghttp2, libuv,
+# sqlite3), then those of the ports of this tree (brotli, zstd, the OpenSSL of
+# security/openssl), then zlib of the base system. The -L of azsupport goes before the -L${LOCALBASE}/lib of
 # USES=localbase, so that a library of the same name in ${LOCALBASE}/lib (an
 # official package of the build machine) is not taken instead.
 CONFIGURE_ENV=	PKG_CONFIG_LIBDIR=${AZSUPPORT_PREFIX}/lib/pkgconfig:${LOCALBASE}/libdata/pkgconfig:/usr/libdata/pkgconfig
@@ -210,9 +214,9 @@ post-install:
 # to the wrong one and CJS export lexing SIGBUSes). Importing a CommonJS
 # module from ESM runs that lexer; stdin avoids a temp file.
 	${ECHO_CMD} 'exports.ok = 1' | ${STAGEDIR}${PREFIX}/bin/node --input-type=module -e 'import "/dev/stdin"'
-# bin/node: the libraries of azsupport by its run path, those of our ports, the base
-# system's OpenSSL and zlib (nghttp3 and ngtcp2 are for QUIC, which this build
-# has not: not asked for)
+# bin/node: the libraries of azsupport by its run path, those of our ports (brotli, zstd,
+# the OpenSSL of security/openssl) and the zlib of the base system (nghttp3 and ngtcp2 are
+# for QUIC, which this build has not: not asked for)
 	@${READELF} -d ${STAGEDIR}${PREFIX}/bin/node | ${GREP} -E -q '(RUNPATH|RPATH).*${AZSUPPORT_PREFIX}/lib' || \
 		{ ${ECHO_MSG} "bin/node has no run path ${AZSUPPORT_PREFIX}/lib"; ${FALSE}; }
 .for l in libbrotlidec libcares libicui18n libnghttp2 libsqlite3 libuv libzstd libada libllhttp \

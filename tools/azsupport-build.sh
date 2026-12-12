@@ -12,10 +12,14 @@
 # of every library for all of them (aZ, 10.11.2026: our ports link each other's
 # shared libraries). The shared builds take the patched source of
 # the static one (a copy of the work directory of the port, or out of the tree of
-# the bundled curl), the same options, the OpenSSL of the base system and the
-# other libraries of the shared tree; nothing of the static tree (its headers of
-# the OpenSSL of the port, its archives, which the linker would take as they are
-# or leave for a .so of the same name) is seen by them. VERSIONS and LICENSES/
+# the bundled curl), the same options, the OpenSSL of the port security/openssl of
+# this tree (OPENSSLBASE; aZ, 12.12.2026 18:32: everything of ours that needs SSL on
+# it, not on the base), the libzstd of archivers/zstd of this tree (aZ 20:04: brotli
+# and zstd ports of their own; the shared tree has no brotli or zstd since) and the
+# other libraries of the shared tree, each seen alone (ports_so); nothing of the
+# static tree (its archives, which the linker would take as they are or leave for a
+# .so of the same name) is seen by them. The static tree keeps the OpenSSL of the
+# base system (PHP built on a server: tools/azsupport-menu.sh of azsupport/php-src). VERSIONS and LICENSES/
 # are one for both, at the root. PHP built against the static tree on a server
 # (tools/azsupport-menu.sh of azsupport/php-src: php, php-fpm, php-cgi, libphp.so) needs no
 # library of /usr/local/lib: a pkg upgrade or packages of another FreeBSD version
@@ -96,6 +100,10 @@ A="${AZSUPPORT_PREFIX:-/usr/local/azsupport}"
 P="$A/static"
 S="$A"
 work="${AZSUPPORT_WORK:-/var/tmp/azsupport-work}/deps"
+# the OpenSSL of the shared tree (USES=ssl of the port azsupport/azsupport: security/openssl,
+# /usr/local) and the place of the ports of this tree (archivers/zstd)
+O="${OPENSSLBASE:-/usr/local}"
+L="${LOCALBASE:-/usr/local}"
 res="${AZSUPPORT_RESULTS:-$(pwd)/azsupport-results}"
 # the official tree at the commit of deps.conf
 ports="${PORTSDIR:-/usr/ports}"
@@ -437,10 +445,33 @@ b_libheif() {
 # The shared builds (s_<name>, into S): the patched source of the static build, a
 # copy of the work directory (or out of the tree, the libraries of the bundled
 # curl), with the options of b_<name>, so that the headers and the behaviour are
-# the same; the OpenSSL of the base system and the other libraries of S. so_env
-# (in the subshell of the build) leaves nothing of the static tree P to be seen:
-# no -I or -L of it, not its pkgconfig, not its bin/. Every library and what links
-# it gets the run path S/lib (no ldconfig), RELRO and BIND_NOW.
+# the same; the OpenSSL of security/openssl, the libzstd of archivers/zstd (ports_so) and
+# the other libraries of S. so_env (in the subshell of the build) leaves nothing of the
+# static tree P to be seen: no -I or -L of it, not its pkgconfig, not its bin/. Every
+# library and what links it gets the run path S/lib (no ldconfig), RELRO and BIND_NOW;
+# the libraries of the ports by the hints of ldconfig (/usr/local/lib), no run path.
+# ports_so: $work/ports-so, the headers, libraries and .pc files of the ports the shared
+# builds take, alone (not the whole of /usr/local/include and /usr/local/lib, which have
+# the build tools of the port): OpenSSL (openssl, libssl, libcrypto) of $O and libzstd of
+# $L, links, and .pc files of that directory; its -L leaves no run path (no -R: libssh2
+# with --disable-rpath, CMake with its own CMAKE_INSTALL_RPATH).
+ports_so() {
+    q="$work/ports-so"
+    rm -rf "$q" && mkdir -p "$q/include" "$q/lib" "$q/pkgconfig" || return 1
+    for f in "$O/include/openssl/ssl.h" "$O/lib/libssl.so" "$O/lib/libcrypto.so" \
+        "$O/libdata/pkgconfig/openssl.pc" "$L/include/zstd.h" "$L/lib/libzstd.so" "$L/libdata/pkgconfig/libzstd.pc"; do
+        [ -e "$f" ] || { echo "== no $f (security/openssl, archivers/zstd: dependencies of azsupport/azsupport)"; return 1; }
+    done
+    ln -sf "$O/include/openssl" "$q/include/openssl" &&
+        ln -sf "$O/lib/libssl.so" "$O/lib/libcrypto.so" "$L/lib/libzstd.so" "$q/lib/" &&
+        ln -sf "$L/include/zstd.h" "$L/include/zstd_errors.h" "$L/include/zdict.h" "$q/include/" || return 1
+    for pc in openssl libssl libcrypto libzstd; do
+        case "$pc" in libzstd) src="$L/libdata/pkgconfig/$pc.pc" ;; *) src="$O/libdata/pkgconfig/$pc.pc" ;; esac
+        sed -e "s|^prefix=.*|prefix=$q|" -e "s|^exec_prefix=.*|exec_prefix=$q|" -e "s|^libdir=.*|libdir=$q/lib|" \
+            -e "s|^includedir=.*|includedir=$q/include|" -e '/^enginesdir=/d' -e '/^modulesdir=/d' \
+            "$src" > "$q/pkgconfig/$pc.pc" || return 1
+    done
+}
 so_env() {
     export CPPFLAGS="-I$S/include"
     export LDFLAGS="-L$S/lib -Wl,-rpath,$S/lib -Wl,-z,relro,-z,now"
@@ -449,7 +480,7 @@ so_env() {
     # (freetype2), and finish_so moves them only at the end; without it the shared gd
     # found no freetype2 and was built without FreeType, and gd.so of PHP wanted
     # gdFontCacheShutdown (build.yml 42535396922)
-    export PKG_CONFIG_LIBDIR="$S/lib/pkgconfig:$S/libdata/pkgconfig:/usr/libdata/pkgconfig"
+    export PKG_CONFIG_LIBDIR="$S/lib/pkgconfig:$S/libdata/pkgconfig:$work/ports-so/pkgconfig:/usr/libdata/pkgconfig"
     export PATH="$S/bin:$path0"
 }
 at_so() {
@@ -506,18 +537,9 @@ s_libidn2() {
         so_mk libidn2 -j"$ncpu" -C gl && so_mk libidn2 -j"$ncpu" -C unistring && so_mk libidn2 -j"$ncpu" -C lib &&
         so_mk libidn2 -C lib install && so_mk libidn2 install-pkgconfigDATA
 }
-# brotli and zstd with their CMake (build-libcurl.sh compiles them by hand, static)
-s_brotli() {
-    rm -rf "$work/obj-so/brotli"
-    cm_so_in "$work/obj-so/brotli" "$1" -DBROTLI_BUILD_TOOLS=OFF -DBROTLI_DISABLE_TESTS=ON
-}
-s_zstd() {
-    # legacy formats from v0.5 on, as the static one; multithreaded, as its shared library is
-    rm -rf "$work/obj-so/zstd"
-    cm_so_in "$work/obj-so/zstd" "$1/build/cmake" -DZSTD_BUILD_SHARED=ON -DZSTD_BUILD_STATIC=OFF \
-        -DZSTD_BUILD_PROGRAMS=OFF -DZSTD_BUILD_TESTS=OFF -DZSTD_BUILD_CONTRIB=OFF \
-        -DZSTD_LEGACY_SUPPORT=ON -DZSTD_LEGACY_LEVEL=5 -DZSTD_MULTITHREAD_SUPPORT=ON
-}
+# brotli and zstd: static only here (build-libcurl.sh compiles them by hand); their shared
+# libraries are the ports archivers/brotli and archivers/zstd of this tree (aZ, 12.12.2026
+# 20:04), which the packages link, libzip of S too (ports_so)
 s_libpsl() {
     # as lib_libpsl of build-libcurl.sh (the built-in list only); HAVE_VISIBILITY gives
     # PSL_API the visibility default (include/libpsl.h.in), the rest stays hidden
@@ -544,12 +566,13 @@ EOF
             'Cflags: -I${includedir}' > "$S/lib/pkgconfig/libpsl.pc"
 }
 # libssh2: the options of the static one (lib_libssh2 of build-libcurl.sh), with the
-# OpenSSL and zlib of the base system, as the other shared libraries, and without
+# OpenSSL of security/openssl (ports_so; --disable-rpath: no run path of that directory)
+# and the zlib of the base system, as the other shared libraries, and without
 # the same old algorithms of SSH (ssh2_algos of build-libcurl.sh, aZ 12.11.2026)
 s_libssh2() {
     _algos="$(sed -n 's/^ssh2_algos="\(.*\)"$/\1/p' "$files/curl/build-libcurl.sh")"
     [ -n "$_algos" ] || { echo "== no ssh2_algos in $files/curl/build-libcurl.sh"; return 1; }
-    so_conf libssh2 "$1" --with-crypto=openssl --with-libssl-prefix=/usr --with-libz --enable-hidden-symbols \
+    so_conf libssh2 "$1" --with-crypto=openssl --with-libssl-prefix="$work/ports-so" --disable-rpath --with-libz --enable-hidden-symbols \
         --disable-examples-build --disable-docker-tests --disable-sshd-tests CPPFLAGS="$CPPFLAGS $_algos" &&
         so_mk libssh2 -j"$ncpu" -C src && so_mk libssh2 -C src install &&
         so_mk libssh2 install-includeHEADERS install-pkgconfigDATA
@@ -561,11 +584,18 @@ s_lz4() {
 s_libxml2() { at_so "$1" --sysconfdir="$S/share" --without-python --with-iconv="$S" --with-zlib --without-icu --without-lzma --without-readline --without-history --with-http; }
 s_icu() { at_so "$1" --with-data-packaging=library --disable-layoutex --disable-tests --disable-samples --disable-extras; }
 s_oniguruma() { cm_so "$1" -DBUILD_TEST=OFF -DENABLE_POSIX_API=ON; }
+# libzip: the OpenSSL of security/openssl and the libzstd of archivers/zstd (ports_so: the
+# cache variables of FindZstd.cmake, so that no search goes into /usr/local), out of libzip.pc
 s_libzip() {
+    q="$work/ports-so"
     cm_so "$1" -DENABLE_OPENSSL=ON -DENABLE_GNUTLS=OFF -DENABLE_MBEDTLS=OFF -DENABLE_COMMONCRYPTO=OFF \
         -DENABLE_WINDOWS_CRYPTO=OFF -DENABLE_BZIP2=ON -DENABLE_LZMA=OFF -DENABLE_ZSTD=ON \
         -DBUILD_TOOLS=OFF -DBUILD_REGRESS=OFF -DBUILD_OSSFUZZ=OFF -DBUILD_EXAMPLES=OFF -DBUILD_DOC=OFF \
-        -DOPENSSL_ROOT_DIR=/usr
+        -DOPENSSL_ROOT_DIR="$q" -DZstd_INCLUDE_DIR="$q/include" -DZstd_LIBRARY="$q/lib/libzstd.so" || return 1
+    for pc in "$S/lib/pkgconfig/libzip.pc" "$S/libdata/pkgconfig/libzip.pc"; do
+        [ -f "$pc" ] && sed -i '' -e "s| -L$q/lib||g" -e "s|$q/lib/lib\([a-z]*\)\.so|-l\1|g" "$pc"
+    done
+    return 0
 }
 s_png() { cm_so "$1" -DPNG_SHARED=ON -DPNG_STATIC=OFF -DPNG_TESTS=OFF -DPNG_TOOLS=OFF -DPNG_DEBUG_POSTFIX=""; }
 s_mozjpeg() {
@@ -703,7 +733,14 @@ s_libffi() {
 }
 # libevent: as the static one (b_libevent), with the OpenSSL of the base system
 # (libevent_openssl), for databases/memcached
-s_libevent() { at_so "$1" --enable-openssl --enable-thread-support --disable-samples --disable-libevent-regress; }
+# libevent_openssl: the OpenSSL of security/openssl by its pkg-config (ports_so), out of its .pc
+s_libevent() {
+    at_so "$1" --enable-openssl --enable-thread-support --disable-samples --disable-libevent-regress || return 1
+    for pc in "$S"/lib/pkgconfig/libevent*.pc; do
+        [ -f "$pc" ] && sed -i '' -e "s| -L$work/ports-so/lib||g" -e "s| -I$work/ports-so/include||g" "$pc"
+    done
+    return 0
+}
 # x264 as the port (options ASM, LTO and OPTIMIZED_CFLAGS on), the library only, for
 # multimedia/ffmpeg
 s_x264() { ms_so "$1" -Dcli=false -Dasm=enabled -Db_lto=true; }
@@ -1182,18 +1219,20 @@ finish_so() {
                 "$S"/lib/*) [ -n "$rp" ] || echo "$b: $l of $S/lib without the run path $S/lib" ;;
                 # libgd takes libimagequant of graphics/libimagequant (LIQ, aZ 11.11.2026)
                 /usr/local/lib/libimagequant.so.*) case "$b" in libgd.so*) ;; *) echo "$b: $l of /usr/local ($lp)" ;; esac ;;
+                # the OpenSSL of security/openssl and the libzstd of archivers/zstd (ports_so, 12.12.2026)
+                "$O"/lib/libssl.so.*|"$O"/lib/libcrypto.so.*|"$L"/lib/libzstd.so.*) ;;
                 /usr/local/*) echo "$b: $l of /usr/local ($lp)" ;;
                 /lib/*|/usr/lib/*) ;;
                 *) echo "$b: $l not found in $S/lib or the base system (${lp:-?})" ;;
             esac
         done >> "$res/shared-bad.txt"
         case "$b" in
-            libcurl.so.*|libzip.so.*)
-                # libzip needs only libcrypto (its AES), curl both
+            libcurl.so.*|libzip.so.*|libssh2.so.*|libevent_openssl*.so.*)
+                # libzip needs only libcrypto (its AES), the others both: those of security/openssl
                 case "$b" in libzip.so.*) ssl="libcrypto" ;; *) ssl="libssl libcrypto" ;; esac
                 for l in $ssl; do
                     lp="$(awk -v l="$l" 'index($1, l ".so") == 1 && $2 == "=>" { print $3 }' "$work/so-ldd.txt")"
-                    case "$lp" in /lib/*|/usr/lib/*) ;; *) echo "$b: $l not of the base system (${lp:-not linked})" >> "$res/shared-bad.txt" ;; esac
+                    case "$lp" in "$O"/lib/*) ;; *) echo "$b: $l not of security/openssl, $O/lib (${lp:-not linked})" >> "$res/shared-bad.txt" ;; esac
                 done ;;
         esac
     done
@@ -1556,6 +1595,8 @@ for n in "$@"; do
 done
 ports_check || { echo "ports tree     FAIL  $ports is not freebsd-ports $ports_commit of deps.conf" >> "$res/summary.txt"; report; exit 1; }
 mkdir -p "$P" "$S"
+# the ports the shared builds take (security/openssl, archivers/zstd), alone (ports_so)
+ports_so || { printf '%-14s FAIL  %s\n' ports "no OpenSSL of $O or libzstd of $L for the shared tree" >> "$res/summary.txt"; report; exit 1; }
 # build_one and build_bundle set rc for the line of their library: the libraries
 # that failed are kept apart, so that one built after them does not hide them
 failed=""

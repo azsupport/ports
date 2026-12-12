@@ -197,18 +197,23 @@ BUILD_DEPENDS=	bison:devel/bison \
 		ninja:devel/ninja \
 		python3:lang/python3 \
 		tclsh8.6:lang/tcl86
-# libimagequant of graphics/libimagequant for gd (LIQ: the palette of imagegif() and
-# imagetruecolortopalette() of PHP; aZ, 11.11.2026): the one library of a port of
-# this tree in azsupport, linked (libgd.so takes libimagequant.so of /usr/local/lib; the
-# static tree links to its archive), to build and to run. GPLv3 or later.
-LIB_DEPENDS=	libimagequant.so:graphics/libimagequant
+# The libraries of ports of this tree the shared tree links (libraries of /usr/local/lib,
+# found by the hints of ldconfig), to build and to run: libimagequant of
+# graphics/libimagequant for gd (LIQ: the palette of imagegif() and
+# imagetruecolortopalette() of PHP; aZ, 11.11.2026; the static tree links to its
+# archive; GPLv3 or later); the libzstd of archivers/zstd for libzip (aZ, 12.12.2026
+# 20:04: brotli and zstd ports of their own; the static tree keeps its own archive); the
+# OpenSSL of security/openssl (USES=ssl, DEFAULT_VERSIONS ssl=openssl of tools/make.conf.in:
+# libssh2, libzip, libevent_openssl; the static tree keeps the OpenSSL of the base system).
+LIB_DEPENDS=	libimagequant.so:graphics/libimagequant \
+		libzstd.so:archivers/zstd
 # GCC of the packages for the shared libraries of AZSUPPORT_GCC_SO of tools/azsupport-build.sh
 # (gcc_so there: the C libraries it builds clearly faster, by lib-bench.sh and
 # lib-bench3.sh, with the numbers); a build dependency only, nothing of it at run time
 # (-static-libgcc). zstd and lz4 by the cc of the base system (cc_base there).
 BUILD_DEPENDS+=	gcc16:lang/gcc16
 
-USES=		autoreconf:build gmake perl5 pkgconfig
+USES=		autoreconf:build gmake perl5 pkgconfig ssl
 USE_PERL5=	build
 
 # The build installs into AZSUPPORT_PREFIX of the build machine (see the head)
@@ -226,7 +231,8 @@ post-fetch:
 
 do-build:
 	@cd ${WRKDIR} && ${SETENV} ${AZSUPPORT_ENV} AZSUPPORT_FILESDIR=${FILESDIR} \
-		CURL_DISTFILES=${DISTDIR}/${DIST_SUBDIR} ${SH} ${AZSUPPORT_TOOLS}/azsupport-build.sh
+		CURL_DISTFILES=${DISTDIR}/${DIST_SUBDIR} LOCALBASE=${LOCALBASE} OPENSSLBASE=${OPENSSLBASE} \
+		${SH} ${AZSUPPORT_TOOLS}/azsupport-build.sh
 
 # the tree the build left in AZSUPPORT_PREFIX, without the mark of the build; its programs and
 # shared libraries stripped (no debug in our packages, aZ 17.11.2026: the build copies

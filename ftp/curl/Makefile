@@ -4,9 +4,11 @@
 # the libcurl of every package (the PHP module curl, git and the others that link
 # libcurl.so: one libcurl, aZ 10.11.2026). Built by tools/curl-build.sh
 # (build_curl_program of build-deps.sh of php-src) against the shared tree of the
-# package azsupport (nghttp2, brotli, zstd, libidn2, libpsl, libssh2, with the run path
-# /usr/local/azsupport/lib: our ports link each other's shared libraries, aZ 10.11.2026)
-# and OpenSSL and zlib of the base system, with the options of the official port
+# package azsupport (nghttp2, libidn2, libpsl, libssh2, with the run path
+# /usr/local/azsupport/lib: our ports link each other's shared libraries, aZ 10.11.2026),
+# brotli and zstd of archivers/brotli and archivers/zstd and the OpenSSL of security/openssl
+# of this tree (aZ, 12.12.2026: ports of their own; USES=ssl) and zlib of the base system,
+# with the options of the official port
 # (its CONFIGURE_ARGS and default options) and SCP and SFTP, without GSSAPI (the
 # libraries of azsupport do not have it). The release is the bundled curl of azsupport
 # (azsupport/azsupport/files/curl.conf), with the same patch of the official port
@@ -36,12 +38,14 @@ LICENSE_FILE=	${WRKSRC}/COPYING
 # the libraries of azsupport in its hash (tools/build.sh) besides nghttp2: those libcurl.so.4
 # links (their interfaces); the patch of curl of azsupport/azsupport is in its hash as its
 # EXTRA_PATCHES; azsupport at run time too
-AZSUPPORT_HASH_LIBS=	brotli libidn2 libpsl libssh2 zstd
+AZSUPPORT_HASH_LIBS=	libidn2 libpsl libssh2
 BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libnghttp2.so:azsupport/azsupport \
 		python3:lang/python3
+LIB_DEPENDS=	libbrotlidec.so:archivers/brotli \
+		libzstd.so:archivers/zstd
 RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libnghttp2.so:azsupport/azsupport
 
-USES=		azgcc gmake perl5 pkgconfig tar:xz
+USES=		azgcc gmake perl5 pkgconfig ssl tar:xz
 USE_PERL5=	build
 
 EXTRA_PATCHES=	${.CURDIR:H:H}/azsupport/azsupport/files/curl/curl-${PORTVERSION}.patch
@@ -50,6 +54,7 @@ EXTRA_PATCHES=	${.CURDIR:H:H}/azsupport/azsupport/files/curl/curl-${PORTVERSION}
 
 do-build:
 	@cd ${WRKDIR} && ${SETENV} ${AZSUPPORT_ENV} AZSUPPORT_CC="${CC} -static-libgcc" \
+		LOCALBASE=${LOCALBASE} OPENSSLBASE=${OPENSSLBASE} \
 		${SH} ${AZSUPPORT_TOOLS}/curl-build.sh ${WRKSRC}
 
 do-install:

@@ -17,16 +17,17 @@
 # chrome154 and firefox147) given to ngtcp2 as its chosen and available versions, with its
 # version negotiation callback (before, only the bytes on the wire had them); no fix of a
 # CVE: the fixes below stay. With:
-# - the libraries of azsupport where they keep the impersonation and the build (our ports
-#   link each other's shared libraries, aZ 10.11.2026): c-ares 1.34.9 (the resolver,
-#   and the HTTPS records of ECH), brotli 1.2.1 and zstd 1.6.0, the versions upstream
-#   pins (its patch of brotli is for IA-64 and LoongArch only), and libidn2 2.3.8 (IDN;
-#   it loads the libiconv of azsupport) and libpsl 0.23.3 (PSL, its built-in list), which
-#   upstream leaves out on FreeBSD (aZ, 16.11.2026 17:47: IDN and PSL from azsupport, as in
-#   ftp/curl and ftp/wget), shared, with the run path /usr/local/azsupport/lib, and zlib of the
-#   base system (1.3.2 in 15.1; upstream pins 1.4); their headers alone in a directory of
-#   the work. Upstream and the official port build c-ares, brotli, zstd and zlib static
-#   into the library and the program;
+# - the libraries of azsupport and of the ports of this tree where they keep the impersonation
+#   and the build (our ports link each other's shared libraries, aZ 10.11.2026): c-ares
+#   1.34.9 (the resolver, and the HTTPS records of ECH), libidn2 2.3.8 (IDN; it loads the
+#   libiconv of azsupport) and libpsl 0.23.3 (PSL, its built-in list), which upstream
+#   leaves out on FreeBSD (aZ, 16.11.2026 17:47: IDN and PSL from azsupport, as in ftp/curl
+#   and ftp/wget), of azsupport with the run path /usr/local/azsupport/lib; brotli 1.2.1 and
+#   zstd 1.6.0, the versions upstream pins (its patch of brotli is for IA-64 and LoongArch
+#   only), of archivers/brotli and archivers/zstd (since 12.12.2026, ports of their own: aZ
+#   20:04), by the hints of ldconfig; zlib of the base system (1.3.2 in 15.1; upstream
+#   pins 1.4); their headers alone in a directory of the work. Upstream and the official
+#   port build c-ares, brotli, zstd and zlib static into the library and the program;
 # - built in, static, into libcurl-impersonate.so alone, their symbols hidden there
 #   (--exclude-libs: a process that loads the nghttp2 of azsupport as well keeps the two
 #   apart; upstream exports them): BoringSSL 156c7b75 with the patch of upstream (the
@@ -107,10 +108,12 @@ LICENSE_FILE=	${WRKSRC}/LICENSE
 
 BROKEN_i386=	compilation fails: x86 assembly requires SSE2
 
-# c-ares, brotli, zstd, libidn2 and libpsl of azsupport, to build and to run (by a file: no
-# ldconfig hints for /usr/local/azsupport/lib)
-AZSUPPORT_CI_LIBS=	libbrotlidec.so libcares.so libidn2.so libpsl.so libzstd.so
+# c-ares, libidn2 and libpsl of azsupport, to build and to run (by a file: no ldconfig hints
+# for /usr/local/azsupport/lib); brotli and zstd of archivers/ of this tree
+AZSUPPORT_CI_LIBS=	libcares.so libidn2.so libpsl.so
 BUILD_DEPENDS=	${AZSUPPORT_CI_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsupport@}
+LIB_DEPENDS=	libbrotlidec.so:archivers/brotli \
+		libzstd.so:archivers/zstd
 RUN_DEPENDS=	${AZSUPPORT_CI_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsupport@}
 
 # no localbase (no library of /usr/local/lib is linked) and no ssl (the TLS library is
@@ -125,6 +128,7 @@ BORING_SSL_COMMIT=	156c7b75ae9b8c3b3f847acf264f17594c3859fb
 CMAKE_ARGS=	-DAZ_INCLUDE_DIR:PATH=${WRKDIR}/azsupport-include \
 		-DAZ_LIB_DIR:PATH=${AZSUPPORT_PREFIX}/lib \
 		-DBASE_ZLIB_LIBRARY:FILEPATH=/usr/lib/libz.so \
+		-DPORTS_LIB_DIR:PATH=${LOCALBASE}/lib \
 		-DCURL_CA_BUNDLE:STRING=none \
 		-DCURL_CA_PATH:STRING=/etc/ssl/certs \
 		-DCURL_IMPERSONATE_VERSION:STRING=${DISTVERSION} \
@@ -163,9 +167,9 @@ post-patch:
 		${FILESDIR}/bundled-curl-cve-2026-125700.patch \
 		${FILESDIR}/bundled-curl-cve-2026-125701.patch >> ${WRKSRC}/patches/curl.patch
 
-# the headers of c-ares, brotli, zstd, libidn2 and libpsl of azsupport and of zlib of the base
-# system alone in a directory of the work: no other header of azsupport or of /usr/include (the
-# OpenSSL of the base system) comes before those of BoringSSL
+# the headers of c-ares, libidn2 and libpsl of azsupport, of brotli and zstd of archivers/ and of
+# zlib of the base system alone in a directory of the work: no other header of azsupport, of
+# /usr/local/include or of /usr/include (an OpenSSL) comes before those of BoringSSL
 pre-configure:
 	@${REINPLACE_CMD} \
 		-e 's|https://github.com/google/boringssl/archive/$${BORINGSSL_COMMIT}.zip|file://$${CMAKE_SOURCE_DIR}/$${BORINGSSL_COMMIT}.zip|' \
@@ -175,9 +179,9 @@ pre-configure:
 		-e 's|https://github.com/curl/curl/archive/$${CURL_VERSION}.tar.gz|file://$${CMAKE_SOURCE_DIR}/$${CURL_VERSION}.tar.gz|' \
 		${WRKSRC}/CMakeLists.txt
 	@${MKDIR} ${WRKDIR}/azsupport-include
-	${LN} -sf ${AZSUPPORT_PREFIX}/include/ares*.h ${AZSUPPORT_PREFIX}/include/brotli \
+	${LN} -sf ${AZSUPPORT_PREFIX}/include/ares*.h ${LOCALBASE}/include/brotli \
 		${AZSUPPORT_PREFIX}/include/idn2.h ${AZSUPPORT_PREFIX}/include/libpsl.h \
-		${AZSUPPORT_PREFIX}/include/zstd.h ${AZSUPPORT_PREFIX}/include/zstd_errors.h \
+		${LOCALBASE}/include/zstd.h ${LOCALBASE}/include/zstd_errors.h \
 		/usr/include/zlib.h /usr/include/zconf.h ${WRKDIR}/azsupport-include/
 
 # our CFLAGS in every build inside (the cache of each), shown in the log
@@ -199,8 +203,9 @@ post-install:
 	${STRIP_CMD} ${STAGEDIR}${PREFIX}/bin/curl-impersonate \
 		${STAGEDIR}${PREFIX}/lib/libcurl-impersonate.so.4.*
 	@${SH} ${.CURDIR:H:H}/tools/hardening-check.sh ${STAGEDIR}${PREFIX}/bin ${STAGEDIR}${PREFIX}/lib
-# the library: c-ares, brotli, zstd, libidn2 and libpsl of azsupport by its run path (that
-# alone), zlib of the base system, no OpenSSL and no nghttp2, nghttp3 or ngtcp2 of a
+# the library: c-ares, libidn2 and libpsl of azsupport by its run path (that alone), brotli and
+# zstd of archivers/ by the hints of ldconfig, zlib of the base system, no OpenSSL and no
+# nghttp2, nghttp3 or ngtcp2 of a
 # package, none of the symbols of what is built in exported, curl_easy_impersonate
 # exported; the program: the library, the same run path
 .for f in lib/libcurl-impersonate.so.4 bin/curl-impersonate

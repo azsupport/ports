@@ -107,8 +107,8 @@ BUILD_DEPENDS+=	${AZSUPPORT_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsup
 RUN_DEPENDS+=	${AZSUPPORT_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsupport@}
 
 # The variants with OpenSSL, as lang/php74/Makefile.ext has them: ftp,
-# mysqlnd and openswoole without OpenSSL, <module>-openssl with that of the
-# base system; mysqli and pdo_mysql <module>-openssl for mysqlnd-openssl.
+# mysqlnd and openswoole without OpenSSL, <module>-openssl with that of
+# security/openssl (USES=ssl); mysqli and pdo_mysql <module>-openssl for mysqlnd-openssl.
 # Not swoole: 6.2 has OpenSSL always and needs no mysqlnd (see its rules)
 AZSUPPORT_OPENSSL_MODULES=	ftp mysqli mysqlnd openswoole pdo_mysql
 AZSUPPORT_OPENSSL_LINKS=	ftp mysqlnd openswoole
@@ -207,10 +207,10 @@ CONFIGURE_ARGS+=--enable-filter
 # takes it by --with-openssl-dir only under phpize
 CONFIGURE_ARGS+=--enable-ftp
 .  if defined(AZSUPPORT_OPENSSL)
-# ftp-openssl: FTP over SSL with the OpenSSL of the base system:
+# ftp-openssl: FTP over SSL with the OpenSSL of USES=ssl (security/openssl):
 # --with-openssl-dir of ext.conf (the port: PHP_OPENSSL=yes; ext/ftp/config.m4
 # takes either)
-CONFIGURE_ARGS+=--with-openssl-dir=/usr
+CONFIGURE_ARGS+=--with-openssl-dir=${OPENSSLBASE}
 
 CONFIGURE_ENV+=	OPENSSL_CFLAGS="-I${OPENSSLINC}" \
 		OPENSSL_LIBS="-L${OPENSSLLIB} -lssl -lcrypto"
@@ -297,7 +297,7 @@ USE_PHP=	mysqlnd:build
 # without it, none with PHP_OPENSSL_DIR=no)
 CONFIGURE_ARGS+=--enable-mysqlnd
 .  if defined(AZSUPPORT_OPENSSL)
-# mysqlnd-openssl: the extended SSL, on the OpenSSL of the base system
+# mysqlnd-openssl: the extended SSL, on the OpenSSL of USES=ssl (security/openssl)
 CONFIGURE_ENV+=	OPENSSL_CFLAGS="-I${OPENSSLINC}" \
 		OPENSSL_LIBS="-L${OPENSSLLIB} -lssl -lcrypto"
 LDFLAGS+=	-L${OPENSSLLIB} -lcrypto -lssl

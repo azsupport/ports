@@ -10,9 +10,12 @@
 # threaded resolver) and SCP and SFTP with libssh2 (its option LIBSSH2, off in the
 # port: aZ, 10.11.2026), without GSSAPI, which the libraries of /usr/local/azsupport do not
 # have; against the shared libraries of the package azsupport (AZSUPPORT_PREFIX/lib, installed:
-# nghttp2, brotli, zstd, libidn2, libpsl, libssh2), which libcurl.so.4 links with
+# nghttp2, libidn2, libpsl, libssh2), which libcurl.so.4 links with
 # the run path AZSUPPORT_PREFIX/lib (our ports link each other's shared libraries: aZ,
-# 10.11.2026), and OpenSSL and zlib of the base system. Into the stage AZSUPPORT_STAGEDIR
+# 10.11.2026), brotli and zstd of the ports archivers/brotli and archivers/zstd (LOCALBASE,
+# installed), the OpenSSL of the port security/openssl (OPENSSLBASE; aZ, 12.12.2026: ports of
+# their own, everything of ours that needs SSL on it) and the zlib of the base system,
+# those of the ports by the hints of ldconfig. Into the stage AZSUPPORT_STAGEDIR
 # (default AZSUPPORT_WORK/stage/curl) as files of /usr/local: bin/curl (PIE, RELRO,
 # BIND_NOW, stripped, linking lib/libcurl.so.4), lib/libcurl.so.4 (only curl_*
 # exported), include/curl/, libdata/pkgconfig/libcurl.pc, curl-config,
@@ -48,6 +51,9 @@ unset MAKEFLAGS MFLAGS MAKELEVEL __MKLVL__
 [ $# -eq 1 ] || { echo "usage: sh tools/curl-build.sh <source of curl>" >&2; exit 2; }
 cs="$(cd "$1" 2>/dev/null && pwd)" || { echo "curl-build: no directory $1" >&2; exit 2; }
 A="${AZSUPPORT_PREFIX:-/usr/local/azsupport}"
+# the ports of this tree: brotli, zstd (LOCALBASE) and OpenSSL (OPENSSLBASE of USES=ssl)
+L="${LOCALBASE:-/usr/local}"
+O="${OPENSSLBASE:-/usr/local}"
 work="${AZSUPPORT_WORK:-/var/tmp/azsupport-work}/curl"
 stage="${AZSUPPORT_STAGEDIR:-${AZSUPPORT_WORK:-/var/tmp/azsupport-work}/stage/curl}"
 r="$stage/usr/local"
@@ -92,16 +98,19 @@ export LDFLAGS="-L$A/lib -Wl,-rpath,$A/lib -Wl,--as-needed -Wl,-z,relro,-z,now"
 mkdir -p "$res"
 export PKG_CONFIG=pkgconf
 export PKG_CONFIG_LIBDIR="$A/lib/pkgconfig:/usr/libdata/pkgconfig"
+# (the brotli, zstd and OpenSSL of the ports: by their directories below, not by the whole of
+# $L/libdata/pkgconfig)
 unset PKG_CONFIG_PATH
 
 rm -f "$res"/*.tail "$res/bins-bad.txt"
 : > "$res/summary.txt"
 printf 'flags:    %s\n' "$CFLAGS" >> "$res/summary.txt"
-for f in libnghttp2.so libbrotlidec.so libzstd.so libidn2.so libpsl.so libssh2.so; do
-    if [ ! -f "$A/lib/$f" ]; then
-        printf '%-14s FAIL  no %s in %s/lib: the package azsupport first (the port azsupport/azsupport)\n' libs "$f" "$A" >> "$res/summary.txt"
+for f in "$A/lib/libnghttp2.so" "$A/lib/libidn2.so" "$A/lib/libpsl.so" "$A/lib/libssh2.so" \
+    "$L/lib/libbrotlidec.so" "$L/lib/libzstd.so" "$O/lib/libssl.so" "$O/include/openssl/ssl.h"; do
+    if [ ! -f "$f" ]; then
+        printf '%-14s FAIL  no %s: the packages azsupport, brotli, zstd and openssl first (azsupport/azsupport, archivers/brotli, archivers/zstd, security/openssl)\n' libs "$f" >> "$res/summary.txt"
         cat "$res/summary.txt"
-        echo "curl-build: no $A/lib/$f; install the package azsupport first" >&2
+        echo "curl-build: no $f; install the packages azsupport, brotli, zstd and openssl first" >&2
         exit 1
     fi
 done
@@ -118,9 +127,9 @@ cv="$(sed -n 's/^#define LIBCURL_VERSION "\(.*\)"$/\1/p' "$cs/include/curl/curlv
     echo "== configure (the options of the port ftp/curl)"
     (cd "$ob" && LDFLAGS="$LDFLAGS -pie" "$cs/configure" \
         --prefix=/usr/local --enable-shared --disable-static --with-pic --disable-dependency-tracking \
-        --with-openssl=/usr --enable-openssl-auto-load-config --with-ca-path=/etc/ssl/certs --without-ca-bundle \
+        --with-openssl="$O" --enable-openssl-auto-load-config --with-ca-path=/etc/ssl/certs --without-ca-bundle \
         --enable-threaded-resolver --disable-ares \
-        --with-nghttp2="$A" --with-brotli="$A" --with-zstd="$A" --with-libidn2="$A" --with-libpsl="$A" \
+        --with-nghttp2="$A" --with-brotli="$L" --with-zstd="$L" --with-libidn2="$A" --with-libpsl="$A" \
         --with-libssh2="$A" \
         --enable-alt-svc --enable-cookies --enable-dict --enable-ftp --enable-file --enable-gopher \
         --enable-http --enable-imap --enable-ipfs --enable-ipv6 --enable-mqtt --enable-ntlm \
@@ -179,14 +188,18 @@ if [ "$rc" = 0 ]; then
         rp="$(readelf -d "$f" | sed -n 's/.*[Ll]ibrary r[a-z]*path: \[\(.*\)\].*/\1/p')"
         printf '%s: %s KB, ELF type %s, RELRO %s, BIND_NOW %s, run path %s; libraries: %s\n' "$b" \
             "$(du -Ak "$f" | cut -f1)" "$type" "$relro" "$now" "${rp:-none}" "$libs" >> "$res/curl-bins.txt"
-        # the base system, the shared tree of azsupport (by the run path) and libcurl.so.4
-        # (of the stage here, of /usr/local/lib once installed); nothing else
+        # the base system, the shared tree of azsupport (by the run path), libcurl.so.4
+        # (of the stage here, of /usr/local/lib once installed), the brotli and zstd of
+        # archivers/ and the OpenSSL of security/openssl (by the hints of ldconfig); nothing else
+        # (an OpenSSL of the base system: not the one of the ports, USES=ssl)
         for l in $libs; do
             case "$l" in
+                /lib/libcrypto.so.* | /usr/lib/libssl.so.* | /usr/lib/libcrypto.so.*) echo "$b: $l, the OpenSSL of the base system, not that of $O" ;;
                 /lib/* | /usr/lib/* | "$r"/lib/libcurl.so.*) ;;
+                "$L"/lib/libbrotli*.so.* | "$L"/lib/libzstd.so.* | "$O"/lib/libssl.so.* | "$O"/lib/libcrypto.so.*) ;;
                 "$A"/static/*) echo "$b: $l of the static tree" ;;
                 "$A"/lib/*) case ":$rp:" in *":$A/lib:"*) ;; *) echo "$b: $l without the run path $A/lib" ;; esac ;;
-                *) echo "$b: $l, not of the base system or of azsupport" ;;
+                *) echo "$b: $l, not of the base system, of azsupport or of the ports brotli, zstd, openssl" ;;
             esac
         done >> "$res/bins-bad.txt"
         [ "$type" = DYN ] || echo "$b: not position independent (ELF type $type)" >> "$res/bins-bad.txt"

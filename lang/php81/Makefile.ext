@@ -102,7 +102,7 @@ RUN_DEPENDS+=	${AZSUPPORT_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsuppo
 
 # The variants with OpenSSL, as lang/php74/Makefile.ext has them: ftp,
 # mysqlnd, swoole and openswoole without OpenSSL, <module>-openssl with that
-# of the base system; mysqli and pdo_mysql <module>-openssl for
+# of security/openssl (USES=ssl); mysqli and pdo_mysql <module>-openssl for
 # mysqlnd-openssl
 AZSUPPORT_OPENSSL_MODULES=	ftp mysqli mysqlnd openswoole pdo_mysql swoole
 AZSUPPORT_OPENSSL_LINKS=	ftp mysqlnd openswoole swoole
@@ -201,10 +201,10 @@ CONFIGURE_ARGS+=--enable-filter
 # takes it by --with-openssl-dir only under phpize
 CONFIGURE_ARGS+=--enable-ftp
 .  if defined(AZSUPPORT_OPENSSL)
-# ftp-openssl: FTP over SSL with the OpenSSL of the base system:
+# ftp-openssl: FTP over SSL with the OpenSSL of USES=ssl (security/openssl):
 # --with-openssl-dir of ext.conf (the port: PHP_OPENSSL=yes; ext/ftp/config.m4
 # takes either)
-CONFIGURE_ARGS+=--with-openssl-dir=/usr
+CONFIGURE_ARGS+=--with-openssl-dir=${OPENSSLBASE}
 
 CONFIGURE_ENV+=	OPENSSL_CFLAGS="-I${OPENSSLINC}" \
 		OPENSSL_LIBS="-L${OPENSSLLIB} -lssl -lcrypto"
@@ -291,7 +291,7 @@ MYSQLND_DESC=	Use MySQL Native Driver
 # without it, none with PHP_OPENSSL_DIR=no)
 CONFIGURE_ARGS+=--enable-mysqlnd
 .  if defined(AZSUPPORT_OPENSSL)
-# mysqlnd-openssl: the extended SSL, on the OpenSSL of the base system
+# mysqlnd-openssl: the extended SSL, on the OpenSSL of USES=ssl (security/openssl)
 CONFIGURE_ENV+=	OPENSSL_CFLAGS="-I${OPENSSLINC}" \
 		OPENSSL_LIBS="-L${OPENSSLLIB} -lssl -lcrypto"
 LDFLAGS+=	-L${OPENSSLLIB} -lcrypto -lssl

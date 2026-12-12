@@ -116,8 +116,8 @@ BUILD_DEPENDS+=	${AZSUPPORT_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsup
 RUN_DEPENDS+=	${AZSUPPORT_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsupport@}
 
 # The variants with OpenSSL, as lang/php74/Makefile.ext has them: ftp,
-# mysqlnd and openswoole without OpenSSL, <module>-openssl with that of the
-# base system; mysqli and pdo_mysql <module>-openssl for mysqlnd-openssl.
+# mysqlnd and openswoole without OpenSSL, <module>-openssl with that of
+# security/openssl (USES=ssl); mysqli and pdo_mysql <module>-openssl for mysqlnd-openssl.
 # Not swoole: 6.2 has OpenSSL always and needs no mysqlnd (see its rules)
 AZSUPPORT_OPENSSL_MODULES=	ftp mysqli mysqlnd openswoole pdo_mysql
 AZSUPPORT_OPENSSL_LINKS=	ftp mysqlnd openswoole
@@ -216,7 +216,7 @@ CONFIGURE_ARGS+=--enable-filter
 # --with-ftp-ssl is that of --with-openssl, none under phpize
 CONFIGURE_ARGS+=--enable-ftp
 .  if defined(AZSUPPORT_OPENSSL)
-# ftp-openssl: FTP over SSL with the OpenSSL of the base system:
+# ftp-openssl: FTP over SSL with the OpenSSL of USES=ssl (security/openssl):
 # --with-ftp-ssl, the option ext/ftp/config.m4 of 8.4 has in the place of the
 # --with-openssl-dir of ext.conf (8.4 has no such option: configure only warns
 # of it, unrecognized, and builds ftp without SSL, no HAVE_FTP_SSL; phpize of
@@ -309,7 +309,7 @@ USE_PHP=	mysqlnd:build
 # 8.4.27 on Linux: no MYSQLND_HAVE_SSL without the option)
 CONFIGURE_ARGS+=--enable-mysqlnd
 .  if defined(AZSUPPORT_OPENSSL)
-# mysqlnd-openssl: the extended SSL, on the OpenSSL of the base system
+# mysqlnd-openssl: the extended SSL, on the OpenSSL of USES=ssl (security/openssl)
 CONFIGURE_ARGS+=--with-mysqlnd-ssl
 
 CONFIGURE_ENV+=	OPENSSL_CFLAGS="-I${OPENSSLINC}" \

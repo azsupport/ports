@@ -176,11 +176,16 @@
 # byte for byte, files/patch-src_event_quic_ngx__event__quic__migration.c and
 # patch-src_core_ngx__resolver.c out.
 #
-# Libraries: OpenSSL of the base system (HTTP/3 too: the configure of nginx finds the
-# QUIC API of OpenSSL 3.5, SSL_set_quic_tls_cbs, else it builds its compatibility layer),
-# PCRE2 of devel/pcre2 of this tree, zlib of the base system; brotli, zstd and
-# libmaxminddb (and the libgd of image_filter) of azsupport: only their headers and libraries in ${WRKDIR}/azsupport,
-# with the run path /usr/local/azsupport/lib (our ports link each other's shared libraries).
+# Libraries: the OpenSSL of security/openssl of this tree (USES=ssl, DEFAULT_VERSIONS
+# ssl=openssl: aZ, 12.12.2026 18:32; the compression of certificates, RFC 8879, with brotli,
+# zlib and zstd, which that of the base system cannot do; HTTP/3 too: the configure of nginx
+# finds the QUIC API of OpenSSL 3.5, SSL_set_quic_tls_cbs, else it builds its compatibility
+# layer), found by the -I and -L of ${LOCALBASE} of its --with-cc-opt and --with-ld-opt,
+# PCRE2 of devel/pcre2 of this tree, zlib of the base system; brotli and zstd of
+# archivers/brotli and archivers/zstd of this tree (aZ, 12.12.2026 20:04: ports of their own),
+# libmaxminddb (and the libgd of image_filter) of azsupport with the run path
+# /usr/local/azsupport/lib (our ports link each other's shared libraries): only their headers
+# and libraries in ${WRKDIR}/azsupport.
 # The sources of brotli, headers-more, geoip2 and zstd come by GH_TUPLE, the commits of the
 # official www/nginx-module-brotli, -headers-more and -geoip2 of the pinned commit (the
 # same archives: their checksums in distinfo), headers-more ahead of it at 0.42, that of
@@ -410,18 +415,17 @@ MAIL_SMTP_CONFIGURE_OFF=	--without-mail_smtp_module
 MAIL_SSL_USES=			ssl
 MAIL_SSL_CONFIGURE_ON=		--with-mail_ssl_module
 
-# brotli, libzstd and libmaxminddb of azsupport (only the headers and the libraries they need,
-# in ${WRKDIR}/azsupport: pre-configure)
-BROTLI_BUILD_DEPENDS=		${AZSUPPORT_PREFIX}/lib/libbrotlienc.so:azsupport/azsupport
-BROTLI_RUN_DEPENDS=		${AZSUPPORT_PREFIX}/lib/libbrotlienc.so:azsupport/azsupport
+# brotli and libzstd of archivers/ of this tree and libmaxminddb of azsupport (only the headers
+# and the libraries they need, in ${WRKDIR}/azsupport: pre-configure)
+BROTLI_LIB_DEPENDS=		libbrotlienc.so:archivers/brotli
 HEADERS_MORE_CONFIGURE_ON=	--add-module=${WRKSRC_headers_more}
 HTTP_GEOIP2_BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libmaxminddb.so:azsupport/azsupport
 HTTP_GEOIP2_RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libmaxminddb.so:azsupport/azsupport
 HTTP_GEOIP2_CONFIGURE_ON=	--add-module=${WRKSRC_geoip2}
-# the shared libzstd of azsupport: only libzstd.so in ZSTD_LIB, so the config of the module, which
-# takes an archive first for a module built in, finds none and links the shared library
-ZSTD_BUILD_DEPENDS=		${AZSUPPORT_PREFIX}/lib/libzstd.so:azsupport/azsupport
-ZSTD_RUN_DEPENDS=		${AZSUPPORT_PREFIX}/lib/libzstd.so:azsupport/azsupport
+# the shared libzstd of archivers/zstd: only libzstd.so in ZSTD_LIB, so the config of the module,
+# which takes an archive first for a module built in, finds none (the libzstd.a of the port is in
+# ${LOCALBASE}/lib) and links the shared library
+ZSTD_LIB_DEPENDS=		libzstd.so:archivers/zstd
 ZSTD_CONFIGURE_ENV=		ZSTD_INC=${WRKDIR}/azsupport/include ZSTD_LIB=${WRKDIR}/azsupport/lib
 # the --add-module of zstd and brotli: after bsd.port.pre.mk, in their order
 
@@ -590,16 +594,16 @@ CONFIGURE_ARGS+=	--add-module=${WRKSRC_brotli}
 CONFIGURE_ARGS+=	--add-module=${WRKSRC_zstd}/static
 .endif
 
-# the headers and libraries of azsupport the port needs, and only them
+# the headers and libraries of azsupport and of brotli and zstd the port needs, and only them
 pre-configure:
 	@${MKDIR} ${WRKDIR}/azsupport/include ${WRKDIR}/azsupport/lib
 .if !empty(PORT_OPTIONS:MBROTLI) && !defined(NGINX_AZ_MODULE)
-	@${LN} -sfh ${AZSUPPORT_PREFIX}/include/brotli ${WRKDIR}/azsupport/include/brotli
-	@${LN} -sf ${AZSUPPORT_PREFIX}/lib/libbrotlienc.so ${AZSUPPORT_PREFIX}/lib/libbrotlicommon.so ${WRKDIR}/azsupport/lib/
+	@${LN} -sfh ${LOCALBASE}/include/brotli ${WRKDIR}/azsupport/include/brotli
+	@${LN} -sf ${LOCALBASE}/lib/libbrotlienc.so ${LOCALBASE}/lib/libbrotlicommon.so ${WRKDIR}/azsupport/lib/
 .endif
 .if !empty(PORT_OPTIONS:MZSTD) && !defined(NGINX_AZ_MODULE)
-	@${LN} -sf ${AZSUPPORT_PREFIX}/include/zstd.h ${AZSUPPORT_PREFIX}/include/zstd_errors.h ${WRKDIR}/azsupport/include/
-	@${LN} -sf ${AZSUPPORT_PREFIX}/lib/libzstd.so ${WRKDIR}/azsupport/lib/
+	@${LN} -sf ${LOCALBASE}/include/zstd.h ${LOCALBASE}/include/zstd_errors.h ${WRKDIR}/azsupport/include/
+	@${LN} -sf ${LOCALBASE}/lib/libzstd.so ${WRKDIR}/azsupport/lib/
 .endif
 .if (!empty(PORT_OPTIONS:MHTTP_GEOIP2) && !defined(NGINX_AZ_MODULE)) || ${NGINX_AZ_MODULE:U} == stream
 	@${LN} -sf ${AZSUPPORT_PREFIX}/include/maxminddb.h ${AZSUPPORT_PREFIX}/include/maxminddb_config.h ${WRKDIR}/azsupport/include/

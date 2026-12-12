@@ -97,9 +97,9 @@
 -  INSTALL_COMMAND ${CMAKE_COMMAND} --build <BINARY_DIR> --config Release --target install --parallel ${SUBJOBS}
 -)
 +# c-ares, zlib, zstd and brotli are not built here (the port ftp/curl-impersonate
-+# of azsupport/ports): curl takes the shared c-ares, brotli, zstd, libidn2 and libpsl
-+# of the package az (AZ_LIB_DIR) and the zlib of the base system (BASE_ZLIB_LIBRARY),
-+# their headers in AZ_INCLUDE_DIR
++# of azsupport/ports): curl takes the shared c-ares, libidn2 and libpsl of azsupport
++# (AZ_LIB_DIR), brotli and zstd of the ports (PORTS_LIB_DIR) and the zlib of the base
++# system (BASE_ZLIB_LIBRARY), their headers in AZ_INCLUDE_DIR
  
  # boringssl
  
@@ -208,7 +208,7 @@
 -  set(_curl_zlib_library "${DEPS_INSTALL_DIR}/lib/libz.a")
 -  set(_curl_zstd_library "${DEPS_INSTALL_DIR}/lib/libzstd.a")
 +  set(_curl_zlib_library "${BASE_ZLIB_LIBRARY}")
-+  set(_curl_zstd_library "${AZ_LIB_DIR}/libzstd.so")
++  set(_curl_zstd_library "${PORTS_LIB_DIR}/libzstd.so")
  endif()
  
  set(_curl_staged_dependency_args
@@ -226,8 +226,8 @@
 +    "-DCMAKE_SHARED_LINKER_FLAGS=${CMAKE_SHARED_LINKER_FLAGS} -Wl,--exclude-libs,ALL"
 +    -DCMAKE_SKIP_BUILD_RPATH=ON
 +    "-DBROTLI_INCLUDE_DIR=${AZ_INCLUDE_DIR}"
-+    "-DBROTLIDEC_LIBRARY=${AZ_LIB_DIR}/libbrotlidec.so"
-+    "-DBROTLICOMMON_LIBRARY=${AZ_LIB_DIR}/libbrotlicommon.so"
++    "-DBROTLIDEC_LIBRARY=${PORTS_LIB_DIR}/libbrotlidec.so"
++    "-DBROTLICOMMON_LIBRARY=${PORTS_LIB_DIR}/libbrotlicommon.so"
      "-DNGHTTP2_INCLUDE_DIR=${DEPS_INSTALL_DIR}/include"
      "-DNGHTTP2_LIBRARY=${DEPS_INSTALL_DIR}/lib/libnghttp2.a"
      "-DNGHTTP3_INCLUDE_DIR=${DEPS_INSTALL_DIR}/include"

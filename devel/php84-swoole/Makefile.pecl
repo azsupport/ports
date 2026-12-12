@@ -24,7 +24,7 @@ EXTRA_PATCHES=	${PATCHDIR}/extra-patch-config.m4
 # makes mysqlnd a module that must be loaded (ZEND_MOD_REQUIRED) and adds a
 # line to phpinfo(); the coroutine hooks of mysqli and PDO MySQL go through
 # the streams of PHP (SWOOLE_HOOK_TCP) without it. The options BROTLI, with the
-# brotli of azsupport, and SOCKETS on (ext.conf); not USES=localbase:ldflags: no
+# brotli of archivers/brotli of this tree, and SOCKETS on (ext.conf); not USES=localbase:ldflags: no
 # library of the ports by default. Brotli and OpenSSL by pkg-config, into
 # SWOOLE_SHARED_LIBADD: not the --with-brotli-dir and --with-openssl-dir of
 # ext.conf, whose branches of config.m4 add the libraries to LIBS only, which
@@ -35,9 +35,11 @@ EXTRA_PATCHES=	${PATCHDIR}/extra-patch-config.m4
 # (aZ, 11.11.2026: it differed only by its dependency on mysqlnd-openssl).
 # The pkg-config of the modules is that of azsupport
 # (Mk/Uses/php.mk): it searches ${AZSUPPORT_PREFIX}/lib/pkgconfig, where azsupport has no
-# OpenSSL, then /usr/libdata/pkgconfig, where FreeBSD 15 installs libssl.pc and
-# libcrypto.pc of its OpenSSL, and nothing else (PKG_CONFIG_PATH unset): never
-# an OpenSSL of the ports. Without them configure stops (PKG_CHECK_MODULES).
+# OpenSSL and no brotli, then ${LOCALBASE}/libdata/pkgconfig (the libbrotlienc.pc of
+# archivers/brotli; the openssl.pc of security/openssl, USES=ssl), then
+# /usr/libdata/pkgconfig (the OpenSSL of the base system, which the ports no longer
+# take), and nothing else (PKG_CONFIG_PATH unset). Without them configure stops
+# (PKG_CHECK_MODULES).
 # Not the options ODBC, PGSQL, FIREBIRD and SSH2 of the port (aZ, 09.11.2026):
 # each needs what is not here, so it could not be switched on:
 #   ODBC: the module odbc, which this overlay does not build;
@@ -66,7 +68,7 @@ OPTIONS_DEFAULT=	BROTLI SOCKETS
 CONFIGURE_ARGS+=	--disable-swoole-sqlite
 BROTLI_CONFIGURE_OFF=	--disable-brotli
 BROTLI_CONFIGURE_ON=	--enable-brotli
-BROTLI_VARS=		AZSUPPORT_LIBS+=libbrotlienc.so
+BROTLI_LIB_DEPENDS=	libbrotlienc.so:archivers/brotli
 CARES_CONFIGURE_ON=	--enable-cares
 CARES_LIB_DEPENDS=	libcares.so:dns/c-ares
 CURL_CONFIGURE_ON=	--enable-swoole-curl

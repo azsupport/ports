@@ -24,17 +24,17 @@ EXTRA_PATCHES=	${PATCHDIR}/extra-patch-config.m4
 # (aZ, 11.11.2026: in swoole 6.1 it only makes mysqlnd a module that must be
 # loaded and adds a line to phpinfo(); the coroutine hooks of mysqli and PDO
 # MySQL go through the streams of PHP without it); without OpenSSL,
-# swoole-openssl with that of the base system by
+# swoole-openssl with that of USES=ssl (security/openssl) by
 # --with-openssl-dir (ext.conf; AZSUPPORT_OPENSSL): swoole 6.1 with files/patch-swoole-6.1.14 has
 # no --enable-openssl of the port (the fork took it out: inside php-src it
 # turned the OpenSSL of mysqlnd off; swoole 6.2 has none either), and its
 # config.m4 takes OpenSSL when PHP_OPENSSL (the variable of --with-openssl,
 # none under phpize, so empty) is not "no" (phpize of the 8.3 tarball on
 # Linux: SW_USE_OPENSSL without it, none with PHP_OPENSSL=no); the options
-# BROTLI, with the brotli of azsupport, and SOCKETS on
+# BROTLI, with the brotli of archivers/brotli of this tree, and SOCKETS on
 # (ext.conf); not USES=localbase:ldflags: no library of the ports by default.
 # BROTLI as the port: --enable-brotli alone, so that config.m4 takes brotli by
-# its pkg-config (that of azsupport) into SWOOLE_SHARED_LIBADD; not the
+# its pkg-config (that of azsupport: below) into SWOOLE_SHARED_LIBADD; not the
 # --with-brotli-dir of ext.conf: that branch of config.m4 adds the libraries to
 # LIBS only, which phpize does not link, so swoole.so would need no
 # libbrotlienc and libbrotlidec and have their symbols undefined (checked on
@@ -59,7 +59,7 @@ AZSUPPORT_GCC=		no
 CONFIGURE_ARGS+=	--enable-swoole
 .if defined(AZSUPPORT_OPENSSL)
 USES+=			ssl
-CONFIGURE_ARGS+=	--with-openssl-dir=/usr
+CONFIGURE_ARGS+=	--with-openssl-dir=${OPENSSLBASE}
 .else
 CONFIGURE_ENV+=		PHP_OPENSSL=no
 .endif
@@ -79,7 +79,7 @@ CURL_CONFIGURE_ON=	--enable-swoole-curl
 CURL_USE=		PHP=curl
 BROTLI_CONFIGURE_ON=	--enable-brotli
 BROTLI_CONFIGURE_OFF=	--disable-brotli
-BROTLI_VARS=		AZSUPPORT_LIBS+=libbrotlienc.so
+BROTLI_LIB_DEPENDS=	libbrotlienc.so:archivers/brotli
 ZSTD_CONFIGURE_ON=	--enable-zstd
 ZSTD_CONFIGURE_OFF=	--disable-zstd
 ZSTD_LIB_DEPENDS=	libzstd.so:archivers/zstd

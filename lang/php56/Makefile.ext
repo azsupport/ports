@@ -84,7 +84,7 @@
 #   the fork; see its rules. No options (aZ 11.11.2026: no XPM; TRUETYPE, JIS and
 #   VPX did nothing with a system libgd); T1lib as the package php56-gd-t1lib.
 # - openssl: not the BROKEN with openssl111 of the official port (the fork
-#   builds with OpenSSL 1.1 and 3; OpenSSL of the base system here).
+#   builds with OpenSSL 1.1 and 3; OpenSSL of security/openssl here).
 # - the variants with OpenSSL, as for 7.4: ftp and mysqlnd without it,
 #   <module>-openssl with it; mysql, mysqli and pdo_mysql <module>-openssl for
 #   mysqlnd-openssl (AZSUPPORT_OPENSSL below); the post-patch of the official
@@ -132,7 +132,7 @@ BUILD_DEPENDS+=	${AZSUPPORT_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsup
 RUN_DEPENDS+=	${AZSUPPORT_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsupport@}
 
 # The variants with OpenSSL, as lang/php74/Makefile.ext has them: ftp and
-# mysqlnd without OpenSSL, <module>-openssl with that of the base system;
+# mysqlnd without OpenSSL, <module>-openssl with that of security/openssl (USES=ssl);
 # mysql, mysqli and pdo_mysql <module>-openssl for mysqlnd-openssl
 AZSUPPORT_OPENSSL_MODULES=	ftp mysql mysqli mysqlnd pdo_mysql
 AZSUPPORT_OPENSSL_LINKS=	ftp mysqlnd
@@ -232,7 +232,7 @@ CONFIGURE_ARGS+=--enable-filter
 # its SSL code under HAVE_OPENSSL_EXT, which a module alone has not
 CONFIGURE_ARGS+=--enable-ftp
 .  if defined(AZSUPPORT_OPENSSL)
-# ftp-openssl: FTP over SSL with the OpenSSL of the base system; the
+# ftp-openssl: FTP over SSL with the OpenSSL of USES=ssl (security/openssl); the
 # post-patch of the official slave (ftp/php56-ftp: the code under
 # HAVE_OPENSSL_EXT always built) here, for this variant only
 CONFIGURE_ARGS+=--with-openssl-dir=${OPENSSLBASE}
@@ -384,14 +384,15 @@ MYSQLND_DESC=	Use MySQL Native Driver
 #   stops without it: "no" by the variable, without OpenSSL (its core SSL
 #   makes TLS to the server through the streams of PHP, the module openssl;
 #   no sha256_password login, which needs RSA); mysqlnd-openssl (AZSUPPORT_OPENSSL)
-#   the OpenSSL of the base system;
+#   the OpenSSL of USES=ssl (security/openssl);
 # - the compressed protocol: mysqlnd.h takes it with HAVE_ZLIB, which ext/zlib
 #   of php-src defines and a module alone has not: defined here;
 # - its libraries: PHP_SETUP_OPENSSL adds libssl and libcrypto to
 #   MYSQLND_SHARED_LIBADD, which config9.m4 never substitutes, and it adds no
 #   libz, so mysqlnd.so would need them (RSA_public_encrypt for the sha256
-#   login, compress) without linking them: libssl, libcrypto and libz of the
-#   base system by LDFLAGS, as the official ftp takes OpenSSL.
+#   login, compress) without linking them: libssl and libcrypto of USES=ssl
+#   (security/openssl) and libz of the base system by LDFLAGS, as the official ftp
+#   takes OpenSSL.
 CONFIGURE_ARGS+=--enable-mysqlnd
 .  if defined(AZSUPPORT_OPENSSL)
 CONFIGURE_ENV+=	PHP_OPENSSL_DIR=${OPENSSLBASE}

@@ -58,9 +58,11 @@
 #
 # What differs from the official file, and why:
 # - the libraries: the shared ones of the package azsupport (${AZSUPPORT_PREFIX}/lib, SONAME
-#   and run path ${AZSUPPORT_PREFIX}/lib, its pkg-config; Mk/bsd.overlay.mk) or those
-#   of the base system (OpenSSL, zlib, bzip2), never one of the ports: no
-#   LIB_DEPENDS, USES=gettext iconv localbase readline sqlite or USE_GNOME. A
+#   and run path ${AZSUPPORT_PREFIX}/lib, its pkg-config; Mk/bsd.overlay.mk), those of
+#   the base system (zlib, bzip2), the OpenSSL of USES=ssl (security/openssl of this
+#   tree) and the brotli and zstd of archivers/ of this tree (LIB_DEPENDS of swoole,
+#   openswoole and redis), never another one of the ports: no other LIB_DEPENDS, no
+#   USES=gettext iconv localbase readline sqlite or USE_GNOME. A
 #   module depends on azsupport by the files of ${AZSUPPORT_PREFIX}/lib it links (AZSUPPORT_LIBS),
 #   not by LIB_DEPENDS: ldconfig has no hints of ${AZSUPPORT_PREFIX}/lib.
 # - the configure options are those of ext.conf: the official ones point at the
@@ -235,10 +237,10 @@ CONFIGURE_ARGS+=--enable-filter
 # takes it by --with-openssl-dir only under phpize
 CONFIGURE_ARGS+=--enable-ftp
 .  if defined(AZSUPPORT_OPENSSL)
-# ftp-openssl: FTP over SSL with the OpenSSL of the base system:
+# ftp-openssl: FTP over SSL with the OpenSSL of USES=ssl (security/openssl):
 # --with-openssl-dir of ext.conf (the port: PHP_OPENSSL=yes; ext/ftp/config.m4
 # takes either)
-CONFIGURE_ARGS+=--with-openssl-dir=/usr
+CONFIGURE_ARGS+=--with-openssl-dir=${OPENSSLBASE}
 
 CONFIGURE_ENV+=	OPENSSL_CFLAGS="-I${OPENSSLINC}" \
 		OPENSSL_LIBS="-L${OPENSSLLIB} -lssl -lcrypto"
@@ -327,7 +329,7 @@ MYSQLND_DESC=	Use MySQL Native Driver
 # without it, none with PHP_OPENSSL_DIR=no)
 CONFIGURE_ARGS+=--enable-mysqlnd
 .  if defined(AZSUPPORT_OPENSSL)
-# mysqlnd-openssl: the extended SSL, on the OpenSSL of the base system
+# mysqlnd-openssl: the extended SSL, on the OpenSSL of USES=ssl (security/openssl)
 CONFIGURE_ENV+=	OPENSSL_CFLAGS="-I${OPENSSLINC}" \
 		OPENSSL_LIBS="-L${OPENSSLLIB} -lssl -lcrypto"
 LDFLAGS+=	-L${OPENSSLLIB} -lcrypto -lssl

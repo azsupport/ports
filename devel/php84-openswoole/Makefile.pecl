@@ -20,7 +20,7 @@ GH_TAGNAME=	v4.12.1
 # classes and PHP stops when both are loaded, but both install (aZ): the ini
 # comes with its line commented out, and the message of the package says why
 # and how to switch (php-src tools/build-pkg.sh). Its configure takes brotli
-# when it finds it: that of azsupport.
+# when it finds it: that of archivers/brotli of this tree.
 COMMENT=	Asynchronous networking framework, the OpenSwoole fork of Swoole
 WWW=		https://openswoole.com/
 
@@ -31,11 +31,12 @@ USES+=		compiler:c11
 # C++: the base clang, not GCC (Mk/Uses/azgcc.mk)
 AZSUPPORT_GCC=		no
 USE_PHP=	sockets:build mysqlnd:build
-AZSUPPORT_LIBS=	libbrotlienc.so
-# its configure finds brotli by a link test only (AC_CHECK_LIB, through the -L of
-# azsupport in LDFLAGS) and has no option for its directory: the headers of azsupport too
-# (brotli/encode.h was not found for 7.4; build.yml 42519391339)
-CPPFLAGS+=	-I${AZSUPPORT_PREFIX}/include
+LIB_DEPENDS=	libbrotlienc.so:archivers/brotli
+# its configure finds brotli by a link test only (AC_CHECK_LIB) and has no option for its
+# directory: the headers and the library of archivers/brotli by -I and -L of ${LOCALBASE}
+# (brotli/encode.h was not found for 7.4 without the headers; build.yml 42519391339)
+CPPFLAGS+=	-I${LOCALBASE}/include
+LDFLAGS+=	-L${LOCALBASE}/lib
 
 CONFIGURE_ARGS+=	--enable-openswoole \
 			--enable-sockets \
@@ -43,9 +44,9 @@ CONFIGURE_ARGS+=	--enable-openswoole \
 # without OpenSSL: its config.m4 takes it when PHP_OPENSSL (the variable of
 # --with-openssl, none under phpize, so empty) is not "no"
 .if defined(AZSUPPORT_OPENSSL)
-# openswoole-openssl: the OpenSSL of the base system
+# openswoole-openssl: the OpenSSL of USES=ssl (security/openssl of this tree)
 USES+=			ssl
-CONFIGURE_ARGS+=	--with-openssl-dir=/usr
+CONFIGURE_ARGS+=	--with-openssl-dir=${OPENSSLBASE}
 .else
 CONFIGURE_ENV+=		PHP_OPENSSL=no
 .endif

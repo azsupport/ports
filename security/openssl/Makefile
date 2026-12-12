@@ -13,9 +13,9 @@
 #   secure/lib/libcrypto/Version.map): a process with both (ours, and a library of the base that links
 #   the base one, such as libarchive, libfetch, libradius or a module of PAM) binds every reference to
 #   the library it was linked with;
-# - certificate compression: zlib of the base system, brotli and zstd of azsupport, linked (our ports
-#   link each other's shared libraries, aZ 10.11.2026); OpenSSL offers and prefers brotli, zlib, zstd in
-#   this order (ssl/ssl_lib.c);
+# - certificate compression: zlib of the base system, brotli and zstd of this tree (archivers/brotli,
+#   archivers/zstd), linked (our ports link each other's shared libraries, aZ 10.11.2026); OpenSSL offers
+#   and prefers brotli, zlib, zstd in this order (ssl/ssl_lib.c);
 # - the options of the base system (crypto/openssl/BSDmakefile of releng/15.1: no ARIA, EGD, IDEA,
 #   MDC2, SM2, SM3, SM4; ec_nistp_64_gcc_128, KTLS), so that what works with the OpenSSL of the
 #   base works with this one, but no SCTP, which the base builds (aZ, 12.12.2026: nothing of ours
@@ -56,10 +56,10 @@ USES=		cpe perl5
 USE_PERL5=	build
 USE_LDCONFIG=	yes
 
-# brotli and zstd of azsupport (the include directory of the work with their headers alone, the
-# libraries of ${AZSUPPORT_PREFIX}/lib with its run path: Mk/azsupport-libs.mk)
-AZSUPPORT_LIBS=	brotli:libbrotlienc.so zstd:libzstd.so
-.include "${.CURDIR:H:H}/Mk/azsupport-libs.mk"
+# brotli and zstd of this tree (aZ, 12.12.2026 20:04: ports of their own, not of azsupport, whose
+# libraries are to link this OpenSSL)
+LIB_DEPENDS=	libbrotlienc.so:archivers/brotli \
+		libzstd.so:archivers/zstd
 
 HAS_CONFIGURE=	yes
 CONFIGURE_SCRIPT=	Configure
@@ -68,10 +68,10 @@ CONFIGURE_ARGS=	BSD-x86_64 \
 		--libdir=lib \
 		--openssldir=/etc/ssl \
 		--prefix=${PREFIX} \
-		--with-brotli-include=${AZSUPPORT_LIBS_DIR}/include \
-		--with-brotli-lib=${AZSUPPORT_PREFIX}/lib \
-		--with-zstd-include=${AZSUPPORT_LIBS_DIR}/include \
-		--with-zstd-lib=${AZSUPPORT_PREFIX}/lib \
+		--with-brotli-include=${LOCALBASE}/include \
+		--with-brotli-lib=${LOCALBASE}/lib \
+		--with-zstd-include=${LOCALBASE}/include \
+		--with-zstd-lib=${LOCALBASE}/lib \
 		disable-aria \
 		disable-capieng \
 		disable-egd \
