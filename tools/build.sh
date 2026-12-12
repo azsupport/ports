@@ -142,7 +142,7 @@
 #   without its archives (they go from its chroot): only a port that says AZSUPPORT_STATIC_LIBS
 #   (tools/check-tree.sh) can link them;
 # - the build tools of AZSUPPORT_TOOLS_OFFICIAL (below: Python, Perl, meson, GNU
-#   make, pkgconf, Rust, autoconf, m4, the binutils, py-requests) come from the official
+#   make, pkgconf, Rust, autoconf, m4, the binutils, py-requests, pkg) come from the official
 #   packages of FreeBSD also when this tree
 #   has the origin (aZ, 11.11.2026:
 #   our python312 and perl5.42 link libraries of azsupport, which needs them to build): for a
@@ -270,7 +270,11 @@ ports_url="https://github.com/freebsd/freebsd-ports"
 # The hash of such a build takes that of automake, in which autoconf counts, so a change
 # of autoconf builds again automake and with it 47 ports of this tree (USES=autoreconf and
 # what builds with them, 27.11.2026); of lang/gcc16 it takes the name of its package only
-AZSUPPORT_TOOLS_OFFICIAL="lang/python3 lang/python312 lang/perl5.42 devel/meson devel/gmake devel/pkgconf lang/rust devel/autoconf devel/autoconf-switch devel/m4 devel/binutils www/py-requests"
+# ports-mgmt/pkg: ours for the servers, on the OpenSSL of security/openssl (aZ, 12.12.2026
+# 23:32); every port needs pkg to be packaged (the PKG_DEPENDS of bsd.port.mk), security/openssl
+# and devel/llvm23 too, which ours needs to build: the official package, so that no cycle
+# comes and a change of ours builds again only what runs with it (net-mgmt/net-snmp, libpkg)
+AZSUPPORT_TOOLS_OFFICIAL="lang/python3 lang/python312 lang/perl5.42 devel/meson devel/gmake devel/pkgconf lang/rust devel/autoconf devel/autoconf-switch devel/m4 devel/binutils www/py-requests ports-mgmt/pkg"
 # the ports that build against the sources of the kernel without being kernel modules
 # (no USES=kmod, no IGNORE without them): they get them as a kernel module does
 # (ksrc_get). VirtualBox generates headers of the kernel out of them (VBOX_FREEBSD_SRC=
@@ -835,7 +839,8 @@ port_info() {
             echo "$_d" >> "$q/odeps/$_k"
         elif tool_official "$_d" "$_k"; then
             echo "$_d" >> "$q/odeps/$_k"
-            echo "${_d%%@*}" >> "$q/info/$_k.tools"
+            # pkg, which every port takes (PKG_DEPENDS), is not named in its lines
+            [ "${_d%%@*}" = ports-mgmt/pkg ] || echo "${_d%%@*}" >> "$q/info/$_k.tools"
         else
             echo "${_d%%@*}" >> "$q/deps/$_k"
             grep -qxF "$_d" "$q/info/$_k.bld" && echo "${_d%%@*}" >> "$q/bdeps/$_k"
