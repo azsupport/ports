@@ -25,4 +25,34 @@ Load such a module in the main context of nginx.conf with load_module and
 its full path; each package says its lines when it is installed.
 EOM
 }
+{ type: upgrade
+  maximum_version: "1.31.11_26121400,4"
+  message: <<EOM
+nginx creates its logs 0640 now, no longer 0644, which let every user of
+the server read the addresses, the URLs with their tokens and the
+User-Agents in them: the rc.d script runs it with the umask nginx_umask,
+027 unless /etc/rc.conf sets another. /var/log/nginx is root:%%WWWGRP%% 0750:
+only root writes in it, and the workers (%%WWWOWN%%) open their logs in it
+again by path when they reopen them (USR1). pkg (since 2.9) makes it so
+only where it was not there before; one that was is left as it was, and
+the rc.d script says so at each start, reload and configtest while every
+user can enter it.
+On a server where nginx stood before:
+
+chown root:%%WWWGRP%% /var/log/nginx
+chmod 750 /var/log/nginx
+find /var/log/nginx -type f -exec chmod o= {} +
+service nginx restart
+
+The logs of the virtual hosts in other directories: chmod o= on those
+made before; those newsyslog(8) rotates: the mode 640 in their lines of
+newsyslog.conf.
+
+The umask is that of the directories nginx makes for WebDAV (PUT with
+create_full_put_path, MKCOL) and proxy_store, and of the files COPY
+writes, too: the other users lose their bits there as well (0750 where
+it was 0755). Where programs of other users read them, nginx_umask="022"
+in /etc/rc.conf keeps them, and the logs, as they were.
+EOM
+}
 ]

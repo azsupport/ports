@@ -27,6 +27,9 @@
 #				Set to yes to check for accf_http kernel module
 #				on start-up and load if not loaded.
 # nginx_sig_stop (str):		Default to "TERM"
+# nginx_umask (str):		Set to "027" by default.
+#				The file creation mask of nginx and of its
+#				configuration tests: the logs it creates 0640.
 
 . /etc/rc.subr
 
@@ -55,6 +58,7 @@ extra_commands="reload configtest upgrade gracefulstop"
 [ -z "$nginxlimits_args" ]	&& nginxlimits_args="-e -U %%WWWOWN%%"
 [ -z "$nginx_http_accept_enable" ] && nginx_http_accept_enable="NO"
 [ -z "$nginx_reload_quiet" ]	&& nginx_reload_quiet="NO"
+[ -z "$nginx_umask" ]		&& nginx_umask="027"
 
 load_rc_config $name
 
@@ -73,6 +77,7 @@ if [ -n "$2" ]; then
 		eval nginx_svcj_options="\${nginx_${profile}_svcj_options:-${nginx_svcj_options}}"
 		eval nginxlimits_enable="\${nginxlimits_${profile}_enable:-${nginxlimits_enable}}"
 		eval nginxlimits_args="\${nginxlimits_${profile}_args:-${nginxlimits_args}}"
+		eval nginx_umask="\${nginx_${profile}_umask:-${nginx_umask}}"
 		nginx_flags="-c ${nginx_configfile} -g \"pid ${pidfile};\" ${nginx_flags}"
 	else
 		echo "$0: extra argument ignored"
@@ -93,6 +98,12 @@ else
 	fi
 fi
 
+# The logs nginx creates, those of the virtual hosts at their paths and those it makes
+# again when it reopens them, 0640, not 0644: they hold the addresses of the clients,
+# the URLs with their tokens and the User-Agents. rc.subr sets ${name}_umask for the
+# start alone, and nginx -t of the checks below creates the logs too.
+umask ${nginx_umask}
+
 # tmpfs(5). The master process (root) creates the temp directories in it and
 # chowns them to the worker user by path on every start and reload: owned by that
 # user, a worker could put a symlink in their place and get any file chowned to
@@ -108,9 +119,39 @@ nginx_checktmpdir()
 	fi
 }
 
+# The directory of the logs, root:%%WWWGRP%% 0750 as the package makes it: no other user
+# reaches the logs, the workers (%%WWWOWN%%) traverse it, as they open their logs again by
+# path on USR1, and only root writes in it, as the master opens and chowns them by path.
+# pkg(8) leaves a directory that was there before as it was: one every user can enter,
+# one the workers can write in or one they cannot traverse is said here.
+nginx_checklogdir()
+{
+	local _d _m
+
+	_d=/var/log/nginx
+	[ -d ${_d} ] && [ ! -L ${_d} ] || return 0
+	set -- $(stat -f '%Lp %Su %Sg' ${_d})
+	_m=$((0$1))
+	if [ $((_m & 7)) -ne 0 ]; then
+		warn "${_d} ($1 $2:$3): every user can reach the logs in it:" \
+		    "chown root:%%WWWGRP%% ${_d}; chmod 750 ${_d}"
+	elif { [ "$2" = %%WWWOWN%% ] && [ $((_m & 128)) -ne 0 ]; } ||
+	    { [ "$3" = %%WWWGRP%% ] && [ $((_m & 16)) -ne 0 ]; }; then
+		warn "${_d} ($1 $2:$3): the workers (%%WWWOWN%%) can write in it, and the" \
+		    "master (root) chowns to them what a link of theirs in the place of a" \
+		    "log points to when it reopens the logs (CVE-2016-1247):" \
+		    "chown root:%%WWWGRP%% ${_d}; chmod 750 ${_d}"
+	elif ! { [ "$2" = %%WWWOWN%% ] && [ $((_m & 64)) -ne 0 ]; } &&
+	    ! { [ "$3" = %%WWWGRP%% ] && [ $((_m & 8)) -ne 0 ]; }; then
+		warn "${_d} ($1 $2:$3): the workers (%%WWWOWN%%) cannot open their logs in" \
+		    "it again on USR1: chown root:%%WWWGRP%% ${_d}; chmod 750 ${_d}"
+	fi
+}
+
 nginx_checkconfig()
 {
 	nginx_checktmpdir
+	nginx_checklogdir
 
 	if checkyesno nginx_reload_quiet; then
 		eval ${command} ${nginx_flags} -t -q

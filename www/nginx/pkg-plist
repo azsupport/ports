@@ -19,5 +19,5 @@ share/vim/vimfiles/syntax/nginx.vim
 %%WWW%%@postexec chmod a-w %D/www/nginx-dist
 %%WWW%%@postunexec if [ -L %D/www/nginx ]; then rm -f %D/www/nginx; fi
 @dir %%NGINX_TMPDIR%%
-@dir %%NGINX_LOGDIR%%
+@dir(root,%%WWWGRP%%,750) %%NGINX_LOGDIR%%
 share/man/man8/nginx.8.gz
