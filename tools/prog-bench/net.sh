@@ -4,7 +4,7 @@
 # and the proxy of this tree against an nginx of the packages (3 workers on the other CPUs;
 # HTTP on 8081, HTTPS with HTTP/2 on 8443, a certificate of its own).
 #
-# curl 8.23.0 (ftp/curl, its distinfo): the OpenSSL of the base system, nghttp2 of the
+# curl 8.24.0 (ftp/curl, its distinfo): the OpenSSL of the base system, nghttp2 of the
 # packages (ours: azsupport), static; on the last CPU: 100000 requests of 1 KB on one
 # connection (HTTP/1.1), 20000 on one of TLS 1.3, 100000 over HTTP/2, 100 at once (-Z), 4 GB
 # over HTTP and over HTTPS. wget 1.25.0 (ftp/wget, its distinfo): OpenSSL of the base
@@ -25,13 +25,13 @@ g_need() {
 g_build() {
     _v="$1"
     set_cc "$_v"
-    fetch curl-8.23.0.tar.xz 8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5 \
-        https://curl.se/download/curl-8.23.0.tar.xz
+    fetch curl-8.24.0.tar.xz fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174 \
+        https://curl.se/download/curl-8.24.0.tar.xz
     fetch wget-1.25.0.tar.lz 19225cc756b0a088fc81148dc6a40a0c8f329af7fd8483f1c7b2fe50f4e08a1f \
         https://ftp.gnu.org/gnu/wget/wget-1.25.0.tar.lz https://ftpmirror.gnu.org/gnu/wget/wget-1.25.0.tar.lz
     fetch 3proxy-0.9.9.3.tar.gz bfa49c54e30cdf79a255063b498d2163aa1f828f714a0ca11399387ee1badcbf \
         https://github.com/3proxy/3proxy/releases/download/0.9.9.3/3proxy-0.9.9.3.tar.gz
-    unpack curl-8.23.0.tar.xz "$W/src/curl-$_v"
+    unpack curl-8.24.0.tar.xz "$W/src/curl-$_v"
     _b="$W/b-curl-$_v.log"
     if (cd "$W/src/curl-$_v" && ./configure --prefix="$W/curl-$_v" --with-openssl=/usr --with-nghttp2=/usr/local \
         --without-libpsl --without-brotli --without-zstd --without-libidn2 --without-libssh2 --disable-ldap \

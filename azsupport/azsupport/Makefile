@@ -138,7 +138,7 @@
 PORTNAME=	azsupport
 PORTVERSION=	261108
 CATEGORIES=	azsupport devel
-MASTER_SITES=	https://github.com/curl/curl/releases/download/curl-8_23_0/:curl \
+MASTER_SITES=	https://github.com/curl/curl/releases/download/curl-8_24_0/:curl \
 		https://github.com/c-ares/c-ares/releases/download/v1.34.9/:cares \
 		https://github.com/nghttp2/nghttp2/releases/download/v1.71.0/:nghttp2 \
 		https://codeload.github.com/google/brotli/tar.gz/v1.2.1?dummy=/:brotli \
@@ -157,7 +157,7 @@ MASTER_SITES=	https://github.com/curl/curl/releases/download/curl-8_23_0/:curl \
 		https://dist.libuv.org/dist/v1.53.0/:libuv
 # The names are those tools/azsupport-curl-sources.sh keeps them under (the distfile of
 # curl-deps.conf, / made _) and the take lines of files/deps.conf give.
-DISTFILES=	curl-8.23.0.tar.xz:curl \
+DISTFILES=	curl-8.24.0.tar.xz:curl \
 		c-ares-1.34.9.tar.gz:cares \
 		nghttp2-1.71.0.tar.xz:nghttp2 \
 		brotli_1.2.1_google-brotli-v1.2.1_GH0.tar.gz:brotli \

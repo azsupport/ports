@@ -6,9 +6,10 @@
 # libcurl.a of the package azsupport in /usr/local/azsupport/static, with only what PHP needs):
 # the same release, with the options of the port ftp/curl (its CONFIGURE_ARGS and
 # its default options: the protocols DICT, FTP, GOPHER, HTTP, HTTP/2, IMAP, IPFS,
-# MQTT, POP3, RTSP, SMTP, TELNET, TFTP, WebSocket, NTLM, IDN, PSL, brotli, zstd, the
-# threaded resolver) and SCP and SFTP with libssh2 (its option LIBSSH2, off in the
-# port: aZ, 10.11.2026), without GSSAPI, which the libraries of /usr/local/azsupport do not
+# MQTT, POP3, RTSP, SMTP, TELNET, TFTP, WebSocket, IDN, PSL, brotli, zstd, the
+# threaded resolver; not its NTLM, which curl 8.24.0 removed) and SCP and SFTP with
+# libssh2 (its option LIBSSH2, off in the port then: aZ, 10.11.2026; on by default there
+# at 32e46f48f020 of 12.12.2026), without GSSAPI, which the libraries of /usr/local/azsupport do not
 # have; against the shared libraries of the package azsupport (AZSUPPORT_PREFIX/lib, installed:
 # nghttp2, brotli, zstd, libidn2, libpsl, libssh2), which libcurl.so.4 links with
 # the run path AZSUPPORT_PREFIX/lib (our ports link each other's shared libraries: aZ,
@@ -123,7 +124,7 @@ cv="$(sed -n 's/^#define LIBCURL_VERSION "\(.*\)"$/\1/p' "$cs/include/curl/curlv
         --with-nghttp2="$A" --with-brotli="$A" --with-zstd="$A" --with-libidn2="$A" --with-libpsl="$A" \
         --with-libssh2="$A" \
         --enable-alt-svc --enable-cookies --enable-dict --enable-ftp --enable-file --enable-gopher \
-        --enable-http --enable-imap --enable-ipfs --enable-ipv6 --enable-mqtt --enable-ntlm \
+        --enable-http --enable-imap --enable-ipfs --enable-ipv6 --enable-mqtt \
         --enable-pop3 --enable-proxy --enable-rtsp --enable-smtp --enable-telnet --enable-tftp \
         --enable-websockets --disable-ldap --disable-ldaps \
         --without-libssh --without-gssapi \
