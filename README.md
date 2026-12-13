@@ -1847,13 +1847,15 @@ the CPUs of the servers.
 ## Credits and licenses
 
 - This tree (the ports of the overlay, its tools and workflows, the packages built from it and their
-  tests): [aZsupport.com](https://azsupport.com): lease, setup and administration of FreeBSD and Linux
+  tests): [aZBSD.com](https://azbsd.com): aZBSD, the system based on FreeBSD these packages make up;
+  [aZsupport.com](https://azsupport.com): lease, setup and administration of FreeBSD and Linux
   dedicated web servers since 2004, with monthly managed support (24/7 monitoring, security patching,
   backups) for projects where downtime costs money.
 - The FreeBSD ports framework and the official ports this tree starts from: the FreeBSD ports
   maintainers, BSD-2-Clause.
 - The vulnerability database: the vuxml of FreeBSD, Copyright 2003-2026 Jacques Vidrine and
-  contributors (its licence stays at the top of the file); the changes of aZsupport.com: BSD-2-Clause.
+  contributors (its licence stays at the top of the file); the changes of aZBSD.com and aZsupport.com:
+  BSD-2-Clause.
 - Each program and library: its own licence, in its package (`/usr/local/share/licenses/<package>/`,
   `/usr/local/azbsd/LICENSES/`); FFmpeg with x264: GPL version 2 or later, and nonfree with
   `libfdk_aac` (see `ffmpeg` above).
