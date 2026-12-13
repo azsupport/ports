@@ -57,8 +57,9 @@
 #   Mk/Uses/azgcc.mk), as lang/php74: the core, mod_php84 and the modules but
 #   intl, swoole, openswoole, imagick and gmagick (the base clang).
 # - pkg-message: ours (php.ini, the profiles, php84-fpm), not the notice of the
-#   official port on session.upload_progress: its patch of php.ini-production
-#   and php.ini-development is in the tarball, so php.ini.sample has it too.
+#   official port on session.upload_progress: its patch of php.ini-production and
+#   php.ini-development, a mitigation until the fixed release, is not taken (8.4.28
+#   has the fix: freebsd/patches/8.4/SKIPPED of azsupport/php-src).
 # - post-install: zend_property_hooks.h and zend_lazy_objects.h installed as
 #   the official port does (make install of 8.4.27 installs them already).
 # - Profiles: bin/php84-profile (files/php-profile.in, the template of every
@@ -102,7 +103,7 @@ PHP_VER=	84
 
 # the dated release of the fork: its tag freebsd-8.4-<date>-<commit>; DISTNAME
 # without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
-AZBSD_PHP_RELEASE=	261208-6c4c8ecd
+AZBSD_PHP_RELEASE=	261213-6c4c8ecd
 
 # the files of this port that the ports needing it need not see (tools/build.sh),
 # as in lang/php74: run-time files of the core only (post-install, USE_RC_SUBR,

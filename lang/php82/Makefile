@@ -55,9 +55,9 @@
 #   official port): the fork carries PHP 8.2 (php-src freebsd/targets.conf), as
 #   for 7.4 and 8.1.
 # - pkg-message: ours (php.ini, the profiles, php82-fpm), not the notice of the
-#   official port on session.upload_progress (CVE-2026-115560): its patch of
-#   php.ini-production and php.ini-development is in the tarball
-#   (session.upload_progress.enabled = Off), so php.ini.sample has it too.
+#   official port on session.upload_progress: its patch of php.ini-production and
+#   php.ini-development, a mitigation until the fixed release, is not taken (8.2.36
+#   has the fix: freebsd/patches/8.2/SKIPPED of azsupport/php-src).
 # - Profiles: bin/php82-profile (files/php-profile.in, the template of every
 #   version) and the profiles of the rc.d script php82_fpm, as lang/php74.
 # - The Apache module (PKGNAMEPREFIX mod_): libphp82.so (8.x builds
@@ -99,7 +99,7 @@ PHP_VER=	82
 
 # the dated release of the fork: its tag freebsd-8.2-<date>-<commit>; DISTNAME
 # without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
-AZBSD_PHP_RELEASE=	261208-bbc92cfe
+AZBSD_PHP_RELEASE=	261213-bbc92cfe
 
 # the files of this port that the ports needing it need not see (tools/build.sh),
 # as in lang/php74: run-time files of the core only (post-install, USE_RC_SUBR,

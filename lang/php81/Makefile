@@ -90,7 +90,7 @@ PHP_VER=	81
 
 # the dated release of the fork: its tag freebsd-8.1-<date>-<commit>; DISTNAME
 # without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
-AZBSD_PHP_RELEASE=	261208-8acdc6cb
+AZBSD_PHP_RELEASE=	261213-8acdc6cb
 
 # the files of this port that the ports needing it need not see (tools/build.sh),
 # as in lang/php74: run-time files of the core only (post-install, USE_RC_SUBR,
