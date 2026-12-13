@@ -1,17 +1,17 @@
 #!/bin/sh
-# split-compare.sh - the packages of azsupport of two repositories compared, for the split of
-# the package azsupport into a port a library (aZ, 26.11.2026: every library of azsupport a
+# split-compare.sh - the packages of azbsd of two repositories compared, for the split of
+# the package azbsd into a port a library (aZ, 26.11.2026: every library of azbsd a
 # port of its own; tests T1 and T3 of the plan): the repository before (the files of the
 # release, hard links taken before tools/build.sh) and the one a run made. The packages of
-# azsupport: those of the origins azsupport/* and x11-fonts/fontconfig (in the repository
-# before the split: the one package azsupport with every library, its static tree and its
-# shared one in /usr/local/azsupport).
-#   - the shared tree (/usr/local/azsupport but static/; fontconfig in /usr/local since the
+# azbsd: those of the origins azbsd/* and x11-fonts/fontconfig (in the repository
+# before the split: the one package azbsd with every library, its static tree and its
+# shared one in /usr/local/azbsd).
+#   - the shared tree (/usr/local/azbsd but static/; fontconfig in /usr/local since the
 #     split, its files taken by their paths under it, libdata/pkgconfig as lib/pkgconfig):
 #     the same files in the packages after as before (but the manifests of
-#     share/azsupport/interface, the VERSIONS of share/doc and the licences of LICENSES/,
+#     share/azbsd/interface, the VERSIONS of share/doc and the licences of LICENSES/,
 #     which the split writes again, and bin/pkg-config, which is no package since (aZ,
-#     26.11.2026: Mk/azsupport-pkg-config.mk writes it into the work of a port): said); each
+#     26.11.2026: Mk/azbsd-pkg-config.mk writes it into the work of a port): said); each
 #     header (include/) and .pc file the same SHA-256, each *-config script the same but the
 #     directories of its build (APR_SOURCE_DIR= and the like: the work of the machine that
 #     built it); each shared library the same SONAME and exported symbols (nm -D
@@ -23,9 +23,9 @@
 #     into /usr/local, the differences are said, not failed;
 #   - the SBOM of each package (share/sbom/pc/<package>.pc of the ports framework: its
 #     version, origin, dependencies) is a file of that package: new after for each library
-#     port, another for azsupport (said);
-#   - the static tree (/usr/local/azsupport/static): the same files (but its manifests in
-#     static/share/azsupport/interface and its licences in static/LICENSES, new there), the
+#     port, another for azbsd (said);
+#   - the static tree (/usr/local/azbsd/static): the same files (but its manifests in
+#     static/share/azbsd/interface and its licences in static/LICENSES, new there), the
 #     same SHA-256 for every file but the archives and the programs, each archive the same
 #     members (ar t) and defined global symbols (nm -g --defined-only), each program (the
 #     tools of ICU in static/sbin) the same NEEDED, RUNPATH and dynamic symbols (its bytes
@@ -40,22 +40,22 @@
 #
 # Usage (FreeBSD; pkg, tar, readelf, nm, ar, sha256 of the base system):
 #   sh tools/split-compare.sh <repository before> <repository after>
-# Environment: AZSUPPORT_PREFIX (default /usr/local/azsupport), AZSUPPORT_STATIC (default
-#   AZSUPPORT_PREFIX/static), SPLIT_WORK (the work directory, default a temporary one; the
-#   packages of azsupport of both repositories are unpacked there), SPLIT_QUEUE (a file
+# Environment: AZBSD_PREFIX (default /usr/local/azbsd), AZBSD_STATIC (default
+#   AZBSD_PREFIX/static), SPLIT_WORK (the work directory, default a temporary one; the
+#   packages of azbsd of both repositories are unpacked there), SPLIT_QUEUE (a file
 #   with the origins of the queue of the run, one a line: results/queue.txt of
 #   tools/build.sh; without it every package after is taken).
 # Output: a line a check, "OK ...", "FAIL ..." or "INFO ...", then "result: OK" or
 #   "result: FAIL (<n> checks failed)".
 # Exit status: 0 no FAIL, 1 a FAIL, 2 usage or a repository that could not be read.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 [ $# -eq 2 ] || { echo "usage: sh tools/split-compare.sh <repository before> <repository after>" >&2; exit 2; }
 old="$(cd "$1" 2> /dev/null && pwd)" || { echo "split-compare: no directory $1" >&2; exit 2; }
 new="$(cd "$2" 2> /dev/null && pwd)" || { echo "split-compare: no directory $2" >&2; exit 2; }
-pre="${AZSUPPORT_PREFIX:-/usr/local/azsupport}"; pre="${pre%/}"
-spre="${AZSUPPORT_STATIC:-$pre/static}"; spre="${spre%/}"
+pre="${AZBSD_PREFIX:-/usr/local/azbsd}"; pre="${pre%/}"
+spre="${AZBSD_STATIC:-$pre/static}"; spre="${spre%/}"
 srel="${spre#"$pre"/}"
 lb=/usr/local
 if [ -n "${SPLIT_WORK:-}" ]; then
@@ -104,8 +104,8 @@ for side in old new; do
 done
 info "packages: $(grep -c . "$w/old.pkgs") before ($old), $(grep -c . "$w/new.pkgs") after ($new)"
 
-# the packages of azsupport of each side, unpacked into $w/<side>/root, and their files:
-# "<key> <origin> <path>" ($w/<side>.files), the key the path relative to AZSUPPORT_PREFIX (that
+# the packages of azbsd of each side, unpacked into $w/<side>/root, and their files:
+# "<key> <origin> <path>" ($w/<side>.files), the key the path relative to AZBSD_PREFIX (that
 # of fontconfig relative to /usr/local, libdata/pkgconfig as lib/pkgconfig; a path elsewhere
 # as itself)
 for side in old new; do
@@ -113,7 +113,7 @@ for side in old new; do
     mkdir -p "$w/$side/root"
     : > "$w/$side.files"
     while read -r o n f; do
-        case "$o" in azsupport/*|x11-fonts/fontconfig) ;; *) continue ;; esac
+        case "$o" in azbsd/*|x11-fonts/fontconfig) ;; *) continue ;; esac
         if ! tar -xf "$d/$f" -C "$w/$side/root" 2> "$w/tar.err"; then
             fail "unpack: $f of $d: $(head -n 1 "$w/tar.err")"
             continue
@@ -128,10 +128,10 @@ for side in old new; do
     LC_ALL=C sort -k 1,1 "$w/$side.files" -o "$w/$side.files"
     awk '{ print $1 }' "$w/$side.files" | uniq -d > "$w/$side.dup"
     if [ -s "$w/$side.dup" ]; then
-        fail "files ($side): $(grep -c . "$w/$side.dup") paths in two packages of azsupport: $(head -n 10 "$w/$side.dup" | tr '\n' ' ')"
+        fail "files ($side): $(grep -c . "$w/$side.dup") paths in two packages of azbsd: $(head -n 10 "$w/$side.dup" | tr '\n' ' ')"
     fi
 done
-info "the packages of azsupport: before $(awk '{ print $2 }' "$w/old.files" | LC_ALL=C sort -u | tr '\n' ' ')($(grep -c . "$w/old.files") files); after $(awk '{ print $2 }' "$w/new.files" | LC_ALL=C sort -u | grep -c .) origins ($(grep -c . "$w/new.files") files)"
+info "the packages of azbsd: before $(awk '{ print $2 }' "$w/old.files" | LC_ALL=C sort -u | tr '\n' ' ')($(grep -c . "$w/old.files") files); after $(awk '{ print $2 }' "$w/new.files" | LC_ALL=C sort -u | grep -c .) origins ($(grep -c . "$w/new.files") files)"
 
 # the static tree and the rest, each sorted by its key
 for side in old new; do
@@ -146,13 +146,13 @@ twocol() {
 # manifests, the lists of versions and the licences, which the split writes again; the
 # pkg-config of the shared tree, no package since (aZ, 26.11.2026); the SBOM of a package (the
 # ports framework writes share/sbom/pc/<package>.pc into each: a new one for each library
-# port, another for azsupport, whose version and files changed)
+# port, another for azbsd, whose version and files changed)
 expected() {
     case "$1:$2" in
-        shared:share/azsupport/interface/*|shared:share/doc/azsupport/*|shared:share/doc/azsupport-*/*|shared:LICENSES/*) return 0 ;;
+        shared:share/azbsd/interface/*|shared:share/doc/azbsd/*|shared:share/doc/azbsd-*/*|shared:LICENSES/*) return 0 ;;
         shared:bin/pkg-config) return 0 ;;
         shared:"$lb"/share/sbom/pc/*.pc) return 0 ;;
-        static:"$srel"/share/azsupport/interface/*|static:"$srel"/LICENSES/*) return 0 ;;
+        static:"$srel"/share/azbsd/interface/*|static:"$srel"/LICENSES/*) return 0 ;;
     esac
     return 1
 }
@@ -186,7 +186,7 @@ done
 
 # elf_dyn <file>: the dynamic section of an ELF file, sorted: "soname <name>", "needed <library>",
 # "runpath <directories>" and "rpath <directories>" with each directory once, in its order (a
-# repeated one finds nothing more: libtool of the one tree of before wrote /usr/local/azsupport/lib
+# repeated one finds nothing more: libtool of the one tree of before wrote /usr/local/azbsd/lib
 # three times into some)
 elf_dyn() {
     readelf -d "$1" 2> /dev/null | sed -n -e 's/.*[Ll]ibrary soname: \[\(.*\)\].*/soname \1/p' \
@@ -357,7 +357,7 @@ fi
 nr=0
 : > "$w/shlibs.bad"
 LC_ALL=C join -j 1 "$w/old.pkgs" "$w/new.pkgs" 2> /dev/null | while read -r o on of nn nf2; do
-    case "$o" in azsupport/*|x11-fonts/fontconfig) continue ;; esac
+    case "$o" in azbsd/*|x11-fonts/fontconfig) continue ;; esac
     # the same file (a hard link of the repository before, a package kept): not built again
     if [ "$of" = "$nf2" ] && { [ "$old/$of" -ef "$new/$nf2" ] || [ "$(hfile "$old/$of")" = "$(hfile "$new/$nf2")" ]; }; then continue; fi
     echo "$o $of $nf2"

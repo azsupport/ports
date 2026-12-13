@@ -1,10 +1,10 @@
 #!/bin/sh
-# release-snapshot.sh - the repository of pkg of a release of build.yml (azsupport-fbsd15-amd64v3,
-# azsupport-fbsd15-amd64v2; azsupport-fbsd15-amd64-v3 and -v2 before 07.12.2026) kept also as a
+# release-snapshot.sh - the repository of pkg of a release of build.yml (azbsd-15-amd64v3,
+# azbsd-15-amd64v2; azsupport-fbsd15-amd64-v3 and -v2 before 07.12.2026) kept also as a
 # release of its own for each publish, one that never
 # changes: <tag>-<YYMMDDHHMM> (UTC; those made before 07.12.2026, when the dates in names
 # took a year of two digits: <tag>-<YYYYMMDD>-<HHMM>) with the catalog and every package of that
-# repository, so that a server goes back to it by the url of its repository azsupport, as a
+# repository, so that a server goes back to it by the url of its repository azbsd, as a
 # publish takes from the release the packages its repository has no more (aZ, 18.11.2026:
 # «может 31 последних версий будем хранить?», «чуть что я бы переключал индекс
 # репозитория на старее версию»). The old packages cannot stay in the release itself:
@@ -46,11 +46,11 @@
 # has no such header), else 1, 2, 4, 8, then 15 minutes
 # (docs.github.com, "Rate limits for the REST API"). The files go up one by one, a pause of
 # 15 s after each 20, as the publish takes them (778 packages without a limit, run
-# 47887230414). The waits end at a deadline: AZSUPPORT_SNAPSHOT_WAIT seconds from the start
+# 47887230414). The waits end at a deadline: AZBSD_SNAPSHOT_WAIT seconds from the start
 # (7200 by default: a reset of the limit of the hour and the 783 files of a repository one by
-# one), never later than the end of the job (AZSUPPORT_JOB_START, the start of the job of
+# one), never later than the end of the job (AZBSD_JOB_START, the start of the job of
 # build.yml and build-jail.yml; their timeout-minutes, 350 on a runner of GitHub, 1380 on
-# ours, or AZSUPPORT_JOB_MINUTES) less an hour for before (the publish after it) and 20
+# ours, or AZBSD_JOB_MINUTES) less an hour for before (the publish after it) and 20
 # minutes for after (the steps after it).
 #
 # A snapshot incomplete at the deadline is an error of the run, not a warning: "::error"
@@ -62,17 +62,17 @@
 # drafts kept, publish=failure in the report, a publish again).
 #
 # Environment: GH_TOKEN and GITHUB_REPOSITORY (gh); GITHUB_SERVER_URL, GITHUB_RUN_ID and
-# GITHUB_SHA for the notes of a snapshot; AZSUPPORT_SNAPSHOT_WAIT, AZSUPPORT_JOB_START,
-# AZSUPPORT_JOB_MINUTES and RUNNER_ENVIRONMENT for the deadline; GITHUB_STEP_SUMMARY and
+# GITHUB_SHA for the notes of a snapshot; AZBSD_SNAPSHOT_WAIT, AZBSD_JOB_START,
+# AZBSD_JOB_MINUTES and RUNNER_ENVIRONMENT for the deadline; GITHUB_STEP_SUMMARY and
 # GITHUB_WORKSPACE for the error.
 # A snapshot is made at the head of main, as the release (build.yml: the token of a run
 # may not make a ref whose files of .github/workflows differ from those of main), and it
 # is never the latest release of the repository. A server goes back to one with its url
-# in /usr/local/etc/pkg/repos/azsupport.conf (README.md, "A server and the repository azsupport").
+# in /usr/local/etc/pkg/repos/azbsd.conf (README.md, "A server and the repository azbsd").
 # Exit status: 0 done, or nothing to do; 1 failed (before: then nothing is to be
 # published, the release as it is would be lost; after: the snapshot lacks files; check:
 # the release has no snapshot with every file); 2 a wrong call.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 usage() {
@@ -97,15 +97,15 @@ first5() { head -n 5 "$1" | tr '\n' ' ' | sed 's/ $//'; }
 deadline=$(($(date +%s) + 7200))
 _late=0
 deadline_set() {
-    _wait="${AZSUPPORT_SNAPSHOT_WAIT:-7200}"
+    _wait="${AZBSD_SNAPSHOT_WAIT:-7200}"
     num "$_wait" || _wait=7200
     deadline=$(($(date +%s) + _wait))
-    num "${AZSUPPORT_JOB_START:-}" || return 0
-    _jm="${AZSUPPORT_JOB_MINUTES:-}"
+    num "${AZBSD_JOB_START:-}" || return 0
+    _jm="${AZBSD_JOB_MINUTES:-}"
     if ! num "$_jm"; then
         if [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ]; then _jm=350; else _jm=1380; fi
     fi
-    _end=$((AZSUPPORT_JOB_START + _jm * 60 - $1))
+    _end=$((AZBSD_JOB_START + _jm * 60 - $1))
     [ "$_end" -ge "$deadline" ] || deadline="$_end"
 }
 
@@ -202,7 +202,8 @@ gh_req() {
 snapshots() {
     : > "$w/snaps"
     # those of the old name of the release too (azsupport-fbsd15-amd64-v3 of azsupport-fbsd15-amd64v3,
-    # the names before 07.12.2026), in one list by their time
+    # the names before 07.12.2026), in one list by their time; the snapshots of azsupport-fbsd15-amd64v<N>
+    # (07.12-13.12.2026) are not those of azbsd-15-amd64v<N>: they stay as they are
     case "$1" in *-amd64v[0-9]*) _o="${1%v*}-v${1##*v}" ;; *) _o="$1" ;; esac
     _p=1
     while [ "$_p" -le 200 ]; do
@@ -310,7 +311,7 @@ put() {
         fi
     elif [ "$_http" = 404 ]; then
         if ! gh_req "repos/$repo/releases" --method POST -f "tag_name=$2" -f "name=$2" -f target_commitish=main \
-            -f make_latest=false -f "body=$(printf '%s\n\n%s' "$3" '© [aZsupport.com](https://azsupport.com)')" > /dev/null; then
+            -f make_latest=false -f "body=$(printf '%s\n\n%s' "$3" '© [aZBSD.com](https://azbsd.com), [aZsupport.com](https://azsupport.com)')" > /dev/null; then
             say "$2 was not made: HTTP $_http, $(cat "$w/r.msg")"
             rel "$2" snap || return 1
         fi
@@ -360,7 +361,7 @@ put() {
 
 # the rest of the notes of a snapshot: how a server takes it
 howto() {
-    echo "A server goes back to it with url \"$server/$repo/releases/download/$1\" in /usr/local/etc/pkg/repos/azsupport.conf, then pkg update -f -r azsupport and pkg upgrade -f -r azsupport (the packages of azsupport as they were in it); back to the release with its url again, pkg update -f -r azsupport, pkg upgrade -r azsupport (README.md, A server and the repository azsupport)."
+    echo "A server goes back to it with url \"$server/$repo/releases/download/$1\" in /usr/local/etc/pkg/repos/azbsd.conf, then pkg update -f -r azbsd and pkg upgrade -f -r azbsd (the packages of azbsd as they were in it); back to the release with its url again, pkg update -f -r azbsd, pkg upgrade -r azbsd (README.md, A server and the repository azbsd)."
 }
 
 # target <tag>: the release <tag> as it is ($w/cur.have; _cat and _ct its catalog and the

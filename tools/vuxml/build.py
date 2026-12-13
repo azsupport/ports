@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 """build.py - the vulnerability database (vuln.xml) of the packages of azsupport/ports for
 pkg-audit(8): the vuxml of FreeBSD as it is, but for these entries of our packages.
 
@@ -1176,7 +1176,7 @@ class Builder:
         j = out.find("-->", i) + 3 if i >= 0 else -1
         if i < 0 or j < 3:
             raise SystemExit("build.py: no comment of the copyright in the vuxml")
-        head = ("\n<!--\nThe vuxml of FreeBSD (%s) as aZsupport.com (https://azsupport.com) publishes it for the\n"
+        head = ("\n<!--\nThe vuxml of FreeBSD (%s) as aZBSD.com (https://azbsd.com), aZsupport.com (https://azsupport.com) publishes it for the\n"
                 "packages of azsupport/ports (https://github.com/azsupport/ports, tools/vuxml/build.py): the entries\n"
                 "of FreeBSD as they are, but for %d packages of %d entries changed or added here, each with a\n"
                 "comment \"aZsupport.com: ...\" beside it: translated (a package whose version format changed: both\n"

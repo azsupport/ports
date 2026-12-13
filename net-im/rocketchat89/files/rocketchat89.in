@@ -22,7 +22,7 @@
 # rocketchat89_user (str):    the user it runs as (default %%USERS%%)
 # rocketchat89_group (str):   its group (default %%GROUPS%%)
 # rocketchat89_log (path):    its output (default /var/log/rocketchat89.log)
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 . /etc/rc.subr
 

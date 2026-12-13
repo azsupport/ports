@@ -1,4 +1,4 @@
-# From openSUSE (openssl-3 of Tumbleweed 3.5.3-11.2, openssl-NULL-pointer-dereference-in-ocsp_find_signer_sk.patch). Distributed by aZsupport.com, https://azsupport.com
+# From openSUSE (openssl-3 of Tumbleweed 3.5.3-11.2, openssl-NULL-pointer-dereference-in-ocsp_find_signer_sk.patch). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 ocsp_find_signer_sk(): no key hash in a ResponderID of the kind byKey is no signer found,
 not a NULL pointer read (CVE-2026-31791 in the head of their patch, a report of CERT Polska;
 no record of it in the CVE List on 12.12.2026). Upstream has no such check (openssl-3.5.10,

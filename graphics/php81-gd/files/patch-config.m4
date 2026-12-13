@@ -1,7 +1,7 @@
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 XPM only with --with-xpm: libgd has gdImageCreateFromXpm also when it is built
 without libXpm (it fails then; 8.2 and later check that it works), and the libgd
-of azsupport has no XPM (aZ 11.11.2026): no imagecreatefromxpm() that cannot work, and
+of azbsd has no XPM (aZ 11.11.2026): no imagecreatefromxpm() that cannot work, and
 gd_info() does not claim XPM support.
 
 --- config.m4.orig

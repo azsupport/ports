@@ -4,8 +4,8 @@
 # in the place of the official one): bin/gm with only the formats of
 # graphics/GraphicsMagick/files/graphicsmagick.conf (see the head of that file
 # for which, why, and how the coders not registered take the place of a policy),
-# linking its shared libraries and those of azsupport, /usr/local/azsupport/lib
-# (installed first: the packages azsupport-<name> of their ports), with that run path: our
+# linking its shared libraries and those of azbsd, /usr/local/azbsd/lib
+# (installed first: the packages azbsd-<name> of their ports), with that run path: our
 # ports link each other's shared libraries (aZ, 10.11.2026). Written after
 # tools/imagemagick-build.sh (08.11.2026), which builds ImageMagick 7 the same way.
 #
@@ -13,43 +13,43 @@
 # do-build):
 #   sh tools/graphicsmagick-build.sh --tools    install the build tools (pkg)
 #   sh tools/graphicsmagick-build.sh --fetch    fetch the distfiles of the official
-#                                               port into AZSUPPORT_DISTDIR (its make fetch)
+#                                               port into AZBSD_DISTDIR (its make fetch)
 #   sh tools/graphicsmagick-build.sh            build GraphicsMagick
 #
 # As tools/imagemagick-build.sh: the ports framework fetches the distfiles of the
-# official port at the ports commit of azsupport/azsupport/files/deps.conf (the official tree
+# official port at the ports commit of azbsd/azbsd/files/deps.conf (the official tree
 # PORTSDIR, at that commit), checks them against its distinfo, extracts them and
 # applies the port's patches (make patch, with the libtool and autotools fixes of
 # its configure stage); then this script narrows the coders (the module lines of
 # the conf: the table of magick/static.c; the lowest coder class "primary",
 # magick/magick.c) and applies files/graphicsmagick-*.patch, if any. A copy of
 # that source is taken for the shared build. The static build, for a static
-# gmagick of PHP built on a server (--with-gmagick=AZSUPPORT_PREFIX/static): configure
+# gmagick of PHP built on a server (--with-gmagick=AZBSD_PREFIX/static): configure
 # with the prefix /usr/local and the configure lines of the conf,
-# --disable-shared --enable-static, against AZSUPPORT_PREFIX/static (AZSUPPORT_PREFIX: default
-# /usr/local/azsupport), installed into a stage directory first; kept: the static
-# libraries, headers and .pc files in the static tree AZSUPPORT_PREFIX/static
+# --disable-shared --enable-static, against AZBSD_PREFIX/static (AZBSD_PREFIX: default
+# /usr/local/azbsd), installed into a stage directory first; kept: the static
+# libraries, headers and .pc files in the static tree AZBSD_PREFIX/static
 # (lib/libGraphicsMagick.a, lib/libGraphicsMagickWand.a, include/GraphicsMagick,
 # lib/pkgconfig), with bin/GraphicsMagick-config and bin/GraphicsMagickWand-config
 # printing the static link line, and the configuration they read,
 # /usr/local/lib/GraphicsMagick/ (type*.mgk, and the delegates.mgk of files/: no
 # delegate); not its gm. Then the package: the copy of the source with the same
 # options, --enable-shared --disable-static, against the shared libraries of
-# AZSUPPORT_PREFIX (run path AZSUPPORT_PREFIX/lib) and the base system, nothing of the static
+# AZBSD_PREFIX (run path AZBSD_PREFIX/lib) and the base system, nothing of the static
 # tree; the prefix stays /usr/local (the library reads share/GraphicsMagick of the
-# package), the libdir is AZSUPPORT_PREFIX/lib (so it reads
-# AZSUPPORT_PREFIX/lib/GraphicsMagick/config, with the same delegates.mgk). Into the stage
-# of the package (AZSUPPORT_STAGEDIR, default AZSUPPORT_WORK/stage/GraphicsMagick): bin/gm (PIE,
+# package), the libdir is AZBSD_PREFIX/lib (so it reads
+# AZBSD_PREFIX/lib/GraphicsMagick/config, with the same delegates.mgk). Into the stage
+# of the package (AZBSD_STAGEDIR, default AZBSD_WORK/stage/GraphicsMagick): bin/gm (PIE,
 # RELRO, BIND_NOW, stripped, linking the shared libraries), share/GraphicsMagick/
 # (colors.mgk, log.mgk, modules.mgk), share/licenses/GraphicsMagick/,
-# share/doc/GraphicsMagick/VERSIONS of /usr/local, and in AZSUPPORT_PREFIX
+# share/doc/GraphicsMagick/VERSIONS of /usr/local, and in AZBSD_PREFIX
 # lib/libGraphicsMagick.so*, lib/libGraphicsMagickWand.so*, lib/GraphicsMagick/,
 # lib/pkgconfig/GraphicsMagick.pc and GraphicsMagickWand.pc, include/GraphicsMagick,
-# bin/GraphicsMagick-config and bin/GraphicsMagickWand-config (--prefix AZSUPPORT_PREFIX,
+# bin/GraphicsMagick-config and bin/GraphicsMagickWand-config (--prefix AZBSD_PREFIX,
 # the link line with the run path), for gmagick of the PHP packages
-# (--with-gmagick=AZSUPPORT_PREFIX), which links the same libraries. No Magick++, no
-# manual pages. The work directory is AZSUPPORT_WORK/graphicsmagick (default
-# /var/tmp/azsupport-work/graphicsmagick). Results go to AZSUPPORT_RESULTS (default
+# (--with-gmagick=AZBSD_PREFIX), which links the same libraries. No Magick++, no
+# manual pages. The work directory is AZBSD_WORK/graphicsmagick (default
+# /var/tmp/azbsd-work/graphicsmagick). Results go to AZBSD_RESULTS (default
 # graphicsmagick-results/ of the current directory: summary.txt, the log,
 # VERSIONS, formats.txt, bins.txt, shared.txt); the summary is printed at the end.
 # tools/graphicsmagick-test.sh tests it, once installed.
@@ -57,12 +57,12 @@
 # Compiler flags as for the libraries and ImageMagick: CPUTYPE and CFLAGS of
 # /etc/make.conf with the protections of tools/make.conf.in (-fstack-protector-strong,
 # -fstack-clash-protection, -D_FORTIFY_SOURCE=2), -fno-strict-aliasing and -fPIC;
-# AZSUPPORT_CPUTYPE and AZSUPPORT_CFLAGS win over make.conf (MAKE_CONF, default
+# AZBSD_CPUTYPE and AZBSD_CFLAGS win over make.conf (MAKE_CONF, default
 # /etc/make.conf); without either: x86-64-v3 and -O3 -pipe.
 #
 # Exit status: 0 built and checked, 1 the build or a check failed, the libraries
 # are not there, or this CPU cannot run the level, 2 usage.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 # A build as from a shell. The make of the port that runs this script leaves its
@@ -73,19 +73,19 @@ set -u
 # was built (ld: undefined symbol ff_bwdif_init_x86 ..., 08.11.2026).
 unset MAKEFLAGS MFLAGS MAKELEVEL __MKLVL__
 tools="$(cd "$(dirname "$0")" && pwd)"
-conf="${AZSUPPORT_GM_CONF:-$tools/../graphics/GraphicsMagick/files/graphicsmagick.conf}"
+conf="${AZBSD_GM_CONF:-$tools/../graphics/GraphicsMagick/files/graphicsmagick.conf}"
 files="$(dirname "$conf")"
-deps_conf="${AZSUPPORT_DEPS_CONF:-$tools/../azsupport/azsupport/files/deps.conf}"
-A="${AZSUPPORT_PREFIX:-/usr/local/azsupport}"
+deps_conf="${AZBSD_DEPS_CONF:-$tools/../azbsd/azbsd/files/deps.conf}"
+A="${AZBSD_PREFIX:-/usr/local/azbsd}"
 # the static tree (gm and the static libraries); the shared libraries are those of $A
 S="$A/static"
 I=/usr/local
-work="${AZSUPPORT_WORK:-/var/tmp/azsupport-work}/graphicsmagick"
-root="${AZSUPPORT_STAGEDIR:-${AZSUPPORT_WORK:-/var/tmp/azsupport-work}/stage/GraphicsMagick}"
-res="${AZSUPPORT_RESULTS:-$(pwd)/graphicsmagick-results}"
+work="${AZBSD_WORK:-/var/tmp/azbsd-work}/graphicsmagick"
+root="${AZBSD_STAGEDIR:-${AZBSD_WORK:-/var/tmp/azbsd-work}/stage/GraphicsMagick}"
+res="${AZBSD_RESULTS:-$(pwd)/graphicsmagick-results}"
 ports="${PORTSDIR:-/usr/ports}"
-distdir="${AZSUPPORT_DISTDIR:-$work/distfiles}"
-takedist="${AZSUPPORT_TAKE_DISTFILES:-$(pwd)/distfiles}"
+distdir="${AZBSD_DISTDIR:-$work/distfiles}"
+takedist="${AZBSD_TAKE_DISTFILES:-$(pwd)/distfiles}"
 ncpu="$(sysctl -n hw.ncpu 2>/dev/null || echo 2)"
 major="$(uname -r | cut -d. -f1)"
 
@@ -97,8 +97,8 @@ if [ "${1:-}" = "--tools" ]; then
     for t in $pkgs; do pkg info -e "$t" || echo "graphicsmagick-build: package $t is not installed"; done
     exit $rc
 fi
-[ -f "$conf" ] || { echo "graphicsmagick-build: no $conf (AZSUPPORT_GM_CONF: graphicsmagick.conf of graphics/GraphicsMagick/files)" >&2; exit 2; }
-[ -f "$deps_conf" ] || { echo "graphicsmagick-build: no $deps_conf (AZSUPPORT_DEPS_CONF: deps.conf of the port azsupport/azsupport)" >&2; exit 2; }
+[ -f "$conf" ] || { echo "graphicsmagick-build: no $conf (AZBSD_GM_CONF: graphicsmagick.conf of graphics/GraphicsMagick/files)" >&2; exit 2; }
+[ -f "$deps_conf" ] || { echo "graphicsmagick-build: no $deps_conf (AZBSD_DEPS_CONF: deps.conf of the port azbsd/azbsd)" >&2; exit 2; }
 
 say() { printf '[graphicsmagick-build %s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
 
@@ -113,14 +113,14 @@ mc_get() {
     ' "$mk_conf"
 }
 
-cputype="${AZSUPPORT_CPUTYPE:-$(mc_get CPUTYPE)}"
+cputype="${AZBSD_CPUTYPE:-$(mc_get CPUTYPE)}"
 cputype="${cputype:-x86-64-v3}"
-opt="${AZSUPPORT_CFLAGS:-$(mc_get CFLAGS)}"
+opt="${AZBSD_CFLAGS:-$(mc_get CFLAGS)}"
 # shellcheck disable=SC2086
 opt="$(printf '%s\n' ${opt:--O3 -pipe} | grep -v -e '^-march=' -e '^-fPIC$' | tr '\n' ' ' | sed 's/ *$//')"
-# the compiler of the port (Mk/bsd.overlay.mk: clang of devel/llvm<N>, AZSUPPORT_TOOLCHAIN_ENV),
+# the compiler of the port (Mk/bsd.overlay.mk: clang of devel/llvm<N>, AZBSD_TOOLCHAIN_ENV),
 # the cc of the base system without it
-export CC="${AZSUPPORT_CC:-cc}" CXX="${AZSUPPORT_CXX:-c++}"
+export CC="${AZBSD_CC:-cc}" CXX="${AZBSD_CXX:-c++}"
 export CFLAGS="$opt -march=$cputype -fstack-protector-strong -fstack-clash-protection -fno-delete-null-pointer-checks -Wformat -Wformat-security -D_FORTIFY_SOURCE=2 -fno-strict-aliasing -fPIC"
 export CXXFLAGS="$CFLAGS"
 export CPPFLAGS="-I$S/include"
@@ -134,8 +134,8 @@ export PKG_CONFIG="$work/bin/pkg-config"
 export PKG_CONFIG_LIBDIR="$S/lib/pkgconfig:/usr/libdata/pkgconfig"
 unset PKG_CONFIG_PATH
 export PATH="$work/bin:$PATH"
-# the libraries GraphicsMagick builds with, by their .pc names (as in the trees of azsupport);
-# pc_lib <.pc name>: its library, the port azsupport/<library> of the shared one
+# the libraries GraphicsMagick builds with, by their .pc names (as in the trees of azbsd);
+# pc_lib <.pc name>: its library, the port azbsd/<library> of the shared one
 pcs="libjpeg libpng16 libwebp libheif freetype2 lcms2"
 pc_lib() { case "$1" in libjpeg) echo mozjpeg ;; libpng16) echo png ;; libwebp) echo webp ;; *) echo "$1" ;; esac; }
 
@@ -147,7 +147,7 @@ take_of() { awk -v n="$1" '$1 == "take" && $2 == n { print $3, $4, $5, $6 }' "$c
 conf_opts() { awk -v k="$1" '$1 == k { for (i = 2; i <= NF; i++) print $i }' "$conf"; }
 
 # The official tree PORTSDIR has to be at the commit of deps.conf (as in
-# azsupport-build.sh); it is only read here, never changed.
+# azbsd-build.sh); it is only read here, never changed.
 ports_check() {
     [ -f "$ports/Mk/bsd.port.mk" ] || { echo "graphicsmagick-build: no ports tree in $ports (PORTSDIR)" >&2; return 1; }
     h="$(git -C "$ports" rev-parse HEAD 2>/dev/null)"
@@ -176,7 +176,7 @@ fix_guess() {
 }
 
 # pc_add <file.pc> <Libs|Libs.private> <-lname>...: add to that line of a .pc file the
-# libraries it does not name yet (as in azsupport-build.sh)
+# libraries it does not name yet (as in azbsd-build.sh)
 pc_add() {
     pc="$1"; field="$2"; shift 2
     [ -f "$pc" ] || return 0
@@ -284,7 +284,7 @@ b_gm_shared() {
     rm -rf "$sst"
     for pc in $pcs; do
         [ -f "$A/lib/pkgconfig/$pc.pc" ] ||
-            { echo "== shared: no $A/lib/pkgconfig/$pc.pc of the shared libraries: install the package azsupport-$(pc_lib "$pc") first"; return 1; }
+            { echo "== shared: no $A/lib/pkgconfig/$pc.pc of the shared libraries: install the package azbsd-$(pc_lib "$pc") first"; return 1; }
     done
     echo "== shared libraries and gm: configure, gmake and gmake install-strip in $1"
     (
@@ -469,7 +469,7 @@ build_one() {
         # shellcheck disable=SC2086
         pmake "$port" $targs patch || { echo "make patch failed"; exit 1; }
         # what the configure stage of the framework fixes in the sources before
-        # configure, which make patch does not do (as in azsupport-build.sh): FreeBSD 1x
+        # configure, which make patch does not do (as in azbsd-build.sh): FreeBSD 1x
         # taken for 1.x by old autotools, and the libtool fixes of USES=libtool
         for fx in run-autotools-fixup patch-libtool; do
             # shellcheck disable=SC2086
@@ -506,7 +506,7 @@ build_one() {
 }
 
 # The program: PIE, RELRO, BIND_NOW, the run path $A/lib, libraries of $A/lib (its
-# own in the stage, those of azsupport) and of the base system only; its formats (gm
+# own in the stage, those of azbsd) and of the base system only; its formats (gm
 # convert -list format) only those of the format lines, with the main ones.
 check_bins() {
     f="$root$I/bin/gm"; sl="$root$A/lib"
@@ -606,7 +606,7 @@ manifest() {
     {
         echo "GraphicsMagick for FreeBSD $major (amd64, $cputype), built $(date '+%Y-%m-%d %H:%M %Z') on $(uname -sr)"
         echo "freebsd-ports $ports_commit; CFLAGS: $CFLAGS"
-        echo "libraries: the shared ones of $A/lib (a package azsupport-<name> each, with that run path): mozjpeg, libpng, libwebp,"
+        echo "libraries: the shared ones of $A/lib (a package azbsd-<name> each, with that run path): mozjpeg, libpng, libwebp,"
         echo "libheif (libde265, dav1d), FreeType, lcms2; the static libraries against the static ones of $S"
         echo
         while read -r n pkgname port; do
@@ -657,7 +657,7 @@ manifest() {
 
 mkdir -p "$res" "$work"
 [ -n "$gm_name" ] && [ -n "$gm_port" ] || { echo "graphicsmagick-build: no gm line in $conf" >&2; exit 2; }
-# --fetch: the distfiles of the official port, by its own make fetch into AZSUPPORT_DISTDIR
+# --fetch: the distfiles of the official port, by its own make fetch into AZBSD_DISTDIR
 # (the post-fetch of our port), so that the build needs no network
 if [ "${1:-}" = "--fetch" ]; then
     ports_check || exit 1
@@ -698,8 +698,8 @@ if [ ! -s "$work/cpu-need" ] || [ -n "$lacks" ]; then
 fi
 for pc in $pcs; do
     if [ ! -f "$S/lib/pkgconfig/$pc.pc" ]; then
-        printf '%-16s FAIL  no %s of the static libraries in %s/lib/pkgconfig: install the package azsupport first (azsupport/azsupport)\n' libs "$pc" "$S" >> "$res/summary.txt"
-        echo "graphicsmagick-build: no $S/lib/pkgconfig/$pc.pc; install the package azsupport first (the port azsupport/azsupport)" >&2
+        printf '%-16s FAIL  no %s of the static libraries in %s/lib/pkgconfig: install the package azbsd first (azbsd/azbsd)\n' libs "$pc" "$S" >> "$res/summary.txt"
+        echo "graphicsmagick-build: no $S/lib/pkgconfig/$pc.pc; install the package azbsd first (the port azbsd/azbsd)" >&2
         report
         exit 1
     fi

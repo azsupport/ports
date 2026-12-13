@@ -8,7 +8,7 @@
 # line 14 has of its own: cctz cf11f75, nlohmann/json 3.10.5 and the API of columnar
 # c27-s18-k9 of its sources (COLUMNAR_LOCATOR; its libraries:
 # textproc/manticore14-columnar), the distinfo and pkg-descr.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 DISTVERSION=	14.7.6
 PKGNAMESUFFIX=	14

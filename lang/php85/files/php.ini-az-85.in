@@ -1,4 +1,4 @@
-@comment The defaults of azsupport for PHP 8.5, appended to the php.ini-production of
+@comment The defaults of azbsd for PHP 8.5, appended to the php.ini-production of
 @comment the tarball to make etc/php85/php.ini.sample (@sample: pkg copies it
 @comment to php.ini and keeps a changed php.ini), as for 7.4 (the head of
 @comment lang/php74/files/php.ini-az-74.in). The block of 8.4
@@ -12,8 +12,8 @@
 @comment below are read as before. Lines that begin with @comment are not in
 @comment the file (SUB_FILES drops them).
 
-; --- azsupport: defaults of PHP 8.5, on top of php.ini-production above ---
-; Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+; --- azbsd: defaults of PHP 8.5, on top of php.ini-production above ---
+; Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 [PHP]
 expose_php = Off
 short_open_tag = On

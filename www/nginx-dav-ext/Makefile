@@ -3,7 +3,7 @@
 # PROPFIND, OPTIONS, LOCK and UNLOCK, with the DAV module of nginx
 # (www/nginx-dav). The design is in www/nginx/Makefile; the source of the module (its
 # archive in distinfo here) and its patches (files/) are here.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 NGINX_AZ_MODULE=	dav-ext
 COMMENT=	WebDAV PROPFIND, OPTIONS, LOCK and UNLOCK for nginx (of azsupport/ports)

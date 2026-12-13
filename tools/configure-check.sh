@@ -1,5 +1,5 @@
 #!/bin/sh
-# configure-check.sh - the configure check of tools/build.sh (AZSUPPORT_CONFIGURE_CHECK=1):
+# configure-check.sh - the configure check of tools/build.sh (AZBSD_CONFIGURE_CHECK=1):
 # a PHP port configured by the build (strict: the flags of the port) is configured
 # once more with the same compiler and with the errors of C that GCC 14 and later
 # and clang 16 and later make of old code turned back into warnings (permissive),
@@ -42,7 +42,7 @@
 # declaration-missing-parameter-type (GCC 14+), and of
 # incompatible-function-pointer-types (clang 16+; GCC has these in
 # incompatible-pointer-types), as far as the compiler knows them (probe).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 me=configure-check

@@ -2,14 +2,14 @@
 # for the libvips of net-im/rocketchat8 (sharp; aZ, 18.11.2026 16:02: «да конечно» —
 # the libraries sharp needs that we do not have as ports of this tree become ours,
 # shared, with the options of sharp-libvips). The library alone, as sharp-libvips
-# builds it: JPEG (mozjpeg of azsupport), Deflate (zlib of the base system) and WebP (of azsupport);
+# builds it: JPEG (mozjpeg of azbsd), Deflate (zlib of the base system) and WebP (of azbsd);
 # no JBIG, LERC, libdeflate, LZMA, ZSTD, old JPEG, PixarLog, OpenGL, C++ library,
 # tools, contrib, documents, tests, MDI. LTO (aZ, 18.11.2026 12:29).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	tiff
 DISTVERSION=	4.7.2
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	graphics
 MASTER_SITES=	https://download.osgeo.org/libtiff/
 
@@ -46,22 +46,22 @@ CMAKE_OFF=	jbig \
 		tiff-tests \
 		tiff-tools \
 		zstd
-# the headers of mozjpeg and WebP of azsupport alone (Mk/azsupport-libs.mk), their libraries in azsupport
+# the headers of mozjpeg and WebP of azbsd alone (Mk/azbsd-libs.mk), their libraries in azbsd
 CMAKE_ARGS=	-DCMath_HAVE_LIBC_POW=1 \
-		-DCMAKE_PREFIX_PATH=${WRKDIR}/azsupport-libs \
-		-DCMAKE_LIBRARY_PATH=${AZSUPPORT_PREFIX}/lib
+		-DCMAKE_PREFIX_PATH=${WRKDIR}/azbsd-libs \
+		-DCMAKE_LIBRARY_PATH=${AZBSD_PREFIX}/lib
 
-AZSUPPORT_LIBS=	mozjpeg:libjpeg.so \
+AZBSD_LIBS=	mozjpeg:libjpeg.so \
 		webp:libwebp.so
-.include "${.CURDIR:H:H}/Mk/azsupport-libs.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-libs.mk"
 
-# the codecs CMake found, not ones it left out without a word: JPEG and WebP of azsupport, zlib
+# the codecs CMake found, not ones it left out without a word: JPEG and WebP of azbsd, zlib
 post-install:
 	@n="$$(/usr/bin/readelf -d ${STAGEDIR}${PREFIX}/lib/libtiff.so.6 | ${GREP} NEEDED)"; \
 	for l in libjpeg libwebp libz; do \
 		echo "$$n" | ${GREP} -q "\[$$l\." || { ${ECHO_MSG} "libtiff: no $$l ($$n)"; exit 1; }; \
 	done
-	@/usr/bin/readelf -d ${STAGEDIR}${PREFIX}/lib/libtiff.so.6 | ${GREP} -Eq '(RPATH|RUNPATH).*${AZSUPPORT_PREFIX}/lib' || \
-		{ ${ECHO_MSG} "libtiff: no run path ${AZSUPPORT_PREFIX}/lib"; exit 1; }
+	@/usr/bin/readelf -d ${STAGEDIR}${PREFIX}/lib/libtiff.so.6 | ${GREP} -Eq '(RPATH|RUNPATH).*${AZBSD_PREFIX}/lib' || \
+		{ ${ECHO_MSG} "libtiff: no run path ${AZBSD_PREFIX}/lib"; exit 1; }
 
 .include <bsd.port.mk>

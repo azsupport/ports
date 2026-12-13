@@ -2,20 +2,20 @@
 # of the pinned commit of tools/build.sh, distinfo, pkg-descr and pkg-plist):
 # libmodsecurity 3.0.17, the engine of www/nginx-modsecurity3 (aZ, 03.12.2026 16:30:
 # «нужно добавить к nginx-devel модуль mod_security, начинай сейчас, это срочно»), on the
-# libraries nginx loads already: libxml2 and libmaxminddb of azsupport
-# (Mk/azsupport-libs.mk; the official port takes those of textproc/libxml2 and
+# libraries nginx loads already: libxml2 and libmaxminddb of azbsd
+# (Mk/azbsd-libs.mk; the official port takes those of textproc/libxml2 and
 # net/libmaxminddb: two copies of a library in the process of nginx, whose core has geoip2
-# on the libmaxminddb of azsupport), the libcurl.so of ftp/curl (the one shared libcurl of
-# our ports: azsupport has its curl static only), PCRE2 of devel/pcre2 (that of nginx) and
+# on the libmaxminddb of azbsd), the libcurl.so of ftp/curl (the one shared libcurl of
+# our ports: azbsd has its curl static only), PCRE2 of devel/pcre2 (that of nginx) and
 # YAJL of devel/yajl (JSON bodies). As the official port: without LMDB (collections in memory),
 # ssdeep and Lua; and without GeoIP 1, which it would take if it found it. Each library
 # named (--with-...=yes): one not found stops the configure.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	modsecurity
 DISTVERSIONPREFIX=	v
 DISTVERSION=	3.0.17
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	security www
 MASTER_SITES=	https://github.com/owasp-modsecurity/ModSecurity/releases/download/v${DISTVERSION}/
 PKGNAMESUFFIX=	3
@@ -37,8 +37,8 @@ CPE_VENDOR=	owasp
 
 USE_LDCONFIG=	yes
 
-AZSUPPORT_LIBS=	libxml2:libxml2.so libmaxminddb:libmaxminddb.so
-.include "${.CURDIR:H:H}/Mk/azsupport-libs.mk"
+AZBSD_LIBS=	libxml2:libxml2.so libmaxminddb:libmaxminddb.so
+.include "${.CURDIR:H:H}/Mk/azbsd-libs.mk"
 
 GNU_CONFIGURE=	yes
 CONFIGURE_ARGS=	--with-libxml=yes --with-maxmind=yes --with-curl=yes \

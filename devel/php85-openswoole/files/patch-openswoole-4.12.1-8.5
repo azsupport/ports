@@ -1,4 +1,4 @@
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # php-src freebsd/pecl/openswoole-4.12.1-8.5.patch (azsupport/php-src 34648a5), moved here
 # with the extension on 07.12.2026 (aZ: each PECL extension from an archive of its own). The
 # builds of PHP with openswoole inside it apply it too (php-src tools/azsupport-ports.sh,
@@ -386,7 +386,7 @@ Origin: azsupport
  #ifndef __HIREDIS_FMACRO_H
  #define __HIREDIS_FMACRO_H
  
-+/* azsupport: not on FreeBSD, where _XOPEN_SOURCE and _POSIX_C_SOURCE hide the BSD
++/* azbsd: not on FreeBSD, where _XOPEN_SOURCE and _POSIX_C_SOURCE hide the BSD
 + * types (u_int32_t) that <netinet/ip6.h> needs, which net.c gets through
 + * swoole_socket.h; the default environment of FreeBSD has POSIX, XSI and BSD
 + * (hiredis before 1.0 left FreeBSD out the same way). */
@@ -403,7 +403,7 @@ Origin: azsupport
  
  #pragma once
  
-+/* azsupport: <sys/types.h> first. On FreeBSD the socket headers below do not
++/* azbsd: <sys/types.h> first. On FreeBSD the socket headers below do not
 + * include it, and <netinet/ip6.h> needs its u_int32_t, u_int16_t and u_int8_t
 + * (ip6(4): sys/types.h, netinet/in.h, netinet/ip6.h); a file whose first include
 + * is this header stopped there. */

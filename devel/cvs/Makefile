@@ -1,4 +1,4 @@
-# devel/cvs of azsupport/ports: the official port (Mk/azsupport-official.mk), the CVS client
+# devel/cvs of azsupport/ports: the official port (Mk/azbsd-official.mk), the CVS client
 # of the workflows on our runners (openbsd-fetch of azsupport/php-src reads the -stable
 # branches of the OpenBSD ports through anoncvs; aZ, 24.11.2026: a port of ours, built
 # minimal). Without KERBEROS: the official package needs libgssapi_krb5.so.122,
@@ -8,12 +8,12 @@
 # "cvs""); anoncvs needs none of it (ssh). Without INFO and EXAMPLES; IPV6 excluded, as
 # officially.
 # The version of the package: the official one with its date as YYMMDD, 1.20120905 is 1.120905
-# (AZSUPPORT_DATE_VERSION, Mk/azsupport-official.mk; aZ, 07.12.2026: a lower version for
+# (AZBSD_DATE_VERSION, Mk/azbsd-official.mk; aZ, 07.12.2026: a lower version for
 # pkg, so pkg install -f once where it is installed).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	devel/cvs
-AZSUPPORT_DATE_VERSION=	yes
+AZBSD_OFFICIAL=	devel/cvs
+AZBSD_DATE_VERSION=	yes
 OPTIONS_EXCLUDE=	EXAMPLES INFO IPV6 KERBEROS
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

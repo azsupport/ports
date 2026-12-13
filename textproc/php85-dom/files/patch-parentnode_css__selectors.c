@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- parentnode/css_selectors.c.orig	2025-07-02 12:24:35 UTC
 +++ parentnode/css_selectors.c
 @@ -23,7 +23,7 @@

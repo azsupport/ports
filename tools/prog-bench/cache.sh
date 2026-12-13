@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: BSD-2-Clause
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/cache.sh: the group cache of tools/prog-bench.sh (sourced by it).
 #
 # memcached 1.6.45 (databases/memcached, its distinfo) as the port: libevent of the packages
-# (in our package that of azsupport), --enable-64bit, no TLS, SASL, DTrace, docs. The server:
+# (in our package that of azbsd), --enable-64bit, no TLS, SASL, DTrace, docs. The server:
 # one worker thread (-t 1) on the last CPU, 1 GB; the load: memaslap of libmemcached (the
 # package) on the others, 3 threads, 48 connections, keys of 64 bytes, values of 512, 15
 # seconds after 5 of filling: get and set 9:1, and the same with gets of 10 keys at once

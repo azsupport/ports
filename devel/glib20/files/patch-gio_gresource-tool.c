@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- gio/gresource-tool.c.orig	2025-04-03 14:38:51 UTC
 +++ gio/gresource-tool.c
 @@ -31,8 +31,10 @@

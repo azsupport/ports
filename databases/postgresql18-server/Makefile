@@ -20,26 +20,26 @@
 # off as everywhere (tools/make.conf.in), OPTIMIZED_CFLAGS on (-O3 -funroll-loops, as
 # the make.conf of his servers), the time zones of the base system (TZDATA off), the
 # man pages of the client off (MANPAGES, as everywhere: no docbook to build them).
-# The libraries of azsupport (ICU, libxml2, libxslt) with the run path
-# /usr/local/azsupport/lib, and lz4 and zstd of archivers/liblz4 and archivers/zstd of this
+# The libraries of azbsd (ICU, libxml2, libxslt) with the run path
+# /usr/local/azbsd/lib, and lz4 and zstd of archivers/liblz4 and archivers/zstd of this
 # tree (aZ, 12.12.2026 20:04 and 23:10: ports of their own), alone in a directory of the work
 # with .pc files of their own (as
-# mail/postfix: no other header or library of /usr/local/azsupport); the readline of azsupport
-# for psql (azsupport/readline; aZ 20.11.2026 19:58 «переводи», 12.12.2026 23:54 «делаем»: GNU
+# mail/postfix: no other header or library of /usr/local/azbsd); the readline of azbsd
+# for psql (azbsd/readline; aZ 20.11.2026 19:58 «переводи», 12.12.2026 23:54 «делаем»: GNU
 # readline in the place of the libedit of the base system, as the PHP and the Python of this
 # tree have it); the OpenSSL of security/openssl of this tree (USES=ssl, DEFAULT_VERSIONS
 # ssl=openssl: aZ, 12.12.2026 18:32), by the -I and -L of ${LOCALBASE}.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME?=	postgresql
 DISTVERSION?=	18.7
-PORTREVISION?=	${AZSUPPORT_STAMP:U0}
+PORTREVISION?=	${AZBSD_STAMP:U0}
 CATEGORIES?=	databases
 MASTER_SITES=	PGSQL/source/v${DISTVERSION}
-.if defined(AZSUPPORT_PG_OPENSSL)
-AZSUPPORT_PG_SSL=	-openssl
+.if defined(AZBSD_PG_OPENSSL)
+AZBSD_PG_SSL=	-openssl
 .endif
-PKGNAMESUFFIX?= ${PORTVERSION:R}${COMPONENT}${AZSUPPORT_PG_SSL}
+PKGNAMESUFFIX?= ${PORTVERSION:R}${COMPONENT}${AZBSD_PG_SSL}
 
 MAINTAINER?=	github@azsupport.com
 COMMENT?=	PostgreSQL database server (of azsupport/ports)
@@ -50,7 +50,7 @@ LICENSE=	PostgreSQL
 
 CONFLICTS+=	${PORTNAME}1[^${PORTVERSION:R:C/.*([0-9]$)/\\1/}]*
 # the same component of the other chain
-.if defined(AZSUPPORT_PG_OPENSSL)
+.if defined(AZBSD_PG_OPENSSL)
 CONFLICTS_INSTALL=	${PORTNAME}${PORTVERSION:R}${COMPONENT}
 .else
 CONFLICTS_INSTALL=	${PORTNAME}${PORTVERSION:R}${COMPONENT}-openssl
@@ -75,17 +75,17 @@ PG_USER?=	postgres
 PG_GROUP?=	postgres
 PG_UID?=	770
 
-# the libraries of azsupport (and lz4 and zstd of archivers/) of the component (AZSUPPORT_PG_LIBS: icu
-# lz4 zstd xml2 xslt readline), alone in ${WRKDIR}/azsupport (pre-configure), with the run path of azsupport
-LDFLAGS+=	-L${WRKDIR}/azsupport/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib -L${LOCALBASE}/lib
-INCLUDES+=	-I${WRKDIR}/azsupport/include -I${WRKDIR}/azsupport/include/libxml2 -I${LOCALBASE}/include
+# the libraries of azbsd (and lz4 and zstd of archivers/) of the component (AZBSD_PG_LIBS: icu
+# lz4 zstd xml2 xslt readline), alone in ${WRKDIR}/azbsd (pre-configure), with the run path of azbsd
+LDFLAGS+=	-L${WRKDIR}/azbsd/lib -Wl,-rpath,${AZBSD_PREFIX}/lib -L${LOCALBASE}/lib
+INCLUDES+=	-I${WRKDIR}/azbsd/include -I${WRKDIR}/azbsd/include/libxml2 -I${LOCALBASE}/include
 CONFIGURE_ARGS+=--with-libraries=${PREFIX}/lib \
 		--with-includes=${PREFIX}/include \
 		--enable-thread-safety
 CONFIGURE_ENV+=	INCLUDES="${INCLUDES}" \
 		PTHREAD_LIBS="-lpthread" \
 		LDFLAGS_SL="${LDFLAGS_SL}" \
-		PKG_CONFIG_LIBDIR=${WRKDIR}/azsupport/pc:${LOCALBASE}/libdata/pkgconfig:/usr/libdata/pkgconfig
+		PKG_CONFIG_LIBDIR=${WRKDIR}/azbsd/pc:${LOCALBASE}/libdata/pkgconfig:/usr/libdata/pkgconfig
 LDFLAGS+=	-lpthread
 MAKE_ENV=	MAKELEVEL=0
 
@@ -114,16 +114,16 @@ USES+=		pgsql:${DISTVERSION:C/([0-9]\.?[0-9]).*/\1/g}
 USERS=		${PG_USER}
 GROUPS=		${PG_GROUP}
 SUB_FILES+=	502.pgsql
-AZSUPPORT_PG_LIBS=	icu lz4 zstd xml2
+AZBSD_PG_LIBS=	icu lz4 zstd xml2
 .endif
 
 # the server and the contrib modules take the client of their chain (not the one
 # USES=pgsql would give: WANT_PGSQL empty); they have no line editing (only psql of
-# the client has it, with the readline of azsupport), so configure looks for no readline
+# the client has it, with the readline of azbsd), so configure looks for no readline
 # in them
 .if !defined(CLIENT_ONLY)
 WANT_PGSQL=
-LIB_DEPENDS+=	libpq.so.5:databases/postgresql${PORTVERSION:R}-client${AZSUPPORT_PG_SSL}
+LIB_DEPENDS+=	libpq.so.5:databases/postgresql${PORTVERSION:R}-client${AZBSD_PG_SSL}
 CONFIGURE_ARGS+=--without-readline
 .endif
 
@@ -152,16 +152,16 @@ LLVM_CONFIGURE_ENV=	LLVM_CONFIG=${LLVM_CONFIG} \
 LLVM_USES=		llvm:lib
 
 CONFIGURE_ARGS+=	--with-icu
-BUILD_DEPENDS+=		${AZSUPPORT_PREFIX}/lib/libicuuc.so:azsupport/icu
-RUN_DEPENDS+=		${AZSUPPORT_PREFIX}/lib/libicuuc.so:azsupport/icu
+BUILD_DEPENDS+=		${AZBSD_PREFIX}/lib/libicuuc.so:azbsd/icu
+RUN_DEPENDS+=		${AZBSD_PREFIX}/lib/libicuuc.so:azbsd/icu
 USES+=			pkgconfig
 
 XML_CONFIGURE_WITH=	libxml
-# libxml2 of azsupport, its flags given (they go before pkg-config and xml2-config)
-XML_CONFIGURE_ENV=	XML2_CFLAGS=-I${WRKDIR}/azsupport/include/libxml2 \
-			XML2_LIBS="-L${WRKDIR}/azsupport/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib -lxml2"
-XML_BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libxml2.so:azsupport/libxml2
-XML_RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libxml2.so:azsupport/libxml2
+# libxml2 of azbsd, its flags given (they go before pkg-config and xml2-config)
+XML_CONFIGURE_ENV=	XML2_CFLAGS=-I${WRKDIR}/azbsd/include/libxml2 \
+			XML2_LIBS="-L${WRKDIR}/azbsd/lib -Wl,-rpath,${AZBSD_PREFIX}/lib -lxml2"
+XML_BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2
+XML_RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2
 .else
 CONFIGURE_ARGS+=	--without-icu
 .endif
@@ -177,7 +177,7 @@ SSL_DESC=		Build with OpenSSL support
 # the options of aZ (16.11.2026): OpenSSL in the chain -openssl only; -O3 and
 # -funroll-loops as the make.conf of his servers
 OPTIONS_DEFAULT+=	OPTIMIZED_CFLAGS
-.  if defined(AZSUPPORT_PG_OPENSSL)
+.  if defined(AZBSD_PG_OPENSSL)
 OPTIONS_DEFAULT+=	SSL
 .  endif
 
@@ -226,7 +226,7 @@ SUB_LIST+=		PG_VERSION=${PORTVERSION:R} \
 .include <bsd.port.options.mk>
 
 .if ${PORT_OPTIONS:MZSTD}
-AZSUPPORT_PG_LIBS+=	zstd
+AZBSD_PG_LIBS+=	zstd
 .endif
 
 # For testing files in FILESDIR
@@ -236,13 +236,13 @@ AZSUPPORT_PG_LIBS+=	zstd
 INSTALL_DIRS+=		src/backend/jit/llvm
 .endif
 
-# the libraries of azsupport: their headers and shared libraries alone in ${WRKDIR}/azsupport, a .pc
-# of each with the version of that of azsupport, the run path of azsupport; nothing else of
-# /usr/local/azsupport is seen (as mail/postfix)
+# the libraries of azbsd: their headers and shared libraries alone in ${WRKDIR}/azbsd, a .pc
+# of each with the version of that of azbsd, the run path of azbsd; nothing else of
+# /usr/local/azbsd is seen (as mail/postfix)
 pre-configure:
-	@${MKDIR} ${WRKDIR}/azsupport/include ${WRKDIR}/azsupport/lib ${WRKDIR}/azsupport/pc
-	@for l in ${AZSUPPORT_PG_LIBS:O:u}; do \
-	    src=${AZSUPPORT_PREFIX}; pcd=${AZSUPPORT_PREFIX}/lib/pkgconfig; \
+	@${MKDIR} ${WRKDIR}/azbsd/include ${WRKDIR}/azbsd/lib ${WRKDIR}/azbsd/pc
+	@for l in ${AZBSD_PG_LIBS:O:u}; do \
+	    src=${AZBSD_PREFIX}; pcd=${AZBSD_PREFIX}/lib/pkgconfig; \
 	    case $$l in \
 	    icu) pc="icu-uc:-licuuc,-licudata icu-i18n:-licui18n"; \
 		libs="libicuuc libicui18n libicudata"; incs="unicode" ;; \
@@ -251,34 +251,34 @@ pre-configure:
 	    xml2) pc="libxml-2.0:-lxml2"; libs="libxml2"; incs="libxml2" ;; \
 	    xslt) pc=""; libs="libxslt libexslt"; incs="libxslt libexslt" ;; \
 	    readline) pc=""; libs="libreadline libhistory"; incs="readline" ;; \
-	    *) ${ECHO_MSG} "AZSUPPORT_PG_LIBS: unknown $$l"; exit 1 ;; \
+	    *) ${ECHO_MSG} "AZBSD_PG_LIBS: unknown $$l"; exit 1 ;; \
 	    esac; \
-	    for i in $$incs; do ${LN} -sf $$src/include/$$i ${WRKDIR}/azsupport/include/$$i; done; \
-	    for f in $$libs; do ${LN} -sf $$src/lib/$$f.so ${WRKDIR}/azsupport/lib/$$f.so; done; \
+	    for i in $$incs; do ${LN} -sf $$src/include/$$i ${WRKDIR}/azbsd/include/$$i; done; \
+	    for f in $$libs; do ${LN} -sf $$src/lib/$$f.so ${WRKDIR}/azbsd/lib/$$f.so; done; \
 	    for p in $$pc; do n=$${p%%:*}; L=$$(${ECHO_CMD} "$${p#*:}" | ${TR} , ' '); \
 		v=$$(${SED} -n 's/^Version: *//p' $$pcd/$$n.pc); \
 		[ -n "$$v" ] || { ${ECHO_MSG} "no $$pcd/$$n.pc"; exit 1; }; \
 		r=""; [ $$n = icu-i18n ] && r="Requires: icu-uc"; \
-		c="-I${WRKDIR}/azsupport/include"; [ $$n = libxml-2.0 ] && c="$$c -I${WRKDIR}/azsupport/include/libxml2"; \
-		${PRINTF} 'Name: %s\nDescription: %s of azsupport\nVersion: %s\n%s\nCflags: %s\nLibs: -L${WRKDIR}/azsupport/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib %s\n' \
-		    "$$n" "$$n" "$$v" "$$r" "$$c" "$$L" > ${WRKDIR}/azsupport/pc/$$n.pc; \
+		c="-I${WRKDIR}/azbsd/include"; [ $$n = libxml-2.0 ] && c="$$c -I${WRKDIR}/azbsd/include/libxml2"; \
+		${PRINTF} 'Name: %s\nDescription: %s of azbsd\nVersion: %s\n%s\nCflags: %s\nLibs: -L${WRKDIR}/azbsd/lib -Wl,-rpath,${AZBSD_PREFIX}/lib %s\n' \
+		    "$$n" "$$n" "$$v" "$$r" "$$c" "$$L" > ${WRKDIR}/azbsd/pc/$$n.pc; \
 	    done; \
 	done
 
 # pg_config (--configure, --cc) and the view pg_config of the server name the compilers of the
-# build by the names of those of the base system, as Mk/azsupport-cc-names.sh names them in the
+# build by the names of those of the base system, as Mk/azbsd-cc-names.sh names them in the
 # text files of the packages (Makefile.global of PGXS, the copies of pg_config.h): the clang of
 # devel/llvm<N> (that of its prefix for the server: USES=llvm) is a build dependency only.
 # CONFIGURE_ARGS of pg_config.h (the 'CC=...', 'CXX=...', 'CPP=...' and 'CLANG=...' of
 # configure) rewritten in the build tree once configure has written it, a name left stopping
 # the build, and VAL_CC of src/common/Makefile (files/patch-src_common_Makefile). Not in
 # post-configure, which databases/postgresql18-contrib has.
-_USES_configure+=	760:azsupport-pg-cc-names
-azsupport-pg-cc-names:
-	@${SETENV} AZSUPPORT_CLANG=${LLVM_DEFAULT} AZSUPPORT_GCC=${AZSUPPORT_GCC:U:M[0-9]*} LOCALBASE=${LOCALBASE} \
-		${SH} ${AZSUPPORT_OVERLAY}/Mk/azsupport-cc-names.sh ${WRKSRC}/src/include/pg_config.h
-	@${SETENV} AZSUPPORT_CLANG=${LLVM_DEFAULT} AZSUPPORT_GCC=${AZSUPPORT_GCC:U:M[0-9]*} LOCALBASE=${LOCALBASE} \
-		${SH} ${AZSUPPORT_OVERLAY}/Mk/azsupport-cc-names.sh --check ${WRKSRC}/src/include/pg_config.h
+_USES_configure+=	760:azbsd-pg-cc-names
+azbsd-pg-cc-names:
+	@${SETENV} AZBSD_CLANG=${LLVM_DEFAULT} AZBSD_GCC=${AZBSD_GCC:U:M[0-9]*} LOCALBASE=${LOCALBASE} \
+		${SH} ${AZBSD_OVERLAY}/Mk/azbsd-cc-names.sh ${WRKSRC}/src/include/pg_config.h
+	@${SETENV} AZBSD_CLANG=${LLVM_DEFAULT} AZBSD_GCC=${AZBSD_GCC:U:M[0-9]*} LOCALBASE=${LOCALBASE} \
+		${SH} ${AZBSD_OVERLAY}/Mk/azbsd-cc-names.sh --check ${WRKSRC}/src/include/pg_config.h
 
 .if defined(SERVER_ONLY)
 pre-build:

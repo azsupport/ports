@@ -1,4 +1,4 @@
-@comment The defaults of azsupport for PHP 7.4 (aZ, 08.11.2026): appended to the
+@comment The defaults of azbsd for PHP 7.4 (aZ, 08.11.2026): appended to the
 @comment php.ini-production of the tarball to make etc/php74/php.ini.sample
 @comment (@sample: pkg copies it to php.ini and keeps a changed php.ini);
 @comment php.ini-production and php.ini-development stay as they are. The
@@ -14,8 +14,8 @@
 @comment error_reporting = E_ALL & ~E_DEPRECATED and no session.sid_length and
 @comment session.sid_bits_per_character.
 
-; --- azsupport: defaults of PHP 7.4, on top of php.ini-production above ---
-; Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+; --- azbsd: defaults of PHP 7.4, on top of php.ini-production above ---
+; Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 [PHP]
 expose_php = Off
 short_open_tag = On

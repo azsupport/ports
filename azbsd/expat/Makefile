@@ -1,0 +1,26 @@
+# azbsd/expat: made by tools/azbsd-lib-ports.sh from its lines of
+# azbsd/azbsd/files/deps.conf: do not edit; --write makes it again.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+PORTNAME=	expat
+PORTVERSION=	2.11.0
+CATEGORIES=	azbsd textproc
+PKGNAMEPREFIX=	azbsd-
+
+COMMENT=	expat of /usr/local/azbsd (shared; textproc/expat2)
+WWW=		https://github.com/azsupport/ports
+
+LICENSE=	MIT
+
+BUILD_DEPENDS=	gcc16:lang/gcc16
+AZBSD_LIB_CC=	gcc16
+
+AZBSD_LIB=		expat
+AZBSD_LIB_PORT=	textproc/expat2
+AZBSD_LIB_CONF=	lib expat textproc/expat2 static,shared
+AZBSD_LIB_NEEDS=
+AZBSD_LIB_FILES=
+AZBSD_HASH_OFFICIAL=	textproc/expat2
+
+.include "${.CURDIR:H}/azbsd/Makefile.lib"
+.include <bsd.port.mk>

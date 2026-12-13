@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- xxhash.h.orig	2022-08-26 03:34:25 UTC
 +++ xxhash.h
 @@ -2931,6 +2931,7 @@ enum XXH_VECTOR_TYPE /* fake enum */ {

@@ -97,7 +97,7 @@
 # the tools run by hand without JAVA_HOME; the JDK of the bundle is not
 # installed. JNA of devel/jna of this tree, as the official port: lib/jna.jar a
 # link to its jna.jar, the bundled jna-5.13.0.jar out; devel/jna is ours (no
-# X11 and JAWT, the libffi of azsupport), the one jna of a server for
+# X11 and JAWT, the libffi of azbsd), the one jna of a server for
 # elasticsearch6 and opensearch both (aZ, 30.11.2026), and the launcher loads
 # its native library from the file of that package, lib/jna/libjnidispatch.so
 # (as for elasticsearch6 and opensearch217: -Djna.boot.library.path and
@@ -196,12 +196,12 @@
 # that are enabled; with bootstrap.memory_lock: true a start says when the
 # memory would not be locked, with the sysctl that would lock it; "service
 # opensearch heap" shows the heap, why, and the lock.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	opensearch
 DISTVERSION=	2.19.8
 DISTVERSIONSUFFIX=	-linux-x64
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	textproc java devel
 MASTER_SITES=	https://artifacts.opensearch.org/releases/bundle/${PORTNAME}/${DISTVERSION}/
 PKGNAMESUFFIX=	219

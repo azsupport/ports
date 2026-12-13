@@ -20,9 +20,9 @@
 # - The modules of USE_PHP and their origins: Mk/php-modules.mk of the
 #   overlay, <module>_DEPENDS=<origin> and <module>_PRIO=<NN> (the priority of
 #   its ini file, the default of PHP_MOD_PRIO), for every module.
-# - A module links the shared libraries of azsupport (${AZSUPPORT_PREFIX} of
-#   Mk/bsd.overlay.mk, a port azsupport/<name> each) with their run path (no ldconfig
-#   hints) and finds them with the pkg-config of Mk/azsupport-pkg-config.mk (set in the
+# - A module links the shared libraries of azbsd (${AZBSD_PREFIX} of
+#   Mk/bsd.overlay.mk, a port azbsd/<name> each) with their run path (no ldconfig
+#   hints) and finds them with the pkg-config of Mk/azbsd-pkg-config.mk (set in the
 #   post part, after USES=pkgconfig set pkgconf).
 # - phpize reads config.m4 only: a config0.m4 or config9.m4 (so that php-src
 #   runs it first or last) becomes config.m4 before phpize.
@@ -92,7 +92,7 @@
 #
 # If you are building PHP-based ports in poudriere(8) with ZTS enabled,
 # add WITH_MPM=event to /etc/make.conf to prevent build failures.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 .if !defined(_INCLUDE_USES_PHP_MK)
 
@@ -329,9 +329,9 @@ BUILD_DEPENDS+=	${PHPBASE}/bin/phpize${PHP_VER}:${PHP_PORT} \
 		autoconf>0:devel/autoconf
 GNU_CONFIGURE=	yes
 CONFIGURE_ARGS+=--with-php-config=${PHPBASE}/bin/php-config${PHP_VER}
-# the shared libraries of azsupport: with their run path (no ldconfig hints for
-# ${AZSUPPORT_PREFIX}/lib); their pkg-config below (post part)
-LDFLAGS+=	-L${AZSUPPORT_PREFIX}/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib
+# the shared libraries of azbsd: with their run path (no ldconfig hints for
+# ${AZBSD_PREFIX}/lib); their pkg-config below (post part)
+LDFLAGS+=	-L${AZBSD_PREFIX}/lib -Wl,-rpath,${AZBSD_PREFIX}/lib
 # every source file of the module sees its config.h first (mysqlnd's do not
 # include it)
 MAKE_ARGS+=	EXTRA_CFLAGS="-include ${WRKSRC}/config.h"
@@ -366,13 +366,13 @@ _INCLUDE_USES_PHP_POST_MK=yes
 # <module>_PRIO (the priority of its ini file)
 .include "${.PARSEDIR}/../php-modules.mk"
 
-# the pkg-config of the shared libraries of azsupport (Mk/azsupport-pkg-config.mk: pkgconf with
-# the .pc files of ${AZSUPPORT_PREFIX} and of the base system), here in the post part:
+# the pkg-config of the shared libraries of azbsd (Mk/azbsd-pkg-config.mk: pkgconf with
+# the .pc files of ${AZBSD_PREFIX} and of the base system), here in the post part:
 # USES=pkgconfig adds PKG_CONFIG=pkgconf to CONFIGURE_ENV, and the last one is the one
 # configure gets
 .  if ${php_ARGS:Mphpize} || ${php_ARGS:Mext} || ${php_ARGS:Mzend}
-.include "${.PARSEDIR}/../azsupport-pkg-config.mk"
-CONFIGURE_ENV+=	PKG_CONFIG=${AZSUPPORT_PKG_CONFIG}
+.include "${.PARSEDIR}/../azbsd-pkg-config.mk"
+CONFIGURE_ENV+=	PKG_CONFIG=${AZBSD_PKG_CONFIG}
 .  endif
 
 .  if ${php_ARGS:Mext} || ${php_ARGS:Mzend}
@@ -461,21 +461,21 @@ check-makevars::
 .  endif
 
 # The service of the modules of PHP NN is the rc.d script of phpNN-fpm, php<NN>_fpm
-# (21.11.2026). Mk/azsupport-services.awk, in the hash of every port, still names it
-# php_fpm<NN>: here its directory in share/azsupport/services takes the new name, until the
+# (21.11.2026). Mk/azbsd-services.awk, in the hash of every port, still names it
+# php_fpm<NN>: here its directory in share/azbsd/services takes the new name, until the
 # awk does at the next build of all the ports.
-.  if !target(azsupport-services-php)
-POST_PLIST+=	azsupport-services-php
-azsupport-services-php: azsupport-services
-	@cd ${STAGEDIR}${PREFIX}/share/azsupport/services 2>/dev/null || exit 0; \
+.  if !target(azbsd-services-php)
+POST_PLIST+=	azbsd-services-php
+azbsd-services-php: azbsd-services
+	@cd ${STAGEDIR}${PREFIX}/share/azbsd/services 2>/dev/null || exit 0; \
 	for d in php_fpm[0-9][0-9]; do \
 		[ -d "$$d" ] || continue; \
 		n="php$${d#php_fpm}_fpm"; \
 		${RMDIR} "$$d"; \
-		${SED} -i '' -e '/^@dir share\/azsupport\/services\/'"$$d"'$$/d' ${TMPPLIST}; \
+		${SED} -i '' -e '/^@dir share\/azbsd\/services\/'"$$d"'$$/d' ${TMPPLIST}; \
 		if [ ! -d "$$n" ]; then \
 			${MKDIR} "$$n"; \
-			${ECHO_CMD} "@dir share/azsupport/services/$$n" >> ${TMPPLIST}; \
+			${ECHO_CMD} "@dir share/azbsd/services/$$n" >> ${TMPPLIST}; \
 		fi; \
 	done
 .  endif

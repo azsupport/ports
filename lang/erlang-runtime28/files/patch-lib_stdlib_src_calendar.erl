@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- lib/stdlib/src/calendar.erl.orig	2025-02-12 10:24:27 UTC
 +++ lib/stdlib/src/calendar.erl
 @@ -444,11 +444,19 @@ local_time_to_universal_time_dst(DateTime) ->

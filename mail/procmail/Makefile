@@ -4,7 +4,7 @@
 # 12.08.2026: v3.24 and the 13 commits after it, the hardening of its memory safety
 # of 2026 among them; no release after 3.24, so the version 3.24.<YYMMDD of the
 # commit>, 3.24.260812, after 3.22 and before the 3.30 to come; 3.24.20260812 until
-# 07.12.2026, when the dates of the versions of azsupport took a year of two digits: a
+# 07.12.2026, when the dates of the versions of azbsd took a year of two digits: a
 # lower version for pkg, so pkg install -f procmail once where it is installed),
 # without DOCS and EXAMPLES (tools/make.conf.in). 3.24 has the fixes Debian carries on
 # 3.22 and the dropping of the privileges before ~/.procmailrc is opened (Ubuntu bug
@@ -28,11 +28,11 @@
 # -fpermissive, as the base clang 19 has them (its build stopped without it, 45930853611;
 # initmake compiles with -std=gnu89 when the compiler takes it); its make takes no CC of
 # configure, so -static-libgcc in LDFLAGS (no NEEDED libgcc_s.so.1, as Mk/Uses/azgcc.mk).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	procmail
 DISTVERSION=	3.24.260812
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	mail
 
 MAINTAINER=	github@azsupport.com
@@ -45,7 +45,7 @@ LICENSE=	GPLv2
 USES=		cpe
 # GCC of the ports for the C, at build time only (Mk/Uses/azgcc.mk)
 USES+=		azgcc
-AZSUPPORT_GCC_CFLAGS=	-fpermissive
+AZBSD_GCC_CFLAGS=	-fpermissive
 CPE_VENDOR=	procmail
 USE_GITHUB=	yes
 GH_ACCOUNT=	BuGlessRB
@@ -71,7 +71,7 @@ post-install:
 
 .include <bsd.port.pre.mk>
 
-.if ${AZSUPPORT_GCC} != no
+.if ${AZBSD_GCC} != no
 LDFLAGS+=	-static-libgcc
 .endif
 

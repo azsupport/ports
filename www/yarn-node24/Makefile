@@ -1,8 +1,8 @@
-# www/yarn-node24 of azsupport/ports: the official port (Mk/azsupport-official.mk), Yarn 1
+# www/yarn-node24 of azsupport/ports: the official port (Mk/azbsd-official.mk), Yarn 1
 # of our www/node24 (aZ, 11.11.2026), with bin/yarn (HADOOPCOMPAT off).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	www/yarn-node24
+AZBSD_OFFICIAL=	www/yarn-node24
 
 # The package node24-yarn (aZ, 21.11.2026: the name with the version first, as php84):
 # PKGNAMEPREFIX, and no PKGNAMESUFFIX (the -node24 of the official port) on the
@@ -11,4 +11,4 @@ AZSUPPORT_OFFICIAL=	www/yarn-node24
 PKGNAMEPREFIX=	node24-
 .MAKEFLAGS:	PKGNAMESUFFIX= CONFLICTS_INSTALL="yarn-node[0-9][0-9] node[0-9][0-9]-yarn"
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

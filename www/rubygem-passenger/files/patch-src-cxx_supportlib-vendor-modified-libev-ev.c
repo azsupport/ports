@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- src/cxx_supportlib/vendor-modified/libev/ev.c.orig	2026-11-02 08:21:03 UTC
 +++ src/cxx_supportlib/vendor-modified/libev/ev.c
 @@ -3153,7 +3153,7 @@ ev_recommended_backends (void) EV_NOEXCEPT

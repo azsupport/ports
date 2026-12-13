@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: BSD-2-Clause
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/net.sh: the group net of tools/prog-bench.sh (sourced by it): the clients
 # and the proxy of this tree against an nginx of the packages (3 workers on the other CPUs;
 # HTTP on 8081, HTTPS with HTTP/2 on 8443, a certificate of its own).
 #
 # curl 8.23.0 (ftp/curl, its distinfo): the OpenSSL of the base system, nghttp2 of the
-# packages (ours: azsupport), static; on the last CPU: 100000 requests of 1 KB on one
+# packages (ours: azbsd), static; on the last CPU: 100000 requests of 1 KB on one
 # connection (HTTP/1.1), 20000 on one of TLS 1.3, 100000 over HTTP/2, 100 at once (-Z), 4 GB
 # over HTTP and over HTTPS. wget 1.25.0 (ftp/wget, its distinfo): OpenSSL of the base
 # system, PCRE2 of the packages, no NLS, libpsl, IDN: 20000 requests of 1 KB (-i, one

@@ -1,8 +1,8 @@
-# multimedia/yamdi of azsupport/ports: the official port (Mk/azsupport-official.mk), with
+# multimedia/yamdi of azsupport/ports: the official port (Mk/azbsd-official.mk), with
 # the fix of Debian for -c (12.11.2026).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	multimedia/yamdi
+AZBSD_OFFICIAL=	multimedia/yamdi
 # -c <creator> of 256 bytes or more: strncpy() left the field without its final
 # NUL, and strlen() read past it, into the file; as Debian sid and trixie carry it
 # (1010-strn-buffer-overflow.patch, see the file; upstream silent since 2010). The
@@ -19,4 +19,4 @@ CFLAGS+=	-pie -Wl,-zrelro -Wl,-znow
 post-install:
 	@${SH} ${.CURDIR:H:H}/tools/hardening-check.sh ${STAGEDIR}${PREFIX}/bin
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

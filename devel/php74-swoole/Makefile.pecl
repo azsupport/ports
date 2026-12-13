@@ -2,13 +2,13 @@
 # https://github.com/swoole/swoole-src on GitHub (commit 48c8a40b5059), its patches (files/)
 # and the rules of the module, which lang/php74/Makefile.ext had, for devel/php74-swoole and
 # its variants devel/php74-swoole-openssl: their Makefiles name this directory
-# (AZSUPPORT_PECL), and lang/php74/Makefile.ext includes this file. Until 07.12.2026 the
+# (AZBSD_PECL), and lang/php74/Makefile.ext includes this file. Until 07.12.2026 the
 # source was ext/swoole of the tarball of PHP of azsupport/php-src (the same commit,
 # freebsd/pecl.conf there). A new release changes this directory alone: DISTVERSION and
 # GH_TAGNAME here, distinfo, files/.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_PECL_NAME=	swoole
+AZBSD_PECL_NAME=	swoole
 DISTVERSIONPREFIX=	v
 DISTVERSION=	4.8.13
 USE_GITHUB=	yes
@@ -23,7 +23,7 @@ EXTRA_PATCHES=	${PATCHDIR}/extra-patch-config.m4 \
 		${PATCHDIR}/extra-patch-include_swoole__socket.h
 
 # mysqlnd is a module here; brotli of archivers/brotli of this tree; without OpenSSL,
-# swoole-openssl with that of USES=ssl, security/openssl (ext.conf; AZSUPPORT_OPENSSL): config.m4 takes it when
+# swoole-openssl with that of USES=ssl, security/openssl (ext.conf; AZBSD_OPENSSL): config.m4 takes it when
 # PHP_OPENSSL (the variable of --with-openssl, none under phpize, so empty) is
 # not "no", as swoole 6.1 (lang/php81/Makefile.ext); not
 # USES=localbase:ldflags: no library of the ports
@@ -35,7 +35,7 @@ LICENSE_FILE=	${WRKSRC}/LICENSE
 
 USES+=		compiler:c11
 # C++: the base clang, not GCC (Mk/Uses/azgcc.mk)
-AZSUPPORT_GCC=		no
+AZBSD_GCC=		no
 USE_PHP=	hash:build pcre mysqlnd:build
 LIB_DEPENDS+=	libbrotlienc.so:archivers/brotli
 
@@ -43,7 +43,7 @@ CONFIGURE_ARGS+=	--enable-swoole \
 			--enable-mysqlnd \
 			--enable-brotli \
 			--with-brotli-dir=${LOCALBASE}
-.if defined(AZSUPPORT_OPENSSL)
+.if defined(AZBSD_OPENSSL)
 USES+=			ssl
 CONFIGURE_ARGS+=	--with-openssl-dir=${OPENSSLBASE}
 .else

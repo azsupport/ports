@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- doc/Makefile.in.orig	2021-08-22 16:00:24 UTC
 +++ doc/Makefile.in
 @@ -690,7 +690,7 @@ distdir-am: $(DISTFILES)

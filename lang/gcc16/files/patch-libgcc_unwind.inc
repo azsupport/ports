@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 GCC generates instructions that require variables to be aligned in memory on
 certain CPUs. Our libthr does not have the required alignment so these CPUs fail
 to execute these instructions. The instructions generation is driven by CPUTYPE.

@@ -1,4 +1,4 @@
-# From Gentoo. Distributed by aZsupport.com, https://azsupport.com
+# From Gentoo. Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 fixes FTBFS with -Werror=format-security by using relevant "%s" format when
     passing a variable string to a printf()
 

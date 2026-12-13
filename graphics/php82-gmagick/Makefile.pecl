@@ -1,20 +1,20 @@
 # PECL gmagick 2.0.6RC1 for PHP 8.2: the archive of the commit (no tag) of
 # https://github.com/vitoc/gmagick on GitHub (commit 2936e731e964), its patches (files/) and
 # the rules of the module, which lang/php82/Makefile.ext had, for graphics/php82-gmagick:
-# their Makefiles name this directory (AZSUPPORT_PECL), and lang/php82/Makefile.ext includes
+# their Makefiles name this directory (AZBSD_PECL), and lang/php82/Makefile.ext includes
 # this file. Until 07.12.2026 the source was ext/gmagick of the tarball of PHP of
 # azsupport/php-src (the same commit, freebsd/pecl.conf there). A new release changes this
 # directory alone: DISTVERSION and GH_TAGNAME here, distinfo, files/.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_PECL_NAME=	gmagick
+AZBSD_PECL_NAME=	gmagick
 DISTVERSION=	2.0.6RC1
 USE_GITHUB=	yes
 GH_ACCOUNT=	vitoc
 GH_PROJECT=	gmagick
 GH_TAGNAME=	2936e731e964719d84995a1e64722de5c5c0ee48
 
-# GraphicsMagick of the overlay in ${AZSUPPORT_PREFIX} (its libraries and
+# GraphicsMagick of the overlay in ${AZBSD_PREFIX} (its libraries and
 # GraphicsMagick-config, which config.m4 runs), not LIB_DEPENDS of the port;
 # not its DEPRECATED, EXPIRATION_DATE and IGNORE_WITH_PHP (for 1.1.7RC3, PHP
 # 5.6 only; 2.0.6RC1 is for PHP 7 and 8). On by default, next to imagick (aZ,
@@ -30,53 +30,53 @@ WWW=		https://pecl.php.net/package/gmagick
 LICENSE=	PHP301
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
-AZSUPPORT_GMAGICK_DEP=	${AZSUPPORT_PREFIX}/lib/libGraphicsMagickWand.so:graphics/GraphicsMagick
-BUILD_DEPENDS+=	${AZSUPPORT_GMAGICK_DEP}
-RUN_DEPENDS+=	${AZSUPPORT_GMAGICK_DEP}
+AZBSD_GMAGICK_DEP=	${AZBSD_PREFIX}/lib/libGraphicsMagickWand.so:graphics/GraphicsMagick
+BUILD_DEPENDS+=	${AZBSD_GMAGICK_DEP}
+RUN_DEPENDS+=	${AZBSD_GMAGICK_DEP}
 
-CONFIGURE_ARGS+=--with-gmagick=${AZSUPPORT_PREFIX}
+CONFIGURE_ARGS+=--with-gmagick=${AZBSD_PREFIX}
 # the base clang, not GCC (Mk/Uses/azgcc.mk): its configure links -lgomp
 # when omp.h builds (omp_pause_resource_all() at shutdown), with GCC the
 # libgomp of the gcc package, a library of it at run time (with the base
 # clang the libgomp.so of the base system, its libomp)
-AZSUPPORT_GCC=		no
+AZBSD_GCC=		no
 
-AZSUPPORT_PROFILE=	${PREFIX}/etc/php${PHP_VER}-gmagick
+AZBSD_PROFILE=	${PREFIX}/etc/php${PHP_VER}-gmagick
 # The ini of Mk/Uses/php.mk (extension=gmagick.so), on. The message of the package in the
 # place of that of php.mk (which names the ini alone): at the installation, at an upgrade
 # from a version whose ini came with its line commented out (built until the hour
-# AZSUPPORT_GMAGICK_OFF_UNTIL, yymmddhh UTC: the revision of our packages is the hour of
+# AZBSD_GMAGICK_OFF_UNTIL, yymmddhh UTC: the revision of our packages is the hour of
 # their build, Mk/bsd.overlay.mk), at the removal. Lines as words in double quotes,
 # without '"' or '$'.
-AZSUPPORT_GMAGICK_OFF_UNTIL=	26120900
-AZSUPPORT_GMAGICK_MSG=	"gmagick is on: ${AZSUPPORT_INI}" \
+AZBSD_GMAGICK_OFF_UNTIL=	26120900
+AZBSD_GMAGICK_MSG=	"gmagick is on: ${AZBSD_INI}" \
 		"loads it, next to imagick: the libraries of the package GraphicsMagick" \
 		"export every name with the prefix Gm, none of ImageMagick, so neither" \
 		"module calls the library of the other. Restart php${PHP_VER}_fpm or Apache" \
 		"to load it there. The installation also makes the CLI profile gmagick," \
-		"${AZSUPPORT_PROFILE}, with gmagick on and imagick off and the" \
-		"other modules of ${AZSUPPORT_INI:H} (it follows them; made by" \
+		"${AZBSD_PROFILE}, with gmagick on and imagick off and the" \
+		"other modules of ${AZBSD_INI:H} (it follows them; made by" \
 		"php${PHP_VER}-profile --create gmagick --follow --off imagick --on gmagick" \
 		"--cli), for the scripts and cron jobs that run with it:" \
 		"  php${PHP_VER}-profile gmagick script.php" \
 		"The profile stays when ${PKGBASE} is removed; to remove it:" \
-		"  rm -r ${AZSUPPORT_PROFILE}"
-AZSUPPORT_GMAGICK_MSG_UPGRADE=	"gmagick is on now: ${AZSUPPORT_INI}" \
+		"  rm -r ${AZBSD_PROFILE}"
+AZBSD_GMAGICK_MSG_UPGRADE=	"gmagick is on now: ${AZBSD_INI}" \
 		"loads it next to imagick (the libraries of the package GraphicsMagick" \
 		"export every name with the prefix Gm), in php${PHP_VER}_fpm and Apache too" \
 		"after their restart. pkg put the new file in the place of that of the" \
 		"version before (its line commented out) when that was not changed; one" \
 		"changed by hand stays: remove the ';' before extension=gmagick.so there to" \
-		"load gmagick. The CLI profile gmagick, ${AZSUPPORT_PROFILE}," \
+		"load gmagick. The CLI profile gmagick, ${AZBSD_PROFILE}," \
 		"is no longer needed for gmagick; it stays for the scripts and cron jobs" \
 		"that run with it (php${PHP_VER}-profile gmagick script.php); to remove it:" \
-		"  rm -r ${AZSUPPORT_PROFILE}"
-AZSUPPORT_GMAGICK_MSG_REMOVE=	"The CLI profile gmagick, ${AZSUPPORT_PROFILE}, stays; to" \
-		"remove it: rm -r ${AZSUPPORT_PROFILE}"
-POST_PLIST+=	azsupport-gmagick-message
-azsupport-gmagick-message:
-	@${PRINTF} '%s\n' '[' '{' '  message: <<EOD' ${AZSUPPORT_GMAGICK_MSG} 'EOD' '  type: install' '},' \
-		'{' '  message: <<EOD' ${AZSUPPORT_GMAGICK_MSG_UPGRADE} 'EOD' '  type: upgrade' \
-		'  maximum_version: "${PORTVERSION}_${AZSUPPORT_GMAGICK_OFF_UNTIL}"' '},' \
-		'{' '  message: <<EOD' ${AZSUPPORT_GMAGICK_MSG_REMOVE} 'EOD' '  type: remove' '}' ']' \
+		"  rm -r ${AZBSD_PROFILE}"
+AZBSD_GMAGICK_MSG_REMOVE=	"The CLI profile gmagick, ${AZBSD_PROFILE}, stays; to" \
+		"remove it: rm -r ${AZBSD_PROFILE}"
+POST_PLIST+=	azbsd-gmagick-message
+azbsd-gmagick-message:
+	@${PRINTF} '%s\n' '[' '{' '  message: <<EOD' ${AZBSD_GMAGICK_MSG} 'EOD' '  type: install' '},' \
+		'{' '  message: <<EOD' ${AZBSD_GMAGICK_MSG_UPGRADE} 'EOD' '  type: upgrade' \
+		'  maximum_version: "${PORTVERSION}_${AZBSD_GMAGICK_OFF_UNTIL}"' '},' \
+		'{' '  message: <<EOD' ${AZBSD_GMAGICK_MSG_REMOVE} 'EOD' '  type: remove' '}' ']' \
 		> ${PHP_EXT_PKGMESSAGE}

@@ -1,8 +1,8 @@
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 pg_config --cc and the view pg_config name the cc of the base system (azsupport/ports,
 27.11.2026): the clang of devel/llvm<N> (Mk/bsd.overlay.mk, USES=llvm) and the GCC of
 lang/gcc<N> are build dependencies of the ports only, a server has neither, and
-Mk/azsupport-cc-names.sh names them so in the text files of the packages (CC of
+Mk/azbsd-cc-names.sh names them so in the text files of the packages (CC of
 Makefile.global of PGXS); CONFIGURE_ARGS of pg_config.h the Makefile of the port rewrites.
 
 --- src/common/Makefile.orig	2026-11-09 20:09:29 UTC

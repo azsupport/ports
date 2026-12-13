@@ -18,7 +18,7 @@ name: gallery-dl at the latest release of GitHub
 # By hand: Actions, "gallery-dl at the latest release of GitHub", "Run workflow"; a run
 # of another branch than main is always a dry run (dry_run, pretend: the tests).
 #
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 on:
   schedule:

@@ -6,7 +6,7 @@
 # master, as www/apache24-php74.
 # The directory was www/mod_php85 until 07.12.2026, named now as its package, apache24-php85
 # (aZ, 07.12.2026 19:21; MOVED), as the package was on 22.11.2026 (below).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 CATEGORIES=	www devel
 PKGNAMEPREFIX=	mod_

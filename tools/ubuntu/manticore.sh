@@ -9,7 +9,7 @@
 # textproc/manticore-columnar/Makefile.common: what a port does not set, the common file does,
 # as make reads them), with their patches, their post-patch and their cmake options, built on the
 # release it is for, as tools/ubuntu/build.sh builds FFmpeg (the same flags of the level, the
-# libraries of the package azsupport inside the programs, at the versions of this tree).
+# libraries of the package azbsd inside the programs, at the versions of this tree).
 # What the line 32 has of its own comes from its ports too: its tuples (MC_TUPLES: cctz,
 # nlohmann/json, and the API of columnar in the submodule mcl, MC_COLUMNAR_ARGS
 # -DMCL_LOCAL_RUNTIME=OFF), and of its columnar libraries (MC_HNSW, MC_CMAKE_ARGS: no ONNX
@@ -71,8 +71,8 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 tree="$(cd "$here/../.." && pwd)"
 conf="$here/manticore.conf"
-deps_conf="$tree/azsupport/azsupport/files/deps.conf"
-curl_deps="$tree/azsupport/azsupport/files/curl-deps.conf"
+deps_conf="$tree/azbsd/azbsd/files/deps.conf"
+curl_deps="$tree/azbsd/azbsd/files/curl-deps.conf"
 rust_port="$tree/lang/rust/Makefile"
 cputype="${AZSUPPORT_CPUTYPE:-x86-64-v3}"
 case "$cputype" in x86-64-v2|x86-64-v3) ;; *) echo "ubuntu/manticore: AZSUPPORT_CPUTYPE is x86-64-v3 or x86-64-v2, not $cputype" >&2; exit 2 ;; esac

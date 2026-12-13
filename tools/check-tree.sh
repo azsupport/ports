@@ -14,43 +14,43 @@
 #   - two ports have the same PKGNAME;
 #   - a dependency on a port of this tree by a package pattern (<name>>=<version>:
 #     <origin>, no @flavor) names another package than that of the port (its PKGBASE);
-#   - the static tree of azsupport (aZ, 12.11.2026; the port azsupport/azsupport): a port whose
-#     dependencies name a file of it (${AZSUPPORT_STATIC}/...:azsupport/azsupport) without
-#     AZSUPPORT_STATIC_LIBS (the libraries of azsupport whose archives it links into its package,
-#     whose content its azsupport_hash takes, or "none": it builds against that tree and its
-#     package has no code of azsupport), one with AZSUPPORT_STATIC_LIBS that names no such file,
-#     or a name there that is no library of kind static of azsupport/azsupport/files/deps.conf
-#     (tools/build.sh builds every other port without the archives of azsupport in its
-#     chroot); AZSUPPORT_HASH_LIBS (the static libraries whose interfaces its azsupport_hash
-#     takes) without a dependency to build on azsupport/azsupport, or a name there that is no
+#   - the static tree of azbsd (aZ, 12.11.2026; the port azbsd/azbsd): a port whose
+#     dependencies name a file of it (${AZBSD_STATIC}/...:azbsd/azbsd) without
+#     AZBSD_STATIC_LIBS (the libraries of azbsd whose archives it links into its package,
+#     whose content its azbsd_hash takes, or "none": it builds against that tree and its
+#     package has no code of azbsd), one with AZBSD_STATIC_LIBS that names no such file,
+#     or a name there that is no library of kind static of azbsd/azbsd/files/deps.conf
+#     (tools/build.sh builds every other port without the archives of azbsd in its
+#     chroot); AZBSD_HASH_LIBS (the static libraries whose interfaces its azbsd_hash
+#     takes) without a dependency to build on azbsd/azbsd, or a name there that is no
 #     library of kind static;
-#   - a port a library (aZ, 26.11.2026): a dependency on azsupport/azsupport that names a file
-#     of ${AZSUPPORT_PREFIX} outside the static tree (a file of a library: its port is
-#     azsupport/<lib>); a dependency on ${AZSUPPORT_PREFIX}/bin/pkg-config, of any port (the
-#     wrapper is no package any more: Mk/azsupport-pkg-config.mk writes it into the work
-#     directory of the port); AZSUPPORT_LIB (a library port: the name of its library) that is
+#   - a port a library (aZ, 26.11.2026): a dependency on azbsd/azbsd that names a file
+#     of ${AZBSD_PREFIX} outside the static tree (a file of a library: its port is
+#     azbsd/<lib>); a dependency on ${AZBSD_PREFIX}/bin/pkg-config, of any port (the
+#     wrapper is no package any more: Mk/azbsd-pkg-config.mk writes it into the work
+#     directory of the port); AZBSD_LIB (a library port: the name of its library) that is
 #     no lib line of
-#     deps.conf, or the same in two ports; an origin of AZSUPPORT_HASH_OFFICIAL (the official
+#     deps.conf, or the same in two ports; an origin of AZBSD_HASH_OFFICIAL (the official
 #     ports whose files count in its hash) that the official tree has not; and what
-#     tools/azsupport-lib-ports.sh --check finds (the library ports are what it writes from
-#     deps.conf: AZSUPPORT_LIB_PORTS_WRITE=1 writes them); the cases of
-#     tools/azsupport-shlibs-check.sh --test (the packages that need a library of azsupport
+#     tools/azbsd-lib-ports.sh --check finds (the library ports are what it writes from
+#     deps.conf: AZBSD_LIB_PORTS_WRITE=1 writes them); the cases of
+#     tools/azbsd-shlibs-check.sh --test (the packages that need a library of azbsd
 #     which no package of the repository has, a check of tools/build.sh);
 #   - a file of the directory of another port its build reads (aZ, 12.11.2026) that
-#     is not in its azsupport_hash: the paths of this tree that its makefiles of this tree name
+#     is not in its azbsd_hash: the paths of this tree that its makefiles of this tree name
 #     from its own directory upward (${.CURDIR:H}..., ${.CURDIR}/..): the value make
 #     gives the variable of such a line (so a line of a branch not taken does not
 #     count), the expression itself in a line of a target; outside its directory,
 #     Mk/ and tools/, and not under its MASTERDIR, FILESDIR, PATCHDIR or PKGDIR, nor
 #     its DISTINFO_FILE, EXTRA_PATCHES, a makefile it reads or a file of its
-#     AZSUPPORT_HASH_FILES (tools/build.sh hashes all these): it names it in AZSUPPORT_HASH_FILES,
+#     AZBSD_HASH_FILES (tools/build.sh hashes all these): it names it in AZBSD_HASH_FILES,
 #     which has to name files or directories of this tree; but the two files of xok
 #     (below), read for nothing that goes into a package, and for a library port the files
-#     of azsupport/azsupport/files (deps.conf, deps/, curl*): its part of them is in its
-#     Makefile (AZSUPPORT_LIB_CONF, AZSUPPORT_LIB_FILES), which tools/azsupport-build.sh --lib
+#     of azbsd/azbsd/files (deps.conf, deps/, curl*): its part of them is in its
+#     Makefile (AZBSD_LIB_CONF, AZBSD_LIB_FILES), which tools/azbsd-build.sh --lib
 #     checks against them when it builds. A path a script of tools/
 #     makes itself is not seen here (policy.xml next to the conf of
-#     imagemagick-build.sh): the port names it in AZSUPPORT_HASH_FILES too;
+#     imagemagick-build.sh): the port names it in AZBSD_HASH_FILES too;
 #   - a file of it without a line of aZsupport.com (aZ, 04.12.2026: the link in every
 #     file of every port, a new one too): its Makefile in its header comment, the
 #     lines at its top that begin with #; anywhere in its other makefiles (Makefile*,
@@ -70,15 +70,15 @@
 #
 # Usage: sh tools/check-tree.sh <official tree>
 #   <official tree>: a checkout of freebsd-ports at the pinned commit (Mk/ and the
-#   Makefile of every port are enough). AZSUPPORT_LIB_PORTS_WRITE=1: the library ports
-#   written by tools/azsupport-lib-ports.sh --write instead of checked. MAKE: make on FreeBSD, else bmake (Linux:
+#   Makefile of every port are enough). AZBSD_LIB_PORTS_WRITE=1: the library ports
+#   written by tools/azbsd-lib-ports.sh --write instead of checked. MAKE: make on FreeBSD, else bmake (Linux:
 #   apt-get install bmake). MAKE_CONF=<file>: the make.conf of the builder (the
 #   variables of aZ's servers: JPEG_PORT, OPTIONS_UNSET, ...), read on FreeBSD and
 #   on Linux alike; without it the ports see none (FreeBSD: not /etc/make.conf).
 #   On Linux the ports see a FreeBSD 15.1 amd64 machine (OPSYS, OSVERSION, ARCH
 #   and the like given to make).
 # Exit status: 0 no FAIL, 1 a FAIL, 2 usage or setup error.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 
@@ -99,16 +99,16 @@ if [ -n "${MAKE_CONF:-}" ]; then
 fi
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/check-tree.XXXXXX")" || { echo "check-tree: no temporary directory" >&2; exit 2; }
 # the files of the directories of other ports that a port reads for nothing of its
-# package (not in its azsupport_hash):
-#   azsupport/azsupport/files/deps.conf: AZSUPPORT_DEPS_CONF of azsupport/azsupport/Makefile.common,
+# package (not in its azbsd_hash):
+#   azbsd/azbsd/files/deps.conf: AZBSD_DEPS_CONF of azbsd/azbsd/Makefile.common,
 #     which the ports that include it read for its line "ports" only, the commit of the
-#     official tree that tools/build.sh checks out (in the base of every azsupport_hash)
+#     official tree that tools/build.sh checks out (in the base of every azbsd_hash)
 #   databases/mariadb1011-client/pkg-plist: databases/mariadb1011-server puts its lines
 #     into its plist as @comment lines, which pkg leaves out of the package
-xok="azsupport/azsupport/files/deps.conf databases/mariadb1011-client/pkg-plist"
+xok="azbsd/azbsd/files/deps.conf databases/mariadb1011-client/pkg-plist"
 # the line of a Makefile of a port written here, in its header comment (its first lines,
 # those that begin with #), as this file has it in its own
-copyright='# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)'
+copyright='# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)'
 # the three forms of the line of aZsupport.com in a file of a port, of Mk/ and of Keywords/
 # (one of them in the header comment of a Makefile): a file written here (cr_own, the
 # text of the line above); a file of the FreeBSD ports changed here (cr_mod, the copyright
@@ -118,12 +118,17 @@ copyright='# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, a
 # of the project it patches): their copyright is not ours. cr_md: the link of the last
 # line of a document of markdown of this tree (the sign of the copyright, then the link)
 cr_own="${copyright#\# }"
-cr_mod='Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)'
-cr_from='From .+[.] Distributed by aZsupport[.]com, https://azsupport[.]com'
-cr_md='[aZsupport.com](https://azsupport.com)'
-# the confs of the libraries: deps.conf (lib, take and needs lines) of azsupport/azsupport
-dc="$top/azsupport/azsupport/files/deps.conf"
-[ -f "$dc" ] || { echo "check-tree: no $dc (the confs of the libraries of azsupport)" >&2; exit 2; }
+cr_mod='Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)'
+cr_from='From .+[.] Distributed by aZBSD[.]com, https://azbsd[.]com; aZsupport[.]com, https://azsupport[.]com'
+cr_md='[aZBSD.com](https://azbsd.com), [aZsupport.com](https://azsupport.com)'
+# the patches of the bundled curl (files/curl/*.patch of azbsd/azbsd): compared byte for byte with
+# freebsd/curl/ of azsupport/php-src (tools/curl-sync-check.sh), so their heads go to aZBSD.com
+# with those of the fork at the same moment (aZ, 12.12.2026 23:41: the copyright of aZBSD.com and
+# aZsupport.com); until then the From line of aZsupport.com alone is theirs
+cr_from_curl='From .+[.] Distributed by aZsupport[.]com, https://azsupport[.]com'
+# the confs of the libraries: deps.conf (lib, take and needs lines) of azbsd/azbsd
+dc="$top/azbsd/azbsd/files/deps.conf"
+[ -f "$dc" ] || { echo "check-tree: no $dc (the confs of the libraries of azbsd)" >&2; exit 2; }
 # dc_kind <name> <kind>: a lib line of deps.conf of that library whose kinds have <kind>
 # (empty: any kind)
 dc_kind() {
@@ -181,6 +186,7 @@ nocr() {
         xargs -0 -r grep -L -F -e "$cr_own" -e "$cr_mod" -- 2> /dev/null |
         while IFS= read -r f; do
             grep -q -E -e "$cr_from" -- "$f" && continue
+            case "$f" in */azbsd/azbsd/files/curl/*.patch) grep -q -E -e "$cr_from_curl" -- "$f" && continue ;; esac
             case "$f" in *.md) grep -q -F -e "$cr_md" -- "$f" && continue ;; esac
             printf '%s\n' "$f"
         done
@@ -193,8 +199,8 @@ for mk in "$top"/*/*/Makefile; do
     d="${mk%/Makefile}"; o="${d#"$top"/}"
     case "$o" in Mk/* | Templates/* | Keywords/* | tools/* | .github/* | work/* | packages/* | distfiles/* | portcache/*) continue ;; esac
     if ! "$MAKE" -C "$d" "$@" -V PKGNAME -V PKGORIGIN -V BUILD_DEPENDS -V LIB_DEPENDS -V RUN_DEPENDS \
-        -V AZSUPPORT_STATIC -V AZSUPPORT_STATIC_LIBS -V .MAKE.MAKEFILES -V AZSUPPORT_HASH_FILES \
-        -V AZSUPPORT_PREFIX -V AZSUPPORT_LIB -V AZSUPPORT_HASH_OFFICIAL -V AZSUPPORT_HASH_LIBS \
+        -V AZBSD_STATIC -V AZBSD_STATIC_LIBS -V .MAKE.MAKEFILES -V AZBSD_HASH_FILES \
+        -V AZBSD_PREFIX -V AZBSD_LIB -V AZBSD_HASH_OFFICIAL -V AZBSD_HASH_LIBS \
         -V IGNORE > "$tmp/out" 2> "$tmp/err" < /dev/null; then
         say "FAIL $o: make: $(grep -v '^[[:space:]]*$' "$tmp/err" | tail -n 3 | tr '\n' ' ' | sed 's/ *$//')"
         nfail=$((nfail + 1)); continue
@@ -240,56 +246,56 @@ for mk in "$top"/*/*/Makefile; do
         done
     done
     [ -n "$unknown" ] && why="$why origins neither of this tree nor of the official one:$unknown"
-    # the static tree of azsupport (azsupport/azsupport): AZSUPPORT_STATIC_LIBS when a dependency
+    # the static tree of azbsd (azbsd/azbsd): AZBSD_STATIC_LIBS when a dependency
     # names a file of it, only then
     if [ -n "$ast" ]; then
-        sfiles="$(for dep in $bd $ld $rd; do case "$dep" in "$ast"/*:azsupport/azsupport|"$ast"/*:azsupport/azsupport:*|"$ast"/*:azsupport/azsupport@*) echo "${dep%%:*}" ;; esac; done | sort -u | tr '\n' ' ' | sed 's/ $//')"
+        sfiles="$(for dep in $bd $ld $rd; do case "$dep" in "$ast"/*:azbsd/azbsd|"$ast"/*:azbsd/azbsd:*|"$ast"/*:azbsd/azbsd@*) echo "${dep%%:*}" ;; esac; done | sort -u | tr '\n' ' ' | sed 's/ $//')"
         if [ -n "$sfiles" ] && [ -z "$asl" ]; then
-            why="$why it names the static tree of azsupport ($sfiles) without AZSUPPORT_STATIC_LIBS (the libraries of azsupport whose archives its package takes, or none);"
+            why="$why it names the static tree of azbsd ($sfiles) without AZBSD_STATIC_LIBS (the libraries of azbsd whose archives its package takes, or none);"
         elif [ -z "$sfiles" ] && [ -n "$asl" ]; then
-            why="$why AZSUPPORT_STATIC_LIBS ($asl) without a dependency on a file of the static tree of azsupport ($ast);"
+            why="$why AZBSD_STATIC_LIBS ($asl) without a dependency on a file of the static tree of azbsd ($ast);"
         fi
         for l in $asl; do
             [ "$l" = none ] && continue
-            dc_kind "$l" static || why="$why AZSUPPORT_STATIC_LIBS names $l, no library of kind static of azsupport/azsupport/files/deps.conf;"
+            dc_kind "$l" static || why="$why AZBSD_STATIC_LIBS names $l, no library of kind static of azbsd/azbsd/files/deps.conf;"
         done
     fi
-    # AZSUPPORT_HASH_LIBS: the static libraries whose interfaces its hash takes, with a dependency
-    # to build on azsupport/azsupport (the shared ones go by the library ports it depends on)
+    # AZBSD_HASH_LIBS: the static libraries whose interfaces its hash takes, with a dependency
+    # to build on azbsd/azbsd (the shared ones go by the library ports it depends on)
     if [ -n "$ahl" ]; then
         sdep=0
         for dep in $bd $ld; do
-            case "$dep" in *:azsupport/azsupport|*:azsupport/azsupport:*|*:azsupport/azsupport@*) sdep=1; break ;; esac
+            case "$dep" in *:azbsd/azbsd|*:azbsd/azbsd:*|*:azbsd/azbsd@*) sdep=1; break ;; esac
         done
-        [ "$sdep" = 1 ] || why="$why AZSUPPORT_HASH_LIBS ($ahl) without a dependency to build on azsupport/azsupport: it names libraries of the static tree only, a shared library goes by a dependency on its port azsupport/<lib>;"
+        [ "$sdep" = 1 ] || why="$why AZBSD_HASH_LIBS ($ahl) without a dependency to build on azbsd/azbsd: it names libraries of the static tree only, a shared library goes by a dependency on its port azbsd/<lib>;"
         for l in $ahl; do
-            dc_kind "$l" static || why="$why AZSUPPORT_HASH_LIBS names $l, no library of kind static of azsupport/azsupport/files/deps.conf;"
+            dc_kind "$l" static || why="$why AZBSD_HASH_LIBS names $l, no library of kind static of azbsd/azbsd/files/deps.conf;"
         done
     fi
-    # the pkg-config of the shared tree is no package (Mk/azsupport-pkg-config.mk writes it into
-    # the work directory of the port); azsupport/azsupport has the static tree only, each
-    # library of the shared tree its port azsupport/<lib>
+    # the pkg-config of the shared tree is no package (Mk/azbsd-pkg-config.mk writes it into
+    # the work directory of the port); azbsd/azbsd has the static tree only, each
+    # library of the shared tree its port azbsd/<lib>
     if [ -n "$apre" ]; then
         pcd="$(for dep in $bd $ld $rd; do [ "${dep%%:*}" = "$apre/bin/pkg-config" ] && echo "$dep"; done | sort -u | tr '\n' ' ' | sed 's/ $//')"
-        [ -z "$pcd" ] || why="$why $pcd: the wrapper is gone: include Mk/azsupport-pkg-config.mk;"
+        [ -z "$pcd" ] || why="$why $pcd: the wrapper is gone: include Mk/azbsd-pkg-config.mk;"
         wdeps="$(for dep in $bd $ld $rd; do
             w="${dep%%:*}"; org="$(printf '%s\n' "$dep" | awk -F: '{ print $2 }' | sed 's/@.*//')"
-            [ "$org" = azsupport/azsupport ] || continue
+            [ "$org" = azbsd/azbsd ] || continue
             case "$w" in
                 "$ast"/* | "$apre"/bin/pkg-config) ;;
-                "$apre"/*) echo "$w (not of the static tree: a file of a library is of its port azsupport/<lib>)" ;;
+                "$apre"/*) echo "$w (not of the static tree: a file of a library is of its port azbsd/<lib>)" ;;
             esac
         done | sort -u | tr '\n' ';' | sed 's/;$//; s/;/; /g')"
-        [ -z "$wdeps" ] || why="$why dependencies on azsupport/azsupport, which has the static tree only: $wdeps;"
+        [ -z "$wdeps" ] || why="$why dependencies on azbsd/azbsd, which has the static tree only: $wdeps;"
     fi
     # a library port: its library a lib line of deps.conf; the official ports of
-    # AZSUPPORT_HASH_OFFICIAL in the official tree
+    # AZBSD_HASH_OFFICIAL in the official tree
     if [ -n "$alib" ]; then
-        dc_kind "$alib" "" || why="$why AZSUPPORT_LIB=$alib, no lib line of azsupport/azsupport/files/deps.conf;"
+        dc_kind "$alib" "" || why="$why AZBSD_LIB=$alib, no lib line of azbsd/azbsd/files/deps.conf;"
         printf '%s %s\n' "$alib" "$o" >> "$tmp/libs"
     fi
     for x in $aoff; do
-        [ -f "$off/${x%%@*}/Makefile" ] || why="$why AZSUPPORT_HASH_OFFICIAL names $x, which the official tree has not;"
+        [ -f "$off/${x%%@*}/Makefile" ] || why="$why AZBSD_HASH_OFFICIAL names $x, which the official tree has not;"
     done
     # the files of the directories of other ports it reads: the variables (but those
     # tools/build.sh hashes anyway) and the expressions of target lines of its makefiles
@@ -305,7 +311,7 @@ for mk in "$top"/*/*/Makefile; do
             /^[ \t]*\./ { next }
             match($0, /^[ \t]*[A-Za-z0-9_.]+[ \t]*[?:!+]?=/) {
                 v = substr($0, RSTART, RLENGTH); sub(/[ \t]*[?:!+]?=$/, "", v); gsub(/[ \t]/, "", v)
-                if (v !~ /^(MASTERDIR|FILESDIR|PATCHDIR|PKGDIR|DISTINFO_FILE|EXTRA_PATCHES|AZSUPPORT_HASH_FILES)$/) print "v", v
+                if (v !~ /^(MASTERDIR|FILESDIR|PATCHDIR|PKGDIR|DISTINFO_FILE|EXTRA_PATCHES|AZBSD_HASH_FILES)$/) print "v", v
                 next
             }
             { l = $0
@@ -316,10 +322,10 @@ for mk in "$top"/*/*/Makefile; do
         # shellcheck disable=SC2030
         if (set -f; while read -r _ x; do set -- "$@" -V "$x"; done < "$tmp/xv"
             exec "$MAKE" -C "$d" "$@" -V MASTERDIR -V FILESDIR -V PATCHDIR -V PKGDIR -V DISTINFO_FILE -V EXTRA_PATCHES \
-                -V AZSUPPORT_HASH_FILES) > "$tmp/xout" 2> "$tmp/xerr" < /dev/null; then
+                -V AZBSD_HASH_FILES) > "$tmp/xout" 2> "$tmp/xerr" < /dev/null; then
             nx="$(wc -l < "$tmp/xv" | tr -d ' ')"
             # the paths the port has in its hash: directories (MASTERDIR, FILESDIR, PATCHDIR,
-            # PKGDIR, those of AZSUPPORT_HASH_FILES) and files (the rest)
+            # PKGDIR, those of AZBSD_HASH_FILES) and files (the rest)
             sed -n "$((nx + 1)),$((nx + 7))p" "$tmp/xout" | tr -s ' \t' '\n\n' | sed 's/:-p[0-9]*$//' | grep . |
                 while read -r x; do realpath "$x" 2> /dev/null; done > "$tmp/xin"
             for x in $mkf; do case "$x" in /*) ;; *) x="$d/$x" ;; esac; realpath "$x" 2> /dev/null; done >> "$tmp/xin"
@@ -332,7 +338,7 @@ for mk in "$top"/*/*/Makefile; do
                     case " $xok " in *" ${r#"$topr"/} "*) continue ;; esac
                     # a library port: the confs of the libraries (its part of them in its Makefile)
                     if [ -n "$alib" ]; then
-                        case "$r" in "$topr"/azsupport/azsupport/files | "$topr"/azsupport/azsupport/files/*) continue ;; esac
+                        case "$r" in "$topr"/azbsd/azbsd/files | "$topr"/azbsd/azbsd/files/*) continue ;; esac
                     fi
                     ok=0
                     while read -r c; do
@@ -342,16 +348,16 @@ for mk in "$top"/*/*/Makefile; do
                 done
             done | sort -u > "$tmp/xbad"
             if [ -s "$tmp/xbad" ]; then
-                why="$why it reads files of the directory of another port that are not in its azsupport_hash (AZSUPPORT_HASH_FILES): $(tr '\n' ' ' < "$tmp/xbad" | sed 's/ $//');"
+                why="$why it reads files of the directory of another port that are not in its azbsd_hash (AZBSD_HASH_FILES): $(tr '\n' ' ' < "$tmp/xbad" | sed 's/ $//');"
             fi
         else
             why="$why make -V of the paths of other ports its makefiles name failed: $(grep . "$tmp/xerr" | tail -n 1);"
         fi
     fi
-    # AZSUPPORT_HASH_FILES: files or directories of this tree
+    # AZBSD_HASH_FILES: files or directories of this tree
     for x in $ahf; do
-        r="$(realpath "$x" 2> /dev/null)" || { why="$why AZSUPPORT_HASH_FILES names $x, which is not there;"; continue; }
-        case "$r" in "$topr"/*) ;; *) why="$why AZSUPPORT_HASH_FILES names $x, not a file of this tree;" ;; esac
+        r="$(realpath "$x" 2> /dev/null)" || { why="$why AZBSD_HASH_FILES names $x, which is not there;"; continue; }
+        case "$r" in "$topr"/*) ;; *) why="$why AZBSD_HASH_FILES names $x, not a file of this tree;" ;; esac
     done
     # stderr of a make that worked: warnings of the framework, shown with the port
     warn="$(grep -v '^[[:space:]]*$' "$tmp/err" | head -n 2 | tr '\n' ' ' | sed 's/ *$//')"
@@ -401,34 +407,34 @@ while read -r po_ kind_ name_ org_; do
     say "FAIL $po_: ${kind_}_DEPENDS names the package $name_ of $org_, whose package is ${pn_%-*}"
     nfail=$((nfail + 1))
 done < "$tmp/pdeps"
-# one port a library (AZSUPPORT_LIB): tools/build.sh takes the interface of a library by its port
+# one port a library (AZBSD_LIB): tools/build.sh takes the interface of a library by its port
 for l in $(awk '{ print $1 }' "$tmp/libs" | sort | uniq -d); do
-    say "FAIL $l: AZSUPPORT_LIB of $(awk -v l="$l" '$1 == l { print $2 }' "$tmp/libs" | tr '\n' ' ' | sed 's/ *$//'): one port a library"
+    say "FAIL $l: AZBSD_LIB of $(awk -v l="$l" '$1 == l { print $2 }' "$tmp/libs" | tr '\n' ' ' | sed 's/ *$//'): one port a library"
     nfail=$((nfail + 1))
 done
-# the library ports as tools/azsupport-lib-ports.sh writes them from deps.conf, curl-deps.conf and
-# the official tree (the same make as above; AZSUPPORT_LIB_PORTS_WRITE=1: written, not checked)
-if [ -f "$top/tools/azsupport-lib-ports.sh" ]; then
+# the library ports as tools/azbsd-lib-ports.sh writes them from deps.conf, curl-deps.conf and
+# the official tree (the same make as above; AZBSD_LIB_PORTS_WRITE=1: written, not checked)
+if [ -f "$top/tools/azbsd-lib-ports.sh" ]; then
     lpm=--check
-    case "${AZSUPPORT_LIB_PORTS_WRITE:-}" in ''|0) ;; *) lpm=--write ;; esac
-    MAKE="$MAKE" sh "$top/tools/azsupport-lib-ports.sh" "$lpm" "$off" "$@" < /dev/null > "$tmp/libports" 2>&1
+    case "${AZBSD_LIB_PORTS_WRITE:-}" in ''|0) ;; *) lpm=--write ;; esac
+    MAKE="$MAKE" sh "$top/tools/azbsd-lib-ports.sh" "$lpm" "$off" "$@" < /dev/null > "$tmp/libports" 2>&1
     lprc=$?
-    sed 's/^/  azsupport-lib-ports: /' "$tmp/libports"
+    sed 's/^/  azbsd-lib-ports: /' "$tmp/libports"
     if [ "$lprc" != 0 ]; then
-        say "FAIL azsupport-lib-ports: sh tools/azsupport-lib-ports.sh $lpm (exit $lprc): the library ports are not what it writes from deps.conf (AZSUPPORT_LIB_PORTS_WRITE=1 writes them)"
+        say "FAIL azbsd-lib-ports: sh tools/azbsd-lib-ports.sh $lpm (exit $lprc): the library ports are not what it writes from deps.conf (AZBSD_LIB_PORTS_WRITE=1 writes them)"
         nfail=$((nfail + 1))
     fi
 else
-    say "SKIP azsupport-lib-ports: no tools/azsupport-lib-ports.sh"
+    say "SKIP azbsd-lib-ports: no tools/azbsd-lib-ports.sh"
 fi
-# the check of tools/build.sh of the packages that need a shared library of azsupport which no
-# package of the repository has (tools/azsupport-shlibs-check.sh): its cases
-if [ -f "$top/tools/azsupport-shlibs-check.sh" ]; then
-    if sh "$top/tools/azsupport-shlibs-check.sh" --test > "$tmp/shlibs" 2>&1; then
+# the check of tools/build.sh of the packages that need a shared library of azbsd which no
+# package of the repository has (tools/azbsd-shlibs-check.sh): its cases
+if [ -f "$top/tools/azbsd-shlibs-check.sh" ]; then
+    if sh "$top/tools/azbsd-shlibs-check.sh" --test > "$tmp/shlibs" 2>&1; then
         nok=$((nok + 1))
     else
-        sed 's/^/  azsupport-shlibs-check: /' "$tmp/shlibs"
-        say "FAIL azsupport-shlibs-check: sh tools/azsupport-shlibs-check.sh --test: $(grep -c '^FAIL' "$tmp/shlibs") of its cases failed"
+        sed 's/^/  azbsd-shlibs-check: /' "$tmp/shlibs"
+        say "FAIL azbsd-shlibs-check: sh tools/azbsd-shlibs-check.sh --test: $(grep -c '^FAIL' "$tmp/shlibs") of its cases failed"
         nfail=$((nfail + 1))
     fi
 fi

@@ -2,9 +2,9 @@
 # dns/bind-tools (aZ, 10.11.2026): delv, dig, host, nslookup, nsupdate, mdig and the
 # DNSSEC tools of BIND 9.20. As the official one, a slave of dns/bind920 (its
 # BIND_TOOLS_SLAVE part: the options, the libraries of our ports, the version);
-# aZ's options there: IDN (libidn2 of azsupport) on, DNSTAP, FIXED_RRSET and LARGE_FILE
+# aZ's options there: IDN (libidn2 of azbsd) on, DNSTAP, FIXED_RRSET and LARGE_FILE
 # off, no GSSAPI.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 MASTERDIR=	${.CURDIR}/../bind920
 

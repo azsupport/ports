@@ -1,5 +1,5 @@
 [
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 { 
   message: <<EOM
 Since version 1.25 HTTPS connections are now verified by default which is done

@@ -1,4 +1,4 @@
-# From freenginx. Distributed by aZsupport.com, https://azsupport.com
+# From freenginx. Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 Two fixes of freenginx for the reading of a request body that nginx 1.31.9 has not (the
 open pull request 1696 of nginx/nginx, the backport of Elijah Zupancic of F5, 27.08.2026;
 aZ, 22.11.2026: «бери»):

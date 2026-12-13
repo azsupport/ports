@@ -5,8 +5,8 @@
 # (those of his servers, without libwrap: no tcpwrap in his configurations, aZ
 # 15.11.2026): no GSSAPI, CDB, LDAP, PostgreSQL, SQLite, the FTS plugins (ICU,
 # CLucene, Solr, textcat), libsodium, libunwind, Lua, LZ4, the docs and the examples
-# (the official default has LDAP and libwrap too). zstd the shared library of azsupport,
-# with the run path /usr/local/azsupport/lib (our ports link each other's shared libraries:
+# (the official default has LDAP and libwrap too). zstd the shared library of azbsd,
+# with the run path /usr/local/azbsd/lib (our ports link each other's shared libraries:
 # aZ, 10.11.2026), its headers and library alone in a directory of the work; in
 # dovecot-mysql the client library of databases/mariadb1011-client (mysql=10.11m of
 # tools/make.conf.in; the official
@@ -15,11 +15,11 @@
 # port, as the variants of our other ports. The security fixes of 2.3 after 2.3.21.1
 # as Ubuntu noble and RHEL 10 apply them to their 2.3.21 (aZ, 16.11.2026: the patches
 # on 2.3.21.1): see DOVECOT_CVE_PATCHES.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	dovecot
 DISTVERSION=	2.3.21.1
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	mail
 MASTER_SITES=	https://dovecot.org/releases/2.3/
 
@@ -73,12 +73,12 @@ DOVECOT_CVE_PATCHES=	01-CVE-2022-30550 02-CVE-2026-0394-1 03-CVE-2026-0394-2 \
 EXTRA_PATCHES=	${DOVECOT_CVE_PATCHES:@p@${FILESDIR}/cve/${p}.patch:-p1@}
 
 # zstd of archivers/zstd of this tree (aZ, 12.12.2026 20:04: a port of its own, no longer of
-# azsupport): its headers and library alone in a directory of the work (the pkg-config check
+# azbsd): its headers and library alone in a directory of the work (the pkg-config check
 # of configure takes ZSTD_CFLAGS and ZSTD_LIBS, the checks of zstd_errors.h and of
 # ZSTD_getErrorCode CPPFLAGS and LDFLAGS)
 LIB_DEPENDS+=	libzstd.so:archivers/zstd
-CONFIGURE_ENV=	ZSTD_CFLAGS="-I${WRKDIR}/azsupport" \
-		ZSTD_LIBS="-L${WRKDIR}/azsupport/lib -lzstd"
+CONFIGURE_ENV=	ZSTD_CFLAGS="-I${WRKDIR}/azbsd" \
+		ZSTD_LIBS="-L${WRKDIR}/azbsd/lib -lzstd"
 
 USES=		cpe iconv libtool pkgconfig ssl
 USE_LDCONFIG=	${PREFIX}/lib/${PORTNAME}
@@ -95,9 +95,9 @@ CONFIGURE_ARGS=	--localstatedir=/var \
 
 INSTALL_TARGET=	install-strip
 
-CPPFLAGS+=	-I${WRKDIR}/azsupport -I${LOCALBASE}/include -I${OPENSSLINC}
-LDFLAGS+=	-L${WRKDIR}/azsupport/lib -L${LOCALBASE}/lib -L${OPENSSLLIB} \
-		-Wl,-rpath,${AZSUPPORT_PREFIX}/lib
+CPPFLAGS+=	-I${WRKDIR}/azbsd -I${LOCALBASE}/include -I${OPENSSLINC}
+LDFLAGS+=	-L${WRKDIR}/azbsd/lib -L${LOCALBASE}/lib -L${OPENSSLLIB} \
+		-Wl,-rpath,${AZBSD_PREFIX}/lib
 
 SUB_FILES+=	pkg-message
 SUB_LIST+=	REQUIRE="${_REQUIRE}"
@@ -197,9 +197,9 @@ TEXTCAT_LIB_DEPENDS=		libexttextcat-2.0.so:textproc/libexttextcat
 TEXTCAT_CONFIGURE_WITH=		textcat
 
 pre-configure:
-	@${MKDIR} ${WRKDIR}/azsupport/lib
-	@${LN} -sf ${LOCALBASE}/include/zstd.h ${LOCALBASE}/include/zstd_errors.h ${WRKDIR}/azsupport/
-	@${LN} -sf ${LOCALBASE}/lib/libzstd.so ${WRKDIR}/azsupport/lib/
+	@${MKDIR} ${WRKDIR}/azbsd/lib
+	@${LN} -sf ${LOCALBASE}/include/zstd.h ${LOCALBASE}/include/zstd_errors.h ${WRKDIR}/azbsd/
+	@${LN} -sf ${LOCALBASE}/lib/libzstd.so ${WRKDIR}/azbsd/lib/
 
 post-patch:
 	@${REINPLACE_CMD} -e 's,/etc/dovecot,${ETCDIR},g; \

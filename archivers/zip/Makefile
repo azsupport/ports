@@ -1,8 +1,8 @@
-# archivers/zip of azsupport/ports: the official port (Mk/azsupport-official.mk), with
+# archivers/zip of azsupport/ports: the official port (Mk/azbsd-official.mk), with
 # three fixes of openSUSE, RHEL and Gentoo (12.11.2026).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	archivers/zip
+AZBSD_OFFICIAL=	archivers/zip
 # with -j the patterns of -i, -x and -R lost their paths, so -x 'dir/sub/*'
 # excluded every file (openSUSE zip-3.0-nomutilation.patch); a strcpy() of
 # overlapping strings for each backslash in ZIP or ZIPOPT (RHEL 10, its length
@@ -26,4 +26,4 @@ post-patch:
 post-install:
 	@${SH} ${.CURDIR:H:H}/tools/hardening-check.sh ${STAGEDIR}${PREFIX}/bin
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

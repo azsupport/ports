@@ -47,14 +47,14 @@
 # the official port those of amd64 (files/); those of aarch64, arm and powerpc, of
 # Fortran, libgccjit and the sanitizers left out.
 # The ports of this tree that build with GCC (Mk/Uses/azgcc.mk: PHP, Redis, Python;
-# azsupport/azsupport) build with this one (aZ, 18.11.2026: «а) ... да, давай так»; the
-# official package of lang/gcc16, AZSUPPORT_TOOLS_OFFICIAL of tools/build.sh, until
+# azbsd/azbsd) build with this one (aZ, 18.11.2026: «а) ... да, давай так»; the
+# official package of lang/gcc16, AZBSD_TOOLS_OFFICIAL of tools/build.sh, until
 # 26.11.2026).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	gcc
 PORTVERSION=	16.2.0
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	lang
 MASTER_SITES=	GCC \
 		GCC/infrastructure:infra
@@ -150,13 +150,13 @@ SUB_LIST+=	TARGLIB=${TARGLIB}
 # stage 1 (the base clang) through the wrappers of ccache (WITH_CCACHE_BUILD of the
 # framework), the compilers of the stages after it (xgcc and xg++, built again in each
 # run: their content in the hash, CCACHE_COMPILERCHECK) by STAGE_CC_WRAPPER of the
-# Makefile of GCC; the cache in AZSUPPORT_PORT_CACHE_DIR (portcache/lang_gcc16,
+# Makefile of GCC; the cache in AZBSD_PORT_CACHE_DIR (portcache/lang_gcc16,
 # tools/build.sh), ccache of the official packages
-AZSUPPORT_PORT_CACHE=	ccache
+AZBSD_PORT_CACHE=	ccache
 BUILD_DEPENDS+=	ccache:devel/ccache
-.  if !empty(AZSUPPORT_PORT_CACHE_DIR)
+.  if !empty(AZBSD_PORT_CACHE_DIR)
 WITH_CCACHE_BUILD=	yes
-CCACHE_DIR=	${AZSUPPORT_PORT_CACHE_DIR}/ccache
+CCACHE_DIR=	${AZBSD_PORT_CACHE_DIR}/ccache
 MAKE_ARGS+=	STAGE_CC_WRAPPER=ccache
 MAKE_ENV+=	CCACHE_COMPILERCHECK=content CCACHE_MAXSIZE=8G
 .  endif

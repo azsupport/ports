@@ -6,11 +6,11 @@
 # no SASL (cyrus-sasl2: PLAIN/LDAP and Kerberos; SCRAM is in the driver), no docs;
 # Go of the level (GOAMD64 by the -march of the build), -trimpath, no symbols and no
 # DWARF (-s -w).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	mongodb-tools
 DISTVERSION=	100.20.1
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	databases
 
 MAINTAINER=	github@azsupport.com

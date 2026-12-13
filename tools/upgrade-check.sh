@@ -1,32 +1,32 @@
 #!/bin/sh
-# upgrade-check.sh - the upgrade of a server from one repository of azsupport to another, as a
-# server does it (the split of azsupport into a port a library, aZ 26.11.2026: test T4 of the
+# upgrade-check.sh - the upgrade of a server from one repository of azbsd to another, as a
+# server does it (the split of azbsd into a port a library, aZ 26.11.2026: test T4 of the
 # plan): the packages installed from the old repository (the release), the state recorded,
 # the repository switched to the new one, pkg upgrade in one transaction (the files of the
-# libraries move from the old package azsupport to the packages of their ports, at the same
+# libraries move from the old package azbsd to the packages of their ports, at the same
 # paths: pkg has to delete the old before it installs the new), then checked: pkg check -d
-# and -s, every file under /usr/local/azsupport (but the static tree) in exactly one package
-# and none outside a package, every ELF file of the packages of azsupport finds its shared
+# and -s, every file under /usr/local/azbsd (but the static tree) in exactly one package
+# and none outside a package, every ELF file of the packages of azbsd finds its shared
 # libraries (ldd), the same modules of PHP (php84 -m), the smoke tests of gd, intl (the time
 # zone data), xsl, curl and ssh2, what pkg autoremove would take; with --keep-static the
 # package of the static tree is marked as installed by hand first (a server that builds
 # PHP against the static tree: tools/azsupport-ports.sh of azsupport/php-src), and the static
 # tree has to stay.
 #
-# Usage (as root on FreeBSD, a machine without packages of azsupport: the VM of
+# Usage (as root on FreeBSD, a machine without packages of azbsd: the VM of
 # upgrade-test.yml):
 #   sh tools/upgrade-check.sh [--keep-static] <old repository url> <new repository dir> <results dir> <package>...
-#   <old repository url>  the repository a server has (the release: signed, keys/azsupport.pub)
+#   <old repository url>  the repository a server has (the release: signed, keys/azbsd.pub)
 #   <new repository dir>  the packages of the new repository (its catalog written here,
 #                         unsigned, into a copy of hard links: <results dir>/../upgrade-repo)
 #   <package>...          the packages to install first (those the old repository has not
 #                         are said and left out)
-# Environment: UPGRADE_CMD, the upgrade (default: pkg upgrade -y -r azsupport, the
+# Environment: UPGRADE_CMD, the upgrade (default: pkg upgrade -y -r azbsd, the
 #   procedure of a server); PHP, the CLI of PHP of the checks (default: php84).
 # Output: a line a check, "test upgrade-<check>: OK|FAIL|SKIP|INFO <what>" (names of packages,
 #   counts, no file contents); the outputs of pkg, ldd and PHP in <results dir>.
 # Exit status: 0 every check OK, 1 a FAIL, 2 usage or setup.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 top="$(cd "$(dirname "$0")/.." && pwd)"
@@ -39,21 +39,21 @@ oldurl="$1"; newdir="$2"; out="$3"; shift 3
 newdir="$(cd "$newdir" 2> /dev/null && pwd)" || { echo "upgrade-check: no directory $2" >&2; exit 2; }
 mkdir -p "$out" || exit 2
 out="$(cd "$out" && pwd)"
-A=/usr/local/azsupport
+A=/usr/local/azbsd
 php="${PHP:-php84}"
-cmd="${UPGRADE_CMD:-pkg upgrade -y -r azsupport}"
-pub="$top/keys/azsupport.pub"
+cmd="${UPGRADE_CMD:-pkg upgrade -y -r azbsd}"
+pub="$top/keys/azbsd.pub"
 [ -f "$pub" ] || { echo "upgrade-check: no $pub" >&2; exit 2; }
 export ASSUME_ALWAYS_YES=yes
 nf=0
 t() { printf 'test upgrade-%s\n' "$*"; case "$*" in *": FAIL"*) nf=$((nf + 1)) ;; esac; }
 
 # the repositories: the official one of the ports (latest, as tools/build.sh builds with it)
-# and azsupport, the old one first (priority 100: our packages over the official ones of
+# and azbsd, the old one first (priority 100: our packages over the official ones of
 # the same name)
 mkdir -p /usr/local/etc/pkg/repos
 printf '%s\n' 'FreeBSD: { url: "pkg+https://pkg.FreeBSD.org/${ABI}/latest", enabled: yes }' > /usr/local/etc/pkg/repos/FreeBSD.conf
-printf 'azsupport: { url: "%s", signature_type: "pubkey", pubkey: "%s", priority: 100, enabled: yes }\n' "$oldurl" "$pub" > /usr/local/etc/pkg/repos/azsupport.conf
+printf 'azbsd: { url: "%s", signature_type: "pubkey", pubkey: "%s", priority: 100, enabled: yes }\n' "$oldurl" "$pub" > /usr/local/etc/pkg/repos/azbsd.conf
 if ! pkg update -f > "$out/update-old.log" 2>&1; then
     t "repositories: FAIL (pkg update of the old repository: $(tail -n 1 "$out/update-old.log"))"
     exit 1
@@ -76,7 +76,7 @@ t "repositories: OK (old: $oldurl; new: $(ls "$nr" | grep -c '\.pkg$') packages)
 # the packages, from the old repository
 want=""; miss=""
 for n in "$@"; do
-    if pkg rquery -r azsupport '%n' "$n" 2> /dev/null | grep -qx "$n"; then want="$want $n"; else miss="$miss $n"; fi
+    if pkg rquery -r azbsd '%n' "$n" 2> /dev/null | grep -qx "$n"; then want="$want $n"; else miss="$miss $n"; fi
 done
 [ -z "$miss" ] || t "install: INFO not in the old repository, left out:$miss"
 [ -n "$want" ] || { t "install: FAIL (none of the packages is in the old repository)"; exit 1; }
@@ -116,12 +116,12 @@ if [ "$keep" = 1 ]; then
 fi
 
 # the upgrade: the new repository in the place of the old one, one transaction
-printf 'azsupport: { url: "file://%s", signature_type: "none", priority: 100, enabled: yes }\n' "$nr" > /usr/local/etc/pkg/repos/azsupport.conf
-pkg update -f -r azsupport > "$out/update-new.log" 2>&1 || { t "upgrade: FAIL (pkg update of the new repository: $(tail -n 1 "$out/update-new.log"))"; exit 1; }
-pkg upgrade -n -r azsupport > "$out/upgrade-plan.log" 2>&1
+printf 'azbsd: { url: "file://%s", signature_type: "none", priority: 100, enabled: yes }\n' "$nr" > /usr/local/etc/pkg/repos/azbsd.conf
+pkg update -f -r azbsd > "$out/update-new.log" 2>&1 || { t "upgrade: FAIL (pkg update of the new repository: $(tail -n 1 "$out/update-new.log"))"; exit 1; }
+pkg upgrade -n -r azbsd > "$out/upgrade-plan.log" 2>&1
 r=0
 $cmd > "$out/upgrade.log" 2>&1 || r=$?
-grep -E 'Checking integrity|Running trigger: azsupport-services|conflict' "$out/upgrade.log" > "$out/upgrade-lines.txt"
+grep -E 'Checking integrity|Running trigger: azbsd-services|conflict' "$out/upgrade.log" > "$out/upgrade-lines.txt"
 ninst="$(sed -n 's/^Number of packages to be installed: *//p' "$out/upgrade-plan.log")"
 nupg="$(sed -n 's/^Number of packages to be upgraded: *//p' "$out/upgrade-plan.log")"
 nrem="$(sed -n 's/^Number of packages to be removed: *//p' "$out/upgrade-plan.log")"
@@ -131,7 +131,7 @@ else
     t "upgrade: FAIL ($cmd: exit $r: $(grep -i -E 'error|conflict|missing|cannot' "$out/upgrade.log" | tail -n 1 | cut -c1-200))"
 fi
 grep -q 'Checking integrity' "$out/upgrade.log" && t "integrity: INFO $(grep 'Checking integrity' "$out/upgrade.log" | tail -n 1 | cut -c1-120)"
-if grep -q 'Running trigger: azsupport-services' "$out/upgrade.log"; then t "trigger: OK (azsupport-services ran)"; else t "trigger: INFO (azsupport-services did not run: no package of a service in the transaction)"; fi
+if grep -q 'Running trigger: azbsd-services' "$out/upgrade.log"; then t "trigger: OK (azbsd-services ran)"; else t "trigger: INFO (azbsd-services did not run: no package of a service in the transaction)"; fi
 state "$out/after"
 
 # pkg check: the dependencies, the checksums
@@ -150,8 +150,8 @@ else
     t "files: OK ($(grep -c . "$out/after/files.txt") files of $A but the static tree, each in one package)"
 fi
 
-# ldd: every ELF file of the packages of azsupport (those of the repository azsupport)
-pkg query -a '%R %n' | awk '$1 == "azsupport" { print $2 }' > "$out/after/ours.txt"
+# ldd: every ELF file of the packages of azbsd (those of the repository azbsd)
+pkg query -a '%R %n' | awk '$1 == "azbsd" { print $2 }' > "$out/after/ours.txt"
 for n in $(cat "$out/after/ours.txt"); do pkg query '%Fp' "$n"; done | LC_ALL=C sort -u > "$out/after/ours-files.txt"
 tr '\n' '\000' < "$out/after/ours-files.txt" | xargs -0 awk 'FNR == 1 { if (substr($0, 1, 4) == "\177ELF") print FILENAME; nextfile }' 2> /dev/null > "$out/after/elf.txt"
 : > "$out/after/ldd-bad.txt"
@@ -162,7 +162,7 @@ done < "$out/after/elf.txt"
 if [ -s "$out/after/ldd-bad.txt" ]; then
     t "ldd: FAIL ($(grep -c . "$out/after/ldd-bad.txt") of $(grep -c . "$out/after/elf.txt") ELF files miss a shared library: $(head -n 3 "$out/after/ldd-bad.txt" | tr '\n' ';' | cut -c1-240))"
 else
-    t "ldd: OK ($(grep -c . "$out/after/elf.txt") ELF files of $(grep -c . "$out/after/ours.txt") packages of azsupport find their shared libraries)"
+    t "ldd: OK ($(grep -c . "$out/after/elf.txt") ELF files of $(grep -c . "$out/after/ours.txt") packages of azbsd find their shared libraries)"
 fi
 
 # PHP: the same modules, and the smoke tests
@@ -225,7 +225,7 @@ if [ "$keep" = 1 ]; then
             *) t "static: OK (the static tree stays: $sa, $(cat "$out/after/static.count" 2> /dev/null) files)" ;;
         esac
     else
-        t "static: FAIL (no static tree after the upgrade: install its package, pkg install -r azsupport <package of $A/static>)"
+        t "static: FAIL (no static tree after the upgrade: install its package, pkg install -r azbsd <package of $A/static>)"
     fi
 else
     if [ -d "$A/static/lib" ]; then t "static: INFO the static tree is there (${sa:-no package}: a package installed needs it)"; else t "static: INFO no static tree after the upgrade (no package installed needs it)"; fi

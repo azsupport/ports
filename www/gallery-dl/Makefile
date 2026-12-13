@@ -17,11 +17,11 @@
 # SHA-256 of the sdist that of the JSON of PyPI for the version), with a commit to main
 # and a build of this port.
 #
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	gallery-dl
 DISTVERSION=	1.32.22
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	www
 MASTER_SITES=	PYPI
 DISTNAME=	${PORTNAME:S/-/_/}-${DISTVERSION}

@@ -141,11 +141,11 @@
 # joi, ajv, uuid, cookie, aws-sdk, bn.js, @babel/runtime, json-2-csv 5 of
 # reporting, the jsdom, dompurify, ws and form-data of the assistant); those of the
 # browser are compiled into the bundles.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	opensearch-dashboards
 DISTVERSION=	2.19.7
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 DISTVERSIONSUFFIX=	-linux-x64
 CATEGORIES=	textproc www
 MASTER_SITES=	https://artifacts.opensearch.org/releases/bundle/${PORTNAME}/${DISTVERSION}/ \

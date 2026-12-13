@@ -1,17 +1,17 @@
 # sysutils/tmux: the tmux of azsupport/ports in the place of the official
 # sysutils/tmux (aZ, 18.11.2026: «keychain и tmux … добавь в наши порты»): the
 # official port of the pinned commit (tmux 3.8, the newest release) with libevent
-# the shared library of azsupport, with the run path /usr/local/azsupport/lib (our ports link each
-# other's shared libraries: aZ, 10.11.2026), so that it takes no package but azsupport (the
+# the shared library of azbsd, with the run path /usr/local/azbsd/lib (our ports link each
+# other's shared libraries: aZ, 10.11.2026), so that it takes no package but azbsd (the
 # official one takes devel/libevent), as databases/memcached. ncurses and utempter
 # of the base system. Without UTF8PROC (the widths of the characters from wcwidth() of
 # the libc of FreeBSD; the distributions take utf8proc for macOS alone), the static
-# libevent of LIBEVENT_STATIC (libevent of azsupport), DOCS and EXAMPLES.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# libevent of LIBEVENT_STATIC (libevent of azbsd), DOCS and EXAMPLES.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	tmux
 PORTVERSION=	3.8
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	sysutils
 MASTER_SITES=	https://github.com/tmux/tmux/releases/download/${DISTVERSION}/
 
@@ -23,15 +23,15 @@ WWW=		https://tmux.github.io/ \
 LICENSE=	ISCL
 LICENSE_FILE=	${WRKSRC}/COPYING
 
-# libevent.so of azsupport: its configure takes LIBEVENT_CORE_CFLAGS and LIBEVENT_CORE_LIBS
+# libevent.so of azbsd: its configure takes LIBEVENT_CORE_CFLAGS and LIBEVENT_CORE_LIBS
 # as they are (PKG_CHECK_MODULES does not ask pkg-config then)
 # The C compiled by GCC 16 of the ports (USES=azgcc, Mk/Uses/azgcc.mk; a build dependency
 # only), aZ 27.11.2026 08:43 («окей, следуем инфе с тестов»): prog-bench (a session cats
 # 150 MB of text, 200x50) against the base clang 19, run 45944300277: GCC 16 -10.1%, clang
 # 23 -0.9%, GCC 16 faster than clang 23 by 10.2% in 5 of 5 rounds; -2.5%, -15.3% and
 # -10.2% on three other runs (45938357673, 45941929373, 45943132901).
-BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libevent.so:azsupport/libevent
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libevent.so:azsupport/libevent
+BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libevent.so:azbsd/libevent
+RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libevent.so:azbsd/libevent
 
 USES=		cpe ncurses pkgconfig
 # GCC of the ports for the C, at build time only (Mk/Uses/azgcc.mk)
@@ -41,8 +41,8 @@ CPE_VENDOR=	tmux_project
 GNU_CONFIGURE=	yes
 CONFIGURE_ARGS=	--enable-utempter \
 		--sysconfdir=${PREFIX}/etc
-CONFIGURE_ENV=	LIBEVENT_CORE_CFLAGS="-I${AZSUPPORT_PREFIX}/include" \
-		LIBEVENT_CORE_LIBS="-L${AZSUPPORT_PREFIX}/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib -levent"
+CONFIGURE_ENV=	LIBEVENT_CORE_CFLAGS="-I${AZBSD_PREFIX}/include" \
+		LIBEVENT_CORE_LIBS="-L${AZBSD_PREFIX}/lib -Wl,-rpath,${AZBSD_PREFIX}/lib -levent"
 
 CONFLICTS_INSTALL=	tmux23
 

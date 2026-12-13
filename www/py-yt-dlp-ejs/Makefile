@@ -17,11 +17,11 @@
 # 22 or newer: NodeJsRuntime of yt_dlp/utils/_jsruntime.py; www/yt-dlp enables node by
 # default, its Makefile says how). The licenses (License-Expression of the wheel): The
 # Unlicense of yt-dlp-ejs, ISC of meriyah and MIT of astring, which lib.min.js bundles.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	yt-dlp-ejs
 DISTVERSION=	0.9.0
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	www
 MASTER_SITES=	PYPI
 MASTER_SITE_SUBDIR=	py3/${PORTNAME:C/(.).*/\1/}/${PORTNAME:S/-/_/g}

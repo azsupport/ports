@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 """pkgver.py - the version comparison of pkg(8), line by line as libpkg/pkg_version.c of
 freebsd/pkg does it (split_version, get_component, pkg_version_cmp), for tools/vuxml/build.py.
 The same code was checked against that C code (freebsd/pkg 705a303251d0) on 170 074 pairs of

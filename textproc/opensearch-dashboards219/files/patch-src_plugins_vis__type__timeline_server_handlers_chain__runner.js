@@ -1,4 +1,4 @@
-# From upstream OpenSearch Dashboards. Distributed by aZsupport.com, https://azsupport.com
+# From upstream OpenSearch Dashboards. Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- src/plugins/vis_type_timeline/server/handlers/chain_runner.js.orig	2026-11-13 12:00:00 UTC
 +++ src/plugins/vis_type_timeline/server/handlers/chain_runner.js
 @@ -123,8 +123,17 @@

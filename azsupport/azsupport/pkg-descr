@@ -1,9 +1,0 @@
-The static libraries of /usr/local/azsupport/static (azsupport/azsupport/files/deps.conf
-of azsupport/ports): static, position independent libraries with the curl of PHP (the
-static libcurl, only what PHP needs), on the OpenSSL of security/openssl (its headers
-and libssl.so.17 and libcrypto.so.17 by links in the tree; the package openssl a
-dependency), for PHP built against them on a server, which then needs no other library
-of /usr/local/lib. The shared libraries of /usr/local/azsupport are the packages
-azsupport-<name>; brotli, zstd and lz4 are in the static tree only, their shared
-libraries are the ports archivers/brotli, archivers/zstd and archivers/liblz4. Versions:
-/usr/local/azsupport/share/doc/azsupport/VERSIONS.

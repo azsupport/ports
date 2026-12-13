@@ -2,15 +2,15 @@
 # graphics/libultrahdr, for the libvips of net-im/rocketchat8 (Ultra HDR JPEG; aZ,
 # 18.11.2026 16:02: «да конечно» — the libraries sharp needs that we do not have as
 # ports of this tree become ours, shared, with the options of sharp-libvips). The
-# official port on mozjpeg of azsupport (not USES=jpeg), with what sharp-libvips sets: no
+# official port on mozjpeg of azbsd (not USES=jpeg), with what sharp-libvips sets: no
 # examples (ultrahdr_app), UHDR_ENABLE_HEIF off, the largest dimension 65500; the shared
 # library alone (no static one). LTO (aZ, 18.11.2026 12:29).
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	libultrahdr
 PORTVERSION=	2.0.2
 DISTVERSIONPREFIX=	v
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	graphics
 
 MAINTAINER=	github@azsupport.com
@@ -47,15 +47,15 @@ CMAKE_ON=	BUILD_SHARED_LIBS \
 		UHDR_ENABLE_INSTALL \
 		UHDR_ENABLE_INTRINSICS \
 		UHDR_WRITE_ISO
-# the headers of mozjpeg of azsupport alone (Mk/azsupport-libs.mk), its library in azsupport
+# the headers of mozjpeg of azbsd alone (Mk/azbsd-libs.mk), its library in azbsd
 CMAKE_ARGS=	-DUHDR_MAX_DIMENSION=65500 \
-		-DCMAKE_PREFIX_PATH=${WRKDIR}/azsupport-libs \
-		-DCMAKE_LIBRARY_PATH=${AZSUPPORT_PREFIX}/lib
+		-DCMAKE_PREFIX_PATH=${WRKDIR}/azbsd-libs \
+		-DCMAKE_LIBRARY_PATH=${AZBSD_PREFIX}/lib
 
 PLIST_SUB=	PORTVERSION=${PORTVERSION}
 
-AZSUPPORT_LIBS=	mozjpeg:libjpeg.so
-.include "${.CURDIR:H:H}/Mk/azsupport-libs.mk"
+AZBSD_LIBS=	mozjpeg:libjpeg.so
+.include "${.CURDIR:H:H}/Mk/azbsd-libs.mk"
 
 post-install:
 	@/usr/bin/readelf -d ${STAGEDIR}${PREFIX}/lib/libuhdr.so | ${GREP} -q 'NEEDED.*\[libjpeg\.' || \

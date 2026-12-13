@@ -1,5 +1,5 @@
 #!/bin/sh
-# From the FreeBSD ports (public domain). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (public domain). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 # This script is in the public domain.  Original author: Garrett Wollman
 
 if [ -r /etc/defaults/periodic.conf ]; then

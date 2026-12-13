@@ -1,14 +1,14 @@
 # www/apache24: the Apache of azsupport/ports in the place of the official
-# www/apache24 (aZ, 10.11.2026): the official port with APR and APR-util of azsupport
+# www/apache24 (aZ, 10.11.2026): the official port with APR and APR-util of azbsd
 # (shared: httpd and the modules it loads, mod_php and mod_maxminddb, use them;
-# APR-util with the expat of azsupport and SDBM, without database, LDAP and crypto
+# APR-util with the expat of azbsd and SDBM, without database, LDAP and crypto
 # drivers) and PCRE2 the shared library of devel/pcre2 of this tree (one PCRE2
 # for PHP, Apache, nginx), so that it takes no package but that one and perl (apxs
 # and the other scripts; the official one takes apr1, expat and pcre2), and only
 # the modules of aZ's servers (their httpd.conf; cgi and env as well; headers for
 # the Header lines of their .htaccess files), as shared modules, with prefork the
 # only MPM, a module too.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	apache24
 PORTVERSION=	2.4.72
@@ -18,7 +18,7 @@ PORTVERSION=	2.4.72
 # 173d984d9b. Of its 14 CVEs our modules have CVE-2026-130902 alone (htcacheclean, which
 # refuses to run as root without -u USER now); the others are in mod_http2, mod_ssl,
 # mod_authn_socache, mod_authnz_ldap and the event MPM, which ours does not build
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	www
 MASTER_SITES=	APACHE_HTTPD
 DISTNAME=	httpd-${PORTVERSION}
@@ -32,13 +32,13 @@ WWW=		https://httpd.apache.org/ \
 LICENSE=	APACHE20
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
-# the shared APR and APR-util of azsupport (their run path: LDFLAGS below; not
-# LIB_DEPENDS: no ldconfig hints for ${AZSUPPORT_PREFIX}/lib), PCRE2 of devel/pcre2 (its
+# the shared APR and APR-util of azbsd (their run path: LDFLAGS below; not
+# LIB_DEPENDS: no ldconfig hints for ${AZBSD_PREFIX}/lib), PCRE2 of devel/pcre2 (its
 # pcre2-config: --with-pcre, as the official port)
-BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libapr-1.so:azsupport/apr \
-		${AZSUPPORT_PREFIX}/lib/libaprutil-1.so:azsupport/apr
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libapr-1.so:azsupport/apr \
-		${AZSUPPORT_PREFIX}/lib/libaprutil-1.so:azsupport/apr
+BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libapr-1.so:azbsd/apr \
+		${AZBSD_PREFIX}/lib/libaprutil-1.so:azbsd/apr
+RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libapr-1.so:azbsd/apr \
+		${AZBSD_PREFIX}/lib/libaprutil-1.so:azbsd/apr
 LIB_DEPENDS=	libpcre2-8.so:devel/pcre2
 
 USES=		apache:server,2.4 autoreconf compiler:c11 cpe iconv libtool perl5 tar:bzip2
@@ -136,8 +136,8 @@ XML2ENC_USES=			gnome
 
 ETC_SUBDIRS=		Includes envvars.d extra modules.d
 
-APR_CONFIG?=		${AZSUPPORT_PREFIX}/bin/apr-1-config
-APU_CONFIG?=		${AZSUPPORT_PREFIX}/bin/apu-1-config
+APR_CONFIG?=		${AZBSD_PREFIX}/bin/apr-1-config
+APU_CONFIG?=		${AZBSD_PREFIX}/bin/apu-1-config
 APU_GDBM?=		${LOCALBASE}/lib/apr-util-1/apr_dbm_gdbm.so
 APU_LDAP?=		${LOCALBASE}/lib/apr-util-1/apr_ldap.so
 APU_CRYPTO_OPENSSL?=	${LOCALBASE}/lib/apr-util-1/apr_crypto_openssl.so
@@ -164,8 +164,8 @@ CONFIGURE_ARGS+=	--with-suexec-bin=${PREFIX}/sbin/suexec
 
 CONFIGURE_ENV+=	LOCALBASE="${LOCALBASE}" \
 		CONFIG_SHELL="${SH}"
-# the run path of the APR of azsupport for httpd and the support programs
-LDFLAGS+=	-Wl,-rpath,${AZSUPPORT_PREFIX}/lib
+# the run path of the APR of azbsd for httpd and the support programs
+LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
 
 MAKE_ENV+=	EXPR_COMPAT=yes \
 		INSTALL_MAN="${INSTALL_MAN}" \

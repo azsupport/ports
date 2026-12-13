@@ -43,11 +43,11 @@
 # and NT passwords and a pcre rule without an ACL; on a keep-alive connection a
 # request without credentials after one with them: 200 without the fix d82b780 (then
 # files/patch-src_proxy.c on 0.9.9.3), 407 with it.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	3proxy
 DISTVERSION=	0.9.9.5
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	net
 MASTER_SITES=	https://github.com/3proxy/3proxy/releases/download/${DISTVERSION}/
 

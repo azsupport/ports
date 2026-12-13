@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- src/mongo/db/ftdc/BUILD.bazel.orig
 +++ src/mongo/db/ftdc/BUILD.bazel
 @@ -143,6 +143,7 @@ mongo_cc_library(

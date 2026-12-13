@@ -47,7 +47,7 @@
 #                        daemon(8) opens it again on SIGHUP (-H), which newsyslog
 #                        sends to /var/run/rclone/rclone.pid
 #                        (/var/run/rclone/<profile>.pid).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 . /etc/rc.subr
 

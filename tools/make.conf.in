@@ -6,12 +6,12 @@
 #
 # What builds again after a change of a part (comments and empty lines are no part of it):
 # part 1, the world of the jails and every port; part 2, the world of the jails only; part
-# 3, every port only (the stamp .az-world of build-jail.yml, the base of the azsupport_hash
+# 3, every port only (the stamp .az-world of build-jail.yml, the base of the azbsd_hash
 # of tools/build.sh; tools/make-conf.sh part).
 # The style is that of style.Makefile(5): VAR= with no space before the =, then one tab
 # (the value in column 9) or, after a longer name, one space; the values sorted; a long
 # list one value a line, each with a trailing backslash, and an empty line after it.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 # == 1. The world, the kernel and the ports ==
 # This file has three parts: 1 for the world, the kernel and the ports, 2 for the world
@@ -91,7 +91,7 @@ JPEG_PORT= graphics/mozjpeg
 # USES=php and no PHP_VER of its own (Mk/Uses/php.mk); python and ruby. It builds every
 # port again, so it goes in with the build runners.
 # llvm: the LLVM of USES=llvm (the JIT of PostgreSQL), of USES=compiler and the compiler
-# of the ports GCC does not build (Mk/bsd.overlay.mk: AZSUPPORT_CLANG), the latest release
+# of the ports GCC does not build (Mk/bsd.overlay.mk: AZBSD_CLANG), the latest release
 # ssl: the OpenSSL of every port with USES=ssl, openssl, the port security/openssl of this
 # tree (OpenSSL 3.5 with the certificate compression of brotli, zlib and zstd), in the
 # place of the OpenSSL of the base system, which the world and the kernel keep (aZ,

@@ -1,10 +1,10 @@
 # net/rclone of azsupport/ports: the official port as it is
-# (Mk/azsupport-official.mk), rclone (aZ, 15.11.2026), with libfuse of our
+# (Mk/azbsd-official.mk), rclone (aZ, 15.11.2026), with libfuse of our
 # filesystems/fusefs-libs (rclone mount) and the CA store of our
 # security/ca_root_nss.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	net/rclone
+AZBSD_OFFICIAL=	net/rclone
 # the rc.d script rclone, which the official port has not (aZ, 08.12.2026 15:08:
 # «надо написать стартуп rc.d скрипт для rclone если нету ещё»): rclone serve
 # (s3, webdav, http, sftp...) under daemon(8), as its user, never root, an
@@ -13,4 +13,4 @@ AZSUPPORT_OFFICIAL=	net/rclone
 FILESDIR=	${.CURDIR}/files
 USE_RC_SUBR=	rclone
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

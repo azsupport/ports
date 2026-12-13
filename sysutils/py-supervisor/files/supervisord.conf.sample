@@ -18,7 +18,7 @@
 ;  for your system.  Some systems periodically delete older files in /tmp.
 ;  Notably, if the socket file defined in the [unix_http_server] section below
 ;  is deleted, supervisorctl will be unable to connect to supervisord.
-; From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+; From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 
 [unix_http_server]
 file=/var/run/supervisor/supervisor.sock   ; the path to the socket file

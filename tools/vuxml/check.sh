@@ -14,7 +14,7 @@
 # against the split of its formats and the vids of both files. Exit 1 on a mismatch.
 #
 # Usage: sh tools/vuxml/check.sh <original.xml> <vuln.xml> <tests.tsv> <cmplog.tsv> <selftest dir> <out.md>
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 [ $# -eq 6 ] || { echo "usage: sh tools/vuxml/check.sh <original.xml> <vuln.xml> <tests.tsv> <cmplog.tsv> <selftest dir> <out.md>" >&2; exit 2; }

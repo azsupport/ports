@@ -14,17 +14,17 @@
 # initializers, casts of FFI pointers, the nesting level of the ternary operator, the
 # paths of #line of DynASM); the patches of files/ apply as they are.
 # The version of the package: 2.1.<YYMMDD of the release>, 2.1.261117 (2.1.20261117 until
-# 07.12.2026, when the dates of the versions of azsupport took a year of two digits, aZ:
+# 07.12.2026, when the dates of the versions of azbsd took a year of two digits, aZ:
 # «делаем, причина - потому что мы сами порты патчим»: a lower version for pkg, so pkg
-# install -f luajit-openresty once where it is installed); AZSUPPORT_UPSTREAM_VERSION:
+# install -f luajit-openresty once where it is installed); AZBSD_UPSTREAM_VERSION:
 # the release as OpenResty names it, for its tag (GH_TAGNAME) and the tools that compare
 # ours with theirs. The distfile takes both in its name (the same file).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	luajit
-AZSUPPORT_UPSTREAM_VERSION=	2.1-20261117
+AZBSD_UPSTREAM_VERSION=	2.1-20261117
 PORTVERSION=	2.1.261117
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	lang
 PKGNAMESUFFIX=	-openresty
 
@@ -56,7 +56,7 @@ MAKE_ARGS=	CC=${CC} Q= CCDEBUG=
 USE_GITHUB=	yes
 GH_ACCOUNT=	openresty
 GH_PROJECT=	luajit2
-GH_TAGNAME=	v${AZSUPPORT_UPSTREAM_VERSION}
+GH_TAGNAME=	v${AZBSD_UPSTREAM_VERSION}
 
 LUAJIT_VERSION=	2.1
 # the committer time of the tag (its .relver in the archive), new with each release:

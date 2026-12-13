@@ -3,7 +3,7 @@
 # vips_text; aZ, 18.11.2026 16:02: «да конечно» — the libraries sharp needs that we do
 # not have as ports of this tree become ours, shared, with the options of
 # sharp-libvips). As sharp-libvips builds it: Cairo (graphics/cairo), FreeType and
-# fontconfig (of azsupport), HarfBuzz (print/harfbuzz), FriBidi (converters/fribidi), GLib
+# fontconfig (of azbsd), HarfBuzz (print/harfbuzz), FriBidi (converters/fribidi), GLib
 # (devel/glib20); no Xft, libthai, sysprof, utilities and tools (pango-view,
 # pango-list, pango-segmentation), documents, manual pages, examples, introspection,
 # tests. LTO (aZ, 18.11.2026 12:29). 1.59.0 (05.12.2026) as the official port since
@@ -11,11 +11,11 @@
 # byte ranges not checked (#901, AISLE-2026-0117-00021), the fixed feature buffer of
 # HarfBuzz overflowed by letter-spacing attributes in shaping (#902,
 # AISLE-2026-0117-00017), pango_parse_stretch() read an uninitialised width (#907).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	pango
 DISTVERSION=	1.59.0
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	x11-toolkits
 MASTER_SITES=	GNOME
 DIST_SUBDIR=	gnome
@@ -50,13 +50,13 @@ MESON_ARGS=	-Dcairo=enabled \
 		-Dsysprof=disabled \
 		-Dxft=disabled
 
-# gettext: the libintl.h of azsupport for glib/gi18n-lib.h; png: the .pc Cairo requires
-# (Mk/azsupport-libs.mk)
-AZSUPPORT_LIBS=	fontconfig:libfontconfig.so \
+# gettext: the libintl.h of azbsd for glib/gi18n-lib.h; png: the .pc Cairo requires
+# (Mk/azbsd-libs.mk)
+AZBSD_LIBS=	fontconfig:libfontconfig.so \
 		freetype2:libfreetype.so \
 		gettext:libintl.so \
 		png:libpng16.so
-.include "${.CURDIR:H:H}/Mk/azsupport-libs.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-libs.mk"
 
 # without its utilities and tools (sharp-libvips)
 post-patch:
@@ -80,8 +80,8 @@ post-install:
 # зависимости убираем, нужные собираем у нас.»): USE_GNOME=glib20 adds
 # libintl.so:devel/gettext-runtime to LIB_DEPENDS with GLib (glib20_LIB_DEPENDS of
 # Mk/Uses/gnome.mk, which bsd.port.mk reads with the USES of the port), and Pango links
-# no libintl (the -lintl of glib-2.0.pc: libintl.so of azsupport by the -L of
-# Mk/azsupport-libs.mk, dropped by --as-needed; its libintl.h is that of azsupport,
+# no libintl (the -lintl of glib-2.0.pc: libintl.so of azbsd by the -L of
+# Mk/azbsd-libs.mk, dropped by --as-needed; its libintl.h is that of azbsd,
 # above). The targets of bsd.port.mk read LIB_DEPENDS when they run, so it goes out
 # here, after them.
 LIB_DEPENDS:=	${LIB_DEPENDS:Nlibintl.so\:devel/gettext-runtime}

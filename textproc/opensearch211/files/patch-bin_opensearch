@@ -1,4 +1,4 @@
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 --- bin/opensearch.orig
 +++ bin/opensearch
 @@ -30,8 +30,26 @@
@@ -36,7 +36,7 @@
 -OPENSEARCH_JAVA_OPTS=`export OPENSEARCH_TMPDIR; "$JAVA" "$XSHARE" -cp "$OPENSEARCH_CLASSPATH" org.opensearch.tools.launchers.JvmOptionsParser "$OPENSEARCH_PATH_CONF"`
 +OPENSEARCH_JAVA_OPTS=`export OPENSEARCH_TMPDIR; "$JAVA" "$XSHARE" -XX:-UsePerfData -cp "$OPENSEARCH_CLASSPATH" org.opensearch.tools.launchers.JvmOptionsParser "$OPENSEARCH_PATH_CONF"`
  
-+# azsupport/ports: JNA of devel/jna of azsupport, the dependency of this
++# azsupport/ports: JNA of devel/jna of azbsd, the dependency of this
 +# package: its native library from the file of that package,
 +# lib/jna/libjnidispatch.so (nothing unpacked or listed in OPENSEARCH_TMPDIR,
 +# no fallback to the jar), set after the options of jvm.options and

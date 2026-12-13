@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- tools/install.py.orig	2024-01-30 11:17:06 UTC
 +++ tools/install.py
 @@ -186,7 +186,7 @@ def files(action):

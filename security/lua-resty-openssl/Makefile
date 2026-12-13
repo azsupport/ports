@@ -6,11 +6,11 @@
 # SSL accessors of lua-resty-core and OpenResty 1.31.8 in auxiliary/nginx.lua (the code
 # before them in the new auxiliary/nginx_legacy.lua), ecdsa and ec; the mTLS of
 # resty.http (pkey.new, x509 check_private_key) is in the test of servers.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	lua-resty-openssl
 DISTVERSION=	1.10.0
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	security
 
 MAINTAINER=	github@azsupport.com

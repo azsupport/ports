@@ -1,5 +1,5 @@
-# ports-mgmt/pkg of azsupport/ports: the official port (Mk/azsupport-official.mk), pkg 2.9.4, the
-# package manager of the servers from the repository azsupport, on the OpenSSL of security/openssl
+# ports-mgmt/pkg of azsupport/ports: the official port (Mk/azbsd-official.mk), pkg 2.9.4, the
+# package manager of the servers from the repository azbsd, on the OpenSSL of security/openssl
 # of this tree (aZ, 12.12.2026 23:27: no official package on the servers, «если только pkg, да и
 # то в теории можно и в наши порты тоже добавить»; 23:32: «делац нашим портом заликонванным на
 # наши либы»; 23:23: «линкуй весь ссл на наш порт openssl, а не на базу»):
@@ -17,11 +17,11 @@
 #   of them); SQLite 3.54.1, libucl 0.9.0, Lua 5.4.9, picosat 965, libfetch, libecc, libder,
 #   BLAKE2, linenoise and yxml bundled (pkg has no switch for a library of the system there).
 # The builds of this tree keep the official package pkg for the PKG_DEPENDS of every port
-# (AZSUPPORT_TOOLS_OFFICIAL of tools/build.sh): this port needs security/openssl, which needs pkg
+# (AZBSD_TOOLS_OFFICIAL of tools/build.sh): this port needs security/openssl, which needs pkg
 # to be packaged, and a change of it builds again only what links libpkg (net-mgmt/net-snmp).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	ports-mgmt/pkg
+AZBSD_OFFICIAL=	ports-mgmt/pkg
 # no dependency by a package name: the official port registers with the pkg-static of its own
 # build (PKG_BIN), which is not there yet when the framework looks for them (PKG_INFO)
 USES=		ssl
@@ -40,4 +40,4 @@ post-stage:
 		${ECHO_MSG} "===>  sbin/pkg-static links shared libraries: $$(/usr/bin/readelf -d sbin/pkg-static | ${GREP} NEEDED | ${TR} -s ' ' | ${TR} '\n' ' ')"; exit 1; \
 	fi
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

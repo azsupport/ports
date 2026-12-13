@@ -30,16 +30,16 @@
 # - Galera (replication: CREATE CLUSTER; aZ, 16.11.2026): the module
 #   share/manticore/modules/libgalera_manticore.so of the galera and wsrep-API of
 #   Manticore (it needs OpenSSL: that of the base system), Boost 1.89+ fixed;
-# - the libraries of azsupport wherever azsupport has them (aZ, 16.11.2026): ICU linked (with the run
-#   path /usr/local/azsupport/lib), xxHash 0.8.4 (its header, inline), and loaded when used
+# - the libraries of azbsd wherever azbsd has them (aZ, 16.11.2026): ICU linked (with the run
+#   path /usr/local/azbsd/lib), xxHash 0.8.4 (its header, inline), and loaded when used
 #   (dlopen, as upstream builds it): zstd, expat (xmlpipe2 of indexer); libcurl (Buddy)
-#   that of our ftp/curl, the libcurl of every package (azsupport has it static only, for PHP);
+#   that of our ftp/curl, the libcurl of every package (azbsd has it static only, for PHP);
 #   the client of MariaDB (MySQL sources of indexer) of databases/mariadb1011-client,
 #   loaded the same way; OpenSSL of security/openssl of this tree, shared (HTTPS and SSL of the MySQL
 #   listener; upstream links the static one); Boost.Context and Boost.Filesystem the
 #   archives of the official devel/boost-libs, at build time, alone in a directory of the
 #   work (as devel/gearmand);
-# - what azsupport has not, in the build only, static, from distfiles (cmake downloads nothing:
+# - what azbsd has not, in the build only, static, from distfiles (cmake downloads nothing:
 #   FETCHCONTENT_SOURCE_DIR_*, GALERA_SOURCE_DIR, COLUMNAR_LOCATOR): RE2 2015-06-01
 #   patched by Manticore (aZ's recipe: WITH_RE2_FORCE_STATIC), libstemmer (Snowball 3.0.3
 #   of Manticore, that of Manticore 31 and 32: the libstemmer_c.tgz of snowballstem.org 14.7.6
@@ -54,7 +54,7 @@
 #   columnar, secondary and knn (with embeddings): textproc/manticore14-columnar and
 #   textproc/manticore32-columnar (textproc/manticore-columnar/Makefile.common);
 #   Buddy (aZ, 16.11.2026: after his check).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 # the line of the port: what this file takes of it
 .for v in DISTVERSION PKGNAMESUFFIX MC_TUPLES CONFLICTS_INSTALL
@@ -72,7 +72,7 @@ PKGDIR=		${MC_COMMON}
 DESCR=		${.CURDIR}/pkg-descr
 
 PORTNAME=	manticore
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	textproc
 DIST_SUBDIR=	manticore
 
@@ -87,13 +87,13 @@ LICENSE_FILE=	${WRKSRC}/LICENSE
 
 BUILD_DEPENDS=	${LOCALBASE}/lib/libboost_context.a:devel/boost-libs \
 		bison:devel/bison \
-		${AZSUPPORT_PREFIX}/lib/libexpat.so:azsupport/expat \
-		${AZSUPPORT_PREFIX}/lib/libicuuc.so:azsupport/icu \
-		${AZSUPPORT_PREFIX}/lib/libxxhash.so:azsupport/xxhash
+		${AZBSD_PREFIX}/lib/libexpat.so:azbsd/expat \
+		${AZBSD_PREFIX}/lib/libicuuc.so:azbsd/icu \
+		${AZBSD_PREFIX}/lib/libxxhash.so:azbsd/xxhash
 LIB_DEPENDS=	libcurl.so:ftp/curl \
 		libzstd.so:archivers/zstd
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libexpat.so:azsupport/expat \
-		${AZSUPPORT_PREFIX}/lib/libicuuc.so:azsupport/icu
+RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libexpat.so:azbsd/expat \
+		${AZBSD_PREFIX}/lib/libicuuc.so:azbsd/icu
 
 USES=		cmake compiler:c++17-lang mysql ssl
 USE_GITHUB=	yes
@@ -119,7 +119,7 @@ CMAKE_ARGS=	-DBUILD_TESTING=OFF \
 		-DWSREP_SOURCE_DIR=${MC_DEPS}/wsrep \
 		-DWITH_RE2=ON -DWITH_RE2_FORCE_STATIC=ON \
 		-DWITH_STEMMER=ON -DWITH_STEMMER_FORCE_STATIC=ON \
-		-DWITH_ICU=ON -DWITH_ICU_FORCE_STATIC=OFF -DICU_ROOT=${WRKDIR}/azsupport \
+		-DWITH_ICU=ON -DWITH_ICU_FORCE_STATIC=OFF -DICU_ROOT=${WRKDIR}/azbsd \
 		-DWITH_JIEBA=ON \
 		-DWITH_SSL=ON -DOPENSSL_USE_STATIC_LIBS=OFF \
 		-DOPENSSL_ROOT_DIR=${OPENSSLBASE} \
@@ -127,7 +127,7 @@ CMAKE_ARGS=	-DBUILD_TESTING=OFF \
 		-DWITH_EXPAT=ON \
 		-DWITH_ICONV=ON -DWITH_MYSQL=ON \
 		-DWITH_ODBC=OFF -DWITH_POSTGRESQL=OFF \
-		-DCMAKE_PREFIX_PATH=${WRKDIR}/azsupport \
+		-DCMAKE_PREFIX_PATH=${WRKDIR}/azbsd \
 		-DBoost_NO_BOOST_CMAKE=ON -DBOOST_ROOT=${WRKDIR}/deps \
 		-DBoost_NO_SYSTEM_PATHS=ON \
 		-DFETCHCONTENT_FULLY_DISCONNECTED=ON \
@@ -148,8 +148,8 @@ CONFIGURE_ENV=	CMAKE_POLICY_VERSION_MINIMUM=3.5 CFLAGS="${CFLAGS}" CXXFLAGS="${C
 CONFIGURE_ENV+=	${MC_COLUMNAR_ENV}
 CMAKE_ARGS+=	${MC_COLUMNAR_ARGS}
 MAKE_ENV=	CMAKE_POLICY_VERSION_MINIMUM=3.5
-# ICU of azsupport (and the libraries of azsupport loaded at run time) by the run path of azsupport
-LDFLAGS+=	-Wl,-rpath,${AZSUPPORT_PREFIX}/lib
+# ICU of azbsd (and the libraries of azbsd loaded at run time) by the run path of azbsd
+LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
 # No PIE (26.11.2026): with -pie the link of searchd and the others fails, the static
 # archives of boost of devel/boost-libs (boost::system, boost::context) are not PIC: "ld:
 # error: relocation R_X86_64_32 cannot be used against symbol boost::system::detail…"
@@ -188,34 +188,34 @@ post-patch:
 
 # Boost: its headers and the two archives alone in ${WRKDIR}/deps (the include
 # directory of devel/boost-libs is /usr/local/include, with the official ICU of its
-# dependencies); the libraries of azsupport alone in ${WRKDIR}/azsupport (nothing else of
-# /usr/local/azsupport is seen), with the libcurl of ftp/curl
+# dependencies); the libraries of azbsd alone in ${WRKDIR}/azbsd (nothing else of
+# /usr/local/azbsd is seen), with the libcurl of ftp/curl
 pre-configure:
-	@${MKDIR} ${WRKDIR}/deps/include ${WRKDIR}/deps/lib ${WRKDIR}/azsupport/include ${WRKDIR}/azsupport/lib
+	@${MKDIR} ${WRKDIR}/deps/include ${WRKDIR}/deps/lib ${WRKDIR}/azbsd/include ${WRKDIR}/azbsd/lib
 	@${LN} -sf ${LOCALBASE}/include/boost ${WRKDIR}/deps/include/boost
 	@${LN} -sf ${LOCALBASE}/lib/libboost_context.a ${LOCALBASE}/lib/libboost_filesystem.a \
 		${WRKDIR}/deps/lib/
 .for i in unicode expat.h expat_external.h expat_config.h xxhash.h xxh3.h
-	@if [ -e ${AZSUPPORT_PREFIX}/include/${i} ]; then ${LN} -sf ${AZSUPPORT_PREFIX}/include/${i} ${WRKDIR}/azsupport/include/${i}; fi
+	@if [ -e ${AZBSD_PREFIX}/include/${i} ]; then ${LN} -sf ${AZBSD_PREFIX}/include/${i} ${WRKDIR}/azbsd/include/${i}; fi
 .endfor
 .for l in libicuuc libicudata libicui18n libexpat
-	@${LN} -sf ${AZSUPPORT_PREFIX}/lib/${l}.so ${WRKDIR}/azsupport/lib/${l}.so
+	@${LN} -sf ${AZBSD_PREFIX}/lib/${l}.so ${WRKDIR}/azbsd/lib/${l}.so
 .endfor
 # zstd of archivers/zstd of this tree (aZ, 12.12.2026 20:04: a port of its own), loaded by its
 # SONAME (dlopen), found by the hints of ldconfig
 .for i in zstd.h zdict.h zstd_errors.h
-	@${LN} -sf ${LOCALBASE}/include/${i} ${WRKDIR}/azsupport/include/${i}
+	@${LN} -sf ${LOCALBASE}/include/${i} ${WRKDIR}/azbsd/include/${i}
 .endfor
-	@${LN} -sf ${LOCALBASE}/lib/libzstd.so ${WRKDIR}/azsupport/lib/libzstd.so
-	@${LN} -sf ${LOCALBASE}/include/curl ${WRKDIR}/azsupport/include/curl
-	@${LN} -sf ${LOCALBASE}/lib/libcurl.so ${WRKDIR}/azsupport/lib/libcurl.so
-# xxHash of azsupport for cmake/GetxxHash.cmake (find_package CONFIG): its header only,
+	@${LN} -sf ${LOCALBASE}/lib/libzstd.so ${WRKDIR}/azbsd/lib/libzstd.so
+	@${LN} -sf ${LOCALBASE}/include/curl ${WRKDIR}/azbsd/include/curl
+	@${LN} -sf ${LOCALBASE}/lib/libcurl.so ${WRKDIR}/azbsd/lib/libcurl.so
+# xxHash of azbsd for cmake/GetxxHash.cmake (find_package CONFIG): its header only,
 # Manticore includes it with XXH_INLINE_ALL (nothing to link)
-	@${MKDIR} ${WRKDIR}/azsupport/lib/cmake/xxHash
+	@${MKDIR} ${WRKDIR}/azbsd/lib/cmake/xxHash
 	@${PRINTF} '%s\n' 'if (NOT TARGET xxHash::xxhash)' \
 		'	add_library ( xxHash::xxhash INTERFACE IMPORTED )' \
-		'	set_target_properties ( xxHash::xxhash PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${WRKDIR}/azsupport/include" )' \
-		'endif ()' > ${WRKDIR}/azsupport/lib/cmake/xxHash/xxHashConfig.cmake
+		'	set_target_properties ( xxHash::xxhash PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${WRKDIR}/azbsd/include" )' \
+		'endif ()' > ${WRKDIR}/azbsd/lib/cmake/xxHash/xxHashConfig.cmake
 
 # what upstream installs for Debian and RPM only (no distr for FreeBSD): the module of
 # galera, the dictionaries of cppjieba, the manual pages; the config as the sample;

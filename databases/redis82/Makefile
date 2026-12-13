@@ -16,7 +16,7 @@
 # snapshots, with the variants of a snapshot commented out.
 # The C compiled by GCC 16 of the ports instead of the base clang (USES=azgcc,
 # Mk/Uses/azgcc.mk; a build dependency only), aZ 17.11.2026 («а) Python, Redis и xxhash
-# в azsupport»): tools/prog-bench.sh measured redis-server 8.2.11 built with GCC 16 against the
+# в azbsd»): tools/prog-bench.sh measured redis-server 8.2.11 built with GCC 16 against the
 # base clang 19 (redis-benchmark, 50 clients, pipeline 16, the server alone on a CPU):
 # faster in 9 of 11 tests, the median -6.3% (prog-bench run 44043639827), and in 10 of
 # 14, the median -5.9% (run 44046254033). Its one C++ file, fast_float_strtod.cpp of
@@ -39,7 +39,7 @@
 # missed every redisAsync* (build runs 44301381623 and 44307117115, 18.11.2026).
 # MAKE=gmake for the lto-wrapper of GCC: it runs the parallel part of the link
 # (LTRANS) by $MAKE, else by make, which is BSD make here.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	redis
 DISTVERSION=	8.2.13
@@ -47,7 +47,7 @@ DISTVERSION=	8.2.13
 # was deleted or lost its authentication went on as the user default, until it was
 # freed: the rest of its MULTI and EXEC, a blocked command woken before (491e15c);
 # now the user (unpriv) without permissions, NOPERM
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	databases
 MASTER_SITES=	https://download.redis.io/releases/
 PKGNAMESUFFIX?=	82
@@ -142,7 +142,7 @@ do-test:
 
 .include <bsd.port.pre.mk>
 
-.if ${AZSUPPORT_GCC} != no
+.if ${AZBSD_GCC} != no
 LDFLAGS+=	-static-libgcc
 
 post-patch:

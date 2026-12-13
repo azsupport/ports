@@ -44,12 +44,12 @@
 # (whose head says why); 2.11.1 on JDK 21 prints the warnings of
 # System::setSecurityManager and of the COMPAT locale provider there (no
 # jdk.incubator.vector: its line of jvm.options is for JDK 20 alone).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	opensearch
 DISTVERSION=	2.11.1
 DISTVERSIONSUFFIX=	-linux-x64
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	textproc java devel
 MASTER_SITES=	https://artifacts.opensearch.org/releases/bundle/${PORTNAME}/${DISTVERSION}/
 PKGNAMESUFFIX=	211

@@ -38,11 +38,11 @@
 # workflows do without; it needs -Dpolyglot.engine.userResourceCache on a platform it does
 # not know, else YouTrack does not start (its agent of Grazie builds an engine at start):
 # youtrack run gives it.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	youtrack
 PORTVERSION=	${YOUTRACK_VERSION}
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 PORTEPOCH=	1
 CATEGORIES=	www devel java
 DISTFILES=	# none

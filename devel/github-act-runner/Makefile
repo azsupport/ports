@@ -1,10 +1,10 @@
 # devel/github-act-runner of azsupport/ports: the official port as it is
-# (Mk/azsupport-official.mk), github-act-runner, the self-hosted runner of GitHub Actions
+# (Mk/azbsd-official.mk), github-act-runner, the self-hosted runner of GitHub Actions
 # in Go (aZ, 20.11.2026: the builds in a jail of FreeBSD; actions/runner of GitHub
 # has no FreeBSD build): a static binary (CGO_ENABLED=0 of the official port).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	devel/github-act-runner
+AZBSD_OFFICIAL=	devel/github-act-runner
 # with WITH_PIE of tools/make.conf.in USES=go builds with -buildmode=pie, which needs cgo
 # (run 45682330516: "-buildmode=pie requires external (cgo) linking, but cgo is not
 # enabled"), and the port builds with CGO_ENABLED=0
@@ -31,4 +31,4 @@ EXTRA_PATCHES=	${.CURDIR}/files/patch-actionsrunner_runner.go \
 # (identical but for that line)
 PKGMESSAGE=	${.CURDIR}/pkg-message
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

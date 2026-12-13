@@ -1,6 +1,6 @@
 # Created by: Martin Matuska <mm@FreeBSD.org>
 # $FreeBSD$
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 CATEGORIES=	www
 

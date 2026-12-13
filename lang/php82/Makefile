@@ -3,7 +3,7 @@
 # 21.11.2026: «давай еще разделим php-cgi и php-fpm на отдельные порты и
 # соответственно phpXX-cgi phpXX-fpm и подредактируй название rc.d под новые названия
 # в php-fpm»; «тут тоже php84-»), built by this Makefile with the SAPI alone
-# (AZSUPPORT_PHP_SAPI); this core has the CLI. What follows of the FPM is theirs.
+# (AZBSD_PHP_SAPI); this core has the CLI. What follows of the FPM is theirs.
 #
 # PHP 8.2 of azsupport/php-src for the overlay azsupport/ports: the official
 # port lang/php82 of freebsd-ports 438e512499a9 (the ports commit of PHP 8.2 in
@@ -20,24 +20,24 @@
 #   lang/php74; the patches of ext/mysqli of the official core
 #   (patch-ext_mysqli_*) are for the tree of the core, which builds no mysqli:
 #   the module php82-mysqli is built with those of its slave, as in the official
-#   tree. A new dated release of the same version: AZSUPPORT_PHP_RELEASE and
+#   tree. A new dated release of the same version: AZBSD_PHP_RELEASE and
 #   distinfo.
 # - No PECL extension (aZ, 07.12.2026): each is a port of its own archive on
 #   GitHub, a slave of this port with its Makefile.pecl, distinfo and files/
-#   (AZSUPPORT_PECL of Makefile.ext), so a new release of one builds again only
+#   (AZBSD_PECL of Makefile.ext), so a new release of one builds again only
 #   its ports.
-# - PORTREVISION is the stamp of the build, AZSUPPORT_STAMP of the builder (0 without
+# - PORTREVISION is the stamp of the build, AZBSD_STAMP of the builder (0 without
 #   it; Mk/bsd.overlay.mk); the modules take it from here.
 # - Versions side by side: every path of PHP 8.2 has 82 in it: bin/php82 ...
 #   (--program-suffix=82), etc/php82 (php.ini by @sample from php.ini.sample:
-#   php.ini-production with the defaults of azsupport, files/php.ini-az-82.in, at its
+#   php.ini-production with the defaults of azbsd, files/php.ini-az-82.in, at its
 #   end; errors in /var/log/php82_error.log, made at install when missing; FPM
 #   with /var/run/php82-fpm.pid, /var/log/php82-fpm.log, the pool www on
 #   /var/run/php82-fpm.sock), the scan dir etc/php82/conf.d, lib/php82 (the
 #   build files of phpize82), include/php82, share/php82, etc/rc.d/php82_fpm,
 #   libexec/apache24/libphp82.so (www/mod_php82); the modules in
 #   lib/php/20220829 as the ports. No CONFLICTS_INSTALL with other versions.
-# - Libraries: libxml2 and argon2 of azsupport (azsupport/libxml2, azsupport/argon2), by a file,
+# - Libraries: libxml2 and argon2 of azbsd (azbsd/libxml2, azbsd/argon2), by a file,
 #   with its run path and pkg-config; PCRE2 the shared library of devel/pcre2
 #   of this tree, not the one the fork bundles (no option PCRE). OpenSSL is
 #   not in the core (the official one has
@@ -75,14 +75,14 @@
 # DISTVERSION), DIST_SUBDIR, distinfo (through MASTERDIR), MAINTAINER, WWW,
 # LICENSE, USES (azgcc compiler:c11 cpe gnome pkgconfig tar:xz) and PHP_VER
 # (82).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	php82
 DISTVERSION?=	8.2.36
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES?=	lang devel www
-MASTER_SITES=	https://github.com/azsupport/php-src/releases/download/freebsd-8.2-${AZSUPPORT_PHP_RELEASE}/
-DISTNAME=	php-8.2.36-fbsd-${AZSUPPORT_PHP_RELEASE}
+MASTER_SITES=	https://github.com/azsupport/php-src/releases/download/freebsd-8.2-${AZBSD_PHP_RELEASE}/
+DISTNAME=	php-8.2.36-fbsd-${AZBSD_PHP_RELEASE}
 DIST_SUBDIR=	php
 
 MAINTAINER=	github@azsupport.com
@@ -99,20 +99,20 @@ PHP_VER=	82
 
 # the dated release of the fork: its tag freebsd-8.2-<date>-<commit>; DISTNAME
 # without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
-AZSUPPORT_PHP_RELEASE=	261208-bbc92cfe
+AZBSD_PHP_RELEASE=	261208-bbc92cfe
 
 # the files of this port that the ports needing it need not see (tools/build.sh),
 # as in lang/php74: run-time files of the core only (post-install, USE_RC_SUBR,
-# SUB_FILES), read by no module and not by mod_php82: the block of azsupport for
+# SUB_FILES), read by no module and not by mod_php82: the block of azbsd for
 # php.ini, bin/php82-profile and pkg-message
-AZSUPPORT_HASH_NOT_FOR_DEPENDENTS=	${MASTERDIR}/files/php.ini-az-82.in ${MASTERDIR}/files/php-profile.in \
+AZBSD_HASH_NOT_FOR_DEPENDENTS=	${MASTERDIR}/files/php.ini-az-82.in ${MASTERDIR}/files/php-profile.in \
 				${MASTERDIR}/files/pkg-message.in
 
 .if !defined(PKGNAMESUFFIX)
-BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libargon2.so:azsupport/argon2 \
-		${AZSUPPORT_PREFIX}/lib/libxml2.so:azsupport/libxml2
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libargon2.so:azsupport/argon2 \
-		${AZSUPPORT_PREFIX}/lib/libxml2.so:azsupport/libxml2
+BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libargon2.so:azbsd/argon2 \
+		${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2
+RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libargon2.so:azbsd/argon2 \
+		${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2
 
 GNU_CONFIGURE=	yes
 CONFIGURE_ARGS+=	\
@@ -123,23 +123,23 @@ CONFIGURE_ARGS+=	\
 		--with-config-file-scan-dir=${PREFIX}/etc/php${PHP_VER}/conf.d \
 		--with-layout=GNU \
 		--with-libxml \
-		--with-password-argon2=${AZSUPPORT_PREFIX} \
+		--with-password-argon2=${AZBSD_PREFIX} \
 		--sysconfdir=${PREFIX}/etc/php${PHP_VER} \
 		--libdir=${PREFIX}/lib/php${PHP_VER} \
 		--includedir=${PREFIX}/include/php${PHP_VER} \
 		--datadir=${PREFIX}/share/php${PHP_VER}
-CONFIGURE_ENV=	CPPFLAGS="-I${AZSUPPORT_PREFIX}/include" \
+CONFIGURE_ENV=	CPPFLAGS="-I${AZBSD_PREFIX}/include" \
 		EXTENSION_DIR=${PREFIX}/lib/php/${PHP_EXT_DIR}
 # the row "Build Provider" of phpinfo() (PHP_BUILD_PROVIDER of configure.ac):
-# AZSUPPORT_VENDOR of Mk/bsd.overlay.mk
-CONFIGURE_ENV+=	PHP_BUILD_PROVIDER="${AZSUPPORT_VENDOR}"
-LDFLAGS+=	-L${AZSUPPORT_PREFIX}/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib
+# AZBSD_VENDOR of Mk/bsd.overlay.mk
+CONFIGURE_ENV+=	PHP_BUILD_PROVIDER="${AZBSD_VENDOR}"
+LDFLAGS+=	-L${AZBSD_PREFIX}/lib -Wl,-rpath,${AZBSD_PREFIX}/lib
 # PCRE2: the shared library of devel/pcre2 of this tree, not the one the fork
 # bundles (aZ, 10.11.2026: our ports link each other's shared libraries; one PCRE2
 # for PHP, Apache, git, nginx): --with-external-pcre, its flags by hand (the
-# pkg-config of the core is that of azsupport): pcre2.h and libpcre2-8.so alone in a
+# pkg-config of the core is that of azbsd): pcre2.h and libpcre2-8.so alone in a
 # directory of the work (links to those of /usr/local: no other header or library
-# of /usr/local is seen; pre-configure), -lpcre2-8 by its -L after that of azsupport; no
+# of /usr/local is seen; pre-configure), -lpcre2-8 by its -L after that of azbsd; no
 # run path, libpcre2-8.so.0 is in /usr/local/lib, one of ldconfig. The modules find pcre2.h next to
 # php_pcre.h, which includes it ("pcre2.h"): the link ext/pcre/pcre2.h of the
 # headers (post-install)
@@ -215,11 +215,11 @@ WARNING=		"!!! If you have a threaded Apache, you must build ${PHP_PORT} with ZT
 WARNING+=	"!!! Consider switching to php-fpm and mod_proxy_fcgi as per Apache httpd recommendations !!!"
 .endif
 
-# the FPM and the CGI of the version, www/php82-fpm and www/php82-cgi (AZSUPPORT_PHP_SAPI):
+# the FPM and the CGI of the version, www/php82-fpm and www/php82-cgi (AZBSD_PHP_SAPI):
 # the SAPI alone, with etc/php82 and the modules of php82
-.if defined(AZSUPPORT_PHP_SAPI)
+.if defined(AZBSD_PHP_SAPI)
 RUN_DEPENDS+=	${LOCALBASE}/include/php82/php/main/php.h:lang/php82
-.  if ${AZSUPPORT_PHP_SAPI} == fpm
+.  if ${AZBSD_PHP_SAPI} == fpm
 COMMENT=	FastCGI Process Manager of PHP (8.2.X branch of azsupport/php-src)
 SUB_FILES+=	pkg-message
 SUB_LIST+=	PHP_VER=${PHP_VER}
@@ -247,10 +247,10 @@ PLIST_SUB+=	SAPI_INC="@comment "
 CONFIGURE_ENV+=	ac_cv_decimal_fp_supported="no" \
 		lt_cv_path_SED="sed"
 
-# the pkg-config of the shared libraries of azsupport (Mk/azsupport-pkg-config.mk), after the
+# the pkg-config of the shared libraries of azbsd (Mk/azbsd-pkg-config.mk), after the
 # PKG_CONFIG=pkgconf of USES=pkgconfig (the last one in CONFIGURE_ENV is the one configure gets)
-.include "${.CURDIR:H:H}/Mk/azsupport-pkg-config.mk"
-CONFIGURE_ENV+=	PKG_CONFIG=${AZSUPPORT_PKG_CONFIG}
+.include "${.CURDIR:H:H}/Mk/azbsd-pkg-config.mk"
+CONFIGURE_ENV+=	PKG_CONFIG=${AZBSD_PKG_CONFIG}
 
 post-patch:
 	@${TOUCH} ${WRKSRC}/ext/php_config.h
@@ -280,7 +280,7 @@ pre-configure:
 post-configure:
 	@${ECHO_CMD} '#include <ext/php_config.h>' >> ${WRKSRC}/main/php_config.h
 
-.if !defined(PKGNAMEPREFIX) && !defined(AZSUPPORT_PHP_SAPI)
+.if !defined(PKGNAMEPREFIX) && !defined(AZBSD_PHP_SAPI)
 post-build:
 	@${ECHO_CMD} "PHP_VER=${PHP_VER}" > ${WRKDIR}/php.conf
 	@${ECHO_CMD} "PHP_VERSION=${PORTVERSION}" >> ${WRKDIR}/php.conf
@@ -292,7 +292,7 @@ post-build:
 test: build
 	@(cd ${WRKSRC} && ${MAKE} test)
 
-# bin/php82-profile, the pkg-message (profiles, php.ini) and the block of azsupport
+# bin/php82-profile, the pkg-message (profiles, php.ini) and the block of azbsd
 # for php.ini, from templates (PHP_VER; the block one file per version); in
 # files/, so that the modules do not take the message
 SUB_FILES+=	php-profile pkg-message php.ini-az-${PHP_VER}
@@ -300,7 +300,7 @@ SUB_LIST+=	PHP_VER=${PHP_VER}
 
 # etc/php82: php.conf (the version for Mk/Uses/php.mk), php.ini-development,
 # php.ini-production and php.ini.sample (php.ini-production with the block of
-# azsupport at its end; php.ini by @sample); the empty directories of the modules: the
+# azbsd at its end; php.ini by @sample); the empty directories of the modules: the
 # scan dir etc/php82/conf.d and lib/php/20220829 (@dir)
 post-install:
 	${MKDIR} ${STAGEDIR}${PREFIX}/etc/php${PHP_VER}/conf.d \
@@ -324,10 +324,10 @@ post-install-EMBED-on:
 post-install-PHPDBG-on:
 	${STRIP_CMD} ${STAGEDIR}${PREFIX}/bin/phpdbg${PHP_VER}
 
-.elif defined(AZSUPPORT_PHP_SAPI)
+.elif defined(AZBSD_PHP_SAPI)
 # the SAPI alone: sbin/php82-fpm with its configuration and status page, or
 # bin/php82-cgi
-.  if ${AZSUPPORT_PHP_SAPI} == fpm
+.  if ${AZBSD_PHP_SAPI} == fpm
 do-install:
 	${MKDIR} ${STAGEDIR}${PREFIX}/sbin ${STAGEDIR}${PREFIX}/etc/php${PHP_VER} \
 		${STAGEDIR}${PREFIX}/share/php${PHP_VER}/fpm

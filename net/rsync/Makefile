@@ -2,7 +2,7 @@
 # (aZ, 10.11.2026): the official port (its patches, the extra patch of the option
 # FLAGS: the flags of the files, --fileflags; ssh; zlib of the base system; the popt
 # it bundles; its rc.d script, pkg-plist, pkg-descr, pkg-message) with xxhash the shared
-# library of azsupport, with the run path /usr/local/azsupport/lib (our ports link each
+# library of azbsd, with the run path /usr/local/azbsd/lib (our ports link each
 # other's shared libraries: aZ, 10.11.2026), zstd and lz4 of archivers/zstd and
 # archivers/liblz4 of this tree (aZ, 12.12.2026 20:04 and 23:10: ports of their own) and the
 # OpenSSL of security/openssl of this tree
@@ -21,11 +21,11 @@
 # --force-change too; "file-flags" of --version after "crtimes" as before; not the
 # first lines of rsync.1 (its date and prefix only). Built with it on Linux:
 # --version and --help say file-flags and --force-change.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	rsync
 DISTVERSION=	3.5.2
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	net
 MASTER_SITES=	https://www.mirrorservice.org/sites/rsync.samba.org/src/ \
 		http://rsync.mirror.garr.it/src/ \
@@ -40,10 +40,10 @@ WWW=		https://rsync.samba.org/ \
 LICENSE=	GPLv3+
 LICENSE_FILE=	${WRKSRC}/COPYING
 
-BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libxxhash.so:azsupport/xxhash
+BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libxxhash.so:azbsd/xxhash
 LIB_DEPENDS+=	liblz4.so:archivers/liblz4 \
 		libzstd.so:archivers/zstd
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libxxhash.so:azsupport/xxhash
+RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libxxhash.so:azbsd/xxhash
 
 USES=		autoreconf:build cpe python shebangfix ssl
 CPE_VENDOR=	samba
@@ -70,11 +70,11 @@ CONFIGURE_ARGS=		--disable-debug \
 			ac_cv_search_libiconv_open=no
 INSTALL_TARGET=	install-strip
 
-# the shared tree of azsupport, with its run path (iconv is off, so its GNU iconv.h does
+# the shared tree of azbsd, with its run path (iconv is off, so its GNU iconv.h does
 # not matter), then the OpenSSL of security/openssl and the zstd of archivers/zstd
 # (${OPENSSLINC} and ${OPENSSLLIB} are ${LOCALBASE}/include and ${LOCALBASE}/lib)
-CPPFLAGS+=	-I${AZSUPPORT_PREFIX}/include -I${OPENSSLINC} -I${LOCALBASE}/include
-LDFLAGS+=	-L${AZSUPPORT_PREFIX}/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib -L${OPENSSLLIB} -L${LOCALBASE}/lib
+CPPFLAGS+=	-I${AZBSD_PREFIX}/include -I${OPENSSLINC} -I${LOCALBASE}/include
+LDFLAGS+=	-L${AZBSD_PREFIX}/lib -Wl,-rpath,${AZBSD_PREFIX}/lib -L${OPENSSLLIB} -L${LOCALBASE}/lib
 
 SUB_LIST=	NAME=rsyncd
 EXTRA_PATCHES=	${FILESDIR}/extra-patch-file-flags.diff

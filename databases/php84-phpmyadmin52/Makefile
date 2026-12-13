@@ -1,8 +1,8 @@
 # databases/php84-phpmyadmin52 of azsupport/ports: the official databases/phpmyadmin5
-# (Mk/azsupport-official.mk), phpMyAdmin 5.2.3 for PHP 8.4, the package php84-phpmyadmin52
-# (aZ, 19.11.2026: the stable line of phpMyAdmin for each PHP of azsupport), and the master
+# (Mk/azbsd-official.mk), phpMyAdmin 5.2.3 for PHP 8.4, the package php84-phpmyadmin52
+# (aZ, 19.11.2026: the stable line of phpMyAdmin for each PHP of azbsd), and the master
 # of databases/php74-, php81-, php82-, php83- and php85-phpmyadmin52 (php74-phpmyadmin52 ...),
-# which include this Makefile (MASTERDIR is the official port, Mk/azsupport-official.mk). The
+# which include this Makefile (MASTERDIR is the official port, Mk/azbsd-official.mk). The
 # line 5.2 is for PHP 7.2.5 and later (5.2.3 of 08.10.2025 with the deprecations of
 # PHP 8.4 and 8.5 fixed; with the fixes of vulnerabilities no release has yet, below);
 # PHP 5.6 takes databases/php56-phpmyadmin49 (4.9.11); 6.0 (PHP 8.2 and later) is not released
@@ -18,9 +18,9 @@
 # phpXY-phpmyadmin, until 07.12.2026: the directories with the names of the packages, which
 # name the line of phpMyAdmin, 5.2 (aZ, 07.12.2026 19:21; MOVED); www/phpMyAdmin, its
 # config.inc.php, the owners of its files and the ini files of PHP are those of before.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	databases/phpmyadmin5
+AZBSD_OFFICIAL=	databases/phpmyadmin5
 PHP_VER?=	84
 WITHOUT_PHP_DEPENDS=	yes
 USE_PHP=	bz2 ctype filter gd iconv mbstring session xml xmlwriter zip zlib
@@ -56,8 +56,8 @@ EXTRA_PATCHES=	${.CURDIR:H}/php84-phpmyadmin52/files/patch-CVE-2026-119426 \
 # patch(1) keeps each file it changes as <file>.orig: those go before the post-patch
 # of the official port lists every file of WRKSRC into the plist, which would install
 # them into www/phpMyAdmin beside the patched files (the tarball has no .orig files)
-post-patch: azsupport-patch-backups
-azsupport-patch-backups:
+post-patch: azbsd-patch-backups
+azbsd-patch-backups:
 	@${FIND} ${WRKSRC} -type f -name '*.orig' -delete
 
 # The packages phpXY-phpmyadmin52 (aZ, 21.11.2026: the name with the version of PHP first, as
@@ -68,4 +68,4 @@ PKGBASE=	${PHP_PKGNAMEPREFIX}phpmyadmin52
 .MAKEFLAGS:	PKGNAME=$${PHP_PKGNAMEPREFIX}phpmyadmin52-$${PKGVERSION} \
 		CONFLICTS_INSTALL="phpMyAdmin-php[0-9][0-9] phpMyAdmin[0-9]-php[0-9][0-9] php[0-9][0-9]-phpmyadmin php[0-9][0-9]-phpmyadmin[0-9][0-9]"
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

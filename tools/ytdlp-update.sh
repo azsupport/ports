@@ -7,7 +7,7 @@
 #
 # 1. The latest release of yt-dlp/yt-dlp (releases/latest of the API of GitHub: not a
 #    draft, not a pre-release; the nightly and master builds are the releases of other
-#    repositories) against AZSUPPORT_UPSTREAM_VERSION of www/yt-dlp (the release as
+#    repositories) against AZBSD_UPSTREAM_VERSION of www/yt-dlp (the release as
 #    yt-dlp names it; PORTVERSION, the version of the package, is its date as YYMMDD:
 #    2026.12.06 is 261206, a hotfix 2026.12.06.1 is 261206.1; aZ, 07.12.2026).
 # 2. A newer one: its yt-dlp.tar.gz, the distfile of the port, with the SHA-256 the API
@@ -16,7 +16,7 @@
 #    applies them (patch -p0 -E --forward, in order) without fuzz: one that applies only
 #    with fuzz is made again from the result, as make makepatch makes it (diff -audp,
 #    the date of the original in UTC); one that does not apply stops the update (no
-#    commit; the report shows why). AZSUPPORT_UPSTREAM_VERSION, PORTVERSION and distinfo
+#    commit; the report shows why). AZBSD_UPSTREAM_VERSION, PORTVERSION and distinfo
 #    (TIMESTAMP, SHA256, SIZE).
 # 3. yt-dlp-ejs: the version the release pins (yt-dlp-ejs==<version> of its
 #    pyproject.toml, the same as EJS_VERSION of its Makefile and VERSION of
@@ -30,7 +30,7 @@
 #    that is older.
 # 4. The ports checked with make -V (tools/check-tree-ci.sh), then one commit of aZ and
 #    a push to main (a refused push: again on top of the new main, 5 times).
-# 5. The build, when the releases azsupport-fbsd<major>-amd64v3 and -amd64v2 do not have the
+# 5. The build, when the releases azbsd-<major>-amd64v3 and -amd64v2 do not have the
 #    yt-dlp of the tree and its yt-dlp-ejs: build-jail.yml of main for
 #    www/yt-dlp, both levels, on the first free build runner of our jails (runner any;
 #    24.11.2026: the builds on our runners, not those of GitHub), publish with
@@ -48,7 +48,7 @@
 #   --dry-run          the update with its checks, the diff of its commit and the build
 #                      it would start: nothing pushed or started
 #   --pretend <v>      a test, with --dry-run: www/yt-dlp taken as at <v>
-#                      (AZSUPPORT_UPSTREAM_VERSION, PORTVERSION and the paths of
+#                      (AZBSD_UPSTREAM_VERSION, PORTVERSION and the paths of
 #                      distinfo set to <v> first, in this checkout
 #                      only), so that the latest release is an update
 #   --pretend-ejs <v>  a test, with --dry-run: www/py-yt-dlp-ejs taken as at <v>
@@ -69,7 +69,7 @@
 #   (a test).
 # Exit status: 0 done (an update, or nothing to do), 1 a failure (in the report), 2 a
 # wrong call.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 top="$(cd "$(dirname "$0")/.." && pwd)"
@@ -160,10 +160,10 @@ line ""
 [ "$dry" = 1 ] && line ""
 
 # --- 1. the port and the latest release ---------------------------------------------------
-cur="$(mkvar www/yt-dlp/Makefile AZSUPPORT_UPSTREAM_VERSION)"
-[ -n "$cur" ] || fail "no AZSUPPORT_UPSTREAM_VERSION in www/yt-dlp/Makefile"
+cur="$(mkvar www/yt-dlp/Makefile AZBSD_UPSTREAM_VERSION)"
+[ -n "$cur" ] || fail "no AZBSD_UPSTREAM_VERSION in www/yt-dlp/Makefile"
 if [ -n "$pretend" ]; then
-    setvar www/yt-dlp/Makefile AZSUPPORT_UPSTREAM_VERSION "$pretend"
+    setvar www/yt-dlp/Makefile AZBSD_UPSTREAM_VERSION "$pretend"
     setvar www/yt-dlp/Makefile PORTVERSION "$(yymmdd "$pretend")"
     sed "s#(yt-dlp/$cur/#(yt-dlp/$pretend/#" www/yt-dlp/distinfo > "$w/di" && cat "$w/di" > www/yt-dlp/distinfo
     git commit -q -m "pretend: www/yt-dlp at $pretend (a test, never pushed)" -- www/yt-dlp || fail "the commit of --pretend failed"
@@ -198,7 +198,7 @@ build_check() {
     if [ "$committed" = 0 ]; then
         miss=""
         for lv in v3 v2; do
-            t="azsupport-fbsd$major-amd64$lv"
+            t="azbsd-$major-amd64$lv"
             if ! gh api "repos/$repo/releases/tags/$t" --jq '.assets[].name' > "$w/assets" 2> "$w/err"; then
                 if grep -q 'HTTP 404' "$w/err"; then
                     line "- the build: no release $t yet (its first publish is aZ's): no build"
@@ -213,7 +213,7 @@ build_check() {
             fi
         done
         if [ -z "$miss" ]; then
-            line "- the build: none needed, the releases azsupport-fbsd$major-amd64v3 and -amd64v2 have yt-dlp $v${ev:+ and yt-dlp-ejs $ev}"
+            line "- the build: none needed, the releases azbsd-$major-amd64v3 and -amd64v2 have yt-dlp $v${ev:+ and yt-dlp-ejs $ev}"
             return 0
         fi
         notable=1
@@ -350,7 +350,7 @@ for p in www/yt-dlp/files/patch-*; do
 done
 pv="$(yymmdd "$tag")"
 [ -n "$pv" ] || fail "the release $tag: no version of the package (YYMMDD) from it"
-setvar www/yt-dlp/Makefile AZSUPPORT_UPSTREAM_VERSION "$tag"
+setvar www/yt-dlp/Makefile AZBSD_UPSTREAM_VERSION "$tag"
 setvar www/yt-dlp/Makefile PORTVERSION "$pv"
 {
     echo "TIMESTAMP = $(date +%s)"

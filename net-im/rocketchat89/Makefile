@@ -32,9 +32,9 @@
 #   graphics/vips, static in its module, with the formats of sharp-libvips 1.3.4: JPEG,
 #   PNG, WebP, GIF, AVIF and HEIF, TIFF, SVG (librsvg), text (Pango, fontconfig), ICC,
 #   EXIF, Ultra HDR, the C++ API (aZ, 18.11.2026 15:26: «давай так»); its libraries the
-#   shared ones of azsupport and of the ports of this tree (16:02: «да конечно»): expat, lcms2,
-#   libheif, mozjpeg, libpng, WebP, fontconfig, FreeType, libxml2, libintl of azsupport (each
-#   with its own headers: Mk/azsupport-libs.mk); GLib, cgif, libexif, Highway, libimagequant,
+#   shared ones of azbsd and of the ports of this tree (16:02: «да конечно»): expat, lcms2,
+#   libheif, mozjpeg, libpng, WebP, fontconfig, FreeType, libxml2, libintl of azbsd (each
+#   with its own headers: Mk/azbsd-libs.mk); GLib, cgif, libexif, Highway, libimagequant,
 #   libtiff, Cairo, Pango, HarfBuzz, FriBidi, librsvg, libultrahdr of this tree;
 #   libarchive and zlib of the base system; graphics/vips of nginx as it is;
 # - LTO wherever there is one: ThinLTO for the native modules and libsodium (sharp has
@@ -48,11 +48,11 @@
 # directories rocketchat8) until 07.12.2026; now the name and the line of upstream it builds,
 # as the packages of PHP and net-im/rocketchat91 (aZ, 07.12.2026 17:50: «порт rocketchat8
 # переименовываем в rocketchat89»); the move is in MOVED of this tree.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	rocketchat
 DISTVERSION=	8.9.2
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	net-im www
 MASTER_SITES=	https://cdn-download.rocket.chat/build/:bundle \
 		https://github.com/jedisct1/libsodium/releases/download/${RC_SODIUM}-RELEASE/:sodium \
@@ -79,7 +79,7 @@ BUILD_DEPENDS=	go:lang/go \
 		meson:devel/meson \
 		ninja:devel/ninja \
 		npm:www/npm-node24
-# the libraries of this tree sharp links (its libvips: below); those of azsupport: AZSUPPORT_LIBS
+# the libraries of this tree sharp links (its libvips: below); those of azbsd: AZBSD_LIBS
 LIB_DEPENDS=	libcairo.so:graphics/cairo \
 		libcgif.so:graphics/cgif \
 		libexif.so:graphics/libexif \
@@ -204,20 +204,20 @@ RC_VIPS_ENV=	CC="${CC}" \
 		AR=llvm-ar \
 		RANLIB=llvm-ranlib \
 		NM=llvm-nm \
-		PKG_CONFIG_LIBDIR=${WRKDIR}/base-pc:${AZSUPPORT_LIBS_PKG_CONFIG_LIBDIR}
+		PKG_CONFIG_LIBDIR=${WRKDIR}/base-pc:${AZBSD_LIBS_PKG_CONFIG_LIBDIR}
 RC_SERVER=	${WRKSRC}/programs/server
 RC_NM=		${RC_SERVER}/npm/node_modules
 RC_NODE=	${LOCALBASE}/bin/node
 RC_NODE_GYP=	${LOCALBASE}/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
 # the C and C++ of the native modules and of libsodium: the flags of the build with
-# ThinLTO (clang and its lld); the headers of the libuv of azsupport last (uv.h: node24 is on
-# the shared libuv of azsupport, and node-gyp gives only include/node of the nodedir: build
+# ThinLTO (clang and its lld); the headers of the libuv of azbsd last (uv.h: node24 is on
+# the shared libuv of azbsd, and node-gyp gives only include/node of the nodedir: build
 # run 44313885867, "'uv.h' file not found")
 RC_ENV=		HOME=${WRKDIR} \
 		CC="${CC}" \
 		CXX="${CXX}" \
-		CFLAGS="${CFLAGS} -flto=thin -I${WRKDIR}/rc-ssl/include -idirafter ${AZSUPPORT_PREFIX}/include" \
-		CXXFLAGS="${CXXFLAGS} -flto=thin -I${WRKDIR}/rc-ssl/include -idirafter ${AZSUPPORT_PREFIX}/include" \
+		CFLAGS="${CFLAGS} -flto=thin -I${WRKDIR}/rc-ssl/include -idirafter ${AZBSD_PREFIX}/include" \
+		CXXFLAGS="${CXXFLAGS} -flto=thin -I${WRKDIR}/rc-ssl/include -idirafter ${AZBSD_PREFIX}/include" \
 		LDFLAGS="${LDFLAGS} -flto=thin -L${OPENSSLLIB}" \
 		AR=llvm-ar \
 		RANLIB=llvm-ranlib \
@@ -249,9 +249,9 @@ RC_GO_ENV=	HOME=${WRKDIR} \
 		CGO_ENABLED=0 \
 		${RC_GOAMD64:S/^/GOAMD64=/}
 
-# the libraries of azsupport of the libvips of sharp, each with its own headers (gettext: the
+# the libraries of azbsd of the libvips of sharp, each with its own headers (gettext: the
 # libintl.h of glib/gi18n.h; libxml2: the .pc librsvg requires)
-AZSUPPORT_LIBS=	expat:libexpat.so \
+AZBSD_LIBS=	expat:libexpat.so \
 		fontconfig:libfontconfig.so \
 		freetype2:libfreetype.so \
 		gettext:libintl.so \
@@ -261,7 +261,7 @@ AZSUPPORT_LIBS=	expat:libexpat.so \
 		mozjpeg:libjpeg.so \
 		png:libpng16.so \
 		webp:libwebp.so
-.include "${.CURDIR:H:H}/Mk/azsupport-libs.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-libs.mk"
 
 .include "${.CURDIR}/Makefile.npm"
 
@@ -411,20 +411,20 @@ do-build:
 	cd ${RC_VIPS_SRC} && ${SETENV} ${RC_VIPS_ENV} meson install -C _build --no-rebuild --tags devel
 # the .pc of it sharp reads (its binding.gyp: pkg-config --libs vips-cpp): libvips and
 # libvips-cpp static, the libraries they need shared (pkgconf --static: those of
-# Libs.private), the run path of azsupport; the symbols of the archives not exported, the
+# Libs.private), the run path of azbsd; the symbols of the archives not exported, the
 # module kept loaded (the types of GLib cannot be unloaded)
 	@${MKDIR} ${WRKDIR}/vips-sharp-pc
-	@l="$$(${SETENV} PKG_CONFIG_LIBDIR=${RC_VIPS_PREFIX}/libdata/pkgconfig:${WRKDIR}/base-pc:${AZSUPPORT_LIBS_PKG_CONFIG_LIBDIR} pkgconf --static --libs vips-cpp)" && \
-	c="$$(${SETENV} PKG_CONFIG_LIBDIR=${RC_VIPS_PREFIX}/libdata/pkgconfig:${WRKDIR}/base-pc:${AZSUPPORT_LIBS_PKG_CONFIG_LIBDIR} pkgconf --cflags vips-cpp)" && \
+	@l="$$(${SETENV} PKG_CONFIG_LIBDIR=${RC_VIPS_PREFIX}/libdata/pkgconfig:${WRKDIR}/base-pc:${AZBSD_LIBS_PKG_CONFIG_LIBDIR} pkgconf --static --libs vips-cpp)" && \
+	c="$$(${SETENV} PKG_CONFIG_LIBDIR=${RC_VIPS_PREFIX}/libdata/pkgconfig:${WRKDIR}/base-pc:${AZBSD_LIBS_PKG_CONFIG_LIBDIR} pkgconf --cflags vips-cpp)" && \
 	${PRINTF} '%s\n' 'Name: vips-cpp' 'Description: libvips of net-im/rocketchat89, static' \
 		'Version: ${RC_VIPS}' \
-		"Libs: -L${LOCALBASE}/lib $$l -Wl,-rpath,${AZSUPPORT_PREFIX}/lib -Wl,-z,nodelete -Wl,--exclude-libs=ALL" \
+		"Libs: -L${LOCALBASE}/lib $$l -Wl,-rpath,${AZBSD_PREFIX}/lib -Wl,-z,nodelete -Wl,--exclude-libs=ALL" \
 		"Cflags: $$c" > ${WRKDIR}/vips-sharp-pc/vips-cpp.pc && \
 	${CAT} ${WRKDIR}/vips-sharp-pc/vips-cpp.pc
 	@${ECHO_MSG} "===>  sharp: node-gyp, on that libvips (pkg-config vips-cpp)"
 	cd ${RC_NM}/sharp/src && ${SETENV} ${RC_ENV} \
 		PKG_CONFIG_PATH=${WRKDIR}/vips-sharp-pc:${RC_VIPS_PREFIX}/libdata/pkgconfig \
-		PKG_CONFIG_LIBDIR=${WRKDIR}/vips-sharp-pc:${RC_VIPS_PREFIX}/libdata/pkgconfig:${WRKDIR}/base-pc:${AZSUPPORT_LIBS_PKG_CONFIG_LIBDIR} \
+		PKG_CONFIG_LIBDIR=${WRKDIR}/vips-sharp-pc:${RC_VIPS_PREFIX}/libdata/pkgconfig:${WRKDIR}/base-pc:${AZBSD_LIBS_PKG_CONFIG_LIBDIR} \
 		SHARP_FORCE_GLOBAL_LIBVIPS=1 ${RC_GYP}
 	@m="$$(${FIND} ${RC_NM}/sharp/src/build/Release -maxdepth 1 -name 'sharp-*.node')" && \
 	n="$$(/usr/bin/readelf -d $$m | ${GREP} NEEDED)" && \

@@ -1,11 +1,11 @@
 # ftp/vsftpd-ext-openssl of azsupport/ports: the official ftp/vsftpd-ext
-# (Mk/azsupport-official.mk) with VSFTPD_SSL (FTP over TLS, the OpenSSL of security/openssl
+# (Mk/azbsd-official.mk) with VSFTPD_SSL (FTP over TLS, the OpenSSL of security/openssl
 # of this tree) and RC_SCRIPT, as the package vsftpd-ext-openssl (the official port
 # names it vsftpd-ext-ssl); the same files as vsftpd-ext (aZ, 10.11.2026), the
 # same fixes (12.11.2026).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	ftp/vsftpd-ext
+AZBSD_OFFICIAL=	ftp/vsftpd-ext
 PKGNAMESUFFIX=	-openssl
 OPTIONS_SLAVE=	RC_SCRIPT VSFTPD_SSL
 CONFLICTS_INSTALL=	vsftpd-ext
@@ -38,4 +38,4 @@ EXTRA_PATCHES=	${.CURDIR}/files/patch-CVE-2021-3618 \
 		${.CURDIR}/files/patch-pam-exec-hang:-p1 \
 		${.CURDIR}/files/patch-no-stderr-on-control-connection
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

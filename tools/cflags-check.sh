@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 #
 # tools/cflags-check.sh <package> <log> <flag>...: the flags of the lines of the C and C++
 # compilers in the log of the build of a port, against the flags every port gets from the

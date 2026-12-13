@@ -2,14 +2,14 @@
 # tools/strip-elf.sh <dir>...: strips the ELF programs and shared libraries under the
 # directories that are not stripped (aZ, 17.11.2026: no debug in our packages;
 # tools/debug-check.sh checks them), for the ports whose install copies the files as
-# they were linked: azsupport/azsupport (its tree), java/openjdk21 (the image of the JDK), devel/git,
+# they were linked: azbsd/azbsd (its tree), java/openjdk21 (the image of the JDK), devel/git,
 # www/mod_maxminddb (apxs), and the official ports graphics/libimagequant (cargo
 # cinstall), security/sudo (libsudo_util.so) and devel/t1lib (libt1.so).
 #
 # The object files (relocatable) keep their symbols. The strip of STRIP_CMD of the
 # environment of the port, else strip. A file with more hard links (the programs of
 # git) is stripped once, into a copy written back into it: the links stay one file.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 s="${STRIP_CMD:-strip}"
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/strip-elf.XXXXXX")" || exit 1

@@ -1,8 +1,8 @@
-# devel/rubygem-etc of azsupport/ports: the official port (Mk/azsupport-official.mk), etc
+# devel/rubygem-etc of azsupport/ports: the official port (Mk/azbsd-official.mk), etc
 # 1.5.0, which www/rubygem-passenger needs (aZ, 20.11.2026).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	devel/rubygem-etc
+AZBSD_OFFICIAL=	devel/rubygem-etc
 
 # The package ruby34-etc (aZ, 21.11.2026: the name with the version first, as php84):
 # PKGNAMEPREFIX of Ruby, which USES=gem sets to rubygem- only when it is not set; it
@@ -10,4 +10,4 @@ AZSUPPORT_OFFICIAL=	devel/rubygem-etc
 PKGNAMEPREFIX=	${RUBY_PKGNAMEPREFIX}
 CONFLICTS_INSTALL=	rubygem-etc
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

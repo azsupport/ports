@@ -1,4 +1,4 @@
-# From upstream OpenSearch Dashboards. Distributed by aZsupport.com, https://azsupport.com
+# From upstream OpenSearch Dashboards. Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- src/plugins/saved_objects_management/server/routes/scroll_count.js.orig	2026-11-13 12:00:00 UTC
 +++ src/plugins/saved_objects_management/server/routes/scroll_count.js
 @@ -36,16 +36,27 @@

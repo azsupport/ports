@@ -17,7 +17,7 @@
 # loads conf.d in the order of the names), where the rule of php.mk (20 for a
 # module that needs no other one, 30 with USE_PHP) is not that of ext.conf: the
 # PHP_MOD_PRIO of the official lang/php74/Makefile.ext.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 bcmath_DEPENDS=		math/php${PHP_VER}-bcmath
 bz2_DEPENDS=		archivers/php${PHP_VER}-bz2
@@ -53,10 +53,10 @@ memcached_DEPENDS=	databases/php${PHP_VER}-memcached
 # mysql: PHP 5.6 only (removed in PHP 7.0)
 mysql_DEPENDS=		databases/php${PHP_VER}-mysql
 mysqli_DEPENDS=		databases/php${PHP_VER}-mysqli
-# mysqlnd-openssl for a variant with OpenSSL (AZSUPPORT_OPENSSL of
+# mysqlnd-openssl for a variant with OpenSSL (AZBSD_OPENSSL of
 # lang/php${PHP_VER}/Makefile.ext: mysqli-openssl, pdo_mysql-openssl, ...),
 # the same mysqlnd.so with OpenSSL: the modules on mysqlnd go with one of the two
-mysqlnd_DEPENDS=	databases/php${PHP_VER}-mysqlnd${AZSUPPORT_OPENSSL:D-openssl}
+mysqlnd_DEPENDS=	databases/php${PHP_VER}-mysqlnd${AZBSD_OPENSSL:D-openssl}
 opcache_DEPENDS=	www/php${PHP_VER}-opcache
 openssl_DEPENDS=	security/php${PHP_VER}-openssl
 openswoole_DEPENDS=	devel/php${PHP_VER}-openswoole

@@ -9,9 +9,9 @@
 # 27.11.2026 08:43: «окей, следуем инфе с тестов»; docs/compiler-choice/decision.md of
 # azsupport/azsupport): databases/redis82, mail/procmail, lang/tcl84, sysutils/tmux,
 # dns/unbound, lang/ruby34, and shells/bash and lang/perl5.42 (ports of
-# Mk/azsupport-official.mk: AZSUPPORT_USES=azgcc, Mk/bsd.overlay.mk); and so the C
+# Mk/azbsd-official.mk: AZBSD_USES=azgcc, Mk/bsd.overlay.mk); and so the C
 # libraries (aZ, 27.11.2026 10:07: «да»): devel/glib20, graphics/cairo, ftp/curl, and
-# converters/fribidi and math/mpdecimal (its libmpdec; AZSUPPORT_USES=azgcc).
+# converters/fribidi and math/mpdecimal (its libmpdec; AZBSD_USES=azgcc).
 # A build that hands the -pie of LDFLAGS to the link of a shared library (meson) gets it left
 # out there by the wrappers below: GCC would make it a program. With _FORTIFY_SOURCE=2 the <ssp/socket.h> of
 # the base system checks the length of an address by __builtin_object_size(address, 1), which
@@ -35,28 +35,28 @@
 # Usage:	USES=azgcc
 # Valid ARGS:	(none)
 #
-# AZSUPPORT_GCC: the version of GCC, that of lang/gcc${AZSUPPORT_GCC}. AZSUPPORT_GCC=no in the
-# Makefile of a port (before bsd.port.pre.mk): clang of devel/llvm${AZSUPPORT_CLANG}, as without
-# this file (Mk/bsd.overlay.mk: the compiler of the ports GCC does not build). The PHP modules with C++ (intl, swoole, openswoole) have AZSUPPORT_GCC=no:
-# they link C++ libraries of azsupport built by clang with libc++ (ICU), and g++ would
+# AZBSD_GCC: the version of GCC, that of lang/gcc${AZBSD_GCC}. AZBSD_GCC=no in the
+# Makefile of a port (before bsd.port.pre.mk): clang of devel/llvm${AZBSD_CLANG}, as without
+# this file (Mk/bsd.overlay.mk: the compiler of the ports GCC does not build). The PHP modules with C++ (intl, swoole, openswoole) have AZBSD_GCC=no:
+# they link C++ libraries of azbsd built by clang with libc++ (ICU), and g++ would
 # link libstdc++ of the gcc package, a library of the ports, so that one
 # process would have two C++ runtimes of different ABIs. imagick and gmagick
 # too: their configure links the OpenMP runtime of the compiler, which for GCC
 # is libgomp of the gcc package.
-# AZSUPPORT_GCC_CFLAGS: more flags for the C compiled by GCC, for a port that needs
+# AZBSD_GCC_CFLAGS: more flags for the C compiled by GCC, for a port that needs
 # them: the errors of GCC 14 and later as warnings for old C (mail/procmail -fpermissive,
 # lang/tcl84 -Wno-error=implicit-int and three more; lang/php56 had
 # -Wno-error=incompatible-pointer-types until its tarball fixed the three places,
 # 09.11.2026).
 #
 # What it does:
-# - USE_GCC=${AZSUPPORT_GCC}:build of the framework (Mk/bsd.gcc.mk): CC, CPP and CXX
-#   of lang/gcc${AZSUPPORT_GCC}, the binutils of the ports (USE_BINUTILS, with which
+# - USE_GCC=${AZBSD_GCC}:build of the framework (Mk/bsd.gcc.mk): CC, CPP and CXX
+#   of lang/gcc${AZBSD_GCC}, the binutils of the ports (USE_BINUTILS, with which
 #   GCC assembles and links), both in BUILD_DEPENDS only;
 # - not the run path bsd.gcc.mk adds for the libraries of GCC, -Wl,-rpath= and
-#   -L ${LOCALBASE}/lib/gcc${AZSUPPORT_GCC} in CFLAGS, CXXFLAGS and LDFLAGS (removed in
+#   -L ${LOCALBASE}/lib/gcc${AZBSD_GCC} in CFLAGS, CXXFLAGS and LDFLAGS (removed in
 #   the post part, after bsd.gcc.mk): the run path of our files is
-#   ${AZSUPPORT_PREFIX}/lib only (tools/check-php.sh);
+#   ${AZBSD_PREFIX}/lib only (tools/check-php.sh);
 # - -static-libgcc: libgcc and its unwinder linked into each file, no NEEDED
 #   libgcc_s.so.1 (/lib has that of the base system, older than that of GCC).
 #   In the CC that configure gets, not in LDFLAGS: the libtool 1.5 of PHP
@@ -73,10 +73,10 @@
 #   7.4 within the spread), the CLI the same (an executable: no
 #   interposition); php-src tools/bench.sh, run 42623798085. Nothing of PHP
 #   replaces a function of libphp at load time;
-# - the protections of every link, whatever the build does with LDFLAGS: gcc${AZSUPPORT_GCC}
-#   and g++${AZSUPPORT_GCC} (the names bsd.gcc.mk gives CC and CXX, which configure and the
+# - the protections of every link, whatever the build does with LDFLAGS: gcc${AZBSD_GCC}
+#   and g++${AZBSD_GCC} (the names bsd.gcc.mk gives CC and CXX, which configure and the
 #   build find by their PATH) are wrappers in BINARY_LINKDIR, first in that PATH, of those
-#   of lang/gcc${AZSUPPORT_GCC}: -fPIE for a compile with no -f[no-]pic or -f[no-]pie of
+#   of lang/gcc${AZBSD_GCC}: -fPIE for a compile with no -f[no-]pic or -f[no-]pie of
 #   its own, -Wl,-z,relro -Wl,-z,now before the flags of a link (a -z norelro or -z lazy of
 #   its own after them wins; none with -r), -pie for the link of a program (not -shared,
 #   -static, -r, -nostdlib, -nostartfiles, -no-pie), and -pie out of a link with -shared:
@@ -97,11 +97,11 @@
 #   keeps the section .comment (the compilers of the objects of the file,
 #   "GCC: (FreeBSD Ports Collection) 16.1.0"); the strip of the base system
 #   removes it. tools/check-php.sh checks the compiler of the files by it;
-# - the annotation azsupport_cc of the package: gcc${AZSUPPORT_GCC}, or clang${AZSUPPORT_CLANG} with
-#   AZSUPPORT_GCC=no (pkg info -A; tools/check-php.sh).
+# - the annotation azbsd_cc of the package: gcc${AZBSD_GCC}, or clang${AZBSD_CLANG} with
+#   AZBSD_GCC=no (pkg info -A; tools/check-php.sh).
 #
 # MAINTAINER: github@azsupport.com
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 .if !defined(_INCLUDE_USES_AZGCC_MK)
 _INCLUDE_USES_AZGCC_MK=	yes
@@ -110,17 +110,17 @@ _INCLUDE_USES_AZGCC_MK=	yes
 IGNORE=	USES=azgcc takes no arguments
 .  endif
 
-AZSUPPORT_GCC?=	16
+AZBSD_GCC?=	16
 
-# the compiler of the package as its annotation azsupport_cc (pkg info -A), which
+# the compiler of the package as its annotation azbsd_cc (pkg info -A), which
 # tools/check-php.sh compares with the files: gcc16, or clang<N> (devel/llvm<N>,
 # Mk/bsd.overlay.mk)
-PKG_NOTES+=	azsupport_cc
-.  if ${AZSUPPORT_GCC} != no
-USE_GCC=	${AZSUPPORT_GCC}:build
-PKG_NOTE_azsupport_cc=	gcc${AZSUPPORT_GCC}
+PKG_NOTES+=	azbsd_cc
+.  if ${AZBSD_GCC} != no
+USE_GCC=	${AZBSD_GCC}:build
+PKG_NOTE_azbsd_cc=	gcc${AZBSD_GCC}
 .  else
-PKG_NOTE_azsupport_cc=	clang${AZSUPPORT_CLANG}
+PKG_NOTE_azbsd_cc=	clang${AZBSD_CLANG}
 .  endif
 
 _USES_POST+=	azgcc
@@ -129,8 +129,8 @@ _USES_POST+=	azgcc
 .if defined(_POSTMKINCLUDED) && !defined(_INCLUDE_USES_AZGCC_POST_MK)
 _INCLUDE_USES_AZGCC_POST_MK=	yes
 
-.  if ${AZSUPPORT_GCC} != no && defined(_GCC_RUNTIME)
-CFLAGS:=	${CFLAGS:N-Wl,-rpath=${_GCC_RUNTIME}} -fno-semantic-interposition ${AZSUPPORT_GCC_CFLAGS}
+.  if ${AZBSD_GCC} != no && defined(_GCC_RUNTIME)
+CFLAGS:=	${CFLAGS:N-Wl,-rpath=${_GCC_RUNTIME}} -fno-semantic-interposition ${AZBSD_GCC_CFLAGS}
 CXXFLAGS:=	${CXXFLAGS:N-Wl,-rpath=${_GCC_RUNTIME}}
 LDFLAGS:=	${LDFLAGS:N-Wl,-rpath=${_GCC_RUNTIME}:N-L${_GCC_RUNTIME}}
 # the CC of configure (the last CC= of its environment), which writes it into
@@ -145,7 +145,7 @@ azgcc-wrappers:
 	@${MKDIR} ${BINARY_LINKDIR}
 .    for _t in gcc g++
 	@${PRINTF} '%s\n' '#!/bin/sh' \
-		'# ${_t}${AZSUPPORT_GCC} of lang/gcc${AZSUPPORT_GCC} with the protections of a link (Mk/Uses/azgcc.mk)' \
+		'# ${_t}${AZBSD_GCC} of lang/gcc${AZBSD_GCC} with the protections of a link (Mk/Uses/azgcc.mk)' \
 		'c= s= n= r= p=' \
 		'for a do' \
 		'    case "$$a" in' \
@@ -165,8 +165,8 @@ azgcc-wrappers:
 		'    f="$$f -Wl,-z,relro -Wl,-z,now"' \
 		'    [ -n "$$s" ] || [ -n "$$n" ] || f="$$f -pie"' \
 		'fi' \
-		'exec ${LOCALBASE}/bin/${_t}${AZSUPPORT_GCC} $$f "$$@"' > ${BINARY_LINKDIR}/${_t}${AZSUPPORT_GCC}
-	@${CHMOD} 755 ${BINARY_LINKDIR}/${_t}${AZSUPPORT_GCC}
+		'exec ${LOCALBASE}/bin/${_t}${AZBSD_GCC} $$f "$$@"' > ${BINARY_LINKDIR}/${_t}${AZBSD_GCC}
+	@${CHMOD} 755 ${BINARY_LINKDIR}/${_t}${AZBSD_GCC}
 .    endfor
 .  endif
 .endif

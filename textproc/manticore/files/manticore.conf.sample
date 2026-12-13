@@ -9,7 +9,7 @@
 # RT mode (tables made with CREATE TABLE, none in the config) is set only here: data_dir
 # instead of binlog_path, and no files in manticore.d (with data_dir searchd refuses
 # tables in the config). https://manual.manticoresearch.com/Server_settings/Searchd
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 cat <<'EOF'
 searchd {

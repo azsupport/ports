@@ -11,11 +11,11 @@
 # lib-bench.yml 48043390030), 8.3 % (Intel Xeon 6975P-C, 48046122546) and 10.5 % (AMD EPYC 7763,
 # 48046127035), ahead in 7 of 7 rounds in each. Its CMakeLists gives GCC -fvisibility=hidden, as
 # it did in the measurement.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	yajl
 PORTVERSION=	2.1.0
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	devel
 
 MAINTAINER=	github@azsupport.com

@@ -18,13 +18,13 @@
 # not checked against the key of the signer: ML-DSA, SLH-DSA and EdDSA in TLS 1.3),
 # CVE-2026-123639 (an unordered chain with extra certificates kept a TLS or DTLS handshake
 # busy for minutes). The patches, pkg-descr and the message those of the pin. Back to the
-# official port (Mk/azsupport-official.mk) when the pin has e700b9a6ca.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# official port (Mk/azbsd-official.mk) when the pin has e700b9a6ca.
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	erlang
 DISTVERSIONPREFIX=	OTP-
 DISTVERSION=	28.5.0.10
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	lang parallel java
 PKGNAMESUFFIX=	-runtime${PORTVERSION:C/\..*//}
 DIST_SUBDIR=	erlang

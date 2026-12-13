@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/postfix.sh: the group postfix of tools/prog-bench.sh (sourced by it): Postfix
 # 3.11.8 alone, its build and its benchmark of the group mail (tools/prog-bench/mail.sh, whose
 # functions it takes): mail/postfix had no measurement (the one of the group mail, run

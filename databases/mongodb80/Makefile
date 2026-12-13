@@ -19,19 +19,19 @@
 #   the compiler (the official patch sets SSSE3 off, and with -march=x86-64-v3 the AVX2
 #   copy of snappy.cc, which __AVX2__ turns on, missed <immintrin.h>: build run
 #   44305504975, 18.11.2026);
-# - the disk cache of Bazel between the runs of build.yml (AZSUPPORT_PORT_CACHE, tools/build.sh:
+# - the disk cache of Bazel between the runs of build.yml (AZBSD_PORT_CACHE, tools/build.sh:
 #   --disk_cache in portcache/): a build the time of a run stopped goes on in the next
 #   one from the actions done («с докачкой»);
 # - curl of our ftp/curl (LIB_DEPENDS, as every port of this tree), OpenSSL of security/openssl
 #   of this tree; the allocator of the system (jemalloc of libc), libunwind off (its copy in
 #   MongoDB is for Linux alone: the backtraces with execinfo of the base system), as the
 #   official port.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	mongodb
 DISTVERSIONPREFIX=	r
 DISTVERSION=	8.0.38
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	databases net
 MASTER_SITES+=	https://codeload.github.com/bazelbuild/bazel-central-registry/tar.gz/${BAZEL_REGISTRY_COMMIT}?dummy=/:bazel_registry \
 		https://codeload.github.com/mongodb-forks/rules_poetry/tar.gz/${RULES_POETRY_COMMIT}?dummy=/:rules_poetry
@@ -233,9 +233,9 @@ EXTRA_PATCHES=	${FILESDIR}/extrapatch-src_third__party_mozjs_extract_mozglue_mis
 
 # the disk cache of Bazel between the runs of build.yml (tools/build.sh): the actions
 # done in a run the time stopped are not done again in the next one
-AZSUPPORT_PORT_CACHE=	bazel
-.if !empty(AZSUPPORT_PORT_CACHE_DIR)
-BAZEL_ARGS+=	--disk_cache=${AZSUPPORT_PORT_CACHE_DIR}/disk
+AZBSD_PORT_CACHE=	bazel
+.if !empty(AZBSD_PORT_CACHE_DIR)
+BAZEL_ARGS+=	--disk_cache=${AZBSD_PORT_CACHE_DIR}/disk
 .endif
 
 MOZJS_WRKSRC=	${WRKSRC}/src/third_party/mozjs

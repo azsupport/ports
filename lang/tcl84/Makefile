@@ -12,16 +12,16 @@
 # 7.3% (regexp -46.1%, string -20.7%), clear in 4 of 5; -4.5% on another machine
 # (45918232254). Its configure (autoconf 2.13) does not take GCC 14 and later (nor clang
 # 23) with the errors of implicit int and implicit declarations of its tests: these, and
-# int-conversion and incompatible pointer types, warnings (AZSUPPORT_GCC_CFLAGS), as
+# int-conversion and incompatible pointer types, warnings (AZBSD_GCC_CFLAGS), as
 # measured and as the base clang 19 has them. Its configure sets the LDFLAGS of FreeBSD
 # itself (no -pie of the framework) and links libtcl84.so.1 by ${CC} -shared, the CC of
 # configure with -static-libgcc (Mk/Uses/azgcc.mk); tclConfig.sh names cc
-# (Mk/azsupport-cc-names.sh).
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# (Mk/azbsd-cc-names.sh).
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	tcl
 PORTVERSION=	8.4.20
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 PORTEPOCH=	1
 CATEGORIES=	lang tcl
 MASTER_SITES=	SF/tcl/Tcl/${PORTVERSION} \
@@ -51,7 +51,7 @@ TEST_TARGET=	test
 USE_LDCONFIG=	yes
 # GCC of the ports for the C, at build time only (Mk/Uses/azgcc.mk)
 USES=		azgcc
-AZSUPPORT_GCC_CFLAGS=	-Wno-error=implicit-int -Wno-error=implicit-function-declaration \
+AZBSD_GCC_CFLAGS=	-Wno-error=implicit-int -Wno-error=implicit-function-declaration \
 			-Wno-error=int-conversion -Wno-error=incompatible-pointer-types
 GNU_CONFIGURE=	yes
 CONFIGURE_ARGS=	--enable-shared \

@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: BSD-2-Clause
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/mail.sh: the group mail of tools/prog-bench.sh (sourced by it).
 #
 # Dovecot 2.3.21.1 (mail/dovecot, its distinfo) with the patches of the port (files/patch-*)
-# and its options: OpenSSL of the base system, zstd of the packages (ours: azsupport), no
+# and its options: OpenSSL of the base system, zstd of the packages (ours: azbsd), no
 # GSSAPI, LDAP, FTS, Lua, LZ4, libsodium, libunwind, shadow, systemd. IMAP on 127.0.0.1
 # (plain logins, a static password and user), a Maildir of 20000 messages on a tmpfs; the
 # server on the last CPU, the clients (imaplib of the Python of the packages) on the others:

@@ -1,11 +1,11 @@
-# security/sudo of azsupport/ports: the official port (Mk/azsupport-official.mk) with
+# security/sudo of azsupport/ports: the official port (Mk/azbsd-official.mk) with
 # PAM, without AUDIT (BSM), NLS (translations: gettext), LOGSRVD (sudo_logsrvd, the
 # server of the I/O logs of other hosts) and SSL (TLS for that server only) (aZ,
 # 10.11.2026); with the fixes of CVE-2026-96512 (11.11.2026), CVE-2026-35535 and of
 # @includedir (12.11.2026).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	security/sudo
+AZBSD_OFFICIAL=	security/sudo
 OPTIONS_EXCLUDE=	AUDIT LOGSRVD NLS SSL
 # the fix of CVE-2026-96512 (the time zone of the user), which the official port
 # lacks: the three upstream commits, as OpenBSD carries them (see the file); that
@@ -29,4 +29,4 @@ FILESDIR=	${.CURDIR}/files
 post-stage:
 	@${SETENV} STRIP_CMD="${STRIP_CMD}" ${SH} ${.CURDIR:H:H}/tools/strip-elf.sh ${STAGEDIR}${PREFIX}
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

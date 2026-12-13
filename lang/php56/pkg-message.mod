@@ -1,5 +1,5 @@
 [
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 { type: install
   message: <<EOM
 The Apache module of PHP 5.6 is libexec/apache24/libphp56.so; it is not

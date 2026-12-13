@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: BSD-2-Clause
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 #
 # tools/cc-path-check.sh <package>...: the packages whose text files name the compilers of
 # the build (27.11.2026): clang of devel/llvm<N> (Mk/bsd.overlay.mk: <LOCALBASE>/bin/clang<N>,
@@ -9,7 +9,7 @@
 # lang/gcc<G> (Mk/Uses/azgcc.mk: gcc<G>, g++<G>, cpp<G>, as a word: not lib/gcc<G>/ nor
 # gcc<G>-libs). Both are build dependencies only, and what a server builds against a
 # package (the extensions of Python, Perl, Ruby, the modules of apxs, PGXS, the *-config
-# scripts) takes the compiler the package names: a server has neither. Mk/azsupport-cc-names.sh
+# scripts) takes the compiler the package names: a server has neither. Mk/azbsd-cc-names.sh
 # rewrites them in the stage of every port; this checks the packages after it, and is in the
 # hash of no port: tools/build.sh runs it on the packages of each port it builds (a line in
 # results/summary.txt for each file, the run fails).
@@ -19,10 +19,10 @@
 #   FAIL <package>: <file>: <names>   (a line for each file; the path in the package)
 #   SKIP <package>: <origin>, the compiler itself (devel/llvm*, lang/gcc*)
 # The files of a package: tar -xf of it (bsdtar reads the .pkg of pkg), the metadata
-# (+MANIFEST, +COMPACT_MANIFEST: the annotation azsupport_cc names GCC) left out; text files
+# (+MANIFEST, +COMPACT_MANIFEST: the annotation azbsd_cc names GCC) left out; text files
 # only (grep -I). Its origin: pkg query -F, else the +COMPACT_MANIFEST or +MANIFEST in it.
-# Environment: AZSUPPORT_CLANG (N; default the llvm of DEFAULT_VERSIONS of tools/make.conf.in),
-#   AZSUPPORT_GCC (G; default AZSUPPORT_GCC?= of Mk/Uses/azgcc.mk), LOCALBASE (/usr/local).
+# Environment: AZBSD_CLANG (N; default the llvm of DEFAULT_VERSIONS of tools/make.conf.in),
+#   AZBSD_GCC (G; default AZBSD_GCC?= of Mk/Uses/azgcc.mk), LOCALBASE (/usr/local).
 # Usage: sh tools/cc-path-check.sh <package>...
 #        sh tools/cc-path-check.sh --test   its cases ("ok" or "FAIL" a line)
 # Exit status: 0 no package names them, 1 one does (or a case of --test failed), 2 a
@@ -33,12 +33,12 @@ top="$(cd "$(dirname "$0")/.." && pwd)"
 
 versions() {
     lb="${LOCALBASE:-/usr/local}"
-    ccv="${AZSUPPORT_CLANG:-}"
+    ccv="${AZBSD_CLANG:-}"
     case "$ccv" in *[!0-9]*) ccv="" ;; esac
     [ -n "$ccv" ] || ccv="$(sed -n 's/^DEFAULT_VERSIONS+=.*[[:space:]]llvm=\([0-9][0-9]*\).*/\1/p' "$top/tools/make.conf.in" 2> /dev/null | head -n 1)"
-    gccv="${AZSUPPORT_GCC:-}"
+    gccv="${AZBSD_GCC:-}"
     case "$gccv" in *[!0-9]*) gccv="" ;; esac
-    [ -n "$gccv" ] || gccv="$(sed -n 's/^AZSUPPORT_GCC?=[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$top/Mk/Uses/azgcc.mk" 2> /dev/null | head -n 1)"
+    [ -n "$gccv" ] || gccv="$(sed -n 's/^AZBSD_GCC?=[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$top/Mk/Uses/azgcc.mk" 2> /dev/null | head -n 1)"
     lbre="$(printf '%s' "$lb" | sed 's/[].[^$*+?(){}|\\]/\\&/g')"
     re=""
     [ -z "$ccv" ] || re="$lbre/bin/(clang|clang\\+\\+|clang-cpp|llvm-ar|llvm-nm|llvm-ranlib|ld\\.lld)$ccv([^[:alnum:]_.+-]|\$)"
@@ -58,7 +58,7 @@ check_dir() {
 check() {
     versions
     if [ -z "$re" ]; then
-        echo "cc-path-check: no version of clang (AZSUPPORT_CLANG, tools/make.conf.in) nor of GCC (AZSUPPORT_GCC, Mk/Uses/azgcc.mk)" >&2
+        echo "cc-path-check: no version of clang (AZBSD_CLANG, tools/make.conf.in) nor of GCC (AZBSD_GCC, Mk/Uses/azgcc.mk)" >&2
         return 2
     fi
     t="$(mktemp -d "${TMPDIR:-/tmp}/cc-path-check.XXXXXX")" || return 2
@@ -96,19 +96,19 @@ check() {
 }
 
 # --test: packages of its own (tar archives with a +COMPACT_MANIFEST), each with what it
-# is to say; then Mk/azsupport-cc-names.sh on the files of the failing ones, after which
+# is to say; then Mk/azbsd-cc-names.sh on the files of the failing ones, after which
 # they are to pass
 selftest() {
     tt="$(mktemp -d "${TMPDIR:-/tmp}/cc-path-check-test.XXXXXX")" || exit 2
-    AZSUPPORT_CLANG=23 AZSUPPORT_GCC=16 LOCALBASE=/usr/local
-    export AZSUPPORT_CLANG AZSUPPORT_GCC LOCALBASE
+    AZBSD_CLANG=23 AZBSD_GCC=16 LOCALBASE=/usr/local
+    export AZBSD_CLANG AZBSD_GCC LOCALBASE
     bad=0
     # mkpkg <name> <origin> <path>=<line>...: a package of these files
     mkpkg() {
         n="$1" o="$2"; shift 2
         s="$tt/src/$n"
         mkdir -p "$s"
-        printf '{"name":"%s","origin":"%s","annotations":{"azsupport_cc":"gcc16"}}\n' "$n" "$o" > "$s/+COMPACT_MANIFEST"
+        printf '{"name":"%s","origin":"%s","annotations":{"azbsd_cc":"gcc16"}}\n' "$n" "$o" > "$s/+COMPACT_MANIFEST"
         for a in "$@"; do
             f="${a%%=*}"
             mkdir -p "$s${f%/*}"
@@ -145,12 +145,12 @@ selftest() {
     if sh "$0" "$tt/clean.pkg" > /dev/null 2>&1; then echo "ok    exit 0"; else echo "FAIL  exit of a clean package"; bad=1; fi
     sh "$0" "$tt/py.pkg" > /dev/null 2>&1
     if [ $? = 1 ]; then echo "ok    exit 1"; else echo "FAIL  exit of a failing package"; bad=1; fi
-    # the rewriting of Mk/azsupport-cc-names.sh: the same packages pass after it
-    if [ -f "$top/Mk/azsupport-cc-names.sh" ]; then
+    # the rewriting of Mk/azbsd-cc-names.sh: the same packages pass after it
+    if [ -f "$top/Mk/azbsd-cc-names.sh" ]; then
         for n in py tcl apr pg; do
-            sh "$top/Mk/azsupport-cc-names.sh" "$tt/src/$n/usr" > /dev/null 2>&1
+            sh "$top/Mk/azbsd-cc-names.sh" "$tt/src/$n/usr" > /dev/null 2>&1
             (cd "$tt/src/$n" && tar -cf "$tt/$n.pkg" +COMPACT_MANIFEST usr)
-            case_ "$n after Mk/azsupport-cc-names.sh" "$n" "OK $n.pkg;"
+            case_ "$n after Mk/azbsd-cc-names.sh" "$n" "OK $n.pkg;"
         done
     fi
     find "$tt" -delete

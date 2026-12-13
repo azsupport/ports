@@ -3,7 +3,7 @@
 # 21.11.2026: «давай еще разделим php-cgi и php-fpm на отдельные порты и
 # соответственно phpXX-cgi phpXX-fpm и подредактируй название rc.d под новые названия
 # в php-fpm»; «тут тоже php84-»), built by this Makefile with the SAPI alone
-# (AZSUPPORT_PHP_SAPI); this core has the CLI. What follows of the FPM is theirs.
+# (AZBSD_PHP_SAPI); this core has the CLI. What follows of the FPM is theirs.
 #
 # PHP 5.6 of azsupport/php-src for the overlay azsupport/ports: the official
 # port lang/php56 of freebsd-ports d2c06ef5efae (the ports commit of PHP 5.6 in
@@ -20,7 +20,7 @@
 #   buildconf (no autoreconf). Of the patches the fork leaves out (php-src
 #   freebsd/patches/5.6/SKIPPED), the include of ext/php_config.h in
 #   main/php_config.h (patch-configure.in) is added in post-configure, as in
-#   lang/php74. A new dated release of the same version: AZSUPPORT_PHP_RELEASE
+#   lang/php74. A new dated release of the same version: AZBSD_PHP_RELEASE
 #   and distinfo. The others of SKIPPED are not taken: . patch-configure.in
 #   otherwise: its pthreads hunks are met by the   CONFIGURE_ENV of the port
 #   (ac_cv_pthreads_*, pthreads_working); every   build has a SAPI ("Nothing to
@@ -45,13 +45,13 @@
 #   (below).
 # - No PECL extension (aZ, 07.12.2026): each is a port of its own archive on
 #   GitHub, a slave of this port with its Makefile.pecl, distinfo and files/
-#   (AZSUPPORT_PECL of Makefile.ext), so a new release of one builds again only
+#   (AZBSD_PECL of Makefile.ext), so a new release of one builds again only
 #   its ports.
-# - PORTREVISION is the stamp of the build, AZSUPPORT_STAMP of the builder (0 without
+# - PORTREVISION is the stamp of the build, AZBSD_STAMP of the builder (0 without
 #   it; Mk/bsd.overlay.mk); the modules take it from here.
 # - Versions side by side: every path of PHP 5.6 has 56 in it: bin/php56 ...
 #   (--program-suffix=56), etc/php56 (php.ini by @sample from php.ini.sample:
-#   php.ini-production with the defaults of azsupport, files/php.ini-az-56.in, at its
+#   php.ini-production with the defaults of azbsd, files/php.ini-az-56.in, at its
 #   end; errors in /var/log/php56_error.log, made at install when missing; FPM
 #   with /var/run/php56-fpm.pid, /var/log/php56-fpm.log, and the pool www,
 #   which 5.6 has in php-fpm.conf (no php-fpm.d), on /var/run/php56-fpm.sock),
@@ -59,14 +59,14 @@
 #   include/php56, share/php56, etc/rc.d/php56_fpm,
 #   libexec/apache24/libphp56.so (www/mod_php56); the modules in
 #   lib/php/20131226 as the ports. No CONFLICTS with other versions.
-# - Libraries: libxml2 of azsupport (azsupport/libxml2, ${AZSUPPORT_PREFIX}), by a file, with its
+# - Libraries: libxml2 of azbsd (azbsd/libxml2, ${AZBSD_PREFIX}), by a file, with its
 #   run path; PCRE the shared library of devel/pcre of this tree (8.45, as the
 #   fork bundles; --with-pcre-regex), not the one the fork bundles (aZ,
 #   10.11.2026).
-#   PHP 5.6 takes libxml2 by xml2-config only, and that of azsupport names the zlib of
+#   PHP 5.6 takes libxml2 by xml2-config only, and that of azbsd names the zlib of
 #   the base system with -L/lib in --libs, which configure would put into the
-#   run path of php56 (the run path is ${AZSUPPORT_PREFIX}/lib only): AZSUPPORT_XML2_CONFIG,
-#   xml2-config of azsupport without that -L/lib (the modules of libxml2 take it too).
+#   run path of php56 (the run path is ${AZBSD_PREFIX}/lib only): AZBSD_XML2_CONFIG,
+#   xml2-config of azbsd without that -L/lib (the modules of libxml2 take it too).
 #   No --with-zlib-dir: it was for the mysqlnd of the core, and without
 #   patch-ext_zlib_config0.m4 of the port (SKIPPED by the fork) it would build
 #   zlib into the core.
@@ -95,15 +95,15 @@
 # (the rules of the modules) and ends with bsd.port.post.mk. Makefile.ext gets
 # from here PORTNAME, DISTVERSION?= (the Makefile.pecl of a PECL extension sets its own), PORTREVISION, CATEGORIES?=, MASTER_SITES, DISTNAME (without
 # DISTVERSION), DIST_SUBDIR, distinfo (through MASTERDIR), MAINTAINER, WWW,
-# LICENSE, USES (azgcc cpe tar:xz), PHP_VER (56) and AZSUPPORT_XML2_CONFIG.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# LICENSE, USES (azgcc cpe tar:xz), PHP_VER (56) and AZBSD_XML2_CONFIG.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	php56
 DISTVERSION?=	5.6.40
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES?=	lang devel www
-MASTER_SITES=	https://github.com/azsupport/php-src/releases/download/freebsd-5.6-${AZSUPPORT_PHP_RELEASE}/
-DISTNAME=	php-5.6.40-fbsd-${AZSUPPORT_PHP_RELEASE}
+MASTER_SITES=	https://github.com/azsupport/php-src/releases/download/freebsd-5.6-${AZBSD_PHP_RELEASE}/
+DISTNAME=	php-5.6.40-fbsd-${AZBSD_PHP_RELEASE}
 DIST_SUBDIR=	php
 
 MAINTAINER=	github@azsupport.com
@@ -127,23 +127,23 @@ PHP_VER=	56
 
 # the dated release of the fork: its tag freebsd-5.6-<date>-<commit>; DISTNAME
 # without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
-AZSUPPORT_PHP_RELEASE=	261208-4b327540
+AZBSD_PHP_RELEASE=	261208-4b327540
 
-# xml2-config of azsupport without the -L/lib of its --libs (the head): configure
+# xml2-config of azbsd without the -L/lib of its --libs (the head): configure
 # takes it from the cache variable of PHP_SETUP_LIBXML (acinclude.m4), the core
-# and the modules alike; the script is made in pre-configure (azsupport-xml2-config)
-AZSUPPORT_XML2_CONFIG=	${WRKDIR}/azsupport-xml2-config
+# and the modules alike; the script is made in pre-configure (azbsd-xml2-config)
+AZBSD_XML2_CONFIG=	${WRKDIR}/azbsd-xml2-config
 
 # the files of this port that the ports needing it need not see (tools/build.sh),
 # as in lang/php74: run-time files of the core only (post-install, USE_RC_SUBR,
-# SUB_FILES), read by no module and not by mod_php56: the block of azsupport for
+# SUB_FILES), read by no module and not by mod_php56: the block of azbsd for
 # php.ini, bin/php56-profile and pkg-message
-AZSUPPORT_HASH_NOT_FOR_DEPENDENTS=	${MASTERDIR}/files/php.ini-az-56.in ${MASTERDIR}/files/php-profile.in \
+AZBSD_HASH_NOT_FOR_DEPENDENTS=	${MASTERDIR}/files/php.ini-az-56.in ${MASTERDIR}/files/php-profile.in \
 				${MASTERDIR}/files/pkg-message.in
 
 .if !defined(PKGNAMESUFFIX)
-BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libxml2.so:azsupport/libxml2
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libxml2.so:azsupport/libxml2
+BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2
+RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2
 
 GNU_CONFIGURE=	yes
 CONFIGURE_ARGS+=--with-layout=GNU \
@@ -151,7 +151,7 @@ CONFIGURE_ARGS+=--with-layout=GNU \
 		--with-config-file-scan-dir=${PREFIX}/etc/php${PHP_VER}/conf.d \
 		--disable-all \
 		--enable-libxml \
-		--with-libxml-dir=${AZSUPPORT_PREFIX} \
+		--with-libxml-dir=${AZBSD_PREFIX} \
 		--program-prefix="" \
 		--program-suffix=${PHP_VER} \
 		--sysconfdir=${PREFIX}/etc/php${PHP_VER} \
@@ -159,12 +159,12 @@ CONFIGURE_ARGS+=--with-layout=GNU \
 		--includedir=${PREFIX}/include/php${PHP_VER} \
 		--datadir=${PREFIX}/share/php${PHP_VER}
 CONFIGURE_ENV=	EXTENSION_DIR=${PREFIX}/lib/php/${PHP_EXT_DIR} \
-		ac_cv_php_xml2_config_path=${AZSUPPORT_XML2_CONFIG}
+		ac_cv_php_xml2_config_path=${AZBSD_XML2_CONFIG}
 # the row "Build Provider" of phpinfo() (PHP_BUILD_PROVIDER of configure, from
-# feature-3-build-provider.patch of azsupport/php-src): AZSUPPORT_VENDOR of
+# feature-3-build-provider.patch of azsupport/php-src): AZBSD_VENDOR of
 # Mk/bsd.overlay.mk
-CONFIGURE_ENV+=	PHP_BUILD_PROVIDER="${AZSUPPORT_VENDOR}"
-LDFLAGS+=	-L${AZSUPPORT_PREFIX}/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib
+CONFIGURE_ENV+=	PHP_BUILD_PROVIDER="${AZBSD_VENDOR}"
+LDFLAGS+=	-L${AZBSD_PREFIX}/lib -Wl,-rpath,${AZBSD_PREFIX}/lib
 # PCRE: the shared library of devel/pcre of this tree (aZ, 10.11.2026: our ports
 # link each other's shared libraries), --with-pcre-regex of a directory of the
 # work with pcre.h and libpcre.so alone in it (links to those of /usr/local:
@@ -217,11 +217,11 @@ SHORTMODNAME=	php5
 WARNING=	"!!! If you have a threaded Apache, you must build ${PHP_PORT} with ZTS support to enable thread-safety in extensions !!!"
 .endif
 
-# the FPM and the CGI of the version, www/php56-fpm and www/php56-cgi (AZSUPPORT_PHP_SAPI):
+# the FPM and the CGI of the version, www/php56-fpm and www/php56-cgi (AZBSD_PHP_SAPI):
 # the SAPI alone, with etc/php56 and the modules of php56
-.if defined(AZSUPPORT_PHP_SAPI)
+.if defined(AZBSD_PHP_SAPI)
 RUN_DEPENDS+=	${LOCALBASE}/include/php56/php/main/php.h:lang/php56
-.  if ${AZSUPPORT_PHP_SAPI} == fpm
+.  if ${AZBSD_PHP_SAPI} == fpm
 COMMENT=	FastCGI Process Manager of PHP (5.6.X branch of azsupport/php-src)
 SUB_FILES+=	pkg-message
 SUB_LIST+=	PHP_VER=${PHP_VER}
@@ -339,12 +339,12 @@ post-patch:
 		${WRKSRC}/sapi/fpm/php-fpm.conf.in
 .endif
 
-# xml2-config of azsupport without -L/lib (AZSUPPORT_XML2_CONFIG); the directory of PCRE
+# xml2-config of azbsd without -L/lib (AZBSD_XML2_CONFIG); the directory of PCRE
 pre-configure:
 	@${PRINTF} '%s\n' '#!/bin/sh' \
-		'${AZSUPPORT_PREFIX}/bin/xml2-config "$$@" | ${SED} -e "s|[[:space:]]-L/lib[[:space:]]| |g"' \
-		> ${AZSUPPORT_XML2_CONFIG}
-	@${CHMOD} 755 ${AZSUPPORT_XML2_CONFIG}
+		'${AZBSD_PREFIX}/bin/xml2-config "$$@" | ${SED} -e "s|[[:space:]]-L/lib[[:space:]]| |g"' \
+		> ${AZBSD_XML2_CONFIG}
+	@${CHMOD} 755 ${AZBSD_XML2_CONFIG}
 	@${MKDIR} ${WRKDIR}/pcre/include ${WRKDIR}/pcre/lib
 	@${LN} -sf ${LOCALBASE}/include/pcre.h ${WRKDIR}/pcre/include/pcre.h
 	@${LN} -sf ${LOCALBASE}/lib/libpcre.so ${WRKDIR}/pcre/lib/libpcre.so
@@ -360,7 +360,7 @@ post-configure:
 		-e 's|-R[[:space:]]*${WRKDIR}/pcre/lib\([[:space:]]\)|\1|g' \
 		-e 's|-R[[:space:]]*${WRKDIR}/pcre/lib$$||' ${WRKSRC}/Makefile
 
-.if !defined(PKGNAMEPREFIX) && !defined(AZSUPPORT_PHP_SAPI)
+.if !defined(PKGNAMEPREFIX) && !defined(AZBSD_PHP_SAPI)
 post-build:
 	@${ECHO_CMD} "PHP_VER=${PHP_VER}" > ${WRKDIR}/php.conf
 	@${ECHO_CMD} "PHP_VERSION=${PORTVERSION}" >> ${WRKDIR}/php.conf
@@ -372,7 +372,7 @@ post-build:
 test: build
 	@(cd ${WRKSRC} && ${MAKE} test)
 
-# bin/php56-profile, the pkg-message (profiles, php.ini) and the block of azsupport
+# bin/php56-profile, the pkg-message (profiles, php.ini) and the block of azbsd
 # for php.ini, from templates (PHP_VER; the block one file per version); in
 # files/, so that the modules do not take the message
 SUB_FILES+=	php-profile pkg-message php.ini-az-${PHP_VER}
@@ -380,7 +380,7 @@ SUB_LIST+=	PHP_VER=${PHP_VER}
 
 # etc/php56: php.conf (the version for Mk/Uses/php.mk), php.ini-development,
 # php.ini-production and php.ini.sample (php.ini-production with the block of
-# azsupport at its end; php.ini by @sample); the empty directories of the modules: the
+# azbsd at its end; php.ini by @sample); the empty directories of the modules: the
 # scan dir etc/php56/conf.d and lib/php/20131226 (@dir)
 post-install:
 	${MKDIR} ${STAGEDIR}${PREFIX}/etc/php${PHP_VER}/conf.d \
@@ -405,10 +405,10 @@ post-install-EMBED-on:
 
 post-install-PHPDBG-on:
 	${STRIP_CMD} ${STAGEDIR}${PREFIX}/bin/phpdbg${PHP_VER}
-.elif defined(AZSUPPORT_PHP_SAPI)
+.elif defined(AZBSD_PHP_SAPI)
 # the SAPI alone: sbin/php56-fpm with its configuration and status page, or
 # bin/php56-cgi
-.  if ${AZSUPPORT_PHP_SAPI} == fpm
+.  if ${AZBSD_PHP_SAPI} == fpm
 do-install:
 	${MKDIR} ${STAGEDIR}${PREFIX}/sbin ${STAGEDIR}${PREFIX}/etc/php${PHP_VER} \
 		${STAGEDIR}${PREFIX}/share/php${PHP_VER}/fpm

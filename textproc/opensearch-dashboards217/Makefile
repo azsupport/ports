@@ -125,11 +125,11 @@
 # not set), the jsdom, dompurify, ws and form-data of the assistant (its chat, off
 # by default, with an agent of ml-commons); those of the browser (dompurify, prismjs, jsPDF, canvg and the others) are
 # compiled into the bundles.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	opensearch-dashboards
 DISTVERSION=	2.17.1
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 DISTVERSIONSUFFIX=	-linux-x64
 CATEGORIES=	textproc www
 MASTER_SITES=	https://artifacts.opensearch.org/releases/bundle/${PORTNAME}/${DISTVERSION}/ \

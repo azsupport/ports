@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/misc.sh: the group misc of tools/prog-bench.sh (sourced by it): the small
 # programs of this tree with a load of their own, each with the patches of its port.
 #
@@ -11,7 +11,7 @@
 # procmail 3.24.20260812 (mail/procmail, BuGlessRB/procmail at 8b379c4) with its make: 2000
 # deliveries (a process each, as from the MTA) of a message of 20 KB through a procmailrc of
 # 30 recipes of regular expressions on the header and the body, into a Maildir; timed.
-# tmux 3.8 (sysutils/tmux): libevent of the packages (ours: azsupport), utempter of the base
+# tmux 3.8 (sysutils/tmux): libevent of the packages (ours: azbsd), utempter of the base
 # system, no utf8proc; a session of 200x50 that cats 150 MB of text (its parser of the terminal
 # and the grid), until the end; timed.
 

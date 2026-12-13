@@ -23,7 +23,7 @@
 # name of this one, ports; workflow: the name of its file without .yml), a header
 # (run, commit, inputs, steps, time) and the report.
 # A failure here never fails the run: it ends in a warning.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 rep="${1:?usage: sh tools/runs-report.sh <report.md> <part>}"
@@ -47,7 +47,7 @@ if [ -z "$wf" ] && [ -n "${GITHUB_RUN_ID:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" 
 fi
 [ -n "$wf" ] || wf="run"
 wf="$(printf '%s' "${GITHUB_REPOSITORY:-azsupport/ports}" | sed 's#.*/##')-$wf"
-# the folder of the day: YYMMDD (UTC), as every dated name of azsupport since 07.12.2026
+# the folder of the day: YYMMDD (UTC), as every dated name of azbsd since 07.12.2026
 day="$(date -u +%y%m%d)"
 run="${GITHUB_RUN_ID:-0}"
 file="$wf/$day/$run-$part.md"

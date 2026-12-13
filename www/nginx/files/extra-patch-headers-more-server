@@ -1,4 +1,4 @@
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 more_clear_headers 'Server' with nothing to clear does nothing (aZ, 22.11.2026 21:10:
 «чтобы модуль more_clear_headers лишнюю работу не делал»). The nginx of this tree
 adds no "Server" line of its own (NGX_HTTP_AZ_SERVER 0,
@@ -18,7 +18,7 @@ Applied by post-patch in WRKSRC_headers_more, -p0.
 +
 +#if defined(NGX_HTTP_AZ_SERVER) && !(NGX_HTTP_AZ_SERVER)
 +        /*
-+         * azsupport: the nginx of azsupport/ports writes no Server line of its
++         * azbsd: the nginx of azsupport/ports writes no Server line of its
 +         * own, so where no backend and no module has set one there is nothing
 +         * to clear: no search of the header lines and no empty line made to
 +         * keep nginx from adding its own

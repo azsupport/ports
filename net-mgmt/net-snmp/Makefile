@@ -1,4 +1,4 @@
-# net-mgmt/net-snmp of azsupport/ports: the official port (Mk/azsupport-official.mk; aZ,
+# net-mgmt/net-snmp of azsupport/ports: the official port (Mk/azbsd-official.mk; aZ,
 # 20.11.2026: the tools of Nagios and MRTG, «максимум что я юзать буду так это в нагиосе
 # и мртг», and snmpd not run: «он же демоном у меня не будет, а только как консольная
 # утилита для мртг и нагиоса»), net-snmp 5.9.5.2 on the OpenSSL of security/openssl of this tree and
@@ -18,9 +18,9 @@
 # of the index parsing of the VACM of snmpd, the read past a value formatted with a
 # DISPLAY-HINT in libnetsnmp (the tools), the use after free and the state transition
 # of AgentX.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	net-mgmt/net-snmp
+AZBSD_OFFICIAL=	net-mgmt/net-snmp
 OPTIONS_SLAVE=	MFD_REWRITES
 OPTIONS_EXCLUDE=	DUMMY NEWSYSLOG PERL PERL_EMBEDDED SMUX
 EXTRA_PATCHES=	${.CURDIR}/files/patch-CVE-2026-138295:-p1 \
@@ -32,7 +32,7 @@ EXTRA_PATCHES=	${.CURDIR}/files/patch-CVE-2026-138295:-p1 \
 # official port (PATCHDIR)
 FILESDIR=	${.CURDIR}/files
 # share/snmp/snmpd.conf.example, the sample configuration of snmpd: the line of
-# aZsupport.com in it too (Mk/azsupport-copyright.sh)
-AZSUPPORT_CONFIG_FILES=	share/snmp/snmpd.conf.example
+# aZsupport.com in it too (Mk/azbsd-copyright.sh)
+AZBSD_CONFIG_FILES=	share/snmp/snmpd.conf.example
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

@@ -1,8 +1,8 @@
 # security/openssl of azsupport/ports: OpenSSL 3.5, the long-term support branch (upstream support to
 # 08.04.2030), to take the place of the OpenSSL of the base system in the packages of this tree (aZ,
-# 12.12.2026 18:32: a port of its own, not inside the libraries of azsupport, and everything of ours that
+# 12.12.2026 18:32: a port of its own, not inside the libraries of azbsd, and everything of ours that
 # needs SSL linked to it instead of the base): the ports of USES=ssl take it (DEFAULT_VERSIONS ssl=openssl of
-# tools/make.conf.in), azsupport/azsupport and ftp/curl through OPENSSLBASE (tools/azsupport-build.sh,
+# tools/make.conf.in), azbsd/azbsd and ftp/curl through OPENSSLBASE (tools/azbsd-build.sh,
 # tools/curl-build.sh); the world and the kernel keep the OpenSSL of the base system. Why: certificate
 # compression (RFC 8879), which the OpenSSL 3.5.9 of the base system of FreeBSD 15.1 cannot do (built
 # without zlib, brotli and zstd: OPENSSL_NO_COMP_ALG). The release of the official port, 3.5.10 (the
@@ -47,11 +47,11 @@
 #   port are for other architectures, for OpenSSL 3.0 or for the documentation, and every other patch
 #   of Debian, Ubuntu, Fedora, RHEL, openSUSE, Alpine, Arch, Gentoo and pkgsrc is in 3.5.10 or not
 #   for this build (db/distro-patches.tsv of azsupport/azsupport).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	openssl
 DISTVERSION=	3.5.10
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 PORTEPOCH=	1
 CATEGORIES=	security devel
 MASTER_SITES=	https://github.com/openssl/openssl/releases/download/${DISTNAME}/
@@ -73,7 +73,7 @@ USES=		cpe perl5
 USE_PERL5=	build
 USE_LDCONFIG=	yes
 
-# brotli and zstd of this tree (aZ, 12.12.2026 20:04: ports of their own, not of azsupport, whose
+# brotli and zstd of this tree (aZ, 12.12.2026 20:04: ports of their own, not of azbsd, whose
 # libraries are to link this OpenSSL)
 LIB_DEPENDS+=	libbrotlienc.so:archivers/brotli \
 		libzstd.so:archivers/zstd

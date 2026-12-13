@@ -16,7 +16,7 @@
 # data.pkg) is made anew by every run and is not compared.
 #
 # Usage: sh tools/publish-gate.sh <repository> <release tag> <origin>...
-#   (sh tools/publish-gate.sh repo azsupport-fbsd15-amd64v3 www/yt-dlp www/py-yt-dlp-ejs)
+#   (sh tools/publish-gate.sh repo azbsd-15-amd64v3 www/yt-dlp www/py-yt-dlp-ejs)
 # Environment: GH_TOKEN and GITHUB_REPOSITORY (gh api); PUBLISH_GATE_ASSETS, a file
 #   of the files of the release, "<name> sha256:<hex>" a line, in the place of the
 #   API (a test).
@@ -24,7 +24,7 @@
 # Exit status: 0 the repository differs from the release by packages of those origins
 # alone: publish; 3 it does not differ: nothing to publish; 1 something else differs,
 # or there is no release yet: no publish; 2 a wrong call, or the API failed.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 [ $# -ge 3 ] || { echo "usage: sh tools/publish-gate.sh <repository> <release tag> <origin>..." >&2; exit 2; }

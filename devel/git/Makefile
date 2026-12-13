@@ -8,11 +8,11 @@
 # (NO_EXPAT: only git http-push, the push over WebDAV, needs it), the man pages,
 # the user git_daemon and the rc.d script of git daemon; so that it takes no
 # package but our curl and pcre2.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	git
 DISTVERSION=	2.56.1
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	devel
 MASTER_SITES=	KERNEL_ORG/software/scm/git
 

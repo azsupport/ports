@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: BSD-2-Clause
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/manticore.sh: the group manticore32 of tools/prog-bench.sh (sourced by it).
 # Manticore Search 32.1.10 (textproc/manticore32 with textproc/manticore/Makefile.common:
 # the tarballs of its distinfo, the patches textproc/manticore/files/patch-*, its post-patch
 # and its CMake arguments): Galera, RE2 and the Snowball stemmers static, ICU, jieba, SSL (the base system),
 # zlib, zstd, curl, expat, iconv; ICU, expat, xxHash, zstd and curl of the packages (ours:
-# azsupport and ftp/curl), Boost.Context and Boost.Filesystem the archives of boost-libs (so
+# azbsd and ftp/curl), Boost.Context and Boost.Filesystem the archives of boost-libs (so
 # no PIE, as the port); MySQL off (the sources of indexer here are TSV). prog-bench.yml builds
 # each variant in a VM of its own (the input split: 55 minutes a build of the port,
 # tools/build-minutes.conf) and measures the three in one.

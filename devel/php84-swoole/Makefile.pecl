@@ -1,13 +1,13 @@
 # PECL swoole 6.3.1 for PHP 8.4: the archive of the tag v6.3.1 of
 # https://github.com/swoole/swoole-src on GitHub (commit 16a1cec6f3f7), its patches (files/)
 # and the rules of the module, which lang/php84/Makefile.ext had, for devel/php84-swoole:
-# their Makefiles name this directory (AZSUPPORT_PECL), and lang/php84/Makefile.ext includes
+# their Makefiles name this directory (AZBSD_PECL), and lang/php84/Makefile.ext includes
 # this file. Until 07.12.2026 the source was ext/swoole of the tarball of PHP of
 # azsupport/php-src (the same commit, freebsd/pecl.conf there). A new release changes this
 # directory alone: DISTVERSION and GH_TAGNAME here, distinfo, files/.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_PECL_NAME=	swoole
+AZBSD_PECL_NAME=	swoole
 DISTVERSIONPREFIX=	v
 DISTVERSION=	6.3.1
 USE_GITHUB=	yes
@@ -33,8 +33,8 @@ EXTRA_PATCHES=	${PATCHDIR}/extra-patch-config.m4
 # include/swoole_ssl.h includes its headers, no build without it), so not that
 # of the port either: swoole has OpenSSL always, and no variant swoole-openssl
 # (aZ, 11.11.2026: it differed only by its dependency on mysqlnd-openssl).
-# The pkg-config of the modules is that of azsupport
-# (Mk/Uses/php.mk): it searches ${AZSUPPORT_PREFIX}/lib/pkgconfig, where azsupport has no
+# The pkg-config of the modules is that of azbsd
+# (Mk/Uses/php.mk): it searches ${AZBSD_PREFIX}/lib/pkgconfig, where azbsd has no
 # OpenSSL and no brotli, then ${LOCALBASE}/libdata/pkgconfig (the libbrotlienc.pc of
 # archivers/brotli; the openssl.pc of security/openssl, USES=ssl), then
 # /usr/libdata/pkgconfig (the OpenSSL of the base system, which the ports no longer
@@ -45,7 +45,7 @@ EXTRA_PATCHES=	${PATCHDIR}/extra-patch-config.m4
 #   ODBC: the module odbc, which this overlay does not build;
 #   PGSQL: pdo_pgsql and the PostgreSQL client library of the ports;
 #   FIREBIRD: the Firebird client library of the ports;
-#   SSH2: libssh2 of the ports (azsupport has none).
+#   SSH2: libssh2 of the ports (azbsd has none).
 COMMENT=	Asynchronous, concurrent, and distributed networking framework
 WWW=		https://github.com/swoole/swoole-src
 
@@ -57,7 +57,7 @@ NOT_FOR_ARCHS_REASON=	upstream drop 32 bits support
 
 USES+=		compiler:c11 pkgconfig ssl
 # C++: the base clang, not GCC (Mk/Uses/azgcc.mk)
-AZSUPPORT_GCC=		no
+AZBSD_GCC=		no
 
 CONFIGURE_ARGS+=	--enable-swoole
 

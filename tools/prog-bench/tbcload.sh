@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: BSD-2-Clause
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/tbcload.sh: the group tbcload of tools/prog-bench.sh (sourced by it):
 # tbcload 1.7 (lang/tcl86-tbcload: lib/tbcload of ActiveState/teapot at da0dc90) built by each
 # compiler as the port builds it (its patches; TEA: no -O2 of its own after the CFLAGS,
 # SHLIB_LD with the LDFLAGS but -pie, the library named by PKG_LIB_FILE, -std=gnu17), into
-# Tcl 8.6 of the package tcl86 (lang/tcl86 of this tree, of the repository azsupport; the
+# Tcl 8.6 of the package tcl86 (lang/tcl86 of this tree, of the repository azbsd; the
 # report names the repository of each package). Until 02.12.2026 also into Tcl 8.4.20
 # (lang/tcl84, removed that day). The benchmark: the decoding of byte code, 34 of the 37 .tbc
 # files of the tests of tbcload (tests/tbc10: procomp 1.0, the format of Tcl 8.0, with the

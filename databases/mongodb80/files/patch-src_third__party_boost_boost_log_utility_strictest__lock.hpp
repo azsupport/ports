@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- src/third_party/boost/boost/log/utility/strictest_lock.hpp.orig	2026-10-13 19:01:53 UTC
 +++ src/third_party/boost/boost/log/utility/strictest_lock.hpp
 @@ -16,7 +16,7 @@

@@ -2,14 +2,14 @@
 # for the libvips of net-im/rocketchat8 (text of SVG and of vips_text through Pango;
 # aZ, 18.11.2026 16:02: «да конечно» — the libraries sharp needs that we do not have
 # as ports of this tree become ours, shared, with the options of sharp-libvips). The
-# library harfbuzz alone, as sharp-libvips builds it: FreeType (of azsupport) and GLib (of
+# library harfbuzz alone, as sharp-libvips builds it: FreeType (of azbsd) and GLib (of
 # devel/glib20); no GObject, ICU, Cairo, Graphite, chafa, subset, raster, vector, GPU,
 # utilities, benchmark, documents, introspection, tests. LTO (aZ, 18.11.2026 12:29).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	harfbuzz
 DISTVERSION=	15.2.0
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	print
 MASTER_SITES=	https://github.com/${PORTNAME}/${PORTNAME}/releases/download/${DISTVERSION}/
 
@@ -53,8 +53,8 @@ MESON_ARGS=	-Dfreetype=enabled \
 		-Dwasm=disabled \
 		-Dzlib=disabled
 
-AZSUPPORT_LIBS=	freetype2:libfreetype.so
-.include "${.CURDIR:H:H}/Mk/azsupport-libs.mk"
+AZBSD_LIBS=	freetype2:libfreetype.so
+.include "${.CURDIR:H:H}/Mk/azbsd-libs.mk"
 
 # the plist: what meson installed (headers, the library, its .pc and CMake files)
 post-install:
@@ -69,7 +69,7 @@ post-install:
 # зависимости убираем, нужные собираем у нас.»): USE_GNOME=glib20 adds
 # libintl.so:devel/gettext-runtime to LIB_DEPENDS with GLib (glib20_LIB_DEPENDS of
 # Mk/Uses/gnome.mk, which bsd.port.mk reads with the USES of the port), and HarfBuzz
-# links no libintl (the -lintl of glib-2.0.pc: libintl.so of azsupport by the -L of
-# Mk/azsupport-libs.mk, dropped by --as-needed). The targets of bsd.port.mk read
+# links no libintl (the -lintl of glib-2.0.pc: libintl.so of azbsd by the -L of
+# Mk/azbsd-libs.mk, dropped by --as-needed). The targets of bsd.port.mk read
 # LIB_DEPENDS when they run, so it goes out here, after them.
 LIB_DEPENDS:=	${LIB_DEPENDS:Nlibintl.so\:devel/gettext-runtime}

@@ -42,7 +42,7 @@
 # spread), and searchd of GCC 16 (libstdc++) does not link with the C++ libraries of the
 # packages, which are of clang and libc++ (Boost.Context and Boost.Filesystem, 45919701720).
 # CRoaring of both lines with the fix for clang 23 (textproc/manticore/files).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 DISTVERSION=	32.2.5
 PKGNAMESUFFIX=	32

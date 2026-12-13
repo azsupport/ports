@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- deps/v8/third_party/simdutf/simdutf.h.orig	2026-09-08 00:10:02 UTC
 +++ deps/v8/third_party/simdutf/simdutf.h
 @@ -163,7 +163,7 @@

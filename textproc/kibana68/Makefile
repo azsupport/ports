@@ -63,11 +63,11 @@
 # service kibana, its user and group, the paths of its configuration, data, plugins,
 # log and pid are those of before (MOVED; a server renames its package in the
 # database of pkg: README.md, "A server with elasticsearch6 or kibana6").
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	kibana
 PORTVERSION=	6.8.23
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 DISTVERSIONSUFFIX=	-darwin-x86_64
 CATEGORIES=	textproc www
 MASTER_SITES=	https://artifacts.elastic.co/downloads/kibana/ \
@@ -112,10 +112,10 @@ LICENSE_NAME_ELASTIC10=	Elastic License 1.0 (the default distribution: X-Pack)
 LICENSE_FILE_ELASTIC10=	${WRKSRC}/LICENSE.txt
 LICENSE_PERMS_ELASTIC10=	none
 
-# uv.h, which nan includes: of the libuv of azsupport, which our node24 links (the
+# uv.h, which nan includes: of the libuv of azbsd, which our node24 links (the
 # official kibana8 has devel/libuv for it)
 BUILD_DEPENDS=	node24-npm>0:www/npm-node24 \
-		${AZSUPPORT_PREFIX}/include/uv.h:azsupport/libuv
+		${AZBSD_PREFIX}/include/uv.h:azbsd/libuv
 
 USES=		compiler:c++20-lang cpe dos2unix gmake nodejs:24,build,run python:build
 CPE_VENDOR=	elastic
@@ -145,9 +145,9 @@ RE2_VENDOR_ABSEIL=	20260817.0
 RE2_WRKSRC=	${WRKDIR}/re2
 NODE_GYP=	${LOCALBASE}/bin/node ${LOCALBASE}/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
 
-# node-gyp: the headers of node in ${LOCALBASE}/include/node, uv.h of azsupport; abseil
+# node-gyp: the headers of node in ${LOCALBASE}/include/node, uv.h of azbsd; abseil
 # takes backtrace() of libexecinfo on FreeBSD
-CPPFLAGS+=	-I${AZSUPPORT_PREFIX}/include
+CPPFLAGS+=	-I${AZBSD_PREFIX}/include
 LDFLAGS+=	-lexecinfo
 # no BIND_NOW of the framework (WITH_BIND_NOW of tools/make.conf.in): re2.node, the
 # addon of node-re2 with the RE2 and abseil it vendors, has the undefined symbol

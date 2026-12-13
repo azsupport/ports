@@ -5,9 +5,9 @@
 # servers is built WITHOUT_UNBOUND): the official port (its Makefile, distinfo and
 # pkg-plist at freebsd-ports dce03d625e, Unbound 1.26.3, the newest release, ahead of
 # the pin of tools/build.sh, which has 1.26.2) with expat and libevent the shared
-# libraries of azsupport, with the run path /usr/local/azsupport/lib (our ports link
+# libraries of azbsd, with the run path /usr/local/azbsd/lib (our ports link
 # each other's shared libraries: aZ, 10.11.2026), so that it takes no package but
-# azsupport (the official one takes expat2, libnghttp2, libevent and libsodium); OpenSSL
+# azbsd (the official one takes expat2, libnghttp2, libevent and libsodium); OpenSSL
 # of the base system. A resolver of the
 # server itself (aZ, 20.11.2026 18:20: «а нужны ли EVAPI, GOST? да и DNSCRYPT,
 # DYNLIB?»): ECDSA (the DNSSEC algorithms 13 and 14), LIBEVENT (kqueue, large
@@ -27,7 +27,7 @@
 # 19, run 45900388811: GCC 16 -5.1%, clang 23 -2.1% by the median, GCC 16 faster than clang
 # 23 by 3.1%, clear in 2 of 2. libunbound.so by libtool, which leaves the -pie of LDFLAGS
 # out of the link of a shared library.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	unbound
 DISTVERSION=	1.26.3
@@ -39,7 +39,7 @@ DISTVERSION=	1.26.3
 # CVE-2026-137154 (denial of service with tcp-connection-limit); DNS over QUIC
 # (CVE-2026-131913, CVE-2026-133557, CVE-2026-133569) and DNSCrypt (CVE-2026-133572) are
 # not in our build: no libngtcp2, DNSCRYPT off
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	dns
 MASTER_SITES=	https://www.nlnetlabs.nl/downloads/unbound/
 
@@ -51,10 +51,10 @@ WWW=		https://www.nlnetlabs.nl/projects/unbound \
 LICENSE=	BSD3CLAUSE
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
-# expat of azsupport (unbound-anchor): configure takes its header and library under the
+# expat of azbsd (unbound-anchor): configure takes its header and library under the
 # path of --with-libexpat
-BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libexpat.so:azsupport/expat
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libexpat.so:azsupport/expat
+BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libexpat.so:azbsd/expat
+RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libexpat.so:azbsd/expat
 
 USES=		autoreconf cpe libtool pkgconfig ssl
 # GCC of the ports for the C, at build time only (Mk/Uses/azgcc.mk)
@@ -64,10 +64,10 @@ USE_LDCONFIG=	yes
 USE_RC_SUBR=	${PORTNAME}
 
 GNU_CONFIGURE=	yes
-CONFIGURE_ARGS=	--with-libexpat=${AZSUPPORT_PREFIX} \
+CONFIGURE_ARGS=	--with-libexpat=${AZBSD_PREFIX} \
 		--without-libnghttp2 \
 		--with-ssl=${OPENSSLBASE}
-LDFLAGS+=	-Wl,-rpath,${AZSUPPORT_PREFIX}/lib
+LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
 TEST_TARGET=	test
 
 USERS=		${PORTNAME}
@@ -106,10 +106,10 @@ STRIP_FILES=	.libs/libunbound.so.8.1.42 unbound-checkconf unbound unbound-contro
 		.libs/unbound-host .libs/unbound-anchor
 
 DEP-RSA1024_CONFIGURE_ON=	--with-deprecate-rsa-1024
-DNSCRYPT_BUILD_DEPENDS=		${AZSUPPORT_PREFIX}/lib/libsodium.so:azsupport/libsodium
-DNSCRYPT_RUN_DEPENDS=		${AZSUPPORT_PREFIX}/lib/libsodium.so:azsupport/libsodium
+DNSCRYPT_BUILD_DEPENDS=		${AZBSD_PREFIX}/lib/libsodium.so:azbsd/libsodium
+DNSCRYPT_RUN_DEPENDS=		${AZBSD_PREFIX}/lib/libsodium.so:azbsd/libsodium
 DNSCRYPT_CONFIGURE_ENABLE=	dnscrypt
-DNSCRYPT_CONFIGURE_ON=		--with-libsodium=${AZSUPPORT_PREFIX}
+DNSCRYPT_CONFIGURE_ON=		--with-libsodium=${AZBSD_PREFIX}
 DNSTAP_LIB_DEPENDS=		libfstrm.so:devel/fstrm \
 				libprotobuf-c.so:devel/protobuf-c
 DNSTAP_CONFIGURE_ENABLE=	dnstap
@@ -122,9 +122,9 @@ GOST_VARS=			DEPENDS_ARGS+=WITH_GOST=yes
 HIREDIS_LIB_DEPENDS=		libhiredis.so:databases/hiredis
 HIREDIS_CONFIGURE_ON=		--enable-cachedb \
 				--with-libhiredis
-LIBEVENT_BUILD_DEPENDS=		${AZSUPPORT_PREFIX}/lib/libevent.so:azsupport/libevent
-LIBEVENT_RUN_DEPENDS=		${AZSUPPORT_PREFIX}/lib/libevent.so:azsupport/libevent
-LIBEVENT_CONFIGURE_ON=		--with-libevent=${AZSUPPORT_PREFIX}
+LIBEVENT_BUILD_DEPENDS=		${AZBSD_PREFIX}/lib/libevent.so:azbsd/libevent
+LIBEVENT_RUN_DEPENDS=		${AZBSD_PREFIX}/lib/libevent.so:azbsd/libevent
+LIBEVENT_CONFIGURE_ON=		--with-libevent=${AZBSD_PREFIX}
 LIBEVENT_CONFIGURE_OFF=		--without-libevent
 MUNIN_PLUGIN_SUB_FILES=		pkg-message
 PYTHON_BUILD_DEPENDS=		swig:devel/swig

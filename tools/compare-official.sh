@@ -36,7 +36,7 @@
 #     absent (and MOVED's line for it). Its Makefile (and its master's, for a
 #     slave such as pecl-imagick-im7) is compared as (b), against our block
 #     and slave, and its files/ as (c); our block, version and files/ of a PECL
-#     extension are the Makefile.pecl and files/ of its main port (AZSUPPORT_PECL
+#     extension are the Makefile.pecl and files/ of its main port (AZBSD_PECL
 #     of the slave), whose files/extra-patch-X stands for an official patch-X;
 #   - Mk/Uses/php.mk: ours against the official of the base commit, and the
 #     changes of the official file from the commit ours is based on (the head
@@ -68,7 +68,7 @@
 #   SRCDIR          the unpacked release tarball of the version, for the patches
 # Exit status: 0 the report was written (differences or not), 2 usage or setup
 # error (no git, a fetch that failed).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 LC_ALL=C
@@ -84,7 +84,7 @@ V="$(printf '%s' "$1" | tr -d .)"
 ref="${2:-}"
 
 # The base commits of the PHP versions (php-src freebsd/targets.conf has them
-# short; the full ones: azsupport ports/freebsd/README.md), in the order of the
+# short; the full ones: azbsd ports/freebsd/README.md), in the order of the
 # versions (the nearest higher version of the PORTS-SPEC rule is the next one)
 VERSIONS="56 74 81 82 83 84 85"
 base_commit() {
@@ -609,10 +609,10 @@ for o in $(cat "$tmp/slaves"); do
     case "$port" in ?*-openssl) mod="${port%-openssl}" ;; esac
     norm "$ours/$o/Makefile" > "$tmp/us.n"
     part "mod:$mod" "$tmp/u.split" > "$tmp/ub.n"
-    # a PECL extension (AZSUPPORT_PECL of the slave): its block, its version and its files/ are
+    # a PECL extension (AZBSD_PECL of the slave): its block, its version and its files/ are
     # the Makefile.pecl and files/ of its main port
     uf="$o"
-    pecl="$(sed -n 's/^AZSUPPORT_PECL = //p' "$tmp/us.n" | head -n 1)"
+    pecl="$(sed -n 's/^AZBSD_PECL = //p' "$tmp/us.n" | head -n 1)"
     if [ -n "$pecl" ] && [ -f "$ours/${o%%/*}/$pecl/Makefile.pecl" ]; then
         norm "$ours/${o%%/*}/$pecl/Makefile.pecl" > "$tmp/ub.n"
         uf="${o%%/*}/$pecl"

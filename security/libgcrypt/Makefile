@@ -8,13 +8,13 @@
 # branch we have, the random numbers LibVNCServer takes: read_pool of the CSPRNG clears the
 # whole buffer (dev.gnupg.org T8567), GCRYCTL_CLOSE_RANDOM_DEVICE finishes the nonce buffer
 # (T8533); and elg_verify rejects a broken public key (T8580), gcry_mpi_invm no NULL
-# dereference for a zero. Back to the official port (Mk/azsupport-official.mk) when the pin
+# dereference for a zero. Back to the official port (Mk/azbsd-official.mk) when the pin
 # has cb0eeb70ab.
 # The post-install of the official port strips lib/libgcrypt.so, a link: the strip of the
 # base system (llvm-strip) writes a stripped copy in the place of the link and leaves the
 # library libgcrypt.so.20.<x>.<y> as it was, not stripped (build run 45834704428: the debug
 # check of tools/debug-check.sh failed). post-stage: the library stripped, the link again.
-# Compiled by GCC 16 (USES=azgcc; AZSUPPORT_USES=azgcc when it is the official port again), the
+# Compiled by GCC 16 (USES=azgcc; AZBSD_USES=azgcc when it is the official port again), the
 # rule of the choice of the compiler (a C library that gcc16 makes clearly faster:
 # docs/compiler-choice/decision.md of azsupport/azsupport; for the ports that came after the
 # measurement of 26.11.2026, aZ 08.12.2026 11:06): lib-bench3 (MD5, SHA-1, SHA-2, AES-CBC,
@@ -22,11 +22,11 @@
 # bits, RSA 2048; its options here) faster with gcc16 than with clang 23 by 2.3 % (Intel Xeon
 # 6975P-C, ahead in 7 of 7 rounds, lib-bench.yml 48049121134) and 1.4 % (AMD EPYC 9V45, 5 of 7,
 # 48049117129); the most in its MD5 of C (-17 %), its assembler (AES-NI, SHA, AVX2) the same.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	libgcrypt
 DISTVERSION=	1.12.5
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	security
 MASTER_SITES=	GNUPG
 

@@ -5,8 +5,8 @@
 # files/ffmpeg-nonfree.conf, files/ffmpeg/*.patch; tools/ffmpeg-build.sh) and of
 # graphics/ImageMagick7 (files/imagemagick.conf, files/policy.xml,
 # files/imagemagick7-*.patch; tools/imagemagick-build.sh) of this tree, with the
-# libraries of the package azsupport they link built with the options of tools/azsupport-build.sh
-# (and files/deps/<name>-<version>.patch of azsupport/azsupport), from the release files of
+# libraries of the package azbsd they link built with the options of tools/azbsd-build.sh
+# (and files/deps/<name>-<version>.patch of azbsd/azbsd), from the release files of
 # tools/ubuntu/sources.conf, their SHA-256 checked. FFmpeg also with the NVIDIA codecs
 # and the CUDA filters (tools/ubuntu/ffmpeg-nvidia.conf; aZ, 25.11.2026). Built on the
 # release it is for (the glibc and libstdc++ of 24.04 are newer than those of 22.04, those
@@ -18,7 +18,7 @@
 #
 # What is not as on FreeBSD, and why:
 #   - the libraries are static archives of the work directory, inside the programs:
-#     there is no /usr/local/azsupport here; ffmpeg, ffprobe and magick need only the
+#     there is no /usr/local/azbsd here; ffmpeg, ffprobe and magick need only the
 #     libraries of the system itself: glibc, libstdc++ and libgcc_s (libheif, libde265 and
 #     fdk-aac are C++), zlib and bzip2 (as the FreeBSD builds take those of the base
 #     system), and FFmpeg loads the NVIDIA driver when it opens a CUDA device (dlopen:
@@ -78,7 +78,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 tree="$(cd "$here/../.." && pwd)"
 sources="$here/sources.conf"
-deps_conf="$tree/azsupport/azsupport/files/deps.conf"
+deps_conf="$tree/azbsd/azbsd/files/deps.conf"
 ffconf="$tree/multimedia/ffmpeg/files/ffmpeg.conf"
 ffnonfree="$tree/multimedia/ffmpeg/files/ffmpeg-nonfree.conf"
 ffnvidia="$here/ffmpeg-nvidia.conf"
@@ -142,7 +142,7 @@ say() { printf '[ubuntu/build %s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
 opt="${AZSUPPORT_CFLAGS:--O3 -pipe}"
 # shellcheck disable=SC2086
 opt="$(printf '%s\n' $opt | grep -v -e '^-march=' -e '^-fPIC$' | tr '\n' ' ' | sed 's/ *$//')"
-# as tools/azsupport-build.sh and tools/ffmpeg-build.sh: the level, the two protections, and
+# as tools/azbsd-build.sh and tools/ffmpeg-build.sh: the level, the two protections, and
 # position independent code (FFmpeg adds -fPIC itself: --enable-pic)
 ffcflags="$opt -march=$cputype -fstack-protector-strong -fno-strict-aliasing -fno-delete-null-pointer-checks -Wformat -Werror=format-security"
 # RELRO and BIND_NOW of ffmpeg, ffprobe and magick (the GCC of Debian does not pass them)
@@ -201,10 +201,10 @@ if [ -n "$bad" ]; then
     cat "$res/summary.txt"
     exit 1
 fi
-# a fix of files/deps of azsupport for another version of a library here stops the build, as
-# in tools/azsupport-build.sh: it is to be reviewed
+# a fix of files/deps of azbsd for another version of a library here stops the build, as
+# in tools/azbsd-build.sh: it is to be reviewed
 for n in $names; do
-    for p in "$tree/azsupport/azsupport/files/deps/$n"-*.patch; do
+    for p in "$tree/azbsd/azbsd/files/deps/$n"-*.patch; do
         [ -f "$p" ] || continue
         [ "${p##*/}" = "$n-$(src_ver "$n").patch" ] && continue
         echo "patches FAIL  ${p#"$tree/"} is for another version than $n $(src_ver "$n") of sources.conf" >> "$res/summary.txt"
@@ -258,7 +258,7 @@ extract() {
         tar -xf "$dist/$(src_file "$1")" -C "$src/$1" --strip-components=1 --no-same-owner
 }
 
-# The builds: $1 is the source tree. As in tools/azsupport-build.sh (at, cm, ms), static and
+# The builds: $1 is the source tree. As in tools/azbsd-build.sh (at, cm, ms), static and
 # position independent, into $P.
 at() {
     s="$1"; shift
@@ -289,7 +289,7 @@ b_meson() {
 }
 b_png() { cm "$1" -DPNG_SHARED=OFF -DPNG_STATIC=ON -DPNG_TESTS=OFF -DPNG_TOOLS=OFF -DPNG_DEBUG_POSTFIX=""; }
 b_mozjpeg() {
-    # JPEG8 API, SIMD; without the tools' PNG input and TurboJPEG (tools/azsupport-build.sh)
+    # JPEG8 API, SIMD; without the tools' PNG input and TurboJPEG (tools/azbsd-build.sh)
     cm "$1" -DENABLE_SHARED=OFF -DENABLE_STATIC=ON -DWITH_JPEG8=ON -DWITH_SIMD=ON -DREQUIRE_SIMD=OFF \
         -DWITH_ARITH_DEC=OFF -DWITH_ARITH_ENC=OFF -DWITH_12BIT=OFF -DWITH_JAVA=OFF -DWITH_JPEG7=OFF \
         -DWITH_TURBOJPEG=OFF -DPNG_SUPPORTED=OFF -DWITH_MEM_SRCDST=ON -DFORCE_INLINE=ON \
@@ -305,7 +305,7 @@ b_webp() {
         --disable-png --disable-jpeg --disable-tiff --disable-gif --disable-wic
 }
 # FreeType with the option LONG_PCF_NAMES of the port on (its post-patch: the long family
-# names of PCF fonts), as tools/azsupport-build.sh gets it from make patch
+# names of PCF fonts), as tools/azbsd-build.sh gets it from make patch
 b_freetype2() {
     sed -i 's|.*\(#define PCF_CONFIG_OPTION_LONG_FAMILY_NAMES\).*|\1|' "$1/include/freetype/config/ftoption.h" &&
         grep -q '^#define PCF_CONFIG_OPTION_LONG_FAMILY_NAMES' "$1/include/freetype/config/ftoption.h" ||
@@ -508,7 +508,7 @@ build_one() {
             case "$pf" in *.gz) gzip -dc "$dist/$pf" ;; *) cat "$dist/$pf" ;; esac | patch -p1 -N -s -d "$s" ||
                 { echo "== $pf does not apply"; exit 1; }
         done || exit 1
-        p="$tree/azsupport/azsupport/files/deps/$n-$(src_ver "$n").patch"
+        p="$tree/azbsd/azbsd/files/deps/$n-$(src_ver "$n").patch"
         if [ -f "$p" ]; then
             echo "== ${p#"$tree/"}"
             patch -p0 -N -s -d "$s" < "$p" || { echo "== ${p##*/} does not apply"; exit 1; }
@@ -591,7 +591,7 @@ manifest() {
         echo "CFLAGS: $CFLAGS (FFmpeg: $ffcflags, ${fflto_opt:-no LTO}; x264: b_lto=$x264lto); the programs linked with $ldhard"
         echo "The libraries are in the programs (static); they need the libraries of $os_name: $ok_libs"
         echo
-        echo "Sources (tools/ubuntu/sources.conf; the versions of azsupport/azsupport/files/deps.conf, ffmpeg.conf and imagemagick.conf):"
+        echo "Sources (tools/ubuntu/sources.conf; the versions of azbsd/azbsd/files/deps.conf, ffmpeg.conf and imagemagick.conf):"
         for n in $names; do
             printf '  %-12s %-12s %s sha256 %s\n' "$n" "$(src_ver "$n")" "$(src_file "$n")" "$(src_sha "$n")"
         done
@@ -599,9 +599,9 @@ manifest() {
         echo "Patches:"
         awk '$1 == "patch" { printf "  %s of the FreeBSD port, to %s: sha256 %s\n", $3, $2, $4 }' "$sources"
         echo "  the version of x264 in its meson.build and LONG_PCF_NAMES of FreeType, as their ports"
-        for p in "$tree"/azsupport/azsupport/files/deps/*.patch; do
+        for p in "$tree"/azbsd/azbsd/files/deps/*.patch; do
             b="${p##*/}"
-            for n in $names; do [ "$b" = "$n-$(src_ver "$n").patch" ] && echo "  azsupport/azsupport/files/deps/$b: $(head -n 1 "$p" | cut -c 1-150)"; done
+            for n in $names; do [ "$b" = "$n-$(src_ver "$n").patch" ] && echo "  azbsd/azbsd/files/deps/$b: $(head -n 1 "$p" | cut -c 1-150)"; done
         done
         for p in "$tree"/multimedia/ffmpeg/files/ffmpeg/*.patch "$here"/ffmpeg/*.patch "$tree"/graphics/ImageMagick7/files/imagemagick7-*.patch; do
             [ -f "$p" ] && echo "  ${p#"$tree/"}: $(head -n 1 "$p" | cut -c 1-150)"

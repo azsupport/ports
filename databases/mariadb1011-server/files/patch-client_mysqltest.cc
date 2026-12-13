@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- client/mysqltest.cc.orig	2026-01-31 11:50:12.000000000 +0100
 +++ client/mysqltest.cc	2026-02-08 10:42:07.309651000 +0100
 @@ -35,6 +35,7 @@

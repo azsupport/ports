@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # prog-bench: the speed of programs of this tree built by the base clang (clang19), by
-# our clang 23 (clang23, the package of devel/llvm23 in the repository azsupport; the compiler
+# our clang 23 (clang23, the package of devel/llvm23 in the repository azbsd; the compiler
 # of our ports since 26.11.2026) and by our GCC 16 (gcc16, the package of lang/gcc16 there), from the same
 # sources with the flags of our builds (tools/prog-bench.sh: the groups, the versions, the
 # benchmarks), a job per group in a FreeBSD VM. The report of each job goes into the branch
@@ -114,7 +114,7 @@ jobs:
           mem: 12288
           envs: 'PB_GROUP PB_ROUNDS PB_VARIANTS'
           # The packages as a server of ours has them (README.md: a server and the repository
-          # azsupport): the repository azsupport of the level x86-64-v3 with priority 100 over
+          # azbsd): the repository azbsd of the level x86-64-v3 with priority 100 over
           # that of FreeBSD, so a package both have is ours (the compilers llvm23 and gcc16,
           # binutils, gmake, pkgconf, curl, python3, glib, perl5 and what a group needs), and
           # one ours does not have is that of FreeBSD, as tools/build.sh takes the
@@ -127,17 +127,17 @@ jobs:
           prepare: |
             mkdir -p /usr/local/etc/pkg/repos /usr/local/etc/pkg/keys
             echo 'FreeBSD-ports: { url: "https://pkg.FreeBSD.org/${ABI}/latest" }' > /usr/local/etc/pkg/repos/FreeBSD.conf
-            fetch -o /usr/local/etc/pkg/keys/azsupport.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azsupport.pub
-            [ "$(sha256 -q /usr/local/etc/pkg/keys/azsupport.pub)" = 2620217e69f7bf680f4e78d51fd2135bb55dbd8709fa0b78cd217975a801c4e6 ]
-            echo 'azsupport: { url: "https://github.com/azsupport/ports/releases/download/azsupport-fbsd15-amd64v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azsupport.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azsupport.conf
+            fetch -o /usr/local/etc/pkg/keys/azbsd.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azbsd.pub
+            [ "$(sha256 -q /usr/local/etc/pkg/keys/azbsd.pub)" = 2620217e69f7bf680f4e78d51fd2135bb55dbd8709fa0b78cd217975a801c4e6 ]
+            echo 'azbsd: { url: "https://github.com/azsupport/ports/releases/download/azbsd-15-amd64v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azbsd.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azbsd.conf
             env ASSUME_ALWAYS_YES=yes pkg update -f
             env ASSUME_ALWAYS_YES=yes pkg install -y llvm23 gcc16 binutils gmake cmake-core ninja meson pkgconf curl python3 libffi glib expat perl5 bison
             # what the image of the VM had installed before (glib and pcre2 of its sshfs) and what an
-            # official package brought (python312): ours where the repository azsupport has it
-            env ASSUME_ALWAYS_YES=yes CONSERVATIVE_UPGRADE=no pkg upgrade -y -r azsupport
+            # official package brought (python312): ours where the repository azbsd has it
+            env ASSUME_ALWAYS_YES=yes CONSERVATIVE_UPGRADE=no pkg upgrade -y -r azbsd
             pkg query '%n-%v of %R' llvm23 gcc16 binutils
-            [ "$(pkg query %R llvm23)" = azsupport ]
-            [ "$(pkg query %R gcc16)" = azsupport ]
+            [ "$(pkg query %R llvm23)" = azbsd ]
+            [ "$(pkg query %R gcc16)" = azbsd ]
             gcc16 --version | head -n 1 | grep ' 16\.2\.0'
           # the script ends well (vmactions copies results/ back only then); what failed
           # is in its report
@@ -192,17 +192,17 @@ jobs:
           prepare: |
             mkdir -p /usr/local/etc/pkg/repos /usr/local/etc/pkg/keys
             echo 'FreeBSD-ports: { url: "https://pkg.FreeBSD.org/${ABI}/latest" }' > /usr/local/etc/pkg/repos/FreeBSD.conf
-            fetch -o /usr/local/etc/pkg/keys/azsupport.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azsupport.pub
-            [ "$(sha256 -q /usr/local/etc/pkg/keys/azsupport.pub)" = 2620217e69f7bf680f4e78d51fd2135bb55dbd8709fa0b78cd217975a801c4e6 ]
-            echo 'azsupport: { url: "https://github.com/azsupport/ports/releases/download/azsupport-fbsd15-amd64v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azsupport.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azsupport.conf
+            fetch -o /usr/local/etc/pkg/keys/azbsd.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azbsd.pub
+            [ "$(sha256 -q /usr/local/etc/pkg/keys/azbsd.pub)" = 2620217e69f7bf680f4e78d51fd2135bb55dbd8709fa0b78cd217975a801c4e6 ]
+            echo 'azbsd: { url: "https://github.com/azsupport/ports/releases/download/azbsd-15-amd64v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azbsd.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azbsd.conf
             env ASSUME_ALWAYS_YES=yes pkg update -f
             env ASSUME_ALWAYS_YES=yes pkg install -y llvm23 gcc16 binutils gmake cmake-core ninja meson pkgconf curl python3 libffi glib expat perl5 bison
             # what the image of the VM had installed before (glib and pcre2 of its sshfs) and what an
-            # official package brought (python312): ours where the repository azsupport has it
-            env ASSUME_ALWAYS_YES=yes CONSERVATIVE_UPGRADE=no pkg upgrade -y -r azsupport
+            # official package brought (python312): ours where the repository azbsd has it
+            env ASSUME_ALWAYS_YES=yes CONSERVATIVE_UPGRADE=no pkg upgrade -y -r azbsd
             pkg query '%n-%v of %R' llvm23 gcc16 binutils
-            [ "$(pkg query %R llvm23)" = azsupport ]
-            [ "$(pkg query %R gcc16)" = azsupport ]
+            [ "$(pkg query %R llvm23)" = azbsd ]
+            [ "$(pkg query %R gcc16)" = azbsd ]
             gcc16 --version | head -n 1 | grep ' 16\.2\.0'
           run: |
             sh tools/prog-bench.sh "$PB_GROUP" build "$PB_VARIANT" || echo "prog-bench: exit $?"
@@ -291,17 +291,17 @@ jobs:
           prepare: |
             mkdir -p /usr/local/etc/pkg/repos /usr/local/etc/pkg/keys
             echo 'FreeBSD-ports: { url: "https://pkg.FreeBSD.org/${ABI}/latest" }' > /usr/local/etc/pkg/repos/FreeBSD.conf
-            fetch -o /usr/local/etc/pkg/keys/azsupport.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azsupport.pub
-            [ "$(sha256 -q /usr/local/etc/pkg/keys/azsupport.pub)" = 2620217e69f7bf680f4e78d51fd2135bb55dbd8709fa0b78cd217975a801c4e6 ]
-            echo 'azsupport: { url: "https://github.com/azsupport/ports/releases/download/azsupport-fbsd15-amd64v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azsupport.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azsupport.conf
+            fetch -o /usr/local/etc/pkg/keys/azbsd.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azbsd.pub
+            [ "$(sha256 -q /usr/local/etc/pkg/keys/azbsd.pub)" = 2620217e69f7bf680f4e78d51fd2135bb55dbd8709fa0b78cd217975a801c4e6 ]
+            echo 'azbsd: { url: "https://github.com/azsupport/ports/releases/download/azbsd-15-amd64v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azbsd.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azbsd.conf
             env ASSUME_ALWAYS_YES=yes pkg update -f
             env ASSUME_ALWAYS_YES=yes pkg install -y llvm23 gcc16 binutils gmake cmake-core ninja meson pkgconf curl python3 libffi glib expat perl5 bison
             # what the image of the VM had installed before (glib and pcre2 of its sshfs) and what an
-            # official package brought (python312): ours where the repository azsupport has it
-            env ASSUME_ALWAYS_YES=yes CONSERVATIVE_UPGRADE=no pkg upgrade -y -r azsupport
+            # official package brought (python312): ours where the repository azbsd has it
+            env ASSUME_ALWAYS_YES=yes CONSERVATIVE_UPGRADE=no pkg upgrade -y -r azbsd
             pkg query '%n-%v of %R' llvm23 gcc16 binutils
-            [ "$(pkg query %R llvm23)" = azsupport ]
-            [ "$(pkg query %R gcc16)" = azsupport ]
+            [ "$(pkg query %R llvm23)" = azbsd ]
+            [ "$(pkg query %R gcc16)" = azbsd ]
             gcc16 --version | head -n 1 | grep ' 16\.2\.0'
           run: |
             sh tools/prog-bench.sh "$PB_GROUP" "$PB_ROUNDS" || echo "prog-bench: exit $?"

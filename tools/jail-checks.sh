@@ -40,34 +40,34 @@
 #   sh tools/jail-checks.sh full         the checks of the repository of a level as it
 #                                        is, no build (checks-jail.yml without handoff)
 #   sh tools/jail-checks.sh plan         the plan of the tests alone, no test: which
-#                                        would run for AZSUPPORT_TESTS on AZSUPPORT_REPO
+#                                        would run for AZBSD_TESTS on AZBSD_REPO
 #                                        (results/tests/select/plan.txt)
 #   sh tools/jail-checks.sh release-list <tag>   the files of the release <tag> with
-#                                        their SHA-256 into $AZSUPPORT_RUNS_STATE
+#                                        their SHA-256 into $AZBSD_RUNS_STATE
 #                                        (release-digests.txt, release-digests.ok)
 #   sh tools/jail-checks.sh state-fetch  the state of the tests of the level into
-#                                        $AZSUPPORT_RUNS_STATE/tests-ref.txt
+#                                        $AZBSD_RUNS_STATE/tests-ref.txt
 #   sh tools/jail-checks.sh state-push   what this run found of the tests
-#                                        ($AZSUPPORT_RUNS_STATE/tests-state-update.txt)
+#                                        ($AZBSD_RUNS_STATE/tests-state-update.txt)
 #                                        into the state of the level
 # Environment:
-#   AZSUPPORT_CPUTYPE      the level (x86-64-v3...)
-#   AZSUPPORT_CR           the root of the checks, made here and torn down with what the
+#   AZBSD_CPUTYPE      the level (x86-64-v3...)
+#   AZBSD_CR           the root of the checks, made here and torn down with what the
 #                          tests left running in it
-#   AZSUPPORT_WORLD        the world of the level (its directories read only in the root)
-#   AZSUPPORT_W            the work directory of the build, in the root at its path (build)
-#   AZSUPPORT_RUNS_STATE   the files of the job: tests-commit.txt and tests-files.txt (the
+#   AZBSD_WORLD        the world of the level (its directories read only in the root)
+#   AZBSD_W            the work directory of the build, in the root at its path (build)
+#   AZBSD_RUNS_STATE   the files of the job: tests-commit.txt and tests-files.txt (the
 #                          commit and the files of the tests in tools/), tests-ref.txt
 #                          (state-fetch), release-digests.txt with release-digests.ok
 #                          ("<file> <digest>" of the release of the level, and that the
 #                          list is whole)
-#   AZSUPPORT_TESTS        all (default), changed, or names of tests
-#   AZSUPPORT_SPLIT_CHECKS not empty: two parts at once (build)
-#   AZSUPPORT_CHECK_RUNNER the label of the second runner (default: azcheck<N> for the
-#                          runner azbuild<N> of this job: AZSUPPORT_RUNNER, its name)
-#   AZSUPPORT_PHP_CHECKS, AZSUPPORT_TESTS_NONBLOCKING   the inputs of build-jail.yml
-#   AZSUPPORT_HANDOFF      the directory of the two parts, <run>-<attempt>-<level> (part)
-#   AZSUPPORT_REPO         the repository to check (full)
+#   AZBSD_TESTS        all (default), changed, or names of tests
+#   AZBSD_SPLIT_CHECKS not empty: two parts at once (build)
+#   AZBSD_CHECK_RUNNER the label of the second runner (default: azcheck<N> for the
+#                          runner azbuild<N> of this job: AZBSD_RUNNER, its name)
+#   AZBSD_PHP_CHECKS, AZBSD_TESTS_NONBLOCKING   the inputs of build-jail.yml
+#   AZBSD_HANDOFF      the directory of the two parts, <run>-<attempt>-<level> (part)
+#   AZBSD_REPO         the repository to check (full)
 #   GH_TOKEN               the token of the run: the run of checks-jail.yml (build), the
 #                          files of the release (release-list)
 #   RUNS_TOKEN             the token of azsupport/azsupport (state-fetch, state-push)
@@ -76,7 +76,7 @@
 # outputs of the tests to results/tests/ (private: only to azsupport/azsupport); this
 # script prints nothing of a test but its name and outcome.
 # Exit status: 0 every check passed (or its FAIL does not keep the publish), 1 not.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 top="$(cd "$(dirname "$0")/.." && pwd -P)"
@@ -84,15 +84,15 @@ cd "$top" || exit 2
 ws="$top"
 say() { printf '[jail-checks %s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
 cmd="${1:-}"
-level="${AZSUPPORT_CPUTYPE:-}"
-st="${AZSUPPORT_RUNS_STATE:-}"
-CR="${AZSUPPORT_CR:-}"
+level="${AZBSD_CPUTYPE:-}"
+st="${AZBSD_RUNS_STATE:-}"
+CR="${AZBSD_CR:-}"
 hbase=/var/azbuild/cache/checks
 state_dir=ports-tests-state
 # the seconds the second runner has to claim its part after the request, and to end it
-# after the claim (AZSUPPORT_CHECKS_GRACE, AZSUPPORT_CHECKS_LIMIT: others, for a test)
-grace="${AZSUPPORT_CHECKS_GRACE:-90}"
-part_limit="${AZSUPPORT_CHECKS_LIMIT:-2700}"
+# after the claim (AZBSD_CHECKS_GRACE, AZBSD_CHECKS_LIMIT: others, for a test)
+grace="${AZBSD_CHECKS_GRACE:-90}"
+part_limit="${AZBSD_CHECKS_LIMIT:-2700}"
 
 # --- the root of the checks: as the step "Build and check in the jail" of build-jail.yml
 # makes it (the world of the level read only, a copy of /etc, /var of BSD.var.dist, an
@@ -124,8 +124,8 @@ cr_up() {
     cr_down || return 1
     mkdir -p "$CR" || return 1
     for _d in /bin /sbin /lib /libexec /usr/bin /usr/sbin /usr/lib /usr/lib32 /usr/libexec /usr/include /usr/share /usr/libdata; do
-        [ -d "$AZSUPPORT_WORLD$_d" ] || continue
-        cr_mnt ro "$_d" "$AZSUPPORT_WORLD$_d" || return 1
+        [ -d "$AZBSD_WORLD$_d" ] || continue
+        cr_mnt ro "$_d" "$AZBSD_WORLD$_d" || return 1
     done
     mkdir -p "$CR/etc" "$CR/tmp" "$CR/var" "$CR/root" "$CR/home" "$CR/usr/local" "$CR/dev" && chmod 1777 "$CR/tmp" || return 1
     (cd /etc && tar -cf - --exclude ./ssh .) | (cd "$CR/etc" && tar -xpf -) || return 1
@@ -133,8 +133,8 @@ cr_up() {
     mount -t devfs devfs "$CR/dev" || return 1
     cr_mnt rw /var/cache/pkg /var/cache/pkg || return 1
     cr_mnt rw "$ws" "$ws" || return 1
-    if [ -n "${AZSUPPORT_W:-}" ] && [ -d "$AZSUPPORT_W" ]; then
-        cr_mnt rw "$AZSUPPORT_W" "$AZSUPPORT_W" || return 1
+    if [ -n "${AZBSD_W:-}" ] && [ -d "$AZBSD_W" ]; then
+        cr_mnt rw "$AZBSD_W" "$AZBSD_W" || return 1
     fi
     cr_mnt ro "$repo_real" "$repo_real" || return 1
     chroot "$CR" /usr/sbin/service ldconfig start > /dev/null 2>&1
@@ -245,18 +245,18 @@ new_packages() {
 # caller runs every test as before
 tests_mode=all
 tests_names=""
-# a run of some of the ports only (the input ports of build-jail.yml, AZSUPPORT_PORTS, not
+# a run of some of the ports only (the input ports of build-jail.yml, AZBSD_PORTS, not
 # empty) says so to the tests, which then leave out what its repository has not instead
-# of failing on it (AZSUPPORT_TESTS_PARTIAL of tools/test-programs.sh; the root of the
+# of failing on it (AZBSD_TESTS_PARTIAL of tools/test-programs.sh; the root of the
 # checks gets no variable of the job but those named: cr_run). The second part has it
 # from the request of the build; the checks of the repository of main are of every port
-tpart="AZSUPPORT_TESTS_PARTIAL=${AZSUPPORT_PORTS:+1} "
-case "${AZSUPPORT_TESTS:-all}" in
+tpart="AZBSD_TESTS_PARTIAL=${AZBSD_PORTS:+1} "
+case "${AZBSD_TESTS:-all}" in
     ''|all) ;;
     changed) tests_mode=changed ;;
     *)
         tests_mode=names
-        for _n in ${AZSUPPORT_TESTS}; do
+        for _n in ${AZBSD_TESTS}; do
             case "$_n" in
                 *[!a-z0-9-]*|-*) echo "::error title=tests::not a name of a test: $_n (the input tests: all, changed, or names of tests)"; exit 2 ;;
             esac
@@ -361,10 +361,10 @@ nonblocking() {
     _tf="$(awk '/^test [^ ]+: FAIL/ { sub(/^test /, ""); sub(/: FAIL.*/, ""); print }' results/checks.txt | sort -u | tr '\n' ' ')"
     _tb=""
     for _tn in $_tf; do
-        case " ${AZSUPPORT_TESTS_NONBLOCKING:-} " in *" $_tn "*) ;; *) _tb="$_tb $_tn" ;; esac
+        case " ${AZBSD_TESTS_NONBLOCKING:-} " in *" $_tn "*) ;; *) _tb="$_tb $_tn" ;; esac
     done
-    if [ -n "$_tf" ] && [ -z "$_tb" ] && [ -n "${AZSUPPORT_TESTS_NONBLOCKING:-}" ]; then
-        echo "tests: the FAIL of ${_tf% } does not keep the publish (tests_nonblocking: $AZSUPPORT_TESTS_NONBLOCKING)" >> results/checks.txt
+    if [ -n "$_tf" ] && [ -z "$_tb" ] && [ -n "${AZBSD_TESTS_NONBLOCKING:-}" ]; then
+        echo "tests: the FAIL of ${_tf% } does not keep the publish (tests_nonblocking: $AZBSD_TESTS_NONBLOCKING)" >> results/checks.txt
     else
         rc=1
     fi
@@ -374,10 +374,10 @@ nonblocking() {
 # of each test that passed (its line of state.txt of the plan), "fail <test>" of each
 # that failed, "last" and, when every test ran, none failed and the tests ended well,
 # "full": <commit of the tests> <run> <UTC time> <mode>. Only of the repository of main
-# and of the tests of main (AZSUPPORT_TESTS_REF: the tests of a branch are not the state)
+# and of the tests of main (AZBSD_TESTS_REF: the tests of a branch are not the state)
 state_update() {
     [ -n "$st" ] && [ -s "$sdir/state.txt" ] || return 0
-    [ "${AZSUPPORT_TESTS_REF:-main}" = main ] || return 0
+    [ "${AZBSD_TESTS_REF:-main}" = main ] || return 0
     _c="$(cat "$st/tests-commit.txt" 2> /dev/null || :)"
     _when="$(date -u +%Y-%m-%dT%H:%MZ)"
     awk -v c="${_c:-unknown}" -v run="${GITHUB_RUN_ID:-0}" -v w="$_when" -v m="$1" -v r="$2" '
@@ -441,9 +441,9 @@ cmd_build() {
     # draft is of, and the input php_checks), and with tests=changed those of the packages
     # new against the release
     pv="$({ awk '$1 ~ /\// && $2 == "OK" { print $3 }' results/summary.txt 2> /dev/null; cat drafts-packages.txt 2> /dev/null; } | sed -n -E 's/^(mod_)?php([0-9])([0-9])-.*/\2.\3/p')"
-    case " ${AZSUPPORT_PHP_CHECKS:-} " in
+    case " ${AZBSD_PHP_CHECKS:-} " in
         *" all "*) pv="$pv $(ls "$crepo" 2> /dev/null | sed -n -E 's/^php([0-9])([0-9])-[0-9][^/]*\.pkg$/\1.\2/p')" ;;
-        *) pv="$pv ${AZSUPPORT_PHP_CHECKS:-}" ;;
+        *) pv="$pv ${AZBSD_PHP_CHECKS:-}" ;;
     esac
     if [ ! -f tools/test-programs.sh ]; then
         php_checks "$pv"
@@ -477,9 +477,9 @@ cmd_build() {
     # repository (the second jail has the repository, not the work directory) and the
     # commit of the tests is known (the second runner fetches the same)
     H=""; partner=""; split=""
-    if [ -n "${AZSUPPORT_SPLIT_CHECKS:-}" ]; then
-        partner="${AZSUPPORT_CHECK_RUNNER:-}"
-        me="${AZSUPPORT_RUNNER:-${RUNNER_NAME:-}}"
+    if [ -n "${AZBSD_SPLIT_CHECKS:-}" ]; then
+        partner="${AZBSD_CHECK_RUNNER:-}"
+        me="${AZBSD_RUNNER:-${RUNNER_NAME:-}}"
         if [ -z "$partner" ]; then
             case "$me" in azbuild[0-9]*) partner="azcheck${me#azbuild}" ;; esac
         fi
@@ -504,9 +504,9 @@ cmd_build() {
         if (umask 077 && mkdir -p "$H") && {
             echo "run=${GITHUB_RUN_ID:-0}"; echo "attempt=${GITHUB_RUN_ATTEMPT:-1}"; echo "level=$level"
             echo "ref=${GITHUB_REF_NAME:-}"; echo "sha=${GITHUB_SHA:-}"
-            echo "repo=$repo_real"; echo "world=$AZSUPPORT_WORLD"
-            echo "world_stamp=$(sed -n '1s/ [^ ]*$//p' "$AZSUPPORT_WORLD/.az-world" 2> /dev/null)"
-            echo "tests_commit=$tc"; echo "tests=$run2"; echo "partial=${AZSUPPORT_PORTS:+1}"
+            echo "repo=$repo_real"; echo "world=$AZBSD_WORLD"
+            echo "world_stamp=$(sed -n '1s/ [^ ]*$//p' "$AZBSD_WORLD/.az-world" 2> /dev/null)"
+            echo "tests_commit=$tc"; echo "tests=$run2"; echo "partial=${AZBSD_PORTS:+1}"
         } > "$H/request.new" && mv "$H/request.new" "$H/request" &&
             gh workflow run checks-jail.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
                 -f handoff="$hn" -f cputype="$level" -f sha="${GITHUB_SHA:-}" -f runner="$partner" > "$tmp/dispatch.out" 2>&1; then
@@ -598,7 +598,7 @@ cmd_build() {
 
 cmd_part() {
     rc=0
-    hn="${AZSUPPORT_HANDOFF:-}"
+    hn="${AZBSD_HANDOFF:-}"
     case "$hn" in
         *[!0-9a-z-]*|'') echo "::error title=checks::not a directory of the two parts: $hn"; return 2 ;;
     esac
@@ -608,13 +608,13 @@ cmd_part() {
         return 0
     fi
     val() { sed -n "s/^$1=//p" "$H/request" | head -n 1; }
-    [ "$(val level)" = "$level" ] && [ "$(val sha)" = "${AZSUPPORT_SHA:-}" ] || { echo "::error title=checks::the request of $hn is of another level or commit"; return 1; }
+    [ "$(val level)" = "$level" ] && [ "$(val sha)" = "${AZBSD_SHA:-}" ] || { echo "::error title=checks::the request of $hn is of another level or commit"; return 1; }
     crepo="$(val repo)"; repo_real="$crepo"
-    AZSUPPORT_WORLD="$(val world)"
+    AZBSD_WORLD="$(val world)"
     names="$(val tests)"
-    tpart="AZSUPPORT_TESTS_PARTIAL=$(val partial | tr -cd 1) "
-    if [ ! -f "$crepo/meta.conf" ] || [ ! -x "$AZSUPPORT_WORLD/bin/sh" ] ||
-        [ "$(sed -n '1s/ [^ ]*$//p' "$AZSUPPORT_WORLD/.az-world" 2> /dev/null)" != "$(val world_stamp)" ]; then
+    tpart="AZBSD_TESTS_PARTIAL=$(val partial | tr -cd 1) "
+    if [ ! -f "$crepo/meta.conf" ] || [ ! -x "$AZBSD_WORLD/bin/sh" ] ||
+        [ "$(sed -n '1s/ [^ ]*$//p' "$AZBSD_WORLD/.az-world" 2> /dev/null)" != "$(val world_stamp)" ]; then
         echo "::error title=checks::the repository or the world of the level of $hn is not in this jail as the build has it: the build takes the part itself"
         return 1
     fi
@@ -625,7 +625,7 @@ cmd_part() {
         echo "::notice title=checks::the second part of $hn is taken already (the build took it itself)"
         return 0
     fi
-    echo "${AZSUPPORT_RUNNER:-${RUNNER_NAME:-the-second-runner}} $(date -u +%s)" > "$H/claim/by"
+    echo "${AZBSD_RUNNER:-${RUNNER_NAME:-the-second-runner}} $(date -u +%s)" > "$H/claim/by"
     t0="$(date +%s)"
     mkdir -p results/tests
     : > results/checks.txt
@@ -653,9 +653,9 @@ cmd_part() {
 
 cmd_full() {
     rc=0; mrc=0
-    tpart="AZSUPPORT_TESTS_PARTIAL= "
+    tpart="AZBSD_TESTS_PARTIAL= "
     core_check=""
-    crepo="${AZSUPPORT_REPO:-}"
+    crepo="${AZBSD_REPO:-}"
     [ -n "$crepo" ] && [ -f "$crepo/meta.conf" ] || { echo "::error title=checks::no catalog in the repository ${crepo:-given}"; return 1; }
     repo_real="$(realpath "$crepo")" || return 1
     crepo="$repo_real"
@@ -677,10 +677,10 @@ cmd_full() {
         echo "checks: FAIL (no root of the checks)" >> results/checks.txt
         return 1
     fi
-    case " ${AZSUPPORT_PHP_CHECKS:-all} " in
+    case " ${AZBSD_PHP_CHECKS:-all} " in
         *" none "*) pv="" ;;
         *" all "*) pv="$(ls "$crepo" 2> /dev/null | sed -n -E 's/^php([0-9])([0-9])-[0-9][^/]*\.pkg$/\1.\2/p')" ;;
-        *) pv="${AZSUPPORT_PHP_CHECKS:-}" ;;
+        *) pv="${AZBSD_PHP_CHECKS:-}" ;;
     esac
     php_checks "$pv"
     if [ ! -f tools/test-programs.sh ]; then
@@ -693,7 +693,7 @@ cmd_full() {
         nonblocking "$r"
     else
         nrun="$(plan_names any run | wc -w | tr -d ' ')"; nskip="$(plan_names any skip | wc -w | tr -d ' ')"
-        [ "$nskip" = 0 ] || echo "tests: $nrun of $((nrun + nskip)) by the plan (tests=${AZSUPPORT_TESTS:-all}; the others SKIP)" >> results/checks.txt
+        [ "$nskip" = 0 ] || echo "tests: $nrun of $((nrun + nskip)) by the plan (tests=${AZBSD_TESTS:-all}; the others SKIP)" >> results/checks.txt
         n0="$(nlines results/checks.txt)"; p0="$(nlines results/tests/checks.txt)"
         r=0
         names="$(plan_names any run)"
@@ -716,7 +716,7 @@ cmd_full() {
 # away; the names of the tests to run on the standard output
 cmd_plan() {
     rc=0
-    crepo="${AZSUPPORT_REPO:-repo}"
+    crepo="${AZBSD_REPO:-repo}"
     [ -f "$crepo/meta.conf" ] || { echo "jail-checks.sh plan: no catalog in the repository $crepo" >&2; return 1; }
     repo_real="$(realpath "$crepo")" || return 1
     crepo="$repo_real"
@@ -838,9 +838,9 @@ cmd_state_push() {
 case "$cmd" in
     build|part|full|plan)
         [ "$(uname -s)" = FreeBSD ] && [ "$(id -u)" = 0 ] || { echo "jail-checks.sh $cmd: FreeBSD, as root" >&2; exit 2; }
-        [ -n "$level" ] && [ -n "$CR" ] || { echo "jail-checks.sh $cmd: AZSUPPORT_CPUTYPE and AZSUPPORT_CR are to be set" >&2; exit 2; }
+        [ -n "$level" ] && [ -n "$CR" ] || { echo "jail-checks.sh $cmd: AZBSD_CPUTYPE and AZBSD_CR are to be set" >&2; exit 2; }
         if [ "$cmd" != part ]; then
-            [ -n "${AZSUPPORT_WORLD:-}" ] && [ -x "$AZSUPPORT_WORLD/bin/sh" ] || { echo "jail-checks.sh $cmd: no world of the level (AZSUPPORT_WORLD)" >&2; exit 2; }
+            [ -n "${AZBSD_WORLD:-}" ] && [ -x "$AZBSD_WORLD/bin/sh" ] || { echo "jail-checks.sh $cmd: no world of the level (AZBSD_WORLD)" >&2; exit 2; }
         fi
         trap 'cr_down > /dev/null 2>&1' EXIT
         "cmd_$cmd"
