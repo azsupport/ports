@@ -983,9 +983,12 @@ not published any more. A server moves to the new name so (the url of the releas
 to a snapshot keeps it):
 
 ```sh
-sed -i '' 's#/releases/download/azbsd-15-amd64-\(v[0-9]\)"#/releases/download/azbsd-15-amd64\1"#' /usr/local/etc/pkg/repos/azbsd.conf
+sed -i '' -E 's#/releases/download/(azsupport|az)-fbsd15-amd64-?(v[0-9])"#/releases/download/azbsd-15-amd64\2"#' /usr/local/etc/pkg/repos/azbsd.conf
 pkg update -f -r azbsd
 ```
+
+The sed reads `azbsd.conf`; a server that still has `azsupport.conf` or `az.conf` takes the new name from
+the sed of its section below.
 
 The same day the versions that are dates took a year of two digits (`azbsd` 20261108 is
 261108, `procmail` 3.24.20260812 is 3.24.260812, `yt-dlp` 2026.11.23 is 261123, the others in the
@@ -1116,22 +1119,29 @@ technical name (aZ, 12.12.2026). The key is the same. A server of azsupport move
 fetch -o /usr/local/etc/pkg/keys/azbsd.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azbsd.pub
 sha256 /usr/local/etc/pkg/keys/azbsd.pub
 sed -e 's#^azsupport:#azbsd:#' -e 's#/azsupport-fbsd15-amd64-\{0,1\}\(v[0-9]\)#/azbsd-15-amd64\1#' -e 's#keys/azsupport\.pub#keys/azbsd.pub#' /usr/local/etc/pkg/repos/azsupport.conf > /usr/local/etc/pkg/repos/azbsd.conf
-rm /usr/local/etc/pkg/repos/azsupport.conf /usr/local/etc/pkg/keys/azsupport.pub
+sed -i '' 's/enabled[[:space:]]*:[[:space:]]*yes/enabled: no/' /usr/local/etc/pkg/repos/azsupport.conf
 pkg update -f -r azbsd
 pkg rquery -r azbsd %n | head -n 1
+pkg upgrade -r azbsd pkg
 pkg upgrade -r azbsd
-pkg delete azsupport
 ```
 
+The configuration `azsupport.conf` and the key `azsupport.pub` stay, the repository `azsupport`
+disabled (`enabled: no`): the way back is `enabled: yes` and `pkg update -f -r azsupport`.
 `sha256` gives `2620217e69f7bf680f4e78d51fd2135bb55dbd8709fa0b78cd217975a801c4e6`. `pkg update -f`
 leaves with 0 also when the signature does not verify ("Invalid signature, removing
 repository."): `pkg rquery` names a package only when the catalog is there. `pkg upgrade` takes
 each package of azsupport from azbsd, where its libraries are the packages `azbsd-<library>` in
 `/usr/local/azbsd` (below); the services keep the libraries of before until they restart.
-`pkg delete azsupport` then removes `/usr/local/azsupport`: `ldd` of the programs built on the
-server shows first what still needs it, and a server that builds PHP with `azsupport-ports.sh`
-of azsupport/php-src (`phpXY-static`) keeps `azsupport` until that script builds against
-`/usr/local/azbsd/static`.
+`pkg delete azsupport` then removes `/usr/local/azsupport`, when nothing needs it: `ldd` of the
+programs built on the server (and of every ELF file of the packages and under `/usr/local`), the run
+paths (RPATH, RUNPATH) and the processes that have a file of it mapped (`procstat -v`) show first what
+still does; a server that builds PHP with `azsupport-ports.sh` of azsupport/php-src (`phpXY-static`)
+keeps `azsupport` until that script builds against `/usr/local/azbsd/static`:
+
+```sh
+pkg delete azsupport
+```
 
 ### A server after the split of the libraries
 
