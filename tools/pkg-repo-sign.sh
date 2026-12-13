@@ -86,13 +86,32 @@ rc=$?
 rm -f "$kd/azbsd.key"
 [ "$rc" = 0 ] || fail "pkg repo $dir with the key"
 
-# the check: the catalog as a server with the public key reads it
+# the check: the catalog as a server reads it, with the key the servers have, keys/azbsd.pub
+# of this tree, which has to be the public key of PKG_SIGNING_KEY. pkg update -f leaves with
+# 0 after "Invalid signature, removing repository." (pkg 2.9.4; the agent of ports-mgmt/pkg,
+# 13.12.2026): so not its status alone, but no such line in its output and the packages of
+# the directory in the catalog it took (pkg rquery)
 abs="$(cd "$dir" && pwd)"
+treekey="$(cd "$(dirname "$0")/.." && pwd)/keys/azbsd.pub"
+[ -s "$treekey" ] || fail "no $treekey, the key of the repository azbsd the servers have"
+kdig() { openssl pkey -pubin -in "$1" -outform DER 2>> "$log" | openssl dgst -sha256 | sed 's/.*= //'; }
+kt="$(kdig "$treekey")"; kp="$(kdig "$kd/azbsd.pub")"
+[ -n "$kt" ] && [ "$kt" = "$kp" ] ||
+    fail "PKG_SIGNING_KEY is not the key of keys/azbsd.pub (the public keys: ${kp:-none} and ${kt:-none}, SHA-256 of DER)"
 mkdir -p "$kd/repos" "$kd/db" "$kd/cache"
 printf 'azsign: { url: "file://%s", signature_type: "pubkey", pubkey: "%s", enabled: yes }\n' \
-    "$abs" "$kd/azbsd.pub" > "$kd/repos/azsign.conf"
-pkg -R "$kd/repos" -o PKG_DBDIR="$kd/db" -o PKG_CACHEDIR="$kd/cache" update -f -r azsign >> "$log" 2>&1 ||
-    fail "the signature does not verify with the public key of PKG_SIGNING_KEY (pkg update -f of file://$abs)"
-fp="$(openssl dgst -sha256 < "$kd/azbsd.pub" | sed 's/.*= //')"
-line "pkg repo: signed, the signature checked (pkg update -f of file://$abs with signature_type pubkey); the public key: SHA-256 $fp (sha256 of azbsd.pub)"
+    "$abs" "$treekey" > "$kd/repos/azsign.conf"
+pkg -R "$kd/repos" -o PKG_DBDIR="$kd/db" -o PKG_CACHEDIR="$kd/cache" update -f -r azsign > "$kd/update.out" 2>&1
+rc=$?
+cat "$kd/update.out" >> "$log"
+[ "$rc" = 0 ] || fail "the signature does not verify with keys/azbsd.pub (pkg update -f of file://$abs: status $rc)"
+if grep -q -i -e 'invalid signature' -e 'no signature' -e 'removing repository' "$kd/update.out"; then
+    fail "the signature does not verify with keys/azbsd.pub (pkg update -f of file://$abs: $(grep -i -m 1 -e signature -e removing "$kd/update.out"))"
+fi
+want="$(find "$abs" -maxdepth 1 -name '*.pkg' ! -name packagesite.pkg ! -name data.pkg ! -name digests.pkg ! -name filesite.pkg | grep -c .)"
+have="$(pkg -R "$kd/repos" -o PKG_DBDIR="$kd/db" -o PKG_CACHEDIR="$kd/cache" rquery -r azsign '%n' 2>> "$log" | grep -c .)"
+[ "$have" -gt 0 ] || [ "$want" = 0 ] ||
+    fail "the catalog of file://$abs read with keys/azbsd.pub has no package (pkg rquery -r azsign), the directory has $want"
+fp="$(openssl dgst -sha256 < "$treekey" | sed 's/.*= //')"
+line "pkg repo: signed, the signature checked (pkg update -f of file://$abs with signature_type pubkey and keys/azbsd.pub of this tree, no line of a bad signature, $have packages in the catalog read); the public key: SHA-256 $fp (sha256 of keys/azbsd.pub)"
 exit 0
