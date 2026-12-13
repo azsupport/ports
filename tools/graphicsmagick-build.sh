@@ -505,9 +505,23 @@ build_one() {
     return "$rc"
 }
 
+# az_need <libraries>: of the libraries (paths, as ldd gives them) those of $A/lib, and
+# what they load themselves of /usr/local, by their ldd: the libzip of azbsd links the
+# libcrypto of security/openssl (and its brotli of archivers/brotli) and the libzstd of
+# archivers/zstd, which ldd lists for gm and the libraries of GraphicsMagick too (the
+# checks of the shared tree of azbsd took them in their ports). Such a library is no
+# finding when gm or the library does not need it itself (DT_NEEDED); one of /usr/local
+# it needs itself, or that no library of $A/lib brings, is.
+az_need() {
+    for p in "$@"; do
+        case "$p" in "$A"/lib/*) ldd "$p" 2> /dev/null ;; esac
+    done | awk '$2 == "=>" && $3 ~ /^\/usr\/local\// { print $3 }' | LC_ALL=C sort -u
+}
+
 # The program: PIE, RELRO, BIND_NOW, the run path $A/lib, libraries of $A/lib (its
-# own in the stage, those of azbsd) and of the base system only; its formats (gm
-# convert -list format) only those of the format lines, with the main ones.
+# own in the stage, those of azbsd) and of the base system only, and of /usr/local
+# what those load themselves (az_need); its formats (gm convert -list format) only
+# those of the format lines, with the main ones.
 check_bins() {
     f="$root$I/bin/gm"; sl="$root$A/lib"
     [ -x "$f" ] || { echo "gm: missing" >> "$res/bins-bad.txt"; return; }
@@ -519,9 +533,17 @@ check_bins() {
     printf 'gm: %s KB, ELF type %s, RELRO %s, BIND_NOW %s, run path %s; libraries: %s\n' \
         "$(du -Ak "$f" | cut -f1)" "$type" "$relro" "$now" "${rp:-none}" "$libs" >> "$res/bins.txt"
     case ":$rp:" in *":$A/lib:"*) ;; *) echo "gm: run path ${rp:-none}, not $A/lib" >> "$res/bins-bad.txt" ;; esac
+    need="$(readelf -d "$f" | sed -n 's/.*[Ss]hared library: \[\(.*\)\].*/\1/p' | tr '\n' ' ')"
+    # shellcheck disable=SC2086
+    az_need $libs > "$work/gm-az-need.txt"
     for l in $libs; do
         case "$l" in
             /lib/* | /usr/lib/* | "$sl"/* | "$A"/lib/*) ;;
+            /usr/local/*)
+                case " $need " in
+                    *" ${l##*/} "*) echo "gm: links $l, not of $A/lib or the base system" ;;
+                    *) grep -qxF "$l" "$work/gm-az-need.txt" || echo "gm: links $l, not of $A/lib or the base system" ;;
+                esac ;;
             *) echo "gm: links $l, not of $A/lib or the base system" ;;
         esac
     done >> "$res/bins-bad.txt"
@@ -585,9 +607,17 @@ check_shared() {
         [ "$now" -gt 0 ] || bad="$bad $b: no BIND_NOW;"
         [ "$gmsyms" -gt 0 ] || bad="$bad $b: no symbol with the prefix Gm;"
         [ -z "$nogm" ] || bad="$bad $b: exports $(echo "$nogm" | wc -w | tr -d ' ') names without the prefix Gm: $nogm;"
+        need="$(readelf -d "$f" | sed -n 's/.*[Ss]hared library: \[\(.*\)\].*/\1/p' | tr '\n' ' ')"
+        # shellcheck disable=SC2086
+        az_need $libs > "$work/so-az-need.txt"
         for p in $libs; do
             case "$p" in
                 "$A"/lib/*|"$l"/*|/lib/*|/usr/lib/*) ;;
+                /usr/local/*)
+                    case " $need " in
+                        *" ${p##*/} "*) bad="$bad $b: links $p, not of $A/lib or the base system;" ;;
+                        *) grep -qxF "$p" "$work/so-az-need.txt" || bad="$bad $b: links $p, not of $A/lib or the base system;" ;;
+                    esac ;;
                 *) bad="$bad $b: links $p, not of $A/lib or the base system;" ;;
             esac
         done
