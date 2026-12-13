@@ -3,8 +3,8 @@ Description: Regex.simpleMatch without recursion (CVE-2023-31419, CVE-2026-72636
 Origin: azsupport; Elasticsearch 7.17.13 and 8.9.1 skip a run of '*' in one step (https://github.com/elastic/elasticsearch/commit/6f66c75c991f6dceb98a3d5ef9ce6ac3aecff71c), and 8.19.20 matches with a loop, Glob.globMatch (https://github.com/elastic/elasticsearch/pull/153025); their code is not under the Apache License 2.0 of 6.8.23 (the Elastic License 2.0, the SSPL, the AGPL v3), so this one is ours
 Bug: https://discuss.elastic.co/t/elasticsearch-8-9-1-7-17-13-security-update/343297
 
---- azsupport-src/org/elasticsearch/common/regex/Regex.java.orig
-+++ azsupport-src/org/elasticsearch/common/regex/Regex.java
+--- azbsd-src/org/elasticsearch/common/regex/Regex.java.orig
++++ azbsd-src/org/elasticsearch/common/regex/Regex.java
 @@ -88,34 +88,42 @@
          if (pattern == null || str == null) {
              return false;
