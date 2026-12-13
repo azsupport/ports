@@ -51,6 +51,15 @@
 #     checks against them when it builds. A path a script of tools/
 #     makes itself is not seen here (policy.xml next to the conf of
 #     imagemagick-build.sh): the port names it in AZBSD_HASH_FILES too;
+#   - a patch of its files/ that its build does not apply (12.12.2026: the patches of
+#     security/acme.sh and benchmarks/iperf3, official ports with a FILESDIR of their own,
+#     were in files/ and applied by nothing): a file patch-*, extra-patch-* or
+#     extrapatch-* of <port>/files that is not in its EXTRA_PATCHES, is not a patch-* of
+#     its PATCHDIR (the framework applies those: the files/ of the port itself, but
+#     PATCHDIR is ${MASTERDIR}/files, the files/ of the official port for
+#     Mk/azbsd-official.mk and of the master for a slave) and is not named by a
+#     makefile of this tree the port reads, outside the comments (<OPT>_EXTRA_PATCHES, a
+#     target that runs ${PATCH} on it): the port names it in EXTRA_PATCHES;
 #   - a file of it without a line of aZsupport.com (aZ, 04.12.2026: the link in every
 #     file of every port, a new one too): its Makefile in its header comment, the
 #     lines at its top that begin with #; anywhere in its other makefiles (Makefile*,
@@ -200,7 +209,7 @@ for mk in "$top"/*/*/Makefile; do
     case "$o" in Mk/* | Templates/* | Keywords/* | tools/* | .github/* | work/* | packages/* | distfiles/* | portcache/*) continue ;; esac
     if ! "$MAKE" -C "$d" "$@" -V PKGNAME -V PKGORIGIN -V BUILD_DEPENDS -V LIB_DEPENDS -V RUN_DEPENDS \
         -V AZBSD_STATIC -V AZBSD_STATIC_LIBS -V .MAKE.MAKEFILES -V AZBSD_HASH_FILES \
-        -V AZBSD_PREFIX -V AZBSD_LIB -V AZBSD_HASH_OFFICIAL -V AZBSD_HASH_LIBS \
+        -V AZBSD_PREFIX -V AZBSD_LIB -V AZBSD_HASH_OFFICIAL -V AZBSD_HASH_LIBS -V PATCHDIR -V EXTRA_PATCHES \
         -V IGNORE > "$tmp/out" 2> "$tmp/err" < /dev/null; then
         say "FAIL $o: make: $(grep -v '^[[:space:]]*$' "$tmp/err" | tail -n 3 | tr '\n' ' ' | sed 's/ *$//')"
         nfail=$((nfail + 1)); continue
@@ -210,7 +219,8 @@ for mk in "$top"/*/*/Makefile; do
     ast="$(sed -n 6p "$tmp/out")"; asl="$(sed -n 7p "$tmp/out")"; mkf="$(sed -n 8p "$tmp/out")"
     ahf="$(sed -n 9p "$tmp/out")"; apre="$(sed -n 10p "$tmp/out")"; alib="$(sed -n 11p "$tmp/out")"
     aoff="$(sed -n 12p "$tmp/out")"; ahl="$(sed -n 13p "$tmp/out")"
-    ign="$(sed -n '14,$p' "$tmp/out" | tr '\n' ' ' | sed 's/ *$//')"
+    pdir="$(sed -n 14p "$tmp/out")"; xpat="$(sed -n 15p "$tmp/out")"
+    ign="$(sed -n '16,$p' "$tmp/out" | tr '\n' ' ' | sed 's/ *$//')"
     dr="$(cd "$d" && pwd -P)"
     why=""
     [ -n "$pn" ] || why="$why no PKGNAME;"
@@ -297,6 +307,37 @@ for mk in "$top"/*/*/Makefile; do
     for x in $aoff; do
         [ -f "$off/${x%%@*}/Makefile" ] || why="$why AZBSD_HASH_OFFICIAL names $x, which the official tree has not;"
     done
+    # the patches of its files/ that its build applies: in EXTRA_PATCHES (<file>[:-p<n>]),
+    # a patch-* of its PATCHDIR, or named by a makefile of this tree it reads (comments
+    # left out; the last part of a path in it, a variable there matching anything:
+    # ${FILESDIR}/extra-patch-zstd-${p} of the .for of www/nginx, a word with "patch")
+    if [ -d "$d/files" ]; then
+        pdr="$(realpath "$pdir" 2> /dev/null)"
+        for x in $xpat; do realpath "${x%%:-p[0-9]*}" 2> /dev/null; done > "$tmp/xpat"
+        for x in $mkf; do
+            case "$x" in /*) ;; *) x="$d/$x" ;; esac
+            x="$(realpath "$x" 2> /dev/null)" || continue
+            case "$x" in "$topr"/*) sed 's/#.*//' "$x" ;; esac
+        done 2> /dev/null | tr -c 'A-Za-z0-9_.+/${}()-' '\n' | sed -E 's/\$\{[^}]*\}/*/g; s/\$\([^)]*\)/*/g; s#.*/##' |
+            grep 'patch' | LC_ALL=C sort -u > "$tmp/xnamed"
+        unp=""
+        for f in "$d"/files/patch-* "$d"/files/extra-patch-* "$d"/files/extrapatch-*; do
+            [ -f "$f" ] || continue
+            n="${f##*/}"
+            case "$n" in *.orig | *.rej | *~ | *,v) continue ;; esac
+            r="$(realpath "$f")"
+            grep -q -x -F -e "$r" "$tmp/xpat" && continue
+            case "$n" in patch-*) [ "$pdr" = "$dr/files" ] && continue ;; esac
+            named=""
+            while IFS= read -r w; do
+                # shellcheck disable=SC2254
+                case "$n" in $w) named=1; break ;; esac
+            done < "$tmp/xnamed"
+            [ -n "$named" ] && continue
+            unp="$unp files/$n"
+        done
+        [ -n "$unp" ] && why="$why patches of its files/ that its build does not apply:$unp (its PATCHDIR is ${pdir:-none}, whose patch-* alone the framework applies, the files/ of the official port or of the master for Mk/azsupport-official.mk and a slave): name them in EXTRA_PATCHES (\${.CURDIR}/files/<name>), as ftp/vsftpd-ext and security/sudo do;"
+    fi
     # the files of the directories of other ports it reads: the variables (but those
     # tools/build.sh hashes anyway) and the expressions of target lines of its makefiles
     # of this tree that name a path from its directory upward
