@@ -3,9 +3,11 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	icu
-PORTVERSION=	76.1
+PORTVERSION=	79.1
 CATEGORIES=	azbsd devel
+MASTER_SITES=	https://github.com/unicode-org/icu/releases/download/release-79.1/:take
 PKGNAMEPREFIX=	azbsd-
+DISTFILES=	icu4c-79.1-sources.tgz:take
 
 COMMENT=	icu of /usr/local/azbsd (shared; devel/icu)
 WWW=		https://github.com/azsupport/ports
@@ -15,9 +17,9 @@ LICENSE_COMB=	multi
 
 AZBSD_LIB=		icu
 AZBSD_LIB_PORT=	devel/icu
-AZBSD_LIB_CONF=	lib icu devel/icu static,shared
+AZBSD_LIB_CONF=	lib icu devel/icu static,shared; take icu 79.1 https://github.com/unicode-org/icu/releases/download/release-79.1/icu4c-79.1-sources.tgz 06fa63ecb521048f8082f12ad988f6b678d90cbd88aafce24cbc94902b191d99 icu/source
 AZBSD_LIB_NEEDS=
-AZBSD_LIB_FILES=	deps/icu-76_1.patch
+AZBSD_LIB_FILES=	deps/icu-79.1.patch
 AZBSD_HASH_OFFICIAL=	devel/icu
 
 .include "${.CURDIR:H}/azbsd/Makefile.lib"
