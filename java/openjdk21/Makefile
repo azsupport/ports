@@ -217,6 +217,14 @@ EXTRA_CFLAGS+=		-Wno-bitwise-instead-of-logical
 EXTRA_CFLAGS+=		-Wno-error=deprecated-non-prototype
 CONFIGURE_ARGS+=	--with-extra-cflags="${EXTRA_CFLAGS}"
 CONFIGURE_ARGS+=	--with-extra-cxxflags="${EXTRA_CFLAGS}"
+# RELRO and BIND_NOW of the framework (WITH_RELRO, WITH_BIND_NOW of tools/make.conf.in;
+# configure ignores LDFLAGS): the toolchain gcc of OpenJDK links with -Wl,-z,relro -Wl,-z,now
+# (BASIC_LDFLAGS of make/autoconf/flags-ldflags.m4), clang with neither, so every file of the
+# JDK had RELRO (the default of ld.lld) and no BIND_NOW (tests/ports/hardening of
+# azsupport/azsupport, 12.12.2026: 63 files); EXTRA_LDFLAGS goes into LDFLAGS_JDKLIB,
+# LDFLAGS_JDKEXE and JVM_LDFLAGS, which post-configure checks
+CONFIGURE_ARGS+=	--with-extra-ldflags="${LDFLAGS:M-Wl,-z*}"
+AZBSD_JDK_LDFLAGS=	LDFLAGS_JDKLIB LDFLAGS_JDKEXE JVM_LDFLAGS
 .endif
 
 .if ${ARCH} == aarch64
@@ -280,7 +288,13 @@ post-configure:
 	done; \
 	if ${GREP} -E '^JVM_FEATURES_server[[:space:]]*:=' $$s | ${GREP} -q -w dtrace; then \
 		${ECHO_MSG} "spec.gmk: DTrace among the features of the JVM: $$(${GREP} '^JVM_FEATURES_server' $$s)"; exit 1; \
-	fi
+	fi; \
+	for n in ${AZBSD_JDK_LDFLAGS}; do \
+		for z in ${LDFLAGS:M-Wl,-z*}; do \
+			${GREP} -E "^$$n[[:space:]]*:=" $$s | ${GREP} -q -- "$$z" || \
+				{ ${ECHO_MSG} "spec.gmk: $$n without $$z: $$(${GREP} -E "^$$n[[:space:]]*:=" $$s)"; exit 1; }; \
+		done; \
+	done
 
 post-build:
 .if defined(OPENJDK_SYMLINK_CACERTS)

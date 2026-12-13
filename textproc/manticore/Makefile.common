@@ -141,10 +141,13 @@ CMAKE_ARGS=	-DBUILD_TESTING=OFF \
 # the dependencies (cctz, RE2...) and galera are configured and built by cmake at
 # configure time in builds of their own: the minimum of CMake 4 and the flags of the
 # make.conf of the build (-O3, the -march of the level; else they have the flags of
-# CMake alone) through the environment; the API of columnar as the port says
+# CMake alone) through the environment, and its LDFLAGS (13.12.2026: the module of galera,
+# share/manticore/modules/libgalera_manticore.so, had the RELRO of ld.lld and no BIND_NOW,
+# tests/ports/hardening of azsupport/azsupport: the CMake of galera takes the LDFLAGS of the
+# environment for its links); the API of columnar as the port says
 # (MC_COLUMNAR_ENV, MC_COLUMNAR_ARGS: the line 14 of its sources, COLUMNAR_LOCATOR; the
 # line 32 of its submodule mcl, MCL_LOCAL_RUNTIME=OFF)
-CONFIGURE_ENV=	CMAKE_POLICY_VERSION_MINIMUM=3.5 CFLAGS="${CFLAGS}" CXXFLAGS="${CXXFLAGS}"
+CONFIGURE_ENV=	CMAKE_POLICY_VERSION_MINIMUM=3.5 CFLAGS="${CFLAGS}" CXXFLAGS="${CXXFLAGS}" LDFLAGS="${LDFLAGS}"
 CONFIGURE_ENV+=	${MC_COLUMNAR_ENV}
 CMAKE_ARGS+=	${MC_COLUMNAR_ARGS}
 MAKE_ENV=	CMAKE_POLICY_VERSION_MINIMUM=3.5
@@ -231,7 +234,8 @@ post-install:
 		${STAGEDIR}${DATADIR}/modules/
 	${INSTALL_DATA} ${WRKDIR}/manticore-cache/freebsd-amd64/jieba/dict/*.utf8 ${STAGEDIR}${DATADIR}/jieba/
 	${LN} -s /usr/share/zoneinfo ${STAGEDIR}${DATADIR}/tzdata
-	@${SETENV} HARDENING_CHECK_WARN=yes ${SH} ${.CURDIR:H:H}/tools/hardening-check.sh ${STAGEDIR}${PREFIX}/bin
+	@${SETENV} HARDENING_CHECK_WARN=yes ${SH} ${.CURDIR:H:H}/tools/hardening-check.sh ${STAGEDIR}${PREFIX}/bin \
+		${STAGEDIR}${DATADIR}/modules
 
 post-install-MANPAGES-on:
 	${INSTALL_MAN} ${WRKSRC}/doc/searchd.1 ${WRKSRC}/doc/indexer.1 ${WRKSRC}/doc/indextool.1 \
