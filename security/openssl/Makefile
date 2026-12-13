@@ -114,7 +114,10 @@ CONFIGURE_ARGS=	BSD-x86_64 \
 		shared \
 		zlib
 
-MAKE_ARGS+=	WHOLE_ARCHIVE_FLAG=--whole-archive CNF_LDFLAGS="${LDFLAGS}"
+# CNF_LDFLAGS replaces the LDFLAGS Configure writes, and with them the -L of --with-brotli-lib and
+# --with-zstd-lib: the -L of ${LOCALBASE}/lib goes here, or the link of libcrypto finds neither
+# libbrotli* nor libzstd (the full check 49066854773: "unable to find library -lbrotlienc").
+MAKE_ARGS+=	WHOLE_ARCHIVE_FLAG=--whole-archive CNF_LDFLAGS="${LDFLAGS} -L${LOCALBASE}/lib"
 MAKE_ENV+=	LIBRPATH="${PREFIX}/lib" GREP_OPTIONS=
 INSTALL_TARGET=	install_sw
 
