@@ -22,5 +22,16 @@ OPTIONS_EXCLUDE=	SOURCES WASM
 # and called an undeclared function); the vendored crates have no checksums after the
 # post-patch of the official port
 EXTRA_PATCHES+=	${.CURDIR}/files/patch-vendor_lzma-sys-0.1.20_config.h
+# PIE for the programs of the LLVM of Rust (lib/rustlib/<host>/bin/rust-objcopy, its
+# llvm-objcopy; tests/ports/hardening of azsupport/azsupport, 12.12.2026: EXEC): the port has
+# USES=cmake:indirect, for which Mk/Features/pie.mk gives -DCMAKE_POSITION_INDEPENDENT_CODE
+# alone (to CMAKE_ARGS, which this port does not use) and no -fPIE -fPIC and -pie, which it
+# gives every other port; bootstrap gives the CFLAGS of the port and its LDFLAGS (the RELRO and
+# BIND_NOW rust-objcopy had) to the cmake of LLVM, so here what pie.mk gives the others: the
+# C and C++ of LLVM and of the crates PIC (LLVM is so already, LLVM_ENABLE_PIC), -pie at the
+# link of its programs (a link with -shared, its libLLVM, leaves -pie out: the driver of clang
+# on FreeBSD); rustc itself makes its programs PIE. CXXFLAGS is ${CFLAGS} (sys.mk).
+CFLAGS+=	-fPIE -fPIC
+LDFLAGS+=	-pie
 
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"
