@@ -14,5 +14,17 @@ AZBSD_OFFICIAL=	devel/pcre2
 # it at run time), as a fix inside a library of azbsd
 EXTRA_PATCHES=	${.CURDIR}/files/patch-GHSA-9qww-pwc4-77qq
 AZBSD_HASH_NOT_FOR_DEPENDENTS=	${.CURDIR}/files/patch-GHSA-9qww-pwc4-77qq
+# PIE for pcre2grep (tests/ports/hardening of azsupport/azsupport, 12.12.2026: EXEC), as
+# devel/yajl: Mk/Features/pie.mk gives a cmake port -DCMAKE_POSITION_INDEPENDENT_CODE alone,
+# and CMake links a program with -pie only after check_pie_supported() under the policy
+# CMP0083; -pie of a link with -shared (the libraries) is left out by the driver of clang,
+# so the libraries stay as they were (PIC, BIND_NOW, RELRO). tools/hardening-check.sh lists
+# in the log what lacks a protection (a warning only: PHP, Apache, git and the others of
+# this tree need pcre2 to build)
+CFLAGS+=	-fPIE -fPIC
+LDFLAGS+=	-pie
+
+post-install:
+	@${SETENV} HARDENING_CHECK_WARN=yes ${SH} ${.CURDIR:H:H}/tools/hardening-check.sh ${STAGEDIR}${PREFIX}/bin ${STAGEDIR}${PREFIX}/lib
 
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"
