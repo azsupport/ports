@@ -149,12 +149,15 @@ NODE_GYP=	${LOCALBASE}/bin/node ${LOCALBASE}/lib/node_modules/npm/node_modules/n
 # takes backtrace() of libexecinfo on FreeBSD
 CPPFLAGS+=	-I${AZBSD_PREFIX}/include
 LDFLAGS+=	-lexecinfo
-# no BIND_NOW of the framework (WITH_BIND_NOW of tools/make.conf.in): re2.node, the
-# addon of node-re2 with the RE2 and abseil it vendors, has the undefined symbol
-# absl::synchronization_internal::PthreadWaiter::Poke(), which neither it nor a
-# library it links defines; with -z now its dlopen failed ("Undefined symbol", run
-# 45740597411), with lazy binding the check of re2.node below passed
-BIND_NOW_UNSAFE=	re2.node has an undefined symbol of abseil
+# BIND_NOW of the framework (WITH_BIND_NOW of tools/make.conf.in), as every port (13.12.2026;
+# BIND_NOW_UNSAFE until then): the waiter of abseil on FreeBSD is PthreadWaiter (no futex
+# of Linux: absl/synchronization/internal/waiter.h), whose pthread_waiter.cc the binding.gyp
+# of node-re2 does not compile (futex_waiter.cc and, on Windows, win32_waiter.cc only), so
+# re2.node had PthreadWaiter::PthreadWaiter(), Poke(), Post() and Wait() undefined (nm -D of
+# kibana68-6.8.23_26121216): with -z now its dlopen failed ("Undefined symbol", run
+# 45740597411), with lazy binding a Mutex of abseil that waits or wakes would have ended
+# Node.js there. post-extract adds pthread_waiter.cc to the sources of binding.gyp;
+# tools/hardening-check.sh lists in the log what lacks a protection after the install
 
 # the two files of hapi the patches change (CRLF in the tarball)
 DOS2UNIX_FILES=	node_modules/@commercial/hapi/lib/request.js \
@@ -185,6 +188,16 @@ post-extract:
 	p="$$(${SED} -n 's/^#define ABSL_LTS_RELEASE_PATCH_LEVEL //p' ${RE2_WRKSRC}/vendor/abseil-cpp/absl/base/config.h)"; \
 	[ "$$n.$$p" = "lts_${RE2_VENDOR_ABSEIL}" ] || \
 		{ ${ECHO_MSG} "node-re2 ${RE2_VERSION} vendors abseil $${n:-of no namespace}, patch level $${p:-none} (vendor/abseil-cpp/absl/base/options.h, config.h), not ${RE2_VENDOR_ABSEIL}: write it into RE2_VENDOR_ABSEIL"; ${FALSE}; }
+# the PthreadWaiter of abseil, the waiter of FreeBSD, in re2.node (BIND_NOW above): its
+# pthread_waiter.cc after the futex_waiter.cc of binding.gyp, unless it is there already
+	@${TEST} -f ${RE2_WRKSRC}/vendor/abseil-cpp/absl/synchronization/internal/pthread_waiter.cc || \
+		{ ${ECHO_MSG} "vendor/abseil-cpp: no absl/synchronization/internal/pthread_waiter.cc"; ${FALSE}; }
+	@if ! ${GREP} -q '/synchronization/internal/pthread_waiter\.cc"' ${RE2_WRKSRC}/binding.gyp; then \
+		${REINPLACE_CMD} -e '/"vendor\/abseil-cpp\/absl\/synchronization\/internal\/futex_waiter\.cc",$$/p' \
+			-e 's|/futex_waiter\.cc",$$|/pthread_waiter.cc",|' ${RE2_WRKSRC}/binding.gyp; \
+	fi
+	@[ "$$(${GREP} -c -e '/synchronization/internal/pthread_waiter\.cc"' -e '/synchronization/internal/futex_waiter\.cc"' ${RE2_WRKSRC}/binding.gyp)" = 2 ] || \
+		{ ${ECHO_MSG} "binding.gyp of node-re2: not one futex_waiter.cc and one pthread_waiter.cc among its sources"; ${FALSE}; }
 # the tarball is what this port was made for: one native module, that of re2
 	@[ "$$(cd ${WRKSRC} && ${FIND} . -name '*.node' -not -path './node/*')" = ./node_modules/re2/build/Release/re2.node ] || \
 		{ ${ECHO_MSG} "the tarball has other native modules than that of re2:"; \
@@ -251,6 +264,8 @@ post-install:
 		if ("x aaa".replace(new RE2("(a+)"), "<$$1>") !== "x <aaa>") { process.exit(1); }' \
 		${STAGEDIR}${WWWDIR}/node_modules/re2 || \
 		{ ${ECHO_MSG} "node_modules/re2 does not work in ${LOCALBASE}/bin/node"; ${FALSE}; }
+	@${SETENV} HARDENING_CHECK_WARN=yes ${SH} ${.CURDIR:H:H}/tools/hardening-check.sh \
+		${STAGEDIR}${WWWDIR}/node_modules/re2/build/Release
 	@[ "$$(${SETENV} ${KIBANA_ENV} ${STAGEDIR}${WWWDIR}/bin/kibana --version)" = "${PORTVERSION}" ] || \
 		{ ${ECHO_MSG} "bin/kibana --version does not say ${PORTVERSION}"; ${FALSE}; }
 	@if ${FIND} ${STAGEDIR}${WWWDIR} \( -name '*.orig' -o -name '*.rej' -o -path '*/node/bin/node' \) | \
