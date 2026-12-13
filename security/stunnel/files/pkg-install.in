@@ -1,0 +1,38 @@
+#!/bin/sh
+#
+# The directory of the configuration of stunnel, made here before the files of
+# the package are extracted when it is not there yet: root:%%STUNNEL_GROUP%% 0750,
+# as in the plist. pkg extracts a directory that is not there into a temporary
+# one, where it makes conf.d as it writes conf.d/00-daemon.conf, which comes
+# before the directories in the archive; the entry of conf.d then finds it
+# there, and pkg keeps the owner and mode of a directory that was there before
+# (root:wheel 0755). With the directory of the configuration there, conf.d is a
+# new one of its own and gets the owner and mode of the plist. A directory (or a
+# symbolic link) that is there is left as it is.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+case "$2" in
+PRE-INSTALL)
+	etc="${PKG_ROOTDIR%/}%%ETCDIR%%"
+	if [ ! -e "${etc}" ] && [ ! -L "${etc}" ]; then
+		if [ -n "${PKG_ROOTDIR}" ] && [ "${PKG_ROOTDIR}" != "/" ]; then
+			_pw="/usr/sbin/pw -R ${PKG_ROOTDIR}"
+		else
+			_pw=/usr/sbin/pw
+		fi
+		gid="$(${_pw} groupshow %%STUNNEL_GROUP%% 2> /dev/null | /usr/bin/cut -d: -f3)"
+		if [ -z "${gid}" ]; then
+			why="no group %%STUNNEL_GROUP%%"
+		elif ! /usr/bin/install -d -o root -g "${gid}" -m 0750 "${etc}"; then
+			why="install -d failed"
+		else
+			why=""
+		fi
+		if [ -n "${why}" ]; then
+			echo "$1: ${etc} not made before the extraction (${why}): pkg makes it, and conf.d in it root:wheel 0755; after the installation:" >&2
+			echo "    chown -R root:%%STUNNEL_GROUP%% ${etc} && chmod -R u=rwX,g=rX,o= ${etc}" >&2
+		fi
+	fi
+	;;
+esac
+exit 0

@@ -16,4 +16,16 @@ for a translation of the default FreeBSD /etc/crontab, and for sample PAM
 configuration files.
 EOM
 }
+{ type: upgrade
+  maximum_version: "3.4.1_26120707"
+  message: <<EOM
+fcron.allow and fcron.deny are root's now, read by the group fcron, as
+fcron's own install makes them (they were fcron's); pkg does not change
+the owners of a configuration installed before. A start warns while fcron
+can change it; these commands make them root's:
+
+chown root:fcron /usr/local/etc/fcron.allow /usr/local/etc/fcron.deny
+chmod 640 /usr/local/etc/fcron.allow /usr/local/etc/fcron.deny
+EOM
+}
 ]

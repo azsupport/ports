@@ -1,0 +1,35 @@
+#!/bin/sh
+# The pre-install of 3proxy and 3proxy-openssl (the slave takes this file of its master), which
+# pkg runs before the script bsd.port.mk makes of USERS and GROUPS: the group and the user 3proxy
+# get the gid and uid 548 (files/GIDs, files/UIDs), those of 3proxy in Gentoo, free in the UIDs
+# and GIDs of FreeBSD. When they are not there yet and 548 is another's, the installation stops
+# here, before anything is made, and says what to do: the script of bsd.port.mk would stop at pw
+# groupadd, or, the group made, at pw useradd, and leave the group behind. A user and a group
+# 3proxy that are there are taken as they are.
+# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+if [ -n "${PKG_ROOTDIR}" ] && [ "${PKG_ROOTDIR}" != "/" ]; then
+	_tp_pw="/usr/sbin/pw -R ${PKG_ROOTDIR}"
+else
+	_tp_pw=/usr/sbin/pw
+fi
+_tp_why=""
+if ! ${_tp_pw} groupshow 3proxy > /dev/null 2>&1; then
+	_tp_g=$(${_tp_pw} groupshow -g 548 2> /dev/null | /usr/bin/cut -d: -f1)
+	[ -z "${_tp_g}" ] || _tp_why="the gid 548 is of the group ${_tp_g}"
+elif ! ${_tp_pw} usershow 3proxy > /dev/null 2>&1; then
+	_tp_gid=$(${_tp_pw} groupshow 3proxy 2> /dev/null | /usr/bin/cut -d: -f3)
+	[ "${_tp_gid}" = 548 ] ||
+		_tp_why="the group 3proxy has the gid ${_tp_gid}, not 548, and the user would be made in the group of 548"
+fi
+if ! ${_tp_pw} usershow 3proxy > /dev/null 2>&1; then
+	_tp_u=$(${_tp_pw} usershow -u 548 2> /dev/null | /usr/bin/cut -d: -f1)
+	[ -z "${_tp_u}" ] || _tp_why="${_tp_why:+${_tp_why}; }the uid 548 is of the user ${_tp_u}"
+fi
+if [ -n "${_tp_why}" ]; then
+	echo "===> 3proxy: the user and the group 3proxy need the uid and gid 548 (setuid 548 and setgid 548 of 3proxy.cfg): ${_tp_why}."
+	echo "     Free 548 (pw usershow -u 548; pw groupshow -g 548: another id for them, or remove"
+	echo "     them when nothing uses them), or make the group and the user 3proxy with 548 first,"
+	echo "     then install again."
+	echo "     Nothing was made: no group, no user, no file."
+	exit 1
+fi

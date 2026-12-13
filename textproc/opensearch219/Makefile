@@ -196,6 +196,29 @@
 # that are enabled; with bootstrap.memory_lock: true a start says when the
 # memory would not be locked, with the sysctl that would lock it; "service
 # opensearch heap" shows the heap, why, and the lock.
+# The configuration is root's, read by the group of OpenSearch (aZ, 08.12.2026
+# 15:41: «почему бы не делать рута владельцем, а группой юзера программы давать
+# только чтение?», as textproc/manticore; opensearch:opensearch until then):
+# ETCDIR and the directories of the configuration of the plugins root:opensearch
+# 0750, the samples, and so the configuration pkg makes of them, root:opensearch
+# 0640. OpenSearch made its keystore in ETCDIR itself at its first start, and
+# writes it again when its format is old (Bootstrap and KeyStoreWrapper of
+# 2.x: a new file in the directory, moved over the keystore), which it cannot
+# do in a directory of root: the rc script makes it and upgrades it as root
+# before each start (opensearch-keystore create and upgrade), root:opensearch
+# 0640. pkg changes neither a configuration installed before nor its directory
+# (pkg 2.9.0 and later keep the owners of a directory that is there): the rc
+# script warns when the user of OpenSearch can change any of it, with the
+# commands that make it root's, and pkg-message has them.
+# A new ETCDIR is made by files/pkg-install before the extraction, root:opensearch
+# 0750 (the check of 08.12.2026, build-jail.yml 48130713140: on a system without
+# OpenSearch the directories of the plugins were root:wheel 0755): pkg (2.9.2 of
+# the builds, 2.9.4, and its main of 11.12.2026) extracts a directory that is not
+# there into a temporary one, makes the directories in it as it writes their
+# files, which pkg create puts before the directories, and keeps the owner and
+# mode of a directory it then finds there (create_dir of libpkg/pkg_add.c); in an
+# ETCDIR that is there the directory of each plugin is a new one, and gets the
+# owner and mode of the plist.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	opensearch
@@ -314,7 +337,8 @@ GROUPS=		${SEARCHGROUP}
 
 SUB_FILES=	pkg-install pkg-message
 SUB_LIST=	ETCDIR=${ETCDIR} \
-		JAVA_HOME=${JAVA_HOME}
+		JAVA_HOME=${JAVA_HOME} \
+		SEARCHGROUP=${SEARCHGROUP}
 
 post-patch:
 	# the plugins: those of the bundle this was written for, without the ones
@@ -477,11 +501,21 @@ post-install:
 		${GREP} -q '^    _heap="$${opensearch_heap}"$$' ${WRKDIR}/opensearch && \
 		${GREP} -q '^export OPENSEARCH_TMPDIR="$${opensearch_tmpdir}"$$' ${WRKDIR}/opensearch && \
 		${GREP} -q 'opensearch_security_settings "$${_yml}"' ${WRKDIR}/opensearch && \
+		${GREP} -q -x '    opensearch_owners' ${WRKDIR}/opensearch && \
+		${GREP} -q -x '    opensearch_keystore' ${WRKDIR}/opensearch && \
+		${GREP} -q -F 'OPENSEARCH_JAVA_OPTS= ${PREFIX}/lib/opensearch/bin/opensearch-keystore $${_c}' ${WRKDIR}/opensearch && \
 		[ "$$(${GREP} -c '^[[:space:]]*command_args="-d --pidfile=\$${pidfile} > \$${_consolelog} 2>&1"$$' ${WRKDIR}/opensearch)" = 2 ] && \
 		${SH} -n ${WRKDIR}/opensearch || \
-		{ ${ECHO_MSG} "rc.d/opensearch: no heap of opensearch_heap or of the roles of the node, no OPENSEARCH_TMPDIR, no check of the settings of the security plugin, no console log of a start (with profiles too), or not a script of sh"; ${FALSE}; }
+		{ ${ECHO_MSG} "rc.d/opensearch: no heap of opensearch_heap or of the roles of the node, no OPENSEARCH_TMPDIR, no check of the settings of the security plugin, no warning on the owners of the configuration or no keystore of root, no console log of a start (with profiles too), or not a script of sh"; ${FALSE}; }
+	# pkg-install: ETCDIR made before the extraction when it is not there,
+	# root:${SEARCHGROUP} 0750 (above)
+	@${GREP} -q -F 'etc="$${PKG_ROOTDIR%/}${ETCDIR}"' ${WRKDIR}/pkg-install && \
+		${GREP} -q -F 'groupshow ${SEARCHGROUP} ' ${WRKDIR}/pkg-install && \
+		${GREP} -q -F '/usr/bin/install -d -o root -g "$${gid}" -m 0750 "$${etc}"' ${WRKDIR}/pkg-install && \
+		! ${GREP} -q '%%' ${WRKDIR}/pkg-install && ${SH} -n ${WRKDIR}/pkg-install || \
+		{ ${ECHO_MSG} "pkg-install: no ETCDIR made before the extraction, root:${SEARCHGROUP} 0750, or not a script of sh"; ${FALSE}; }
 .for f in ${CONFIG_FILES} ${PLUGINS_CONFIG_FILES}
-	${ECHO} "@sample(opensearch,opensearch,640) ${ETCDIR}/${f}.sample" >> ${TMPPLIST}
+	${ECHO} "@sample(root,${SEARCHGROUP},640) ${ETCDIR}/${f}.sample" >> ${TMPPLIST}
 .endfor
 	@[ "$$(${FIND} ${STAGEDIR}${ETCDIR}/${SA_RULES:H} -type f | wc -l | ${TR} -d ' ')" = ${SA_RULES_COUNT} ] || \
 		{ ${ECHO_MSG} "${ETCDIR}/${SA_RULES}: not the ${SA_RULES_COUNT} rules of the bundle"; ${FALSE}; }
@@ -491,8 +525,8 @@ post-install:
 	${ECHO} "@dir lib/opensearch/plugins" >> ${TMPPLIST}
 	${ECHO} "@dir libexec/opensearch" >> ${TMPPLIST}
 .for d in ${PLUGINS_CONFIG_FILES:H:O:u}
-	${ECHO} "@dir(opensearch,opensearch,0750) ${ETCDIR}/${d}" >> ${TMPPLIST}
+	${ECHO} "@dir(root,${SEARCHGROUP},0750) ${ETCDIR}/${d}" >> ${TMPPLIST}
 .endfor
-	${ECHO} "@dir(opensearch,opensearch,0750) ${ETCDIR}/" >> ${TMPPLIST}
+	${ECHO} "@dir(root,${SEARCHGROUP},0750) ${ETCDIR}/" >> ${TMPPLIST}
 
 .include <bsd.port.mk>

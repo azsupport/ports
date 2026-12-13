@@ -31,4 +31,18 @@ EOM
 	type: upgrade
 	maximum_version: "0.16.20"
 }
+{ type: upgrade
+  maximum_version: "0.16.25_26120707"
+  message: <<EOM
+The configuration of rtorrent is root's now, read by the group rtorrent:
+its directory root:rtorrent 750, rtorrent.conf root:rtorrent 640 (they
+were root:wheel 755 and 644); pkg does not change the owners of a
+configuration installed before. A start warns while rtorrent can change
+it; these commands make it root's:
+
+chown root:rtorrent /usr/local/etc/rtorrent /usr/local/etc/rtorrent/rtorrent.conf
+chmod 750 /usr/local/etc/rtorrent
+chmod 640 /usr/local/etc/rtorrent/rtorrent.conf
+EOM
+}
 ]

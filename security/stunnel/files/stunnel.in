@@ -42,7 +42,24 @@ required_files="${stunnel_config}"
 
 start_precmd=stunnel_start_precmd
 
+# stunnel_owners: a warning when the user of stunnel can change its configuration
+# (it owns one of these files or directories, or its group or everyone can
+# write one), with the commands that make them root's, read by its group; it
+# changes no owner itself
+stunnel_owners()
+{
+	local _w _p _dd _ff
+	_w="$(/usr/bin/find -H "$(/usr/bin/dirname "${stunnel_config}")" "${stunnel_config}" "$(/usr/bin/dirname "${stunnel_config}")/conf.d" -maxdepth 1 ! -type l \( -user ${stunnel_uid} -o -group ${stunnel_gid} -perm -g+w -o -perm -o+w \) -print 2>/dev/null | /usr/bin/sort -u)"
+	[ -n "${_w}" ] || return 0
+	_dd=""; _ff=""
+	for _p in ${_w}; do
+		if [ -d "${_p}" ]; then _dd="${_dd} ${_p}"; else _ff="${_ff} ${_p}"; fi
+	done
+	warn "${stunnel_uid} can change the configuration of stunnel, which only root is to change:${_dd}${_ff} - make it root's, read by the group ${stunnel_gid}: chown root:${stunnel_gid}${_dd}${_ff}${_dd:+ && chmod 750${_dd}}${_ff:+ && chmod 640${_ff}}"
+}
+
 stunnel_start_precmd () {
+	stunnel_owners
 	local piddir
 	piddir=`/usr/bin/dirname "${pidfile}"`
 	if [ ! -d "${piddir}" ] ; then

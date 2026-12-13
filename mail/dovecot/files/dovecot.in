@@ -37,8 +37,26 @@ stop_postcmd="stop_postcmd"
 restart_cmd="restart_cmd"
 extra_commands="reload"
 
+# dovecot_owners: a warning when dovecot or dovenull can change the configuration
+# (they own the directory of dovecot_config, a file or directory in it, or their
+# group or everyone can write one), and when dovecot-sql.conf.ext or
+# dovecot-ldap.conf.ext (passwords of passdb and userdb, which the auth process
+# reads as root before it drops to its user) can be read by any but root:
+# root:wheel 600, as their example says; it changes no owner itself
+dovecot_owners()
+{
+	local _d _w _s
+	_d="$(/usr/bin/dirname "${config}")"
+	_w="$(/usr/bin/find -H "${_d}" -maxdepth 2 ! -type l \( -user dovecot -o -user dovenull -o -group dovecot -perm -g+w -o -group dovenull -perm -g+w -o -perm -o+w \) -print 2>/dev/null | /usr/bin/sort -u)"
+	_s="$(/usr/bin/find -H "${_d}" -maxdepth 2 -type f \( -name dovecot-sql.conf.ext -o -name dovecot-ldap.conf.ext \) \( ! -user root -o -perm -g+r -o -perm -o+r \) -print 2>/dev/null)"
+	[ -z "${_w}" ] || warn "dovecot or dovenull can change the configuration of Dovecot, which only root is to change:" ${_w} "- make it root's: chown root:wheel" ${_w} "&& chmod go-w" ${_w}
+	[ -z "${_s}" ] || warn "the passwords of passdb and userdb can be read by others than root:" ${_s} "- make them root's alone: chown root:wheel" ${_s} "&& chmod 600" ${_s}
+}
+
 start_precmd()
-{	# Ensure runtime directory exists with correct permissions
+{
+	dovecot_owners
+	# Ensure runtime directory exists with correct permissions
 	/usr/bin/install -o root -g wheel -m 0755 -d ${base_dir}
 }
 

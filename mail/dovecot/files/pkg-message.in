@@ -46,4 +46,16 @@ If you are removing dovecot permanently, you should 'rm -rf /var/db/dovecot' to
 clear out any remaining data.
 EOM
 }
+{ type: upgrade
+  maximum_version: "2.3.21.1_26120707"
+  message: <<EOM
+dovecot-sql.conf.ext and dovecot-ldap.conf.ext, the passwords of passdb
+and userdb, are read by the auth process as root: root's alone, 600, as
+their example says (a start warns while others can read them, or dovecot
+or dovenull can change the configuration):
+
+chown root:wheel /usr/local/etc/dovecot/dovecot-sql.conf.ext
+chmod 600 /usr/local/etc/dovecot/dovecot-sql.conf.ext
+EOM
+}
 ]

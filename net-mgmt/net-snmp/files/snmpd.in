@@ -55,7 +55,25 @@ check_conffile()
 	if [ $? -ne 0 ]; then
 		warn "snmpd configuration file $conffile not readable by snmpd user"
 	fi
+	snmpd_owners "${conffile}"
 }
+
+# snmpd_owners: a warning when snmpd can change the configuration of snmpd (it reads it again at a reload, after its -u) (it
+# owns one of these files or directories, or its group or everyone can write
+# one), with the commands that make them root's, read by the group snmpd;
+# it changes no owner itself
+snmpd_owners()
+{
+	local _w _p _dd _ff
+	_w="$(/usr/bin/find -H "$1" -maxdepth 0 ! -type l \( -user snmpd -o -group snmpd -perm -g+w -o -perm -o+w \) -print 2>/dev/null | /usr/bin/sort -u)"
+	[ -n "${_w}" ] || return 0
+	_dd=""; _ff=""
+	for _p in ${_w}; do
+		if [ -d "${_p}" ]; then _dd="${_dd} ${_p}"; else _ff="${_ff} ${_p}"; fi
+	done
+	warn "snmpd can change the configuration of snmpd (it reads it again at a reload, after its -u), which only root is to change:${_dd}${_ff} - make it root's, read by the group snmpd: chown root:snmpd${_dd}${_ff}${_dd:+ && chmod 750${_dd}}${_ff:+ && chmod 640${_ff}}"
+}
+
 
 net_snmpd_precmd() {
 	local flag conffile snmpd_conffile_set readable

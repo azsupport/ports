@@ -34,3 +34,14 @@
  # if archiver specified log file will be compressed after closing.
  # you should specify extension, path to archiver and command line, %A will be
  # substituted with archive file name, %f - with original file name.
+@@ -176,8 +176,8 @@
+ 
+ 
+ #chroot /usr/local/jail
+-#setgid 65535
+-#setuid 65535
++setgid 548
++setuid 548
+ # now we no longer need root rights. We can chroot and setgid/setuid.
+ 
+ 
