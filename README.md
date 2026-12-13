@@ -1103,6 +1103,36 @@ pkg delete az
 `azbsd` (`/usr/local/azbsd`); `pkg delete az` then removes `/usr/local/az`, which
 nothing needs any more (pkg says so if something still does).
 
+### A server of the repository azsupport
+
+From 25.11.2026 to 13.12.2026 the repository, its package of libraries and its releases were
+named azsupport: `/usr/local/etc/pkg/repos/azsupport.conf` with `keys/azsupport.pub`, the package
+`azsupport` in `/usr/local/azsupport`, the releases `azsupport-fbsd15-amd64v3` and `-v2`
+(`-amd64-v3` and `-v2` before 07.12.2026); since, aZBSD, with azbsd in lower case for every
+technical name (aZ, 12.12.2026). The key is the same. A server of azsupport moves to azbsd so (its
+`azsupport.conf` with the url of the release, not of a snapshot):
+
+```sh
+fetch -o /usr/local/etc/pkg/keys/azbsd.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azbsd.pub
+sha256 /usr/local/etc/pkg/keys/azbsd.pub
+sed -e 's#^azsupport:#azbsd:#' -e 's#/azsupport-fbsd15-amd64-\{0,1\}\(v[0-9]\)#/azbsd-15-amd64\1#' -e 's#keys/azsupport\.pub#keys/azbsd.pub#' /usr/local/etc/pkg/repos/azsupport.conf > /usr/local/etc/pkg/repos/azbsd.conf
+rm /usr/local/etc/pkg/repos/azsupport.conf /usr/local/etc/pkg/keys/azsupport.pub
+pkg update -f -r azbsd
+pkg rquery -r azbsd %n | head -n 1
+pkg upgrade -r azbsd
+pkg delete azsupport
+```
+
+`sha256` gives `2620217e69f7bf680f4e78d51fd2135bb55dbd8709fa0b78cd217975a801c4e6`. `pkg update -f`
+leaves with 0 also when the signature does not verify ("Invalid signature, removing
+repository."): `pkg rquery` names a package only when the catalog is there. `pkg upgrade` takes
+each package of azsupport from azbsd, where its libraries are the packages `azbsd-<library>` in
+`/usr/local/azbsd` (below); the services keep the libraries of before until they restart.
+`pkg delete azsupport` then removes `/usr/local/azsupport`: `ldd` of the programs built on the
+server shows first what still needs it, and a server that builds PHP with `azsupport-ports.sh`
+of azsupport/php-src (`phpXY-static`) keeps `azsupport` until that script builds against
+`/usr/local/azbsd/static`.
+
 ### A server after the split of the libraries
 
 From the split (aZ, 26.11.2026: every library of azbsd a port of its own) the shared

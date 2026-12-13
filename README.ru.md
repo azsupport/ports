@@ -1044,6 +1044,34 @@ pkg delete az
 (`/usr/local/azbsd`); `pkg delete az` затем удаляет `/usr/local/az`, который больше ничему
 не нужен (pkg скажет, если он ещё чему-то нужен).
 
+### Сервер репозитория azsupport
+
+С 25.11.2026 по 13.12.2026 репозиторий, его пакет библиотек и его релизы назывались azsupport:
+`/usr/local/etc/pkg/repos/azsupport.conf` с `keys/azsupport.pub`, пакет `azsupport` в
+`/usr/local/azsupport`, релизы `azsupport-fbsd15-amd64v3` и `-v2` (`-amd64-v3` и `-v2` до
+07.12.2026); с тех пор — aZBSD, во всех технических именах строчными azbsd (aZ, 12.12.2026). Ключ
+тот же. Сервер azsupport переходит на azbsd так (в его `azsupport.conf` — url релиза, не снимка):
+
+```sh
+fetch -o /usr/local/etc/pkg/keys/azbsd.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azbsd.pub
+sha256 /usr/local/etc/pkg/keys/azbsd.pub
+sed -e 's#^azsupport:#azbsd:#' -e 's#/azsupport-fbsd15-amd64-\{0,1\}\(v[0-9]\)#/azbsd-15-amd64\1#' -e 's#keys/azsupport\.pub#keys/azbsd.pub#' /usr/local/etc/pkg/repos/azsupport.conf > /usr/local/etc/pkg/repos/azbsd.conf
+rm /usr/local/etc/pkg/repos/azsupport.conf /usr/local/etc/pkg/keys/azsupport.pub
+pkg update -f -r azbsd
+pkg rquery -r azbsd %n | head -n 1
+pkg upgrade -r azbsd
+pkg delete azsupport
+```
+
+`sha256` даёт `2620217e69f7bf680f4e78d51fd2135bb55dbd8709fa0b78cd217975a801c4e6`. `pkg update -f`
+выходит с 0 и тогда, когда подпись не сходится («Invalid signature, removing repository.»):
+`pkg rquery` называет пакет, только если каталог на месте. `pkg upgrade` берёт каждый пакет
+azsupport из azbsd, где его библиотеки — пакеты `azbsd-<библиотека>` в `/usr/local/azbsd` (ниже);
+службы до перезапуска работают на прежних библиотеках. `pkg delete azsupport` затем удаляет
+`/usr/local/azsupport`: что ещё его тянет, сначала покажет `ldd` программ, собранных на сервере, а
+сервер, который собирает PHP через `azsupport-ports.sh` форка azsupport/php-src (`phpXY-static`),
+оставляет `azsupport`, пока этот скрипт не собирает против `/usr/local/azbsd/static`.
+
 ### Сервер после разделения библиотек
 
 После разделения (aZ, 26.11.2026: каждая библиотека azbsd — свой порт) разделяемые
