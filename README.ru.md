@@ -1147,7 +1147,7 @@ pkg check -s -a
 Назад на снимок до разделения (имя ниже — пример: взять один из релизов):
 
 ```sh
-sed -i '' 's#/releases/download/azsupport-fbsd15-amd64-v3[^"]*"#/releases/download/azsupport-fbsd15-amd64-v3-20261118-0412"#' /usr/local/etc/pkg/repos/azbsd.conf
+sed -i '' -E 's#/releases/download/(azsupport-fbsd15-amd64-?|azbsd-15-amd64)v3[^"]*"#/releases/download/azsupport-fbsd15-amd64-v3-20261118-0412"#' /usr/local/etc/pkg/repos/azbsd.conf
 pkg delete -f -y `pkg query -g '%n' 'azbsd-*'`
 pkg update -f -r azbsd
 pkg upgrade -f -r azbsd
@@ -1169,7 +1169,7 @@ pkg upgrade -f -r azbsd
 они там, и более старые версии тоже:
 
 ```sh
-sed -i '' 's#/releases/download/azbsd-15-amd64-*v3[^"]*"#/releases/download/azsupport-fbsd15-amd64v3-2612050120"#' /usr/local/etc/pkg/repos/azbsd.conf
+sed -i '' -E 's#/releases/download/(azsupport-fbsd15-amd64-?|azbsd-15-amd64)v3[^"]*"#/releases/download/azbsd-15-amd64v3-2612050120"#' /usr/local/etc/pkg/repos/azbsd.conf
 pkg update -f -r azbsd
 pkg upgrade -f -r azbsd
 ```
@@ -1177,7 +1177,7 @@ pkg upgrade -f -r azbsd
 и обратно к релизу:
 
 ```sh
-sed -i '' 's#/releases/download/azbsd-15-amd64-*v3[^"]*"#/releases/download/azbsd-15-amd64v3"#' /usr/local/etc/pkg/repos/azbsd.conf
+sed -i '' -E 's#/releases/download/(azsupport-fbsd15-amd64-?|azbsd-15-amd64)v3[^"]*"#/releases/download/azbsd-15-amd64v3"#' /usr/local/etc/pkg/repos/azbsd.conf
 pkg update -f -r azbsd
 pkg upgrade -r azbsd
 ```

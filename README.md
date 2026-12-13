@@ -1207,7 +1207,7 @@ Back to a snapshot from before the split (the name below is an example: take one
 releases):
 
 ```sh
-sed -i '' 's#/releases/download/azsupport-fbsd15-amd64-v3[^"]*"#/releases/download/azsupport-fbsd15-amd64-v3-20261118-0412"#' /usr/local/etc/pkg/repos/azbsd.conf
+sed -i '' -E 's#/releases/download/(azsupport-fbsd15-amd64-?|azbsd-15-amd64)v3[^"]*"#/releases/download/azsupport-fbsd15-amd64-v3-20261118-0412"#' /usr/local/etc/pkg/repos/azbsd.conf
 pkg delete -f -y `pkg query -g '%n' 'azbsd-*'`
 pkg update -f -r azbsd
 pkg upgrade -f -r azbsd
@@ -1229,7 +1229,7 @@ goes back to a snapshot by its url (the name below is an example: take one of th
 taking the packages of azbsd as they are there, older versions too:
 
 ```sh
-sed -i '' 's#/releases/download/azbsd-15-amd64-*v3[^"]*"#/releases/download/azsupport-fbsd15-amd64v3-2612050120"#' /usr/local/etc/pkg/repos/azbsd.conf
+sed -i '' -E 's#/releases/download/(azsupport-fbsd15-amd64-?|azbsd-15-amd64)v3[^"]*"#/releases/download/azbsd-15-amd64v3-2612050120"#' /usr/local/etc/pkg/repos/azbsd.conf
 pkg update -f -r azbsd
 pkg upgrade -f -r azbsd
 ```
@@ -1237,7 +1237,7 @@ pkg upgrade -f -r azbsd
 and to the release again:
 
 ```sh
-sed -i '' 's#/releases/download/azbsd-15-amd64-*v3[^"]*"#/releases/download/azbsd-15-amd64v3"#' /usr/local/etc/pkg/repos/azbsd.conf
+sed -i '' -E 's#/releases/download/(azsupport-fbsd15-amd64-?|azbsd-15-amd64)v3[^"]*"#/releases/download/azbsd-15-amd64v3"#' /usr/local/etc/pkg/repos/azbsd.conf
 pkg update -f -r azbsd
 pkg upgrade -r azbsd
 ```
