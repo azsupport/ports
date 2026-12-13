@@ -235,6 +235,18 @@ BAZEL_ARGS+=	--thin_lto=True \
 		--copt=-O3 \
 		${CFLAGS:M-march=*:S/^/--copt=/} \
 		--//bazel/config:debug_symbols=False
+# PIE for mongod and mongos (aZ, 13.12.2026 04:55: «да конечно»; they were EXEC): the rules of
+# MongoDB give a program the features "-pic" and "pie", and only its own toolchains of Linux
+# and macOS have "pie" (-fPIE, -pie: bazel/mongo_src_rules.bzl, the cc toolchains in bazel/); the
+# toolchain of --config=local here has none, so nothing was PIC and nothing linked with -pie.
+# --force_pic of Bazel: the "pic" of every compile and -pie at the link of the programs where the
+# toolchain has the feature force_pic_flags; --copt=-fPIC for the sources of the programs too,
+# whose "-pic" leaves the -fPIC of that feature out, and --linkopt=-pie whatever the toolchain
+# (the driver of clang leaves -pie out of a link with -shared); tools/hardening-check.sh lists in
+# the log what lacks a protection after the install
+BAZEL_ARGS+=	--force_pic \
+		--copt=-fPIC \
+		--linkopt=-pie
 EXTRA_PATCHES=	${FILESDIR}/extrapatch-src_third__party_mozjs_extract_mozglue_misc_SIMD.cpp
 
 # the disk cache of Bazel between the runs of build.yml (tools/build.sh): the actions
@@ -293,6 +305,9 @@ do-install:
 	${INSTALL_MAN} ${WRKSRC}/debian/mongod.1 ${STAGEDIR}${PREFIX}/share/man/man1/
 	${INSTALL_MAN} ${WRKSRC}/debian/mongos.1 ${STAGEDIR}${PREFIX}/share/man/man1/
 	${INSTALL_MAN} ${WRKSRC}/debian/mongodb-parameters.5 ${STAGEDIR}${PREFIX}/share/man/man5/
+
+post-install:
+	@${SETENV} HARDENING_CHECK_WARN=yes ${SH} ${.CURDIR:H:H}/tools/hardening-check.sh ${STAGEDIR}${PREFIX}/bin
 
 do-test:
 	${SH} ${FILESDIR}/make.test.sh "${STAGEDIR}${PREFIX}/bin"

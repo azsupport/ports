@@ -24,10 +24,10 @@
 #   no MySQL, PostgreSQL, Redis, memcached, Tokyo Cabinet and Drizzle;
 # - libevent and SQLite the shared libraries of azbsd, with the run path
 #   /usr/local/azbsd/lib; Boost.Program_options (gearmand, gearadmin) and libuuid
-#   (libgearman, gearmand) the archives of the official devel/boost-libs and
-#   misc/libuuid, linked at build time (alone in a directory of the work; their
-#   symbols not exported), so that the packages take no package but azbsd and ours;
-#   no -fPIE -pie (the archive of boost-libs is not built for it), as the other
+#   (libgearman, gearmand) the archives of devel/boost-libs of this tree (PIC, for the
+#   PIE programs: aZ, 13.12.2026) and of the official misc/libuuid, linked at build time
+#   (alone in a directory of the work; their symbols not exported), so that the
+#   packages take no package but azbsd and ours; PIE, RELRO and BIND_NOW, as the other
 #   ports;
 # - backtrace(3) of the libexecinfo of the base system; alloca(3) of stdlib.h (no
 #   alloca.h on FreeBSD), as the official port had it;
@@ -75,15 +75,11 @@ CONFIGURE_ARGS=	--disable-dtrace \
 		--with-mysql=no \
 		--with-postgresql=no \
 		--with-sqlite3=${AZBSD_PREFIX}
-# no -fPIE -pie (the checks of AX_HARDEN_COMPILER_FLAGS, one flag a test), and none of
-# WITH_PIE of tools/make.conf.in either: a PIE gearadmin does not link with the archive
-# of boost-libs ("relocation R_X86_64_32 cannot be used against local symbol; recompile
-# with -fPIC", run 45702768445)
-PIE_UNSAFE=	the archive libboost_program_options.a of devel/boost-libs is not PIC
-CONFIGURE_ENV=	ax_cv_check_cflags__Werror__fPIE=no \
-		ax_cv_check_cflags__Werror__pie=no \
-		ax_cv_check_cxxflags__Werror__fPIE=no \
-		ax_cv_check_cxxflags__Werror__pie=no
+# PIE since 13.12.2026 (WITH_PIE of tools/make.conf.in and the -fPIE -pie of
+# AX_HARDEN_COMPILER_FLAGS): until then PIE_UNSAFE, as a PIE gearadmin did not link with the
+# archive of the official boost-libs ("relocation R_X86_64_32 cannot be used against local
+# symbol; recompile with -fPIC", run 45702768445); that of devel/boost-libs of this tree is
+# PIC. tools/hardening-check.sh after the install.
 
 # the work directory deps: the headers of Boost and of libuuid, libboost_program_options.a
 # and libuuid.a, nothing else of /usr/local (their symbols not exported by libgearman
@@ -150,6 +146,8 @@ post-install:
 	@${RM} -r ${STAGEDIR}${PREFIX}/include/libgearman ${STAGEDIR}${PREFIX}/include/libgearman-1.0
 	@${FIND} ${STAGEDIR}${PREFIX}/share/man/man1 ${STAGEDIR}${PREFIX}/share/man/man3 -type f -delete
 .endif
+	@d=""; for x in bin sbin lib; do if [ -d ${STAGEDIR}${PREFIX}/$$x ]; then d="$$d ${STAGEDIR}${PREFIX}/$$x"; fi; done; \
+	${SETENV} HARDENING_CHECK_WARN=yes ${SH} ${.CURDIR:H:H}/tools/hardening-check.sh $$d
 
 post-install-MANPAGES-off:
 	@${FIND} ${STAGEDIR}${PREFIX}/share/man -type f -delete

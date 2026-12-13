@@ -37,8 +37,8 @@
 #   the client of MariaDB (MySQL sources of indexer) of databases/mariadb1011-client,
 #   loaded the same way; OpenSSL of security/openssl of this tree, shared (HTTPS and SSL of the MySQL
 #   listener; upstream links the static one); Boost.Context and Boost.Filesystem the
-#   archives of the official devel/boost-libs, at build time, alone in a directory of the
-#   work (as devel/gearmand);
+#   archives of devel/boost-libs of this tree (PIC, for the PIE programs), at build time,
+#   alone in a directory of the work (as devel/gearmand);
 # - what azbsd has not, in the build only, static, from distfiles (cmake downloads nothing:
 #   FETCHCONTENT_SOURCE_DIR_*, GALERA_SOURCE_DIR, COLUMNAR_LOCATOR): RE2 2015-06-01
 #   patched by Manticore (aZ's recipe: WITH_RE2_FORCE_STATIC), libstemmer (Snowball 3.0.3
@@ -153,11 +153,17 @@ CMAKE_ARGS+=	${MC_COLUMNAR_ARGS}
 MAKE_ENV=	CMAKE_POLICY_VERSION_MINIMUM=3.5
 # ICU of azbsd (and the libraries of azbsd loaded at run time) by the run path of azbsd
 LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
-# No PIE (26.11.2026): with -pie the link of searchd and the others fails, the static
-# archives of boost of devel/boost-libs (boost::system, boost::context) are not PIC: "ld:
-# error: relocation R_X86_64_32 cannot be used against symbol boost::system::detail…"
-# (build-jail.yml 45811350382), as devel/gearmand (PIE_UNSAFE); the programs stay EXEC,
-# with BIND_NOW and RELRO; tools/hardening-check.sh lists them in the log
+# PIE (aZ, 13.12.2026; none from 26.11.2026 until then: the static archives of Boost of the
+# official devel/boost-libs, boost::system and boost::context, were not PIC, "ld: error:
+# relocation R_X86_64_32 cannot be used against symbol boost::system::detail…", build-jail.yml
+# 45811350382): those of devel/boost-libs of this tree are PIC. As devel/yajl, -fPIE -fPIC and
+# -pie (Mk/Features/pie.mk gives a cmake port -DCMAKE_POSITION_INDEPENDENT_CODE alone, and CMake
+# links a program with -pie only after check_pie_supported() under CMP0083), here and in the
+# environment of the dependencies built at configure time; the driver of clang leaves -pie out
+# of the links with -shared (the module of galera); tools/hardening-check.sh lists in the log
+# what lacks a protection
+CFLAGS+=	-fPIE -fPIC
+LDFLAGS+=	-pie
 
 USERS=		manticore
 GROUPS=		manticore
@@ -190,8 +196,8 @@ post-patch:
 	@${ECHO_CMD} ok > ${MC_DEPS}/re2/is_patched.txt
 
 # Boost: its headers and the two archives alone in ${WRKDIR}/deps (the include
-# directory of devel/boost-libs is /usr/local/include, with the official ICU of its
-# dependencies); the libraries of azbsd alone in ${WRKDIR}/azbsd (nothing else of
+# directory of devel/boost-libs is /usr/local/include, with what else is installed there);
+# the libraries of azbsd alone in ${WRKDIR}/azbsd (nothing else of
 # /usr/local/azbsd is seen), with the libcurl of ftp/curl
 pre-configure:
 	@${MKDIR} ${WRKDIR}/deps/include ${WRKDIR}/deps/lib ${WRKDIR}/azbsd/include ${WRKDIR}/azbsd/lib
