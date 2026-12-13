@@ -4,8 +4,9 @@
 # options: the eight tools (bsondump, mongodump, mongoexport, mongofiles, mongoimport,
 # mongorestore, mongostat, mongotop), TLS (the tag ssl: crypto/tls of Go, no OpenSSL),
 # no SASL (cyrus-sasl2: PLAIN/LDAP and Kerberos; SCRAM is in the driver), no docs;
-# Go of the level (GOAMD64 by the -march of the build), -trimpath, no symbols and no
-# DWARF (-s -w).
+# Go of lang/go127 of this tree with the flags of the ports (Mk/Uses/azgo.mk: GOAMD64 of
+# the level, the CFLAGS of the ports for its cgo, RELRO and BIND_NOW of its link; 12.12.2026),
+# -trimpath, no symbols and no DWARF (-s -w).
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	mongodb-tools
@@ -24,7 +25,7 @@ LICENSE_FILE=	${WRKSRC}/LICENSE.md
 ONLY_FOR_ARCHS=	amd64
 ONLY_FOR_ARCHS_REASON=	the x86-64 levels of azsupport/ports only
 
-USES=		compiler:c++14-lang go localbase
+USES=		azgo compiler:c++14-lang go localbase
 USE_GITHUB=	yes
 GH_ACCOUNT=	mongodb
 GH_PROJECT=	mongo-tools
@@ -44,7 +45,6 @@ GO_BUILDFLAGS=	-tags "ssl"
 # them "built-without-version-string" (the publish run 44391248725, 18.11.2026)
 GO_LDFLAGS=	-w -X main.VersionStr=${DISTVERSION} \
 		-X main.GitCommit=99fd6bc7140e31e0287a9b4ef7e03194d834c7f0
-GOAMD64=	${CFLAGS:M-march=x86-64-v[234]:S/-march=x86-64-//}
 
 # This should be TEST_ENV according to bsd.port.mk, but Uses/go.mk passes
 # MAKE_ENV instead of TEST_ENV in the do-test target.

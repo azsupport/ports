@@ -10,9 +10,13 @@
 #   (ours): the patch of Fedora takes the default "enabled" of the option for an
 #   opt-in, so without this one gh would still send it where nobody chose it.
 # Turning it on: gh config set telemetry enabled, or GH_TELEMETRY=1.
+# Built by the go of lang/go127 of this tree with the flags of the ports (Mk/Uses/azgo.mk,
+# AZBSD_USES: GOAMD64 of the level, the CFLAGS of the ports for its cgo, RELRO and
+# BIND_NOW of its link; aZ, 12.12.2026 09:34).
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZBSD_OFFICIAL=	devel/gh
+AZBSD_USES=	azgo
 EXTRA_PATCHES=	${.CURDIR}/files/extra-patch-telemetry-opt-in:-p1 \
 		${.CURDIR}/files/extra-patch-telemetry-config-default:-p1
 
