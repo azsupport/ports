@@ -42,8 +42,8 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	yt-dlp
-AZBSD_UPSTREAM_VERSION=	2026.12.06
-PORTVERSION=	261206
+AZBSD_UPSTREAM_VERSION=	2026.12.12
+PORTVERSION=	261212
 PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	www
 MASTER_SITES=	https://github.com/${PORTNAME}/${PORTNAME}/releases/download/${AZBSD_UPSTREAM_VERSION}/
