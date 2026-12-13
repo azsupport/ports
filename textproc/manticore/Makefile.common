@@ -37,8 +37,10 @@
 #   the client of MariaDB (MySQL sources of indexer) of databases/mariadb1011-client,
 #   loaded the same way; OpenSSL of security/openssl of this tree, shared (HTTPS and SSL of the MySQL
 #   listener; upstream links the static one); Boost.Context and Boost.Filesystem the
-#   archives of devel/boost-libs of this tree (PIC, for the PIE programs), at build time,
-#   alone in a directory of the work (as devel/gearmand);
+#   shared libraries of devel/boost-libs of this tree, LIB_DEPENDS (aZ, 13.12.2026 11:37:
+#   the ports of this tree link the shared libraries of each other; the archives only
+#   while Boost was the official package), alone in a directory of the work (as
+#   devel/gearmand);
 # - what azbsd has not, in the build only, static, from distfiles (cmake downloads nothing:
 #   FETCHCONTENT_SOURCE_DIR_*, GALERA_SOURCE_DIR, COLUMNAR_LOCATOR): RE2 2015-06-01
 #   patched by Manticore (aZ's recipe: WITH_RE2_FORCE_STATIC), libstemmer (Snowball 3.0.3
@@ -85,12 +87,13 @@ WWW=		https://manticoresearch.com/ \
 LICENSE=	GPLv3+
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
-BUILD_DEPENDS=	${LOCALBASE}/lib/libboost_context.a:devel/boost-libs \
-		bison:devel/bison \
+BUILD_DEPENDS=	bison:devel/bison \
 		${AZBSD_PREFIX}/lib/libexpat.so:azbsd/expat \
 		${AZBSD_PREFIX}/lib/libicuuc.so:azbsd/icu \
 		${AZBSD_PREFIX}/lib/libxxhash.so:azbsd/xxhash
-LIB_DEPENDS=	libcurl.so:ftp/curl \
+LIB_DEPENDS=	libboost_context.so:devel/boost-libs \
+		libboost_filesystem.so:devel/boost-libs \
+		libcurl.so:ftp/curl \
 		libzstd.so:archivers/zstd
 RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libexpat.so:azbsd/expat \
 		${AZBSD_PREFIX}/lib/libicuuc.so:azbsd/icu
@@ -156,7 +159,7 @@ LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
 # PIE (aZ, 13.12.2026; none from 26.11.2026 until then: the static archives of Boost of the
 # official devel/boost-libs, boost::system and boost::context, were not PIC, "ld: error:
 # relocation R_X86_64_32 cannot be used against symbol boost::system::detail…", build-jail.yml
-# 45811350382): those of devel/boost-libs of this tree are PIC. As devel/yajl, -fPIE -fPIC and
+# 45811350382): the shared libraries of devel/boost-libs of this tree now. As devel/yajl, -fPIE -fPIC and
 # -pie (Mk/Features/pie.mk gives a cmake port -DCMAKE_POSITION_INDEPENDENT_CODE alone, and CMake
 # links a program with -pie only after check_pie_supported() under CMP0083), here and in the
 # environment of the dependencies built at configure time; the driver of clang leaves -pie out
@@ -184,25 +187,32 @@ PORTDOCS=	*
 # without a word in 14 (RE2 left unpatched) and fatally in 31), is_patched.txt marking
 # it done; the version of the release in src/sphinxversion.h.in (the source has
 # "0.0.0", which upstream changes when it packs a release: searchd --version said
-# "Manticore 0.0.0 b83863e29c@251129")
+# "Manticore 0.0.0 b83863e29c@251129"); the shared libraries of Boost (LIB_DEPENDS):
+# src/CMakeLists.txt sets Boost_USE_STATIC_LIBS ON, a variable of its own over one of the
+# command line, so FindBoost would look for the archives alone
 post-patch:
 	@${REINPLACE_CMD} -e 's|^#define VERNUMBERS "0\.0\.0"$$|#define VERNUMBERS "${DISTVERSION}"|' \
 		${WRKSRC}/src/sphinxversion.h.in
 	@${GREP} -q '^#define VERNUMBERS "${DISTVERSION}"$$' ${WRKSRC}/src/sphinxversion.h.in || \
 		{ ${ECHO_MSG} "src/sphinxversion.h.in: no VERNUMBERS ${DISTVERSION}"; ${FALSE}; }
+	@${REINPLACE_CMD} -e 's|^set ( Boost_USE_STATIC_LIBS ON )$$|set ( Boost_USE_STATIC_LIBS OFF )|' \
+		${WRKSRC}/src/CMakeLists.txt
+	@${GREP} -q '^set ( Boost_USE_STATIC_LIBS OFF )$$' ${WRKSRC}/src/CMakeLists.txt || \
+		{ ${ECHO_MSG} "src/CMakeLists.txt: no Boost_USE_STATIC_LIBS OFF"; ${FALSE}; }
 	@${CP} ${FILESDIR}/galera-local.cmake.in ${WRKSRC}/cmake/
 	@${PATCH} -s -d ${MC_DEPS}/re2 -p1 < ${WRKSRC}/libre2/libre2.patch
 	@${CP} ${WRKSRC}/libre2/CMakeLists.txt ${MC_DEPS}/re2/CMakeLists.txt
 	@${ECHO_CMD} ok > ${MC_DEPS}/re2/is_patched.txt
 
-# Boost: its headers and the two archives alone in ${WRKDIR}/deps (the include
-# directory of devel/boost-libs is /usr/local/include, with what else is installed there);
+# Boost: its headers and its two shared libraries alone in ${WRKDIR}/deps (the include
+# directory of devel/boost-libs is /usr/local/include, with what else is installed there;
+# FindBoost takes what it finds there by its path);
 # the libraries of azbsd alone in ${WRKDIR}/azbsd (nothing else of
 # /usr/local/azbsd is seen), with the libcurl of ftp/curl
 pre-configure:
 	@${MKDIR} ${WRKDIR}/deps/include ${WRKDIR}/deps/lib ${WRKDIR}/azbsd/include ${WRKDIR}/azbsd/lib
 	@${LN} -sf ${LOCALBASE}/include/boost ${WRKDIR}/deps/include/boost
-	@${LN} -sf ${LOCALBASE}/lib/libboost_context.a ${LOCALBASE}/lib/libboost_filesystem.a \
+	@${LN} -sf ${LOCALBASE}/lib/libboost_context.so ${LOCALBASE}/lib/libboost_filesystem.so \
 		${WRKDIR}/deps/lib/
 .for i in unicode expat.h expat_external.h expat_config.h xxhash.h xxh3.h
 	@if [ -e ${AZBSD_PREFIX}/include/${i} ]; then ${LN} -sf ${AZBSD_PREFIX}/include/${i} ${WRKDIR}/azbsd/include/${i}; fi

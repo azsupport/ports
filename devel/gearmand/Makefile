@@ -23,12 +23,13 @@
 # - the persistent queue of aZ: SQLite (libsqlite3 of azbsd), on in the rc.d script;
 #   no MySQL, PostgreSQL, Redis, memcached, Tokyo Cabinet and Drizzle;
 # - libevent and SQLite the shared libraries of azbsd, with the run path
-#   /usr/local/azbsd/lib; Boost.Program_options (gearmand, gearadmin) and libuuid
-#   (libgearman, gearmand) the archives of devel/boost-libs of this tree (PIC, for the
-#   PIE programs: aZ, 13.12.2026) and of the official misc/libuuid, linked at build time
-#   (alone in a directory of the work; their symbols not exported), so that the
-#   packages take no package but azbsd and ours; PIE, RELRO and BIND_NOW, as the other
-#   ports;
+#   /usr/local/azbsd/lib; Boost.Program_options (gearmand, gearadmin) the shared library
+#   of devel/boost-libs of this tree, LIB_DEPENDS (aZ, 13.12.2026 11:37: the ports of this
+#   tree link the shared libraries of each other; the archives only while Boost was the
+#   official package); libuuid (libgearman, gearmand) the archive of the official
+#   misc/libuuid, linked at build time by its path (alone in a directory of the work;
+#   its symbols not exported), so that the packages take no official package; PIE,
+#   RELRO and BIND_NOW, as the other ports;
 # - backtrace(3) of the libexecinfo of the base system; alloca(3) of stdlib.h (no
 #   alloca.h on FreeBSD), as the official port had it;
 # - not built: the tests, examples, benchmarks and the programs of the docs
@@ -52,11 +53,11 @@ WWW=		https://gearman.org/ \
 LICENSE=	BSD3CLAUSE
 LICENSE_FILE=	${WRKSRC}/COPYING
 
-BUILD_DEPENDS=	${LOCALBASE}/lib/libboost_program_options.a:devel/boost-libs \
-		${LOCALBASE}/lib/libuuid.a:misc/libuuid \
+BUILD_DEPENDS=	${LOCALBASE}/lib/libuuid.a:misc/libuuid \
 		gperf:devel/gperf \
 		${AZBSD_PREFIX}/lib/libevent.so:azbsd/libevent \
 		${AZBSD_PREFIX}/lib/libsqlite3.so:azbsd/sqlite3
+LIB_DEPENDS=	libboost_program_options.so:devel/boost-libs
 
 USES=		autoreconf compiler:c++14-lang gmake libtool pathfix pkgconfig ssl
 
@@ -78,16 +79,16 @@ CONFIGURE_ARGS=	--disable-dtrace \
 # PIE since 13.12.2026 (WITH_PIE of tools/make.conf.in and the -fPIE -pie of
 # AX_HARDEN_COMPILER_FLAGS): until then PIE_UNSAFE, as a PIE gearadmin did not link with the
 # archive of the official boost-libs ("relocation R_X86_64_32 cannot be used against local
-# symbol; recompile with -fPIC", run 45702768445); that of devel/boost-libs of this tree is
-# PIC. tools/hardening-check.sh after the install.
+# symbol; recompile with -fPIC", run 45702768445); the shared library of devel/boost-libs
+# of this tree now. tools/hardening-check.sh after the install.
 
-# the work directory deps: the headers of Boost and of libuuid, libboost_program_options.a
-# and libuuid.a, nothing else of /usr/local (their symbols not exported by libgearman
-# and gearmand: --exclude-libs); libevent and SQLite of azbsd (-levent of AX_LIBEVENT
-# through CPPFLAGS and LDFLAGS)
+# the work directory deps: the headers of Boost and of libuuid, libboost_program_options.so
+# (of devel/boost-libs) and libuuid.a, nothing else of /usr/local (the symbols of libuuid
+# not exported by libgearman and gearmand: --exclude-libs); libevent and SQLite of azbsd
+# (-levent of AX_LIBEVENT through CPPFLAGS and LDFLAGS)
 CPPFLAGS+=	-I${WRKDIR}/deps/include -I${AZBSD_PREFIX}/include
 LDFLAGS+=	-L${WRKDIR}/deps/lib -L${AZBSD_PREFIX}/lib -Wl,-rpath,${AZBSD_PREFIX}/lib \
-		-Wl,--exclude-libs,libboost_program_options.a:libuuid.a
+		-Wl,--exclude-libs,libuuid.a
 LIBS+=		-lexecinfo
 
 # not the programs of the tests, examples, benchmarks and docs
@@ -132,11 +133,25 @@ post-patch:
 pre-configure:
 	@${MKDIR} ${WRKDIR}/deps/include ${WRKDIR}/deps/lib
 	@${LN} -sf ${LOCALBASE}/include/boost ${LOCALBASE}/include/uuid ${WRKDIR}/deps/include/
-	@${LN} -sf ${LOCALBASE}/lib/libboost_program_options.a ${LOCALBASE}/lib/libuuid.a \
+	@${LN} -sf ${LOCALBASE}/lib/libboost_program_options.so ${LOCALBASE}/lib/libuuid.a \
 		${WRKDIR}/deps/lib/
 
+# libuuid.a by its path in the link lines: configure gives -luuid, and with --with-openssl
+# the -L of OPENSSL_LDFLAGS (${OPENSSLBASE}/lib: the OpenSSL of security/openssl since the ports
+# take it; /usr/lib before) comes in the link lines of libgearman and gearadmin before the -L
+# of ${WRKDIR}/deps/lib, where the linker would take the shared library of the official
+# misc/libuuid, as it took that of Boost (build-jail.yml 49093775811: libgearman needed
+# libboost_program_options.so.1.92.0 with no dependency on its package, and pkg add of it
+# for php56-gearman and php74-gearman stopped)
+post-configure:
+	@${REINPLACE_CMD} -e 's|-luuid$$|${WRKDIR}/deps/lib/libuuid.a|' \
+		-e 's|-luuid |${WRKDIR}/deps/lib/libuuid.a |g' ${WRKSRC}/Makefile
+	@if ${GREP} -n -E -e '-luuid( |$$)' ${WRKSRC}/Makefile; then \
+		${ECHO_MSG} "===> -luuid left in ${WRKSRC}/Makefile"; ${FALSE}; fi
+
 # each package its part of what make install put there (pkg-plist; libgearman has
-# one of its own)
+# one of its own); of Boost its files need Boost.Program_options only (LIB_DEPENDS), and no
+# shared libuuid
 post-install:
 .if ${PORTNAME} == "libgearman"
 	@${RM} ${STAGEDIR}${PREFIX}/sbin/gearmand ${STAGEDIR}${PREFIX}/share/man/man8/gearmand.8
@@ -146,6 +161,11 @@ post-install:
 	@${RM} -r ${STAGEDIR}${PREFIX}/include/libgearman ${STAGEDIR}${PREFIX}/include/libgearman-1.0
 	@${FIND} ${STAGEDIR}${PREFIX}/share/man/man1 ${STAGEDIR}${PREFIX}/share/man/man3 -type f -delete
 .endif
+	@if ${FIND} ${STAGEDIR}${PREFIX}/bin ${STAGEDIR}${PREFIX}/sbin ${STAGEDIR}${PREFIX}/lib -type f 2> /dev/null | \
+		${XARGS} readelf -d 2> /dev/null | ${GREP} -E 'NEEDED.*\[lib(boost_|uuid\.)' | \
+		${GREP} -v 'libboost_program_options\.so'; then \
+		${ECHO_MSG} "===> a file of the stage needs a shared library of Boost not in LIB_DEPENDS, or libuuid"; \
+		${FALSE}; fi
 	@d=""; for x in bin sbin lib; do if [ -d ${STAGEDIR}${PREFIX}/$$x ]; then d="$$d ${STAGEDIR}${PREFIX}/$$x"; fi; done; \
 	${SETENV} HARDENING_CHECK_WARN=yes ${SH} ${.CURDIR:H:H}/tools/hardening-check.sh $$d
 
