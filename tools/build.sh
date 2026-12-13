@@ -70,6 +70,17 @@
 #                    the summary); the repository gets what was built
 #   AZBSD_CONFIGURE_CHECK  1: the configure check of the PHP ports the run configures
 #                    (tools/configure-check.sh; results/configure-check.txt)
+#   AZBSD_TAKE_FROM     the repositories of the checks of other branches on this machine,
+#                    of the level of the run (<...>/<branch>/<level>, separated by spaces;
+#                    build-jail.yml: those of every other branch for a run of main, those of
+#                    the branches of its input drafts for a branch): a port to be built takes
+#                    its package of the same origin and azbsd_hash from there instead
+#                    (take_check: a newer build than that of the repository, which passes
+#                    what a package built now passes; results/taken.txt). Not with --force,
+#                    never a library port nor azbsd/azbsd; AZBSD_PLAN and AZBSD_DRYRUN only say it
+#   AZBSD_RUN           "<branch> <run> <attempt>" (build-jail.yml, a branch): the packages
+#                    the run puts into the repository, each with it in .az-runs there, by
+#                    which a run that takes one of them says the run that built it
 #   AZBSD_CFLAGS, AZBSD_GCC_SO, AZBSD_CC_BASE, AZBSD_GCC_BIN, MAKE_CONF  given to the builds (the scripts of
 #                    tools/ read them); a build sees no other variable of the caller
 #   MAKE_JOBS_NUMBER given to the builds too: the make -j of each port (bsd.port.mk;
@@ -155,6 +166,19 @@
 # - a port whose origin has a package with the same azbsd_hash in the repository is not
 #   built again (an incremental build) unless --force; a port that fails stops those
 #   that need it (skipped, with the reason);
+# - with AZBSD_TAKE_FROM (aZ, 12.12.2026 19:43: a publish takes what the checks of the
+#   branches built): a port with no such package in the repository takes the package of its
+#   origin and azbsd_hash that a check of another branch built on this machine (the
+#   level is in the base of the hash), into the place of the old one of the repository, the
+#   newest such build first, when it is a newer build than that one (pkg upgrades only to a
+#   newer version) and passes what make_port asks of a package built now (the Kerberos of
+#   the base, tools/debug-check.sh, tools/cc-path-check.sh) and was built with the library
+#   ports and azbsd/azbsd of the run (the versions of its dependencies on them); the library
+#   ports and azbsd/azbsd themselves are built here, as the ABI check of the packages kept
+#   is against the library ports (lib_abi). Its line of the summary says
+#   "taken from the check of <branch> (run <run>)" (.az-runs of that repository, AZBSD_RUN),
+#   results/taken.txt lists them ("<origin> <file> <branch> <run> <attempt> <directory>",
+#   "-" for a run not recorded);
 # - a port of a kernel module (USES=kmod) builds against the sources of the kernel in
 #   /usr/src, as do the ports of AZBSD_KERNEL_SOURCES (below: VirtualBox): when one is to
 #   be built and the machine has none, gitup of the branch
@@ -1795,6 +1819,18 @@ for og in $(awk '{ print $2 }' "$q/repo-all" | LC_ALL=C sort -u); do
     h="$(pkg_hash "$repo/$best")"
     echo "$bn $og ${h:--} $best" >> "$q/repo-had"
 done
+# the repositories of the checks a port to be built takes its package from (AZBSD_TAKE_FROM,
+# take_check): said once; the real path of the repository, which is never one of them
+repor="$(cd "$repo" && pwd -P)"
+if [ -n "${AZBSD_TAKE_FROM:-}" ]; then
+    _tl=""
+    for _td in $AZBSD_TAKE_FROM; do
+        [ -d "$_td" ] || continue
+        _tb="${_td%/*}"
+        _tl="$_tl ${_tb##*/} ($(npkg "$_td"))"
+    done
+    say "the checks of other branches on this machine (AZBSD_TAKE_FROM), a port to be built takes its package of the same azbsd_hash from there:${_tl:- none there}"
+fi
 
 # AZBSD_PREFIX (every port has it of Mk/bsd.overlay.mk)
 apre="$(sed -n 22p "$q/info/$(key "$(head -n 1 "$q/queue.txt")")" 2> /dev/null)"
@@ -2219,6 +2255,103 @@ ksrc_get() {
     return 0
 }
 
+# take_ok <package file>: what make_port asks of a package built now (no library of the
+# Kerberos of the base: krb_needs; tools/debug-check.sh; tools/cc-path-check.sh, into
+# $q/take-debug and $q/take-ccp), and built with the library ports and azbsd/azbsd of this
+# run: each dependency of the package on one of them ($q/libres) is of the version of the
+# package of that port in this run (kept, built now or taken: $q/file/<key>; that of a library
+# port the one the ABI check of the repository is made against, lib_abi). A shared library of
+# a library port it needs that none of its dependencies to run brings: lib_cover_check, on
+# its line of the summary as on that of a package built now. 1, said, when it fails
+take_ok() {
+    if _okk="$(krb_needs "$1")"; then echo "it needs the Kerberos of the base ($_okk)"; return 1; fi
+    : > "$q/take-debug"; : > "$q/take-ccp"
+    if [ -f "$top/tools/debug-check.sh" ] && ! sh "$top/tools/debug-check.sh" "$1" > "$q/take-debug" 2>&1; then
+        echo "tools/debug-check.sh: $(grep -v '^OK ' "$q/take-debug" | head -n 1 | cut -c1-160)"; return 1
+    fi
+    if [ -f "$top/tools/cc-path-check.sh" ] && ! TMPDIR="$work" sh "$top/tools/cc-path-check.sh" "$1" > "$q/take-ccp" 2>&1; then
+        echo "tools/cc-path-check.sh: $(grep -v -E '^(OK|SKIP) ' "$q/take-ccp" | head -n 1 | cut -c1-160)"; return 1
+    fi
+    pkg query -F "$1" '%do %dn %dv' 2> /dev/null > "$q/take-deps"
+    while read -r _odo _odn _odv; do
+        _odk="$(key "${_odo%%@*}")"
+        grep -qxF "${_odo%%@*}=$_odk" "$q/libres" 2> /dev/null || continue
+        _oka="$(cat "$q/file/$_odk" 2> /dev/null)"
+        _okv=""
+        [ -n "$_oka" ] && [ -f "$_oka" ] && _okv="$(pkg query -F "$_oka" '%v' 2> /dev/null)"
+        if [ "$_odv" != "$_okv" ]; then echo "built with $_odn $_odv, this run has ${_okv:-none}"; return 1; fi
+    done < "$q/take-deps"
+    return 0
+}
+
+# take_check <origin>: a port to be built (pre_port: no package of its azbsd_hash in the
+# repository, or one that failed the ABI check) whose package of that origin, name and
+# azbsd_hash a check of another branch built on this machine (AZBSD_TAKE_FROM; see the
+# head; a file the repository has by its name is no build of a check): the newest such build
+# that is newer than the package of the repository (pkg upgrades only to a newer version)
+# and passes take_ok goes into the repository (a copy, then the name: never a package cut
+# short there) in the place of that package. Its run: the last line of the file in .az-runs
+# of its repository ($q/runs-taken: AZBSD_RUN). AZBSD_PLAN and AZBSD_DRYRUN only say
+# it. 0: taken, its line of the summary and of results/taken.txt; 1: not, tk_why says why
+# when a check has a package of its azbsd_hash (k, pn, h, hs and had of pre_port). Never a
+# library port nor azbsd/azbsd ($q/libres): the ABI check of the packages kept is against
+# the library ports built in this run (lib_abi), as it was against azbsd before the split
+take_check() {
+    tk_why=""
+    [ -n "${AZBSD_TAKE_FROM:-}" ] && [ "$force" = 0 ] || return 1
+    grep -qxF "$1=$k" "$q/libres" 2> /dev/null && return 1
+    _tn="${pn%-*}"
+    for _td in $AZBSD_TAKE_FROM; do
+        [ -d "$_td" ] && [ "$(cd "$_td" && pwd -P)" != "$repor" ] || continue
+        _tb="${_td%/*}"; _tb="${_tb##*/}"
+        for _tf in "$_td/$_tn"-*.pkg; do
+            [ -f "$_tf" ] && [ ! -e "$repo/${_tf##*/}" ] || continue
+            [ "$(pkg query -F "$_tf" '%o %n' 2> /dev/null)" = "$1 $_tn" ] || continue
+            [ "$(pkg_hash "$_tf")" = "$h" ] || continue
+            _tv="$(pkg query -F "$_tf" '%v' 2> /dev/null)"
+            echo "$(build_stamp "$_tv") $_tv $_tf $_tb"
+        done
+    done < /dev/null | LC_ALL=C sort -r > "$q/take-$k"
+    [ -s "$q/take-$k" ] || return 1
+    if [ "$plan" = 1 ] || [ "$dryrun" = 1 ]; then
+        read -r _ts _tv _tf _tb < "$q/take-$k"
+        tk_why="the check of $_tb has ${_tf##*/} of this azbsd_hash: a build takes it when it is newer than that of the repository and passes the checks of a package built now"
+        return 1
+    fi
+    _thv=""
+    [ -n "$had" ] && _thv="$(pkg query -F "$repo/${had#* }" '%v' 2> /dev/null)"
+    while read -r _ts _tv _tf _tb <&3; do
+        _tt="${_tf##*/}"
+        if [ -n "$_thv" ] && [ "$(newer_build "$_tv" "$_thv")" != ">" ]; then
+            tk_why="${tk_why:+$tk_why; }$_tt of the check of $_tb: no newer build than ${had#* } of the repository"
+            continue
+        fi
+        if ! _tw="$(take_ok "$_tf" < /dev/null)"; then
+            tk_why="${tk_why:+$tk_why; }$_tt of the check of $_tb: $_tw"
+            continue
+        fi
+        if ! { cp -p "$_tf" "$repo/.$_tt.part" && mv -f "$repo/.$_tt.part" "$repo/$_tt"; }; then
+            rm -f "$repo/.$_tt.part"
+            tk_why="${tk_why:+$tk_why; }$_tt of the check of $_tb: no copy of it into $repo"
+            continue
+        fi
+        [ -n "$had" ] && [ "${had#* }" != "$_tt" ] && rm -f "$repo/${had#* }"
+        echo "$repo/$_tt" > "$q/file/$k"
+        _tr="$(awk -v f="$_tt" '$1 == f && NF >= 4 { l = $1 " " $2 " " $3 " " $4 } END { print l }' "${_tf%/*}/.az-runs" 2> /dev/null)"
+        [ -n "$_tr" ] || _tr="$_tt $_tb - -"
+        echo "$_tr" >> "$q/runs-taken"
+        _tb="$(printf '%s\n' "$_tr" | awk '{ print $2 }')"
+        _trn="$(printf '%s\n' "$_tr" | awk -v s="$_ts" '$3 == "-" { print "run not recorded; the stamp of its build " (s == "" ? "none" : s); next }
+            { print "run " $3 ($4 > 1 ? ", attempt " $4 : "") }')"
+        echo "$1 $_tr ${_tf%/*}" >> "$res/taken.txt"
+        cat "$q/take-debug" >> "$res/debug-check.txt"
+        cat "$q/take-ccp" >> "$res/cc-path-check.txt"
+        record "$1" repo "$_tt: in the repository already with the same azbsd_hash $hs, taken from the check of $_tb ($_trn)$(lib_cover_check "$1" "$repo/$_tt")"
+        return 0
+    done 3< "$q/take-$k"
+    return 1
+}
+
 # libraries of azbsd checked against its hash and its dependencies to run (lib_cover_check)
 pre_port() {
     k="$(key "$1")"
@@ -2281,6 +2414,10 @@ pre_port() {
     elif [ "${had%% *}" = - ]; then why="${had#* } in the repository has no azbsd_hash"
     else why="azbsd_hash $hs, not $(printf '%s' "${had%% *}" | cut -c1-12) of ${had#* } in the repository"
     fi
+    # its package of that azbsd_hash built by the check of another branch on this machine
+    # (AZBSD_TAKE_FROM): into the repository instead of a build, or why not
+    take_check "$1" && return 1
+    [ -n "$tk_why" ] && why="$why; $tk_why"
     # AZBSD_PLAN: only the library ports, azbsd/azbsd and the ports they need are built;
     # the libraries of azbsd the package of the repository links checked against the new
     # hash (the same build)
@@ -3340,6 +3477,21 @@ done < "$q/rp-away"
 if [ -s "$q/rp-away" ]; then
     echo "dependencies: $(grep -c . "$q/rp-away") packages of the repository away, their dependencies of this tree (or of neither tree) not in it: $(awk '{ print $1 }' "$q/rp-away" | head -n 12 | tr '\n' ' ')$( [ "$(grep -c . "$q/rp-away")" -gt 12 ] && echo '...')" >> "$sum"
 fi
+# the runs that built the packages of the repository of a check (AZBSD_RUN; see the head):
+# .az-runs there, "<file> <branch> <run> <attempt>" a line, for the packages built now and
+# those taken (the run that built them, take_check); the lines of the files no longer
+# there go (after the last package that goes away above). ls and the globs of the packages
+# do not see it, nor does pkg repo (no .pkg)
+if [ -n "${AZBSD_RUN:-}" ]; then
+    for f in $(cat "$q/made"); do
+        t="$(printf '%s' "${f##*/}" | tr ',' '.')"
+        [ -f "$repo/$t" ] && echo "$t $AZBSD_RUN"
+    done > "$q/runs-made"
+    cat "$repo/.az-runs" "$q/runs-taken" "$q/runs-made" 2> /dev/null |
+        awk 'NF >= 4 { l[$1] = $1 " " $2 " " $3 " " $4 } END { for (f in l) print l[f] }' |
+        while read -r f rest; do [ -f "$repo/$f" ] && echo "$f $rest"; done | LC_ALL=C sort > "$repo/.az-runs.new" &&
+        mv -f "$repo/.az-runs.new" "$repo/.az-runs"
+fi
 # no manual pages, docs or info pages in a package (aZ, 20.11.2026): every package of the
 # repository, built now or kept (tools/docs-check.sh); results/docs-check.txt, of which
 # build.yml makes "docs: OK|FAIL" of the checks (a FAIL keeps the run from being published)
@@ -3422,6 +3574,8 @@ uncov="$(cd "$q/uncov" && ls | sed 's/_/\//' | tr '\n' ' ' | sed 's/ $//')"
 # the files of packages built now that name the compilers of the build (make_port): a line each
 ccpath="$(cd "$q/ccpath" && ls | sed 's/_/\//' | tr '\n' ' ' | sed 's/ $//')"
 [ -z "$ccpath" ] || cat "$q"/ccpath/* | sed 's/^FAIL /compiler path: /' >> "$sum"
+# the packages taken from the checks of other branches (take_check), counted among those kept
+[ -s "$res/taken.txt" ] && echo "taken:    $(grep -c . "$res/taken.txt") of the packages kept, from the checks of other branches on this machine instead of built (AZBSD_TAKE_FROM; results/taken.txt):$(awk '{ printf "%s%s (%s)", (n++ ? ", " : " "), $1, $3 }' "$res/taken.txt")" >> "$sum"
 echo "built:    $nok, kept from the repository: $nkept$( [ "$plan" = 1 ] && echo ", to be built (AZBSD_PLAN): $nplan")${failed:+, failed:$failed}${skipped:+, not built:$skipped}" >> "$sum"
 if [ -z "$failed" ] && [ -z "$skipped" ] && [ "$repo_ok" = 1 ] && [ -z "$uncov" ] && [ -z "$ccpath" ] && [ -z "$shfail" ]; then
     echo "result:   OK" >> "$sum"
