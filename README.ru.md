@@ -927,9 +927,12 @@ pkg update -r azbsd
 переходит на новое имя так (url релиза; закреплённый на снимке остаётся на нём):
 
 ```sh
-sed -i '' 's#/releases/download/azbsd-15-amd64-\(v[0-9]\)"#/releases/download/azbsd-15-amd64\1"#' /usr/local/etc/pkg/repos/azbsd.conf
+sed -i '' -E 's#/releases/download/(azsupport|az)-fbsd15-amd64-?(v[0-9])"#/releases/download/azbsd-15-amd64\2"#' /usr/local/etc/pkg/repos/azbsd.conf
 pkg update -f -r azbsd
 ```
+
+Этот sed читает `azbsd.conf`; сервер, у которого пока `azsupport.conf` или `az.conf`, берёт новое имя
+из sed своего раздела ниже.
 
 В тот же день версии-даты получили год двумя цифрами (`azbsd` 20261108 — это 261108, `procmail`
 3.24.20260812 — 3.24.260812, `yt-dlp` 2026.11.23 — 261123, остальные — в таблице портов): pkg видит их
@@ -1056,21 +1059,30 @@ pkg delete az
 fetch -o /usr/local/etc/pkg/keys/azbsd.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azbsd.pub
 sha256 /usr/local/etc/pkg/keys/azbsd.pub
 sed -e 's#^azsupport:#azbsd:#' -e 's#/azsupport-fbsd15-amd64-\{0,1\}\(v[0-9]\)#/azbsd-15-amd64\1#' -e 's#keys/azsupport\.pub#keys/azbsd.pub#' /usr/local/etc/pkg/repos/azsupport.conf > /usr/local/etc/pkg/repos/azbsd.conf
-rm /usr/local/etc/pkg/repos/azsupport.conf /usr/local/etc/pkg/keys/azsupport.pub
+sed -i '' 's/enabled[[:space:]]*:[[:space:]]*yes/enabled: no/' /usr/local/etc/pkg/repos/azsupport.conf
 pkg update -f -r azbsd
 pkg rquery -r azbsd %n | head -n 1
+pkg upgrade -r azbsd pkg
 pkg upgrade -r azbsd
-pkg delete azsupport
 ```
+
+`azsupport.conf` и ключ `azsupport.pub` остаются, репозиторий azsupport выключен (`enabled: no`): путь
+назад — `enabled: yes` и `pkg update -f -r azsupport`.
 
 `sha256` даёт `2620217e69f7bf680f4e78d51fd2135bb55dbd8709fa0b78cd217975a801c4e6`. `pkg update -f`
 выходит с 0 и тогда, когда подпись не сходится («Invalid signature, removing repository.»):
 `pkg rquery` называет пакет, только если каталог на месте. `pkg upgrade` берёт каждый пакет
 azsupport из azbsd, где его библиотеки — пакеты `azbsd-<библиотека>` в `/usr/local/azbsd` (ниже);
 службы до перезапуска работают на прежних библиотеках. `pkg delete azsupport` затем удаляет
-`/usr/local/azsupport`: что ещё его тянет, сначала покажет `ldd` программ, собранных на сервере, а
-сервер, который собирает PHP через `azsupport-ports.sh` форка azsupport/php-src (`phpXY-static`),
-оставляет `azsupport`, пока этот скрипт не собирает против `/usr/local/azbsd/static`.
+`/usr/local/azsupport`, когда ничто его не тянет: что ещё тянет, сначала покажут `ldd` программ,
+собранных на сервере (и всех ELF-файлов пакетов и из `/usr/local`), пути запуска (RPATH, RUNPATH) и процессы
+с его файлом в памяти (`procstat -v`); сервер, который собирает PHP через `azsupport-ports.sh` форка
+azsupport/php-src (`phpXY-static`), оставляет `azsupport`, пока этот скрипт не собирает против
+`/usr/local/azbsd/static`:
+
+```sh
+pkg delete azsupport
+```
 
 ### Сервер после разделения библиотек
 
