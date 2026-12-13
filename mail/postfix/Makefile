@@ -393,14 +393,25 @@ pre-configure-EAI-on:
 	${PRINTF} 'Name: icu-uc\nDescription: ICU of azbsd\nVersion: %s\nCflags: -I${WRKDIR}/azbsd\nLibs: -L${WRKDIR}/azbsd/lib -Wl,-rpath,${AZBSD_PREFIX}/lib -licuuc -licudata\n' "$$v" > ${WRKDIR}/azbsd/pc/icu-uc.pc; \
 	${PRINTF} 'Name: icu-i18n\nDescription: ICU of azbsd\nVersion: %s\nRequires: icu-uc\nLibs: -licui18n\n' "$$v" > ${WRKDIR}/azbsd/pc/icu-i18n.pc
 
+# PLUGIN_LD: the maps of dynamicmaps (lib/postfix/postfix-pcre.so, postfix-mysql.so) are
+# linked by "$(PLUGIN_LD) $(SHLIB_RPATH)" with their AUXLIBS_<map> alone (src/global/Makefile.in),
+# not AUXLIBS, which has the LDFLAGS of the framework for the programs and libpostfix-*.so:
+# they had RELRO (the default of ld.lld) and no BIND_NOW (tests/ports/hardening of
+# azsupport/azsupport, 12.12.2026); here the PLUGIN_LD of makedefs with those LDFLAGS (no -pie,
+# for programs), which post-configure checks in the Makefile of src/global
 do-configure:
 	${SETENV} PKG_CONFIG_LIBDIR=${WRKDIR}/azbsd/pc:${LOCALBASE}/libdata/pkgconfig:/usr/libdata/pkgconfig \
 	${MAKE} -C ${WRKSRC} -f Makefile.init makefiles \
 	${MAKEFILEFLAGS} CCARGS="${POSTFIX_CCARGS}" \
 	shared=yes shlib_directory=${SHLIB_DIRECTORY} \
 	dynamicmaps=yes \
+	PLUGIN_LD="${CC} -shared ${LDFLAGS:N-pie}" \
 	${POSTFIX_DYN_AUXLIBS} \
 	AUXLIBS="${POSTFIX_AUXLIBS}"
+
+post-configure:
+	@${GREP} -q '^PLUGIN_LD.*-znow' ${WRKSRC}/src/global/Makefile || \
+		{ ${ECHO_MSG} "src/global/Makefile: PLUGIN_LD without -znow: $$(${GREP} '^PLUGIN_LD' ${WRKSRC}/src/global/Makefile)"; ${FALSE}; }
 
 pre-install-INST_BASE-on:
 	${MKDIR} ${STAGEDIR}/etc/rc.d
