@@ -71,12 +71,22 @@ PATCHFILES=	7f936694dbc0dc0dbb07d98fa668776c4e4ca595.patch:-p1 \
 # command, which went to the server as another command; CVE-2026-103995 (gh-150751,
 # in 3.13 and main) as CentOS Stream 10 carries it for its Python 3.12 (00502,
 # 24.11.2026): http.client refuses a Content-Length or chunk-size outside the grammar
-# of RFC 9112 (a sign, underscores, 0x), which int() took; see the files
+# of RFC 9112 (a sign, underscores, 0x), which int() took; CVE-2026-116566 (gh-160898),
+# CVE-2026-124249 (gh-161569), CVE-2026-16052 (gh-161707) and CVE-2026-19552
+# (gh-161503), fixed in main, their backports to 3.12 not merged (08.12.2026), as
+# openSUSE carries them for its 3.12.16 (25.11.2026): getaddrinfo() refuses a null
+# byte in the host or port, http.cookiejar asks the policy before an expired cookie
+# deletes another, http.cookies refuses ';' in the attributes of a Morsel,
+# ssl.get_server_certificate() with ca_certs checks the host name; see the files
 EXTRA_PATCHES=	${.CURDIR}/files/00462-fix-pyssl_seterror-handling-ssl_error_syscall.patch:-p1 \
 		${.CURDIR}/files/gh-134100.patch:-p1 \
 		${.CURDIR}/files/gh-143921-imaplib.patch:-p1 \
 		${.CURDIR}/files/gh-143923-poplib.patch:-p1 \
-		${.CURDIR}/files/00502-cve-2026-103995.patch:-p1
+		${.CURDIR}/files/00502-cve-2026-103995.patch:-p1 \
+		${.CURDIR}/files/CVE-2026-116566-getaddrinfo-null-bytes.patch:-p1 \
+		${.CURDIR}/files/CVE-2026-124249-cookiejar-delete-expired.patch:-p1 \
+		${.CURDIR}/files/CVE-2026-16052-cookies-refuse-semicolon.patch:-p1 \
+		${.CURDIR}/files/CVE-2026-19552-ssl-check-hostname.patch:-p1
 
 MAINTAINER=	github@azsupport.com
 COMMENT=	Interpreted object-oriented programming language (of azsupport/ports)

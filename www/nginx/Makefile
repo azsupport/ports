@@ -220,6 +220,16 @@
 # (files/patch-src_event_ngx__event__openssl.c, the patch of OpenResty for nginx 1.31.8,
 # as Debian has it; aZ, 18.11.2026): ssl_certificate_by_lua* of www/nginx-lua can
 # then do non-blocking I/O.
+#
+# Dynamic TLS records (files/extra-patch-dynamic-tls-records, the patch of
+# nginx-modules/ngx_http_tls_dyn_size 4665761 for nginx 1.31.11, from that of Cloudflare;
+# aZ, 12.12.2026: «да», «окей»): ssl_dyn_rec_enable, off by default. On, a connection
+# starts with records of one TCP segment (1369 bytes, ssl_dyn_rec_size_lo), after 40
+# records (ssl_dyn_rec_threshold) goes to 4229 bytes (ssl_dyn_rec_size_hi), after 80 to
+# ssl_buffer_size, and again from the small ones after an idle second
+# (ssl_dyn_rec_timeout): the first bytes of a response readable at once, the large
+# records for the rest. In the core and in every module package (EXTRA_PATCHES below):
+# it adds fields to ngx_ssl_t and ngx_ssl_connection_t.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	nginx
@@ -299,6 +309,9 @@ GH_TUPLE=	${NGINX_AZ_GEOIP2}
 USE_GITHUB=	nodefault
 GH_TUPLE=	${NGINX_AZ_GH_TUPLE}
 .endif
+
+# dynamic TLS records (above), in the core and in every module package
+EXTRA_PATCHES+=	${FILESDIR}/extra-patch-dynamic-tls-records:-p1
 
 NGINX_VARDIR?=	/var
 NGINX_LOGDIR?=	${NGINX_VARDIR}/log/nginx
