@@ -336,7 +336,7 @@ for mk in "$top"/*/*/Makefile; do
             [ -n "$named" ] && continue
             unp="$unp files/$n"
         done
-        [ -n "$unp" ] && why="$why patches of its files/ that its build does not apply:$unp (its PATCHDIR is ${pdir:-none}, whose patch-* alone the framework applies, the files/ of the official port or of the master for Mk/azsupport-official.mk and a slave): name them in EXTRA_PATCHES (\${.CURDIR}/files/<name>), as ftp/vsftpd-ext and security/sudo do;"
+        [ -n "$unp" ] && why="$why patches of its files/ that its build does not apply:$unp (its PATCHDIR is ${pdir:-none}, whose patch-* alone the framework applies, the files/ of the official port or of the master for Mk/azbsd-official.mk and a slave): name them in EXTRA_PATCHES (\${.CURDIR}/files/<name>), as ftp/vsftpd-ext and security/sudo do;"
     fi
     # the files of the directories of other ports it reads: the variables (but those
     # tools/build.sh hashes anyway) and the expressions of target lines of its makefiles

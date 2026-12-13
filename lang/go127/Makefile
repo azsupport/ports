@@ -29,14 +29,14 @@
 # - The programs of the toolchain stay static and not PIE: cmd/dist builds them with
 #   CGO_ENABLED=0 (toolenv of src/cmd/dist/build.go), and Go 1.27 has no internal linking of
 #   PIE on freebsd/amd64 (InternalLinkPIESupported of src/internal/platform/supported.go).
-# Back to the official port (Mk/azsupport-official.mk, with V2 and V3 by the level) when the
+# Back to the official port (Mk/azbsd-official.mk, with V2 and V3 by the level) when the
 # pin has d8a336e698c9.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 DISTVERSION=	1.27.5
 BOOTSTRAP_VER=	1.25.14
 PORTNAME=	go
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	lang
 MASTER_SITES=	https://go.dev/dl/
 PKGNAMESUFFIX=	${DISTVERSION:C/^([0-9]+)\.([0-9]+).*/\1\2/}

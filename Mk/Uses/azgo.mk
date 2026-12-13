@@ -1,7 +1,7 @@
 # The Go programs of azsupport/ports with the flags of the ports (aZ, 12.12.2026 09:34: «не
 # забудь про наши флаги оптимизации и секурити»): a USES of the overlay azsupport/ports (the
 # official tree has no such file), with USES=go, for devel/gh, devel/github-act-runner and
-# net/rclone (ports of Mk/azsupport-official.mk: AZSUPPORT_USES=azgo) and
+# net/rclone (ports of Mk/azbsd-official.mk: AZBSD_USES=azgo) and
 # databases/mongodb-tools. Mk/Uses/go.mk of the pinned tree builds them with -trimpath,
 # -buildmode=pie (WITH_PIE of the make.conf of the builds), the go of lang/go127 of this tree
 # and CGO_CFLAGS and CGO_LDFLAGS of its own, -I and -L of LOCALBASE: the CFLAGS and LDFLAGS of
@@ -20,7 +20,7 @@
 #   InternalLinkPIESupported of src/internal/platform/supported.go), whatever -ldflags the
 #   port gives (gh and rclone give their own). A program linked by Go alone (CGO_ENABLED=0,
 #   -buildmode=exe) takes none of this: it is static, with no PIE, RELRO or BIND_NOW.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 .if !defined(_INCLUDE_USES_AZGO_MK)
 _INCLUDE_USES_AZGO_MK=	yes

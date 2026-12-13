@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- src/cmd/go/internal/modload/vendor.go.orig	2024-02-02 18:09:55 UTC
 +++ src/cmd/go/internal/modload/vendor.go
 @@ -159,7 +159,7 @@ func checkVendorConsistency(indexes []*modFileIndex, m

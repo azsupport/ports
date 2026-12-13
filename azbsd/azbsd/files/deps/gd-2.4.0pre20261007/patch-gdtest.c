@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- src/gdtest.c.orig	2026-10-07 00:18:15 UTC
 +++ src/gdtest.c
 @@ -29,6 +29,8 @@ int main(int argc, char **argv)

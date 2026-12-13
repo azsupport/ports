@@ -1,4 +1,4 @@
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 The log files of nginx 0640, not 0644 (aZ: «давай 640 и дефолтная дира
 /var/log/nginx c 750»): the rc.d script starts nginx with umask 027, but ngx_daemon()
 sets umask 0 when nginx detaches, so the files nginx creates after that came 0644: the

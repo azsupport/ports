@@ -1,4 +1,4 @@
-# From nginx-modules/ngx_http_tls_dyn_size (nginx__dynamic_tls_records_1.31.11+.patch at 4665761, 11.12.2026, by i81b4u; from the patch of Vlad Krasnov in sslconfig of Cloudflare, BSD-3-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From nginx-modules/ngx_http_tls_dyn_size (nginx__dynamic_tls_records_1.31.11+.patch at 4665761, 11.12.2026, by i81b4u; from the patch of Vlad Krasnov in sslconfig of Cloudflare, BSD-3-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 Dynamic TLS records (aZ, 12.12.2026), the file of
 https://github.com/nginx-modules/ngx_http_tls_dyn_size/blob/4665761d6c8c3f5ae9cc3650c08aa91aa95554e3/nginx__dynamic_tls_records_1.31.11%2B.patch
 as it is after this head; applied with -p1 (EXTRA_PATCHES of the Makefile) before the

@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- src/gd.h.orig	2026-10-07 00:18:15 UTC
 +++ src/gd.h
 @@ -7949,6 +7949,11 @@ BGD_DECLARE(void) gdImageFlipVertical(gd

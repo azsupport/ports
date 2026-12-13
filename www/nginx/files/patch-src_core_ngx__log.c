@@ -1,4 +1,4 @@
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 The log files of nginx 0640: NGX_FILE_LOG_ACCESS of patch-src_os_unix_ngx__files.h.
 
 --- src/core/ngx_log.c.orig
