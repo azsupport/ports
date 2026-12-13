@@ -1,7 +1,7 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 --- native/Makefile.orig	2024-03-29 21:57:29 UTC
 +++ native/Makefile
-@@ -296,12 +296,25 @@
+@@ -296,12 +296,29 @@
  ifneq (,$(or $(findstring bsd,$(OS)),$(findstring dragonfly,$(OS))))
  ARCH=$(shell uname -m | sed 's/i.86/i386/g')
  PCFLAGS+=-fPIC
@@ -16,6 +16,10 @@
 +# stripped whole (strip -x of the defaults keeps the global symbols, the symbol
 +# table): the library of lib/jna and of the jars has no debug and no symbols
 +STRIP=strip
++# the protections of the linker of the ports (RELRO, BIND_NOW of Mk/Features), which
++# this Makefile does not take from the LDFLAGS of the framework: libjnidispatch.so had
++# RELRO (the default of ld.lld) and no BIND_NOW (12.12.2026)
++HARDEN_LDFLAGS=-Wl,-zrelro -Wl,-znow
 +else
  # This is a mess: X11 headers locate in /usr/local/include on FreeBSD and
  # DragonFly, in /usr/X11R7/include on NetBSD, and in /usr/X11R6/include on
@@ -24,7 +28,7 @@
  CINCLUDES+=$(X11INC)  # Allow extra X11 include path if necessary.
 -LDFLAGS=-o $@ -shared
 +endif
-+LDFLAGS=-o $@ -shared $(FFI_RPATH)
++LDFLAGS=-o $@ -shared $(FFI_RPATH) $(HARDEN_LDFLAGS)
  ifeq ($(ARCH),i386)
  LDFLAGS+=-Wl,-z,notext
  endif
