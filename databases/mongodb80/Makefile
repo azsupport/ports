@@ -1,7 +1,13 @@
 # databases/mongodb80 of azsupport/ports in the place of the official one (aZ,
 # 18.11.2026: MongoDB 8.0, «Всё наше, с докачкой»; the database of net-im/rocketchat8,
-# which wants 8.0): MongoDB 8.0.38, the official port of the pinned tree (its patches,
+# which wants 8.0): MongoDB 8.0.40, the official port of the pinned tree (its patches,
 # its Bazel distfiles and helpers in files/, its distinfo) with these changes:
+# - 8.0.40 (09.12.2026), not the 8.0.38 of the official port: the fixes of 25 CVE of
+#   MongoDB Server before 8.0.39 and 8.0.40 (the CVE List, 08.12.2026); between the two
+#   tags (no tag r8.0.39) nothing changed that the patches, the distfiles of Bazel
+#   (MODULE.bazel, pnpm-lock.yaml) or the mozjs tag take: the patches of the official
+#   port apply as on 8.0.38 (patch-WORKSPACE.bazel 9 lines further: the toolchains for
+#   ppc64le, which do nothing outside their cross builds of Linux);
 # - the flags of the build of aZ (aZ, 18.11.2026 12:29: «б) -O3, как в нашем make.conf» —
 #   «так делай»): -O3 and the -march of the level (--copt, as Bazel takes no CFLAGS;
 #   the official build has neither), with the -fstack-protector-strong and
@@ -30,7 +36,7 @@
 
 PORTNAME=	mongodb
 DISTVERSIONPREFIX=	r
-DISTVERSION=	8.0.38
+DISTVERSION=	8.0.40
 PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	databases net
 MASTER_SITES+=	https://codeload.github.com/bazelbuild/bazel-central-registry/tar.gz/${BAZEL_REGISTRY_COMMIT}?dummy=/:bazel_registry \
