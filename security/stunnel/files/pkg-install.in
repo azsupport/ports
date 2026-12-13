@@ -9,7 +9,7 @@
 # (root:wheel 0755). With the directory of the configuration there, conf.d is a
 # new one of its own and gets the owner and mode of the plist. A directory (or a
 # symbolic link) that is there is left as it is.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 case "$2" in
 PRE-INSTALL)

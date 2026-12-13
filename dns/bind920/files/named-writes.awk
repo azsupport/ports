@@ -20,7 +20,7 @@
 # after them or the braces do not close. The rc script named reads it at a start,
 # and by hand:
 #   named-checkconf -p | awk -f named-writes.awk
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 function q(s) {
 	if (match(s, /"[^"]*"/))

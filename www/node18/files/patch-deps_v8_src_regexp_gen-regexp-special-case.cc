@@ -1,4 +1,4 @@
-# From upstream V8. Distributed by aZsupport.com, https://azsupport.com
+# From upstream V8. Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 The generator of src/regexp/special-case.cc on ICU 79 (Unicode 18): U+1DF95 LATIN
 SMALL LIGATURE LONG S WITH DESCENDER S simple-folds to U+00DF, the first case class
 of Unicode that spans the BMP and a supplementary plane ({U+00DF, U+1E9E, U+1DF95}).
