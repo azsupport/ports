@@ -758,9 +758,18 @@ s_libxml2() { at_so "$1" --sysconfdir="$S/share" --without-python --with-iconv="
 s_icu() { at_so "$1" --with-data-packaging=library --disable-layoutex --disable-tests --disable-samples --disable-extras; }
 s_oniguruma() { cm_so "$1" -DBUILD_TEST=OFF -DENABLE_POSIX_API=ON; }
 # libzip: the OpenSSL of security/openssl and the libzstd of archivers/zstd (ports_so: the
-# cache variables of FindZstd.cmake, so that no search goes into /usr/local), out of libzip.pc
+# cache variables of FindZstd.cmake, so that no search goes into /usr/local), out of libzip.pc.
+# Its CMakeLists.txt sets CMAKE_INSTALL_RPATH_USE_LINK_PATH on every system but Linux, a
+# variable of its own over one of the command line, which put the directory of ports-so it
+# links from into the run path of libzip.so (build-jail.yml 49071878720): off, the run path
+# is that of cm_so_in alone, S/lib
 s_libzip() {
     q="$work/ports-so"
+    sed -i '' -e 's/CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE/CMAKE_INSTALL_RPATH_USE_LINK_PATH FALSE/' "$1/CMakeLists.txt" || return 1
+    if grep -q 'CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE' "$1/CMakeLists.txt"; then
+        echo "== libzip: CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE is still in $1/CMakeLists.txt"
+        return 1
+    fi
     cm_so "$1" -DENABLE_OPENSSL=ON -DENABLE_GNUTLS=OFF -DENABLE_MBEDTLS=OFF -DENABLE_COMMONCRYPTO=OFF \
         -DENABLE_WINDOWS_CRYPTO=OFF -DENABLE_BZIP2=ON -DENABLE_LZMA=OFF -DENABLE_ZSTD=ON \
         -DBUILD_TOOLS=OFF -DBUILD_REGRESS=OFF -DBUILD_OSSFUZZ=OFF -DBUILD_EXAMPLES=OFF -DBUILD_DOC=OFF \
@@ -1336,8 +1345,10 @@ finish() {
 # S/lib (its own and those of the packages of its needs) or the base system (/lib,
 # /usr/lib), never from /usr/local/lib or the static tree, with the run path S/lib
 # where it needs a library of S; libssh2, libzip and libevent_openssl take libssl and
-# libcrypto of security/openssl, libzip the libzstd of archivers/zstd (ports_so); its .pc
-# files and *-config scripts name neither /usr/local outside S nor the static tree.
+# libcrypto of security/openssl, libzip the libzstd of archivers/zstd (ports_so), and of
+# /usr/local/lib what those load themselves (so-ports-need.txt), when the library does not
+# need it itself (DT_NEEDED); its .pc files and *-config scripts name neither /usr/local
+# outside S nor the static tree.
 finish_so() {
     fs_n="$1"
     awk -v n="$fs_n" '$1 == n { print $2 }' "$work/owners.txt" | LC_ALL=C sort -u > "$work/so-own"
@@ -1354,6 +1365,14 @@ finish_so() {
         if [ -d "$S/$d" ]; then find "$S/$d" -depth -type d -empty -delete; fi
     done
     : > "$res/shared.txt"; : > "$res/shared-bad.txt"
+    # what the libraries of the ports allowed below load themselves, by their ldd: the
+    # libcrypto of security/openssl links the brotli of archivers/brotli and the libzstd of
+    # archivers/zstd (its enable-brotli and enable-zstd), which ldd lists for every library
+    # on it (build-jail.yml 49071878720: libevent_openssl, libssh2 and libzip failed on
+    # libbrotlienc.so.1 of /usr/local, 13.12.2026)
+    for pl in "$O/lib/libssl.so" "$O/lib/libcrypto.so" "$L/lib/libzstd.so"; do
+        if [ -e "$pl" ]; then ldd "$pl" 2> /dev/null; fi
+    done | awk '$2 == "=>" && $3 ~ /^\// { print $3 }' | LC_ALL=C sort -u > "$work/so-ports-need.txt"
     # its files after the move of its .pc files
     sed 's#^libdata/pkgconfig/#lib/pkgconfig/#' "$work/so-own" | LC_ALL=C sort -u > "$work/so-own2"
     for f in $(awk -v s="$S" '/^lib\/[^\/]*\.so(\.[^\/]*)?$/ { print s "/" $0 }' "$work/so-own2"); do
@@ -1391,7 +1410,12 @@ finish_so() {
                 /usr/local/lib/libimagequant.so.*) case "$b" in libgd.so*) ;; *) echo "$b: $l of /usr/local ($lp)" ;; esac ;;
                 # the OpenSSL of security/openssl and the libzstd of archivers/zstd (ports_so, 12.12.2026)
                 "$O"/lib/libssl.so.*|"$O"/lib/libcrypto.so.*|"$L"/lib/libzstd.so.*) ;;
-                /usr/local/*) echo "$b: $l of /usr/local ($lp)" ;;
+                # and what those load (so-ports-need.txt), not needed by the library itself
+                /usr/local/*)
+                    case " $need " in
+                        *" $l "*) echo "$b: $l of /usr/local ($lp)" ;;
+                        *) grep -qxF "$lp" "$work/so-ports-need.txt" || echo "$b: $l of /usr/local ($lp)" ;;
+                    esac ;;
                 # no library of ours on the OpenSSL of the base system (aZ, 12.12.2026 23:23: «линкуй
                 # весь ссл на наш порт openssl, а не на базу»): that of security/openssl, ports_of
                 /lib/libssl.so*|/lib/libcrypto.so*|/usr/lib/libssl.so*|/usr/lib/libcrypto.so*)

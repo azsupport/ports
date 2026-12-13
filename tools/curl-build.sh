@@ -88,7 +88,7 @@ opt="$(printf '%s\n' ${opt:--O3 -pipe} | grep -v -e '^-march=' -e '^-fPIC$' | tr
 export CC="${AZBSD_CC:-cc}" CXX="${AZBSD_CXX:-c++}"
 export CFLAGS="$opt -march=$cputype -fstack-protector-strong -fstack-clash-protection -fno-delete-null-pointer-checks -Wformat -Wformat-security -D_FORTIFY_SOURCE=2 -fno-strict-aliasing -fPIC"
 export CXXFLAGS="$CFLAGS"
-# GCC as gcc_env of tools/azbsd-build.sh and Mk/Uses/azgcc.mk have it: -std=gnu17 (the C of
+# GCC as gcc_env of azbsd-build.sh and Mk/Uses/azgcc.mk have it: -std=gnu17 (the C of
 # clang 19; GCC 15 and later default to C23), -fno-semantic-interposition (with -fPIC GCC would
 # not inline or bind the calls of libcurl.so to its own exported functions)
 case "${CC%% *}" in
