@@ -319,7 +319,8 @@ pkg install -r azbsd php84 php84-fpm nginx
   статическом дереве.
 - **`ftp/curl`**: пакет `curl` вместо официального: `bin/curl` и `lib/libcurl.so.4`
   (наружу только `curl_*`) — libcurl всех пакетов (модуль curl PHP, git: libcurl одна,
-  aZ 10.11.2026), опции официального порта, против разделяемых библиотек azbsd
+  aZ 10.11.2026), опции официального порта, кроме NTLM (его убрал curl 8.24.0), против
+  разделяемых библиотек azbsd
   ([`tools/curl-build.sh`](tools/curl-build.sh)). Сборка и работа: `azbsd-libidn2`, `azbsd-libpsl`,
   `azbsd-libssh2`, `azbsd-nghttp2`, `brotli`, `zstd`, `openssl`.
 - **`ftp/curl-impersonate`** (aZ, 16.11.2026): curl-impersonate 2.4.2 от lexiforest вместо
