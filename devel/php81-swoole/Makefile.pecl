@@ -34,11 +34,16 @@ EXTRA_PATCHES=	${PATCHDIR}/extra-patch-config.m4
 # BROTLI, with the brotli of archivers/brotli of this tree, and SOCKETS on
 # (ext.conf); not USES=localbase:ldflags: no library of the ports by default.
 # BROTLI as the port: --enable-brotli alone, so that config.m4 takes brotli by
-# its pkg-config (that of azbsd: below) into SWOOLE_SHARED_LIBADD; not the
-# --with-brotli-dir of ext.conf: that branch of config.m4 adds the libraries to
-# LIBS only, which phpize does not link, so swoole.so would need no
-# libbrotlienc and libbrotlidec and have their symbols undefined (checked on
-# Linux with phpize of the 8.1 tarball).
+# its PKG_CHECK_MODULES into SWOOLE_SHARED_LIBADD; not the --with-brotli-dir of
+# ext.conf: that branch of config.m4 adds the libraries to LIBS only, which phpize
+# does not link, so swoole.so would need no libbrotlienc and libbrotlidec and have
+# their symbols undefined (checked on Linux with phpize of the 8.1 tarball). The
+# pkg-config of the modules (Mk/azbsd-pkg-config.mk: the .pc files of
+# ${AZBSD_PREFIX} and of the base system, none of /usr/local) has no brotli, so the
+# brotli of archivers/brotli is given to PKG_CHECK_MODULES by its variables
+# (BROTLIENC_CFLAGS, BROTLIENC_LIBS...), as lang/php81/Makefile.ext gives OpenSSL
+# (build-jail.yml 49071878720: "Package requirements (libbrotlienc) were not met");
+# CARES, CURL and ZSTD (off) would need the same.
 # Not the options ODBC and PGSQL of the port (aZ, 09.11.2026): each needs
 # what is not here, so it could not be switched on:
 #   ODBC: the module odbc, which this overlay does not build;
@@ -80,6 +85,10 @@ CURL_USE=		PHP=curl
 BROTLI_CONFIGURE_ON=	--enable-brotli
 BROTLI_CONFIGURE_OFF=	--disable-brotli
 BROTLI_LIB_DEPENDS=	libbrotlienc.so:archivers/brotli
+BROTLI_CONFIGURE_ENV=	BROTLIENC_CFLAGS="-I${LOCALBASE}/include" \
+			BROTLIENC_LIBS="-L${LOCALBASE}/lib -lbrotlienc" \
+			BROTLIDEC_CFLAGS="-I${LOCALBASE}/include" \
+			BROTLIDEC_LIBS="-L${LOCALBASE}/lib -lbrotlidec"
 ZSTD_CONFIGURE_ON=	--enable-zstd
 ZSTD_CONFIGURE_OFF=	--disable-zstd
 ZSTD_LIB_DEPENDS=	libzstd.so:archivers/zstd

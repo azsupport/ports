@@ -3,7 +3,7 @@
 # their packages have (tools/build.sh, aZ 12.11.2026): a library port (AZBSD_LIB of its
 # Makefile: azbsd/<lib>, package azbsd-<lib>, and x11-fonts/fontconfig) has the
 # manifest of its library, AZBSD_PREFIX/share/azbsd/interface/<lib>.txt (written by
-# tools/azbsd-build.sh --lib, that of x11-fonts/fontconfig by the command make below);
+# azbsd-build.sh --lib, that of x11-fonts/fontconfig by the command make below);
 # azbsd/azbsd (package azbsd, the static tree) those of its static
 # libraries, AZBSD_PREFIX/static/share/azbsd/interface/<lib>.txt, and common.txt, the
 # files of no library. A port that builds against a library port takes into its
@@ -176,7 +176,7 @@ make)
     [ -d "$d" ] || { echo "azbsd-interface: make: no directory $d" >&2; exit 1; }
     t="$(mktemp -d "${TMPDIR:-/tmp}/azbsd-interface.XXXXXX")" || exit 1
     trap 'rm -rf "$t"' EXIT
-    # the files of its interface, as tools/azbsd-build.sh takes them: include/, the
+    # the files of its interface, as azbsd-build.sh takes them: include/, the
     # shared libraries and archives of lib/, the .pc files, the *-config scripts
     (
         cd "$d" || exit 1

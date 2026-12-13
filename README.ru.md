@@ -1765,13 +1765,14 @@ workflow**. gallery-dl следует релизам github.com/mikf/gallery-dl 
 ## Авторы и лицензии
 
 - Это дерево (порты оверлея, его инструменты и workflow, пакеты из него и их тесты):
+  [aZBSD.com](https://azbsd.com) — aZBSD, система на основе FreeBSD, из которой эти пакеты;
   [aZsupport.com](https://azsupport.com) — аренда, настройка и администрирование выделенных веб-серверов
   на FreeBSD и Linux с 2004 года, с ежемесячным сопровождением (мониторинг 24/7, обновления
   безопасности, резервные копии) для проектов, где простой стоит денег.
 - Фреймворк портов FreeBSD и официальные порты, с которых начинается это дерево: мейнтейнеры портов
   FreeBSD, BSD-2-Clause.
 - База уязвимостей: vuxml FreeBSD, Copyright 2003-2026 Jacques Vidrine and contributors (её лицензия
-  остаётся в начале файла); изменения aZsupport.com — BSD-2-Clause.
+  остаётся в начале файла); изменения aZBSD.com и aZsupport.com — BSD-2-Clause.
 - У каждой программы и библиотеки своя лицензия, она в пакете (`/usr/local/share/licenses/<пакет>/`,
   `/usr/local/azbsd/LICENSES/`); FFmpeg с x264 — GPL версии 2 или новее, а с `libfdk_aac` —
   несвободный (см. `ffmpeg` выше).
