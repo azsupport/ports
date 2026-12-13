@@ -40,9 +40,14 @@ AZBSD_OFFICIAL=	lang/perl5.42
 AZBSD_USES=		azgcc
 # the fix of CVE-2026-15534 (the superlinear cache of regexec.c), which 5.42.3 lacks:
 # two upstream commits of blead, as Ubuntu carries them; that of CVE-2026-40558 (the
-# data channel of Net::FTP in passive mode), of libnet 3.17, as pkgsrc carries it
+# data channel of Net::FTP in passive mode), of libnet 3.17, as pkgsrc carries it;
+# CPAN::Meta::YAML 0.022 in the place of 0.020, two upstream commits of blead: the
+# trailing whitespace of a scalar (CVE-2026-148636, 0.021, which pkgsrc carries alone),
+# an array entry, an inline hash and an unquoted key (0.022: the fixes of YAML::Tiny 1.78,
+# CVE-2026-147836 and CVE-2026-147837 of YAML::Tiny), each quadratic or worse on one line
 EXTRA_PATCHES=	${.CURDIR}/files/patch-CVE-2026-15534 \
-		${.CURDIR}/files/patch-CVE-2026-40558
+		${.CURDIR}/files/patch-CVE-2026-40558 \
+		${.CURDIR}/files/patch-CVE-2026-148636
 
 _AZ_PERL5_DEFAULT!=	sed -n 's/^PERL5_DEFAULT?=[[:space:]]*//p' ${PORTSDIR:U/usr/ports}/Mk/bsd.default-versions.mk 2> /dev/null || :
 .if !empty(_AZ_PERL5_DEFAULT)
