@@ -19,7 +19,7 @@ AZBSD_LIB=		expat
 AZBSD_LIB_PORT=	textproc/expat2
 AZBSD_LIB_CONF=	lib expat textproc/expat2 static,shared
 AZBSD_LIB_NEEDS=
-AZBSD_LIB_FILES=
+AZBSD_LIB_FILES=	deps/expat-2.11.0.patch
 AZBSD_HASH_OFFICIAL=	textproc/expat2
 
 .include "${.CURDIR:H}/azbsd/Makefile.lib"
