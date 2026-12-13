@@ -346,13 +346,17 @@ check_bins() {
     printf 'mc: %s KB, ELF type %s, RELRO %s, BIND_NOW %s, run path %s; libraries: %s\n' \
         "$(du -Ak "$f" | cut -f1)" "$type" "$relro" "$now" "${rp:-none}" "$libs" >> "$res/bins.txt"
     # the base system, the shared tree of azbsd (by the run path), GLib of devel/glib20
-    # and PCRE2 of devel/pcre2 (which GLib links)
+    # and PCRE2 of devel/pcre2 (which GLib links), and what the libraries of azbsd bring:
+    # the OpenSSL of security/openssl (libssh2) with the brotli and zstd of archivers/ it
+    # links, as tools/curl-build.sh; an OpenSSL of the base system is a finding
     for l in $libs; do
         case "$l" in
+            /lib/libcrypto.so.* | /usr/lib/libssl.so.* | /usr/lib/libcrypto.so.*) echo "mc: $l, the OpenSSL of the base system, not that of security/openssl" ;;
             /lib/* | /usr/lib/* | /usr/local/lib/libglib-2.0.so.* | /usr/local/lib/libpcre2-8.so.*) ;;
+            /usr/local/lib/libssl.so.* | /usr/local/lib/libcrypto.so.* | /usr/local/lib/libbrotli*.so.* | /usr/local/lib/libzstd.so.*) ;;
             "$A"/static/*) echo "mc: $l of the static tree" ;;
             "$A"/lib/*) case ":$rp:" in *":$A/lib:"*) ;; *) echo "mc: $l without the run path $A/lib (${rp:-none})" ;; esac ;;
-            *) echo "mc: $l, not of the base system, azbsd, glib or pcre2" ;;
+            *) echo "mc: $l, not of the base system, azbsd, glib, pcre2 or the ports openssl, brotli, zstd" ;;
         esac
     done >> "$res/bins-bad.txt"
     [ "$type" = DYN ] || echo "mc: not a PIE (ELF type $type)" >> "$res/bins-bad.txt"
