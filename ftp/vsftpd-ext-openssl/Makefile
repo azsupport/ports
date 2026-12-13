@@ -38,4 +38,19 @@ EXTRA_PATCHES=	${.CURDIR}/files/patch-CVE-2021-3618 \
 		${.CURDIR}/files/patch-pam-exec-hang:-p1 \
 		${.CURDIR}/files/patch-no-stderr-on-control-connection
 
+# the link of vsftpd on the OpenSSL of security/openssl: the Makefile of vsftpd-ext sets LDFLAGS
+# (-fPIE -pie -Wl,-z,relro -Wl,-z,now) in the place of those of the environment, so -lssl -lcrypto
+# took the OpenSSL of the base system while its headers were those of security/openssl (the full
+# check 49101518949, 13.12.2026: vsftpd-ext-openssl needed libcrypto.so.35 and libssl.so.35);
+# post-configure adds them to those of the environment (the -L of OPENSSLLIB of the official port),
+# post-stage checks the NEEDED of vsftpd
+post-configure:
+	@${REINPLACE_CMD} -e '/^LDFLAGS/s/=/+=/' ${WRKSRC}/Makefile
+
+post-stage:
+	@d="$$(/usr/bin/readelf -d ${STAGEDIR}${PREFIX}/libexec/vsftpd)" || exit 1; \
+	n="$$(printf '%s\n' "$$d" | ${SED} -n -E 's/.*NEEDED.*\[(lib(ssl|crypto)\.so\.[0-9]+)\].*/\1/p' | ${SORT} | ${TR} '\n' ' ')"; \
+	[ "$$n" = "libcrypto.so.${OPENSSL_SHLIBVER} libssl.so.${OPENSSL_SHLIBVER} " ] || \
+		{ ${ECHO_MSG} "===>  libexec/vsftpd links $${n:-no libssl and libcrypto}, not libcrypto.so.${OPENSSL_SHLIBVER} and libssl.so.${OPENSSL_SHLIBVER} of security/openssl"; exit 1; }
+
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

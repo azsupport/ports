@@ -39,4 +39,21 @@ GNU_CONFIGURE=	yes
 INSTALL_TARGET=	install-strip
 PLIST_SUB=	DISTVERSION=${DISTVERSION}
 
+# the OpenSSL of security/openssl: its headers and libraries before those of the base system,
+# which the configure of libtpms found (the full check 49101518949, 13.12.2026: libtpms needed
+# libcrypto.so.35): CPPFLAGS and LDFLAGS, and LIBCRYPTO_CFLAGS and LIBCRYPTO_LIBS for a
+# PKG_CHECK_MODULES of libcrypto (the pkg-config of this tree finds the libcrypto.pc of the base
+# system, not of /usr/local: Mk/azbsd-pkg-config.mk); post-stage checks the NEEDED of libtpms
+CPPFLAGS+=	-I${OPENSSLINC}
+LDFLAGS+=	-L${OPENSSLLIB}
+CONFIGURE_ENV+=	LIBCRYPTO_CFLAGS="-I${OPENSSLINC}" LIBCRYPTO_LIBS="-L${OPENSSLLIB} -lcrypto"
+
+post-stage:
+	@for f in ${STAGEDIR}${PREFIX}/lib/libtpms.so.*; do \
+		[ -f "$$f" ] && [ ! -L "$$f" ] || continue; \
+		n="$$(/usr/bin/readelf -d "$$f" | ${SED} -n -E 's/.*NEEDED.*\[(lib(ssl|crypto)\.so\.[0-9]+)\].*/\1/p' | ${SORT} | ${TR} '\n' ' ')"; \
+		[ "$$n" = "libcrypto.so.${OPENSSL_SHLIBVER} " ] || \
+			{ ${ECHO_MSG} "===>  $${f##*/} links $${n:-no libcrypto}, not libcrypto.so.${OPENSSL_SHLIBVER} of security/openssl alone"; exit 1; }; \
+	done
+
 .include <bsd.port.mk>
