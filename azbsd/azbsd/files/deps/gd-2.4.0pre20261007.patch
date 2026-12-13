@@ -1,0 +1,52 @@
+# From php-src (as OpenBSD carries it) and libgd. Distributed by aZsupport.com, https://azsupport.com
+Description: CVE-2026-9672, the LZW decoder of GIF (gd_gif_in.c, imagecreatefromgif() of PHP): the second row of its table left uninitialised (table[1][0] set in its place), the data after the end code read on, the decoder state uninitialised; and the declaration of gdImageBoundsSafe() in gd.h, which PHP calls (imagecolorat() of every version): libgd master still defines and exports it (gd.c), but a4e8c36 (the autocrop of 13.07.2026) dropped its line from gd.h, so ext/gd of PHP calls an undeclared function, an error of GCC 14 and later and of clang 16 and later
+Origin: CVE-2026-9672: php-src fcd691b377d02285740744bee17c0f298be227d5, as OpenBSD carries it on this commit of libgd (graphics/gd/patches/patch-src_gd_gif_in_c of d378fb1c6d, 07.12.2026; libgd issues #1026 and #1028, pull request #1045 not merged); until 08.12.2026 in gd-2.3.3.patch as openSUSE carried it on 2.3.3 (the same three changes); gdImageBoundsSafe(): the line of gd.h before libgd a4e8c36 (c643c5a), with a comment
+
+--- src/gd_gif_in.c
++++ src/gd_gif_in.c
+@@ -1339,7 +1339,7 @@ static int LWZReadByte_(gdIOCtx *fd, LZW
+         }
+ 
+         for (; i < (1 << MAX_LWZ_BITS); ++i) {
+-            sd->table[0][i] = sd->table[1][0] = 0;
++            sd->table[0][i] = sd->table[1][i] = 0;
+         }
+ 
+         sd->sp = sd->stack;
+@@ -1394,6 +1394,8 @@ static int LWZReadByte_(gdIOCtx *fd, LZW
+             if (count != 0) {
+                 return -2;
+             }
++
++            return -2;
+         }
+ 
+         incode = code;
+@@ -1474,7 +1476,7 @@ static int ReadImage(gdImagePtr im, gdIO
+     unsigned char c;
+     int xpos = 0, ypos = 0, pass = 0;
+     int v, i;
+-    LZW_STATIC_DATA sd;
++    LZW_STATIC_DATA sd = {0};
+ 
+     /* Initialize the Compression routines */
+     if (!ReadOK(fd, &c, 1)) {
+--- src/gd.h
++++ src/gd.h
+@@ -6232,6 +6232,16 @@ BGD_DECLARE(void)
+ gdImageSetResolution(gdImagePtr im, const unsigned int res_x, const unsigned int res_y);
+ 
+ /**
++ * @brief Whether a point is inside the clipping rectangle of an image.
++ *
++ * @param im The image.
++ * @param x  The x-coordinate.
++ * @param y  The y-coordinate.
++ * @return Non-zero if the point is inside the clipping rectangle, 0 otherwise.
++ */
++BGD_DECLARE(int) gdImageBoundsSafe(gdImagePtr im, int x, int y);
++
++/**
+  * @defgroup Font Text Rendering, Bitmap Fonts
+  *
+  * @{ */
