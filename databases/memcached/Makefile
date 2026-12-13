@@ -66,20 +66,23 @@ SASL_LIB_DEPENDS=	libsasl2.so:security/cyrus-sasl2
 SASL_USES=	localbase:ldflags
 SASL_CONFIGURE_ENABLE=	sasl
 
-.include <bsd.port.pre.mk>
-
-# TLS only in memcached-openssl
+# TLS only in memcached-openssl, on the OpenSSL of security/openssl of this tree
+# (DEFAULT_VERSIONS ssl=openssl: aZ, 12.12.2026 18:32): configure finds it by the flags
+# only. USES=ssl before bsd.port.pre.mk, which reads USES: after it Mk/Uses/ssl.mk was not
+# read (no dependency on security/openssl, OPENSSLINC and OPENSSLLIB empty), and the bare
+# -I of CPPFLAGS took the source file of every compile test of configure for its directory
+# ("cannot compute suffix of object files: cannot compile", build-jail.yml 49101518949)
 .if ${PKGNAMESUFFIX:U} == "-openssl"
 CONFIGURE_ARGS+=	--enable-tls
 USES+=			ssl
-# the OpenSSL of security/openssl of this tree (DEFAULT_VERSIONS ssl=openssl: aZ, 12.12.2026
-# 18:32): configure finds it by the flags only
 CPPFLAGS+=		-I${OPENSSLINC}
 LDFLAGS+=		-L${OPENSSLLIB}
 CONFLICTS_INSTALL=	memcached
 .else
 CONFLICTS_INSTALL=	memcached-openssl
 .endif
+
+.include <bsd.port.pre.mk>
 
 .if ${ARCH} == amd64 || ${ARCH:Mpowerpc64*}
 CONFIGURE_ARGS+=	--enable-64bit
