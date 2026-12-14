@@ -70,6 +70,17 @@
 #                    the summary); the repository gets what was built
 #   AZBSD_CONFIGURE_CHECK  1: the configure check of the PHP ports the run configures
 #                    (tools/configure-check.sh; results/configure-check.txt)
+#   AZBSD_TAKE_FROM     the repositories of the checks of other branches on this machine,
+#                    of the level of the run (<...>/<branch>/<level>, separated by spaces;
+#                    build-jail.yml: those of every other branch for a run of main, those of
+#                    the branches of its input drafts for a branch): a port to be built takes
+#                    its package of the same origin and azbsd_hash from there instead
+#                    (take_check: a newer build than that of the repository, which passes
+#                    what a package built now passes; results/taken.txt). Not with --force;
+#                    AZBSD_PLAN and AZBSD_DRYRUN only say it
+#   AZBSD_RUN           "<branch> <run> <attempt>" (build-jail.yml, a branch): the packages
+#                    the run puts into the repository, each with it in .az-runs there, by
+#                    which a run that takes one of them says the run that built it
 #   AZBSD_CFLAGS, AZBSD_GCC_SO, AZBSD_CC_BASE, AZBSD_GCC_BIN, MAKE_CONF  given to the builds (the scripts of
 #                    tools/ read them); a build sees no other variable of the caller
 #   MAKE_JOBS_NUMBER given to the builds too: the make -j of each port (bsd.port.mk;
@@ -155,6 +166,22 @@
 # - a port whose origin has a package with the same azbsd_hash in the repository is not
 #   built again (an incremental build) unless --force; a port that fails stops those
 #   that need it (skipped, with the reason);
+# - with AZBSD_TAKE_FROM (aZ, 12.12.2026 19:43: a publish takes what the checks of the
+#   branches built): a port with no such package in the repository takes the package of its
+#   origin and azbsd_hash that a check of another branch built on this machine (the
+#   level is in the base of the hash), into the place of the old one of the repository, the
+#   newest such build first, when it is a newer build than that one (pkg upgrades only to a
+#   newer version) and passes what make_port asks of a package built now (the Kerberos of
+#   the base, tools/debug-check.sh, tools/cc-path-check.sh) and was built with the library
+#   ports and azbsd/azbsd of the run (the versions of its dependencies on them). A library
+#   port or azbsd/azbsd so taken (its package with the manifests of its libraries) counts as
+#   built now: the packages of the repository that need its library are checked against it
+#   (lib_abi), and the ports built against the same packages in that check are taken with
+#   them (a full rebuild checked in a branch is not built again by the publish of main).
+#   Its line of the summary says
+#   "taken from the check of <branch> (run <run>)" (.az-runs of that repository, AZBSD_RUN),
+#   results/taken.txt lists them ("<origin> <file> <branch> <run> <attempt> <directory>",
+#   "-" for a run not recorded);
 # - a port of a kernel module (USES=kmod) builds against the sources of the kernel in
 #   /usr/src, as do the ports of AZBSD_KERNEL_SOURCES (below: VirtualBox): when one is to
 #   be built and the machine has none, gitup of the branch
@@ -1795,6 +1822,18 @@ for og in $(awk '{ print $2 }' "$q/repo-all" | LC_ALL=C sort -u); do
     h="$(pkg_hash "$repo/$best")"
     echo "$bn $og ${h:--} $best" >> "$q/repo-had"
 done
+# the repositories of the checks a port to be built takes its package from (AZBSD_TAKE_FROM,
+# take_check): said once; the real path of the repository, which is never one of them
+repor="$(cd "$repo" && pwd -P)"
+if [ -n "${AZBSD_TAKE_FROM:-}" ]; then
+    _tl=""
+    for _td in $AZBSD_TAKE_FROM; do
+        [ -d "$_td" ] || continue
+        _tb="${_td%/*}"
+        _tl="$_tl ${_tb##*/} ($(npkg "$_td"))"
+    done
+    say "the checks of other branches on this machine (AZBSD_TAKE_FROM), a port to be built takes its package of the same azbsd_hash from there:${_tl:- none there}"
+fi
 
 # AZBSD_PREFIX (every port has it of Mk/bsd.overlay.mk)
 apre="$(sed -n 22p "$q/info/$(key "$(head -n 1 "$q/queue.txt")")" 2> /dev/null)"
@@ -1806,7 +1845,7 @@ apre="${apre:-/usr/local/azbsd}"
 # package of azbsd/azbsd of before, which had every library (its
 # share/azbsd/interface/<lib>.txt, without the files of the static tree); $q/azstold
 # those of azbsd/azbsd
-mkdir -p "$q/azold" "$q/azold.d" "$q/libdone" "$q/lost" "$q/rcl" "$q/chk"
+mkdir -p "$q/azold" "$q/azold.d" "$q/libdone" "$q/lost" "$q/rcl" "$q/chk" "$q/taken" "$q/took-old"
 : > "$q/azold.src"; : > "$q/libloaded"; : > "$q/libbuilt"; : > "$q/ifbuilt"; : > "$q/hashed-late"
 asold=""
 ash="$(awk '$2 == "azbsd/azbsd" { print $4; exit }' "$q/repo-had")"
@@ -1944,7 +1983,7 @@ lib_resolve() {
         if [ "$lr_o" = azbsd/azbsd ]; then
             if static_load "$lr_f"; then
                 echo loaded > "$q/libdone/$lr_k"
-                [ "$lr_s" = ok ] && awk '$1 != "common" { print "static:" $1 }' "$q/azst.hashes" >> "$q/ifbuilt"
+                { [ "$lr_s" = ok ] || [ -f "$q/taken/$lr_k" ]; } && awk '$1 != "common" { print "static:" $1 }' "$q/azst.hashes" >> "$q/ifbuilt"
             else
                 echo noload > "$q/libdone/$lr_k"
                 say "warning: ${lr_f##*/} has no manifests of the interfaces of its static libraries ($(head -n 1 "$q/azst.err" 2> /dev/null)): the ports that build against azbsd/azbsd take its hash"
@@ -1958,7 +1997,9 @@ lib_resolve() {
             echo noload > "$q/libdone/$lr_k"
             say "warning: ${lr_f##*/} has no manifest of the interface of $lr_l ($(grep . "$q/azif.d/$lr_l.err" 2> /dev/null | head -n 1)): the ports that build against $lr_o take its hash"
         fi
-        if [ "$lr_s" = ok ]; then
+        # built in this run, or taken from a check (take_check): a new package of the library,
+        # against which the packages of the repository that need it are checked
+        if [ "$lr_s" = ok ] || [ -f "$q/taken/$lr_k" ]; then
             echo "$lr_l" >> "$q/libbuilt"; echo "$lr_l" >> "$q/ifbuilt"
             lib_abi "$lr_l" "$lr_o" "$lr_f"
         fi
@@ -2027,21 +2068,24 @@ repo_shlibs() {
 # ($q/abifail/<key>, a line a library) and goes from the repository at the end when it is not
 # built (results/abi-check.txt, a part a library). No package of the port in the repository
 # before (its first build, the first run after the split): nothing to compare with, so every
-# package kept that needs the library is built again
+# package kept that needs the library is built again. A library port taken from a check
+# (take_check) put its package of the repository before into $q/took-old: the old one there
 lib_abi() {
     la_l="$1"; la_o="$2"; la_new="$3"
     [ -f "$q/repo-shlibs" ] || repo_shlibs
     la_old="$(awk -v o="$la_o" '$2 == o { print $4; exit }' "$q/repo-had")"
+    la_of="$repo/$la_old"
+    [ -n "$la_old" ] && [ ! -f "$la_of" ] && [ -f "$q/took-old/$la_old" ] && la_of="$q/took-old/$la_old"
     {
         pkg query -F "$la_new" '%b' 2> /dev/null
-        [ -z "$la_old" ] || pkg query -F "$repo/$la_old" '%b' 2> /dev/null
+        [ -z "$la_old" ] || pkg query -F "$la_of" '%b' 2> /dev/null
         awk '$1 == "soname" && $3 != "-" { print $3 }' "$q/azif/$la_l.txt" "$q/azold/$la_l.txt" 2> /dev/null
     } | grep . | LC_ALL=C sort -u > "$q/abi-sn-$la_l"
     awk -v o="$la_o" 'NR == FNR { s[$1] = 1; next } $1 != o && ($3 in s) { print $1, $2 }' "$q/abi-sn-$la_l" "$q/repo-shlibs" |
         LC_ALL=C sort -u > "$q/abi-pkgs-$la_l"
     la_np="$(grep -c . "$q/abi-pkgs-$la_l")"
     echo "== $la_l ($la_o): ${la_old:-no package before this run} -> ${la_new##*/}; its SONAMEs: $(tr '\n' ' ' < "$q/abi-sn-$la_l" | sed 's/ $//'); $la_np packages of the repository need them" >> "$res/abi-check.txt"
-    if [ -z "$la_old" ] || [ ! -f "$repo/$la_old" ]; then
+    if [ -z "$la_old" ] || [ ! -f "$la_of" ]; then
         echo "no package of $la_o in the repository before this run: the packages kept that need $la_l are built again" >> "$res/abi-check.txt"
         while read -r la_po la_pf; do
             echo "$la_o: no package of it in the repository before this run to compare with" >> "$q/abifail/$(key "$la_po")"
@@ -2058,7 +2102,7 @@ lib_abi() {
     [ -n "$la_pre" ] || la_pre="$(sed -n 22p "$q/info/$(key "$la_o")")"
     la_t0="$(date +%s)"
     # shellcheck disable=SC2046
-    AZBSD_PREFIX="$la_pre" AZBSD_ABI_LIB="$la_l" sh "$top/tools/azbsd-abi-check.sh" "$repo/$la_old" "$la_new" "$work/abi" \
+    AZBSD_PREFIX="$la_pre" AZBSD_ABI_LIB="$la_l" sh "$top/tools/azbsd-abi-check.sh" "$la_of" "$la_new" "$work/abi" \
         $(awk -v r="$repo" '{ print r "/" $2 }' "$q/abi-pkgs-$la_l") > "$q/abi-$la_l.txt" 2>&1
     la_rc=$?
     cat "$q/abi-$la_l.txt" >> "$res/abi-check.txt"
@@ -2219,6 +2263,127 @@ ksrc_get() {
     return 0
 }
 
+# take_ok <package file>: what make_port asks of a package built now (no library of the
+# Kerberos of the base: krb_needs; tools/debug-check.sh; tools/cc-path-check.sh, into
+# $q/take-debug and $q/take-ccp), and built with the library ports and azbsd/azbsd of this
+# run: each dependency of the package on one of them ($q/libres) is of the version of the
+# package of that port in this run (kept, built now or taken: $q/file/<key>; that of a library
+# port the one the ABI check of the repository is made against, lib_abi). A shared library of
+# a library port it needs that none of its dependencies to run brings: lib_cover_check, on
+# its line of the summary as on that of a package built now. 1, said, when it fails
+take_ok() {
+    if _okk="$(krb_needs "$1")"; then echo "it needs the Kerberos of the base ($_okk)"; return 1; fi
+    : > "$q/take-debug"; : > "$q/take-ccp"
+    if [ -f "$top/tools/debug-check.sh" ] && ! sh "$top/tools/debug-check.sh" "$1" > "$q/take-debug" 2>&1; then
+        echo "tools/debug-check.sh: $(grep -v '^OK ' "$q/take-debug" | head -n 1 | cut -c1-160)"; return 1
+    fi
+    if [ -f "$top/tools/cc-path-check.sh" ] && ! TMPDIR="$work" sh "$top/tools/cc-path-check.sh" "$1" > "$q/take-ccp" 2>&1; then
+        echo "tools/cc-path-check.sh: $(grep -v -E '^(OK|SKIP) ' "$q/take-ccp" | head -n 1 | cut -c1-160)"; return 1
+    fi
+    pkg query -F "$1" '%do %dn %dv' 2> /dev/null > "$q/take-deps"
+    while read -r _odo _odn _odv; do
+        _odk="$(key "${_odo%%@*}")"
+        grep -qxF "${_odo%%@*}=$_odk" "$q/libres" 2> /dev/null || continue
+        _oka="$(cat "$q/file/$_odk" 2> /dev/null)"
+        _okv=""
+        [ -n "$_oka" ] && [ -f "$_oka" ] && _okv="$(pkg query -F "$_oka" '%v' 2> /dev/null)"
+        if [ "$_odv" != "$_okv" ]; then echo "built with $_odn $_odv, this run has ${_okv:-none}"; return 1; fi
+    done < "$q/take-deps"
+    return 0
+}
+
+# take_check <origin>: a port to be built (pre_port: no package of its azbsd_hash in the
+# repository, or one that failed the ABI check) whose package of that origin, name and
+# azbsd_hash a check of another branch built on this machine (AZBSD_TAKE_FROM; see the
+# head; a file the repository has by its name is no build of a check): the newest such build
+# that is newer than the package of the repository (pkg upgrades only to a newer version)
+# and passes take_ok goes into the repository (a copy, then the name: never a package cut
+# short there) in the place of that package. Its run: the last line of the file in .az-runs
+# of its repository ($q/runs-taken: AZBSD_RUN). AZBSD_PLAN and AZBSD_DRYRUN only say
+# it. 0: taken, its line of the summary and of results/taken.txt; 1: not, tk_why says why
+# when a check has a package of its azbsd_hash (k, pn, h, hs and had of pre_port). A library
+# port or azbsd/azbsd ($q/libres) too, so that the ports built against the same packages of
+# theirs are taken with them (take_ok: the versions of those dependencies), when its package
+# has the manifests of the interfaces of its libraries (take_mani, as lib_manicheck asks of
+# one kept): $q/taken/<key> says it, and lib_resolve takes it as one built now, the ABI
+# check of the packages of the repository that need its library against it (lib_abi; its
+# package of the repository before in $q/took-old)
+take_n=0
+take_mani() {
+    take_n=$((take_n + 1))
+    if [ "$1" = azbsd/azbsd ]; then
+        sh "$top/tools/azbsd-interface.sh" extract "$2" "$q/chk/take$take_n" "$apre" static/share/azbsd/interface > /dev/null 2>&1
+    else
+        lib_extract "$(cat "$q/islib/$(key "$1")")" "$1" "$2" "$q/chk/take$take_n" > /dev/null 2>&1
+    fi
+}
+take_check() {
+    tk_why=""
+    [ -n "${AZBSD_TAKE_FROM:-}" ] && [ "$force" = 0 ] || return 1
+    _tlib=""
+    grep -qxF "$1=$k" "$q/libres" 2> /dev/null && _tlib=1
+    _tn="${pn%-*}"
+    for _td in $AZBSD_TAKE_FROM; do
+        [ -d "$_td" ] && [ "$(cd "$_td" && pwd -P)" != "$repor" ] || continue
+        _tb="${_td%/*}"; _tb="${_tb##*/}"
+        for _tf in "$_td/$_tn"-*.pkg; do
+            [ -f "$_tf" ] && [ ! -e "$repo/${_tf##*/}" ] || continue
+            [ "$(pkg query -F "$_tf" '%o %n' 2> /dev/null)" = "$1 $_tn" ] || continue
+            [ "$(pkg_hash "$_tf")" = "$h" ] || continue
+            _tv="$(pkg query -F "$_tf" '%v' 2> /dev/null)"
+            echo "$(build_stamp "$_tv") $_tv $_tf $_tb"
+        done
+    done < /dev/null | LC_ALL=C sort -r > "$q/take-$k"
+    [ -s "$q/take-$k" ] || return 1
+    if [ "$plan" = 1 ] || [ "$dryrun" = 1 ]; then
+        read -r _ts _tv _tf _tb < "$q/take-$k"
+        tk_why="the check of $_tb has ${_tf##*/} of this azbsd_hash: a build takes it when it is newer than that of the repository and passes the checks of a package built now"
+        return 1
+    fi
+    _thv=""
+    [ -n "$had" ] && _thv="$(pkg query -F "$repo/${had#* }" '%v' 2> /dev/null)"
+    while read -r _ts _tv _tf _tb <&3; do
+        _tt="${_tf##*/}"
+        if [ -n "$_thv" ] && [ "$(newer_build "$_tv" "$_thv")" != ">" ]; then
+            tk_why="${tk_why:+$tk_why; }$_tt of the check of $_tb: no newer build than ${had#* } of the repository"
+            continue
+        fi
+        if [ -n "$_tlib" ] && ! take_mani "$1" "$_tf" < /dev/null; then
+            tk_why="${tk_why:+$tk_why; }$_tt of the check of $_tb: no manifests of the interfaces of its libraries"
+            continue
+        fi
+        if ! _tw="$(take_ok "$_tf" < /dev/null)"; then
+            tk_why="${tk_why:+$tk_why; }$_tt of the check of $_tb: $_tw"
+            continue
+        fi
+        if ! { cp -p "$_tf" "$repo/.$_tt.part" && mv -f "$repo/.$_tt.part" "$repo/$_tt"; }; then
+            rm -f "$repo/.$_tt.part"
+            tk_why="${tk_why:+$tk_why; }$_tt of the check of $_tb: no copy of it into $repo"
+            continue
+        fi
+        if [ -n "$had" ] && [ "${had#* }" != "$_tt" ]; then
+            # the package of a library port before: for its ABI check (lib_abi)
+            if [ -n "$_tlib" ] && [ "$1" != azbsd/azbsd ] && mv -f "$repo/${had#* }" "$q/took-old/"; then :
+            else rm -f "$repo/${had#* }"
+            fi
+        fi
+        echo "$repo/$_tt" > "$q/file/$k"
+        [ -z "$_tlib" ] || echo "$repo/$_tt" > "$q/taken/$k"
+        _tr="$(awk -v f="$_tt" '$1 == f && NF >= 4 { l = $1 " " $2 " " $3 " " $4 } END { print l }' "${_tf%/*}/.az-runs" 2> /dev/null)"
+        [ -n "$_tr" ] || _tr="$_tt $_tb - -"
+        echo "$_tr" >> "$q/runs-taken"
+        _tb="$(printf '%s\n' "$_tr" | awk '{ print $2 }')"
+        _trn="$(printf '%s\n' "$_tr" | awk -v s="$_ts" '$3 == "-" { print "run not recorded; the stamp of its build " (s == "" ? "none" : s); next }
+            { print "run " $3 ($4 > 1 ? ", attempt " $4 : "") }')"
+        echo "$1 $_tr ${_tf%/*}" >> "$res/taken.txt"
+        cat "$q/take-debug" >> "$res/debug-check.txt"
+        cat "$q/take-ccp" >> "$res/cc-path-check.txt"
+        record "$1" repo "$_tt: in the repository already with the same azbsd_hash $hs, taken from the check of $_tb ($_trn)$(lib_cover_check "$1" "$repo/$_tt")"
+        return 0
+    done 3< "$q/take-$k"
+    return 1
+}
+
 # libraries of azbsd checked against its hash and its dependencies to run (lib_cover_check)
 pre_port() {
     k="$(key "$1")"
@@ -2281,6 +2446,10 @@ pre_port() {
     elif [ "${had%% *}" = - ]; then why="${had#* } in the repository has no azbsd_hash"
     else why="azbsd_hash $hs, not $(printf '%s' "${had%% *}" | cut -c1-12) of ${had#* } in the repository"
     fi
+    # its package of that azbsd_hash built by the check of another branch on this machine
+    # (AZBSD_TAKE_FROM): into the repository instead of a build, or why not
+    take_check "$1" && return 1
+    [ -n "$tk_why" ] && why="$why; $tk_why"
     # AZBSD_PLAN: only the library ports, azbsd/azbsd and the ports they need are built;
     # the libraries of azbsd the package of the repository links checked against the new
     # hash (the same build)
@@ -3094,18 +3263,21 @@ if [ -s "$q/libports" ] || [ "$stq" = 1 ]; then
         cp "$q/azold/$l.txt" "$q/ifo/" && cp "$q/azif/$l.txt" "$q/ifn/"
         sh "$top/tools/azbsd-interface.sh" diff "$q/ifo" "$q/ifn" 2>&1
     done > "$q/azdiff"
-    if [ "$(st azbsd/azbsd)" = ok ] && [ -n "$asold" ] && [ -s "$q/azst.hashes" ]; then
+    # azbsd/azbsd built in this run or taken from a check (take_check, $q/taken): a new package
+    stnew=0
+    { [ "$(st azbsd/azbsd)" = ok ] || [ -f "$q/taken/azbsd_azbsd" ]; } && stnew=1
+    if [ "$stnew" = 1 ] && [ -n "$asold" ] && [ -s "$q/azst.hashes" ]; then
         sh "$top/tools/azbsd-interface.sh" diff "$q/azstold" "$q/azst" > "$q/azstdiff" 2>&1
     fi
     nlb="$(LC_ALL=C sort -u "$q/libbuilt" | grep -c .)"
     nki="$(grep -c . "$q/kept-if")"
     nabi="$(grep -c -E '^(ok|fail) ' "$res/abi-check.txt" 2> /dev/null)"; nabf="$(grep -c '^fail ' "$res/abi-check.txt" 2> /dev/null)"
     {
-        echo "The library ports of azbsd in this run: the library, its port, built or kept, its interface hash and its closure (tools/azbsd-interface.sh)"
+        echo "The library ports of azbsd in this run: the library, its port, built, taken from a check or kept, its interface hash and its closure (tools/azbsd-interface.sh)"
         while read -r lo ll; do
             case "$(st "$lo")" in
                 ok) w=built ;;
-                repo) w=kept ;;
+                repo) if [ -f "$q/taken/$(key "$lo")" ]; then w=taken; else w=kept; fi ;;
                 '') w="not done" ;;
                 *) w="$(st "$lo")" ;;
             esac
@@ -3115,7 +3287,8 @@ if [ -s "$q/libports" ] || [ "$stq" = 1 ]; then
         if [ "$stq" = 1 ]; then
             case "$(st azbsd/azbsd)" in
                 ok) w="built in this run ($(basename "$(cat "$q/file/azbsd_azbsd" 2> /dev/null)"))" ;;
-                repo) w="kept from the repository ($(basename "$(cat "$q/file/azbsd_azbsd" 2> /dev/null)"))" ;;
+                repo) if [ -f "$q/taken/azbsd_azbsd" ]; then w="taken from a check"; else w="kept from the repository"; fi
+                      w="$w ($(basename "$(cat "$q/file/azbsd_azbsd" 2> /dev/null)"))" ;;
                 '') w="not done" ;;
                 *) w="$(st azbsd/azbsd)" ;;
             esac
@@ -3131,7 +3304,7 @@ if [ -s "$q/libports" ] || [ "$stq" = 1 ]; then
             grep -q 'of before the split' "$q/azold.src" &&
                 echo "  (the manifests before: of the package of azbsd/azbsd of before the split, its files of the static tree left out: $(grep -c 'of before the split' "$q/azold.src") libraries)"
         fi
-        if [ "$(st azbsd/azbsd)" = ok ]; then
+        if [ "$stnew" = 1 ]; then
             if [ -z "$asold" ]; then
                 echo "azbsd/azbsd: no package with manifests of it in the repository before this run: its static interfaces not compared"
             elif [ -s "$q/azstdiff" ]; then
@@ -3160,9 +3333,13 @@ if [ -s "$q/libports" ] || [ "$stq" = 1 ]; then
             for f in "$q"/lost/*; do echo "  $(awk -v k="${f##*/}" '{ o = $0; gsub(/[\/@]/, "_", o) } o == k { print; exit }' "$q/queue.txt"): $(cat "$f")"; done
         fi
     } > "$res/azbsd-interface.txt"
-    nlk=0; nlx=0
+    nlk=0; nlx=0; nlt=0
     while read -r lo ll; do
-        case "$(st "$lo")" in repo) nlk=$((nlk + 1)) ;; ok) ;; *) nlx=$((nlx + 1)) ;; esac
+        case "$(st "$lo")" in
+            repo) if [ -f "$q/taken/$(key "$lo")" ]; then nlt=$((nlt + 1)); else nlk=$((nlk + 1)); fi ;;
+            ok) ;;
+            *) nlx=$((nlx + 1)) ;;
+        esac
     done < "$q/libports"
     if [ "$nlb" -gt 0 ]; then
         lbl=" ($(LC_ALL=C sort -u "$q/libbuilt" | head -n 12 | tr '\n' ' ' | sed 's/ $//')$( [ "$nlb" -gt 12 ] && echo " and $((nlb - 12)) more"))"
@@ -3174,7 +3351,7 @@ if [ -s "$q/libports" ] || [ "$stq" = 1 ]; then
     else azw="no library built again"
     fi
     [ -s "$q/azstdiff" ] && azw="$azw; static interfaces changed: $(cut -d: -f1 "$q/azstdiff" | LC_ALL=C sort -u | tr '\n' ' ' | sed 's/ $//')"
-    echo "libraries: $nlb built$lbl, $nlk kept$( [ "$nlx" = 0 ] || echo ", $nlx failed or not built")$( [ "$stq" = 1 ] && echo "; azbsd/azbsd $(case "$(st azbsd/azbsd)" in ok) echo built ;; repo) echo kept ;; *) st azbsd/azbsd ;; esac)"); $azw; $nki ports kept by interface; ABI check: $nabf of $nabi packages failed (results/azbsd-interface.txt)" >> "$sum"
+    echo "libraries: $nlb built$( [ "$nlt" = 0 ] || echo " or taken ($nlt taken from the checks of other branches)")$lbl, $nlk kept$( [ "$nlx" = 0 ] || echo ", $nlx failed or not built")$( [ "$stq" = 1 ] && echo "; azbsd/azbsd $(case "$(st azbsd/azbsd)" in ok) echo built ;; repo) if [ -f "$q/taken/azbsd_azbsd" ]; then echo taken; else echo kept; fi ;; *) st azbsd/azbsd ;; esac)"); $azw; $nki ports kept by interface; ABI check: $nabf of $nabi packages failed (results/azbsd-interface.txt)" >> "$sum"
 fi
 # AZBSD_PLAN: results/plan.txt, the ports to be built (and why) and the counts
 if [ "$plan" = 1 ]; then
@@ -3280,12 +3457,13 @@ done
 # again
 # The packages of the repository now that need a shared library of /usr/local/azbsd which
 # no package of it has (see shl_scan above; the SONAMEs of /usr/local/azbsd with those of
-# the packages of azbsd/* built in this run and of their manifests): away, a line each in
-# the summary with what its port did in this run, and the run fails (its port was not built in
-# it); those that need them go below. The lines of the check before the builds first.
+# the packages of azbsd/* built in this run or taken from a check, and of their manifests):
+# away, a line each in the summary with what its port did in this run, and the run fails (its
+# port was not built in it); those that need them go below. The lines of the check before the
+# builds first.
 cat "$q/shl.lines" >> "$sum"
 if [ -f "$top/tools/azbsd-shlibs-check.sh" ]; then
-    for f in $(cat "$q/made"); do
+    for f in $(cat "$q/made" "$q"/taken/* 2> /dev/null); do
         case "$(pkg query -F "$f" '%o' 2> /dev/null)" in azbsd/*) pkg query -F "$f" '%b' 2> /dev/null ;; esac
     done >> "$q/azsn"
     for _f in "$q"/azif/*.txt; do [ -f "$_f" ] && azsn_of "$_f"; done >> "$q/azsn"
@@ -3339,6 +3517,21 @@ while read -r f d; do
 done < "$q/rp-away"
 if [ -s "$q/rp-away" ]; then
     echo "dependencies: $(grep -c . "$q/rp-away") packages of the repository away, their dependencies of this tree (or of neither tree) not in it: $(awk '{ print $1 }' "$q/rp-away" | head -n 12 | tr '\n' ' ')$( [ "$(grep -c . "$q/rp-away")" -gt 12 ] && echo '...')" >> "$sum"
+fi
+# the runs that built the packages of the repository of a check (AZBSD_RUN; see the head):
+# .az-runs there, "<file> <branch> <run> <attempt>" a line, for the packages built now and
+# those taken (the run that built them, take_check); the lines of the files no longer
+# there go (after the last package that goes away above). ls and the globs of the packages
+# do not see it, nor does pkg repo (no .pkg)
+if [ -n "${AZBSD_RUN:-}" ]; then
+    for f in $(cat "$q/made"); do
+        t="$(printf '%s' "${f##*/}" | tr ',' '.')"
+        [ -f "$repo/$t" ] && echo "$t $AZBSD_RUN"
+    done > "$q/runs-made"
+    cat "$repo/.az-runs" "$q/runs-taken" "$q/runs-made" 2> /dev/null |
+        awk 'NF >= 4 { l[$1] = $1 " " $2 " " $3 " " $4 } END { for (f in l) print l[f] }' |
+        while read -r f rest; do [ -f "$repo/$f" ] && echo "$f $rest"; done | LC_ALL=C sort > "$repo/.az-runs.new" &&
+        mv -f "$repo/.az-runs.new" "$repo/.az-runs"
 fi
 # no manual pages, docs or info pages in a package (aZ, 20.11.2026): every package of the
 # repository, built now or kept (tools/docs-check.sh); results/docs-check.txt, of which
@@ -3422,6 +3615,8 @@ uncov="$(cd "$q/uncov" && ls | sed 's/_/\//' | tr '\n' ' ' | sed 's/ $//')"
 # the files of packages built now that name the compilers of the build (make_port): a line each
 ccpath="$(cd "$q/ccpath" && ls | sed 's/_/\//' | tr '\n' ' ' | sed 's/ $//')"
 [ -z "$ccpath" ] || cat "$q"/ccpath/* | sed 's/^FAIL /compiler path: /' >> "$sum"
+# the packages taken from the checks of other branches (take_check), counted among those kept
+[ -s "$res/taken.txt" ] && echo "taken:    $(grep -c . "$res/taken.txt") of the packages kept, from the checks of other branches on this machine instead of built (AZBSD_TAKE_FROM; results/taken.txt):$(awk '{ printf "%s%s (%s)", (n++ ? ", " : " "), $1, $3 }' "$res/taken.txt")" >> "$sum"
 echo "built:    $nok, kept from the repository: $nkept$( [ "$plan" = 1 ] && echo ", to be built (AZBSD_PLAN): $nplan")${failed:+, failed:$failed}${skipped:+, not built:$skipped}" >> "$sum"
 if [ -z "$failed" ] && [ -z "$skipped" ] && [ "$repo_ok" = 1 ] && [ -z "$uncov" ] && [ -z "$ccpath" ] && [ -z "$shfail" ]; then
     echo "result:   OK" >> "$sum"
