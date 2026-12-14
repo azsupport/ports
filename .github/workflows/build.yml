@@ -492,6 +492,7 @@ jobs:
           # 44438540544, 19.11.2026 01:47-01:50 UTC: pkgmir.geo.freebsd.org gave Not Found for
           # the catalogue of FreeBSD:15:amd64/latest, then no answer on 443)
           prepare: |
+            printf '%s\n' 'PKG_RWHICH_DATABASE = NO;' >> /usr/local/etc/pkg.conf
             if [ -n "${AZBSD_PKG_KEY:-}" ]; then (umask 077 && printf '%s' "$AZBSD_PKG_KEY" > /root/.az-pkg-key.b64); fi; unset AZBSD_PKG_KEY
             i=1
             while :; do

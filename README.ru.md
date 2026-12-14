@@ -916,8 +916,13 @@ mkdir -p /usr/local/etc/pkg/repos /usr/local/etc/pkg/keys
 fetch -o /usr/local/etc/pkg/keys/azbsd.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azbsd.pub
 sha256 /usr/local/etc/pkg/keys/azbsd.pub
 printf '%s\n' 'azbsd: { url: "https://github.com/azsupport/ports/releases/download/azbsd${VERSION_MAJOR}.${VERSION_MINOR}-amd64v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azbsd.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azbsd.conf
+grep -qs '^PKG_RWHICH_DATABASE' /usr/local/etc/pkg.conf || echo 'PKG_RWHICH_DATABASE = NO;' >> /usr/local/etc/pkg.conf
 pkg update -r azbsd
 ```
+
+Строка в `/usr/local/etc/pkg.conf` (`PKG_RWHICH_DATABASE = NO`): pkg 2.9 не качает при каждом обновлении каталога
+список всех файлов пакетов каждого репозитория и не жмёт его zstd уровня 19 («Compressing files», минута-две на
+FreeBSD-ports); этот список нужен только `pkg rwhich`.
 
 ### Сервер с библиотеками до 14.12.2026
 
