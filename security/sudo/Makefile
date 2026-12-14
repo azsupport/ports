@@ -34,18 +34,18 @@ FILESDIR=	${.CURDIR}/files
 
 # its libsudo_util.so stripped: the official port installs it as it was linked (no
 # debug in our packages, aZ 17.11.2026); then the ELF files of bin, sbin and libexec
-# without NEEDED libssl or libcrypto (--disable-openssl above), sudoers.so and
-# libsudo_util.so among them; defined before the official Makefile, so that
-# bsd.port.mk runs it in the stage
+# without NEEDED libssl or libcrypto (--disable-openssl above), bin/sudo (setuid:
+# file(1) says "setuid ELF"), sudoers.so and libsudo_util.so among them;
+# defined before the official Makefile, so that bsd.port.mk runs it in the stage
 post-stage:
 	@${SETENV} STRIP_CMD="${STRIP_CMD}" ${SH} ${.CURDIR:H:H}/tools/strip-elf.sh ${STAGEDIR}${PREFIX}
 	@cd ${STAGEDIR}${PREFIX} || exit 1; \
-	for f in libexec/sudo/sudoers.so libexec/sudo/libsudo_util.so; do \
-		${FILE} -L -b "$$f" | ${GREP} -q '^ELF ' || { ${ECHO_MSG} "===>  $$f is no ELF file of the stage"; exit 1; }; \
+	for f in bin/sudo libexec/sudo/sudoers.so libexec/sudo/libsudo_util.so; do \
+		${FILE} -L -b "$$f" | ${GREP} -q -E '(^| )ELF ' || { ${ECHO_MSG} "===>  $$f is no ELF file of the stage"; exit 1; }; \
 	done; \
 	n=0; b=""; \
 	for f in $$(${FIND} bin sbin libexec -type f | ${SORT}); do \
-		${FILE} -b "$$f" | ${GREP} -q '^ELF ' || continue; \
+		${FILE} -b "$$f" | ${GREP} -q -E '(^| )ELF ' || continue; \
 		n=$$((n + 1)); \
 		l="$$(/usr/bin/readelf -d "$$f" | ${SED} -n -E 's/.*NEEDED.*\[(lib(ssl|crypto)\.so[.0-9]*)\].*/\1/p' | ${TR} '\n' ' ')"; \
 		[ -z "$$l" ] || b="$$b $$f: $$l;"; \
