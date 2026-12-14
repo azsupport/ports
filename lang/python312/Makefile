@@ -88,6 +88,26 @@ EXTRA_PATCHES=	${.CURDIR}/files/00462-fix-pyssl_seterror-handling-ssl_error_sysc
 		${.CURDIR}/files/CVE-2026-124249-cookiejar-delete-expired.patch:-p1 \
 		${.CURDIR}/files/CVE-2026-16052-cookies-refuse-semicolon.patch:-p1 \
 		${.CURDIR}/files/CVE-2026-19552-ssl-check-hostname.patch:-p1
+# and the fixes the branch 3.12 took after 3.12.16 that no release of 3.12 has (aZ,
+# 26.11.2026: we stay on 3.12, with the fixes carried here), its commits of 09.12.2026
+# as they are: of the 13 fixes of the branch after 3.12.16 four are the files above
+# (gh-150751, gh-160898, gh-161569 and gh-161707: their code is that of the branch),
+# three are not needed here (ntpath and the drives of the tarfile filters: Windows
+# alone; the bundled expat: the build takes textproc/expat2), the other six are these;
+# see the files
+
+# gh-160279: venv runs ensurepip and pip with PYTHONSAFEPATH=1
+EXTRA_PATCHES+=	${.CURDIR}/files/gh-160279-venv-safe-path.patch:-p1
+# gh-160499: asyncio TLS pauses the reads when the records of OpenSSL pile up
+EXTRA_PATCHES+=	${.CURDIR}/files/gh-160499-asyncio-tls-read-pause.patch:-p1
+# CVE-2026-115791 (gh-161705): the CLI of gzip, tarfile and zipfile without sys.path[0]
+EXTRA_PATCHES+=	${.CURDIR}/files/CVE-2026-115791-cli-sys-path0.patch:-p1
+# CVE-2026-115559 (gh-160369): imaplib drops the responses received before STARTTLS
+EXTRA_PATCHES+=	${.CURDIR}/files/CVE-2026-115559-imaplib-starttls.patch:-p1
+# gh-158907: urllib sends no proxy credentials to a server reached directly (407)
+EXTRA_PATCHES+=	${.CURDIR}/files/gh-158907-urllib-proxy-auth-407.patch:-p1
+# gh-157579: the cleanup of a TemporaryDirectory of a bytes path (its fallbacks)
+EXTRA_PATCHES+=	${.CURDIR}/files/gh-157579-tempfile-bytes-paths.patch:-p1
 
 MAINTAINER=	github@azsupport.com
 COMMENT=	Interpreted object-oriented programming language (of azsupport/ports)

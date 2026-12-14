@@ -1,0 +1,107 @@
+# From upstream CPython. Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+gh-158907: urllib.request.ProxyBasicAuthHandler and ProxyDigestAuthHandler answer a
+407 only through a proxy: a server reached directly could answer 407, and the
+handler looked the password up by the host without the scheme, so credentials stored
+for an https URL of that host went to it in clear text in Proxy-Authorization.
+Upstream: 3.12 84f8230741 (GH-161922, 09.12.2026), the cherry-pick of ab48ba8edf
+(GH-158956) by Senthil Kumaran. No release of 3.12 has it on 14.12.2026 (the last,
+3.12.16, was tagged on 25.10.2026); the commit of the branch 3.12 as it is (git
+format-patch), tests and documentation with it. It applies to 3.12.16 with the
+patches of this port before it (offsets only).
+Origin: upstream, https://github.com/python/cpython/commit/84f82307412db8478f35a9f92c75eba8fec2b17e
+
+From 84f82307412db8478f35a9f92c75eba8fec2b17e Mon Sep 17 00:00:00 2001
+From: Senthil Kumaran <senthil@python.org>
+Date: Wed, 9 Dec 2026 06:05:44 -0800
+Subject: [PATCH] [3.12] gh-158907: Do not send proxy credentials to a direct
+ origin on 407  (#158956) (#161922)
+
+ProxyBasicAuthHandler and ProxyDigestAuthHandler looked up passwords with the scheme-less origin host, so an HTTP 407 could match credentials stored for HTTPS and retry in cleartext.
+
+(cherry picked from commit ab48ba8edf267d11397255e5a28e37f2ed1caeac)
+
+Co-authored-by: rajorin <167426833+rajorin@users.noreply.github.com>
+---
+ Lib/test/test_urllib2.py                      | 31 +++++++++++++++++++
+ Lib/urllib/request.py                         |  6 ++++
+ ...-10-07-13-30-00.gh-issue-158907.k4Qm2p.rst |  5 +++
+ 3 files changed, 42 insertions(+)
+ create mode 100644 Misc/NEWS.d/next/Security/2026-10-07-13-30-00.gh-issue-158907.k4Qm2p.rst
+
+diff --git a/Lib/test/test_urllib2.py b/Lib/test/test_urllib2.py
+index c62f182..66ce20a 100644
+--- a/Lib/test/test_urllib2.py
++++ b/Lib/test/test_urllib2.py
+@@ -1664,6 +1664,37 @@ def test_proxy_basic_auth(self):
+                               "proxy.example.com:3128",
+                               )
+ 
++    def test_proxy_auth_ignores_direct_407(self):
++        # gh-158907: a direct HTTP origin that returns 407 must not receive
++        # credentials registered for the same authority over HTTPS.
++        realm = "test-realm"
++        cases = [
++            (urllib.request.ProxyBasicAuthHandler,
++             'Basic realm="%s"' % realm),
++            (urllib.request.ProxyDigestAuthHandler,
++             'Digest realm="%s", nonce="abc", qop="auth"' % realm),
++        ]
++        for handler_class, challenge in cases:
++            with self.subTest(handler=handler_class.__name__):
++                opener = OpenerDirector()
++                opener.add_handler(urllib.request.ProxyHandler({}))
++                password_manager = urllib.request.HTTPPasswordMgr()
++                auth_handler = handler_class(password_manager)
++                http_handler = MockHTTPHandlerRedirect(
++                    407, 'Proxy-Authenticate: %s\r\n\r\n' % challenge)
++                opener.add_handler(auth_handler)
++                opener.add_handler(http_handler)
++
++                password_manager.add_password(
++                    realm, "https://example.com/",
++                    "victim-user", "victim-secret")
++                opener.open("http://example.com/resource")
++
++                self.assertEqual(len(http_handler.requests), 1)
++                self.assertFalse(
++                    http_handler.requests[0].has_header(
++                        "Proxy-authorization"))
++
+     def test_basic_and_digest_auth_handlers(self):
+         # HTTPDigestAuthHandler raised an exception if it couldn't handle a 40*
+         # response (https://bugs.python.org/issue1479302), where it should instead
+diff --git a/Lib/urllib/request.py b/Lib/urllib/request.py
+index 6320598..8626696 100644
+--- a/Lib/urllib/request.py
++++ b/Lib/urllib/request.py
+@@ -1072,6 +1072,9 @@ class ProxyBasicAuthHandler(AbstractBasicAuthHandler, BaseHandler):
+     auth_header = 'Proxy-authorization'
+ 
+     def http_error_407(self, req, fp, code, msg, headers):
++        # gh-158907: a 407 from a direct origin is not a proxy challenge
++        if not req.has_proxy() and not req._tunnel_host:
++            return None
+         # http_error_auth_reqed requires that there is no userinfo component in
+         # authority.  Assume there isn't one, since urllib.request does not (and
+         # should not, RFC 3986 s. 3.2.1) support requests for URLs containing
+@@ -1256,6 +1259,9 @@ class ProxyDigestAuthHandler(BaseHandler, AbstractDigestAuthHandler):
+     handler_order = 490  # before Basic auth
+ 
+     def http_error_407(self, req, fp, code, msg, headers):
++        # gh-158907: a 407 from a direct origin is not a proxy challenge
++        if not req.has_proxy() and not req._tunnel_host:
++            return None
+         host = req.host
+         retry = self.http_error_auth_reqed('proxy-authenticate',
+                                            host, req, headers)
+diff --git a/Misc/NEWS.d/next/Security/2026-10-07-13-30-00.gh-issue-158907.k4Qm2p.rst b/Misc/NEWS.d/next/Security/2026-10-07-13-30-00.gh-issue-158907.k4Qm2p.rst
+new file mode 100644
+index 0000000..67bbd3d
+--- /dev/null
++++ b/Misc/NEWS.d/next/Security/2026-10-07-13-30-00.gh-issue-158907.k4Qm2p.rst
+@@ -0,0 +1,5 @@
++:class:`~urllib.request.ProxyBasicAuthHandler` and
++:class:`~urllib.request.ProxyDigestAuthHandler` no longer send credentials
++in response to ``407`` from a direct origin. A scheme-less lookup against
++the origin host could match passwords stored for an HTTPS URL and retry
++the cleartext request with ``Proxy-Authorization``.
