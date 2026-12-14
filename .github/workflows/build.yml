@@ -166,17 +166,22 @@ jobs:
           CPUTYPE: ${{ matrix.cputype }}
         run: |
           major="${RELEASE%%.*}"
-          # the release of the level: azbsd-<major>-amd64v<N> since 13.12.2026 (aZ: the name azbsd;
-          # the architecture and its level as one token since 07.12.2026, as Ubuntu names its
-          # variants); before its first publish, the one of the name before, azsupport-fbsd<major>-
-          # amd64v<N>, which stays as it was (its packages have no annotation azbsd_hash: each is
-          # built again)
-          tag="azbsd-$major-amd64${CPUTYPE#x86-64-}"
-          old="azsupport-fbsd$major-amd64${CPUTYPE#x86-64-}"
-          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 &&
-            gh release view "$old" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "no release $tag yet: the files of $old, its name before 13.12.2026"
-            tag="$old"
+          # the release of the level: azbsd<major>.<minor>-amd64v<N> (the input release) since 14.12.2026
+          # (aZ: «переименовываем azbsd-15 в azbsd15», 13:27 «да» to azbsd15.1; a server reads it by the variables of pkg,
+          # azbsd${VERSION_MAJOR}.${VERSION_MINOR}-amd64v<N>; the architecture and its level as one token since
+          # 07.12.2026, as Ubuntu names its variants); before its first publish, the first there is of
+          # the names before, azbsd-<major>-amd64v<N> (13.12-14.12.2026) and azsupport-fbsd<major>-
+          # amd64v<N>, which stay as they were (the packages of the latter have no annotation
+          # azbsd_hash: each is built again)
+          tag="azbsd$RELEASE-amd64${CPUTYPE#x86-64-}"
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            for old in "azbsd-$major-amd64${CPUTYPE#x86-64-}" "azsupport-fbsd$major-amd64${CPUTYPE#x86-64-}"; do
+              if gh release view "$old" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+                echo "no release $tag yet: the files of $old, a name before"
+                tag="$old"
+                break
+              fi
+            done
           fi
           mkdir -p repo
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
@@ -909,10 +914,11 @@ jobs:
         run: |
           major="${RELEASE%%.*}"
           level="${CPUTYPE#x86-64-}"
-          # azbsd-<major>-amd64v<N> since 13.12.2026 (aZ: the name azbsd; «amd64v3 … давай так, ок»
-          # 07.12.2026); the releases of the names before, azsupport-fbsd<major>-amd64v<N> and
+          # azbsd<major>.<minor>-amd64v<N> (the input release) since 14.12.2026 (aZ: «переименовываем azbsd-15 в azbsd15», 13:27 «да» to azbsd15.1;
+          # the level as one token, «amd64v3 … давай так, ок» 07.12.2026); the releases of the names
+          # before, azbsd-<major>-amd64v<N> (13.12-14.12.2026), azsupport-fbsd<major>-amd64v<N> and
           # azsupport-fbsd<major>-amd64-v<N>, stay as they were, not published any more
-          tag="azbsd-$major-amd64$level"
+          tag="azbsd$RELEASE-amd64$level"
           dir=repo
           # the servers read the catalog with signature_type pubkey: an unsigned one is not published
           last="$(tail -n 1 results/pkg-repo.log 2>/dev/null)"

@@ -198,7 +198,7 @@ build_check() {
     if [ "$committed" = 0 ]; then
         miss=""
         for lv in v3 v2; do
-            t="azbsd-$major-amd64$lv"
+            t="azbsd$release-amd64$lv"
             if ! gh api "repos/$repo/releases/tags/$t" --jq '.assets[].name' > "$w/assets" 2> "$w/err"; then
                 if grep -q 'HTTP 404' "$w/err"; then
                     line "- the build: no release $t yet (its first publish is aZ's): no build"
@@ -213,7 +213,7 @@ build_check() {
             fi
         done
         if [ -z "$miss" ]; then
-            line "- the build: none needed, the releases azbsd-$major-amd64v3 and -amd64v2 have yt-dlp $v${ev:+ and yt-dlp-ejs $ev}"
+            line "- the build: none needed, the releases azbsd$release-amd64v3 and -amd64v2 have yt-dlp $v${ev:+ and yt-dlp-ejs $ev}"
             return 0
         fi
         notable=1

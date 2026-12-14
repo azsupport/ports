@@ -121,7 +121,7 @@ pkg install -r azbsd php84 php84-fpm nginx
   sqlite3, expat, lcms2 и xxhash из azbsd, Python 3.12 и Redis 8.2 — тоже на GCC
   ([Библиотеки и программы с GCC](#библиотеки-и-программы-с-gcc)).
 - PHP 5.6, 7.4, 8.1, 8.2, 8.3, 8.4 и 8.5, под x86-64-v3 и x86-64-v2 (процессор без AVX2 —
-  релиз `azbsd-15-amd64v2`).
+  релиз `azbsd15.1-amd64v2`).
 
 ## Пакеты
 
@@ -888,35 +888,37 @@ pkg install -r azbsd php84 php84-fpm nginx
 
 ## Сервер и репозиторий azbsd
 
-Репозиторий — это файлы релиза `azbsd-15-amd64v3` этого репозитория
-(`azbsd-15-amd64v2` для процессора без AVX2). Его каталог подписан ключом aZ;
+Репозиторий — это файлы релиза `azbsd15.1-amd64v3` этого репозитория
+(`azbsd15.1-amd64v2` для процессора без AVX2): релиз версии FreeBSD сервера, которую его url
+называет переменными pkg, `azbsd${VERSION_MAJOR}.${VERSION_MINOR}`: на 15.1 pkg читает `azbsd15.1-amd64v3`,
+а когда сервер перейдёт на 15.2 — `azbsd15.2-amd64v3` (этот релиз выходит раньше, чем серверы
+переходят на 15.2). Его каталог подписан ключом aZ;
 [`keys/azbsd.pub`](keys/azbsd.pub) — его открытый ключ (тот же ключ, что
 [`freebsd/azbsd.pub`](https://github.com/azsupport/php-src/blob/master/freebsd/azbsd.pub) в
 azsupport/php-src; SHA-256
 `2620217e69f7bf680f4e78d51fd2135bb55dbd8709fa0b78cd217975a801c4e6`).
 
-На сервере от root репозиторий записывает
-[`azsupport-ports.sh`](https://github.com/azsupport/php-src/blob/master/README.ru.md#azbsd-portssh-пакеты-и-что-войдёт-в-php)
-из azsupport/php-src: x86-64-v3, если `cc -march=native` знает у процессора AVX2, BMI2,
-FMA, F16C, LZCNT и MOVBE, иначе x86-64-v2; открытый ключ — в
-`/usr/local/etc/pkg/keys/azbsd.pub`, репозиторий — в `/usr/local/etc/pkg/repos/azbsd.conf`,
-потом `pkg update -r azbsd`. Он пишет, какой уровень взял и почему, и SHA-256 ключа (тот,
-что выше):
-
-```sh
-fetch https://github.com/azsupport/php-src/releases/download/azsupport-ports/azsupport-ports.sh
-sh azsupport-ports.sh --repo
-```
-
-То же вручную, для x86-64-v3 (для x86-64-v2 — `amd64v2` в адресе); `sha256` должен
+На сервере от root, для x86-64-v3 (для x86-64-v2 — `amd64v2` в адресе); `sha256` должен
 показать SHA-256 выше:
 
 ```sh
 mkdir -p /usr/local/etc/pkg/repos /usr/local/etc/pkg/keys
 fetch -o /usr/local/etc/pkg/keys/azbsd.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azbsd.pub
 sha256 /usr/local/etc/pkg/keys/azbsd.pub
-printf '%s\n' 'azbsd: { url: "https://github.com/azsupport/ports/releases/download/azbsd-15-amd64v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azbsd.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azbsd.conf
+printf '%s\n' 'azbsd: { url: "https://github.com/azsupport/ports/releases/download/azbsd${VERSION_MAJOR}.${VERSION_MINOR}-amd64v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azbsd.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azbsd.conf
 pkg update -r azbsd
+```
+
+### Сервер с именами до 14.12.2026
+
+С 13.12.2026 по 14.12.2026 релизы назывались `azbsd-15-amd64v3` и `azbsd-15-amd64v2`;
+с 14.12.2026 — `azbsd15.1-amd64v3` и `azbsd15.1-amd64v2`, с версией FreeBSD в имени, а свой релиз
+сервер находит по переменным pkg (aZ). Релизы старых имён остаются как были и больше не
+публикуются. Сервер переходит на новое имя так (url релиза; закреплённый на снимке остаётся на нём):
+
+```sh
+sed -i '' -E 's#/releases/download/azbsd-15-amd64(v[0-9])"#/releases/download/azbsd${VERSION_MAJOR}.${VERSION_MINOR}-amd64\1"#' /usr/local/etc/pkg/repos/azbsd.conf
+pkg update -f -r azbsd
 ```
 
 ### Сервер с именами до 07.12.2026
@@ -927,7 +929,7 @@ pkg update -r azbsd
 переходит на новое имя так (url релиза; закреплённый на снимке остаётся на нём):
 
 ```sh
-sed -i '' -E 's#/releases/download/(azsupport|az)-fbsd15-amd64-?(v[0-9])"#/releases/download/azbsd-15-amd64\2"#' /usr/local/etc/pkg/repos/azbsd.conf
+sed -i '' -E 's#/releases/download/(azsupport|az)-fbsd15-amd64-?(v[0-9])"#/releases/download/azbsd${VERSION_MAJOR}.${VERSION_MINOR}-amd64\2"#' /usr/local/etc/pkg/repos/azbsd.conf
 pkg update -f -r azbsd
 ```
 
@@ -1036,7 +1038,7 @@ az переходит на azbsd так (в его `az.conf` — url релиз�
 ```sh
 fetch -o /usr/local/etc/pkg/keys/azbsd.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azbsd.pub
 sha256 /usr/local/etc/pkg/keys/azbsd.pub
-sed -e 's#^az:#azbsd:#' -e 's#/az-fbsd15-amd64-\(v[0-9]\)#/azbsd-15-amd64\1#' -e 's#keys/az\.pub#keys/azbsd.pub#' /usr/local/etc/pkg/repos/az.conf > /usr/local/etc/pkg/repos/azbsd.conf
+sed -e 's#^az:#azbsd:#' -e 's#/az-fbsd15-amd64-\(v[0-9]\)#/azbsd${VERSION_MAJOR}.${VERSION_MINOR}-amd64\1#' -e 's#keys/az\.pub#keys/azbsd.pub#' /usr/local/etc/pkg/repos/az.conf > /usr/local/etc/pkg/repos/azbsd.conf
 rm /usr/local/etc/pkg/repos/az.conf /usr/local/etc/pkg/keys/az.pub
 pkg update -f -r azbsd
 pkg upgrade -r azbsd
@@ -1058,7 +1060,7 @@ pkg delete az
 ```sh
 fetch -o /usr/local/etc/pkg/keys/azbsd.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azbsd.pub
 sha256 /usr/local/etc/pkg/keys/azbsd.pub
-sed -e 's#^azsupport:#azbsd:#' -e 's#/azsupport-fbsd15-amd64-\{0,1\}\(v[0-9]\)#/azbsd-15-amd64\1#' -e 's#keys/azsupport\.pub#keys/azbsd.pub#' /usr/local/etc/pkg/repos/azsupport.conf > /usr/local/etc/pkg/repos/azbsd.conf
+sed -e 's#^azsupport:#azbsd:#' -e 's#/azsupport-fbsd15-amd64-\{0,1\}\(v[0-9]\)#/azbsd${VERSION_MAJOR}.${VERSION_MINOR}-amd64\1#' -e 's#keys/azsupport\.pub#keys/azbsd.pub#' /usr/local/etc/pkg/repos/azsupport.conf > /usr/local/etc/pkg/repos/azbsd.conf
 sed -i '' 's/enabled[[:space:]]*:[[:space:]]*yes/enabled: no/' /usr/local/etc/pkg/repos/azsupport.conf
 pkg update -f -r azbsd
 pkg rquery -r azbsd %n | head -n 1
@@ -1147,7 +1149,7 @@ pkg check -s -a
 Назад на снимок до разделения (имя ниже — пример: взять один из релизов):
 
 ```sh
-sed -i '' -E 's#/releases/download/(azsupport-fbsd15-amd64-?|azbsd-15-amd64)v3[^"]*"#/releases/download/azsupport-fbsd15-amd64-v3-20261118-0412"#' /usr/local/etc/pkg/repos/azbsd.conf
+sed -i '' -E 's#/releases/download/[^"]*"#/releases/download/azsupport-fbsd15-amd64-v3-20261118-0412"#' /usr/local/etc/pkg/repos/azbsd.conf
 pkg delete -f -y `pkg query -g '%n' 'azbsd-*'`
 pkg update -f -r azbsd
 pkg upgrade -f -r azbsd
@@ -1160,7 +1162,7 @@ pkg upgrade -f -r azbsd
 статическим деревом.
 
 Каждая публикация ещё и сохраняет весь репозиторий — каталог и все пакеты — релизом,
-который потом не меняется: `azbsd-15-amd64v3-<ГГММДДЧЧММ>` (UTC, время публикации;
+который потом не меняется: `azbsd15.1-amd64v3-<ГГММДДЧЧММ>` (UTC, время публикации;
 `amd64v2-` для x86-64-v2; до 07.12.2026 — `azsupport-fbsd15-amd64-v3-<ГГГГММДД>-<ЧЧММ>`), <!--n:snapshots_last-->последние 31<!--/n--> на каждый уровень
 ([релизы](https://github.com/azsupport/ports/releases),
 [`tools/release-snapshot.sh`](tools/release-snapshot.sh)); в самом релизе — только пакеты
@@ -1169,7 +1171,7 @@ pkg upgrade -f -r azbsd
 они там, и более старые версии тоже:
 
 ```sh
-sed -i '' -E 's#/releases/download/(azsupport-fbsd15-amd64-?|azbsd-15-amd64)v3[^"]*"#/releases/download/azbsd-15-amd64v3-2612050120"#' /usr/local/etc/pkg/repos/azbsd.conf
+sed -i '' -E 's#/releases/download/[^"]*"#/releases/download/azbsd15.1-amd64v3-2612141200"#' /usr/local/etc/pkg/repos/azbsd.conf
 pkg update -f -r azbsd
 pkg upgrade -f -r azbsd
 ```
@@ -1177,7 +1179,7 @@ pkg upgrade -f -r azbsd
 и обратно к релизу:
 
 ```sh
-sed -i '' -E 's#/releases/download/(azsupport-fbsd15-amd64-?|azbsd-15-amd64)v3[^"]*"#/releases/download/azbsd-15-amd64v3"#' /usr/local/etc/pkg/repos/azbsd.conf
+sed -i '' -E 's#/releases/download/[^"]*"#/releases/download/azbsd${VERSION_MAJOR}.${VERSION_MINOR}-amd64v3"#' /usr/local/etc/pkg/repos/azbsd.conf
 pkg update -f -r azbsd
 pkg upgrade -r azbsd
 ```
@@ -1592,7 +1594,7 @@ https://github.com/azsupport/ports/actions/workflows/build.yml, кнопка
 
 Он берёт репозиторий прошлого прогона (actions/cache, сохраняется и тогда, когда прогон
 упал, чтобы прогон, упавший на PHP, оставил библиотеки) и файлы релиза
-`azbsd-15-amd64<уровень>`, проверяет порты `make -V` против разреженного официального
+`azbsd15.1-amd64<уровень>`, проверяет порты `make -V` против разреженного официального
 дерева на раннере ([`tools/check-tree.sh`](tools/check-tree.sh), bmake: FAIL
 останавливает прогон там), сверяет curl из azbsd с curl PHP из azsupport/php-src
 ([`tools/curl-sync-check.sh`](tools/curl-sync-check.sh): строки данных
@@ -1613,7 +1615,7 @@ https://github.com/azsupport/ports/actions/workflows/build.yml, кнопка
 больше нет. Публикуется только подписанный каталог. Перед этим релиз, каким он есть,
 сохраняется снимком целиком: снимок засчитывается, только если в нём каждый файл релиза (имя и
 sha256), недостающее доливается первым, и пока его нет, ничего не публикуется; после — только что
-опубликованный репозиторий становится снимком `azbsd-15-amd64<уровень>-<ГГММДДЧЧММ>`
+опубликованный репозиторий становится снимком `azbsd15.1-amd64<уровень>-<ГГММДДЧЧММ>`
 (файл, который не долили лимиты GitHub, — ошибка прогона, его дольёт следующая публикация),
 хранятся <!--n:snapshots_last-->последние 31<!--/n--> на каждый уровень ([`tools/release-snapshot.sh`](tools/release-snapshot.sh);
 сервер и репозиторий azbsd — выше). Пакеты, собранные прогоном, сохраняются по мере сборки

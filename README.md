@@ -122,7 +122,7 @@ pkg install -r azbsd php84 php84-fpm nginx
   sqlite3, expat, lcms2 and xxhash of azbsd, Python 3.12 and Redis 8.2 with GCC too ([The
   libraries and programs with GCC](#the-libraries-and-programs-with-gcc)).
 - PHP 5.6, 7.4, 8.1, 8.2, 8.3, 8.4 and 8.5, for x86-64-v3 and x86-64-v2 (a CPU without
-  AVX2: the release `azbsd-15-amd64v2`).
+  AVX2: the release `azbsd15.1-amd64v2`).
 
 ## The packages
 
@@ -944,34 +944,38 @@ no module `php85-opcache`):
 
 ## A server and the repository azbsd
 
-The repository is the files of the release `azbsd-15-amd64v3` of this repository
-(`azbsd-15-amd64v2` for a CPU without AVX2). Its catalog is signed with the key of
+The repository is the files of the release `azbsd15.1-amd64v3` of this repository
+(`azbsd15.1-amd64v2` for a CPU without AVX2): the release of the FreeBSD of a server, which
+its url names by the variables of pkg, `azbsd${VERSION_MAJOR}.${VERSION_MINOR}`: on 15.1 pkg reads
+`azbsd15.1-amd64v3`, and once the server runs 15.2, `azbsd15.2-amd64v3` (that release is published
+before the servers move to 15.2). Its catalog is signed with the key of
 aZ; [`keys/azbsd.pub`](keys/azbsd.pub) is its public key (the same key as
 [`freebsd/azbsd.pub`](https://github.com/azsupport/php-src/blob/master/freebsd/azbsd.pub) of
 azsupport/php-src; SHA-256
 `2620217e69f7bf680f4e78d51fd2135bb55dbd8709fa0b78cd217975a801c4e6`).
 
-On a server, as root, [`azsupport-ports.sh`](https://github.com/azsupport/php-src#azbsd-portssh-the-packages-and-what-goes-into-php)
-of azsupport/php-src writes the repository: x86-64-v3 when `cc -march=native` has AVX2,
-BMI2, FMA, F16C, LZCNT and MOVBE, else x86-64-v2; the public key into
-`/usr/local/etc/pkg/keys/azbsd.pub`, the repository into
-`/usr/local/etc/pkg/repos/azbsd.conf`, then `pkg update -r azbsd`. It says the level it took
-and why, and the SHA-256 of the key (the one above):
-
-```sh
-fetch https://github.com/azsupport/php-src/releases/download/azsupport-ports/azsupport-ports.sh
-sh azsupport-ports.sh --repo
-```
-
-The same by hand, for x86-64-v3 (for x86-64-v2: `amd64v2` in the address); `sha256`
+On a server, as root, for x86-64-v3 (for x86-64-v2: `amd64v2` in the address); `sha256`
 must print the SHA-256 above:
 
 ```sh
 mkdir -p /usr/local/etc/pkg/repos /usr/local/etc/pkg/keys
 fetch -o /usr/local/etc/pkg/keys/azbsd.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azbsd.pub
 sha256 /usr/local/etc/pkg/keys/azbsd.pub
-printf '%s\n' 'azbsd: { url: "https://github.com/azsupport/ports/releases/download/azbsd-15-amd64v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azbsd.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azbsd.conf
+printf '%s\n' 'azbsd: { url: "https://github.com/azsupport/ports/releases/download/azbsd${VERSION_MAJOR}.${VERSION_MINOR}-amd64v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azbsd.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azbsd.conf
 pkg update -r azbsd
+```
+
+### A server of the names before 14.12.2026
+
+From 13.12.2026 to 14.12.2026 the releases were `azbsd-15-amd64v3` and `azbsd-15-amd64v2`;
+since 14.12.2026 they are `azbsd15.1-amd64v3` and `azbsd15.1-amd64v2`, the version of FreeBSD in
+the name, and a server reads its release by the variables of pkg (aZ). The releases of the names
+before stay as they were and are not published any more. A server moves to the new name so (the
+url of the release; one pinned to a snapshot keeps it):
+
+```sh
+sed -i '' -E 's#/releases/download/azbsd-15-amd64(v[0-9])"#/releases/download/azbsd${VERSION_MAJOR}.${VERSION_MINOR}-amd64\1"#' /usr/local/etc/pkg/repos/azbsd.conf
+pkg update -f -r azbsd
 ```
 
 ### A server of the names before 07.12.2026
@@ -983,7 +987,7 @@ not published any more. A server moves to the new name so (the url of the releas
 to a snapshot keeps it):
 
 ```sh
-sed -i '' -E 's#/releases/download/(azsupport|az)-fbsd15-amd64-?(v[0-9])"#/releases/download/azbsd-15-amd64\2"#' /usr/local/etc/pkg/repos/azbsd.conf
+sed -i '' -E 's#/releases/download/(azsupport|az)-fbsd15-amd64-?(v[0-9])"#/releases/download/azbsd${VERSION_MAJOR}.${VERSION_MINOR}-amd64\2"#' /usr/local/etc/pkg/repos/azbsd.conf
 pkg update -f -r azbsd
 ```
 
@@ -1095,7 +1099,7 @@ with the url of the release, not of a snapshot; `-v2` goes to `amd64v2`):
 ```sh
 fetch -o /usr/local/etc/pkg/keys/azbsd.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azbsd.pub
 sha256 /usr/local/etc/pkg/keys/azbsd.pub
-sed -e 's#^az:#azbsd:#' -e 's#/az-fbsd15-amd64-\(v[0-9]\)#/azbsd-15-amd64\1#' -e 's#keys/az\.pub#keys/azbsd.pub#' /usr/local/etc/pkg/repos/az.conf > /usr/local/etc/pkg/repos/azbsd.conf
+sed -e 's#^az:#azbsd:#' -e 's#/az-fbsd15-amd64-\(v[0-9]\)#/azbsd${VERSION_MAJOR}.${VERSION_MINOR}-amd64\1#' -e 's#keys/az\.pub#keys/azbsd.pub#' /usr/local/etc/pkg/repos/az.conf > /usr/local/etc/pkg/repos/azbsd.conf
 rm /usr/local/etc/pkg/repos/az.conf /usr/local/etc/pkg/keys/az.pub
 pkg update -f -r azbsd
 pkg upgrade -r azbsd
@@ -1118,7 +1122,7 @@ technical name (aZ, 12.12.2026). The key is the same. A server of azsupport move
 ```sh
 fetch -o /usr/local/etc/pkg/keys/azbsd.pub https://raw.githubusercontent.com/azsupport/ports/main/keys/azbsd.pub
 sha256 /usr/local/etc/pkg/keys/azbsd.pub
-sed -e 's#^azsupport:#azbsd:#' -e 's#/azsupport-fbsd15-amd64-\{0,1\}\(v[0-9]\)#/azbsd-15-amd64\1#' -e 's#keys/azsupport\.pub#keys/azbsd.pub#' /usr/local/etc/pkg/repos/azsupport.conf > /usr/local/etc/pkg/repos/azbsd.conf
+sed -e 's#^azsupport:#azbsd:#' -e 's#/azsupport-fbsd15-amd64-\{0,1\}\(v[0-9]\)#/azbsd${VERSION_MAJOR}.${VERSION_MINOR}-amd64\1#' -e 's#keys/azsupport\.pub#keys/azbsd.pub#' /usr/local/etc/pkg/repos/azsupport.conf > /usr/local/etc/pkg/repos/azbsd.conf
 sed -i '' 's/enabled[[:space:]]*:[[:space:]]*yes/enabled: no/' /usr/local/etc/pkg/repos/azsupport.conf
 pkg update -f -r azbsd
 pkg rquery -r azbsd %n | head -n 1
@@ -1207,7 +1211,7 @@ Back to a snapshot from before the split (the name below is an example: take one
 releases):
 
 ```sh
-sed -i '' -E 's#/releases/download/(azsupport-fbsd15-amd64-?|azbsd-15-amd64)v3[^"]*"#/releases/download/azsupport-fbsd15-amd64-v3-20261118-0412"#' /usr/local/etc/pkg/repos/azbsd.conf
+sed -i '' -E 's#/releases/download/[^"]*"#/releases/download/azsupport-fbsd15-amd64-v3-20261118-0412"#' /usr/local/etc/pkg/repos/azbsd.conf
 pkg delete -f -y `pkg query -g '%n' 'azbsd-*'`
 pkg update -f -r azbsd
 pkg upgrade -f -r azbsd
@@ -1220,7 +1224,7 @@ the release, upgraded in one transaction to the repository of a branch and check
 more with the static tree kept.
 
 Each publish also keeps the whole repository, its catalog and every package, as a
-release of its own that does not change: `azbsd-15-amd64v3-<YYMMDDHHMM>` (UTC,
+release of its own that does not change: `azbsd15.1-amd64v3-<YYMMDDHHMM>` (UTC,
 the time of the publish; `amd64v2-` for x86-64-v2; those before 07.12.2026: `azsupport-fbsd15-amd64-v3-<YYYYMMDD>-<HHMM>`), <!--n:snapshots_last-->the newest 31<!--/n--> of each level
 ([releases](https://github.com/azsupport/ports/releases),
 [`tools/release-snapshot.sh`](tools/release-snapshot.sh)); the release itself has only
@@ -1229,7 +1233,7 @@ goes back to a snapshot by its url (the name below is an example: take one of th
 taking the packages of azbsd as they are there, older versions too:
 
 ```sh
-sed -i '' -E 's#/releases/download/(azsupport-fbsd15-amd64-?|azbsd-15-amd64)v3[^"]*"#/releases/download/azbsd-15-amd64v3-2612050120"#' /usr/local/etc/pkg/repos/azbsd.conf
+sed -i '' -E 's#/releases/download/[^"]*"#/releases/download/azbsd15.1-amd64v3-2612141200"#' /usr/local/etc/pkg/repos/azbsd.conf
 pkg update -f -r azbsd
 pkg upgrade -f -r azbsd
 ```
@@ -1237,7 +1241,7 @@ pkg upgrade -f -r azbsd
 and to the release again:
 
 ```sh
-sed -i '' -E 's#/releases/download/(azsupport-fbsd15-amd64-?|azbsd-15-amd64)v3[^"]*"#/releases/download/azbsd-15-amd64v3"#' /usr/local/etc/pkg/repos/azbsd.conf
+sed -i '' -E 's#/releases/download/[^"]*"#/releases/download/azbsd${VERSION_MAJOR}.${VERSION_MINOR}-amd64v3"#' /usr/local/etc/pkg/repos/azbsd.conf
 pkg update -f -r azbsd
 pkg upgrade -r azbsd
 ```
@@ -1665,7 +1669,7 @@ https://github.com/azsupport/ports/actions/workflows/build.yml, the button
 
 It takes the repository of the last run (an actions/cache, saved also when a run
 fails, so that a run that fails in PHP keeps the libraries) and the files of
-the release `azbsd-15-amd64<level>`, checks the ports with `make -V` against a sparse
+the release `azbsd15.1-amd64<level>`, checks the ports with `make -V` against a sparse
 official tree on the runner ([`tools/check-tree.sh`](tools/check-tree.sh), bmake: a
 FAIL stops the run there), compares the curl of azbsd with that of the PHP of
 azsupport/php-src ([`tools/curl-sync-check.sh`](tools/curl-sync-check.sh): the data
@@ -1688,7 +1692,7 @@ last, then away with what the repository has no more. Only a signed catalog is
 published. Before that the release as it is is kept in full as a snapshot: one counts only
 with every file of the release (its name and sha256), what it lacks goes up first, and nothing
 is published until it has them all; after it the repository just published becomes the snapshot
-`azbsd-15-amd64<level>-<YYMMDDHHMM>` (a file the limits of GitHub leave out of it is an
+`azbsd15.1-amd64<level>-<YYMMDDHHMM>` (a file the limits of GitHub leave out of it is an
 error of the run, and the next publish tops it up), <!--n:snapshots_last-->the newest 31<!--/n--> of each level kept
 ([`tools/release-snapshot.sh`](tools/release-snapshot.sh); a server and the repository
 azbsd, above). The packages each run built are saved as they come into the draft release

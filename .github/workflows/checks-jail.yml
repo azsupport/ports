@@ -197,12 +197,14 @@ jobs:
           echo "AZBSD_REPO=$r" >> "$GITHUB_ENV"
           echo "the world of $LEVEL of $(awk '{ print $NF }' "$wl/.az-world"); the repository: $(ls "$r" | wc -l | tr -d ' ') files"
           major="${RELEASE%%.*}"
-          # azbsd-<major>-amd64v<N>; before its first publish the name before (13.12.2026),
-          # azsupport-fbsd<major>-amd64v<N>
-          t="azbsd-$major-amd64${LEVEL#x86-64-}"
-          gh release view "$t" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 ||
-            ! gh release view "azsupport-fbsd$major-amd64${LEVEL#x86-64-}" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 ||
-            t="azsupport-fbsd$major-amd64${LEVEL#x86-64-}"
+          # azbsd<major>.<minor>-amd64v<N>; before its first publish the first there is of the names
+          # before, azbsd-<major>-amd64v<N> (13.12-14.12.2026) and azsupport-fbsd<major>-amd64v<N>
+          t="azbsd$RELEASE-amd64${LEVEL#x86-64-}"
+          if ! gh release view "$t" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            for old in "azbsd-$major-amd64${LEVEL#x86-64-}" "azsupport-fbsd$major-amd64${LEVEL#x86-64-}"; do
+              if gh release view "$old" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then t="$old"; break; fi
+            done
+          fi
           sh tools/jail-checks.sh release-list "$t" || :
 
       # tools/jail-checks.sh: with handoff the second part of the checks of the build (its
