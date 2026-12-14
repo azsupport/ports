@@ -12,4 +12,17 @@
 
 AZBSD_OFFICIAL=	archivers/brotli
 
+# PIE for the program brotli (tests/ports/hardening of azsupport/azsupport, the check 49138134608 of
+# 13.12.2026: a new file without pie), as devel/pcre2 and devel/yajl: Mk/Features/pie.mk gives a cmake
+# port -DCMAKE_POSITION_INDEPENDENT_CODE alone, and CMake links a program with -pie only after
+# check_pie_supported() under the policy CMP0083 (the CMakeLists.txt of brotli sets
+# POSITION_INDEPENDENT_CODE for its libraries only); -pie of a link with -shared is left out by the
+# driver of clang, so the libraries stay as they were. tools/hardening-check.sh lists in the log what
+# lacks a protection (a warning only)
+CFLAGS+=	-fPIE -fPIC
+LDFLAGS+=	-pie
+
+post-install:
+	@${SETENV} HARDENING_CHECK_WARN=yes ${SH} ${.CURDIR:H:H}/tools/hardening-check.sh ${STAGEDIR}${PREFIX}/bin ${STAGEDIR}${PREFIX}/lib
+
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"
