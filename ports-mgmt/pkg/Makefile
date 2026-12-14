@@ -33,8 +33,9 @@
 #   of pkg), the version script of libpkg.so.4 (local: *) in it; mk/lib.mk links libpkg.so.4 with its
 #   libraries before its objects, which a static archive does not serve (its members are taken for what is
 #   undefined before it): post-patch puts the objects first; -lprivatezstd out of src/Makefile (our libzstd.a
-#   has the symbols first; no second zstd in pkg-static); the headers of security/openssl-static and of
-#   ${LOCALBASE}/include (archive.h of archivers/libarchive) before those of the base system;
+#   has the symbols first; no second zstd in pkg-static); the headers of security/openssl-static and archive.h
+#   and archive_entry.h of archivers/libarchive (copied into AZBSD_PKG_STATIC/include, so that no other header
+#   of ${LOCALBASE}/include comes before the bundled ones of pkg) before those of the base system;
 # - BUILD_DEPENDS by files: the dependencies by name of a package would ask the pkg of PKG_BIN, the
 #   pkg-static of this build, which is not there before the build (ports/research/261213-pkg-port.md);
 # - SQLite 3.54.1, libucl 0.9.0, Lua 5.4.9, picosat 965, libfetch, libecc, libder, BLAKE2, linenoise and yxml
@@ -74,7 +75,7 @@ BUILD_DEPENDS+=	${LOCALBASE}/lib/openssl-static/libcrypto.a:security/openssl-sta
 		${LOCALBASE}/lib/libzstd.a:archivers/zstd \
 		${LOCALBASE}/lib/libbrotlienc.a:archivers/brotli
 
-CPPFLAGS+=	-I${LOCALBASE}/include/openssl-static -I${LOCALBASE}/include
+CPPFLAGS+=	-I${LOCALBASE}/include/openssl-static -I${AZBSD_PKG_STATIC}/include
 LDFLAGS+=	-L${AZBSD_PKG_STATIC} -Wl,--exclude-libs,${_PKG_EXCLUDE}
 
 post-patch:
@@ -87,6 +88,8 @@ pre-configure:
 	@${MKDIR} ${AZBSD_PKG_STATIC}
 	@for f in ${_PKG_SSL_A} ${_PKG_CRYPTO_A} ${_PKG_ARCHIVE_A}; do \
 		[ -f "$$f" ] || { ${ECHO_MSG} "===>  no $$f"; exit 1; }; done
+	@${MKDIR} ${AZBSD_PKG_STATIC}/include
+	@${CP} ${LOCALBASE}/include/archive.h ${LOCALBASE}/include/archive_entry.h ${AZBSD_PKG_STATIC}/include/
 	@${LN} -sf ${_PKG_SSL_A} ${AZBSD_PKG_STATIC}/libssl.a
 	@${ECHO_CMD} 'GROUP ( ${_PKG_CRYPTO_A} -lz -lpthread )' > ${AZBSD_PKG_STATIC}/libcrypto.a
 	@${ECHO_CMD} 'GROUP ( ${_PKG_ARCHIVE_A} ${_PKG_CRYPTO_A} -llzma -lbz2 -lz -lpthread )' > ${AZBSD_PKG_STATIC}/libarchive.a

@@ -19,6 +19,11 @@
 #   converters/libiconv-static, libzstd.a of archivers/zstd and the static OpenSSL of security/openssl-static;
 #   libarchive.so.13 for what links libarchive (no port of this tree yet: sharp of net-im/rocketchat89 and
 #   rocketchat91 takes the libarchive.so.7 of the base system);
+# - the clang 23 of the ports (the default of Mk/bsd.overlay.mk): libarchive 3.8.11 by clang 19 of the base system,
+#   clang 23 and GCC 16 within the spread on what pkg does with it, 9 rounds (jail.yml 49347521873 of 14.12.2026: the
+#   packages of the repository listed and extracted, a package unpacked to tar read, a tree written as pax and as
+#   pax with zstd; clang 19 to clang 23 -1.7 % to +1.2 %, GCC 16 +0 % to +6 % against both;
+#   ports/research/261214-pkg-static-impl.md of azsupport/azsupport);
 # - the revision of the build (AZBSD_STAMP), and the flags and protections of the ports of this tree.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
