@@ -16,4 +16,11 @@
 AZBSD_OFFICIAL=	devel/boost-libs
 OPTIONS_EXCLUDE=	ICU
 
+# its shared libraries stripped (aZ, 17.11.2026: no debug in our packages): the post-install of
+# the official port strips lib/*.so, the links of its do-install (pax), not the files
+# libboost_*.so.<version> b2 installed (tools/debug-check.sh of the full check of 13.12.2026:
+# 41 ELF files not stripped); tools/strip-elf.sh the ELF files of lib/ that are not stripped
+post-stage:
+	@${SETENV} STRIP_CMD="${STRIP_CMD}" ${SH} ${.CURDIR:H:H}/tools/strip-elf.sh ${STAGEDIR}${PREFIX}/lib
+
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"
