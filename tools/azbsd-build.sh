@@ -683,13 +683,15 @@ at_so() {
         --disable-static --enable-shared --with-pic "$@" && gmake -j"$ncpu" && gmake install)
 }
 # cm_so_in <build dir> <source> <options>: no run path in what CMake installs (it takes the
-# one of the build out at the install: CMAKE_INSTALL_RPATH empty); the static tree out of
-# its search
+# one of the build out at the install: CMAKE_INSTALL_RPATH empty, given on the command line,
+# where it is a cache entry that the default of a project does not replace: libmemcached
+# 1.2.0 sets the cache default $ORIGIN in its CMakeConfig.txt, which every library of it had,
+# build-jail.yml 49369636925); the static tree out of its search
 cm_so_in() {
     bd="$1" src="$2"; shift 2
     LDFLAGS="-L$S/lib -Wl,-z,relro,-z,now" cmake -S "$src" -B "$bd" -G Ninja -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX="$S" -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_PREFIX_PATH="$S" \
-        -DCMAKE_IGNORE_PREFIX_PATH="$P" -DBUILD_SHARED_LIBS=ON \
+        -DCMAKE_IGNORE_PREFIX_PATH="$P" -DBUILD_SHARED_LIBS=ON -DCMAKE_INSTALL_RPATH= \
         -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_C_FLAGS="$CFLAGS" -DCMAKE_CXX_FLAGS="$CXXFLAGS" "$@" &&
         cmake --build "$bd" -j "$ncpu" && cmake --install "$bd"
 }
@@ -761,14 +763,22 @@ EOF
 # libssh2: the options of the static one (lib_libssh2 of build-libcurl.sh), with the
 # OpenSSL of security/openssl (ports_so; --disable-rpath: no run path of that directory)
 # and the zlib of the base system, as the other shared libraries, and without
-# the same old algorithms of SSH (ssh2_algos of build-libcurl.sh, aZ 12.11.2026)
+# the same old algorithms of SSH (ssh2_algos of build-libcurl.sh, aZ 12.11.2026); the
+# directory of ports-so out of libssh2.pc, where --with-libssl-prefix put it (Libs.private:
+# -L<ports-so>/lib -lssl -L<ports-so>/lib -lcrypto -lz, build-jail.yml 49369636925): libssl
+# and libcrypto of security/openssl are in S/lib, as libssh2 itself
 s_libssh2() {
+    q="$work/ports-so"
     _algos="$(sed -n 's/^ssh2_algos="\(.*\)"$/\1/p' "$files/curl/build-libcurl.sh")"
     [ -n "$_algos" ] || { echo "== no ssh2_algos in $files/curl/build-libcurl.sh"; return 1; }
-    so_conf libssh2 "$1" --with-crypto=openssl --with-libssl-prefix="$work/ports-so" --disable-rpath --with-libz --enable-hidden-symbols \
+    so_conf libssh2 "$1" --with-crypto=openssl --with-libssl-prefix="$q" --disable-rpath --with-libz --enable-hidden-symbols \
         --disable-examples-build --disable-docker-tests --disable-sshd-tests CPPFLAGS="$CPPFLAGS $_algos" &&
         so_mk libssh2 -j"$ncpu" -C src && so_mk libssh2 -C src install &&
-        so_mk libssh2 install-includeHEADERS install-pkgconfigDATA
+        so_mk libssh2 install-includeHEADERS install-pkgconfigDATA || return 1
+    for pc in "$DESTDIR$S/lib/pkgconfig/libssh2.pc" "$DESTDIR$S/libdata/pkgconfig/libssh2.pc"; do
+        [ -f "$pc" ] && sed -i '' -e "s| -L$q/lib||g" -e "s| -I$q/include||g" "$pc"
+    done
+    return 0
 }
 # lz4: static only here (b_lz4); its shared library is the port archivers/liblz4 of this tree
 # (aZ, 12.12.2026 23:10), which the packages link
@@ -780,7 +790,12 @@ s_oniguruma() { cm_so "$1" -DBUILD_TEST=OFF -DENABLE_POSIX_API=ON; }
 # Its CMakeLists.txt sets CMAKE_INSTALL_RPATH_USE_LINK_PATH on every system but Linux, a
 # variable of its own over one of the command line, which put the directory of ports-so it
 # links from into the run path of libzip.so (build-jail.yml 49071878720): off, the run path
-# is that of cm_so_in alone, S/lib
+# is that of cm_so_in alone (none). Out of libzip.pc too: the run path its CMakeLists.txt
+# writes into its Libs on BSD (PKG_CONFIG_RPATH, -Wl,-R${libdir}; the official package has
+# it too), which gave the run path S/lib to whatever links libzip by its pkg-config: gm of
+# graphics/GraphicsMagick had it three times and libGraphicsMagickWand twice (its configure
+# copies the -Wl, tokens of pkg-config --libs into LDFLAGS, libtool adds its own;
+# build-jail.yml 49369636925); libzip.so is found by the hints of ldconfig, as the others
 s_libzip() {
     q="$work/ports-so"
     sed -i '' -e 's/CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE/CMAKE_INSTALL_RPATH_USE_LINK_PATH FALSE/' "$1/CMakeLists.txt" || return 1
@@ -793,7 +808,12 @@ s_libzip() {
         -DBUILD_TOOLS=OFF -DBUILD_REGRESS=OFF -DBUILD_OSSFUZZ=OFF -DBUILD_EXAMPLES=OFF -DBUILD_DOC=OFF \
         -DOPENSSL_ROOT_DIR="$q" -DZstd_INCLUDE_DIR="$q/include" -DZstd_LIBRARY="$q/lib/libzstd.so" || return 1
     for pc in "$DESTDIR$S/lib/pkgconfig/libzip.pc" "$DESTDIR$S/libdata/pkgconfig/libzip.pc"; do
-        [ -f "$pc" ] && sed -i '' -e "s| -L$q/lib||g" -e "s|$q/lib/lib\([a-z]*\)\.so|-l\1|g" "$pc"
+        [ -f "$pc" ] || continue
+        sed -i '' -e "s| -L$q/lib||g" -e "s|$q/lib/lib\([a-z]*\)\.so|-l\1|g" -e '/^Libs:/ s| *-Wl,-R[^ ]*||g' "$pc" || return 1
+        if grep -q -e '-Wl,-R' -e '-rpath' "$pc"; then
+            echo "== libzip: a run path is still in $pc: $(grep -e '-Wl,-R' -e '-rpath' "$pc" | tr '\n' ' ')"
+            return 1
+        fi
     done
     return 0
 }
@@ -853,12 +873,16 @@ s_argon2() {
 }
 # SHLIB_LIBS, the libraries that shlib/Makefile of readline links libreadline.so
 # with, gets libncursesw of the base system (the curses of b_readline), so that
-# libreadline.so names it itself and a module that links only -lreadline loads
+# libreadline.so names it itself and a module that links only -lreadline loads.
+# DESTDIR on the command line of its install: Makefile.in, shlib/Makefile.in and
+# doc/Makefile.in of readline set "DESTDIR =" themselves, which wins over the DESTDIR of
+# the environment (so_env), so its install went into S of the machine and left the stage
+# empty (build-jail.yml 49369636925: no shared library of readline in the stage)
 s_readline() {
     fix_guess "$1"
     (cd "$1" && ./configure --prefix="$S" --libdir="$S/lib" --includedir="$S/include" \
         --disable-static --enable-shared --with-curses --enable-bracketed-paste-default &&
-        gmake -j"$ncpu" SHLIB_LIBS=-lncursesw && gmake install SHLIB_LIBS=-lncursesw)
+        gmake -j"$ncpu" SHLIB_LIBS=-lncursesw && gmake install SHLIB_LIBS=-lncursesw DESTDIR="$DESTDIR")
 }
 s_gettext() {
     at_so "$1" --disable-csharp --disable-java --disable-libasprintf --disable-threads --disable-openmp \
@@ -922,9 +946,10 @@ s_libffi() {
 # libevent: as the static one (b_libevent), with the OpenSSL of security/openssl of this tree
 # (libevent_openssl), for databases/memcached
 # libevent_openssl: the OpenSSL of security/openssl by its pkg-config (ports_so), out of its .pc
+# (those of the stage, where its install puts them; S of the machine has none of it)
 s_libevent() {
     at_so "$1" --enable-openssl --enable-thread-support --disable-samples --disable-libevent-regress || return 1
-    for pc in "$S"/lib/pkgconfig/libevent*.pc; do
+    for pc in "$DESTDIR$S"/lib/pkgconfig/libevent*.pc; do
         [ -f "$pc" ] && sed -i '' -e "s| -L$work/ports-so/lib||g" -e "s| -I$work/ports-so/include||g" "$pc"
     done
     return 0
@@ -999,6 +1024,12 @@ s_slang() {
         { readelf -d "$DESTDIR$S/lib/libslang.so" | grep -qE 'NEEDED.*\[lib(tinfo|ncurses|termcap)' ||
             { echo "== slang: libslang.so has no NEEDED termcap library (tgetent of USE_TERMCAP)"; return 1; }; }
 }
+# APR (its head above S-Lang): apr-1-config and apu-1-config of the stage without the
+# directories of the work, which their configure writes into APR_SOURCE_DIR, APR_BUILD_DIR,
+# APU_SOURCE_DIR and APU_BUILD_DIR (build-jail.yml 49369636925): empty. Installed, with the
+# location=installed their make install writes, the scripts read them for --srcdir only,
+# every other answer is of the installed paths (apr-config.in of APR 1.7.6, apu-config.in of
+# APR-util 1.6.6); nothing of this tree asks --srcdir (apache24, apxs, find_apr.m4)
 s_apr() {
     fix_guess "$1"
     apu="$(ls -d "$1"/../apr-util-* 2> /dev/null | head -n 1)"
@@ -1010,7 +1041,16 @@ s_apr() {
             --with-apr="$1" --with-expat="$S" --without-berkeley-db --without-gdbm \
             --without-ndbm --without-ldap --without-mysql --without-pgsql --without-sqlite3 \
             --without-sqlite2 --without-odbc --without-crypto --without-openssl --without-nss &&
-            gmake -j"$ncpu" && gmake install)
+            gmake -j"$ncpu" && gmake install) || return 1
+    for c in apr-1-config:APR apu-1-config:APU; do
+        f="$DESTDIR$S/bin/${c%%:*}" v="${c#*:}"
+        grep -q '^location=installed$' "$f" 2> /dev/null ||
+            { echo "== apr: no $f with location=installed"; return 1; }
+        sed -i '' -e "s|^${v}_SOURCE_DIR=.*|${v}_SOURCE_DIR=\"\"|" -e "s|^${v}_BUILD_DIR=.*|${v}_BUILD_DIR=\"\"|" "$f" &&
+            [ "$(grep -c -E "^${v}_(SOURCE|BUILD)_DIR=\"\"$" "$f")" = 2 ] ||
+            { echo "== apr: ${v}_SOURCE_DIR and ${v}_BUILD_DIR of $f not emptied"; return 1; }
+    done
+    return 0
 }
 s_tidy() {
     cm_so "$1" -DBUILD_SHARED_LIB=ON -DSUPPORT_CONSOLE_APP=OFF &&
