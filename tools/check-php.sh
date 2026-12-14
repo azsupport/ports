@@ -66,11 +66,15 @@
 #     ftp_ssl_connect(), mysqlnd by its login sha256_password (its extended SSL)
 #     among the plugins of phpinfo(), swoole and openswoole by SWOOLE_SSL;
 #   - readelf -d of every module of lib/php/<API> and of php, php-cgi, php-fpm and
-#     libphp of apache24-phpXY: the libraries they name (NEEDED) in /lib, /usr/lib or
-#     /usr/local/azbsd/lib, the run path (RUNPATH) none or /usr/local/azbsd/lib, which it
-#     needs when it links a library there (no ldconfig hints); /usr/local/lib only
-#     for a library of a package the package of the file depends on (libpcre2-8 of
-#     devel/pcre2 for the core and apache24-phpXY, libcurl.so.4 of ftp/curl for curl);
+#     libphp of apache24-phpXY: the libraries they name (NEEDED) in /lib or /usr/lib, or
+#     in /usr/local/lib of a package the package of the file depends on, directly or in
+#     turn (the libraries of azbsd, their library ports under the official names of their
+#     packages since 14.12.2026: libxml2, icu, libiconv...; libpcre2-8 of devel/pcre2 for
+#     the core and apache24-phpXY, libcurl.so.4 of ftp/curl for curl, libssl and libcrypto
+#     of security/openssl), by the hints of ldconfig; the run path (RUNPATH) none or
+#     /usr/local/lib (libtool names it for a library linked there: the OpenSSL of
+#     openssl.so, ftp.so, mysqlnd.so and swoole.so), never one of /usr/local/azbsd, the
+#     shared tree of the libraries until 14.12.2026;
 #   - the compiler of the same files (Mk/Uses/azgcc.mk), by the annotation azbsd_cc
 #     of the package of each, its section .comment (the compilers of its objects)
 #     and its NEEDED: php, php-cgi, php-fpm and libphp of apache24-phpXY GCC <N> (azbsd_cc
@@ -95,9 +99,8 @@
 # the same lines go to results/check-php-<version>.txt (RESULTS=<dir> for another
 # directory; CHECK_TAG=<tag>: check-php-<version>-<tag>.txt and no time of
 # Zend/bench.php, as for the variants with OpenSSL that tools/install-php.sh
-# --openssl installs: CHECK_TAG=openssl). PREFIX (/usr/local), AZBSD_PREFIX
-# (/usr/local/azbsd), AZBSD_GCC (the version of GCC, else that of Mk/Uses/azgcc.mk) and
-# DISTDIR (distfiles/ of this tree) can be set.
+# --openssl installs: CHECK_TAG=openssl). PREFIX (/usr/local), AZBSD_GCC (the version of
+# GCC, else that of Mk/Uses/azgcc.mk) and DISTDIR (distfiles/ of this tree) can be set.
 # Exit status: 0 no check failed, 1 a check failed, 2 usage.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
@@ -109,14 +112,13 @@ ver="$1"
 case "$ver" in [0-9].[0-9]) ;; *) usage ;; esac
 short="$(echo "$ver" | tr -d .)"
 P="${PREFIX:-/usr/local}"
-AZ="${AZBSD_PREFIX:-/usr/local/azbsd}"
 etc="$P/etc/php$short"
 php="$P/bin/php$short"
 fpm="$P/sbin/php$short-fpm"
 modso="$P/libexec/apache24/libphp$short.so"
 modsample="$P/etc/apache24/modules.d/280_mod_php$short.conf.sample"
 case "$ver" in 5.*) apmod=php5_module ;; 7.*) apmod=php7_module ;; *) apmod=php_module ;; esac
-libdirs="/lib /usr/lib $AZ/lib"
+libdirs="/lib /usr/lib"
 # this tree: the version of GCC of the PHP ports (AZBSD_GCC of Mk/Uses/azgcc.mk), the
 # release tarballs of PHP (distfiles/php, as tools/build.sh fetches them)
 top="$(cd "$(dirname "$0")/.." 2>/dev/null && pwd)"
@@ -164,20 +166,31 @@ runs() {
 # elf_libs <file>: the libraries readelf -d names (the value texts "Shared library:
 # [...]", which the readelf of the base system and that of binutils both print)
 # are each in one of $libdirs, or in $P/lib when the package that has it there is
-# a dependency of the package of the file (dep_lib); the run path (RUNPATH or RPATH)
-# is none or $AZ/lib, and that one when a library of $AZ/lib is linked
+# a dependency of the package of the file, directly or in turn (dep_lib); the run path
+# (RUNPATH or RPATH) is none or $P/lib (no directory of /usr/local/azbsd)
 # dep_lib <library> <file>: $P/lib/<library> belongs to a package that the package
-# of <file> depends on
+# of <file> depends on, directly or in turn (a module that links libxml2 through
+# libxslt: php85-xsl); its variables are its own (dl_*: elf_libs, which calls it, keeps
+# the output of readelf in _d)
 dep_lib() {
-    _o="$(pkg which -q "$P/lib/$1" 2>/dev/null)"; [ -n "$_o" ] || return 1
-    _p="$(pkg which -q "$2" 2>/dev/null)"; [ -n "$_p" ] || return 1
-    pkg query '%dn' "$_p" | grep -qx "${_o%-*}"
+    dl_o="$(pkg which -q "$P/lib/$1" 2>/dev/null)"; [ -n "$dl_o" ] || return 1
+    dl_p="$(pkg which -q "$2" 2>/dev/null)"; [ -n "$dl_p" ] || return 1
+    dl_seen=" "; dl_todo="$dl_p"
+    while [ -n "$dl_todo" ]; do
+        # shellcheck disable=SC2086
+        set -- $dl_todo; dl_x="$1"; shift; dl_todo="$*"
+        for dl_d in $(pkg query '%dn' "$dl_x" 2> /dev/null); do
+            [ "$dl_d" = "${dl_o%-*}" ] && return 0
+            case "$dl_seen" in *" $dl_d "*) ;; *) dl_seen="$dl_seen$dl_d "; dl_todo="$dl_todo $dl_d" ;; esac
+        done
+    done
+    return 1
 }
 elf_libs() {
     _f="$1"; _n="libraries of ${1#"$P"/}"
     [ -f "$_f" ] || { fail "$_n" "no $_f"; return; }
     if ! _d="$(readelf -d "$_f" 2>&1)"; then fail "$_n" "readelf -d: $(last3 "$_d")"; return; fi
-    _bad=""; _libs=""; _inaz=""
+    _bad=""; _libs=""
     for _l in $(printf '%s\n' "$_d" | sed -n 's/.*[Ss]hared library: \[\(.*\)\].*/\1/p'); do
         _w=""
         for _dir in $libdirs; do
@@ -194,17 +207,13 @@ elf_libs() {
             continue
         fi
         _libs="$_libs $_l"
-        [ "$_w" = "$AZ/lib" ] && _inaz=1
     done
-    # each directory once: a module of phpize gets -rpath of azbsd from LDFLAGS and again
-    # from its libtool (curl.so: /usr/local/azbsd/lib:/usr/local/azbsd/lib), the same path
+    # each directory once: libtool may name a directory twice (curl.so of before 14.12.2026:
+    # /usr/local/azbsd/lib:/usr/local/azbsd/lib), the same path
     _rp="$(printf '%s\n' "$_d" | sed -n 's/.*[Ll]ibrary r[a-z]*path: \[\(.*\)\].*/\1/p' | tr ':' '\n' |
         awk 'NF && !s[$0]++ { printf "%s%s", (n++ ? ":" : ""), $0 }')"
-    if [ -n "$_rp" ] && [ "$_rp" != "$AZ/lib" ]; then
-        _bad="$_bad the run path is $_rp, not $AZ/lib;"
-    fi
-    if [ -n "$_inaz" ] && [ "$_rp" != "$AZ/lib" ]; then
-        _bad="$_bad it links a library of $AZ/lib without the run path $AZ/lib;"
+    if [ -n "$_rp" ] && [ "$_rp" != "$P/lib" ]; then
+        _bad="$_bad the run path is $_rp (none but $P/lib);"
     fi
     if [ -n "$_bad" ]; then
         fail "$_n" "$(printf '%s' "${_bad# }" | sed 's/;$//')"
