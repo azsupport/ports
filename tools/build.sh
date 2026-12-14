@@ -941,7 +941,9 @@ tree_file() {
 # into the hash of their ports
 tools_names() {
     grep -o -E '(tools|AZBSD_TOOLS[})]?)/[A-Za-z0-9_.-]+' | sed -E 's#^[^/]*/#tools/#; s/\.+$//' | LC_ALL=C sort -u |
-        grep -v -x -e 'tools/build\.sh' -e 'tools/make\.conf\.in' | while read -r _n; do [ -f "$topr/$_n" ] && echo "$topr/$_n"; done
+        grep -v -x -e 'tools/build\.sh' -e 'tools/make\.conf\.in' | while read -r _n; do
+            [ -f "$topr/$_n" ] && grep -qxF "$_n" "$q/tools-tracked" && echo "$topr/$_n"
+        done
 }
 tools_named() {
     [ $# -gt 0 ] || return 0
@@ -1444,6 +1446,15 @@ base_hash="$({ echo "freebsd-ports files $off_hash"; echo "cputype $cputype"; ec
     for _p in 1 3 paths; do echo "make.conf part $_p"; sh "$top/tools/make-conf.sh" part "$_p" || echo "make.conf part $_p: none"; done; } | hin)"
 base_hash_old="$({ echo "freebsd-ports $ports_head"; echo "cputype $cputype"; echo "builder chroot"; cat "$top/tools/make.conf.in"; } | hin)"
 mkdir -p "$q/dhash" "$q/hash-old" "$q/dhash-old" "$q/hash-prev" "$q/dhash-prev" "$q/azcov" "$q/uncov" "$q/abifail" "$q/ccpath"
+# the files of tools/ that this tree has (tools_names): not the tests of azsupport/azsupport
+# that the workflows unpack into tools/ before the build (lib-bench.sh, *-test.sh): a change of
+# such a test built every library port again (tests/ports/lib-bench.sh of 14.12.2026 13:32,
+# named in a comment of tools/azbsd-build.sh: the publications 49350215894 and 49350222116)
+if git -C "$topr" rev-parse --git-dir > /dev/null 2>&1; then
+    git -C "$topr" ls-files tools > "$q/tools-tracked"
+else
+    (cd "$topr" && find tools -type f) | LC_ALL=C sort > "$q/tools-tracked"
+fi
 : > "$res/cc-path-check.txt"
 : > "$res/cflags-check.txt"
 : > "$q/legacy"

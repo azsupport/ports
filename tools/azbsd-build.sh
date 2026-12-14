@@ -232,7 +232,7 @@ unset PKG_CONFIG_PATH
 # the PATH without the static tree, for the shared builds (so_env)
 path0="$PATH"
 # The shared libraries built with GCC of the packages instead of clang (that of the port:
-# clang of devel/llvm<N>, AZBSD_CC of Mk/bsd.overlay.mk): those that tools/lib-bench.sh
+# clang of devel/llvm<N>, AZBSD_CC of Mk/bsd.overlay.mk): those that lib-bench.sh
 # found at least 2% faster with it, the whole interval of about 95% below zero (aZ,
 # 09.11.2026; lib-bench run 42619158312: expat -12.6%, lcms2 -6.7%, sqlite3 -3.7%), and
 # xxhash, which prog-bench measured (aZ, 17.11.2026; prog-bench run
