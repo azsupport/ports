@@ -1,5 +1,5 @@
-# net-mgmt/mrtg of azsupport/ports in the place of the official one (aZ, 20.11.2026, with
-# net-mgmt/net-snmp): MRTG 2.17.10 of Tobias Oetiker, the official port of the pinned tree
+# net-mgmt/mrtg of azsupport/ports in the place of the official one (aZ, 20.11.2026):
+# MRTG 2.17.10 of Tobias Oetiker, the official port of the pinned tree
 # (its patches, files/mrtg_daemon.in, pkg-install, pkg-deinstall and pkg-message,
 # distinfo, pkg-plist) with its options DOCS and EXAMPLES off (the OPTIONS_UNSET of
 # tools/make.conf.in) and SNMPV3 off, as in the official package, and without its option
@@ -21,6 +21,18 @@
 # The configuration root's, read by the group of the program (aZ, 08.12.2026
 # 15:41, as textproc/manticore): the package installs none, read by mrtg, which reads it again when it changes;
 # the rc script warns when that user can change it, with the commands.
+# MRTG polls the agents itself, with SNMP_Session, BER and SNMP_util of
+# net-mgmt/p5-SNMP_Session (Perl on a UDP socket: no libnetsnmp loaded, no snmpget or
+# snmpwalk run), and needs nothing of net-snmp (aZ, 14.12.2026 21:51: «отвязать его
+# полностью от net-snmpd»): its agent is bsnmpd(1) of the base system with
+# net-mgmt/bsnmp-ucd (its share/bsnmp-ucd/UCD-SNMP-MIB.txt for LoadMIBs), and net-snmp
+# stays in the tree for Nagios (aZ, 14.12.2026 18:47). files/mrtg_daemon.in requires
+# bsnmpd alone, not the snmpd of net-snmp as well (the official REQUIRE: DAEMON bsnmpd
+# snmpd). And a fix of ours for bsnmpd, files/patch-cfgmaker-ifHighSpeed: bsnmpd gives
+# the ifSpeed of an interface of 2**32 bit/s or more cut to 32 bits, not 4294967295,
+# after which alone cfgmaker reads ifHighSpeed (10 Gbit/s: a MaxBytes of 176258176
+# instead of 1250000000, the rates above it ignored); cfgmaker takes an ifHighSpeed of
+# 4295 Mbit/s or more whatever ifSpeed says.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	mrtg
