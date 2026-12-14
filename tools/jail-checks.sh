@@ -1,10 +1,14 @@
 #!/bin/sh
 # jail-checks.sh - the checks of the packages of a level in a jail of the build servers
 # (the checks of PHP: tools/install-php.sh, tools/check-php.sh, tools/check-variants.sh;
-# the tests of the programs: tools/test-programs.sh of the private azsupport/azsupport)
-# when they do not go as the step "Build and check in the jail" of build-jail.yml has
-# them, every test one after another in the job of the build (aZ, 03.12.2026 21:24: a run
-# that built nothing spent 35 of its 57 minutes there):
+# the tests of the programs: tools/test-programs.sh of the private azsupport/azsupport),
+# which the step "Build and check in the jail" of build-jail.yml runs here after
+# tools/build.sh, every check one after another in the root of the checks, or not so (aZ,
+# 03.12.2026 21:24: a run that built nothing spent 35 of its 57 minutes there):
+# - at once (AZBSD_CHECK_ROOTS more than 1: the input check_roots of build-jail.yml; aZ,
+#   14.12.2026 18:19: the tests take long, can they go at once): each version of PHP in a
+#   root of its own and the tests of the programs in lanes, a root each, all at the same
+#   time in this jail ("the checks at once" below says how);
 # - in two parts at once (the input split_checks of build-jail.yml): the first here, in
 #   the jail of the build, the second (the tests of the plan with part 2: those of
 #   Elasticsearch, Kibana, OpenSearch and its Dashboards, half of the time) in a run of
@@ -66,6 +70,10 @@
 #   AZBSD_CHECK_RUNNER the label of the second runner (default: azcheck<N> for the
 #                          runner azbuild<N> of this job: AZBSD_RUNNER, its name)
 #   AZBSD_PHP_CHECKS, AZBSD_TESTS_NONBLOCKING   the inputs of build-jail.yml
+#   AZBSD_CHECK_ROOTS  the roots of the checks at once (build, full; part: that of the
+#                          request of the build): 1 (default) one root, every check one
+#                          after another; more: the checks at once, as the room allows
+#   AZBSD_TEST_LANES   the most lanes of the tests at once (default 2)
 #   AZBSD_HANDOFF      the directory of the two parts, <run>-<attempt>-<level> (part)
 #   AZBSD_REPO         the repository to check (full)
 #   GH_TOKEN               the token of the run: the run of checks-jail.yml (build), the
@@ -130,6 +138,11 @@ cr_up() {
     mkdir -p "$CR/etc" "$CR/tmp" "$CR/var" "$CR/root" "$CR/home" "$CR/usr/local" "$CR/dev" && chmod 1777 "$CR/tmp" || return 1
     (cd /etc && tar -cf - --exclude ./ssh .) | (cd "$CR/etc" && tar -xpf -) || return 1
     mtree -deU -f "$CR/etc/mtree/BSD.var.dist" -p "$CR/var" > /dev/null || return 1
+    # the pkg.conf of the root: no list of the files of every package of a repository at
+    # each pkg update (PKG_RWHICH_DATABASE of pkg 2.9, for pkg rwhich, which no check
+    # needs: a minute or two of zstd -19 for FreeBSD-ports in each root; aZ, 14.12.2026
+    # 18:34), as in the jail of the runners
+    mkdir -p "$CR/usr/local/etc" && printf 'PKG_RWHICH_DATABASE = NO;\n' > "$CR/usr/local/etc/pkg.conf" || return 1
     mount -t devfs devfs "$CR/dev" || return 1
     cr_mnt rw /var/cache/pkg /var/cache/pkg || return 1
     cr_mnt rw "$ws" "$ws" || return 1
@@ -147,85 +160,92 @@ cr_run() {
 }
 # leftovers <words of the part>: what the checks and the tests left running in their root
 # (the children of a server they started and did not stop): listed with the private
-# results of the tests, killed by cr_down
+# results of the tests, killed by cr_down; with those the roots of their own of the checks
+# at once left (root_end: $tmp/left.extra), counted since the last line of the leftovers
 leftovers() {
     _lp="$(procstat -f -a 2> /dev/null | awk -v d="$CR" '$3 == "root" && ($NF == d || index($NF, d "/") == 1) { print $1 }' | sort -u | tr '\n' ' ')"
+    # shellcheck disable=SC2086
+    _ln="$(echo $_lp | wc -w | tr -d ' ')"
+    if [ -n "${tmp:-}" ] && [ -f "$tmp/left.extra" ]; then
+        _ln=$((_ln + $(awk '{ s += $1 } END { print s + 0 }' "$tmp/left.extra")))
+        rm -f "$tmp/left.extra"
+    fi
     if [ -n "$_lp" ]; then
         mkdir -p results/tests
         # shellcheck disable=SC2086
         ps -o pid,ppid,etime,command -p "$(echo $_lp | tr ' ' ',')" >> results/tests/leftovers.txt 2>&1
-        # shellcheck disable=SC2086
-        echo "leftovers$1: WARN $(echo $_lp | wc -w | tr -d ' ') processes of the checks and the tests still there after them (killed; leftovers.txt of the private results of the tests)" >> results/checks.txt
+    fi
+    if [ "$_ln" -gt 0 ]; then
+        echo "leftovers$1: WARN $_ln processes of the checks and the tests still there after them (killed; leftovers.txt of the private results of the tests)" >> results/checks.txt
     else
         echo "leftovers$1: OK (no process of the checks and the tests after them)" >> results/checks.txt
     fi
 }
 
-# --- the checks of PHP, as build-jail.yml has them: php_checks <versions>; $core_check
-# not empty: only of a version whose core the run built or kept (results/summary.txt)
-php_checks() {
-    # shellcheck disable=SC2086
-    for v in $(printf '%s\n' $1 | grep -E '^[0-9]\.[0-9]$' | sort -u); do
-        core="lang/php$(echo "$v" | tr -d .)"
-        if [ ! -f "$crepo/meta.conf" ]; then
-            echo "PHP $v: SKIP (no catalog in $crepo: $(tail -n 1 results/pkg-repo.log 2> /dev/null || echo 'no pkg-repo.log'))" >> results/checks.txt
-            continue
-        fi
-        if [ -n "$core_check" ]; then
-            cl="$(awk -v o="$core" '$1 == o { print; exit }' results/summary.txt 2> /dev/null || true)"
-            case "$cl" in
-                *" OK "*|*"in the repository already"*) ;;
-                *) echo "PHP $v: SKIP (the core $core is not there: ${cl:-not in the queue})" >> results/checks.txt; continue ;;
-            esac
-        fi
+# --- the checks of PHP, as build-jail.yml had them: php_one <version> <file>, the checks
+# of a version in the root $CR, their lines into <file>; $core_check not empty: only of a
+# version whose core the run built or kept (results/summary.txt)
+php_one() {
+    v="$1"; po="$2"
+    core="lang/php$(echo "$v" | tr -d .)"
+    if [ ! -f "$crepo/meta.conf" ]; then
+        echo "PHP $v: SKIP (no catalog in $crepo: $(tail -n 1 results/pkg-repo.log 2> /dev/null || echo 'no pkg-repo.log'))" >> "$po"
+        return 0
+    fi
+    if [ -n "$core_check" ]; then
+        cl="$(awk -v o="$core" '$1 == o { print; exit }' results/summary.txt 2> /dev/null || true)"
+        case "$cl" in
+            *" OK "*|*"in the repository already"*) ;;
+            *) echo "PHP $v: SKIP (the core $core is not there: ${cl:-not in the queue})" >> "$po"; return 0 ;;
+        esac
+    fi
+    r=0
+    cr_run "sh tools/install-php.sh --repo '$crepo' '$v'" || r=$?
+    if [ "$r" = 3 ]; then
+        echo "PHP $v: SKIP (the repository has no core php of $v)" >> "$po"
+    elif [ "$r" != 0 ]; then
+        echo "PHP $v: FAIL (the packages did not install, exit $r: install-php-$v.log)" >> "$po"
+        rc=1
+    elif [ ! -f tools/check-php.sh ]; then
+        echo "PHP $v: SKIP (no tools/check-php.sh)" >> "$po"
+    else
         r=0
-        cr_run "sh tools/install-php.sh --repo '$crepo' '$v'" || r=$?
-        if [ "$r" = 3 ]; then
-            echo "PHP $v: SKIP (the repository has no core php of $v)" >> results/checks.txt
-        elif [ "$r" != 0 ]; then
-            echo "PHP $v: FAIL (the packages did not install, exit $r: install-php-$v.log)" >> results/checks.txt
-            rc=1
-        elif [ ! -f tools/check-php.sh ]; then
-            echo "PHP $v: SKIP (no tools/check-php.sh)" >> results/checks.txt
+        cr_run "sh tools/check-php.sh '$v'" || r=$?
+        if [ "$r" = 0 ]; then
+            echo "PHP $v: OK (check-php-$v.txt)" >> "$po"
         else
+            echo "PHP $v: FAIL (check-php-$v.txt, exit $r)" >> "$po"
+            rc=1
+        fi
+        if [ -n "$(ls "$crepo"/php"$(echo "$v" | tr -d .)"-*-openssl-[0-9]*.pkg 2> /dev/null)" ]; then
             r=0
-            cr_run "sh tools/check-php.sh '$v'" || r=$?
-            if [ "$r" = 0 ]; then
-                echo "PHP $v: OK (check-php-$v.txt)" >> results/checks.txt
+            cr_run "sh tools/install-php.sh --repo '$crepo' --openssl '$v'" || r=$?
+            if [ "$r" != 0 ]; then
+                echo "PHP $v, the variants with OpenSSL: FAIL (they did not install, exit $r: install-php-$v-openssl.log)" >> "$po"
+                rc=1
             else
-                echo "PHP $v: FAIL (check-php-$v.txt, exit $r)" >> results/checks.txt
+                r=0
+                cr_run "CHECK_TAG=openssl sh tools/check-php.sh '$v'" || r=$?
+                if [ "$r" = 0 ]; then
+                    echo "PHP $v, the variants with OpenSSL: OK (check-php-$v-openssl.txt)" >> "$po"
+                else
+                    echo "PHP $v, the variants with OpenSSL: FAIL (check-php-$v-openssl.txt, exit $r)" >> "$po"
+                    rc=1
+                fi
+            fi
+        fi
+        vs="$(echo "$v" | tr -d .)"
+        if [ -n "$(ls "$crepo"/php"$vs"-redis-*-[0-9]*.pkg "$crepo"/php"$vs"-gd-t1lib-[0-9]*.pkg "$crepo"/php"$vs"-openssl-legacy-[0-9]*.pkg 2> /dev/null)" ]; then
+            r=0
+            cr_run "sh tools/check-variants.sh '$v'" || r=$?
+            if [ "$r" = 0 ]; then
+                echo "PHP $v, the packages of redis, gd and openssl with the same files: OK (check-variants-$v.txt)" >> "$po"
+            else
+                echo "PHP $v, the packages of redis, gd and openssl with the same files: FAIL (check-variants-$v.txt, exit $r)" >> "$po"
                 rc=1
             fi
-            if [ -n "$(ls "$crepo"/php"$(echo "$v" | tr -d .)"-*-openssl-[0-9]*.pkg 2> /dev/null)" ]; then
-                r=0
-                cr_run "sh tools/install-php.sh --repo '$crepo' --openssl '$v'" || r=$?
-                if [ "$r" != 0 ]; then
-                    echo "PHP $v, the variants with OpenSSL: FAIL (they did not install, exit $r: install-php-$v-openssl.log)" >> results/checks.txt
-                    rc=1
-                else
-                    r=0
-                    cr_run "CHECK_TAG=openssl sh tools/check-php.sh '$v'" || r=$?
-                    if [ "$r" = 0 ]; then
-                        echo "PHP $v, the variants with OpenSSL: OK (check-php-$v-openssl.txt)" >> results/checks.txt
-                    else
-                        echo "PHP $v, the variants with OpenSSL: FAIL (check-php-$v-openssl.txt, exit $r)" >> results/checks.txt
-                        rc=1
-                    fi
-                fi
-            fi
-            vs="$(echo "$v" | tr -d .)"
-            if [ -n "$(ls "$crepo"/php"$vs"-redis-*-[0-9]*.pkg "$crepo"/php"$vs"-gd-t1lib-[0-9]*.pkg "$crepo"/php"$vs"-openssl-legacy-[0-9]*.pkg 2> /dev/null)" ]; then
-                r=0
-                cr_run "sh tools/check-variants.sh '$v'" || r=$?
-                if [ "$r" = 0 ]; then
-                    echo "PHP $v, the packages of redis, gd and openssl with the same files: OK (check-variants-$v.txt)" >> results/checks.txt
-                else
-                    echo "PHP $v, the packages of redis, gd and openssl with the same files: FAIL (check-variants-$v.txt, exit $r)" >> results/checks.txt
-                    rc=1
-                fi
-            fi
         fi
-    done
+    fi
 }
 
 # --- the packages new against the release: new_packages <repository>: the names of its
@@ -369,6 +389,308 @@ nonblocking() {
         rc=1
     fi
 }
+
+# --- the checks at once (AZBSD_CHECK_ROOTS more than 1; aZ, 14.12.2026 18:19: «а почему
+# тесты долго идут? параллельные тесты сделать можешь?»; run 49318325890 of 16 ports spent
+# 55 minutes after its build on them, one after another: 8 on the checks of PHP, 47 on the
+# tests). Each version of PHP in a root of its own ($AZBSD_CR.php<XY>: php_begin, php_end),
+# up to $pslots at once; the tests of the programs in up to $tslots lanes (tests_run): the
+# units of tools/test-programs.sh --units (the tests that would get in each other's way
+# at the same time in this jail, which has one 127.0.0.1, one table of processes and one
+# cache of pkg for every root: the head of tools/test-programs.sh, 5.), shared among the
+# lanes by their seconds, the longest unit first, each into the lane with the fewest
+# seconds; the first lane in the root of the checks ($CR), the others each in a root of
+# its own ($AZBSD_CR.<tag><k>); each lane its tools/test-programs.sh --tests <its tests>
+# --results results/tests/<tag><k>. All of them at the same time; a root made as cr_up
+# makes the root of the checks, torn down when its checks end. The lines go to
+# results/checks.txt as one after another wrote them: those of PHP in the order of the
+# versions before those of the tests, those of the tests in the order of the plan
+# (merge_lines). The room: a root takes room in the tmpfs of the work directory, about
+# $lane_kb KB a lane of the tests (every package of the tests and their data: the root of
+# the checks of run 49336576718 took 7.8 GB, 14.12.2026) and $php_kb KB a version of PHP;
+# budget gives no more lanes and versions at once than the room there allows (the tmpfs
+# of 16 GB of the jail azcheck: one lane), and the lanes first (the tests take longest).
+roots="${AZBSD_CHECK_ROOTS:-1}"
+case "$roots" in ''|*[!0-9]*) roots=1 ;; esac
+[ "$roots" -ge 1 ] || roots=1
+lmax="${AZBSD_TEST_LANES:-2}"
+case "$lmax" in ''|*[!0-9]*) lmax=2 ;; esac
+[ "$lmax" -ge 1 ] || lmax=1
+lane_kb=$((9 * 1048576)); php_kb=1048576
+tslots=1; pslots=1
+pvs=""; php_pid=""; php_t0=0; n_php=0; nl=1; lane_pids=""; room_pid=""
+gb() { awk -v k="$1" 'BEGIN { printf "%.1fG", k / 1048576 }'; }
+# budget: the lanes of the tests (tslots) and the versions of PHP (pslots) at once, by
+# $roots and the room in the tmpfs of the roots now; with one root (or no room for more)
+# 1 and 1: every check in the root of the checks, one after another, as before
+budget() {
+    tslots=1; pslots=1
+    [ "$roots" -gt 1 ] || return 0
+    _free="$(df -kP "${AZBSD_CR%/*}" 2> /dev/null | awk 'NR == 2 { print $4 }')"
+    case "$_free" in ''|*[!0-9]*) _free=0 ;; esac
+    tslots=$((_free / lane_kb))
+    [ "$tslots" -le "$lmax" ] || tslots="$lmax"
+    [ "$tslots" -le $((roots - 1)) ] || tslots=$((roots - 1))
+    [ "$tslots" -ge 1 ] || tslots=1
+    pslots=$(( (_free - tslots * lane_kb) / php_kb ))
+    [ "$pslots" -le $((roots - tslots)) ] || pslots=$((roots - tslots))
+    [ "$pslots" -ge 1 ] || pslots=1
+    say "the roots of the checks: up to $roots at once (AZBSD_CHECK_ROOTS); $(gb "$_free") free in the tmpfs of the roots: up to $tslots lanes of the tests and $pslots versions of PHP at once"
+}
+# insert_lines <file> <line> <lines>: the lines of the file <lines> into <file> after its
+# line <line>, before those after it
+insert_lines() {
+    [ -s "$3" ] || return 0
+    { head -n "$2" "$1" 2> /dev/null; cat "$3"; sed -n "$(($2 + 1)),\$p" "$1" 2> /dev/null; } > "$1.ins" && mv "$1.ins" "$1"
+}
+# root_end <what> <start>: before a root of its own of the checks at once ($CR) goes: what
+# its checks left running there (listed with the private results of the tests, killed by
+# cr_down, counted in the line of the leftovers: $tmp/left.extra), and the room it took and
+# its seconds ($tmp/roots.txt, into results/tests/check-roots.txt)
+root_end() {
+    _lp="$(procstat -f -a 2> /dev/null | awk -v d="$CR" '$3 == "root" && ($NF == d || index($NF, d "/") == 1) { print $1 }' | sort -u | tr '\n' ' ')"
+    if [ -n "$_lp" ]; then
+        mkdir -p results/tests
+        # shellcheck disable=SC2086
+        { echo "== $1 ($CR)"; ps -o pid,ppid,etime,command -p "$(echo $_lp | tr ' ' ',')" 2>&1; } >> results/tests/leftovers.txt
+        # shellcheck disable=SC2086
+        echo $_lp | wc -w | tr -d ' ' >> "$tmp/left.extra"
+    fi
+    echo "$1: $(du -sxk "$CR" 2> /dev/null | cut -f 1) KB at its end, $(($(date +%s) - $2)) s ($CR)" >> "$tmp/roots.txt"
+}
+# php_root <version>: the checks of PHP of a version in a root of its own, their lines into
+# $tmp/php/<version>.txt, their output (into the log of the job, as one after another) into
+# $tmp/php/<version>.out, their status into $tmp/php/<version>.rc
+php_root() {
+    _f="$tmp/php/$1"
+    CR="$AZBSD_CR.php$(echo "$1" | tr -d .)"
+    rc=0
+    _t="$(date +%s)"
+    : > "$_f.txt"
+    {
+        if cr_up; then
+            php_one "$1" "$_f.txt"
+            root_end "PHP $1" "$_t"
+        else
+            echo "PHP $1: FAIL (no root of the checks for it)" >> "$_f.txt"
+            rc=1
+        fi
+        cr_down || echo "the root of the checks of PHP $1: not torn down (the next job does it)"
+    } > "$_f.out" 2>&1
+    echo "$rc" > "$_f.rc"
+}
+# php_running: how many of the roots of PHP started have not ended
+php_running() {
+    _n=0
+    for _s in "$tmp"/php/*.started; do
+        [ -e "$_s" ] || continue
+        [ -e "${_s%.started}.ended" ] || _n=$((_n + 1))
+    done
+    echo "$_n"
+}
+# php_begin <versions>: the checks of PHP of these versions: at once (more than one root:
+# pslots or tslots more than 1), each in a root of its own, up to $pslots at once, in the
+# background; else in the root of the checks, one after another, now. Their lines wait in
+# $tmp/php.lines for php_end
+php_begin() {
+    # shellcheck disable=SC2086
+    pvs="$(printf '%s\n' $1 | grep -E '^[0-9]\.[0-9]$' | sort -u | tr '\n' ' ')"
+    php_pid=""; n_php=0
+    mkdir -p "${tmp:?}/php"
+    rm -f "${tmp:?}"/php/*
+    : > "$tmp/php.lines"
+    [ -n "$pvs" ] || return 0
+    php_t0="$(date +%s)"
+    if [ "$pslots" -le 1 ] && [ "$tslots" -le 1 ]; then
+        for _pv in $pvs; do php_one "$_pv" "$tmp/php.lines"; done
+        return 0
+    fi
+    say "the checks of PHP ${pvs% }: each version in a root of its own, up to $pslots at once"
+    (
+        for _pv in $pvs; do
+            while [ "$(php_running)" -ge "$pslots" ]; do sleep 2; done
+            : > "$tmp/php/$_pv.started"
+            ( php_root "$_pv"; : > "$tmp/php/$_pv.ended" ) &
+        done
+        wait
+    ) &
+    php_pid=$!
+}
+# php_end <line>: the checks of php_begin ended; their lines, in the order of the versions,
+# into results/checks.txt after its line <line> (before the lines of the tests written after
+# them), n_php their number; their output into the log; rc 1 when one failed
+php_end() {
+    if [ -n "$php_pid" ]; then
+        wait "$php_pid"
+        php_pid=""
+        for _pv in $pvs; do
+            cat "$tmp/php/$_pv.out" 2> /dev/null
+            if [ -s "$tmp/php/$_pv.txt" ]; then
+                cat "$tmp/php/$_pv.txt" >> "$tmp/php.lines"
+            else
+                echo "PHP $_pv: FAIL (its checks did not end)" >> "$tmp/php.lines"
+            fi
+            [ "$(cat "$tmp/php/$_pv.rc" 2> /dev/null)" = 0 ] || rc=1
+        done
+        say "the checks of PHP ${pvs% }: $(($(date +%s) - php_t0)) s, at once"
+    fi
+    n_php="$(nlines "$tmp/php.lines")"
+    insert_lines results/checks.txt "$1" "$tmp/php.lines"
+    : > "$tmp/php.lines"
+}
+# tests_lanes <names>: the lanes of the tests named: $tmp/lane.<k> their names in the order
+# given, $tmp/lane.load the seconds of each lane, nl their number; 1 (and nl 1) when they go
+# in one lane (tslots 1, one unit, or no units: a tools/test-programs.sh of before)
+tests_lanes() {
+    nl=1
+    [ "$tslots" -gt 1 ] || return 1
+    rm -f "${tmp:?}"/lane.*
+    if ! sh tools/test-programs.sh --units "$tmp/units.txt" > "$tmp/units.out" 2>&1 || [ ! -s "$tmp/units.txt" ]; then
+        say "the tests in one lane: no units of tools/test-programs.sh ($(tail -n 1 "$tmp/units.out" 2> /dev/null | cut -c1-120))"
+        return 1
+    fi
+    nl="$(awk -v names="$1" -v max="$tslots" -v out="$tmp/lane." '
+        { u[$1] = $2; w[$1] = $3 }
+        END {
+            n = split(names, t, " ")
+            for (i = 1; i <= n; i++) {
+                k = (t[i] in u) ? u[t[i]] : t[i]
+                if (!(k in uw)) { un[++nu] = k; uw[k] = 0 }
+                uw[k] += (t[i] in w) ? w[t[i]] : 30
+                ut[t[i]] = k
+            }
+            L = (nu < max) ? nu : max
+            if (L < 1) L = 1
+            for (j = 1; j <= nu; j++) {
+                b = 0
+                for (i = 1; i <= nu; i++) if (!(i in put) && (b == 0 || uw[un[i]] > uw[un[b]])) b = i
+                put[b] = 1
+                m = 1
+                for (l = 2; l <= L; l++) if (load[l] + 0 < load[m] + 0) m = l
+                ln[un[b]] = m; load[m] += uw[un[b]]
+            }
+            for (i = 1; i <= n; i++) print t[i] > (out ln[ut[t[i]]])
+            for (l = 1; l <= L; l++) print l, load[l] + 0 > (out "load")
+            print L
+        }' "$tmp/units.txt")"
+    case "$nl" in ''|*[!0-9]*) nl=1 ;; esac
+    [ "$nl" -gt 1 ] || { nl=1; return 1; }
+    return 0
+}
+# lane_one <tag><k> <names>: tools/test-programs.sh of a lane in the root $CR, its results
+# in results/tests/<tag><k>, its status and seconds in $tmp/<tag><k>.rc
+lane_one() {
+    _t="$(date +%s)"
+    _r=0
+    cr_run "${tpart}sh tools/test-programs.sh --repo '$crepo' --tests '$2' --results '$ws/results/tests/$1'" > "results/tests/$1/test-programs.out" 2>&1 || _r=$?
+    echo "$_r $(($(date +%s) - _t))" > "$tmp/$1.rc"
+}
+# tests_run <output> <tag> [<names>]: the tests of tools/test-programs.sh, every test or
+# those named: in the root of the checks (run_tests), or in the lanes of tests_lanes at
+# once; then the lines of the lanes into results/checks.txt and results/tests/checks.txt,
+# the outputs of each test (<test>-results, <test>-test.log) into results/tests/ as one
+# after another leaves them, the rest of each lane in results/tests/<tag><k>/; the status as
+# that of tools/test-programs.sh (1: a test failed)
+tests_run() {
+    _o="$1"; _tag="$2"
+    if [ $# -lt 3 ] || ! tests_lanes "$3"; then
+        if [ $# -ge 3 ]; then run_tests "$_o" "$3"; else run_tests "$_o"; fi
+        return
+    fi
+    say "the tests in $nl lanes at once:$(awk '{ printf " lane %s %s s,", $1, $2 }' "$tmp/lane.load" | sed 's/,$//') (the seconds of run 49318325890)"
+    lane_pids=""
+    k=1
+    while [ "$k" -le "$nl" ]; do
+        _l="$_tag$k"
+        rm -f "$tmp/$_l.rc"
+        if [ -e "results/tests/$_l" ]; then mv "results/tests/$_l" "results/tests/$_l.before-$$"; fi
+        mkdir -p "results/tests/$_l"
+        _n="$(tr '\n' ' ' < "$tmp/lane.$k" | sed 's/ $//')"
+        say "lane $k: $_n"
+        if [ "$k" = 1 ]; then
+            lane_one "$_l" "$_n" &
+        else
+            (
+                CR="$AZBSD_CR.$_l"
+                _t0="$(date +%s)"
+                if cr_up; then
+                    lane_one "$_l" "$_n"
+                    root_end "lane $k of the tests" "$_t0"
+                else
+                    echo "checks: FAIL (no root of the checks for the lane $k of the tests: $_n)" > "results/tests/$_l/checks.txt"
+                    echo "1 0" > "$tmp/$_l.rc"
+                fi
+                cr_down > /dev/null 2>&1 || echo "the root of the checks of the lane $k: not torn down (the next job does it)"
+            ) &
+        fi
+        lane_pids="$lane_pids $!"
+        k=$((k + 1))
+    done
+    # shellcheck disable=SC2086
+    wait $lane_pids
+    lane_pids=""
+    _r=0
+    : > "$tmp/$_tag.pub"; : > "$tmp/$_tag.priv"
+    k=1
+    while [ "$k" -le "$nl" ]; do
+        _l="$_tag$k"
+        _x="$(cut -d ' ' -f 1 "$tmp/$_l.rc" 2> /dev/null)"
+        cat "results/tests/$_l/checks.txt" >> "$tmp/$_tag.pub" 2> /dev/null
+        cat "results/tests/$_l/tests/checks.txt" >> "$tmp/$_tag.priv" 2> /dev/null
+        case "$_x" in
+            0) ;;
+            1) _r=1 ;;
+            ''|*[!0-9]*) _r=1; _x="none (it did not end)" ;;
+            *) [ "$_r" = 1 ] || _r="$_x" ;;
+        esac
+        for _f in "results/tests/$_l"/tests/*-results "results/tests/$_l"/tests/*-test.log; do
+            [ -e "$_f" ] || continue
+            [ -e "results/tests/${_f##*/}" ] || mv "$_f" results/tests/
+        done
+        say "lane $k: exit $_x, $(cut -s -d ' ' -f 2 "$tmp/$_l.rc" 2> /dev/null) s"
+        k=$((k + 1))
+    done
+    cat "$tmp/$_tag.pub" >> results/checks.txt
+    cat "$tmp/$_tag.priv" >> results/tests/checks.txt
+    return "$_r"
+}
+# room_watch: the room in the tmpfs of the roots every 15 s ("<time> <KB used> <KB free>"),
+# in the background while the checks run at once; check_roots: what the roots of their own
+# took (root_end) and the least room left, into results/tests/check-roots.txt (private)
+room_watch() {
+    while :; do
+        df -kP "${AZBSD_CR%/*}" 2> /dev/null | awk -v t="$(date '+%H:%M:%S')" 'NR == 2 { print t, $3, $4 }'
+        sleep 15
+    done
+}
+room_begin() {
+    [ "$tslots" -gt 1 ] || [ "$pslots" -gt 1 ] || return 0
+    room_watch > "$tmp/room.txt" 2> /dev/null &
+    room_pid=$!
+}
+check_roots() {
+    if [ -n "${room_pid:-}" ]; then kill "$room_pid" 2> /dev/null; room_pid=""; fi
+    [ -s "$tmp/roots.txt" ] || [ -s "$tmp/room.txt" ] || return 0
+    mkdir -p results/tests
+    {
+        echo "the checks at once: up to $roots roots (AZBSD_CHECK_ROOTS): $tslots lanes of the tests and $pslots versions of PHP at once"
+        cat "$tmp/roots.txt" 2> /dev/null
+        awk 'NR == 1 || $3 < m { m = $3; u = $2; t = $1 } END { if (NR) printf "the tmpfs of the roots: the least free %.1fG (%.1fG used) at %s, of %d looks every 15 s\n", m / 1048576, u / 1048576, t, NR }' "$tmp/room.txt" 2> /dev/null
+    } >> results/tests/check-roots.txt
+}
+# par_stop: what the checks at once left (the trap): their processes outside the roots
+# that still run (the pids of those that ended are cleared: no other process of the jail
+# that got the pid of one is killed), then the roots of their own
+par_stop() {
+    # shellcheck disable=SC2086
+    for _p in $php_pid $lane_pids $room_pid; do kill "$_p" 2> /dev/null; done
+    [ -n "${AZBSD_CR:-}" ] || return 0
+    for _r in "$AZBSD_CR".*; do
+        [ -d "$_r" ] || continue
+        (CR="$_r"; cr_down) > /dev/null 2>&1
+    done
+}
+
 # state_update <mode> <exit status of the tests>: what this run found of the tests, for
 # the state of the level ($st/tests-state-update.txt, which state-push applies): "t ..."
 # of each test that passed (its line of state.txt of the plan), "fail <test>" of each
@@ -433,6 +755,7 @@ cmd_build() {
         echo "unsigned catalog: checks only, not published (work/repo-unsigned; $(tail -n 1 results/pkg-repo.log 2> /dev/null || echo 'no pkg-repo.log'))" >> results/checks.txt
     fi
     repo_real="$(realpath repo)" || return 1
+    budget
     if ! cr_up; then
         echo "checks: FAIL (no root of the checks)" >> results/checks.txt
         return 1
@@ -446,7 +769,9 @@ cmd_build() {
         *) pv="$pv ${AZBSD_PHP_CHECKS:-}" ;;
     esac
     if [ ! -f tools/test-programs.sh ]; then
-        php_checks "$pv"
+        n0="$(nlines results/checks.txt)"
+        php_begin "$pv"
+        php_end "$n0"
         echo "programs: SKIP (no tools/test-programs.sh: the tests of azsupport/azsupport were not fetched)" >> results/checks.txt
         leftovers ""
         cr_down || echo "the root of the checks: not torn down (the next job does it)"
@@ -454,13 +779,18 @@ cmd_build() {
     fi
     mkdir -p results/tests
     if ! make_plan; then
-        # no plan: every test here, as before
+        # no plan: every test here in the root of the checks, as before (the checks of PHP at
+        # the same time in their own roots, with more than one)
         echo "tests: every test, in this job (no plan of tools/test-programs.sh: $(tail -n 1 "$sdir/plan.out" 2> /dev/null | cut -c1-120))" >> results/checks.txt
-        php_checks "$pv"
+        n0="$(nlines results/checks.txt)"
+        room_begin
+        php_begin "$pv"
         r=0
         run_tests results/tests/test-programs.out || r=$?
+        php_end "$n0"
         nonblocking "$r"
         leftovers ""
+        check_roots
         cr_down || echo "the root of the checks: not torn down (the next job does it)"
         return "$rc"
     fi
@@ -506,7 +836,7 @@ cmd_build() {
             echo "ref=${GITHUB_REF_NAME:-}"; echo "sha=${GITHUB_SHA:-}"
             echo "repo=$repo_real"; echo "world=$AZBSD_WORLD"
             echo "world_stamp=$(sed -n '1s/ [^ ]*$//p' "$AZBSD_WORLD/.az-world" 2> /dev/null)"
-            echo "tests_commit=$tc"; echo "tests=$run2"; echo "partial=${AZBSD_PORTS:+1}"
+            echo "tests_commit=$tc"; echo "tests=$run2"; echo "partial=${AZBSD_PORTS:+1}"; echo "roots=$roots"
         } > "$H/request.new" && mv "$H/request.new" "$H/request" &&
             gh workflow run checks-jail.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
                 -f handoff="$hn" -f cputype="$level" -f sha="${GITHUB_SHA:-}" -f runner="$partner" > "$tmp/dispatch.out" 2>&1; then
@@ -517,16 +847,20 @@ cmd_build() {
         fi
     fi
     # the first part here: the checks of PHP, then its tests (all of the plan without a
-    # second part)
-    php_checks "$pv"
+    # second part); with more than one root, the checks of PHP in their own roots and the
+    # tests in lanes, all at the same time (the checks at once)
     n0="$(nlines results/checks.txt)"; p0="$(nlines results/tests/checks.txt)"
+    room_begin
+    php_begin "$pv"
     r1=0
     if [ -n "$split" ]; then names="$run1"; else names="$(plan_names any run)"; fi
     if [ -n "$names" ]; then
-        run_tests results/tests/test-programs.out "$names" || r1=$?
+        tests_run results/tests/test-programs.out lane "$names" || r1=$?
     else
         say "no test of the plan to run here"
     fi
+    php_end "$n0"
+    n0=$((n0 + n_php))
     leftovers ""
     t1="$(date +%s)"
     cut_lines results/checks.txt "$n0" "$tmp/t1.pub"
@@ -568,7 +902,7 @@ cmd_build() {
                 done
                 if cr_down && cr_up; then
                     n0="$(nlines results/checks.txt)"; p0="$(nlines results/tests/checks.txt)"
-                    run_tests results/tests/test-programs-part2.out "$run2" || r2=$?
+                    tests_run results/tests/test-programs-part2.out part2-lane "$run2" || r2=$?
                     leftovers " (the second part)"
                     cut_lines results/checks.txt "$n0" "$tmp/t2.pub"
                     cut_lines results/tests/checks.txt "$p0" "$tmp/t2.priv"
@@ -583,13 +917,15 @@ cmd_build() {
     cat "$tmp/t1.pub" "$tmp/t2.pub" > "$tmp/t.pub"
     cat "$tmp/t1.priv" "$tmp/t2.priv" > "$tmp/t.priv"
     merge_lines "$tmp/t.pub" "$tmp/t.priv"
-    cat "$tmp/left1" >> results/checks.txt 2> /dev/null
     [ "$mrc" = 0 ] || rc=1
     r="$r1"; [ "$r2" = 0 ] || r="$r2"
     [ "$r1" = 1 ] || [ "$r2" = 1 ] && r=1
+    # the line of tests_nonblocking before that of the leftovers, as build-jail.yml had them
     nonblocking "$r"
+    cat "$tmp/left1" >> results/checks.txt 2> /dev/null
     # the state of the tests of the level: of the repository of main alone
     if [ "${GITHUB_REF_NAME:-}" = main ]; then state_update "$tests_mode" "$((r + mrc))"; fi
+    check_roots
     cr_down || echo "the root of the checks: not torn down (the next job does it)"
     [ -z "$H" ] || rm -rf "$H"
     rm -rf "$tmp"
@@ -613,6 +949,11 @@ cmd_part() {
     AZBSD_WORLD="$(val world)"
     names="$(val tests)"
     tpart="AZBSD_TESTS_PARTIAL=$(val partial | tr -cd 1) "
+    # the checks at once: the roots of the build (its AZBSD_CHECK_ROOTS), as the room of
+    # this jail allows (budget)
+    roots="$(val roots)"
+    case "$roots" in ''|*[!0-9]*) roots=1 ;; esac
+    [ "$roots" -ge 1 ] || roots=1
     if [ ! -f "$crepo/meta.conf" ] || [ ! -x "$AZBSD_WORLD/bin/sh" ] ||
         [ "$(sed -n '1s/ [^ ]*$//p' "$AZBSD_WORLD/.az-world" 2> /dev/null)" != "$(val world_stamp)" ]; then
         echo "::error title=checks::the repository or the world of the level of $hn is not in this jail as the build has it: the build takes the part itself"
@@ -629,10 +970,14 @@ cmd_part() {
     t0="$(date +%s)"
     mkdir -p results/tests
     : > results/checks.txt
+    tmp="$(mktemp -d "${TMPDIR:-/tmp}/jail-checks.XXXXXX")" || return 1
+    budget
     r=0
     if cr_up; then
-        run_tests results/tests/test-programs.out "$names" || r=$?
+        room_begin
+        tests_run results/tests/test-programs.out lane "$names" || r=$?
         leftovers " (the second part)"
+        check_roots
         cr_down || echo "the root of the checks: not torn down (the next job does it)"
     else
         echo "::error title=checks::no root of the checks here: the build takes the part itself"
@@ -660,6 +1005,7 @@ cmd_full() {
     repo_real="$(realpath "$crepo")" || return 1
     crepo="$repo_real"
     tmp="$(mktemp -d "${TMPDIR:-/tmp}/jail-checks.XXXXXX")" || return 1
+    budget
     mkdir -p results/tests
     : > results/checks.txt
     npk="$(find "$crepo" -maxdepth 1 -type f -name '*-[0-9]*.pkg' | wc -l | tr -d ' ')"
@@ -682,14 +1028,20 @@ cmd_full() {
         *" all "*) pv="$(ls "$crepo" 2> /dev/null | sed -n -E 's/^php([0-9])([0-9])-[0-9][^/]*\.pkg$/\1.\2/p')" ;;
         *) pv="${AZBSD_PHP_CHECKS:-}" ;;
     esac
-    php_checks "$pv"
+    # the checks of PHP: with more than one root at the same time as the tests, their lines
+    # before those of the tests (php_end)
+    np0="$(nlines results/checks.txt)"
+    room_begin
+    php_begin "$pv"
     if [ ! -f tools/test-programs.sh ]; then
+        php_end "$np0"
         echo "programs: SKIP (no tools/test-programs.sh: the tests of azsupport/azsupport were not fetched)" >> results/checks.txt
         rc=1
     elif ! make_plan; then
         echo "tests: every test (no plan of tools/test-programs.sh: $(tail -n 1 "$sdir/plan.out" 2> /dev/null | cut -c1-120))" >> results/checks.txt
         r=0
         run_tests results/tests/test-programs.out || r=$?
+        php_end "$np0"
         nonblocking "$r"
     else
         nrun="$(plan_names any run | wc -w | tr -d ' ')"; nskip="$(plan_names any skip | wc -w | tr -d ' ')"
@@ -697,7 +1049,9 @@ cmd_full() {
         n0="$(nlines results/checks.txt)"; p0="$(nlines results/tests/checks.txt)"
         r=0
         names="$(plan_names any run)"
-        [ -z "$names" ] || run_tests results/tests/test-programs.out "$names" || r=$?
+        [ -z "$names" ] || tests_run results/tests/test-programs.out lane "$names" || r=$?
+        php_end "$np0"
+        n0=$((n0 + n_php))
         cut_lines results/checks.txt "$n0" "$tmp/t.pub"
         cut_lines results/tests/checks.txt "$p0" "$tmp/t.priv"
         merge_lines "$tmp/t.pub" "$tmp/t.priv"
@@ -707,6 +1061,7 @@ cmd_full() {
         case "$crepo" in */repo/main/*) state_update "$tests_mode" "$((r + mrc))" ;; esac
     fi
     leftovers ""
+    check_roots
     cr_down || echo "the root of the checks: not torn down (the next job does it)"
     rm -rf "$tmp"
     return "$rc"
@@ -842,7 +1197,10 @@ case "$cmd" in
         if [ "$cmd" != part ]; then
             [ -n "${AZBSD_WORLD:-}" ] && [ -x "$AZBSD_WORLD/bin/sh" ] || { echo "jail-checks.sh $cmd: no world of the level (AZBSD_WORLD)" >&2; exit 2; }
         fi
-        trap 'cr_down > /dev/null 2>&1' EXIT
+        # what a job before left of the roots of the checks at once (stopped), before any
+        # root here; the same at the end of this one
+        par_stop
+        trap 'par_stop; cr_down > /dev/null 2>&1' EXIT
         "cmd_$cmd"
         exit $?
         ;;
