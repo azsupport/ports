@@ -32,14 +32,13 @@ WWW=		https://httpd.apache.org/ \
 LICENSE=	APACHE20
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
-# the shared APR and APR-util of azbsd (their run path: LDFLAGS below; not
-# LIB_DEPENDS: no ldconfig hints for ${AZBSD_PREFIX}/lib), PCRE2 of devel/pcre2 (its
-# pcre2-config: --with-pcre, as the official port)
-BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libapr-1.so:azbsd/apr \
-		${AZBSD_PREFIX}/lib/libaprutil-1.so:azbsd/apr
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libapr-1.so:azbsd/apr \
-		${AZBSD_PREFIX}/lib/libaprutil-1.so:azbsd/apr
-LIB_DEPENDS=	libpcre2-8.so:devel/pcre2
+# the shared APR and APR-util of azbsd (devel/apr1, the library port of this tree, as the
+# official port takes them; until 14.12.2026 the package azbsd-apr with the run path
+# /usr/local/azbsd/lib), PCRE2 of devel/pcre2 (its pcre2-config: --with-pcre, as the
+# official port)
+LIB_DEPENDS=	libapr-1.so:devel/apr1 \
+		libaprutil-1.so:devel/apr1 \
+		libpcre2-8.so:devel/pcre2
 
 USES=		apache:server,2.4 autoreconf compiler:c11 cpe iconv libtool perl5 tar:bzip2
 USE_PERL5=	run
@@ -136,8 +135,8 @@ XML2ENC_USES=			gnome
 
 ETC_SUBDIRS=		Includes envvars.d extra modules.d
 
-APR_CONFIG?=		${AZBSD_PREFIX}/bin/apr-1-config
-APU_CONFIG?=		${AZBSD_PREFIX}/bin/apu-1-config
+APR_CONFIG?=		${LOCALBASE}/bin/apr-1-config
+APU_CONFIG?=		${LOCALBASE}/bin/apu-1-config
 APU_GDBM?=		${LOCALBASE}/lib/apr-util-1/apr_dbm_gdbm.so
 APU_LDAP?=		${LOCALBASE}/lib/apr-util-1/apr_ldap.so
 APU_CRYPTO_OPENSSL?=	${LOCALBASE}/lib/apr-util-1/apr_crypto_openssl.so
@@ -164,8 +163,6 @@ CONFIGURE_ARGS+=	--with-suexec-bin=${PREFIX}/sbin/suexec
 
 CONFIGURE_ENV+=	LOCALBASE="${LOCALBASE}" \
 		CONFIG_SHELL="${SH}"
-# the run path of the APR of azbsd for httpd and the support programs
-LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
 
 MAKE_ENV+=	EXPR_COMPAT=yes \
 		INSTALL_MAN="${INSTALL_MAN}" \

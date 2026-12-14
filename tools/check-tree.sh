@@ -14,7 +14,8 @@
 #   - two ports have the same PKGNAME;
 #   - a dependency on a port of this tree by a package pattern (<name>>=<version>:
 #     <origin>, no @flavor) names another package than that of the port (its PKGBASE);
-#   - the static tree of azbsd (aZ, 12.11.2026; the port azbsd/azbsd): a port whose
+#   - the static tree of azbsd (aZ, 12.11.2026; azbsd/azbsd, frozen since 14.12.2026: no
+#     port any more, so an origin azbsd/azbsd fails as one of no tree): a port whose
 #     dependencies name a file of it (${AZBSD_STATIC}/...:azbsd/azbsd) without
 #     AZBSD_STATIC_LIBS (the libraries of azbsd whose archives it links into its package,
 #     whose content its azbsd_hash takes, or "none": it builds against that tree and its
@@ -24,11 +25,10 @@
 #     chroot); AZBSD_HASH_LIBS (the static libraries whose interfaces its azbsd_hash
 #     takes) without a dependency to build on azbsd/azbsd, or a name there that is no
 #     library of kind static;
-#   - a port a library (aZ, 26.11.2026): a dependency on azbsd/azbsd that names a file
-#     of ${AZBSD_PREFIX} outside the static tree (a file of a library: its port is
-#     azbsd/<lib>); a dependency on ${AZBSD_PREFIX}/bin/pkg-config, of any port (the
-#     wrapper is no package any more: Mk/azbsd-pkg-config.mk writes it into the work
-#     directory of the port); AZBSD_LIB (a library port: the name of its library) that is
+#   - a port a library (aZ, 26.11.2026; at the official origin of the library under the
+#     official name of its package since 14.12.2026): a dependency that names a file of
+#     /usr/local/azbsd (the shared tree of the libraries until then; an origin azbsd/<lib>
+#     fails as one of no tree); AZBSD_LIB (a library port: the name of its library) that is
 #     no lib line of
 #     deps.conf, or the same in two ports; an origin of AZBSD_HASH_OFFICIAL (the official
 #     ports whose files count in its hash) that the official tree has not; and what
@@ -282,22 +282,13 @@ for mk in "$top"/*/*/Makefile; do
             dc_kind "$l" static || why="$why AZBSD_HASH_LIBS names $l, no library of kind static of azbsd/azbsd/files/deps.conf;"
         done
     fi
-    # the pkg-config of the shared tree is no package (Mk/azbsd-pkg-config.mk writes it into
-    # the work directory of the port); azbsd/azbsd has the static tree only, each
-    # library of the shared tree its port azbsd/<lib>
-    if [ -n "$apre" ]; then
-        pcd="$(for dep in $bd $ld $rd; do [ "${dep%%:*}" = "$apre/bin/pkg-config" ] && echo "$dep"; done | sort -u | tr '\n' ' ' | sed 's/ $//')"
-        [ -z "$pcd" ] || why="$why $pcd: the wrapper is gone: include Mk/azbsd-pkg-config.mk;"
-        wdeps="$(for dep in $bd $ld $rd; do
-            w="${dep%%:*}"; org="$(printf '%s\n' "$dep" | awk -F: '{ print $2 }' | sed 's/@.*//')"
-            [ "$org" = azbsd/azbsd ] || continue
-            case "$w" in
-                "$ast"/* | "$apre"/bin/pkg-config) ;;
-                "$apre"/*) echo "$w (not of the static tree: a file of a library is of its port azbsd/<lib>)" ;;
-            esac
-        done | sort -u | tr '\n' ';' | sed 's/;$//; s/;/; /g')"
-        [ -z "$wdeps" ] || why="$why dependencies on azbsd/azbsd, which has the static tree only: $wdeps;"
-    fi
+    # the shared tree /usr/local/azbsd of the libraries until 14.12.2026: no dependency
+    # names a file of it (a library of azbsd is LIB_DEPENDS on the official origin of its
+    # library port, its files in /usr/local)
+    wdeps="$(for dep in $bd $ld $rd; do
+        case "${dep%%:*}" in /usr/local/azbsd/*) echo "$dep" ;; esac
+    done | sort -u | tr '\n' ';' | sed 's/;$//; s/;/; /g')"
+    [ -z "$wdeps" ] || why="$why dependencies on files of /usr/local/azbsd, the shared tree of before 14.12.2026 (LIB_DEPENDS on the library ports): $wdeps;"
     # a library port: its library a lib line of deps.conf; the official ports of
     # AZBSD_HASH_OFFICIAL in the official tree
     if [ -n "$alib" ]; then

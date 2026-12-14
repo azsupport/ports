@@ -1,8 +1,8 @@
 # databases/memcached: the memcached of azsupport/ports in the place of the
 # official databases/memcached (aZ, 10.11.2026): the official port with libevent
-# the shared library of azbsd, with the run path /usr/local/azbsd/lib (our ports link
-# each other's shared libraries: aZ, 10.11.2026), so that it takes no package but
-# azbsd (the official one takes libevent), without DOCS, DTRACE and SASL (the
+# the shared library of azbsd, devel/libevent of this tree under the official name of its
+# package (our ports link each other's shared libraries: aZ, 10.11.2026; until 14.12.2026
+# azbsd/libevent in /usr/local/azbsd with that run path), without DOCS, DTRACE and SASL (the
 # options of aZ's servers) and
 # without TLS, which the official one has on FreeBSD; databases/memcached-openssl
 # (PKGNAMESUFFIX -openssl, the same files) has it, on the OpenSSL of security/openssl
@@ -23,10 +23,10 @@ WWW=		https://memcached.org/ \
 LICENSE=	BSD3CLAUSE
 LICENSE_FILE=	${WRKSRC}/COPYING
 
-# libevent.so of azbsd (its configure links -levent with -L<dir>/lib and -I<dir>/include;
-# iconv is not used, so the GNU iconv.h there does not matter), its run path
-BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libevent.so:azbsd/libevent
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libevent.so:azbsd/libevent
+# libevent.so of azbsd, devel/libevent (its configure links -levent with -L<dir>/lib and
+# -I<dir>/include; iconv is not used, so a GNU iconv.h there does not matter), as the
+# official port
+LIB_DEPENDS=	libevent.so:devel/libevent
 
 USES=		autoreconf cpe pkgconfig shebangfix
 USE_CSTD=	c99
@@ -37,8 +37,7 @@ SHEBANG_FILES=	scripts/memcached-tool
 HAS_CONFIGURE=	yes
 CONFIGURE_ARGS=	--disable-coverage \
 		--program-prefix= \
-		--with-libevent=${AZBSD_PREFIX}
-LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
+		--with-libevent=${LOCALBASE}
 
 MAKE_JOBS_UNSAFE=	yes
 

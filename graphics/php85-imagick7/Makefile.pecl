@@ -17,7 +17,7 @@ GH_TAGNAME=	3.8.1
 
 # graphics/pecl-imagick of 1a235373d266 (USES=magick: ImageMagick 7 by
 # default; pecl-imagick-im7 was merged into it in 2023): ImageMagick 7 of the
-# overlay in ${AZBSD_PREFIX} (libraries, MagickWand-config) with its
+# overlay in ${LOCALBASE} (libraries, MagickWand-config) with its
 # configuration in ${LOCALBASE}/etc/ImageMagick-7
 COMMENT=	PHP wrapper to the ImageMagick/GraphicsMagick library (ImageMagick ${AZBSD_IMAGICK})
 WWW=		https://pecl.php.net/package/imagick
@@ -35,15 +35,15 @@ CPE_PRODUCT=	imagick
 # two conflict
 AZBSD_IMAGICK=	${PKGNAMESUFFIX:S/^-imagick//}
 .if ${AZBSD_IMAGICK} == 6
-AZBSD_IMAGICK_DEP=	${AZBSD_PREFIX}/lib/libMagickWand-6.so:graphics/libimagemagick6
+AZBSD_IMAGICK_DEP=	${LOCALBASE}/lib/libMagickWand-6.so:graphics/libimagemagick6
 # MagickWand-config of ImageMagick 6 there (tools/imagemagick-build.sh)
-AZBSD_IMAGICK_WITH=	${AZBSD_PREFIX}/libexec/ImageMagick-6
+AZBSD_IMAGICK_WITH=	${LOCALBASE}/libexec/ImageMagick-6
 CONFLICTS_INSTALL=	php${PHP_VER}-imagick7
 # the patches of the module: those of phpXY-imagick7
 PATCHDIR=	${.CURDIR:S/-imagick6$/-imagick7/}/files
 .else
-AZBSD_IMAGICK_DEP=	${AZBSD_PREFIX}/lib/libMagickWand-7.so:graphics/libimagemagick7
-AZBSD_IMAGICK_WITH=	${AZBSD_PREFIX}
+AZBSD_IMAGICK_DEP=	${LOCALBASE}/lib/libMagickWand-7.so:graphics/libimagemagick7
+AZBSD_IMAGICK_WITH=	${LOCALBASE}
 CONFLICTS_INSTALL=	php${PHP_VER}-imagick6
 .endif
 BUILD_DEPENDS+=	${AZBSD_IMAGICK_DEP}

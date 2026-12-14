@@ -3,20 +3,25 @@
 # once after the port's own settings are processed), so it only adds to lists
 # and assigns with ?=.
 #
-# AZBSD_PREFIX: the shared tree of the package azbsd (origin azbsd/azbsd): lib/ (the
-# shared libraries, SONAME and run path ${AZBSD_PREFIX}/lib, no ldconfig hints),
-# lib/pkgconfig/, include/, bin/pkg-config and bin/*-config. AZBSD_STATIC: its
-# static tree (lib/, include/, bin/pkg-config --static). Our ports use these
-# two, never the literal path, and do not define them (aZ, 08.11.2026: the
-# prefix is /usr/local/azbsd). Lazy assignments, so that a port may use them in its
-# Makefile before this file is read (no := and no .if on them in a port).
+# AZBSD_PREFIX: the prefix of the shared libraries of azbsd, LOCALBASE (aZ, 14.12.2026 12:40:
+# «заменяем официальные пакеты на свои и расковыриваем azbsd либ порт на порты свои»): each
+# the port of its official origin with the official name of its package
+# (azbsd/azbsd/Makefile.lib), its libraries in ${LOCALBASE}/lib with the hints of ldconfig,
+# its manifest in ${AZBSD_PREFIX}/share/azbsd/interface (tools/build.sh); until then the
+# shared tree /usr/local/azbsd (aZ, 08.11.2026), the packages azbsd-<name> with the run path
+# /usr/local/azbsd/lib. A port names a library of azbsd as the official ports do, by
+# LIB_DEPENDS on its origin. AZBSD_STATIC: the static tree of the frozen azbsd/azbsd
+# (/usr/local/azbsd/static: aZ 14.12.2026 12:42, «пока замораживаем проект»), which no port of
+# the builds needs. Our ports and tools use these two, never the literal paths, and do not
+# define them. Lazy assignments, so that a port may use them in its Makefile before this file
+# is read (no := and no .if on them in a port).
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 # azbsd: the category of our own ports that have no place in the official tree
 VALID_CATEGORIES+=	azbsd
 
-AZBSD_PREFIX?=	${LOCALBASE}/azbsd
-AZBSD_STATIC?=	${AZBSD_PREFIX}/static
+AZBSD_PREFIX?=	${LOCALBASE}
+AZBSD_STATIC?=	${LOCALBASE}/azbsd/static
 
 # AZBSD_STAMP: the revision of our packages, the time of the build (yymmddhh),
 # which the builder (tools/) passes, so that every build is an upgrade; 0
@@ -44,17 +49,6 @@ AZBSD_VENDOR?=	aZBSD.com (https://azbsd.com), aZsupport.com (https://azsupport.c
 .if empty(PKG_NOTES:Mvendor)
 PKG_NOTES+=	vendor
 PKG_NOTE_vendor=	${AZBSD_VENDOR}
-.endif
-
-# The libraries of ${AZBSD_PREFIX}/lib (azbsd, and the shared ones of ImageMagick7 and
-# GraphicsMagick) count as libraries the packages provide: the framework gives
-# pkg SHLIB_PROVIDE_PATHS_NATIVE from LIB_DIRS (and USE_LDCONFIG), only /lib,
-# /usr/lib and ${LOCALBASE}/lib by default, so pkg 2 refused php74 ("Missing shlib
-# libargon2.so.0", run 42514624927). No ldconfig hints for that directory (its
-# libraries are found by their run path). Added once, although bsd.port.mk
-# includes this file twice.
-.if empty(LIB_DIRS:M${AZBSD_PREFIX}/lib)
-LIB_DIRS+=	${AZBSD_PREFIX}/lib
 .endif
 
 # AZBSD_OVERLAY: this tree (the directory above this Mk/), for the files of Mk/ the targets

@@ -1,49 +1,52 @@
 #!/bin/sh
-# azbsd-lib-ports.sh - the ports of the libraries of the shared tree of
-# /usr/local/azbsd: azbsd/<name>, the package azbsd-<name>, one for every
-# library of the kind shared in deps.conf (aZ, 26.11.2026: «да», «ну так чего потом уж,
-# делай сразу»), made from the confs in files/ of the port of the static tree (the
+# azbsd-lib-ports.sh - the ports of the shared libraries of azbsd, one for every library of
+# the kind shared in deps.conf (aZ, 26.11.2026: «да», «ну так чего потом уж, делай сразу»),
+# each the port of the origin of its lib line (the bundled curl: of its line of
+# curl-deps.conf) with the name of the package of the official port and its files in
+# /usr/local (aZ, 14.12.2026 12:40: «заменяем официальные пакеты на свои и расковыриваем
+# azbsd либ порт на порты свои»; until then azbsd/<name>, the package azbsd-<name> in
+# /usr/local/azbsd), made from the confs in files/ of the frozen port of the static tree (the
 # directory of azbsd/ that has files/deps.conf):
-#   Makefile    PORTNAME and PORTVERSION (the version of its take line, of the bundled
-#               curl in curl-deps.conf, else of its official port), CATEGORIES (azbsd
-#               and that of the port), the release file of its take line or of
-#               curl-deps.conf as a distfile of its own (MASTER_SITES and DISTFILES with
-#               DIST_SUBDIR azbsd of Makefile.common; a GitHub archive without the
-#               name of the file gets ?dummy=/), COMMENT, LICENSE (and LICENSE_COMB, and
-#               the name and permissions of a licence of its port that the framework
-#               does not know) of its official port, but that of what the package has
-#               where the port names more (lic_of_lib: apr, lz4, gettext), the
-#               dependencies of the extras below,
-#               AZBSD_LIB (its name), AZBSD_LIB_PORT (its port, or bundle),
-#               AZBSD_LIB_CONF and AZBSD_LIB_FILES (conf_lines_of and lib_files_of
-#               of tools/azbsd-build.sh, taken from it: its lines of the confs and its
-#               files of files/, which its --lib checks against the confs),
-#               AZBSD_LIB_NEEDS (its needs line), AZBSD_HASH_OFFICIAL (its
-#               official port and the directories of the official tree its MASTERDIR,
-#               DISTINFO_FILE, FILESDIR and PATCHDIR are in; none for the bundled curl,
-#               which takes nothing of a port), then Makefile.lib of the port of the static
-#               tree and bsd.port.mk
+#   Makefile    PORTNAME, PKGNAMEPREFIX, PKGNAMESUFFIX, PORTEPOCH and CATEGORIES of its
+#               official port (so the name of its package and its epoch: pkg takes ours for an
+#               upgrade of the official package of the same name), PORTVERSION (the version of
+#               its take line, of the bundled curl in curl-deps.conf, else of its official
+#               port), the release file of its take line or of curl-deps.conf as a distfile of
+#               its own (MASTER_SITES and DISTFILES with DIST_SUBDIR azbsd of Makefile.common; a
+#               GitHub archive without the name of the file gets ?dummy=/), COMMENT and WWW of
+#               its official port with ours, LICENSE (and LICENSE_COMB, and the name and
+#               permissions of a licence of its port that the framework does not know) of its
+#               official port, but that of what the package has where the port names more
+#               (lic_of_lib: apr, lz4, gettext), CONFLICTS_INSTALL of its official port but its
+#               own name, LIB_DEPENDS on the ports of the libraries of its needs line (by the
+#               shared library of each, so_of) and of the extras below, AZBSD_LIB (its name),
+#               AZBSD_LIB_PORT (its port of FreeBSD, or bundle), AZBSD_LIB_CONF and
+#               AZBSD_LIB_FILES (conf_lines_of and lib_files_of of tools/azbsd-build.sh,
+#               taken from it: its lines of the confs and its files of files/, which its --lib
+#               checks against the confs), AZBSD_HASH_OFFICIAL (its official port and the
+#               directories of the official tree its MASTERDIR, DISTINFO_FILE, FILESDIR and
+#               PATCHDIR are in; none for the bundled curl, which takes nothing of a port),
+#               then Makefile.lib of the port of the static tree and bsd.port.mk
 #   pkg-descr
 #   distinfo    with a take line or of the bundled curl: SHA-256 of the confs, the size as
 #               the distinfo files of this tree have it for the same SHA-256 (or of the
 #               file in AZBSD_DISTDIR/azbsd, default /usr/ports/distfiles)
-# and, for the port of the static tree, Makefile.distfiles (the MASTER_SITES and
-# DISTFILES of the bundled curl, curl.conf and curl-deps.conf, and of the take lines
-# of the libraries of the kind static) and its distinfo. The extras: GCC 16 to build
-# the libraries of gcc_so of tools/azbsd-build.sh (AZBSD_GCC_SO), AZBSD_LIB_CC
-# (gcc16 for those, base for those of cc_base: the annotation azbsd_cc of the package,
-# Makefile.lib), libimagequant for gd (LIQ), and what the shared build of a library takes of the ports of this tree
-# (ports_of of tools/azbsd-build.sh, 12.12.2026): ssl, USES=ssl (the OpenSSL of
-# security/openssl: DEFAULT_VERSIONS ssl=openssl of tools/make.conf.in), zstd, the
-# libzstd of archivers/zstd. A take line or a line of curl-deps.conf with $ # or \ in it
-# is refused (they are values of make).
+# The extras: GCC 16 to build the libraries of gcc_so of tools/azbsd-build.sh
+# (AZBSD_GCC_SO), AZBSD_LIB_CC (gcc16 for those, base for those of cc_base: the annotation
+# azbsd_cc of the package, Makefile.lib), libimagequant for gd (LIQ), and what the shared
+# build of a library takes of the ports of this tree (ports_of of tools/azbsd-build.sh,
+# 12.12.2026): ssl, USES=ssl (the OpenSSL of security/openssl: DEFAULT_VERSIONS ssl=openssl
+# of tools/make.conf.in), zstd, the libzstd of archivers/zstd. A take line or a line of
+# curl-deps.conf with $ # or \ in it is refused (they are values of make). The port of the
+# static tree (azbsd/azbsd, frozen since 14.12.2026: aZ 12:42 «пока замораживаем проект»)
+# keeps its Makefile.distfiles and distinfo as they are: nothing here writes or checks them.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 #
 # Usage: sh tools/azbsd-lib-ports.sh [--check|--write] <official tree> [<make args>]
 #   --check (default): every file as this script would write it, every take and
 #     bundled file with its SHA-256 and size in the distinfo, x11-fonts/fontconfig (a
 #     library of the kind static whose shared one is a port of this tree: its
-#     DISTVERSION that of its take line, its AZBSD_LIBS the libraries of its needs
+#     DISTVERSION that of its take line, its AZBSD_LIB_REQUIRES the libraries of its needs
 #     line), no port made here of a library that is no longer of the kind shared, the
 #     needs lines (libraries of deps.conf, of the kind shared, no cycle); prints every
 #     difference (diff -u) and every skip with the reason
@@ -84,9 +87,11 @@ for f in "$top"/azbsd/*/files/deps.conf; do
     sp="${f%/files/deps.conf}"
 done
 [ -n "$sp" ] || { echo "azbsd-lib-ports: no azbsd/*/files/deps.conf in $top" >&2; exit 2; }
-spn="${sp##*/}"
+spr="${sp#"$top"/}"
 files="$sp/files"
 conf="$files/deps.conf"
+# the line that marks a Makefile written here (and the start of the comment of its origin)
+mark="made by tools/azbsd-lib-ports.sh"
 
 os="$(uname -s)"
 if [ -z "${MAKE:-}" ]; then
@@ -94,7 +99,7 @@ if [ -z "${MAKE:-}" ]; then
 fi
 command -v "$MAKE" > /dev/null 2>&1 || { echo "azbsd-lib-ports: no $MAKE (Linux: bmake)" >&2; exit 2; }
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/azbsd-lib-ports.XXXXXX")" || { echo "azbsd-lib-ports: no temporary directory" >&2; exit 2; }
-trap 'rm -rf "$tmp"' EXIT
+trap 'rm -rf "${tmp:?}"' EXIT
 trap 'exit 1' INT TERM
 # no make arguments: those of tools/check-tree.sh (the official tree, this tree as the
 # overlay, no saved options; on Linux a sys.mk and the machine of the VM)
@@ -153,11 +158,42 @@ normpath() {
         s = ""; for (i = 1; i <= n; i++) s = s "/" p[i]; print (s == "" ? "/" : s) }'
 }
 
+# origin_of <name>: the port of a library: the origin of its lib line, or of its line of
+# curl-deps.conf (the bundled curl); nothing when it has none
+origin_of() {
+    _p="$(port_of "$1")"
+    if [ "$_p" = bundle ]; then
+        awk -v n="$1" '!/^#/ && NF >= 7 && $1 == n { print $3; exit }' "$files/curl-deps.conf"
+    else
+        printf '%s\n' "$_p"
+    fi
+}
+# so_of <name>: the shared library of a library its dependents name in LIB_DEPENDS (as the
+# official ports name it: libpng16.so of graphics/png, libtidy5.so of www/tidy-html5 ...)
+so_of() {
+    case "$1" in
+        apr) echo libapr-1.so ;;
+        c-ares) echo libcares.so ;;
+        freetype2) echo libfreetype.so ;;
+        gettext) echo libintl.so ;;
+        icu) echo libicuuc.so ;;
+        mozjpeg) echo libjpeg.so ;;
+        oniguruma) echo libonig.so ;;
+        png) echo libpng16.so ;;
+        slang) echo libslang.so ;;
+        svtav1) echo libSvtAv1Enc.so ;;
+        tidy) echo libtidy5.so ;;
+        lib*) echo "$1.so" ;;
+        *) echo "lib$1.so" ;;
+    esac
+}
+
 # offinfo <origin>: make -V of an official port into $tmp/off/<origin with _>: lines 1
 # PORTVERSION, 2 LICENSE, 3 LICENSE_COMB, 4 MASTERDIR, 5 DISTINFO_FILE, 6 FILESDIR, 7
-# PATCHDIR. The regular expressions of BSD that the regex of another system lacks
-# ([[:>:]] in the DISTNAME of databases/sqlite3): once more with DISTNAME given, which
-# none of these values comes from.
+# PATCHDIR, 8 PORTNAME, 9 PKGNAMEPREFIX, 10 PKGNAMESUFFIX, 11 PORTEPOCH, 12 CATEGORIES, 13
+# COMMENT, 14 WWW, 15 CONFLICTS_INSTALL. The regular expressions of BSD that the regex of
+# another system lacks ([[:>:]] in the DISTNAME of databases/sqlite3): once more with
+# DISTNAME given, which none of these values comes from.
 offinfo() {
     _oo="$1"; shift
     _of="$tmp/off/$(printf '%s' "$_oo" | tr / _)"
@@ -167,11 +203,12 @@ offinfo() {
         echo "no port $_oo in $off" > "$_of.err"
         return 1
     fi
-    if ! "$MAKE" -C "$off/$_oo" "$@" -V PORTVERSION -V LICENSE -V LICENSE_COMB -V MASTERDIR -V DISTINFO_FILE \
-            -V FILESDIR -V PATCHDIR > "$_of.tmp" 2> "$_of.err" < /dev/null; then
+    set -- -V PORTVERSION -V LICENSE -V LICENSE_COMB -V MASTERDIR -V DISTINFO_FILE -V FILESDIR -V PATCHDIR \
+        -V PORTNAME -V PKGNAMEPREFIX -V PKGNAMESUFFIX -V PORTEPOCH -V CATEGORIES -V COMMENT -V WWW \
+        -V CONFLICTS_INSTALL "$@"
+    if ! "$MAKE" -C "$off/$_oo" "$@" > "$_of.tmp" 2> "$_of.err" < /dev/null; then
         say "SKIP    make -V of $_oo failed ($(grep -v '^[[:space:]]*$' "$_of.err" | head -n 1)): again with DISTNAME on the command line"
-        "$MAKE" -C "$off/$_oo" "$@" DISTNAME=azbsd-lib-ports -V PORTVERSION -V LICENSE -V LICENSE_COMB -V MASTERDIR \
-            -V DISTINFO_FILE -V FILESDIR -V PATCHDIR > "$_of.tmp" 2> "$_of.err" < /dev/null || return 1
+        "$MAKE" -C "$off/$_oo" "$@" DISTNAME=azbsd-lib-ports > "$_of.tmp" 2> "$_of.err" < /dev/null || return 1
     fi
     mv "$_of.tmp" "$_of"
 }
@@ -190,10 +227,11 @@ offvar() {
     return 1
 }
 
-# The sizes of the distfiles of this tree: the distinfo of the port of the static tree
-# and of the ports of the libraries ("<file> <SHA-256> <size>", file under azbsd/)
-for d in "$top"/azbsd/*/distinfo; do
+# The sizes of the distfiles of this tree: the distinfo files of its ports that have
+# distfiles of DIST_SUBDIR azbsd ("<file> <SHA-256> <size>", file under azbsd/)
+for d in "$top"/*/*/distinfo; do
     [ -f "$d" ] || continue
+    grep -q '^SHA256 (azbsd/' "$d" || continue
     awk '$1 == "SHA256" { f = $2; gsub(/[()]/, "", f); s[f] = $4 } $1 == "SIZE" { f = $2; gsub(/[()]/, "", f); z[f] = $4 }
         END { for (f in s) if (f in z) print f, s[f], z[f] }' "$d"
 done | LC_ALL=C sort -u > "$tmp/sizes"
@@ -235,20 +273,13 @@ site() {
         *) printf '%s?dummy=/' "$1" ;;
     esac
 }
-# group <name>: the group of a distfile of MASTER_SITES (letters and digits)
-group() { printf '%s' "$1" | tr -c -d 'A-Za-z0-9_'; }
 
 # dists <name>: the distfiles of a library, "<file> <SHA-256> <site>..." a line each:
 # its take line (the file of its first address, every address a site), or its line of
 # curl-deps.conf (the distfile with / made _, as tools/azbsd-curl-sources.sh keeps it;
-# libpsl: with psl-list), or of curl.conf (curl); nothing for a port without them
+# libpsl: with psl-list); nothing for a port without them
 dists() {
     _n="$1"
-    if [ "$_n" = curl ]; then
-        awk '!/^#/ && NF >= 4 { u = $3; s = $4 } END { if (u != "") { n = split(u, p, "/"); print p[n], s, u } }' "$files/curl.conf" |
-            while read -r _f _s _u; do printf '%s %s %s\n' "$_f" "$_s" "$(site "$_u" "$_f")"; done
-        return 0
-    fi
     if [ "$(port_of "$_n")" = bundle ]; then
         for _r in "$_n" psl-list; do
             [ "$_r" = "$_n" ] || [ "$_n" = libpsl ] || continue
@@ -293,6 +324,13 @@ mk_sites() {
 mk_files() {
     awk '{ nd++; df[nd] = $1 ":" $NF }
         END { for (i = 1; i <= nd; i++) printf "%s%s%s\n", (i == 1 ? "DISTFILES=\t" : "\t\t"), df[i], (i < nd ? " \\" : "") }' "$1"
+}
+# mk_list <variable> <values>: a line of make of the values, one a line after the first,
+# continued with backslashes
+mk_list() {
+    _v="$1"; shift
+    printf '%s\n' "$@" | awk -v v="$_v" '{ l[++n] = $0 }
+        END { for (i = 1; i <= n; i++) printf "%s%s%s\n", (i == 1 ? v "=\t" (length(v) < 7 ? "\t" : "") : "\t\t"), l[i], (i < n ? " \\" : "") }'
 }
 # mk_distinfo <file of dists> <out>: a distinfo of these distfiles (no TIMESTAMP)
 mk_distinfo() {
@@ -347,7 +385,7 @@ for n in $(awk '$1 == "needs" { print $2 }' "$conf"); do
     fi
     for l in $(needs_of "$n"); do
         if [ -z "$(port_of "$l")" ]; then say "FAIL    needs $n: $l has no lib line in deps.conf"; rc=1
-        elif ! has_kind "$l" shared; then say "FAIL    needs $n: $l is not of the kind shared (no port azbsd/$l)"; rc=1
+        elif ! has_kind "$l" shared; then say "FAIL    needs $n: $l is not of the kind shared (no port of its own)"; rc=1
         fi
     done
     case " $(needs_closure "$n") " in *" $n "*) say "FAIL    needs $n: a cycle ($n needs itself through $(needs_closure "$n"))"; rc=1 ;; esac
@@ -355,15 +393,22 @@ done
 
 # --- the ports of the libraries --------------------------------------------------------
 mkdir -p "$tmp/new"
+: > "$tmp/origins"
 for n in $libs; do
     port="$(port_of "$n")"
+    origin="$(origin_of "$n")"
     if [ "$port" = bundle ]; then
-        row="$(awk -v n="$n" '!/^#/ && NF >= 7 && $1 == n { print $2, $3; exit }' "$files/curl-deps.conf")"
-        [ -n "$row" ] || { miss "$n: a library of the bundled curl without its line in curl-deps.conf"; continue; }
-        ver="${row%% *}" origin="${row#* }"
+        ver="$(awk -v n="$n" '!/^#/ && NF >= 7 && $1 == n { print $2; exit }' "$files/curl-deps.conf")"
+        [ -n "$origin" ] && [ -n "$ver" ] || { miss "$n: a library of the bundled curl without its line in curl-deps.conf"; continue; }
     else
-        origin="$port" ver="$(take_of "$n" | awk '{ print $1 }')"
+        ver="$(take_of "$n" | awk '{ print $1 }')"
     fi
+    case "$origin" in
+        */*) ;;
+        *) say "FAIL    $n: the origin $origin of its line is not <category>/<port>"; rc=1; continue ;;
+    esac
+    if grep -qxF "$origin" "$tmp/origins"; then say "FAIL    $n: its origin $origin is that of another library"; rc=1; continue; fi
+    echo "$origin" >> "$tmp/origins"
     if ! offinfo "$origin" "$@"; then
         say "FAIL    $n: make -V of $origin: $(grep -v '^[[:space:]]*$' "$tmp/off/$(printf '%s' "$origin" | tr / _).err" | head -n 2 | tr '\n' ' ')"
         rc=1; continue
@@ -392,9 +437,26 @@ for n in $libs; do
         *[!0-9A-Za-z._+-]*) say "FAIL    $n: the version $ver ($origin): not a version, a make too old for the official tree? ($MAKE)"; rc=1; continue ;;
     esac
     [ -n "$lic" ] || { miss "$n: no LICENSE of $origin"; continue; }
+    pname="$(offv "$origin" 8)" ppre="$(offv "$origin" 9)" psuf="$(offv "$origin" 10)"
+    pepoch="$(offv "$origin" 11)" pcat="$(offv "$origin" 12)" pcom="$(offv "$origin" 13)" pwww="$(offv "$origin" 14)"
+    [ -n "$pname" ] && [ -n "$pcat" ] && [ -n "$pcom" ] || { miss "$n: no PORTNAME, CATEGORIES or COMMENT of $origin"; continue; }
+    [ "${pcat%% *}" = "${origin%%/*}" ] || { say "FAIL    $n: the first category of $origin is ${pcat%% *}, not ${origin%%/*}"; rc=1; continue; }
+    pkgbase="$ppre$pname$psuf"
+    # the conflicts of the official port, but the name of its own package
+    pconf="$(offv "$origin" 15 | tr ' ' '\n' | grep . | grep -v -x -F "$pkgbase" | tr '\n' ' ' | sed 's/ $//')"
     cl="$(conf_lines_of "$n")" fl="$(lib_files_of "$n")"
-    nd="$(needs_of "$n" | tr '\n' ' ' | sed 's/ $//')"
     if ! makeval "$cl"; then say "FAIL    $n: its lines of the confs have \$, # or \\ (values of make): $cl"; rc=1; continue; fi
+    if ! makeval "$pcom$pconf"; then say "FAIL    $n: COMMENT or CONFLICTS_INSTALL of $origin have \$, # or \\"; rc=1; continue; fi
+    # a # of WWW (an anchor: dns/libidn2) as make takes it, \#
+    case "$pwww" in *'$'* | *'\'*) say "FAIL    $n: WWW of $origin has \$ or \\"; rc=1; continue ;; esac
+    pwww="$(printf '%s' "$pwww" | sed 's/#/\\#/g')"
+    # LIB_DEPENDS: the ports of the libraries of its needs line, libimagequant (gd), libzstd
+    # (ports_of: zstd)
+    lds=""
+    for l in $(needs_of "$n"); do lds="$lds $(so_of "$l"):$(origin_of "$l")"; done
+    [ "$n" != gd ] || lds="$lds libimagequant.so:graphics/libimagequant"
+    po="$(ports_of "$n")"
+    case " $po " in *" zstd "*) lds="$lds libzstd.so:archivers/zstd" ;; esac
     d="$tmp/new/$n"
     mkdir -p "$d"
     dists "$n" > "$d/dists.txt"
@@ -403,21 +465,25 @@ for n in $libs; do
         i=$((i + 1))
         printf '%s %s %s %s\n' "$f" "$s" "$rest" "$(dgroup "$n" "$i")"
     done < "$d/dists.txt" > "$d/dists2.txt"
-    if [ "$port" = bundle ]; then via="bundle, $origin"; else via="$origin"; fi
+    if [ "$port" = bundle ]; then via="the bundled curl, $origin"; else via="$origin"; fi
     {
-        echo "# azbsd/$n: made by tools/azbsd-lib-ports.sh from its lines of"
-        echo "# ${sp#"$top"/}/files/deps.conf$( [ "$port" = bundle ] && echo ' and curl-deps.conf'): do not edit; --write makes it again."
+        echo "# $origin of azsupport/ports: the shared library $n of azbsd under the name of the official"
+        echo "# package, $mark from its lines of"
+        echo "# $spr/files/deps.conf$( [ "$port" = bundle ] && echo ' and curl-deps.conf'): do not edit; --write makes it again."
         echo "# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)"
         echo
-        printf 'PORTNAME=\t%s\n' "$n"
+        printf 'PORTNAME=\t%s\n' "$pname"
         printf 'PORTVERSION=\t%s\n' "$ver"
-        printf 'CATEGORIES=\tazbsd %s\n' "${origin%%/*}"
+        case "$pepoch" in ""|0) ;; *) printf 'PORTEPOCH=\t%s\n' "$pepoch" ;; esac
+        printf 'CATEGORIES=\t%s\n' "$pcat"
         if [ -s "$d/dists2.txt" ]; then mk_sites "$d/dists2.txt"; fi
-        printf 'PKGNAMEPREFIX=\tazbsd-\n'
+        [ -z "$ppre" ] || printf 'PKGNAMEPREFIX=\t%s\n' "$ppre"
+        [ -z "$psuf" ] || printf 'PKGNAMESUFFIX=\t%s\n' "$psuf"
         if [ -s "$d/dists2.txt" ]; then mk_files "$d/dists2.txt"; fi
         echo
-        printf 'COMMENT=\t%s of /usr/local/azbsd (shared; %s)\n' "$n" "$via"
-        printf 'WWW=\t\thttps://github.com/azsupport/ports\n'
+        printf 'COMMENT=\t%s (of azsupport/ports)\n' "$pcom"
+        # shellcheck disable=SC2086
+        mk_list WWW $pwww https://github.com/azsupport/ports
         echo
         [ -z "$lwhy" ] || echo "# the licence of what this package has: $lwhy"
         printf 'LICENSE=\t%s\n' "$lic"
@@ -429,88 +495,62 @@ for n in $libs; do
             printf 'LICENSE_NAME_%s=\t%s\n' "$l" "$ln"
             lp="$(offvar "$origin" "LICENSE_PERMS_$l" "$@")"; [ -z "$lp" ] || printf 'LICENSE_PERMS_%s=\t%s\n' "$l" "$lp"
             lg="$(offvar "$origin" "LICENSE_GROUPS_$l" "$@")"; [ -z "$lg" ] || printf 'LICENSE_GROUPS_%s=\t%s\n' "$l" "$lg"
-            printf 'LICENSE_TEXT_%s=\tthe licence files of %s are in /usr/local/azbsd/LICENSES\n' "$l" "$n"
+            printf 'LICENSE_TEXT_%s=\tthe licence files of %s are in share/licenses/%s\n' "$l" "$n" "$pkgbase"
         done
         # the compiler of the library (gcc_so, cc_base of tools/azbsd-build.sh): the annotation
         # azbsd_cc of its package (Makefile.lib), GCC 16 to build
         case " $gcc_so " in *" $n "*) echo; printf 'BUILD_DEPENDS=\tgcc16:lang/gcc16\n'; printf 'AZBSD_LIB_CC=\tgcc16\n' ;; esac
         case " $cc_base " in *" $n "*) echo; printf 'AZBSD_LIB_CC=\tbase\n' ;; esac
-        ld=""
-        [ "$n" != gd ] || ld="libimagequant.so:graphics/libimagequant"
-        po="$(ports_of "$n")"
-        case " $po " in *" zstd "*) ld="${ld:+$ld }libzstd.so:archivers/zstd" ;; esac
-        [ -z "$ld" ] || { echo; printf 'LIB_DEPENDS=\t%s\n' "$ld"; }
+        if [ -n "$lds" ]; then
+            echo
+            # shellcheck disable=SC2086
+            mk_list LIB_DEPENDS $(printf '%s\n' $lds | LC_ALL=C sort -u)
+        fi
         case " $po " in *" ssl "*) echo; printf 'USES=\t\tssl\n' ;; esac
+        [ -z "$pconf" ] || { echo; printf 'CONFLICTS_INSTALL=\t%s\n' "$pconf"; }
         echo
         printf 'AZBSD_LIB=\t\t%s\n' "$n"
         printf 'AZBSD_LIB_PORT=\t%s\n' "$port"
         printf 'AZBSD_LIB_CONF=\t%s\n' "$cl"
-        printf 'AZBSD_LIB_NEEDS=\t%s\n' "$nd"
         printf 'AZBSD_LIB_FILES=\t%s\n' "$fl"
         printf 'AZBSD_HASH_OFFICIAL=\t%s\n' "$hoff"
         echo
-        printf '.include "${.CURDIR:H}/%s/Makefile.lib"\n' "$spn"
+        printf '.include "${.CURDIR:H:H}/%s/Makefile.lib"\n' "$spr"
         echo '.include <bsd.port.mk>'
     } | sed 's/[ \t]*$//' > "$d/Makefile"
     {
-        echo "$n of /usr/local/azbsd: its shared library, headers, pkg-config files and"
+        echo "$n of azbsd under the name of the official package $pkgbase: its shared library,"
         if [ "$port" = bundle ]; then
-            echo "*-config scripts, built from its release of the bundled curl ($origin; the line of"
-            echo "curl-deps.conf), with the options of the static one,"
+            echo "headers, pkg-config files and *-config scripts in /usr/local, built from its release of"
+            echo "the bundled curl (its line of curl-deps.conf) with the options of the static one,"
         else
-            echo "*-config scripts, built from the FreeBSD port $origin (its version, distfiles and"
-            echo "patches at the commit of deps.conf) with the options of the static one,"
+            echo "headers, pkg-config files and *-config scripts in /usr/local, built from the FreeBSD"
+            echo "port $origin (its version, distfiles and patches at the commit of deps.conf, or the"
+            echo "release of its take line) with the options of the static one,"
         fi
-        w="with the run path /usr/local/azbsd/lib"
-        case " $(ports_of "$n") " in *" ssl "*) w="$w, the OpenSSL of security/openssl" ;; esac
-        case " $(ports_of "$n") " in *" zstd "*) w="$w, the libzstd of archivers/zstd" ;; esac
-        echo "$w, for"
-        echo "the packages of azsupport/ports; its licences in /usr/local/azbsd/LICENSES and its"
-        echo "manifest share/azbsd/interface/$n.txt (the interface the ports that link it take"
-        echo "into their hash)."
+        w="no run path"
+        case " $po " in *" ssl "*) w="$w, the OpenSSL of security/openssl" ;; esac
+        case " $po " in *" zstd "*) w="$w, the libzstd of archivers/zstd" ;; esac
+        echo "$w, for the packages of azsupport/ports in the place of the"
+        echo "official package; its licences in share/licenses/$pkgbase and its manifest"
+        echo "share/azbsd/interface/$n.txt (the interface the ports that link it take into their"
+        echo "hash)."
     } > "$d/pkg-descr"
-    put "$d/Makefile" "azbsd/$n/Makefile"
-    put "$d/pkg-descr" "azbsd/$n/pkg-descr"
+    put "$d/Makefile" "$origin/Makefile"
+    put "$d/pkg-descr" "$origin/pkg-descr"
     if [ -s "$d/dists.txt" ]; then
         mk_distinfo "$d/dists.txt" "$d/distinfo"
-        put "$d/distinfo" "azbsd/$n/distinfo"
-    elif [ -f "$top/azbsd/$n/distinfo" ]; then
-        if [ "$mode" = write ]; then rm -f "$top/azbsd/$n/distinfo"; say "REMOVED azbsd/$n/distinfo (no distfiles)"
-        else say "DIFF    azbsd/$n/distinfo: there, but the port has no distfiles"; ndiff=$((ndiff + 1)); rc=1; fi
+        put "$d/distinfo" "$origin/distinfo"
+    elif [ -f "$top/$origin/distinfo" ]; then
+        if [ "$mode" = write ]; then rm -f "${top:?}/$origin/distinfo"; say "REMOVED $origin/distinfo (no distfiles)"
+        else say "DIFF    $origin/distinfo: there, but the port has no distfiles"; ndiff=$((ndiff + 1)); rc=1; fi
     fi
     nok=$((nok + 1))
     dl="$(awk '{ printf "%s%s", (NR > 1 ? " " : ""), $1 }' "$d/dists.txt")"
-    say "PORT    azbsd/$n $ver ($via; needs: ${nd:-none}; files: ${fl:-none}; distfiles: ${dl:-none})"
+    case "$pepoch" in ""|0) pe="" ;; *) pe=",$pepoch" ;; esac
+    nd="$(needs_of "$n" | tr '\n' ' ' | sed 's/ $//')"
+    say "PORT    $origin $pkgbase-$ver$pe ($n; $via; needs: ${nd:-none}; files: ${fl:-none}; distfiles: ${dl:-none})"
 done
-
-# --- the port of the static tree: Makefile.distfiles and distinfo -----------------------
-{
-    dists curl | awk '{ print $0, "curl" }'
-    awk '!/^#/ && NF >= 7 { print $1 }' "$files/curl-deps.conf" | while read -r r; do
-        awk -v n="$r" '!/^#/ && NF >= 7 && $1 == n { print $5, $6, $7 }' "$files/curl-deps.conf" | while read -r df s u; do
-            f="$(printf '%s' "$df" | tr / _)"
-            printf '%s %s %s %s\n' "$f" "$s" "$(site "$u" "$f")" "$(group "$r")"
-        done
-    done
-    for n in $(libs_of_kind static); do
-        [ "$(port_of "$n")" != bundle ] || continue
-        dists "$n" | awk -v g="$(group "$n")" '{ print $0, g }'
-    done
-} > "$tmp/static-dists.txt"
-{
-    echo "# ${sp#"$top"/}/Makefile.distfiles: made by tools/azbsd-lib-ports.sh (--write) from"
-    echo "# files/curl.conf, files/curl-deps.conf and the take lines of files/deps.conf of the"
-    echo "# libraries of the kind static: do not edit. The names are those"
-    echo "# tools/azbsd-curl-sources.sh keeps them under (the distfile of curl-deps.conf, /"
-    echo "# made _) and the take lines give (the file of their first address)."
-    echo "# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)"
-    mk_sites "$tmp/static-dists.txt"
-    mk_files "$tmp/static-dists.txt"
-} | sed 's/[ \t]*$//' > "$tmp/Makefile.distfiles"
-put "$tmp/Makefile.distfiles" "${sp#"$top"/}/Makefile.distfiles"
-awk '{ print $1, $2 }' "$tmp/static-dists.txt" > "$tmp/static-dists2.txt"
-mk_distinfo "$tmp/static-dists2.txt" "$tmp/static-distinfo"
-put "$tmp/static-distinfo" "${sp#"$top"/}/distinfo"
 
 # --- a library of the kind static whose shared library is a port of this tree ----------
 for n in $libs_all; do
@@ -518,16 +558,16 @@ for n in $libs_all; do
     [ -n "$(needs_of "$n")" ] || continue
     o="$(port_of "$n")"
     if [ ! -f "$top/$o/Makefile" ]; then miss "$o: the port of the shared $n (its needs line in deps.conf)"; continue; fi
-    if ! "$MAKE" -C "$top/$o" "$@" -V DISTVERSION -V AZBSD_LIBS -V AZBSD_LIB > "$tmp/fc.out" 2> "$tmp/fc.err" < /dev/null; then
+    if ! "$MAKE" -C "$top/$o" "$@" -V DISTVERSION -V AZBSD_LIB_REQUIRES -V AZBSD_LIB > "$tmp/fc.out" 2> "$tmp/fc.err" < /dev/null; then
         say "FAIL    $o: make -V: $(grep -v '^[[:space:]]*$' "$tmp/fc.err" | head -n 1)"; rc=1; continue
     fi
     tv="$(take_of "$n" | awk '{ print $1 }')"
     dv="$(sed -n 1p "$tmp/fc.out")"
-    al="$(sed -n 2p "$tmp/fc.out" | tr ' ' '\n' | sed 's/:.*//' | grep . | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')"
+    al="$(sed -n 2p "$tmp/fc.out" | tr ' ' '\n' | grep . | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')"
     nl="$(needs_of "$n" | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')"
     w=""
     if [ -n "$tv" ] && [ "$dv" != "$tv" ]; then w="$w DISTVERSION $dv, the take line of $n $tv;"; fi
-    [ "$al" = "$nl" ] || w="$w AZBSD_LIBS names $al, the needs line of $n $nl;"
+    [ "$al" = "$nl" ] || w="$w AZBSD_LIB_REQUIRES names $al, the needs line of $n $nl;"
     [ "$(sed -n 3p "$tmp/fc.out")" = "$n" ] || w="$w AZBSD_LIB is $(sed -n 3p "$tmp/fc.out"), not $n;"
     # its distinfo: the SHA-256 of the take line for the file of its first address
     if [ -n "$tv" ]; then
@@ -538,31 +578,28 @@ for n in $libs_all; do
         ds="$(awk -v f="($tf)" '$1 == "SHA256" && ($2 == f || $2 ~ ("/" tf "\\)$")) { print $4; exit }' "$top/$o/distinfo" 2> /dev/null)"
         [ "$ds" = "$ts" ] || w="$w its distinfo has SHA-256 ${ds:-none} for $tf, the take line of $n $ts;"
     fi
-    if [ -n "$w" ]; then say "DIFF    $o:$w"; ndiff=$((ndiff + 1)); rc=1; else say "OK      $o $dv (the shared $n; AZBSD_LIBS $al)"; fi
+    if [ -n "$w" ]; then say "DIFF    $o:$w"; ndiff=$((ndiff + 1)); rc=1; else say "OK      $o $dv (the shared $n; AZBSD_LIB_REQUIRES $al)"; fi
 done
 
 # --- ports made here of a library that is no longer of the kind shared ------------------
-for d in "$top"/azbsd/*/; do
-    d="${d%/}"; x="${d##*/}"
-    [ "$d" = "$sp" ] && continue
-    case " $(echo $libs) " in *" $x "*) continue ;; esac
-    if [ -f "$d/Makefile" ] && grep -q '^# azbsd/[^ ]*: made by tools/azbsd-lib-ports.sh' "$d/Makefile"; then
-        if [ "$mode" = write ]; then
-            rm -f "$d/Makefile" "$d/pkg-descr" "$d/distinfo"
-            rmdir "$d" 2> /dev/null || say "SKIP    azbsd/$x: other files in it, left there"
-            say "REMOVED azbsd/$x: no library $x of the kind shared in deps.conf"
-            nnew=$((nnew + 1))
-        else
-            say "DIFF    azbsd/$x: a port made here, but deps.conf has no library $x of the kind shared"
-            ndiff=$((ndiff + 1)); rc=1
-        fi
+for mf in "$top"/*/*/Makefile; do
+    [ -f "$mf" ] || continue
+    d="${mf%/Makefile}"; x="${d#"$top"/}"
+    grep -q "^# .*$mark" "$mf" || continue
+    grep -qxF "$x" "$tmp/origins" && continue
+    if [ "$mode" = write ]; then
+        rm -f "${d:?}/Makefile" "${d:?}/pkg-descr" "${d:?}/distinfo"
+        rmdir "$d" 2> /dev/null || say "SKIP    $x: other files in it, left there"
+        say "REMOVED $x: no library of the kind shared in deps.conf has it as its port"
+        nnew=$((nnew + 1))
     else
-        say "SKIP    azbsd/$x: not made by this script (no line \"made by tools/azbsd-lib-ports.sh\" in its Makefile)"
+        say "DIFF    $x: a port made here, but no library of the kind shared in deps.conf has it as its port"
+        ndiff=$((ndiff + 1)); rc=1
     fi
 done
 
 case "$mode" in
-    write) say "result: $nok ports of libraries, $nnew files written or removed, $nmiss missing (${sp#"$top"/}/files)" ;;
-    *) say "result: $nok ports of libraries, $ndiff differences, $nmiss missing (${sp#"$top"/}/files)" ;;
+    write) say "result: $nok ports of libraries, $nnew files written or removed, $nmiss missing ($spr/files)" ;;
+    *) say "result: $nok ports of libraries, $ndiff differences, $nmiss missing ($spr/files)" ;;
 esac
 exit "$rc"

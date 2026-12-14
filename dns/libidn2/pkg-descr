@@ -1,0 +1,7 @@
+libidn2 of azbsd under the name of the official package libidn2: its shared library,
+headers, pkg-config files and *-config scripts in /usr/local, built from its release of
+the bundled curl (its line of curl-deps.conf) with the options of the static one,
+no run path, for the packages of azsupport/ports in the place of the
+official package; its licences in share/licenses/libidn2 and its manifest
+share/azbsd/interface/libidn2.txt (the interface the ports that link it take into their
+hash).

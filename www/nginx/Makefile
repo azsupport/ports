@@ -183,9 +183,9 @@
 # layer), found by the -I and -L of ${LOCALBASE} of its --with-cc-opt and --with-ld-opt,
 # PCRE2 of devel/pcre2 of this tree, zlib of the base system; brotli and zstd of
 # archivers/brotli and archivers/zstd of this tree (aZ, 12.12.2026 20:04: ports of their own),
-# libmaxminddb (and the libgd of image_filter) of azbsd with the run path
-# /usr/local/azbsd/lib (our ports link each other's shared libraries): only their headers
-# and libraries in ${WRKDIR}/azbsd.
+# libmaxminddb (and the libgd of image_filter) of azbsd (their library ports, by the hints
+# of ldconfig; until 14.12.2026 with the run path /usr/local/azbsd/lib: our ports link each
+# other's shared libraries): only their headers and libraries in ${WRKDIR}/azbsd.
 # The sources of brotli, headers-more, geoip2 and zstd come by GH_TUPLE, the commits of the
 # official www/nginx-module-brotli, -headers-more and -geoip2 of the pinned commit (the
 # same archives: their checksums in distinfo), headers-more ahead of it at 0.42, that of
@@ -339,7 +339,7 @@ HAS_CONFIGURE=	yes
 # www/nginx-passenger, whose PIE_UNSAFE keeps -pie out of LDFLAGS.
 CONFIGURE_ARGS+=--prefix=${ETCDIR} \
 		--with-cc-opt="-DNGX_HTTP_AZ_SERVER=0 -I ${WRKDIR}/azbsd/include -I ${LOCALBASE}/include" \
-		--with-ld-opt="-L ${WRKDIR}/azbsd/lib -Wl,-rpath,${AZBSD_PREFIX}/lib -L ${LOCALBASE}/lib ${LDFLAGS:M-pie} ${LDFLAGS:M-Wl,-z*}" \
+		--with-ld-opt="-L ${WRKDIR}/azbsd/lib -L ${LOCALBASE}/lib ${LDFLAGS:M-pie} ${LDFLAGS:M-Wl,-z*}" \
 		--conf-path=${ETCDIR}/nginx.conf \
 		--sbin-path=${PREFIX}/sbin/nginx \
 		--modules-path=${MODULESDIR} \
@@ -432,8 +432,7 @@ MAIL_SSL_CONFIGURE_ON=		--with-mail_ssl_module
 # and the libraries they need, in ${WRKDIR}/azbsd: pre-configure)
 BROTLI_LIB_DEPENDS=		libbrotlienc.so:archivers/brotli
 HEADERS_MORE_CONFIGURE_ON=	--add-module=${WRKSRC_headers_more}
-HTTP_GEOIP2_BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libmaxminddb.so:azbsd/libmaxminddb
-HTTP_GEOIP2_RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libmaxminddb.so:azbsd/libmaxminddb
+HTTP_GEOIP2_LIB_DEPENDS=	libmaxminddb.so:net/libmaxminddb
 HTTP_GEOIP2_CONFIGURE_ON=	--add-module=${WRKSRC_geoip2}
 # the shared libzstd of archivers/zstd: only libzstd.so in ZSTD_LIB, so the config of the module,
 # which takes an archive first for a module built in, finds none (the libzstd.a of the port is in
@@ -462,14 +461,12 @@ CONFIGURE_ARGS+=	--with-stream=dynamic --with-stream_realip_module \
 			--with-stream_ssl_module --with-stream_ssl_preread_module \
 			--add-dynamic-module=${WRKSRC_geoip2}
 USES+=		ssl
-BUILD_DEPENDS+=	${AZBSD_PREFIX}/lib/libmaxminddb.so:azbsd/libmaxminddb
-RUN_DEPENDS+=	${AZBSD_PREFIX}/lib/libmaxminddb.so:azbsd/libmaxminddb
+LIB_DEPENDS+=	libmaxminddb.so:net/libmaxminddb
 NGINX_AZ_OBJS=	ngx_stream_module.so ngx_stream_geoip2_module.so
 . elif ${NGINX_AZ_MODULE} == image-filter
 # image_filter on the libgd of azbsd
 CONFIGURE_ARGS+=	--with-http_image_filter_module=dynamic
-BUILD_DEPENDS+=	${AZBSD_PREFIX}/lib/libgd.so:azbsd/gd
-RUN_DEPENDS+=	${AZBSD_PREFIX}/lib/libgd.so:azbsd/gd
+LIB_DEPENDS+=	libgd.so:graphics/gd
 NGINX_AZ_OBJS=	ngx_http_image_filter_module.so
 . elif ${NGINX_AZ_MODULE} == lua
 # ndk and the http lua module, on the LuaJIT of lang/luajit-openresty (lua-nginx-module
@@ -523,11 +520,9 @@ NGINX_AZ_OBJS=	ngx_http_dav_module.so
 # on libxml2 and libxslt of azbsd; with the DAV module of nginx (www/nginx-dav) for
 # the methods that write
 CONFIGURE_ARGS+=	--add-dynamic-module=${WRKSRC_dav_ext}
-BUILD_DEPENDS+=	${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2 \
-		${AZBSD_PREFIX}/lib/libxslt.so:azbsd/libxslt
-RUN_DEPENDS+=	${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2 \
-		${AZBSD_PREFIX}/lib/libxslt.so:azbsd/libxslt \
-		nginx-dav>=${NGINX_VERSION}:www/nginx-dav
+LIB_DEPENDS+=	libxml2.so:textproc/libxml2 \
+		libxslt.so:textproc/libxslt
+RUN_DEPENDS+=	nginx-dav>=${NGINX_VERSION}:www/nginx-dav
 NGINX_AZ_OBJS=	ngx_http_dav_ext_module.so
 . elif ${NGINX_AZ_MODULE} == vod
 # vod hls, dash and the others in vod_mode local, mapped and remote, out of MP4 and MKV on
@@ -619,19 +614,19 @@ pre-configure:
 	@${LN} -sf ${LOCALBASE}/lib/libzstd.so ${WRKDIR}/azbsd/lib/
 .endif
 .if (!empty(PORT_OPTIONS:MHTTP_GEOIP2) && !defined(NGINX_AZ_MODULE)) || ${NGINX_AZ_MODULE:U} == stream
-	@${LN} -sf ${AZBSD_PREFIX}/include/maxminddb.h ${AZBSD_PREFIX}/include/maxminddb_config.h ${WRKDIR}/azbsd/include/
-	@${LN} -sf ${AZBSD_PREFIX}/lib/libmaxminddb.so ${WRKDIR}/azbsd/lib/
+	@${LN} -sf ${LOCALBASE}/include/maxminddb.h ${LOCALBASE}/include/maxminddb_config.h ${WRKDIR}/azbsd/include/
+	@${LN} -sf ${LOCALBASE}/lib/libmaxminddb.so ${WRKDIR}/azbsd/lib/
 .endif
 .if ${NGINX_AZ_MODULE:U} == image-filter
-	@${LN} -sf ${AZBSD_PREFIX}/include/gd*.h ${WRKDIR}/azbsd/include/
-	@${LN} -sf ${AZBSD_PREFIX}/lib/libgd.so ${WRKDIR}/azbsd/lib/
+	@${LN} -sf ${LOCALBASE}/include/gd*.h ${WRKDIR}/azbsd/include/
+	@${LN} -sf ${LOCALBASE}/lib/libgd.so ${WRKDIR}/azbsd/lib/
 .endif
 # dav-ext (ngx_module_libs=LIBXSLT): libxml and libxslt, not libexslt, so that the
 # configure of nginx finds the first two in ${WRKDIR}/azbsd and links nothing more
 .if ${NGINX_AZ_MODULE:U} == dav-ext
-	@${LN} -sfh ${AZBSD_PREFIX}/include/libxml2/libxml ${WRKDIR}/azbsd/include/libxml
-	@${LN} -sfh ${AZBSD_PREFIX}/include/libxslt ${WRKDIR}/azbsd/include/libxslt
-	@${LN} -sf ${AZBSD_PREFIX}/lib/libxml2.so ${AZBSD_PREFIX}/lib/libxslt.so ${WRKDIR}/azbsd/lib/
+	@${LN} -sfh ${LOCALBASE}/include/libxml2/libxml ${WRKDIR}/azbsd/include/libxml
+	@${LN} -sfh ${LOCALBASE}/include/libxslt ${WRKDIR}/azbsd/include/libxslt
+	@${LN} -sf ${LOCALBASE}/lib/libxml2.so ${LOCALBASE}/lib/libxslt.so ${WRKDIR}/azbsd/lib/
 .endif
 
 post-patch:

@@ -1,7 +1,8 @@
 # devel/pkgconf of azsupport/ports: the official port (Mk/azbsd-official.mk), pkg-config
 # 3.0.9 for the servers (aZ, 20.11.2026): the native extensions of gems find the
 # libraries of the system with it there (nokogiri --use-system-libraries: libxml2 and
-# libxslt, those of azbsd by PKG_CONFIG_PATH=/usr/local/azbsd/lib/pkgconfig), DOCS off
+# libxslt, those of azbsd in /usr/local, textproc/libxml2 and textproc/libxslt of this
+# tree, whose .pc files its default path has since 14.12.2026), DOCS off
 # (tools/make.conf.in). The builds of this tree take the official package as their
 # build tool (AZBSD_TOOLS_OFFICIAL of tools/build.sh), so this port builds nothing else
 # again.

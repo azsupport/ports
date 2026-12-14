@@ -1,26 +1,30 @@
 #!/bin/sh
-# azbsd-build.sh - build the libraries of /usr/local/azbsd from the FreeBSD
-# ports listed in azbsd/azbsd/files/deps.conf, as the kinds of their lib lines
-# say, into two trees, each by ports of its own (aZ, 26.11.2026):
+# azbsd-build.sh - build the libraries of azbsd from the FreeBSD ports listed in
+# azbsd/azbsd/files/deps.conf, as the kinds of their lib lines say, each kind by ports
+# of its own (aZ, 26.11.2026):
 # --static: every library of the kind static, static and position independent, into
 # the static tree /usr/local/azbsd/static (lib/, include/, bin/), in one build: the
-# port azbsd/azbsd (the package azbsd), for PHP built on a server;
-# --lib <name>: one library of the kind shared into the shared tree
-# /usr/local/azbsd (lib/*.so with their SONAME and the run path
-# /usr/local/azbsd/lib, include/, lib/pkgconfig/, the *-config scripts; no
-# ldconfig): the port azbsd/<name> (the package azbsd-<name>), against the
-# packages of the libraries of its needs line in deps.conf, for the packages: PHP and
-# its modules, Apache and the modules it loads, and the programs (curl, FFmpeg,
-# ImageMagick, GraphicsMagick, mc, ...), which link it with that run path: one copy
-# of every library for all of them (aZ, 10.11.2026: our ports link each other's
-# shared libraries). A shared build takes the patched source of the port of its
-# library, the options of the static one, the other libraries of the shared tree (the
-# packages of its needs line) and, alone, what it takes of the ports of this tree
-# (ports_so): the OpenSSL of security/openssl (OPENSSLBASE; aZ, 12.12.2026 18:32:
-# everything of ours that needs SSL on it, not on the base) and the libzstd of
-# archivers/zstd (aZ 20:04: brotli and zstd ports of their own; the shared tree has no
-# brotli or zstd since); nothing of the static tree (its archives, which the linker
-# would take as they are or leave for a .so of the same name) is seen by it. The static
+# port azbsd/azbsd (the package azbsd), for PHP built on a server; frozen since
+# 14.12.2026 (aZ 12:42: «пока замораживаем проект», the menu of the fork that builds PHP
+# on a server): its port is out of the builds (azbsd/azbsd/Makefile.frozen), this mode stays;
+# --lib <name>: one library of the kind shared, the port of the official origin of its
+# library with the official name of its package (aZ, 14.12.2026 12:40: «заменяем
+# официальные пакеты на свои и расковыриваем azbsd либ порт на порты свои»; until then
+# azbsd/<name>, the package azbsd-<name>, in the shared tree /usr/local/azbsd with its run
+# path): built for AZBSD_PREFIX, the PREFIX of its port (/usr/local: lib/*.so with their
+# SONAME and no run path, found by the hints of ldconfig as the official ones, include/,
+# libdata/pkgconfig/, the *-config scripts) and installed with DESTDIR into the stage of its
+# port, against the packages of the libraries of its needs line in deps.conf, for the
+# packages: PHP and its modules, Apache and the modules it loads, and the programs (curl,
+# FFmpeg, ImageMagick, GraphicsMagick, mc, ...), and the official ports of this tree that
+# depend on its origin: one copy of every library for all of them (aZ, 10.11.2026: our ports
+# link each other's shared libraries). A shared build takes the patched source of the port of
+# its library, the options of the static one, the other libraries of its needs line (their
+# packages) and what it takes of the ports of this tree (ports_so): the OpenSSL of
+# security/openssl (OPENSSLBASE; aZ, 12.12.2026 18:32: everything of ours that needs SSL on
+# it, not on the base) and the libzstd of archivers/zstd (aZ 20:04: brotli and zstd ports of
+# their own); nothing of the static tree (its archives, which the linker would take as they
+# are or leave for a .so of the same name) is seen by it. The static
 # tree takes the OpenSSL of security/openssl too (aZ, 12.12.2026 23:23: «линкуй весь ссл
 # на наш порт openssl, а не на базу»): its include/openssl, lib/libssl.so and
 # lib/libcrypto.so are links to those of the port, its openssl.pc, libssl.pc and
@@ -34,17 +38,17 @@
 # (08.11.2026).
 #
 # Usage (FreeBSD, as root; the ports run it in their post-fetch and do-build, see the
-# heads of azbsd/azbsd/Makefile and azbsd/azbsd/Makefile.lib):
+# heads of azbsd/azbsd/Makefile.frozen and azbsd/azbsd/Makefile.lib):
 #   sh tools/azbsd-build.sh --static [<name>...]
 #                         the static tree: every library of the kind static (into an
-#                         empty AZBSD_PREFIX), or only these again (the rest must
-#                         be there); the port azbsd/azbsd
+#                         empty AZBSD_STATIC), or only these again (the rest must
+#                         be there); the port azbsd/azbsd (frozen)
 #   sh tools/azbsd-build.sh --lib <name>
-#                         the shared library <name> into AZBSD_PREFIX, where the
-#                         packages of the libraries it needs are installed, then what
-#                         it installed into the stage AZBSD_STAGEDIR; the port
-#                         azbsd/<name>, which gives its lines of the confs and its
-#                         files (AZBSD_LIB_CONF, AZBSD_LIB_FILES: conf_lines_of)
+#                         the shared library <name> for AZBSD_PREFIX, where the
+#                         packages of the libraries it needs are installed, installed
+#                         with DESTDIR into the stage AZBSD_STAGEDIR; the port of the
+#                         origin of its lib line, which gives its lines of the confs and
+#                         its files (AZBSD_LIB_CONF, AZBSD_LIB_FILES: conf_lines_of)
 #   sh tools/azbsd-build.sh --fetch [<name>...]
 #                         fetch the distfiles of the official ports of these libraries
 #                         (default: those of the kind static) into AZBSD_DISTDIR
@@ -70,29 +74,30 @@
 # PHP built on a server), and by their s_<name> for the shared one; the curl program
 # and libcurl.so.4 of the package curl, the libcurl of every package (aZ,
 # 10.11.2026), are a build of their own, with the options of the port ftp/curl,
-# against the shared tree (the port ftp/curl and its build script, curl-build.sh).
-# The static libraries: -fPIC, into AZBSD_PREFIX/static (AZBSD_PREFIX:
-# default /usr/local/azbsd), their licences into AZBSD_PREFIX/static/LICENSES/,
-# their manifests (see interfaces) into AZBSD_PREFIX/static/share/azbsd/interface/,
-# their VERSIONS into AZBSD_PREFIX/share/doc/azbsd/VERSIONS (the path the
-# fork reads); the shared library of --lib into AZBSD_PREFIX, then what it
-# installed there, its licences (LICENSES/<name>-*), its manifest
-# (share/azbsd/interface/<name>.txt) and its VERSIONS
-# (share/doc/azbsd-<name>/VERSIONS) under AZBSD_PREFIX of the stage
-# AZBSD_STAGEDIR (default AZBSD_WORK/stage), which the port copies into its
-# own; the work in AZBSD_WORK/deps (default /var/tmp/azbsd-work/deps).
-# AZBSD_PREFIX is the place the libraries have on the servers (their .pc files,
-# *-config scripts and run paths name it): the builds install into it, on a build
-# machine, a jail or a chroot of their own. --static does not start while a package
-# has files there, or files are there that are neither of a package nor of an
-# unfinished build of this script (AZBSD_PREFIX/.az-build marks one, which is
-# then removed); --lib not while its library is there (its manifest or its
-# package), and it removes nothing there but what its own build put there for no
-# package (archives, programs, manual pages: finish_so). Results go to
-# AZBSD_RESULTS (default azbsd-results/ of the current directory:
-# summary.txt with the status of the builds of every library, one log per library,
-# shared.txt and shared-bad.txt of the checks of the shared library, see finish_so;
-# VERSIONS); the summary is printed at the end.
+# against the shared libraries (the port ftp/curl and its build script, curl-build.sh).
+# The static libraries: -fPIC, into AZBSD_STATIC (default /usr/local/azbsd/static),
+# their licences into AZBSD_STATIC/LICENSES/, their manifests (see interfaces) into
+# AZBSD_STATIC/share/azbsd/interface/, their VERSIONS into share/doc/azbsd/VERSIONS of
+# the directory above it (the path the fork reads). The static tree is the place those
+# libraries have on the servers (their .pc files and *-config scripts name it): --static
+# installs into it, on a build machine, a jail or a chroot of its own, and does not start
+# while a package has files there, or files are there that are neither of a package nor
+# of an unfinished build of this script (/usr/local/azbsd/.az-build marks one, which is
+# then removed). The shared library of --lib: configured for AZBSD_PREFIX (default
+# /usr/local, the PREFIX of its port: its .pc files and *-config scripts name it),
+# installed with DESTDIR into the stage AZBSD_STAGEDIR (default AZBSD_WORK/stage), never
+# into AZBSD_PREFIX of the build machine, where the packages of the libraries of its needs
+# line are; in the stage what its build installed less what our packages leave out
+# (archives, programs, manual pages, documents: finish_so), its .pc files in
+# libdata/pkgconfig (as fixup-lib-pkgconfig of the framework), its licences
+# (share/licenses/<package>/<name>-*, AZBSD_LIB_PKGBASE), its manifest
+# (share/azbsd/interface/<name>.txt) and its VERSIONS (share/azbsd/versions/<name>.txt);
+# its port copies the stage into its own. --lib does not start while its own manifest is
+# installed (its package). The work in AZBSD_WORK/deps (default
+# /var/tmp/azbsd-work/deps). Results go to AZBSD_RESULTS (default azbsd-results/ of the
+# current directory: summary.txt with the status of the builds of every library, one log
+# per library, shared.txt and shared-bad.txt of the checks of the shared library, see
+# finish_so; VERSIONS); the summary is printed at the end.
 #
 # Compiler flags as on the servers: CPUTYPE and CFLAGS of /etc/make.conf (such as
 # CPUTYPE?=x86-64-v3 and CFLAGS=-O3 -pipe) with the protections of tools/make.conf.in
@@ -105,7 +110,7 @@
 #
 # Exit status: 0 everything built, 1 a library failed (the others are still
 # built where they can be) or this CPU cannot run the level, 2 usage,
-# AZBSD_PREFIX is not free for the build, or the lines of the confs and the files
+# AZBSD_STATIC is not free for the build, the library of --lib is installed, or the lines of the confs and the files
 # the port of --lib gives are not those of deps.conf (azbsd-lib-ports.sh, next to
 # this script, makes the ports from it).
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
@@ -122,20 +127,27 @@ tools="$(cd "$(dirname "$0")" && pwd)"
 # the confs and patches: files/ of the port azbsd/azbsd
 files="${AZBSD_FILESDIR:-$tools/../azbsd/azbsd/files}"
 conf="$files/deps.conf"
-# A: AZBSD_PREFIX, where the libraries are on the servers; P: the static tree,
-# S: the shared tree (see the head comment)
-A="${AZBSD_PREFIX:-/usr/local/azbsd}"
-P="$A/static"
-S="$A"
+# P: the static tree (AZBSD_STATIC), where the static libraries are on the servers, and A,
+# the directory above it (its share/doc/azbsd/VERSIONS and the mark of a build); S: the
+# prefix of the shared library of --lib (AZBSD_PREFIX, the PREFIX of its port), where the
+# packages of the libraries it needs are (see the head comment)
+P="${AZBSD_STATIC:-/usr/local/azbsd/static}"
+P="${P%/}"
+case "$P" in /?*/static) ;; *) echo "azbsd-build: AZBSD_STATIC $P: not a directory static/ under one of its own" >&2; exit 2 ;; esac
+A="${P%/static}"
+S="${AZBSD_PREFIX:-/usr/local}"
+S="${S%/}"
 work="${AZBSD_WORK:-/var/tmp/azbsd-work}/deps"
-# the OpenSSL of the shared tree (USES=ssl of the port azbsd/azbsd: security/openssl,
+# the OpenSSL of the shared libraries (USES=ssl of their ports: security/openssl,
 # /usr/local) and the place of the ports of this tree (archivers/zstd)
 O="${OPENSSLBASE:-/usr/local}"
 L="${LOCALBASE:-/usr/local}"
 res="${AZBSD_RESULTS:-$(pwd)/azbsd-results}"
-# the stage of --lib: what its library installed, under AZBSD_PREFIX as on the
-# servers (its port copies it into its STAGEDIR)
+# the stage of --lib: the DESTDIR of its install, its files under S as on the servers
+# (R; its port copies the stage into its STAGEDIR)
 stage="${AZBSD_STAGEDIR:-${AZBSD_WORK:-/var/tmp/azbsd-work}/stage}"
+stage="${stage%/}"
+R="$stage$S"
 # the official tree at the commit of deps.conf
 ports="${PORTSDIR:-/usr/ports}"
 # the distfiles of the ports (their make fetch, make patch) and those of the take lines
@@ -146,8 +158,8 @@ major="$(uname -r | cut -d. -f1)"
 
 usage() {
     printf '%s\n' \
-        'usage: sh tools/azbsd-build.sh --static [<name>...]   the static tree (the port azbsd/azbsd)' \
-        '       sh tools/azbsd-build.sh --lib <name>           one shared library (the port azbsd/<name>)' \
+        'usage: sh tools/azbsd-build.sh --static [<name>...]   the static tree (the port azbsd/azbsd, frozen)' \
+        '       sh tools/azbsd-build.sh --lib <name>           one shared library (the port of its origin)' \
         '       sh tools/azbsd-build.sh --fetch [<name>...]    the distfiles of their official ports' \
         '       sh tools/azbsd-build.sh --tools                the build tools (pkg)' >&2
 }
@@ -171,10 +183,11 @@ case "${1:-}" in
     *) usage; exit 2 ;;
 esac
 [ -f "$conf" ] || { echo "azbsd-build: no $conf (AZBSD_FILESDIR: files/ of the port azbsd/azbsd)" >&2; exit 2; }
-# the stage is a directory of its own (its LICENSES/ and the files of the library go there)
-case "$stage" in /|//) echo "azbsd-build: AZBSD_STAGEDIR is /: no stage of its own" >&2; exit 2 ;; esac
-# the licences: of the static tree, or of the library in the stage
-if [ "$mode" = lib ]; then licd="$stage$A/LICENSES"; else licd="$P/LICENSES"; fi
+# the stage is a directory of its own (the files of the library and its licences go there)
+case "$stage" in ""|/) echo "azbsd-build: AZBSD_STAGEDIR is /: no stage of its own" >&2; exit 2 ;; esac
+# the licences: of the static tree, or of the library in the stage, in the directory of
+# share/licenses of its package (AZBSD_LIB_PKGBASE, the name of the package of its port)
+if [ "$mode" = lib ]; then licd="$R/share/licenses/${AZBSD_LIB_PKGBASE:-$lib}"; else licd="$P/LICENSES"; fi
 
 say() { printf '[azbsd-build %s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
 
@@ -244,7 +257,7 @@ path0="$PATH"
 gcc_so="${AZBSD_GCC_SO-sqlite3 expat lcms2 xxhash libffi c-ares libiconv libyaml libmaxminddb libxml2 tidy libmcrypt libidn2 freetype2 webp}"
 gcc_bin="${AZBSD_GCC_BIN:-gcc16}"
 gcc_env() {
-    g="$(command -v "$gcc_bin")" || { echo "== $1: no $gcc_bin (lang/${gcc_bin}, a BUILD_DEPENDS of the port azbsd/$1)"; return 1; }
+    g="$(command -v "$gcc_bin")" || { echo "== $1: no $gcc_bin (lang/${gcc_bin}, a BUILD_DEPENDS of the port of $1)"; return 1; }
     export CC="$g -static-libgcc"
     export CFLAGS="$CFLAGS -std=gnu17 -fno-semantic-interposition"
     echo "== $1: shared build with $("$g" --version | head -n 1) (lib-bench: >= 2% faster than clang), CC=$CC, CFLAGS=$CFLAGS"
@@ -309,8 +322,8 @@ needs_closure() {
 # conf_lines_of <name>: the lines of a library in the confs, its lib, take and needs
 # lines of deps.conf and, for a library of the bundled curl, its line of
 # curl-deps.conf (libpsl: with that of psl-list, its list), in this order, each with
-# its fields one space apart, joined by "; ": AZBSD_LIB_CONF of its port
-# azbsd/<name>, which has them so in its hash. lib_files_of <name>: the files of
+# its fields one space apart, joined by "; ": AZBSD_LIB_CONF of its port (the origin
+# of its lib line), which has them so in its hash. lib_files_of <name>: the files of
 # files/ (relative to it) its build reads besides the confs, sorted, one space apart:
 # deps/<name>-*.patch and deps/<name>-<version> of its take line (when there is that
 # directory; a port of FreeBSD), curl/<name>-<version>.patch and, for libssh2 (its
@@ -554,15 +567,18 @@ b_libheif() {
         -DWITH_VVDEC=OFF -DWITH_VVENC=OFF -DWITH_UNCOMPRESSED_CODEC=OFF
 }
 
-# The shared build (s_<name>, into S; --lib): the patched source of the port of the
-# library, as the static build has it (or out of the tree, the libraries of the
-# bundled curl), with the options of b_<name>, so that the headers and the behaviour
-# are the same; the other libraries of S (the packages of its needs line) and what it
-# takes of the ports of this tree (ports_so). so_env (in the subshell of the build)
-# leaves nothing of the static tree P to be seen: no -I or -L of it, not its pkgconfig,
-# not its bin/. Every library and what links it gets the run path S/lib (no ldconfig),
-# RELRO and BIND_NOW; the libraries of the ports by the hints of ldconfig
-# (/usr/local/lib), no run path.
+# The shared build (s_<name>, for S, installed into the stage with DESTDIR; --lib): the
+# patched source of the port of the library, as the static build has it (or out of the
+# tree, the libraries of the bundled curl), with the options of b_<name>, so that the
+# headers and the behaviour are the same; the other libraries of S (the packages of its
+# needs line) and what it takes of the ports of this tree (ports_so). so_env (in the
+# subshell of the build) leaves nothing of the static tree P to be seen: no -I or -L of
+# it, not its pkgconfig, not its bin/; DESTDIR in its environment, which the install of
+# make (automake and the like), CMake and meson take, the s_<name> that copy files
+# themselves write under $DESTDIR$S. Every library gets RELRO and BIND_NOW and no run
+# path: its libraries and those it needs are in S/lib (/usr/local/lib) with the hints of
+# ldconfig, as the official ones (until 14.12.2026 the run path /usr/local/azbsd/lib of
+# the shared tree).
 # ports_of <name>: what the shared build of a library takes of the ports of this tree:
 # ssl (the OpenSSL of security/openssl: USES=ssl of its port), zstd (the libzstd of
 # archivers/zstd: LIB_DEPENDS of its port); azbsd-lib-ports.sh next to this script writes their
@@ -649,14 +665,16 @@ ssl_static() {
 }
 so_env() {
     export CPPFLAGS="-I$S/include"
-    export LDFLAGS="-L$S/lib -Wl,-rpath,$S/lib -Wl,-z,relro,-z,now"
+    export LDFLAGS="-L$S/lib -Wl,-z,relro,-z,now"
     export PKG_CONFIG=pkgconf
-    # libdata/pkgconfig too, as for P: the patches of some ports put their .pc there
-    # (freetype2), and finish_so moves them only at the end; without it the shared gd
-    # found no freetype2 and was built without FreeType, and gd.so of PHP wanted
+    # libdata/pkgconfig, where the packages have their .pc files, and lib/pkgconfig: the
+    # patches of some ports put theirs in one of them (freetype2); without both the shared
+    # gd found no freetype2 and was built without FreeType, and gd.so of PHP wanted
     # gdFontCacheShutdown (build.yml 42535396922)
-    export PKG_CONFIG_LIBDIR="$S/lib/pkgconfig:$S/libdata/pkgconfig:$work/ports-so/pkgconfig:/usr/libdata/pkgconfig"
+    export PKG_CONFIG_LIBDIR="$S/libdata/pkgconfig:$S/lib/pkgconfig:$work/ports-so/pkgconfig:/usr/libdata/pkgconfig"
     export PATH="$S/bin:$path0"
+    # the install of every build of it into the stage (see above)
+    export DESTDIR="$stage"
 }
 at_so() {
     src="$1"; shift
@@ -664,14 +682,14 @@ at_so() {
     (cd "$src" && ./configure --prefix="$S" --libdir="$S/lib" --includedir="$S/include" \
         --disable-static --enable-shared --with-pic "$@" && gmake -j"$ncpu" && gmake install)
 }
-# cm_so_in <build dir> <source> <options>: CMake writes the run path itself
-# (CMAKE_INSTALL_RPATH); one in LDFLAGS it would try to rewrite at the install
+# cm_so_in <build dir> <source> <options>: no run path in what CMake installs (it takes the
+# one of the build out at the install: CMAKE_INSTALL_RPATH empty); the static tree out of
+# its search
 cm_so_in() {
     bd="$1" src="$2"; shift 2
     LDFLAGS="-L$S/lib -Wl,-z,relro,-z,now" cmake -S "$src" -B "$bd" -G Ninja -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX="$S" -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_PREFIX_PATH="$S" \
-        -DCMAKE_IGNORE_PREFIX_PATH="/usr/local;$P" -DBUILD_SHARED_LIBS=ON \
-        -DCMAKE_INSTALL_RPATH="$S/lib" -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
+        -DCMAKE_IGNORE_PREFIX_PATH="$P" -DBUILD_SHARED_LIBS=ON \
         -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_C_FLAGS="$CFLAGS" -DCMAKE_CXX_FLAGS="$CXXFLAGS" "$@" &&
         cmake --build "$bd" -j "$ncpu" && cmake --install "$bd"
 }
@@ -700,7 +718,7 @@ s_libiconv() {
     fix_guess "$1"
     (cd "$1" && ./configure --prefix="$S" --libdir="$S/lib" --disable-static --enable-shared \
         --disable-nls --enable-extra-encodings am_cv_func_iconv=no && gmake && gmake install) &&
-        rm -f "$S/lib/preloadable_libiconv.so"
+        rm -f "$DESTDIR$S/lib/preloadable_libiconv.so"
 }
 s_c_ares() {
     so_conf c-ares "$1" --disable-tests && so_mk c-ares -j"$ncpu" -C src/lib && so_mk c-ares -C src/lib install &&
@@ -719,7 +737,7 @@ s_libpsl() {
     # as lib_libpsl of build-libcurl.sh (the built-in list only); HAVE_VISIBILITY gives
     # PSL_API the visibility default (include/libpsl.h.in), the rest stays hidden
     s="$1" o="$work/obj-so/libpsl"
-    rm -rf "$o" && mkdir -p "$o/include" "$S/lib/pkgconfig" "$S/include" || return 1
+    rm -rf "$o" && mkdir -p "$o/include" "$DESTDIR$S/lib/pkgconfig" "$DESTDIR$S/include" || return 1
     v="$(tr -d ' \n' < "$s/version.txt")"
     IFS=. read -r va vb vc <<EOF
 $v
@@ -734,11 +752,11 @@ EOF
         $CC $CFLAGS -fvisibility=hidden -DHAVE_CONFIG_H -DBUILDING_PSL "-I$o" "-I$o/include" -c "$s/src/$f.c" -o "$o/$f.o" || return 1
     done
     # shellcheck disable=SC2086
-    $CC -shared -o "$S/lib/libpsl.so.5" -Wl,-soname,libpsl.so.5 "$o/psl.o" "$o/lookup_string_in_fixed_set.o" $LDFLAGS &&
-        ln -sf libpsl.so.5 "$S/lib/libpsl.so" && cp "$o/include/libpsl.h" "$S/include/" &&
+    $CC -shared -o "$DESTDIR$S/lib/libpsl.so.5" -Wl,-soname,libpsl.so.5 "$o/psl.o" "$o/lookup_string_in_fixed_set.o" $LDFLAGS &&
+        ln -sf libpsl.so.5 "$DESTDIR$S/lib/libpsl.so" && cp "$o/include/libpsl.h" "$DESTDIR$S/include/" &&
         printf '%s\n' "prefix=$S" 'libdir=${prefix}/lib' 'includedir=${prefix}/include' '' 'Name: libpsl' \
             'Description: Public Suffix List C library' "Version: $v" 'Libs: -L${libdir} -lpsl' \
-            'Cflags: -I${includedir}' > "$S/lib/pkgconfig/libpsl.pc"
+            'Cflags: -I${includedir}' > "$DESTDIR$S/lib/pkgconfig/libpsl.pc"
 }
 # libssh2: the options of the static one (lib_libssh2 of build-libcurl.sh), with the
 # OpenSSL of security/openssl (ports_so; --disable-rpath: no run path of that directory)
@@ -774,7 +792,7 @@ s_libzip() {
         -DENABLE_WINDOWS_CRYPTO=OFF -DENABLE_BZIP2=ON -DENABLE_LZMA=OFF -DENABLE_ZSTD=ON \
         -DBUILD_TOOLS=OFF -DBUILD_REGRESS=OFF -DBUILD_OSSFUZZ=OFF -DBUILD_EXAMPLES=OFF -DBUILD_DOC=OFF \
         -DOPENSSL_ROOT_DIR="$q" -DZstd_INCLUDE_DIR="$q/include" -DZstd_LIBRARY="$q/lib/libzstd.so" || return 1
-    for pc in "$S/lib/pkgconfig/libzip.pc" "$S/libdata/pkgconfig/libzip.pc"; do
+    for pc in "$DESTDIR$S/lib/pkgconfig/libzip.pc" "$DESTDIR$S/libdata/pkgconfig/libzip.pc"; do
         [ -f "$pc" ] && sed -i '' -e "s| -L$q/lib||g" -e "s|$q/lib/lib\([a-z]*\)\.so|-l\1|g" "$pc"
     done
     return 0
@@ -811,7 +829,7 @@ s_gd() {
         grep -q '^#define HAVE_LIBIMAGEQUANT 1' "$1/src/config.h" ||
         { echo "== gd: configure found no libimagequant (src/config.h)"; return 1; }
     # the directory of the work out of gdlib.pc (Libs.private: -limagequant)
-    for pc in "$S/lib/pkgconfig/gdlib.pc" "$S/libdata/pkgconfig/gdlib.pc"; do
+    for pc in "$DESTDIR$S/lib/pkgconfig/gdlib.pc" "$DESTDIR$S/libdata/pkgconfig/gdlib.pc"; do
         [ -f "$pc" ] && sed -i '' "s| -L$q/lib||g" "$pc"
     done
     return 0
@@ -827,11 +845,11 @@ s_argon2() {
     # soname libargon2.so.0), -march=$cputype and no -g as b_argon2
     argon2_nodebug "$1" &&
     (cd "$1" && gmake libargon2.so OPTTARGET="$cputype" SO_LDFLAGS="-shared -Wl,-soname=libargon2.so.0 $LDFLAGS" &&
-        mkdir -p "$S/include" "$S/lib/pkgconfig" && cp include/argon2.h "$S/include/" &&
-        install -m 755 libargon2.so "$S/lib/libargon2.so.0" && ln -sf libargon2.so.0 "$S/lib/libargon2.so" &&
+        mkdir -p "$DESTDIR$S/include" "$DESTDIR$S/lib/pkgconfig" && cp include/argon2.h "$DESTDIR$S/include/" &&
+        install -m 755 libargon2.so "$DESTDIR$S/lib/libargon2.so.0" && ln -sf libargon2.so.0 "$DESTDIR$S/lib/libargon2.so" &&
         printf '%s\n' "prefix=$S" 'libdir=${prefix}/lib' 'includedir=${prefix}/include' '' \
             'Name: libargon2' 'Description: Argon2 password hashing' 'Version: 20190702' \
-            'Libs: -L${libdir} -largon2' 'Libs.private: -lpthread' 'Cflags: -I${includedir}' > "$S/lib/pkgconfig/libargon2.pc")
+            'Libs: -L${libdir} -largon2' 'Libs.private: -lpthread' 'Cflags: -I${includedir}' > "$DESTDIR$S/lib/pkgconfig/libargon2.pc")
 }
 # SHLIB_LIBS, the libraries that shlib/Makefile of readline links libreadline.so
 # with, gets libncursesw of the base system (the curses of b_readline), so that
@@ -951,9 +969,11 @@ s_fmt() {
 # APR and APR-util of devel/apr1 (both in its work directory; $1 is apr), shared
 # only, for www/apache24 and the modules Apache loads. apr as the port (its
 # APR_CONF_ARGS; IPv6, an option of the port on by default), its build files (the
-# libtool and rules apxs and the modules take) in share/apr/build-1 of this tree;
+# libtool and rules apxs and the modules take) in share/apr/build-1;
 # APR-util as the port without its options (autoreconf for its patch of
-# build/dbm.m4, as the port), with the expat of this tree and the DBM of its own
+# build/dbm.m4, as the port), against apr of its build directory, as the port (apr is
+# in the stage, not in S: --with-apr=${APR_WRKDIR} and its include/ first), with the
+# expat of textproc/expat2 of this tree and the DBM of its own
 # (SDBM): no Berkeley DB, GDBM or NDBM, no database, LDAP or crypto drivers
 # S-Lang, the screen library of misc/mc (aZ, 20.11.2026): the library alone (src/:
 # libslang.so.2, slang.h, slcurses.h; slang.pc), not slsh and the modules of the port
@@ -975,8 +995,8 @@ s_slang() {
             { echo "== slang: no USE_TERMCAP in src/sysconf.h (a terminfo directory on the build machine)"; exit 1; }; } &&
         gmake -C src elf 'ELF_DEP_LIBS=$(DL_LIB) -ltermcap -lm -lc' &&
         gmake -C src install-elf 'ELF_DEP_LIBS=$(DL_LIB) -ltermcap -lm -lc' && gmake install-pkgconfig &&
-        rm -rf "$S/share/doc/slang") &&
-        { readelf -d "$S/lib/libslang.so" | grep -qE 'NEEDED.*\[lib(tinfo|ncurses|termcap)' ||
+        rm -rf "$DESTDIR$S/share/doc/slang") &&
+        { readelf -d "$DESTDIR$S/lib/libslang.so" | grep -qE 'NEEDED.*\[lib(tinfo|ncurses|termcap)' ||
             { echo "== slang: libslang.so has no NEEDED termcap library (tgetent of USE_TERMCAP)"; return 1; }; }
 }
 s_apr() {
@@ -986,15 +1006,15 @@ s_apr() {
     (cd "$1" && ./configure --prefix="$S" --libdir="$S/lib" --disable-static --enable-shared \
         --with-installbuilddir="$S/share/apr/build-1" --enable-threads --enable-posix-shm \
         --with-devrandom --enable-ipv6 && gmake -j"$ncpu" && gmake install) &&
-        (cd "$apu" && autoreconf -f -i && ./configure --prefix="$S" --libdir="$S/lib" \
-            --with-apr="$S/bin/apr-1-config" --with-expat="$S" --without-berkeley-db --without-gdbm \
+        (cd "$apu" && autoreconf -f -i && CPPFLAGS="-I$1/include $CPPFLAGS" ./configure --prefix="$S" --libdir="$S/lib" \
+            --with-apr="$1" --with-expat="$S" --without-berkeley-db --without-gdbm \
             --without-ndbm --without-ldap --without-mysql --without-pgsql --without-sqlite3 \
             --without-sqlite2 --without-odbc --without-crypto --without-openssl --without-nss &&
             gmake -j"$ncpu" && gmake install)
 }
 s_tidy() {
     cm_so "$1" -DBUILD_SHARED_LIB=ON -DSUPPORT_CONSOLE_APP=OFF &&
-        ln -sf "$(readlink "$S/lib/libtidy.so")" "$S/lib/libtidy5.so"
+        ln -sf "$(readlink "$DESTDIR$S/lib/libtidy.so")" "$DESTDIR$S/lib/libtidy5.so"
 }
 
 # lic <name> <source> <directory>: the licence files of a library into the directory
@@ -1130,14 +1150,13 @@ build_one() {
     if [ "$mode" = lib ] && has_kind "$n" shared; then
         st_d=FAIL
         if [ "$prc" = 0 ] && (
-            echo "== shared build into $S"
+            echo "== shared build for $S, installed into the stage $stage"
             so_env
             case " $gcc_so " in *" $n "*) gcc_env "$n" || exit 1 ;; esac
             case " $cc_base " in *" $n "*) base_env "$n" shared ;; esac
-            stamp "$work/stamp-so-$n" "$A"
             "s_$n" "$src" || exit 1
-            if [ -z "$(find "$S/lib" -maxdepth 1 -name '*.so*' -newer "$work/stamp-so-$n" | head -n 1)" ]; then
-                echo "== no new shared library of $n in $S/lib"; exit 1
+            if [ -z "$(find "$R/lib" -maxdepth 1 -name '*.so*' 2> /dev/null | head -n 1)" ]; then
+                echo "== no shared library of $n in $R/lib"; exit 1
             fi
         ) >> "$log" 2>&1; then st_d=OK; fi
     fi
@@ -1189,7 +1208,7 @@ build_bundle() {
     (
         echo "== $n: the bundled curl (files/curl.conf, files/curl-deps.conf)"
         if [ "$mode" = lib ]; then
-            # its release file (libpsl: and psl-list), a distfile of its port azbsd/<name>
+            # its release file (libpsl: and psl-list), a distfile of its port
             CURL_DISTFILES="${CURL_DISTFILES:-$takedist}" AZBSD_FILESDIR="$files" \
                 sh "$tools/azbsd-curl-sources.sh" --only "$n" "$work/curl-src" || { echo "tools/azbsd-curl-sources.sh --only $n failed"; exit 1; }
         elif [ ! -f "$work/curl-src/deps/VERSIONS" ]; then
@@ -1222,14 +1241,13 @@ build_bundle() {
     if [ "$mode" = lib ] && has_kind "$n" shared; then
         st_d=FAIL
         if [ "$prc" = 0 ] && (
-            echo "== shared build into $S"
+            echo "== shared build for $S, installed into the stage $stage"
             so_env
             case " $gcc_so " in *" $n "*) gcc_env "$n" || exit 1 ;; esac
             case " $cc_base " in *" $n "*) base_env "$n" shared ;; esac
-            stamp "$work/stamp-so-$n" "$A"
             "s_$(printf '%s' "$n" | tr - _)" "$bs" || exit 1
-            if [ -z "$(find "$S/lib" -maxdepth 1 -name '*.so*' -newer "$work/stamp-so-$n" | head -n 1)" ]; then
-                echo "== no new shared library of $n in $S/lib"; exit 1
+            if [ -z "$(find "$R/lib" -maxdepth 1 -name '*.so*' 2> /dev/null | head -n 1)" ]; then
+                echo "== no shared library of $n in $R/lib"; exit 1
             fi
         ) >> "$log" 2>&1; then st_d=OK; fi
     fi
@@ -1333,38 +1351,51 @@ finish() {
     fi
 }
 
-# After the build of the library of --lib, in what it installed (its paths of
-# owners.txt): only shared libraries in lib/ (with their .pc in lib/pkgconfig, the
-# cmake files), the *-config scripts and the headers; its static and libtool
-# archives, programs, sbin, manual and info pages and translations are removed (its
-# documents are not taken: owned leaves share/doc out), nothing else. No pkg-config
-# wrapper of the shared tree (the ports that need one write it, aZ 26.11.2026). Then the
-# checks of its files (azbsd-results/shared.txt: every library with SONAME,
-# size, DT_NEEDED and run path; a finding goes to shared-bad.txt and fails the
-# build): every library has a SONAME and RELRO, every DT_NEEDED resolves (ldd) from
-# S/lib (its own and those of the packages of its needs) or the base system (/lib,
-# /usr/lib), never from /usr/local/lib or the static tree, with the run path S/lib
-# where it needs a library of S; libssh2, libzip and libevent_openssl take libssl and
-# libcrypto of security/openssl, libzip the libzstd of archivers/zstd (ports_so), and of
-# /usr/local/lib what those load themselves (so-ports-need.txt), when the library does not
-# need it itself (DT_NEEDED); its .pc files and *-config scripts name neither /usr/local
-# outside S nor the static tree.
+# After the build of the library of --lib, in the stage R (what its build installed for
+# S): only shared libraries in lib/ (with their .pc files, the cmake files), the
+# *-config scripts and the headers; its static and libtool archives, programs, sbin,
+# manual and info pages, documents and translations are removed, nothing else; its .pc
+# files from lib/pkgconfig into libdata/pkgconfig, where the framework moves those of a
+# port (fixup-lib-pkgconfig of bsd.port.mk), so that its manifest names the paths of its
+# package. No pkg-config wrapper (the ports that need one write it, aZ 26.11.2026). Then
+# the checks of its files (azbsd-results/shared.txt: every library with SONAME, size,
+# DT_NEEDED and run path; a finding goes to shared-bad.txt and fails the build): every
+# library has a SONAME and RELRO, no run path but S/lib (libtool may add that one,
+# where the hints of ldconfig find it anyway), every DT_NEEDED resolves (ldd, its own
+# libraries by the stage: LD_LIBRARY_PATH) from its own, from those of the packages of
+# the libraries of its needs line (their manifests: so-needs.txt) or from the base
+# system (/lib, /usr/lib), never from another library of S/lib or the static tree;
+# libssh2, libzip and libevent_openssl take libssl and libcrypto of security/openssl,
+# libzip the libzstd of archivers/zstd (ports_so), gd the libimagequant of
+# graphics/libimagequant, and of S/lib what those load themselves (so-ports-need.txt),
+# when the library does not need it itself (DT_NEEDED); its .pc files and *-config
+# scripts name neither the static tree nor the stage or the work of the build.
 finish_so() {
     fs_n="$1"
-    awk -v n="$fs_n" '$1 == n { print $2 }' "$work/owners.txt" | LC_ALL=C sort -u > "$work/so-own"
+    (cd "$R" && find . ! -type d) | sed 's#^\./##' | LC_ALL=C sort > "$work/so-own"
     while read -r p; do
         case "$p" in
-            lib/*.a | lib/*.la) rm -f "$S/$p" ;;
-            libdata/pkgconfig/*.pc) mkdir -p "$S/lib/pkgconfig" && mv -f "$S/$p" "$S/lib/pkgconfig/" ;;
+            lib/*.a | lib/*.la) rm -f "${R:?}/${p:?}" ;;
             bin/*/*) ;;
             bin/*-config) ;;
-            bin/* | sbin/* | share/man/* | share/info/* | share/gtk-doc/* | share/locale/* | share/emacs/*) rm -f "$S/$p" ;;
+            bin/* | sbin/* | share/man/* | man/* | share/info/* | share/gtk-doc/* | share/locale/* | share/emacs/* | share/doc/*)
+                rm -f "${R:?}/${p:?}" ;;
         esac
     done < "$work/so-own"
-    for d in libdata sbin share/man share/info share/gtk-doc share/locale share/emacs; do
-        if [ -d "$S/$d" ]; then find "$S/$d" -depth -type d -empty -delete; fi
-    done
-    : > "$res/shared.txt"; : > "$res/shared-bad.txt"
+    if [ -d "$R/lib/pkgconfig" ]; then
+        mkdir -p "$R/libdata/pkgconfig" || return 1
+        for pc in "$R"/lib/pkgconfig/*; do
+            [ -e "$pc" ] || [ -L "$pc" ] || continue
+            mv -f "$pc" "$R/libdata/pkgconfig/" || echo "${pc##*/}: not moved into libdata/pkgconfig" >> "$res/shared-bad.txt"
+        done
+    fi
+    find "$R" -mindepth 1 -depth -type d -empty -delete 2> /dev/null
+    : > "$res/shared.txt"
+    # the SONAMEs of the libraries of its needs line, and of theirs (the manifests of their
+    # packages, installed in S)
+    for x in $(needs_closure "$fs_n"); do
+        awk '$1 == "soname" && $3 != "-" { print $3 }' "$ifa/$x.txt" 2> /dev/null
+    done | LC_ALL=C sort -u > "$work/so-needs.txt"
     # what the libraries of the ports allowed below load themselves, by their ldd: the
     # libcrypto of security/openssl links the brotli of archivers/brotli and the libzstd of
     # archivers/zstd (its enable-brotli and enable-zstd), which ldd lists for every library
@@ -1373,9 +1404,7 @@ finish_so() {
     for pl in "$O/lib/libssl.so" "$O/lib/libcrypto.so" "$L/lib/libzstd.so"; do
         if [ -e "$pl" ]; then ldd "$pl" 2> /dev/null; fi
     done | awk '$2 == "=>" && $3 ~ /^\// { print $3 }' | LC_ALL=C sort -u > "$work/so-ports-need.txt"
-    # its files after the move of its .pc files
-    sed 's#^libdata/pkgconfig/#lib/pkgconfig/#' "$work/so-own" | LC_ALL=C sort -u > "$work/so-own2"
-    for f in $(awk -v s="$S" '/^lib\/[^\/]*\.so(\.[^\/]*)?$/ { print s "/" $0 }' "$work/so-own2"); do
+    for f in "$R"/lib/*.so "$R"/lib/*.so.*; do
         [ -f "$f" ] && [ ! -L "$f" ] || continue
         b="${f##*/}"
         readelf -d "$f" > "$work/so-dyn.txt" 2>&1
@@ -1396,32 +1425,35 @@ finish_so() {
             case " $need " in *" libgcc_s.so"*) echo "$b: of GCC, NEEDED libgcc_s (built without -static-libgcc)" >> "$res/shared-bad.txt" ;; esac ;;
         esac
         [ -n "$sn" ] || echo "$b: no SONAME" >> "$res/shared-bad.txt"
-        # every part of the run path is S/lib (libtool adds its own -rpath to ours: twice is fine)
+        # no run path but S/lib (libtool adds its own -rpath of a library of S: twice is fine)
         for part in $(printf '%s\n' "$rp" | tr ':' ' '); do
-            [ "$part" = "$S/lib" ] || echo "$b: run path $part (only $S/lib belongs there: $rp)" >> "$res/shared-bad.txt"
+            [ "$part" = "$S/lib" ] || echo "$b: run path $part (none belongs there but $S/lib: $rp)" >> "$res/shared-bad.txt"
         done
         readelf -l "$f" | grep -q GNU_RELRO || echo "$b: no RELRO" >> "$res/shared-bad.txt"
-        ldd "$f" > "$work/so-ldd.txt" 2>&1 || echo "$b: ldd failed: $(head -n 1 "$work/so-ldd.txt")" >> "$res/shared-bad.txt"
+        LD_LIBRARY_PATH="$R/lib" ldd "$f" > "$work/so-ldd.txt" 2>&1 || echo "$b: ldd failed: $(head -n 1 "$work/so-ldd.txt")" >> "$res/shared-bad.txt"
         awk '$2 == "=>" { print $1, $3 }' "$work/so-ldd.txt" | while read -r l lp; do
             case "$lp" in
+                "$R"/lib/*) ;;
                 "$P"/*) echo "$b: $l of the static tree ($lp)" ;;
-                "$S"/lib/*) [ -n "$rp" ] || echo "$b: $l of $S/lib without the run path $S/lib" ;;
                 # libgd takes libimagequant of graphics/libimagequant (LIQ, aZ 11.11.2026)
-                /usr/local/lib/libimagequant.so.*) case "$b" in libgd.so*) ;; *) echo "$b: $l of /usr/local ($lp)" ;; esac ;;
+                "$L"/lib/libimagequant.so.*) case "$b" in libgd.so*) ;; *) echo "$b: $l of $L ($lp)" ;; esac ;;
                 # the OpenSSL of security/openssl and the libzstd of archivers/zstd (ports_so, 12.12.2026)
                 "$O"/lib/libssl.so.*|"$O"/lib/libcrypto.so.*|"$L"/lib/libzstd.so.*) ;;
-                # and what those load (so-ports-need.txt), not needed by the library itself
-                /usr/local/*)
-                    case " $need " in
-                        *" $l "*) echo "$b: $l of /usr/local ($lp)" ;;
-                        *) grep -qxF "$lp" "$work/so-ports-need.txt" || echo "$b: $l of /usr/local ($lp)" ;;
-                    esac ;;
+                # a library of its needs line (its package), or what the ports above load
+                # (so-ports-need.txt) when the library does not need it itself
+                "$S"/lib/*|"$L"/*)
+                    if ! grep -qxF "$l" "$work/so-needs.txt"; then
+                        case " $need " in
+                            *" $l "*) echo "$b: $l of $lp, no library of its needs line ($(needs_closure "$fs_n" | sed 's/^$/none/'))" ;;
+                            *) grep -qxF "$lp" "$work/so-ports-need.txt" || echo "$b: $l of $lp, no library of its needs line" ;;
+                        esac
+                    fi ;;
                 # no library of ours on the OpenSSL of the base system (aZ, 12.12.2026 23:23: «линкуй
                 # весь ссл на наш порт openssl, а не на базу»): that of security/openssl, ports_of
                 /lib/libssl.so*|/lib/libcrypto.so*|/usr/lib/libssl.so*|/usr/lib/libcrypto.so*)
                     echo "$b: $l of the base system ($lp), not that of security/openssl (ports_of: ssl, USES=ssl of its port)" ;;
                 /lib/*|/usr/lib/*) ;;
-                *) echo "$b: $l not found in $S/lib or the base system (${lp:-?})" ;;
+                *) echo "$b: $l not found in its stage, $S/lib or the base system (${lp:-?})" ;;
             esac
         done >> "$res/shared-bad.txt"
         case "$b" in
@@ -1434,7 +1466,7 @@ finish_so() {
                 done ;;
         esac
     done
-    [ -s "$res/shared.txt" ] || echo "no shared library of $fs_n in $S/lib" >> "$res/shared-bad.txt"
+    [ -s "$res/shared.txt" ] || echo "no shared library of $fs_n in $R/lib" >> "$res/shared-bad.txt"
     # a library of AZBSD_GCC_SO is one of GCC, one of AZBSD_CC_BASE of the clang of
     # the base system alone (its crt files are of it in every library): neither another
     # clang nor GCC. The file of the link lib<name>.so (lib<name> without a lib of the name
@@ -1448,35 +1480,32 @@ finish_so() {
     }
     case " $gcc_so " in
         *" $fs_n "*)
-            f="$(realpath "$S/lib/$(so_link "$fs_n")" 2>/dev/null)"
+            f="$(realpath "$R/lib/$(so_link "$fs_n")" 2>/dev/null)"
             if [ -f "$f" ]; then
                 readelf -p .comment "$f" 2>/dev/null | grep -q 'GCC:' ||
                     echo "${f##*/}: of AZBSD_GCC_SO, but its .comment names no GCC" >> "$res/shared-bad.txt"
             else
-                echo "$fs_n of AZBSD_GCC_SO: no $S/lib/$(so_link "$fs_n"), its compiler not checked"
+                echo "$fs_n of AZBSD_GCC_SO: no $R/lib/$(so_link "$fs_n"), its compiler not checked"
             fi ;;
     esac
     case " $cc_base " in
         *" $fs_n "*)
-            f="$(realpath "$S/lib/$(so_link "$fs_n")" 2>/dev/null)"
+            f="$(realpath "$R/lib/$(so_link "$fs_n")" 2>/dev/null)"
             if [ -f "$f" ]; then
                 o="$(readelf -p .comment "$f" 2>/dev/null | grep -o -E 'GCC: \([^)]*\) [0-9.]+|clang version [0-9.]+' | sort -u)"
                 b="$(/usr/bin/cc --version 2>/dev/null | grep -o -E 'clang version [0-9.]+' | head -n 1)"
                 [ "$o" = "$b" ] ||
                     echo "${f##*/}: of AZBSD_CC_BASE, but its .comment names $(printf '%s' "$o" | tr '\n' ';') (the cc of the base system: ${b:-?})" >> "$res/shared-bad.txt"
             else
-                echo "$fs_n of AZBSD_CC_BASE: no $S/lib/$(so_link "$fs_n"), its compiler not checked"
+                echo "$fs_n of AZBSD_CC_BASE: no $R/lib/$(so_link "$fs_n"), its compiler not checked"
             fi ;;
     esac
-    # its .pc files and *-config scripts: nothing of the static tree, nothing of
-    # /usr/local outside S but the configuration and fonts of the system that
-    # fontconfig reads
-    for f in $(awk -v s="$S" '/^lib\/pkgconfig\/[^\/]*\.pc$/ || /^bin\/[^\/]*-config$/ { print s "/" $0 }' "$work/so-own2"); do
+    # its .pc files and *-config scripts: nothing of the static tree, of the stage or of the
+    # work of the build
+    for f in "$R"/libdata/pkgconfig/*.pc "$R"/lib/pkgconfig/*.pc "$R"/bin/*-config; do
         [ -f "$f" ] || continue
         grep -n "$P" "$f" | sed "s#^#${f##*/}: the static tree: #" >> "$res/shared-bad.txt"
-        sed -e "s#$S##g" -e 's#/usr/local/etc/fonts##g' -e 's#/usr/local/share/fonts##g' \
-            -e 's#/usr/local/lib/X11/fonts##g' -e 's#sysconfdir=/usr/local/etc$##' -e '/Print PREFIX to icu install/d' "$f" |
-            grep -n '/usr/local' | sed "s#^#${f##*/}: /usr/local outside $S: #" >> "$res/shared-bad.txt"
+        grep -n -e "$stage" -e "${AZBSD_WORK:-/var/tmp/azbsd-work}" "$f" | sed "s#^#${f##*/}: the stage or the work of the build: #" >> "$res/shared-bad.txt"
     done
 }
 
@@ -1486,15 +1515,16 @@ finish_so() {
 # ports, so that a fix inside a library (the same headers, .pc files and SONAMEs)
 # builds again only its port, as FreeBSD and Debian do not build again the dependents
 # of a shared library for such a fix. Made from what the build installed, nothing
-# guessed: the files of a library are those whose status changed after the stamp of
-# its build, in its tree (find -cnewer: the time of the change of an inode, which no
-# install keeps from the source, as CMake and meson keep the time of the
+# guessed: --static, the files of a library are those whose status changed after the
+# stamp of its build, in its tree (find -cnewer: the time of the change of an inode,
+# which no install keeps from the source, as CMake and meson keep the time of the
 # modification; every file of the tree read before the stamp, see stamp); a file a
-# later library writes again is that one's; the .pc files
-# finish and finish_so move from libdata/pkgconfig and curl-config.orig of finish with
-# their files. The manifest of a library, <name>.txt, in share/azbsd/interface/ of
-# its package (--lib; that of fontconfig, in x11-fonts/fontconfig, has a prefix line)
-# or in static/share/azbsd/interface/ of the package azbsd (--static:
+# later library writes again is that one's; the .pc files finish moves from
+# libdata/pkgconfig and curl-config.orig of finish with their files; --lib, the files of
+# the stage after finish_so (lib_own), those of the libraries it needs by the manifests of
+# their packages. The manifest of a library, <name>.txt, in share/azbsd/interface/ of
+# its package (--lib, under S; that of fontconfig, in x11-fonts/fontconfig, has a prefix
+# line) or in static/share/azbsd/interface/ of the package azbsd (--static:
 # its paths are static/...):
 #   library <name>
 #   version <version>       the release built (of the take line, the port or the bundle)
@@ -1511,13 +1541,26 @@ finish_so() {
 #   soname <path> <SONAME>  its shared libraries (their SONAME, not their code)
 #   archive <path> <SHA-256>  its static archives (their code counts only for a port that
 #                           links them into its package, AZBSD_STATIC_LIBS)
-# (paths relative to AZBSD_PREFIX), and with --static common.txt: the files of the
-# static tree of no library (static/bin/pkg-config). azbsd-results/interface.txt:
-# what each library has.
+# (paths relative to S, --lib, or to the directory above the static tree, --static), and
+# with --static common.txt: the files of the static tree of no library
+# (static/bin/pkg-config). azbsd-results/interface.txt: what each library has.
 # ifa: the manifests of the installed packages of the libraries (--lib: those of its
-# needs, whose files the checks take for theirs); ifd: where interfaces writes
-ifa="$A/share/azbsd/interface"
-if [ "$mode" = static ]; then ifd="$P/share/azbsd/interface"; else ifd="$work/ifout"; fi
+# needs, whose files the checks take for theirs); ifd: where interfaces writes (--lib: the
+# stage)
+if [ "$mode" = static ]; then
+    ifa="$A/share/azbsd/interface"; ifd="$P/share/azbsd/interface"
+else
+    ifa="$S/share/azbsd/interface"; ifd="$R/share/azbsd/interface"
+fi
+# ipath <owner> <path>: the file of a path of the manifests: --lib, those of its library in
+# the stage, the others in S; --static, under A
+ipath() {
+    if [ "$mode" = lib ]; then
+        if [ "$1" = "$lib" ]; then printf '%s/%s\n' "$R" "$2"; else printf '%s/%s\n' "$S" "$2"; fi
+    else
+        printf '%s/%s\n' "$A" "$2"
+    fi
+}
 # stamp <file> <tree>: the stamp of a build, once every file and link of the tree that
 # owned looks at again was read (find -ls: lstat). tmpfs (the work directory of a jail of
 # ours) sets the change time of a node when it is next read or written, not when it
@@ -1529,22 +1572,27 @@ stamp() {
     find "$2" -ls > /dev/null 2>&1 || :
     : > "$1"
 }
-# owned <name> <version>: the files the build of a library installed (--static: in
-# the static tree but its LICENSES/ and manifests; --lib: in the shared tree but the
-# static tree, LICENSES/, share/doc/, the manifests of the packages and the mark of a
-# build), "<name> <path>" into $work/owners.txt, and its version into
-# $work/ifver.txt (after its builds; prc, st_s and st_d are those of build_one or
-# build_bundle)
+# owned <name> <version>: the files the build of a library installed in the static tree
+# (--static: but its LICENSES/ and manifests), "<name> <path>" into $work/owners.txt, and
+# its version into $work/ifver.txt (after its builds; prc, st_s and st_d are those of
+# build_one or build_bundle). --lib: its version only; its files are those of the stage
+# after finish_so (lib_own, below)
 owned() {
     if [ "$prc" = 0 ] && [ "$st_s" != - ] && [ -f "$work/stamp-$1" ]; then
         find "$P" \( -path "$P/LICENSES" -o -path "$P/share/azbsd/interface" \) -prune -o \
             -cnewer "$work/stamp-$1" ! -type d -print | sed -e "s#^$A/##" -e "s#^#$1 #" >> "$work/owners.txt"
     fi
-    if [ "$prc" = 0 ] && [ "$st_d" != - ] && [ -f "$work/stamp-so-$1" ]; then
-        find "$A" \( -path "$P" -o -path "$A/LICENSES" -o -path "$A/share/doc" -o -path "$ifa" -o -path "$A/.az-build" \) \
-            -prune -o -cnewer "$work/stamp-so-$1" ! -type d -print | sed -e "s#^$A/##" -e "s#^#$1 #" >> "$work/owners.txt"
-    fi
     echo "$1 ${2:-?}" >> "$work/ifver.txt"
+}
+# lib_own <name>: the files of the library of --lib, those of the stage (paths relative to S)
+# but its licences (share/licenses/) and what this script writes there itself
+# (share/azbsd/: its manifest and VERSIONS), "<name> <path>" into $work/owners.txt after the
+# files of the libraries it needs (their manifests, owners-seed.txt)
+lib_own() {
+    cp "$work/owners-seed.txt" "$work/owners.txt" || return 1
+    [ -d "$R" ] || return 0
+    (cd "$R" && find . ! -type d) | sed 's#^\./##' | grep -v -e '^share/licenses/' -e '^share/azbsd/' |
+        LC_ALL=C sort | sed "s#^#$1 #" >> "$work/owners.txt"
 }
 # fn_text <file> <function>...: the lines of those shell functions of a file, without
 # their comment lines
@@ -1562,10 +1610,10 @@ fn_text() {
         }
         inf { if ($0 !~ /^[ \t]*#/) print; if ($0 ~ /^\}/) inf = 0 }' "$_ff"
 }
-# if_entry <owner> <path>: the manifest line of a file of AZBSD_PREFIX (a shared library
-# with its NEEDED into $il/needs)
+# if_entry <owner> <path>: the manifest line of a file (ipath; a shared library with its
+# NEEDED into $il/needs)
 if_entry() {
-    _f="$A/$2"
+    _f="$(ipath "$1" "$2")"
     if [ -L "$_f" ]; then
         echo "$1 link $2 $(readlink "$_f")"
         return 0
@@ -1605,14 +1653,17 @@ interfaces() {
     if [ "$ifo" != "$ifa" ]; then rm -rf "$ifo"; fi
     mkdir -p "$ifo" || { echo "azbsd-build: cannot make $ifo" >&2; return 1; }
     : > "$il/needs"
-    # the owner of each path now (the last library that wrote it)
-    awk '{ p = $2
-           if (p ~ /^libdata\/pkgconfig\//) sub(/^libdata/, "lib", p)
-           else if (p ~ /^static\/libdata\/pkgconfig\//) sub(/^static\/libdata/, "static/lib", p)
+    # the owner of each path now (the last library that wrote it); --static, the .pc files
+    # by their paths after finish, which moves them into lib/pkgconfig (--lib: libdata/pkgconfig,
+    # as the packages have them, finish_so)
+    awk -v m="$mode" '{ p = $2
+           if (m == "static" && p ~ /^libdata\/pkgconfig\//) sub(/^libdata/, "lib", p)
+           else if (m == "static" && p ~ /^static\/libdata\/pkgconfig\//) sub(/^static\/libdata/, "static/lib", p)
            o[p] = $1 }
          END { for (p in o) { print p, o[p]; if (!((p ".orig") in o)) print p ".orig", o[p] } }' "$work/owners.txt" |
         while read -r p o; do
-            if [ -e "$A/$p" ] || [ -L "$A/$p" ]; then echo "$p $o"; fi
+            _ip="$(ipath "$o" "$p")"
+            if [ -e "$_ip" ] || [ -L "$_ip" ]; then echo "$p $o"; fi
         done | LC_ALL=C sort -u > "$il/own"
     while read -r p o; do if_entry "$o" "$p"; done < "$il/own" > "$il/entries"
     # what each library needs: by the NEEDED of its shared libraries, its .pc files
@@ -1623,13 +1674,14 @@ interfaces() {
     awk 'NR == FNR { if ($2 != "-") son[$2] = $1; next }
          { for (i = 3; i <= NF; i++) if (($i in son) && son[$i] != $1) print $1, son[$i] }' "$il/needs" "$il/needs" > "$il/req"
     awk '$1 ~ /\.pc$/ || $1 ~ /^(static\/)?include\// { print }' "$il/own" |
-        awk -v A="$A" 'NR == FNR { own[$1] = $2
+        awk -v A="$A" -v R="$R" -v S="$S" -v lib="$lib" -v m="$mode" 'NR == FNR { own[$1] = $2
                 if ($1 ~ /^(static\/)?include\/.*\/.*\//) { n = split($1, w, "/"); k = (w[1] == "static" ? "s" : "i") "|" w[n - 1] "/" w[n]; if (!(k in own2)) own2[k] = $1 }
                 next }
             {
-                p = $1; o = $2; f = A "/" p; d = p; sub(/\/[^\/]*$/, "", d)
+                p = $1; o = $2; f = (m == "lib" ? (o == lib ? R : S) : A) "/" p; d = p; sub(/\/[^\/]*$/, "", d)
                 if (p ~ /\.pc$/) {
-                    ld = d; sub(/\/pkgconfig$/, "", ld)
+                    # the libraries of a .pc of libdata/pkgconfig are in lib/
+                    ld = d; sub(/\/pkgconfig$/, "", ld); sub(/libdata$/, "lib", ld)
                     while ((getline l < f) > 0) {
                         if (l ~ /^Requires(\.private)?:/) {
                             sub(/^[^:]*:/, "", l); n = split(l, t, /[ ,\t]+/)
@@ -1700,12 +1752,13 @@ interfaces() {
 }
 
 # manifest: VERSIONS of the libraries built (the table of built.txt), of the static
-# tree into AZBSD_PREFIX/share/doc/azbsd/VERSIONS (its first line as before: the
-# fork reads it), of the library of --lib into share/doc/azbsd-<name>/VERSIONS of
-# the stage (the same lines of the table: mc-build.sh reads that of its libraries)
+# tree into share/doc/azbsd/VERSIONS of the directory above it (its first line as before:
+# the fork reads it), of the library of --lib into share/azbsd/versions/<name>.txt of the
+# stage (the same lines of the table: mc-build.sh reads those of its libraries; not under
+# share/doc, which azbsd-no-docs of Mk/bsd.overlay.mk takes out of every package)
 manifest() {
     if [ "$mode" = lib ]; then
-        vf="$stage$A/share/doc/azbsd-$lib/VERSIONS"
+        vf="$R/share/azbsd/versions/$lib.txt"
         case " $gcc_so " in
             *" $lib "*) cc_note="GCC of the packages (lib-bench.sh: at least 2% faster with it)" ;;
             *) case " $cc_base " in
@@ -1718,7 +1771,7 @@ manifest() {
     fi
     {
         if [ "$mode" = lib ]; then
-            echo "azbsd-$lib for FreeBSD $major (amd64, $cputype), built $(date '+%Y-%m-%d %H:%M %Z') on $(uname -sr)"
+            echo "$lib of azbsd (${AZBSD_LIB_PKGBASE:-$lib}) for FreeBSD $major (amd64, $cputype), built $(date '+%Y-%m-%d %H:%M %Z') on $(uname -sr)"
             echo "freebsd-ports $ports_commit; the shared library in $S; CFLAGS: $CFLAGS"
         else
             echo "azbsd libraries for FreeBSD $major (amd64, $cputype), built $(date '+%Y-%m-%d %H:%M %Z') on $(uname -sr)"
@@ -1755,9 +1808,9 @@ manifest() {
         done < "$res/built.txt"
         echo
         if [ "$mode" = lib ]; then
-            echo "The shared library of $lib in $S (lib/, include/, lib/pkgconfig/ and the *-config scripts),"
+            echo "The shared library of $lib in $S (lib/, include/, libdata/pkgconfig/ and the *-config scripts),"
             echo "for the packages: built from the patched source of its port with the options of its static"
-            echo "build, with the run path $S/lib, against the packages of the libraries it needs"
+            echo "build, without a run path (the hints of ldconfig), against the packages of the libraries it needs"
             echo "($(needs_closure "$lib" | sed 's/^$/none/'))$(ports_note "$lib"); with $cc_note; SONAME,"
             echo "DT_NEEDED, run path and compiler of each:"
             sed 's/^/    /' "$res/shared.txt" 2>/dev/null
@@ -1770,7 +1823,7 @@ manifest() {
             echo "include/openssl, lib/libssl.so and lib/libcrypto.so links to it: PHP built against the tree links"
             echo "$(for l in libssl libcrypto; do printf '%s ' "$(readlink "$P/lib/$l.so" 2>/dev/null | sed 's#.*/##')"; done)of the package openssl."
             echo
-            echo "The shared libraries of $S: the packages$(for l in $(libs_of_kind shared); do printf ' azbsd-%s' "$l"; done) (the ports azbsd/<name>, each with share/doc/azbsd-<name>/VERSIONS) and fontconfig (x11-fonts/fontconfig, in /usr/local)."
+            echo "The shared libraries of $S: the packages of the ports of their origins ($(for l in $(libs_of_kind shared); do printf ' %s' "$(port_of "$l")"; done); each with share/azbsd/versions/<name>.txt) and fontconfig (x11-fonts/fontconfig)."
         fi
     } > "$res/VERSIONS"
     mkdir -p "${vf%/*}"
@@ -1841,7 +1894,7 @@ if [ "$mode" = static ] && [ $# -eq 0 ]; then
             exit 2
         fi
         if [ -n "$(ls -d "$A"/php* "$A"/bin/php* "$A"/etc/php* "$P"/php* "$P"/bin/php* "$P"/etc/php* 2>/dev/null | head -n 1)" ]; then
-            echo "azbsd-build: $A has PHP builds in it; build into an empty directory (AZBSD_PREFIX=...)" >&2
+            echo "azbsd-build: $A has PHP builds in it; build into an empty directory (AZBSD_STATIC=.../static)" >&2
             exit 2
         fi
         if [ ! -f "$A/.az-build" ]; then
@@ -1874,20 +1927,24 @@ else
     c_want="$(conf_lines_of "$lib")"
     f_want="$(lib_files_of "$lib")"
     if [ "${AZBSD_LIB_CONF:-}" != "$c_want" ] || [ "${AZBSD_LIB_FILES:-}" != "$f_want" ]; then
-        echo "azbsd-build: the port azbsd/$lib does not have the lines and files of its library now: make the ports again (azbsd-lib-ports.sh --write <official tree>, next to this script)" >&2
+        echo "azbsd-build: the port $(port_of "$lib") of $lib does not have the lines and files of its library now: make the ports again (azbsd-lib-ports.sh --write <official tree>, next to this script)" >&2
         printf '  AZBSD_LIB_CONF of the port:  %s\n  its lines of the confs:          %s\n' "${AZBSD_LIB_CONF:-(none)}" "${c_want:-(none)}" >&2
         printf '  AZBSD_LIB_FILES of the port: %s\n  its files of %s: %s\n' "${AZBSD_LIB_FILES:-(none)}" "$files" "${f_want:-(none)}" >&2
         exit 2
     fi
-    # never over the library installed (its manifest, its package): nothing of
-    # AZBSD_PREFIX is removed here
-    if [ -f "$ifa/$lib.txt" ] || { command -v pkg > /dev/null 2>&1 && pkg info -e "azbsd-$lib"; }; then
-        echo "azbsd-build: $lib is installed in $A ($ifa/$lib.txt or the package azbsd-$lib): build it where it is not (the chroot or jail of its port)" >&2
+    # never with its own package installed (its manifest): the build would find its
+    # headers and libraries before those of its source. A package of the same name that is
+    # not ours (an official one a build tool needs) is said: nothing of S is written here
+    if [ -f "$ifa/$lib.txt" ]; then
+        echo "azbsd-build: $lib is installed in $S ($ifa/$lib.txt, its package): build it where it is not (the chroot or jail of its port)" >&2
         exit 2
     fi
-    rm -rf "$stage$A" "$ifd" && mkdir -p "$stage$A" || { echo "azbsd-build: cannot make the stage $stage$A" >&2; exit 2; }
+    if [ -n "${AZBSD_LIB_PKGBASE:-}" ] && command -v pkg > /dev/null 2>&1 && pkg info -e "$AZBSD_LIB_PKGBASE"; then
+        say "$lib: the package $(pkg query '%n-%v (%o)' "$AZBSD_LIB_PKGBASE" 2> /dev/null) is installed (a dependency of a build tool): the build installs into the stage only"
+    fi
+    rm -rf "${stage:?}" && mkdir -p "$R" || { echo "azbsd-build: cannot make the stage $R" >&2; exit 2; }
     rm -f "$res"/*.tail "$res/bins-bad.txt" "$res/pic.txt" "$res/links.txt"
-    : > "$res/summary.txt"; : > "$res/built.txt"
+    : > "$res/summary.txt"; : > "$res/built.txt"; : > "$res/shared-bad.txt"
     printf 'flags:    %s\ncpu:      %s\n' "$CFLAGS" "${cpu_model:-?}" >> "$res/summary.txt"
     # the files and versions of the libraries of the installed packages (those it
     # needs) from their manifests: the owners of what its build finds there
@@ -1895,15 +1952,15 @@ else
     for m in "$ifa"/*.txt; do
         [ -f "$m" ] || continue
         mp="$(awk '$1 == "prefix" { print $2; exit }' "$m")"
-        if [ -n "$mp" ] && [ "$mp" != "$A" ]; then
-            echo "azbsd-build: ${m##*/}: a library in $mp (its prefix line), not among the owners of $A"
+        if [ -n "$mp" ] && [ "$mp" != "$S" ]; then
+            echo "azbsd-build: ${m##*/}: a library in $mp (its prefix line), not among the owners of $S"
             continue
         fi
         awk -v v="$work/ifver.txt" '$1 == "library" { n = $2 } $1 == "version" { print n, $2 >> v }
             n != "common" && ($1 == "file" || $1 == "link" || $1 == "soname" || $1 == "archive") { print n, $2 }' "$m" >> "$work/owners-seed.txt"
     done
     cp "$work/owners-seed.txt" "$work/owners.txt"
-    say "$lib: needs $(needs_closure "$lib" | sed 's/^$/none/'); the libraries installed in $A: $(ls "$ifa" 2> /dev/null | sed -n 's/\.txt$//p' | tr '\n' ' ')"
+    say "$lib: needs $(needs_closure "$lib" | sed 's/^$/none/'); the libraries of azbsd installed in $S: $(ls "$ifa" 2> /dev/null | sed -n 's/\.txt$//p' | tr '\n' ' ')"
     set -- "$lib"
 fi
 # This CPU has to run code of the level (configure tests, the data tools of ICU):
@@ -1932,7 +1989,6 @@ if [ "$mode" = static ]; then
     # the OpenSSL of security/openssl in the static tree (ssl_static)
     ssl_static || { printf '%-14s FAIL  %s\n' openssl "no OpenSSL of $O for the static tree (security/openssl)" >> "$res/summary.txt"; report; exit 1; }
 else
-    mkdir -p "$S"
     # what the shared build takes of the ports of this tree (security/openssl,
     # archivers/zstd), alone (ports_so)
     # shellcheck disable=SC2046
@@ -1956,14 +2012,17 @@ fi
 # devel/llvm<N> (AZBSD_CC) and GCC of lang/gcc<N> (gcc_so) are build dependencies of the
 # port only, and what a server builds against the trees (the PHP of azsupport-ports.sh of
 # azsupport/php-src, the modules of apxs) takes the compiler they name; before the checks
-# of finish and finish_so, which fail a path of /usr/local outside the shared tree in a
-# *-config script. --static: the static tree; --lib: the files the build of the library
-# wrote (owners.txt), not those of the packages of its needs.
+# of finish and finish_so. --static: the static tree; --lib: the files of its stage but its
+# licences, not those of the packages of its needs.
 ccr=0
 if [ "$mode" = static ]; then
     sh "$tools/../Mk/azbsd-cc-names.sh" "$P" > "$res/cc-names.txt" 2>&1 || ccr=$?
 else
-    awk -v n="$lib" -v a="$A" '$1 == n { print a "/" $2 }' "$work/owners.txt" | LC_ALL=C sort -u > "$work/cc-names-files"
+    if [ -d "$R" ]; then
+        find "$R" -path "$R/share/licenses" -prune -o ! -type d -print | LC_ALL=C sort > "$work/cc-names-files"
+    else
+        : > "$work/cc-names-files"
+    fi
     if [ -s "$work/cc-names-files" ]; then
         xargs sh "$tools/../Mk/azbsd-cc-names.sh" < "$work/cc-names-files" > "$res/cc-names.txt" 2>&1 || ccr=$?
     else
@@ -2001,19 +2060,14 @@ if [ "$mode" = static ]; then
     fi
 else
     finish_so "$lib"
-    # a file of another library (its manifest) or of a package (pkg) that the build
-    # wrote again: its port is not to change them
-    {
-        awk '{ print "the-library-" $1, $2 }' "$work/owners-seed.txt"
-        if command -v pkg > /dev/null 2>&1; then
-            pkg query -a '%n %Fp' 2> /dev/null | awk -v a="$A/" 'index($2, a) == 1 { print "the-package-" $1, substr($2, length(a) + 1) }'
-        fi
-    } > "$work/others.txt"
-    awk -v n="$lib" 'function key(p) { sub(/^libdata\/pkgconfig\//, "lib/pkgconfig/", p); return p }
-        FILENAME == ARGV[1] { k = key($2); if (!(k in o)) o[k] = $1; next }
-        $1 == n && (key($2) in o) { w = o[key($2)]; sub(/^the-library-/, "the library ", w); sub(/^the-package-/, "the package ", w)
-            print key($2) ": a file of " w ", written again by the build of " n }' "$work/others.txt" "$work/owners.txt" |
-        LC_ALL=C sort -u >> "$res/shared-bad.txt"
+    # its files (those of the stage) after those of the libraries it needs
+    lib_own "$lib" || echo "$lib: no list of the files of its stage" >> "$res/shared-bad.txt"
+    nst="$(awk -v n="$lib" '$1 == n' "$work/owners.txt" | grep -c .)"
+    # a file of another library of azbsd (the manifest of its package): the two packages
+    # would have it both
+    awk -v n="$lib" 'FILENAME == ARGV[1] { if (!($2 in o)) o[$2] = $1; next }
+        $1 == n && ($2 in o) { print $2 ": a file of the library " o[$2] " (its package) too, in the stage of " n }' \
+        "$work/owners-seed.txt" "$work/owners.txt" | LC_ALL=C sort -u >> "$res/shared-bad.txt"
     # the interface of the library (see interfaces)
     if ! interfaces "$ifd" "$lib"; then
         printf '%-14s FAIL  %s\n' interfaces "no manifest of $lib in $ifd" >> "$res/summary.txt"
@@ -2031,21 +2085,10 @@ else
         echo "$lib: no shared library in its manifest ($ifd/$lib.txt)" >> "$res/shared-bad.txt"
         printf '%-14s FAIL  %s\n' interfaces "no shared library of $lib in its manifest (shared-bad.txt)" >> "$res/summary.txt"
     fi
-    # into the stage: the files it installed and its manifest (its LICENSES/ are there;
-    # its VERSIONS below)
-    awk -v n="$lib" '$2 == n { print $1 }' "$work/if/own" > "$work/stage-list" 2> /dev/null
-    nst="$(wc -l < "$work/stage-list" | tr -d ' ')"
-    if [ "$nst" -gt 0 ]; then
-        (cd "$A" && tar -cf - -T "$work/stage-list") | (cd "$stage$A" && tar -xpf -) ||
-            echo "$lib: its files not copied into the stage $stage$A" >> "$res/shared-bad.txt"
-    fi
-    if [ -s "$ifd/$lib.txt" ]; then
-        mkdir -p "$stage$ifa" && cp "$ifd/$lib.txt" "$stage$ifa/$lib.txt" ||
-            echo "$lib: its manifest not copied into the stage $stage$ifa" >> "$res/shared-bad.txt"
-    fi
+    # its manifest is in the stage (ifd), its licences too; its VERSIONS below
 fi
 if [ -s "$res/shared-bad.txt" ]; then
-    if [ "$mode" = lib ]; then bad="shared tree"; else bad="static tree"; fi
+    if [ "$mode" = lib ]; then bad="shared library"; else bad="static tree"; fi
     printf '%-14s FAIL  %s\n' "$bad" "$(wc -l < "$res/shared-bad.txt" | tr -d ' ') findings (shared-bad.txt): $(head -n 3 "$res/shared-bad.txt" | tr '\n' ' ')" >> "$res/summary.txt"
     rc=1
 fi

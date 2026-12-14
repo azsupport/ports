@@ -9,17 +9,18 @@
 # of devel/pcre2, lz4 (the compression provider provider_lz4) of archivers/liblz4, zstd (that
 # of the client library) of archivers/zstd (aZ, 12.12.2026 20:04 and 23:10) and the
 # OpenSSL of security/openssl (USES=ssl, DEFAULT_VERSIONS ssl=openssl; aZ, 12.12.2026: ports
-# of their own, everything of ours that needs SSL on it), fmt of azbsd
-# (header-only); of the base system: zlib (MariaDB would take its own
+# of their own, everything of ours that needs SSL on it), fmt of azbsd (devel/libfmt of
+# this tree, header-only); of the base system: zlib (MariaDB would take its own
 # copy: WITH_ZLIB=system), libedit (the line editing of the client: not the GNU readline of
-# azbsd/readline, which bash, psql and the tools of BIND take since 12.12.2026, aZ 23:54:
+# azbsd (devel/readline of this tree), which bash, psql and the tools of BIND take since
+# 12.12.2026, aZ 23:54:
 # MariaDB is GPLv2 only and GNU readline 6 and later GPLv3, so cmake/readline.cmake of
 # MariaDB takes such a readline only when the build is marked not for distribution
 # (NOT_FOR_DISTRIBUTION), and a package built so may not be published), ncurses,
 # libwrap, PAM, bzip2 and lzma (their providers). The official one takes libfmt,
 # liblz4, pcre2, zstd, libedit, libiconv and readline (the client) of the ports. Their
 # headers alone in a directory of the work (pre-configure: no other header of
-# /usr/local or of azbsd is seen), pkg-config only that and the base system. The
+# /usr/local is seen), pkg-config only that and the base system. The
 # socket /tmp/mysql.sock (MARIADB_SOCKET) compiled into the server and the client
 # library and in the sample configurations (aZ: /tmp is a memory disk on his
 # servers, tmpmfs), instead of /var/run/mysql/mysql.sock of the official one; the
@@ -74,16 +75,15 @@ LICENSE_FILE=	${WRKSRC}/COPYING
 
 #EXPIRATION_DATE=	2028-02-01
 
-# fmt of azbsd (its headers: azbsd/fmt), to build; PCRE2 of devel/pcre2, lz4 of
-# archivers/liblz4, zstd of archivers/zstd
-BUILD_DEPENDS+=	${AZBSD_PREFIX}/lib/libfmt.so:azbsd/fmt
+# fmt of azbsd (its headers: devel/libfmt of this tree), to build; PCRE2 of devel/pcre2,
+# lz4 of archivers/liblz4, zstd of archivers/zstd
+BUILD_DEPENDS+=	${LOCALBASE}/lib/libfmt.so:devel/libfmt
 LIB_DEPENDS+=	liblz4.so:archivers/liblz4 \
 		libpcre2-8.so:devel/pcre2 \
 		libzstd.so:archivers/zstd
 
-# the run path of the libraries of azbsd (cmake takes LDFLAGS for every link); no
-# -L/usr/local/lib of the official port: cmake/os/FreeBSD.cmake of MariaDB has it
-LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
+# no -L/usr/local/lib of the official port: cmake/os/FreeBSD.cmake of MariaDB has it; no
+# run path (until 14.12.2026 that of the libraries of azbsd, /usr/local/azbsd/lib)
 # PIE (26.11.2026, readelf: 24 programs of the server, 15 of the client EXEC):
 # Mk/Features/pie.mk gives a cmake port -DCMAKE_POSITION_INDEPENDENT_CODE alone, and
 # CMake links a program with -pie only after check_pie_supported() under the policy
@@ -315,13 +315,13 @@ post-patch:
 		${WRKSRC}/cmake/os/DragonFly.cmake
 .endif
 
-# the headers of azbsd and of devel/pcre2 MariaDB takes, alone in a directory of the
+# the headers of fmt, lz4, zstd and devel/pcre2 MariaDB takes, alone in a directory of the
 # work (LIBFMT_INCLUDE_DIR, LZ4_INCLUDE_DIRS, ZSTD_INCLUDE_DIRS above), PCRE2 with
 # its libraries and a .pc of its own there (cmake/pcre.cmake takes the include
 # directory pkg-config gives; MariaDB links -lpcre2-8 with -L/usr/local/lib)
 pre-configure:
 	@${MKDIR} ${WRKDIR}/azbsd/include ${WRKDIR}/azbsd/lib ${WRKDIR}/azbsd/pkgconfig
-	@${LN} -sf ${AZBSD_PREFIX}/include/fmt ${LOCALBASE}/include/lz4.h \
+	@${LN} -sf ${LOCALBASE}/include/fmt ${LOCALBASE}/include/lz4.h \
 		${LOCALBASE}/include/zstd.h ${LOCALBASE}/include/zstd_errors.h \
 		${LOCALBASE}/include/pcre2.h ${LOCALBASE}/include/pcre2posix.h \
 		${WRKDIR}/azbsd/include/

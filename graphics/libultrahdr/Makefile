@@ -47,15 +47,13 @@ CMAKE_ON=	BUILD_SHARED_LIBS \
 		UHDR_ENABLE_INSTALL \
 		UHDR_ENABLE_INTRINSICS \
 		UHDR_WRITE_ISO
-# the headers of mozjpeg of azbsd alone (Mk/azbsd-libs.mk), its library in azbsd
-CMAKE_ARGS=	-DUHDR_MAX_DIMENSION=65500 \
-		-DCMAKE_PREFIX_PATH=${WRKDIR}/azbsd-libs \
-		-DCMAKE_LIBRARY_PATH=${AZBSD_PREFIX}/lib
+CMAKE_ARGS=	-DUHDR_MAX_DIMENSION=65500
 
 PLIST_SUB=	PORTVERSION=${PORTVERSION}
 
-AZBSD_LIBS=	mozjpeg:libjpeg.so
-.include "${.CURDIR:H:H}/Mk/azbsd-libs.mk"
+# mozjpeg of azbsd (graphics/mozjpeg, a library port of this tree: its interface in its
+# hash, tools/build.sh)
+LIB_DEPENDS+=	libjpeg.so:graphics/mozjpeg
 
 post-install:
 	@/usr/bin/readelf -d ${STAGEDIR}${PREFIX}/lib/libuhdr.so | ${GREP} -q 'NEEDED.*\[libjpeg\.' || \

@@ -12,16 +12,17 @@
 #   bindtextdomain and gettext (the gettext module of Python reads .mo files
 #   itself); no DTrace either way (CPython only with --with-dtrace);
 # - libffi (_ctypes), expat (pyexpat) and readline (readline) of azbsd, and libintl
-#   (the locale module of libpython) with NLS, with the run path /usr/local/azbsd/lib, instead
-#   of devel/libffi, textproc/expat2, devel/readline and devel/gettext-runtime:
-#   the package takes no package but azbsd and mpdecimal; OpenSSL (_ssl, _hashlib),
-#   ncurses, zlib, bzip2 and liblzma of the base system, as the official one;
-# - the build sees of /usr/local only azbsd (its include directory, libraries and .pc
-#   files) and libmpdec (mpdecimal.h and libmpdec.so alone in a directory of the
-#   work), not ${LOCALBASE}/include and ${LOCALBASE}/lib of USES=readline and NLS:
-#   no other package of the build machine gets into a module;
-# - after the install: libpython and the modules link the libraries of azbsd by their
-#   run path, _decimal libmpdec, _ssl and _hashlib the OpenSSL of security/openssl of this tree;
+#   (the locale module of libpython) with NLS: devel/libffi, textproc/expat2,
+#   devel/readline and devel/gettext-runtime, the library ports of this tree under the
+#   official names of their packages (until 14.12.2026 the packages azbsd-<name> with the
+#   run path /usr/local/azbsd/lib): the package takes no package but those of this tree
+#   and mpdecimal; OpenSSL (_ssl, _hashlib) of security/openssl of this tree, ncurses,
+#   zlib, bzip2 and liblzma of the base system, as the official one;
+# - the build sees /usr/local (the dependencies of the build in its chroot) and libmpdec
+#   (mpdecimal.h and libmpdec.so alone in a directory of the work);
+# - after the install: libpython and the modules link the libraries of azbsd by the hints
+#   of ldconfig (no run path), _decimal libmpdec, _ssl and _hashlib the OpenSSL of
+#   security/openssl of this tree;
 # - the C compiled by clang 23 of devel/llvm23 (Mk/bsd.overlay.mk: the compiler of the
 #   ports GCC does not build; a build dependency only), with ThinLTO (LTO: configure
 #   takes the flags of LTO for a compiler with clang or gcc in its name), aZ 27.11.2026
@@ -41,7 +42,7 @@
 # As in the official port: no _gdbm, _tkinter and _sqlite3 (aZ: gdbm and tkinter
 # not needed; py312-sqlite3 is our databases/py-sqlite3, on the SQLite of azbsd). The
 # flags of the build go into sysconfig as there: an extension built with this
-# Python (pip) links with the -L and the run path of azbsd too.
+# Python (pip) links with the -L of /usr/local too.
 # The version is that of the official port: Mk/Uses/python.mk reads its
 # Makefile.version after the one here, which (with distinfo and pkg-plist) is of
 # that version; the port says IGNORE when the official tree is at another one.
@@ -95,11 +96,11 @@ WWW=		https://www.python.org/ \
 
 LICENSE=	PSFL
 
-# the libraries of azbsd, to build and to run (no ldconfig hints for /usr/local/azbsd/lib:
-# by a file); libintl with NLS
-AZBSD_PYTHON_LIBS=	expat:libexpat.so libffi:libffi.so readline:libreadline.so
-BUILD_DEPENDS=	${AZBSD_PYTHON_LIBS:@l@${AZBSD_PREFIX}/lib/${l:C/^[^:]*://}:azbsd/${l:C/:.*//}@}
-RUN_DEPENDS=	${AZBSD_PYTHON_LIBS:@l@${AZBSD_PREFIX}/lib/${l:C/^[^:]*://}:azbsd/${l:C/:.*//}@}
+# the libraries of azbsd (their library ports: their interfaces in its hash,
+# tools/build.sh); libintl with NLS
+LIB_DEPENDS=	libexpat.so:textproc/expat2 \
+		libffi.so:devel/libffi \
+		libreadline.so:devel/readline
 
 USES=		compiler:c11 cpe ncurses pathfix pkgconfig \
 		python:${PYTHON_DISTVERSION:R},env shebangfix ssl tar:xz
@@ -124,16 +125,16 @@ CONFIGURE_ENV+=		ac_cv_prog_cc_g=no
 # llvm-ar in the PATH (llvm_path), where the base system has that of LLVM 19
 # (/usr/bin/llvm-ar), which does not read the bitcode of LLVM 23
 CONFIGURE_ENV+=		LLVM_AR=${LOCALBASE}/bin/llvm-ar${AZBSD_CLANG}
-# azbsd and the base system: the include directory and the libraries of azbsd (expat.h
-# and -lexpat of --with-system-expat, libintl), with their run path; pkg-config
-# (libffi, readline) sees the .pc files of azbsd and of the base system only; the OpenSSL
-# of security/openssl of this tree (USES=ssl, DEFAULT_VERSIONS ssl=openssl: aZ, 12.12.2026
+# /usr/local and the base system: the include directory and the libraries of /usr/local
+# (expat.h and -lexpat of --with-system-expat, libintl), no run path; pkg-config (libffi,
+# readline) sees the .pc files of /usr/local and of the base system; the OpenSSL of
+# security/openssl of this tree (USES=ssl, DEFAULT_VERSIONS ssl=openssl: aZ, 12.12.2026
 # 18:32) by its directory: --with-openssl (AX_CHECK_OPENSSL of configure takes that one and no
 # pkg-config, which would give the openssl.pc of the base system)
-CONFIGURE_ENV+=		PKG_CONFIG_LIBDIR=${AZBSD_PREFIX}/lib/pkgconfig:/usr/libdata/pkgconfig
+CONFIGURE_ENV+=		PKG_CONFIG_LIBDIR=${LOCALBASE}/libdata/pkgconfig:/usr/libdata/pkgconfig
 CONFIGURE_ARGS+=	--with-openssl=${OPENSSLBASE}
-CPPFLAGS+=		-I${AZBSD_PREFIX}/include
-LDFLAGS+=		-L${AZBSD_PREFIX}/lib -Wl,-rpath,${AZBSD_PREFIX}/lib
+CPPFLAGS+=		-I${LOCALBASE}/include
+LDFLAGS+=		-L${LOCALBASE}/lib
 
 INSTALL_TARGET=		altinstall					# Don't want cloberring of unprefixed files
 
@@ -183,9 +184,9 @@ LTO_CONFIGURE_ON=	--with-lto
 # Use CPPFLAGS over CFLAGS due to -I ordering, causing elementtree and pyexpat
 # to break in Python 2.7, or preprocessor complaints in Python >= 3.3
 # Upstream Issue: https://bugs.python.org/issue6299
-# libintl of azbsd (its include directory and -L: CPPFLAGS and LDFLAGS above)
-NLS_BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libintl.so:azbsd/gettext
-NLS_RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libintl.so:azbsd/gettext
+# libintl of azbsd (devel/gettext-runtime; its include directory and -L: CPPFLAGS and
+# LDFLAGS above)
+NLS_LIB_DEPENDS=	libintl.so:devel/gettext-runtime
 NLS_LIBS=		-lintl
 NLS_CONFIGURE_ENV_OFF=	ac_cv_lib_intl_textdomain=no ac_cv_header_libintl_h=no
 
@@ -289,20 +290,19 @@ post-install:
 		${STRIP_CMD} $$i; done								# Strip shared extensions
 	${INSTALL_DATA} ${WRKSRC}/Tools/gdb/libpython.py \
 		${STAGEDIR}${PREFIX}/lib/libpython${PYTHON_VER}${ABIFLAGS}.so.1.0-gdb.py
-# the libraries of azbsd by the run path of libpython and of the modules, libmpdec of
-# math/mpdecimal, the OpenSSL of security/openssl of this tree
-	@${READELF} -d ${STAGEDIR}${PREFIX}/lib/libpython${PYTHON_VER}${ABIFLAGS}.so.1.0 | \
-		${GREP} -E -q '(RUNPATH|RPATH).*${AZBSD_PREFIX}/lib' || \
-		{ ${ECHO_MSG} "libpython${PYTHON_VER}${ABIFLAGS}.so.1.0 has no run path ${AZBSD_PREFIX}/lib"; ${FALSE}; }
+# the libraries of azbsd of libpython and of the modules by the hints of ldconfig (no run
+# path but ${LOCALBASE}/lib), libmpdec of math/mpdecimal, the OpenSSL of security/openssl
+# of this tree
+	@rp="$$(${READELF} -d ${STAGEDIR}${PREFIX}/lib/libpython${PYTHON_VER}${ABIFLAGS}.so.1.0 | ${SED} -n 's/.*[Ll]ibrary r[a-z]*path: \[\(.*\)\].*/\1/p')"; \
+	case "$$rp" in "" | "${LOCALBASE}/lib") ;; *) ${ECHO_MSG} "libpython${PYTHON_VER}${ABIFLAGS}.so.1.0: the run path $$rp (none but ${LOCALBASE}/lib)"; ${FALSE} ;; esac
 .for m l in _ctypes libffi pyexpat libexpat readline libreadline _ssl libssl _hashlib libcrypto
 	@f="$$(${LS} ${STAGEDIR}${PREFIX}/lib/python${PYTHON_VER}/lib-dynload/${m}.cpython-*.so)" && \
 		${READELF} -d "$$f" | ${GREP} -q 'Shared library: \[${l}\.so' || \
 		{ ${ECHO_MSG} "lib-dynload/${m}: does not link ${l}"; ${FALSE}; }
 .endfor
 .for m in _ctypes pyexpat readline
-	@${READELF} -d ${STAGEDIR}${PREFIX}/lib/python${PYTHON_VER}/lib-dynload/${m}.cpython-*.so | \
-		${GREP} -E -q '(RUNPATH|RPATH).*${AZBSD_PREFIX}/lib' || \
-		{ ${ECHO_MSG} "lib-dynload/${m}: no run path ${AZBSD_PREFIX}/lib"; ${FALSE}; }
+	@rp="$$(${READELF} -d ${STAGEDIR}${PREFIX}/lib/python${PYTHON_VER}/lib-dynload/${m}.cpython-*.so | ${SED} -n 's/.*[Ll]ibrary r[a-z]*path: \[\(.*\)\].*/\1/p')"; \
+	case "$$rp" in "" | "${LOCALBASE}/lib") ;; *) ${ECHO_MSG} "lib-dynload/${m}: the run path $$rp (none but ${LOCALBASE}/lib)"; ${FALSE} ;; esac
 .endfor
 
 post-install-LIBMPDEC-on:

@@ -50,13 +50,11 @@ MESON_ARGS=	-Dcairo=enabled \
 		-Dsysprof=disabled \
 		-Dxft=disabled
 
-# gettext: the libintl.h of azbsd for glib/gi18n-lib.h; png: the .pc Cairo requires
-# (Mk/azbsd-libs.mk)
-AZBSD_LIBS=	fontconfig:libfontconfig.so \
-		freetype2:libfreetype.so \
-		gettext:libintl.so \
-		png:libpng16.so
-.include "${.CURDIR:H:H}/Mk/azbsd-libs.mk"
+# the libraries of azbsd it links (their interfaces in its hash, tools/build.sh); png: the
+# .pc Cairo requires
+LIB_DEPENDS+=	libfontconfig.so:x11-fonts/fontconfig \
+		libfreetype.so:print/freetype2 \
+		libpng16.so:graphics/png
 
 # without its utilities and tools (sharp-libvips)
 post-patch:
@@ -76,12 +74,12 @@ post-install:
 
 .include <bsd.port.mk>
 
-# No devel/gettext-runtime (aZ, 26.11.2026 13:09: «Делаем его самодостаточным — лишние
-# зависимости убираем, нужные собираем у нас.»): USE_GNOME=glib20 adds
+# No devel/gettext-runtime among its dependencies (aZ, 26.11.2026 13:09: «Делаем его
+# самодостаточным — лишние зависимости убираем, нужные собираем у нас.»; a library port
+# of this tree since 14.12.2026, which devel/glib20 needs to run): USE_GNOME=glib20 adds
 # libintl.so:devel/gettext-runtime to LIB_DEPENDS with GLib (glib20_LIB_DEPENDS of
 # Mk/Uses/gnome.mk, which bsd.port.mk reads with the USES of the port), and Pango links
-# no libintl (the -lintl of glib-2.0.pc: libintl.so of azbsd by the -L of
-# Mk/azbsd-libs.mk, dropped by --as-needed; its libintl.h is that of azbsd,
-# above). The targets of bsd.port.mk read LIB_DEPENDS when they run, so it goes out
-# here, after them.
+# no libintl (the -lintl of glib-2.0.pc: the libintl.so GLib brings, dropped by
+# --as-needed; its libintl.h is that of the package GLib brings). The targets of
+# bsd.port.mk read LIB_DEPENDS when they run, so it goes out here, after them.
 LIB_DEPENDS:=	${LIB_DEPENDS:Nlibintl.so\:devel/gettext-runtime}

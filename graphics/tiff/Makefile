@@ -46,14 +46,12 @@ CMAKE_OFF=	jbig \
 		tiff-tests \
 		tiff-tools \
 		zstd
-# the headers of mozjpeg and WebP of azbsd alone (Mk/azbsd-libs.mk), their libraries in azbsd
-CMAKE_ARGS=	-DCMath_HAVE_LIBC_POW=1 \
-		-DCMAKE_PREFIX_PATH=${WRKDIR}/azbsd-libs \
-		-DCMAKE_LIBRARY_PATH=${AZBSD_PREFIX}/lib
+CMAKE_ARGS=	-DCMath_HAVE_LIBC_POW=1
 
-AZBSD_LIBS=	mozjpeg:libjpeg.so \
-		webp:libwebp.so
-.include "${.CURDIR:H:H}/Mk/azbsd-libs.mk"
+# mozjpeg and WebP of azbsd (their library ports: their interfaces in its hash,
+# tools/build.sh)
+LIB_DEPENDS+=	libjpeg.so:graphics/mozjpeg \
+		libwebp.so:graphics/webp
 
 # the codecs CMake found, not ones it left out without a word: JPEG and WebP of azbsd, zlib
 post-install:
@@ -61,7 +59,7 @@ post-install:
 	for l in libjpeg libwebp libz; do \
 		echo "$$n" | ${GREP} -q "\[$$l\." || { ${ECHO_MSG} "libtiff: no $$l ($$n)"; exit 1; }; \
 	done
-	@/usr/bin/readelf -d ${STAGEDIR}${PREFIX}/lib/libtiff.so.6 | ${GREP} -Eq '(RPATH|RUNPATH).*${AZBSD_PREFIX}/lib' || \
-		{ ${ECHO_MSG} "libtiff: no run path ${AZBSD_PREFIX}/lib"; exit 1; }
+	@rp="$$(/usr/bin/readelf -d ${STAGEDIR}${PREFIX}/lib/libtiff.so.6 | ${SED} -n 's/.*[Ll]ibrary r[a-z]*path: \[\(.*\)\].*/\1/p')"; \
+	case "$$rp" in "" | "${LOCALBASE}/lib") ;; *) ${ECHO_MSG} "libtiff: the run path $$rp (none but ${LOCALBASE}/lib)"; exit 1 ;; esac
 
 .include <bsd.port.mk>

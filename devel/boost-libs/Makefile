@@ -6,8 +6,9 @@
 # Boost.Filesystem, textproc/manticore); the archives of the official package are not PIC, and -pie
 # did not link those. The ports of this tree that need it: these two, to build only (the archives
 # linked in, their symbols not exported); databases/mariadb1011-server with OQGRAPH, which is off.
-# Options: ICU off (Boost.Locale and Boost.Regex on ICU take the official devel/icu, which the
-# repository has not; ICONV of the base system), the others the official defaults (ZSTD of
+# Options: ICU off (Boost.Locale and Boost.Regex on ICU: no port here uses them; devel/icu is the
+# library port of ICU of this tree since 14.12.2026, until then the official one, which the
+# repository had not; ICONV of the base system), the others the official defaults (ZSTD of
 # archivers/zstd of this tree, SFE). The official Makefile includes boost-all/common.mk and
 # compiled.mk by ${.CURDIR:H}: devel/boost-all of this tree has the two, which include those of
 # the official tree.

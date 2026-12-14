@@ -1,13 +1,13 @@
 # multimedia/ffmpeg: the FFmpeg of azsupport/ports in the place of the official
-# multimedia/ffmpeg (the design: the head of azbsd/azbsd/Makefile), the package ffmpeg
+# multimedia/ffmpeg (azbsd/azbsd/Makefile.common), the package ffmpeg
 # of tools/build-az.sh of azsupport/php-src: bin/ffmpeg and bin/ffprobe with only
 # what the video sites need (files/ffmpeg.conf: why, and the options), its own
 # libraries in them.
 # tools/ffmpeg-build.sh makes the official port of the pinned commit (its
 # distfiles, distinfo and patches; fetched in post-fetch), then applies
 # files/ffmpeg/*.patch and builds it with the configure lines of ffmpeg.conf,
-# against the shared libraries of azbsd (x264, dav1d, SVT-AV1, libwebp, mozjpeg: a port
-# azbsd/<name> each), with the run path /usr/local/azbsd/lib (our ports link each
+# against the shared libraries of azbsd (x264, dav1d, SVT-AV1, libwebp, mozjpeg: their
+# library ports, in /usr/local/lib by the hints of ldconfig; our ports link each
 # other's shared libraries: aZ, 10.11.2026): these at run time too. Built with the AAC encoder libfdk_aac
 # (files/ffmpeg-nonfree.conf, --enable-nonfree; AZBSD_FFMPEG_ENV below), one ffmpeg in the
 # place of a separate nonfree port (aZ, 16.11.2026: the nonfree part goes when he moves
@@ -28,22 +28,17 @@ WWW=		https://ffmpeg.org/ \
 # GPL: --enable-gpl, with libx264 (as build-az.sh)
 LICENSE=	GPLv2+
 
-# the libraries of azbsd it links, to build and to run (by a file: no ldconfig hints for
-# /usr/local/azbsd/lib; their interfaces and those of the libraries they need in its
-# hash, tools/build.sh): x264, dav1d, SVT-AV1, libwebp and mozjpeg (the encoder libjpeg);
-# cmake: fdk-aac of the nonfree build (tools/ffmpeg-build.sh, b_fdkaac)
-BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libx264.so:azbsd/x264 \
-		${AZBSD_PREFIX}/lib/libdav1d.so:azbsd/dav1d \
-		${AZBSD_PREFIX}/lib/libSvtAv1Enc.so:azbsd/svtav1 \
-		${AZBSD_PREFIX}/lib/libwebp.so:azbsd/webp \
-		${AZBSD_PREFIX}/lib/libjpeg.so:azbsd/mozjpeg \
-		cmake:devel/cmake-core \
+# the libraries of azbsd it links, those of the library ports (their interfaces and those
+# of the libraries they need in its hash, tools/build.sh): x264, dav1d, SVT-AV1, libwebp and
+# mozjpeg (the encoder libjpeg); cmake: fdk-aac of the nonfree build (tools/ffmpeg-build.sh,
+# b_fdkaac)
+BUILD_DEPENDS=	cmake:devel/cmake-core \
 		nasm:devel/nasm
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libx264.so:azbsd/x264 \
-		${AZBSD_PREFIX}/lib/libdav1d.so:azbsd/dav1d \
-		${AZBSD_PREFIX}/lib/libSvtAv1Enc.so:azbsd/svtav1 \
-		${AZBSD_PREFIX}/lib/libwebp.so:azbsd/webp \
-		${AZBSD_PREFIX}/lib/libjpeg.so:azbsd/mozjpeg
+LIB_DEPENDS=	libSvtAv1Enc.so:multimedia/svt-av1 \
+		libdav1d.so:multimedia/dav1d \
+		libjpeg.so:graphics/mozjpeg \
+		libwebp.so:graphics/webp \
+		libx264.so:multimedia/libx264
 
 USES=		gmake perl5 pkgconfig
 USE_PERL5=	build

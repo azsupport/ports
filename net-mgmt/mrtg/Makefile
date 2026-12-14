@@ -6,9 +6,10 @@
 # IPV6 (on in the official package by the default of the ports framework,
 # Mk/bsd.options.mk: IO::Socket::INET6 and Socket6 for SNMP over IPv6, which MRTG does
 # not do on aZ's servers; aZ, 20.11.2026: «выключай и удаляй зависимости p5 эти»); but
-# rateup, which draws the graphs, on the libgd and libpng of azbsd (/usr/local/azbsd/lib,
-# our ports link each other's shared libraries: aZ, 10.11.2026), not the packages of
-# graphics/gd and graphics/png; SNMP_Session of net-mgmt/p5-SNMP_Session of this tree
+# rateup, which draws the graphs, on the libgd and libpng of azbsd (graphics/gd and
+# graphics/png, the library ports of this tree under the official names of their packages:
+# our ports link each other's shared libraries, aZ 10.11.2026; until 14.12.2026 the
+# packages azbsd-gd and azbsd-png in /usr/local/azbsd/lib); SNMP_Session of net-mgmt/p5-SNMP_Session of this tree
 # (aZ, 20.11.2026: «давай в наши порты»), not Pod::Parser and Module::CoreList, which
 # the official port takes: the scripts of MRTG use Pod::Usage, which the perl 5.42 of
 # this tree has without Pod::Parser, and Module::CoreList is in its core. With two
@@ -38,18 +39,16 @@ WWW=		https://oss.oetiker.ch/mrtg/ \
 LICENSE=	GPLv2
 
 # libgd.so and libpng.so of azbsd (rateup links -lgd -lpng -lz: its configure)
-BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libgd.so:azbsd/gd
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libgd.so:azbsd/gd \
-		p5-SNMP_Session>=0:net-mgmt/p5-SNMP_Session
+LIB_DEPENDS=	libgd.so:graphics/gd \
+		libpng16.so:graphics/png
+RUN_DEPENDS=	p5-SNMP_Session>=0:net-mgmt/p5-SNMP_Session
 
 USES=		perl5 shebangfix
 
 # the headers and the libraries of gd and png of azbsd alone (links in ${WRKDIR}/azbsd), not
-# the include directory of azbsd with its other headers (iconv.h of GNU libiconv), and
-# their run path
+# the include directory of /usr/local with its other headers (iconv.h of GNU libiconv)
 CONFIGURE_ARGS=	--with-gd-lib=${WRKDIR}/azbsd/lib \
 		--with-gd-inc=${WRKDIR}/azbsd/include
-LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
 
 USERS=		mrtg
 GROUPS=		mrtg
@@ -108,8 +107,8 @@ post-patch:
 
 pre-configure:
 	@${MKDIR} ${WRKDIR}/azbsd/include ${WRKDIR}/azbsd/lib
-	${LN} -sf ${AZBSD_PREFIX}/include/gd*.h ${WRKDIR}/azbsd/include/
-	${LN} -sf ${AZBSD_PREFIX}/lib/libgd.so ${AZBSD_PREFIX}/lib/libpng.so ${WRKDIR}/azbsd/lib/
+	${LN} -sf ${LOCALBASE}/include/gd*.h ${WRKDIR}/azbsd/include/
+	${LN} -sf ${LOCALBASE}/lib/libgd.so ${LOCALBASE}/lib/libpng.so ${WRKDIR}/azbsd/lib/
 
 do-install:
 	@${MKDIR} ${STAGEDIR}${DOCSDIR} \

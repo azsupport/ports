@@ -1,0 +1,8 @@
+slang of azbsd under the name of the official package libslang2: its shared library,
+headers, pkg-config files and *-config scripts in /usr/local, built from the FreeBSD
+port devel/libslang2 (its version, distfiles and patches at the commit of deps.conf, or the
+release of its take line) with the options of the static one,
+no run path, for the packages of azsupport/ports in the place of the
+official package; its licences in share/licenses/libslang2 and its manifest
+share/azbsd/interface/slang.txt (the interface the ports that link it take into their
+hash).

@@ -1,9 +1,9 @@
 # www/mod_maxminddb: the mod_maxminddb of azsupport/ports in the place of the
 # official www/mod_maxminddb (aZ, 10.11.2026): the official port with
-# libmaxminddb the shared library of azbsd, with the run path /usr/local/azbsd/lib
-# (our ports link each other's shared libraries, aZ 10.11.2026: nginx will take
-# the same one), so that it takes no package but azbsd (the official one takes
-# net/libmaxminddb); for the Apache of this tree (www/apache24).
+# libmaxminddb the shared library of azbsd (net/libmaxminddb, the library port of this
+# tree, as the official one takes it: our ports link each other's shared libraries, aZ
+# 10.11.2026, nginx takes the same one; until 14.12.2026 the package azbsd-libmaxminddb
+# with the run path /usr/local/azbsd/lib); for the Apache of this tree (www/apache24).
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	mod_maxminddb
@@ -23,8 +23,7 @@ WWW=		https://github.com/maxmind/mod_maxminddb \
 LICENSE=	APACHE20
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
-BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libmaxminddb.so:azbsd/libmaxminddb
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libmaxminddb.so:azbsd/libmaxminddb
+LIB_DEPENDS=	libmaxminddb.so:net/libmaxminddb
 
 USES=		apache autoreconf compiler:c11 gmake
 GNU_CONFIGURE=	yes
@@ -32,19 +31,19 @@ USE_GITHUB=	yes
 GH_ACCOUNT=	maxmind
 
 # maxminddb.h and maxminddb_config.h alone in a directory of the work (the
-# include directory of azbsd has others, GNU iconv.h among them); in CFLAGS too,
-# which src/Makefile.am gives apxs (not CPPFLAGS); -lmaxminddb of azbsd with its run
-# path, through apxs
+# include directory of /usr/local has others, GNU iconv.h among them); in CFLAGS too,
+# which src/Makefile.am gives apxs (not CPPFLAGS); -lmaxminddb of azbsd through apxs, by
+# the hints of ldconfig
 CPPFLAGS+=	-I${WRKDIR}/azbsd
 CFLAGS+=	-I${WRKDIR}/azbsd
-LDFLAGS+=	-L${AZBSD_PREFIX}/lib -Wl,-rpath,${AZBSD_PREFIX}/lib
+LDFLAGS+=	-L${LOCALBASE}/lib
 
 post-patch:
 	@${REINPLACE_CMD} -e 's|%%LIBEXECDEST%%|${STAGEDIR}${PREFIX}/${APACHEMODDIR}|g' ${WRKSRC}/src/Makefile.am
 
 pre-configure:
 	@${MKDIR} ${WRKDIR}/azbsd
-	@${LN} -sf ${AZBSD_PREFIX}/include/maxminddb.h ${AZBSD_PREFIX}/include/maxminddb_config.h ${WRKDIR}/azbsd/
+	@${LN} -sf ${LOCALBASE}/include/maxminddb.h ${LOCALBASE}/include/maxminddb_config.h ${WRKDIR}/azbsd/
 
 pre-install:
 	@${MKDIR} ${STAGEDIR}${PREFIX}/${APACHEMODDIR}

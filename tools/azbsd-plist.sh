@@ -1,12 +1,12 @@
 #!/bin/sh
-# azbsd-plist.sh - the plist of a port of the category azbsd (the static tree and each
-# library, azbsd/<name>), ftp/curl, multimedia/ffmpeg, graphics/ImageMagick6, ImageMagick7,
+# azbsd-plist.sh - the plist of a port of azbsd (azbsd/azbsd/Makefile.common: the library
+# ports, the static tree of the frozen azbsd/azbsd), ftp/curl, multimedia/ffmpeg, graphics/ImageMagick6, ImageMagick7,
 # GraphicsMagick and misc/mc: every file and link under
 # <stagedir><prefix>, as a path relative to <prefix>, sorted, as tools/build-az.sh
 # of https://github.com/azsupport/php-src listed the files of its packages; the
 # policy of ImageMagick (etc/ImageMagick-6/policy.xml, etc/ImageMagick-7/policy.xml)
 # and the delegates of GraphicsMagick (lib/GraphicsMagick/config/delegates.mgk, also
-# that of azbsd/lib) as @config, so that pkg keeps them when they were changed. The post-install of the
+# under another lib) as @config, so that pkg keeps them when they were changed. The post-install of the
 # ports appends this to TMPPLIST (the framework adds its own lines after it, such
 # as share/licenses/<package>/).
 #

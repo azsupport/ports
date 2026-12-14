@@ -49,7 +49,7 @@ Rocket.Chat, Node.js, Python, Ruby, curl и остальное: <!--n:packages--
 | **Защищены** | каждый порт — с PIE, RELRO, BIND_NOW, `_FORTIFY_SOURCE=2`, `-fstack-protector-strong` и `-fstack-clash-protection`: из <!--n:elf_files-->2508 ELF-файлов<!--/n--> репозитория у <!--n:relro_pct-->98%<!--/n--> есть RELRO и у <!--n:bind_now_pct-->93%<!--/n--> BIND_NOW, <!--n:pie_pct-->93%<!--/n--> программ — PIE |
 | **Проверено до публикации** | публикация ставит свои пакеты так, как их поставит сервер, и прогоняет <!--n:test_suites-->34 набора тестов<!--/n-->; один набор серверов — <!--n:servers_checks-->475 проверок<!--/n--> (nginx с модулями и Lua, PHP, базы данных, почта, поиск, Rocket.Chat); один провал — и ничего не публикуется |
 | **Под присмотром каждый день** | выпуски апстримов, трекеры уязвимостей и патчи дистрибутивов — по каждому порту |
-| **Свои библиотеки** | библиотеки сборок — в `/usr/local/azbsd`, программы находят их по вшитому пути: пакеты официального репозитория работают рядом |
+| **Свои библиотеки** | разделяемые библиотеки сборок — порты этого дерева в origin официальных портов, под именами их пакетов, в `/usr/local` (aZ, 14.12.2026): одна копия каждой библиотеки, собранная так, как собираем мы |
 | **Путь назад** | каждая публикация сохраняет снимок всего репозитория (<!--n:snapshots-->31 последний<!--/n-->), и сервер возвращается на него одной строкой своего `azbsd.conf` ([как](#сервер-и-репозиторий-azbsd)) |
 | **Легче картинки, верные цвета** | FFmpeg 9.1 и ImageMagick 7.1.2 на mozjpeg: при том же качестве JPEG на 6,5% меньше, чем с libjpeg-turbo (медиана по 24 фото); точный DCT; превью прямо из кадра видео и в его цветах; строгая политика ImageMagick и только нужные форматы |
 
@@ -129,23 +129,23 @@ pkg install -r azbsd php84 php84-fpm nginx
 
 | Пакет и origin | Что |
 |---|---|
-| `azbsd-<библиотека>`<br>`azbsd/<библиотека>` | разделяемые библиотеки сборок в `/usr/local/azbsd`, по пакету на каждую (aZ, 26.11.2026), 42: apr, argon2, c-ares, dav1d, expat, fmt, freetype2, gd, gettext, gmp, icu, lcms2, libde265, libevent, libffi, libheif, libiconv, libidn2, libmaxminddb, libmcrypt, libmemcached, libpsl, libsodium, libssh2, liburcu, libuv, libxml2, libxslt, libyaml, libzip, mozjpeg, nghttp2, oniguruma, png, readline, slang, sqlite3, svtav1, tidy, webp, x264, xxhash: её `lib` (разделяемые, с run path `/usr/local/azbsd/lib`, без ldconfig), `lib/pkgconfig`, `include`, `bin/*-config`, её манифест `share/azbsd/interface/<библиотека>.txt`, её лицензии в `LICENSES/`, `share/doc/azbsd-<библиотека>/VERSIONS`; пакет зависит от тех, с которыми линкуется, каждая из них — от нужных ей и от `azbsd-services`. zlib и bzip2 — из базовой системы; OpenSSL — из `openssl` (libssh2, libzip, libevent); brotli, zstd и lz4 — порты `brotli`, `zstd` и `liblz4` (libzip берёт `zstd`) |
+| `<пакет библиотеки>`<br>её официальный origin | разделяемые библиотеки сборок, по порту на каждую (aZ, 26.11.2026), в origin официальных портов и под именами их пакетов, с их эпохами, в `/usr/local` вместо официальных пакетов (aZ, 14.12.2026; до того — пакеты `azbsd-<библиотека>` из `azbsd/<библиотека>` в `/usr/local/azbsd`), 42: `apr` (`devel/apr1`), `libargon2` (`security/libargon2`), `c-ares` (`dns/c-ares`), `dav1d` (`multimedia/dav1d`), `expat` (`textproc/expat2`), `libfmt` (`devel/libfmt`), `freetype2` (`print/freetype2`), `libgd` (`graphics/gd`), `gettext-runtime` (`devel/gettext-runtime`), `gmp` (`math/gmp`), `icu` (`devel/icu`), `lcms2` (`graphics/lcms2`), `libde265` (`multimedia/libde265`), `libevent` (`devel/libevent`), `libffi` (`devel/libffi`), `libheif` (`graphics/libheif`), `libiconv` (`converters/libiconv`), `libidn2` (`dns/libidn2`), `libmaxminddb` (`net/libmaxminddb`), `libmcrypt` (`security/libmcrypt`), `libmemcached` (`databases/libmemcached`), `libpsl` (`dns/libpsl`), `libsodium` (`security/libsodium`), `libssh2` (`security/libssh2`), `liburcu` (`sysutils/liburcu`), `libuv` (`devel/libuv`), `libxml2` (`textproc/libxml2`), `libxslt` (`textproc/libxslt`), `libyaml` (`textproc/libyaml`), `libzip` (`archivers/libzip`), `mozjpeg` (`graphics/mozjpeg`), `libnghttp2` (`www/libnghttp2`), `oniguruma` (`devel/oniguruma`), `png` (`graphics/png`), `readline` (`devel/readline`), `libslang2` (`devel/libslang2`), `sqlite3` (`databases/sqlite3`), `svt-av1` (`multimedia/svt-av1`), `tidy-html5` (`www/tidy-html5`), `webp` (`graphics/webp`), `libx264` (`multimedia/libx264`), `xxhash` (`devel/xxhash`): её `lib` (разделяемые, по подсказкам ldconfig, без run path), `libdata/pkgconfig`, `include`, `bin/*-config`, её манифест `share/azbsd/interface/<библиотека>.txt`, её лицензии в `share/licenses/<пакет>/`, `share/azbsd/versions/<библиотека>.txt`; то из библиотеки, что берут наши пакеты, а не весь официальный пакет (без libasprintf из gettext, libgmpxx из gmp, libturbojpeg из mozjpeg), с SONAME наших сборок (`libgd.so.3` апстрима, ICU 79, где у официальных пакетов `libgd.so.6` и ICU 76); пакет зависит от тех, с которыми линкуется, каждая из них — от нужных ей и от `azbsd-services`. zlib и bzip2 — из базовой системы; OpenSSL — из `openssl` (libssh2, libzip, libevent); brotli, zstd и lz4 — порты `brotli`, `zstd` и `liblz4` (libzip берёт `zstd`) |
 | `azbsd-services`<br>`azbsd/services` | триггер служб, `share/pkg/triggers/azbsd-services.ucl` (в конце `pkg upgrade` — команды, которые перезапускают затронутые им службы), от него зависит пакет каждой библиотеки |
-| `azbsd`<br>`azbsd/azbsd` | статические библиотеки сборок, `/usr/local/azbsd/static` (`lib`, `include`, `bin/pkg-config` с `--static`, их манифесты и лицензии), только для особых сборок `azsupport-ports.sh` из azsupport/php-src (сервер, который не собирает с ним PHP, может удалить его после обновления, `pkg autoremove`); `share/doc/azbsd/VERSIONS`. OpenSSL — из `openssl` (заголовки и `libssl.so.17`, `libcrypto.so.17` ссылками в дереве, пакет — его зависимость); brotli, zstd и lz4 здесь только статические |
-| `fontconfig`<br>`x11-fonts/fontconfig` | fontconfig 2.18.4 вместо официального пакета, с его именем и файлами в `/usr/local` (aZ, 26.11.2026), на `azbsd-expat` и `azbsd-freetype2`: для ImageMagick, cairo, pango и librsvg2 (`openjdk21` берёт только его заголовки для сборки) |
+| `azbsd`<br>`azbsd/azbsd` | статические библиотеки сборок, `/usr/local/azbsd/static`, для особых сборок `azbsd-ports.sh` из azsupport/php-src: заморожен (aZ, 14.12.2026), не собирается и не публикуется, `azbsd/azbsd/Makefile.frozen`; его конфиги (`files/deps.conf`, `files/deps/`, `files/curl*`) — те, по которым собираются порты библиотек и `ftp/curl` (сервер, где пакет стоит, может удалить его: `pkg delete azbsd`) |
+| `fontconfig`<br>`x11-fonts/fontconfig` | fontconfig 2.18.4 вместо официального пакета, с его именем и файлами в `/usr/local` (aZ, 26.11.2026), на `expat` и `freetype2` этого дерева: для ImageMagick, cairo, pango и librsvg2 (`openjdk21` берёт только его заголовки для сборки) |
 | `curl`<br>`ftp/curl` | `bin/curl` и `libcurl.so.4`, вместо пакета порта, с SCP и SFTP (libssh2 из azbsd, без старых алгоритмов SSH: MAC на MD5, 3DES, RC4, Blowfish, CAST; так же у `ssh2` PHP и SFTP в `mc`); его `libcurl.so.4` — libcurl всех пакетов (модуль curl PHP, git) |
 | `curl-impersonate`<br>`ftp/curl-impersonate` | curl-impersonate 2.4.2, сборка из исходников: `curl-impersonate` и обёртки `curl_<браузер>` (рукопожатия TLS, HTTP/2 и HTTP/3 Chrome, Edge, Firefox, Safari и Tor Browser), `libcurl-impersonate.so` (для `py-curl-cffi`; не libcurl остальных пакетов); BoringSSL, nghttp2 1.63.0, nghttp3 и ngtcp2 внутри неё (с патчами апстрима под браузеры), c-ares, libidn2 (IDN) и libpsl (PSL) из azbsd, brotli и zstd из `brotli` и `zstd`, zlib базы |
 | `py312-curl-cffi`<br>`ftp/py-curl-cffi` | curl_cffi 0.17.0 для нашего `python312`, на `libcurl-impersonate.so` из `curl-impersonate`: имперсонация `yt-dlp` (`--impersonate`); официальный порт как есть, с `py312-cffi` и `py312-certifi` этого дерева (ниже) |
-| `ffmpeg`<br>`multimedia/ffmpeg` | `ffmpeg` и `ffprobe` только с теми форматами, что нужны видеосайтам; JPEG — ещё и кодером `libjpeg` на mozjpeg из `azbsd` (`files/ffmpeg/libjpeg-encoder.patch`): форматы скриншота прямо из кадра ролика, одно сжатие вместо скриншота и его пересжатия ImageMagick, те же байты, что пишет ImageMagick из той же картинки, точный DCT, цвета ролика |
+| `ffmpeg`<br>`multimedia/ffmpeg` | `ffmpeg` и `ffprobe` только с теми форматами, что нужны видеосайтам; JPEG — ещё и кодером `libjpeg` на `mozjpeg` (`files/ffmpeg/libjpeg-encoder.patch`): форматы скриншота прямо из кадра ролика, одно сжатие вместо скриншота и его пересжатия ImageMagick, те же байты, что пишет ImageMagick из той же картинки, точный DCT, цвета ролика |
 | `ImageMagick6`<br>`graphics/ImageMagick6` | программы ImageMagick 6 под обычными именами (`convert`, `identify`, ...); конфликтует с `ImageMagick7` и `ImageMagick67` |
 | `ImageMagick7`<br>`graphics/ImageMagick7` | программы ImageMagick 7 (`magick` и обычные имена ссылками на него); конфликтует с `ImageMagick6` и `ImageMagick67` |
 | `ImageMagick67`<br>`graphics/ImageMagick67` | программы обоих: ImageMagick 7 как в `ImageMagick7` и ImageMagick 6 с 6 на конце (`convert6`, `identify6`, ...); конфликтует с `ImageMagick6` и `ImageMagick7` |
-| `libimagemagick6`<br>`graphics/libimagemagick6` | библиотеки ImageMagick 6 (`libMagickCore-6`, `libMagickWand-6` в `/usr/local/azbsd/lib`), их заголовки, `.pc`, `MagickWand-config` (`/usr/local/azbsd/libexec/ImageMagick-6/bin`) и `etc/ImageMagick-6` с нашей политикой; зависимость `ImageMagick6`, `ImageMagick67` и модуля imagick6 |
-| `libimagemagick7`<br>`graphics/libimagemagick7` | библиотеки ImageMagick 7 (`libMagickCore-7.so`, `libMagickWand-7.so` в `/usr/local/azbsd/lib`), их заголовки, `.pc`, `MagickWand-config` и статическая сборка, и `etc/ImageMagick-7` с нашей политикой; зависимость `ImageMagick7`, `ImageMagick67` и модуля imagick7 |
-| `GraphicsMagick`<br>`graphics/GraphicsMagick` | GraphicsMagick (`gm`) с форматами нашего ImageMagick; его библиотеки в `/usr/local/azbsd/lib`, с ними линкуются `gm` и модуль gmagick |
+| `libimagemagick6`<br>`graphics/libimagemagick6` | библиотеки ImageMagick 6 (`libMagickCore-6`, `libMagickWand-6` в `/usr/local/lib`), их заголовки, `.pc`, `MagickWand-config` (`/usr/local/libexec/ImageMagick-6/bin`) и `etc/ImageMagick-6` с нашей политикой; зависимость `ImageMagick6`, `ImageMagick67` и модуля imagick6 |
+| `libimagemagick7`<br>`graphics/libimagemagick7` | библиотеки ImageMagick 7 (`libMagickCore-7.so`, `libMagickWand-7.so` в `/usr/local/lib`), их заголовки, `.pc` и `MagickWand-config`, и `etc/ImageMagick-7` с нашей политикой; зависимость `ImageMagick7`, `ImageMagick67` и модуля imagick7 |
+| `GraphicsMagick`<br>`graphics/GraphicsMagick` | GraphicsMagick (`gm`) с форматами нашего ImageMagick; его библиотеки в `/usr/local/lib`, с ними линкуются `gm` и модуль gmagick |
 | `mc`<br>`misc/mc` | Midnight Commander: редактор, subshell, кодировки, SFTP; экран — S-Lang из azbsd (умолчание mc; без 200 мс ESCDELAY ncurses на каждый Esc), GLib из `glib`, libssh2 из azbsd, PCRE2 из `pcre2`; zip, 7z, rar и образы ISO — через `tar` базовой системы (имена zip из Windows — в CP866); исправления mc после 4.8.33 ([`misc/mc/files/*.patch`](misc/mc/files), у каждого — источник): переполнение `%cd` длинным именем в архиве, Reget, портивший следующие файлы копирования, мышь при `TERM=xterm` (Gentoo) и падение при протаскивании, выход из subshell на FreeBSD (NetBSD), своё приглашение tcsh, приглашение с байтами не UTF-8, дескриптор канала subshell (Debian), строки «ls -l» с именами в один байт (Alpine), ftp: переподключение после простоя, пароль из `~/.netrc`; копии, клонирующие блоки на ZFS (`copy_file_range`, upstream #5082); наши: ни одной своей строки mc (его cd, инициализация, меню пользователя) в истории subshell на tcsh |
 | `pcre2`, `pcre`<br>`devel/pcre2`, `devel/pcre` | PCRE2 10.49 и PCRE 8.45, официальные порты: PCRE всех пакетов (PHP, Apache, git, wget, mc, MariaDB; потом nginx) |
-| `modsecurity3`, `yajl`<br>`security/modsecurity3`, `devel/yajl` | libmodsecurity 3.0.17 для `nginx-modsecurity3` (aZ, 03.12.2026) на libxml2 и libmaxminddb из `azbsd` (по одной копии каждой в процессе nginx), libcurl из `ftp/curl` и PCRE2 из `devel/pcre2`, без LMDB, ssdeep, Lua и GeoIP 1; YAJL 2.1.0 (его JSON-тела) с исправлением CVE-2023-33460, которого нет в официальном порту |
+| `modsecurity3`, `yajl`<br>`security/modsecurity3`, `devel/yajl` | libmodsecurity 3.0.17 для `nginx-modsecurity3` (aZ, 03.12.2026) на `libxml2` и `libmaxminddb` этого дерева (по одной копии каждой в процессе nginx), libcurl из `ftp/curl` и PCRE2 из `devel/pcre2`, без LMDB, ssdeep, Lua и GeoIP 1; YAJL 2.1.0 (его JSON-тела) с исправлением CVE-2023-33460, которого нет в официальном порту |
 | `modsecurity-crs`<br>`security/modsecurity-crs` | OWASP CRS 4.31.0 — набор правил Core Rule Set для `modsecurity3` и `nginx-modsecurity3` (aZ, 03.12.2026; порта во FreeBSD нет): правила, `crs-setup.conf` и файлы исключений в `/usr/local/etc/modsecurity/crs` (настройки и исключения сохраняются при обновлениях), подключаются из `modsecurity.conf`, как пишет сообщение пакета; его выпуски отслеживает `freebsd/upstream.conf` форка `azsupport/php-src` |
 | `git`<br>`devel/git` | git без Perl, Python, Tcl/Tk, gettext, man-страниц и git daemon; HTTPS через наш `curl`, `git grep -P` с `pcre2` |
 | `apache24`, `apache24-mod_maxminddb`<br>`www/apache24`, `www/mod_maxminddb` | Apache 2.4 только с prefork и модулями серверов (и cgi, env, headers), без SSL; APR и libmaxminddb из azbsd |
@@ -155,7 +155,7 @@ pkg install -r azbsd php84 php84-fpm nginx
 | `gearmand`, `gearmand-openssl`, `libgearman`<br>`devel/gearmand`, `devel/gearmand-openssl`, `devel/libgearman` | Gearman 2.2.0 с исправлениями master после него: сервер очереди задач gearmand (постоянная очередь — в SQLite из azbsd; libevent из azbsd), его вариант с TLS, ставится один из двух; libgearman (клиентская библиотека, с TLS) и утилиты gearman и gearadmin — их берут оба сервера и модули `phpXY-gearman` |
 | `manticore14`, `manticore14-columnar`, `manticore32`, `manticore32-columnar`<br>`textproc/manticore14`, `textproc/manticore14-columnar`, `textproc/manticore32`, `textproc/manticore32-columnar` | Manticore Search 14.7.6 (последний выпуск линии 14) и 32.2.4 (текущая линия), ставится один из двух: searchd с Galera (репликация), indexer и утилиты, скрипт rc.d с профилями; ICU из azbsd; их библиотеки columnar, secondary и векторного поиска (KNN, embeddings) |
 | `mariadb1011-server`, `mariadb1011-client`<br>`databases/mariadb1011-server`, `databases/mariadb1011-client` | MariaDB 10.11.20 (новее официальной 10.11.19): из движков опций только InnoDB, без GSSAPI; сокет `/tmp/mysql.sock` вкомпилирован и прописан в `my.cnf` |
-| `postgresql18-server`, `postgresql18-client`, `postgresql18-contrib` и их `-openssl`<br>`databases/postgresql18-server`, `-server-openssl`, `-client`, `-client-openssl`, `-contrib`, `-contrib-openssl` | PostgreSQL 18.7 двумя цепочками, ставится одна каждого компонента: без OpenSSL и `-openssl` с OpenSSL базовой системы (pgcrypto и sslinfo — только в `contrib-openssl`); JIT на LLVM (`devel/llvm19`), ICU, LZ4, ZSTD, XML, `-O3 -funroll-loops`; без PAM, LDAP, GSSAPI, pl*, NLS, DTrace; часовые пояса базовой системы; ICU, libxml2 и libxslt из azbsd, lz4 из `liblz4`, zstd из `zstd`, readline из azbsd для psql (`azbsd-readline`, не libedit базовой системы) |
+| `postgresql18-server`, `postgresql18-client`, `postgresql18-contrib` и их `-openssl`<br>`databases/postgresql18-server`, `-server-openssl`, `-client`, `-client-openssl`, `-contrib`, `-contrib-openssl` | PostgreSQL 18.7 двумя цепочками, ставится одна каждого компонента: без OpenSSL и `-openssl` с OpenSSL базовой системы (pgcrypto и sslinfo — только в `contrib-openssl`); JIT на LLVM (`devel/llvm19`), ICU, LZ4, ZSTD, XML, `-O3 -funroll-loops`; без PAM, LDAP, GSSAPI, pl*, NLS, DTrace; часовые пояса базовой системы; ICU, libxml2 и libxslt из azbsd, lz4 из `liblz4`, zstd из `zstd`, readline из azbsd для psql (`readline`, не libedit базовой системы) |
 | `llvm23`<br>`devel/llvm23` | LLVM 23.1.6 — компилятор портов, которые не собирает GCC (clang и lld вместо clang 19 базовой системы), и LLVM для JIT PostgreSQL: только бэкенд X86, clang и lld (без lldb, MLIR, OpenMP, Polly, Flang, compiler-rt, доп. утилит), libLLVM целиком со всей оптимизацией, Release; без zstd |
 | `gcc16`, `gcc16-libs`<br>`lang/gcc16`, `lang/gcc16-libs` | GCC 16.2.0 (в официальном порту 16.1.0), только C и C++, двумя пакетами: `gcc16-libs` — одни библиотеки времени выполнения (`libgcc_s`, `libstdc++`, `libatomic`, `libgomp` в `lib/gcc16`, для `arcconf`), `gcc16` — компилятор (нужны `gcc16-libs` и `binutils`, ниже): profiledbootstrap с LTO (bootstrap-lto-lean), Graphite, встроенные gmp, mpfr, mpc и isl; без Fortran, Objective-C, libgccjit, multilib, санитайзеров, libitm, libquadmath, плагинов, NLS; CFLAGS сборки во всех стадиях и библиотеках; порты, собираемые GCC (PHP, Redis, Python, GCC-библиотеки azbsd), собираются им (до 26.11.2026 — официальным `gcc16`) |
 | `vsftpd-ext`, `vsftpd-ext-openssl`<br>`ftp/vsftpd-ext`, `ftp/vsftpd-ext-openssl` | vsftpd-ext со своим скриптом rc.d, исправлением CVE-2021-3618 (ALPACA) из vsftpd 3.0.5, нашими — CVE-2026-119567, CVE-2026-119568 и `deny_file`, и из Debian: `deny_file` по реальному пути (CVE-2015-1419), модули PAM, запускающие процессы, и из openSUSE: stderr сеанса не на соединении FTP; вариант с SSL; ставится один из двух |
@@ -220,15 +220,15 @@ pkg install -r azbsd php84 php84-fpm nginx
 | `opensearch-dashboards219`<br>`textproc/opensearch-dashboards219` | OpenSearch Dashboards 2.19.7, на месте официального `textproc/opensearch-dashboards219` и впереди него (во freebsd-ports 2.19.6, 13.11.2026), вместе с `opensearch219` (кластер aZ переходит с 2.17.1 на 2.19, а с ним и его Dashboards; Dashboards 2.19 — только для OpenSearch 2.19; Dashboards 2.19.8 нет, 26.11.2026: 2.19.8 вышел только у OpenSearch, и 2.19.7 работает с `opensearch219` 2.19.8): в 2.19.7 ограничен `/api/core/capabilities` (CVE-2026-75897), который `opensearch-dashboards217` исправляет патчем, и есть остальные исправления из его заметок к выпуску; все решения `opensearch-dashboards217`: бандл на нашем `node24`, а не на Node.js 18, для которого он сделан (его проверка версии берёт только первое условие `engines.node`, `>=14.20.1`), без его Node.js для Linux — единственных ELF-файлов бандла (нативных модулей нет: ничего не собирается); 15 плагинов, без `securityDashboards` (в `opensearch219` нет плагина безопасности: к OpenSearch — по http без SSL и без учётных данных), `flowFrameworkDashboards` и `queryInsightsDashboards` есть (их серверные плагины есть в `opensearch219`; заготовкам Flow Framework для семантического, гибридного, мультимодального и векторного поиска нужны k-NN и Neural Search, которых в `opensearch219` нет); его rc-скрипт с daemon(8), от пользователя www, не запускает с настройкой плагина, которого нет в пакете (`opensearch_security.*`), читает `node.options`, `reload` для журнала, который newsyslog ротирует на 10 МБ без архивов; исправления безопасности из 3.x, которые его касаются (`@hapi/content` 6.0.3; DoS цепочки функций-источников Timeline, подсчёта сохранённых объектов и сжатого импорта): список, а также что не взято и почему, — в `textproc/opensearch-dashboards219/Makefile`; `pkg install opensearch-dashboards219` встаёт на место `opensearch-dashboards217` на его сохранённых объектах (`tools/opensearch-dashboards-upgrade-test.sh`: Dashboards 2.17.1 на OpenSearch 2.17.1, затем OpenSearch 2.19.8 на его данных и Dashboards 2.19.7 с конфигурацией aZ: сохранённые объекты перенесены, читаются и экспортируются, Advanced Settings сохранены) |
 | `perl5`<br>`lang/perl5.42` | Perl 5.42 под именем пакета FreeBSD (aZ, 11.11.2026), чтобы с ним работали пакеты `p5-*` из репозитория FreeBSD: официальный порт как есть (потоки, MULTIPLICITY, 64-битные целые, разделяемая libperl), без DTrace, как все сборки здесь (его пробы есть только в ядре Perl: XS-модули пакетов FreeBSD с ним загружаются и работают, `tools/perl-test.sh`) |
 | `openjdk21`, `jna`, `apache-ant`<br>`java/openjdk21`, `devel/jna`, `devel/apache-ant` | JDK для `elasticsearch68`, `opensearch211`, `opensearch217` и `opensearch219`, и для OpenSearch 3.x потом, наш (aZ, 11.11.2026: чтобы сервер с Elasticsearch не получал ничего от рабочего стола; 12.11.2026: один JDK для всех: OpenSearch 2.x и Elasticsearch 6 не работают на JDK 24 и новее, где Security Manager отключён насовсем, а OpenSearch 3.x нужен JDK не ниже 21): OpenJDK 21 без графики в `/usr/local/openjdk21`, без X11, звука, шрифтов и javavmwrapper (нет `/usr/local/bin/java`), на libjpeg, FreeType и Little CMS из azbsd; JNA без X11 и JAWT, на libffi из azbsd, его библиотека — ещё и файлом `/usr/local/lib/jna/libjnidispatch.so`, который загружают `elasticsearch68`, `opensearch217` и `opensearch219` (`-Djna.boot.library.path`, `-Djna.nounpack`: при запуске ничего не распаковывается), собран на 21 для Java 8; Ant — официальный порт — на нашем JDK 21, для сборки JNA (aZ, 12.11.2026: JNA и Ant — на 21). `openjdk21` и `jna` зависят только от `azbsd` |
-| `bash`, `bsddialog`, `bsnmp-ucd`, `portconfig`, `portmaster`, `rsync`, `screen`, `sudo`, `unzip`, `wget`, `yamdi`, `zip`<br>их официальные origin | утилиты серверов: официальные порты как есть ([`Mk/azbsd-official.mk`](Mk/azbsd-official.mk)) с опциями aZ в Makefile каждого порта (`unzip` с ICONV — кириллические имена архивов Windows, и с исправлениями уязвимостей, которых нет в официальном порту, из Fedora: CVE-2014-8141 … CVE-2022-0530, zip-бомбы, и из Debian 6.0-31 и 6.0-32 и OpenBSD (`files/debian/`): CAN-2026-2034442 и CAN-2026-2034443 (переполнения кучи и стека), поле extra Unicode-пути короче 5 байтов (чтение за его край), CVE-2022-1271 в zipgrep, архивы ZIP64 из Windows, время из Unix-полей extra; а также образцы zipgrep с `\|`, ошибка закрытия распакованного файла, обрезанное поле extra, дескрипторы данных Zip64 из Java (madler `af0d07f`), `memmove()` в скользящем окне (OpenBSD, `files/openbsd/`), исправление CVE-2014-8139 в варианте, исправленном Info-ZIP (`unzip -t` на jar давал ошибку), `memmove()` для `\` в `UNZIP` (Fedora) и справка zipinfo (четыре `%c` патча ICONV официального порта без аргументов); `screen` с ncurses базы и сокетами в `~/.screen`, NOSOCKETDIR, и тремя исправлениями Debian (переполнение кучи при изменении размера, отступ в строке статуса, `defflow` после переподключения); `sudo` только с PAM, без AUDIT, LOGSRVD, SSL, NLS, с исправлениями CVE-2026-96512 (три коммита апстрима), CVE-2026-35535 (почтовая программа от root с группами пользователя) и файла `@includedir` с `:` в имени (коммиты апстрима `3e474c2`, `ff0b6be`, как их несёт Debian); `yamdi` с исправлением Debian для `-c`; `zip` с тремя исправлениями: с `-j` образцы `-i` и `-x` теряли пути (openSUSE), `memmove()` для `\` в `ZIP` (RHEL), смещения после имени с флагом UTF-8 (`zipnote` зависал; Gentoo); `bash` без NLS, на readline из azbsd (`azbsd-readline`, не копия readline внутри bash; исправление приглашения в однобайтовой локали, как его несёт Gentoo, — в этом readline), с двумя исправлениями 5.3, как их несёт Gentoo: `wait` закончившегося фонового задания, подстановки команд при большом окружении, и исправлением openSUSE для байта 0x80–0xFF в `${…}` (bash53-019); `portmaster` только с дополнением для bash), `wget` и `rsync` наши, с разделяемыми библиотеками azbsd (`wget`: IDN, PSL, без OPIE (вход S/KEY по FTP), исправления CVE-2026-15146, CVE-2026-58470, CVE-2026-58471 и CVE-2026-58472, как их несёт Ubuntu, CVE-2026-16599 (вход S/KEY, коммит апстрима `e9697d9`, как его несёт Fedora), CVE-2021-31879 (`Authorization:` и `Cookie:` из `--header` после редиректа уходят только на источник первого URL: патч openSUSE, как это делает curl) и обработчика SIGHUP (коммит апстрима `e1f2559`, как его несёт RHEL); `rsync` 3.5.2, раньше официального 3.5.1 ради исправлений безопасности: lz4, zstd, xxhash, без ICONV), PCRE2 из `pcre2` (`wget`) и OpenSSL из `openssl`; `portconfig`: диалог опций `make config` и portmaster (DIALOG4PORTS дерева пина), чтобы они не собирали его на сервере (aZ, 19.11.2026) |
+| `bash`, `bsddialog`, `bsnmp-ucd`, `portconfig`, `portmaster`, `rsync`, `screen`, `sudo`, `unzip`, `wget`, `yamdi`, `zip`<br>их официальные origin | утилиты серверов: официальные порты как есть ([`Mk/azbsd-official.mk`](Mk/azbsd-official.mk)) с опциями aZ в Makefile каждого порта (`unzip` с ICONV — кириллические имена архивов Windows, и с исправлениями уязвимостей, которых нет в официальном порту, из Fedora: CVE-2014-8141 … CVE-2022-0530, zip-бомбы, и из Debian 6.0-31 и 6.0-32 и OpenBSD (`files/debian/`): CAN-2026-2034442 и CAN-2026-2034443 (переполнения кучи и стека), поле extra Unicode-пути короче 5 байтов (чтение за его край), CVE-2022-1271 в zipgrep, архивы ZIP64 из Windows, время из Unix-полей extra; а также образцы zipgrep с `\|`, ошибка закрытия распакованного файла, обрезанное поле extra, дескрипторы данных Zip64 из Java (madler `af0d07f`), `memmove()` в скользящем окне (OpenBSD, `files/openbsd/`), исправление CVE-2014-8139 в варианте, исправленном Info-ZIP (`unzip -t` на jar давал ошибку), `memmove()` для `\` в `UNZIP` (Fedora) и справка zipinfo (четыре `%c` патча ICONV официального порта без аргументов); `screen` с ncurses базы и сокетами в `~/.screen`, NOSOCKETDIR, и тремя исправлениями Debian (переполнение кучи при изменении размера, отступ в строке статуса, `defflow` после переподключения); `sudo` только с PAM, без AUDIT, LOGSRVD, SSL, NLS, с исправлениями CVE-2026-96512 (три коммита апстрима), CVE-2026-35535 (почтовая программа от root с группами пользователя) и файла `@includedir` с `:` в имени (коммиты апстрима `3e474c2`, `ff0b6be`, как их несёт Debian); `yamdi` с исправлением Debian для `-c`; `zip` с тремя исправлениями: с `-j` образцы `-i` и `-x` теряли пути (openSUSE), `memmove()` для `\` в `ZIP` (RHEL), смещения после имени с флагом UTF-8 (`zipnote` зависал; Gentoo); `bash` без NLS, на readline из azbsd (`readline`, не копия readline внутри bash; исправление приглашения в однобайтовой локали, как его несёт Gentoo, — в этом readline), с двумя исправлениями 5.3, как их несёт Gentoo: `wait` закончившегося фонового задания, подстановки команд при большом окружении, и исправлением openSUSE для байта 0x80–0xFF в `${…}` (bash53-019); `portmaster` только с дополнением для bash), `wget` и `rsync` наши, с разделяемыми библиотеками azbsd (`wget`: IDN, PSL, без OPIE (вход S/KEY по FTP), исправления CVE-2026-15146, CVE-2026-58470, CVE-2026-58471 и CVE-2026-58472, как их несёт Ubuntu, CVE-2026-16599 (вход S/KEY, коммит апстрима `e9697d9`, как его несёт Fedora), CVE-2021-31879 (`Authorization:` и `Cookie:` из `--header` после редиректа уходят только на источник первого URL: патч openSUSE, как это делает curl) и обработчика SIGHUP (коммит апстрима `e1f2559`, как его несёт RHEL); `rsync` 3.5.2, раньше официального 3.5.1 ради исправлений безопасности: lz4, zstd, xxhash, без ICONV), PCRE2 из `pcre2` (`wget`) и OpenSSL из `openssl`; `portconfig`: диалог опций `make config` и portmaster (DIALOG4PORTS дерева пина), чтобы они не собирали его на сервере (aZ, 19.11.2026) |
 | `tmux`, `keychain`<br>`sysutils/tmux`, `security/keychain` | tmux 3.8 — официальный порт с libevent из azbsd (без LIBEVENT_STATIC; без UTF8PROC: ширину символов даёт libc FreeBSD, дистрибутивы берут utf8proc только для macOS), ncurses и utempter базы; keychain 2.9.8 — официальный порт как есть (sh перед ssh-agent базы; его 3.x переписан на Python, официальный порт его не берёт) |
 | `tcl86`<br>`lang/tcl86` | Tcl 8.6.18, последний выпуск Tcl 8.6 (aZ, 02.12.2026: его старое приложение должно работать на последнем Tcl 8.6; основной Tcl; `tcl84`, Tcl 8.4.20, был здесь с 19.11.2026 по 02.12.2026 и с 03.12.2026 вернулся для теста): официальный порт как есть (TCLMAN, TZDATA и THREADS вкл; без DTRACE, как все сборки здесь; без пакетов, которые несёт его архив); всё в этом дереве, чему нужен Tcl, берёт этот пакет: генераторы кода SQLite в `azbsd`, тесты `redis82`, `tcl86-tbcload` |
 | `tcl86-tbcload`<br>`lang/tcl86-tbcload` | tbcload 1.7, загрузчик байт-кода TclPro (файлы `.tbc` от procomp и tclcompiler), для Tcl 8.6 из `tcl86` (aZ, 02.12.2026: вместо `libtbcload1.4.so` из TclPro, которую старое приложение грузит по пути): последний открытый исходник — `lib/tbcload` из [ActiveState/teapot](https://github.com/ActiveState/teapot/tree/master/lib/tbcload) на da0dc90, собран против внутренностей Tcl 8.6; грузит файлы `.tbc` формата Tcl 8.0–8.3 и формата 8.4 и новее; `libtbcload1.7.so` и `pkgIndex.tcl` — в `lib/tcl8.6/tbcload1.7`; RELRO и BIND_NOW (TEA линкует без LDFLAGS фреймворка — переданы ему), `-O3` сборок (не `-O2` TEA); его собственные тесты после сборки |
 | `tcl84`<br>`lang/tcl84` | Tcl 8.4.20, последний выпуск 8.4 (2013), для старого приложения aZ (19.11.2026; с 03.12.2026 — порт для теста рядом с основным `tcl86`, от него не зависит ни один порт): официальный порт freebsd-ports fc3b56ba75eb до его удаления (7fc25c874cfc, 21.11.2017), с его патчами, на фреймворке дерева пина; THREADS вкл, TCLMAN выкл, как в том порту; рядом с `lang/tcl86` (`tclsh8.4`, `libtcl84.so.1`, `lib/tcl8.4`, `include/tcl8.4`) |
 | `tcl84-tbcload`<br>`lang/tcl84-tbcload` | tbcload 1.7 для Tcl 8.4 из `tcl84`, для теста рядом с `tcl86-tbcload` (aZ, 03.12.2026): тот же порт с `TBCLOAD_TCL` 8.4 (`lib/tcl8.4/tbcload1.7`: `libtbcload1.7.so` и его `pkgIndex.tcl`); собран GCC 16 (prog-bench 46906498059: Tcl 8.4.20, на 1,9 % быстрее clang 23 по медиане, во всех 5 раундах); тесты tbcload после сборки |
 | `tcl84-tbcload14`<br>`lang/tcl84-tbcload14` | tbcload 1.4 для Tcl 8.4 из `tcl84`, версия TclPro, оставленная открытой (его CVS на SourceForge на 30.10.2006, архив из исходного RPM Fedora EPEL 4), для теста рядом с `tcl84-tbcload` (aZ, 03.12.2026): `lib/tcl8.4/tbcload1.4` (`libtbcload1.4.so` и его `pkgIndex.tcl`), грузится по пути (если стоят оба, `package require tbcload` берёт 1.7); исходник как есть, собран GCC 16; тесты tbcload после сборки |
-| `ipmitool`, `mtr`, `trafshow`, `gitup`<br>`sysutils/ipmitool`, `net/mtr` (флейвор nox11), `net/trafshow`, `net/gitup` | утилиты старого сервера aZ: официальные порты с опциями aZ (`mtr` и `trafshow` с IPv6, `mtr` без GTK и JSON) и исправлениями, которых в них нет: `ipmitool` (его `shell` — на readline из azbsd, а не на пакете `devel/readline`) — CVE-2011-4339 (PID-файл ipmievd доступен на запись всем), переполнение стека в `tsol` `options=no-timeout` в `chassis bootparam` (Debian) и время в отметках `sel get` (апстрим после 1.8.19, как в Ubuntu), `mtr` (setuid root) — CVE-2026-14461 (переполнение буфера при поиске ASN, как в Debian) и без привилегированного порта источника у UDP-проб (апстрим после 0.96) |
-| `calc`, `ipcalc`<br>`math/calc`, `net-mgmt/ipcalc` | калькуляторы aZ (20.11.2026): calc 2.17.0.2 от Landon Curt Noll, калькулятор произвольной точности, — официальный порт с FULL (libcalc, libcustcalc, заголовки, файлы ресурсов и cscript) и HELP (файлы справки его `help`), без флейвора tiny, его командная строка — на readline из azbsd (а не на пакете `devel/readline`); ipcalc 0.51 от Krischan Jodies, калькулятор адресов IPv4 на Perl, — официальный порт как есть ([`Mk/azbsd-official.mk`](Mk/azbsd-official.mk)) на `perl5` этого дерева |
+| `ipmitool`, `mtr`, `trafshow`, `gitup`<br>`sysutils/ipmitool`, `net/mtr` (флейвор nox11), `net/trafshow`, `net/gitup` | утилиты старого сервера aZ: официальные порты с опциями aZ (`mtr` и `trafshow` с IPv6, `mtr` без GTK и JSON) и исправлениями, которых в них нет: `ipmitool` (его `shell` — на readline из azbsd, порте `devel/readline` этого дерева) — CVE-2011-4339 (PID-файл ipmievd доступен на запись всем), переполнение стека в `tsol` `options=no-timeout` в `chassis bootparam` (Debian) и время в отметках `sel get` (апстрим после 1.8.19, как в Ubuntu), `mtr` (setuid root) — CVE-2026-14461 (переполнение буфера при поиске ASN, как в Debian) и без привилегированного порта источника у UDP-проб (апстрим после 0.96) |
+| `calc`, `ipcalc`<br>`math/calc`, `net-mgmt/ipcalc` | калькуляторы aZ (20.11.2026): calc 2.17.0.2 от Landon Curt Noll, калькулятор произвольной точности, — официальный порт с FULL (libcalc, libcustcalc, заголовки, файлы ресурсов и cscript) и HELP (файлы справки его `help`), без флейвора tiny, его командная строка — на readline из azbsd (порт `devel/readline` этого дерева); ipcalc 0.51 от Krischan Jodies, калькулятор адресов IPv4 на Perl, — официальный порт как есть ([`Mk/azbsd-official.mk`](Mk/azbsd-official.mk)) на `perl5` этого дерева |
 | `fcgiwrap`<br>`www/fcgiwrap` | fcgiwrap 1.1.1 (30.11.2026; aZ, 02.12.2026), FastCGI-сервер, который запускает CGI-скрипты для nginx (aZ, 20.11.2026): наш порт впереди официального 1.1.0, на libfcgi из `fcgi-devkit` (`www/fcgi` этого дерева, официальный порт как есть), rc-скрипт `fcgiwrap` с профилями — из официального порта; 1.1.1 дочитывает вход запроса до конца, прежде чем принять следующий (тело, которое скрипт не прочитал, на удерживаемом соединении, `fastcgi_keep_conn on`, могло уйти за отдельный запрос), умеет `FCGI_CHDIR`, `-p`, убирает unix-сокет при остановке, и в нём исправлен родитель предзапущенных процессов, крутившийся в обработчике SIGCHLD; наши исправления: CGI-процесс неудачного запроса останавливается (`kill()` с перепутанными аргументами; pull request #44 апстрима, как в Gentoo), адрес сокета обнуляется перед `bind()` (из официального порта) |
 | `net-snmp`, `mrtg`, `p5-SNMP_Session`<br>`net-mgmt/net-snmp`, `net-mgmt/mrtg`, `net-mgmt/p5-SNMP_Session` | агент и утилиты SNMP и графики трафика (aZ, 20.11.2026: для Nagios и MRTG): net-snmp 5.9.5.2 — официальный порт ([`Mk/azbsd-official.mk`](Mk/azbsd-official.mk)) на OpenSSL базовой системы и libpkg из `pkg`, его утилиты (snmpget, snmpwalk: Nagios) и libnetsnmp; snmpd на серверах aZ не запускается, но собран с MFD_REWRITES (ifXTable с 64-битными ifHCInOctets и ifHCOutOctets, которые MRTG берёт по SNMPv2c) — на случай запуска; без PERL, PERL_EMBEDDED, DUMMY, SMUX (без TCP-порта 199) и NEWSYSLOG; MRTG 2.17.10 — официальный порт с выключенными DOCS, EXAMPLES и SNMPV3 и без IPV6 (SNMP по IPv6: IO::Socket::INET6 и Socket6, на серверах aZ не нужен), но `rateup`, который рисует графики, — на libgd и libpng из azbsd (а не на пакетах `graphics/gd` и `graphics/png`), и SNMP_Session 1.13 этого дерева (официальный порт как есть), без Pod::Parser и Module::CoreList (Pod::Usage и Module::CoreList — из ядра нашего perl 5.42), с двумя исправлениями апстрима после 2.17.10, как в Debian: CVE-2026-72694 (PID-файл `mrtg --daemon`, который root создавал и отдавал пользователю демона через символическую ссылку) и опции цели RouterUpTime |
 | `arcconf`<br>`sysutils/arcconf` | arcconf 5.12.00 build 28542 Microchip (RAID Adaptec) — бинарник его архива для FreeBSD 15 с periodic-скриптом официального порта; `libstdc++.so.6` — из `gcc16-libs`, а не весь `lang/gcc14`; архив нельзя скачивать автоматически и зеркалировать: сборка берёт его из закрытого репозитория aZ, пакет раздавать можно |
@@ -281,48 +281,57 @@ pkg install -r azbsd php84 php84-fpm nginx
 
 ## Порты
 
-- **`azbsd/<библиотека>`** (aZ, 26.11.2026: каждая библиотека — свой порт): пакет
-  `azbsd-<библиотека>`, одна из 42 разделяемых библиотек `/usr/local/azbsd` (SONAME и run
-  path `/usr/local/azbsd/lib`, без ldconfig), с которыми линкуются наши пакеты: наши порты
-  линкуются с разделяемыми библиотеками друг друга, без статических и встроенных копий того, что
-  есть в другом нашем порту (aZ, 10.11.2026). Собирается из своего официального порта
-  закреплённого коммита (или релиза своей строки take) скриптом
-  [`tools/azbsd-build.sh`](tools/azbsd-build.sh) `--lib <библиотека>` по своим строкам
+- **Порты библиотек** (aZ, 26.11.2026: каждая библиотека — свой порт; 14.12.2026: в origin
+  официальных портов, под именами их пакетов, в `/usr/local`): 42 из [Пакетов](#пакеты)
+  (`textproc/libxml2` — пакет `libxml2`; `devel/icu` — `icu` ...), каждый — разделяемая
+  библиотека официального порта своего origin, на его месте на сервере и в сборках этого
+  дерева (с его эпохой: `graphics/gd`, `devel/icu`, `security/libssh2`, `databases/sqlite3`),
+  с которой линкуются наши пакеты: наши порты линкуются с разделяемыми библиотеками друг
+  друга, без статических и встроенных копий того, что есть в другом нашем порту (aZ,
+  10.11.2026). В нём то из библиотеки, что берут наши пакеты, а не весь официальный пакет
+  (aZ, 14.12.2026: без libasprintf, libgmpxx, libturbojpeg; официальные пакеты ему не мерило).
+  Собирается из своего официального порта закреплённого коммита (или релиза своей строки take)
+  скриптом [`tools/azbsd-build.sh`](tools/azbsd-build.sh) `--lib <библиотека>` по своим строкам
   [`azbsd/azbsd/files/deps.conf`](azbsd/azbsd/files/deps.conf) (`lib`, `take` и `needs` — нужные ей
-  библиотеки, её зависимости для сборки и работы); её Makefile пишется из этих строк скриптом
+  библиотеки, её зависимости для сборки и работы); его Makefile пишется из этих строк скриптом
   [`tools/azbsd-lib-ports.sh`](tools/azbsd-lib-ports.sh) (`--write`; его `--check` запускает
-  [`tools/check-tree.sh`](tools/check-tree.sh)), и сборка останавливается, если они расходятся.
-  Собирается прямо в `/usr/local/azbsd` своего chroot (от root, `NEED_ROOT`), где стоят пакеты
-  нужных ей библиотек, и пакует то, что записала: библиотеку, её заголовки, `.pc` и `*-config`,
-  её манифест (`share/azbsd/interface/<библиотека>.txt`), её лицензии (`LICENSES/`) и
-  `share/doc/azbsd-<библиотека>/VERSIONS`. Для работы зависит от `azbsd/services`; libssh2,
-  libzip и libevent — от `security/openssl` (`USES=ssl`), libzip ещё от `archivers/zstd`.
+  [`tools/check-tree.sh`](tools/check-tree.sh)), и сборка останавливается, если они расходятся;
+  остальное — [`azbsd/azbsd/Makefile.lib`](azbsd/azbsd/Makefile.lib). Собирается для
+  `/usr/local`, где стоят пакеты нужных ей библиотек, ставится в stage своего рабочего каталога
+  (`DESTDIR`, ничего в `/usr/local` машины) и пакует то, что туда записала: библиотеку (по
+  подсказкам ldconfig, без run path), её заголовки, `.pc` (`libdata/pkgconfig`) и `*-config`,
+  её манифест (`share/azbsd/interface/<библиотека>.txt`), её лицензии
+  (`share/licenses/<пакет>/`) и `share/azbsd/versions/<библиотека>.txt`. До 14.12.2026 —
+  порты `azbsd/<библиотека>`, пакеты `azbsd-<библиотека>` в `/usr/local/azbsd` с run path
+  `/usr/local/azbsd/lib`. Для работы зависит от `azbsd/services`; libssh2, libzip и libevent —
+  от `security/openssl` (`USES=ssl`), libzip ещё от `archivers/zstd`.
 - **`azbsd/services`**: пакет `azbsd-services`, триггер служб
   (`share/pkg/triggers/azbsd-services.ucl`, [`Mk/bsd.overlay.mk`](Mk/bsd.overlay.mk)), от
-  которого для работы зависит порт каждой библиотеки. pkg-config разделяемых библиотек, с
-  которым конфигурируются порты PHP и `ftp/wget`, — не пакет, а скрипт в рабочем каталоге порта
-  ([`Mk/azbsd-pkg-config.mk`](Mk/azbsd-pkg-config.mk)).
+  которого для работы зависит порт каждой библиотеки. Порты, которые линкуются с библиотекой,
+  берут её `.pc` из `/usr/local/libdata/pkgconfig` через pkgconf портов, как официальные порты
+  (до 14.12.2026 — скрипт в рабочем каталоге порта, `Mk/azbsd-pkg-config.mk`).
 - **`azbsd/azbsd`**: пакет `azbsd`, статическое дерево `/usr/local/azbsd/static` (статические,
-  position independent: библиотеки `deps.conf` вида static, и встроенный curl), только для
-  статических сборок PHP из `azsupport-ports.sh`; его `bin/pkg-config` (`--static`), его манифесты в
-  `static/share/azbsd/interface`, лицензии в `static/LICENSES/`, `VERSIONS` в
-  `share/doc/azbsd`. Собирается `tools/azbsd-build.sh --static` прямо в
-  `/usr/local/azbsd/static` своего chroot (`NEED_ROOT`), на OpenSSL из `security/openssl`
-  (aZ, 12.12.2026 23:23): `include/openssl`, `lib/libssl.so` и `lib/libcrypto.so` дерева — ссылки на
-  файлы порта, так что PHP, собранный с ним, линкуется с `libssl.so.17` и `libcrypto.so.17`.
-  Зависит от `security/openssl` (`USES=ssl`) и `graphics/libimagequant`.
+  position independent: библиотеки `deps.conf` вида static, и встроенный curl) для
+  статических сборок PHP из `azbsd-ports.sh` azsupport/php-src: заморожен (aZ, 14.12.2026:
+  пока, чтобы не тратить на него ресурсы), его Makefile —
+  [`azbsd/azbsd/Makefile.frozen`](azbsd/azbsd/Makefile.frozen), так что он не собирается и не
+  публикуется, и ни один порт от него не зависит. Его конфиги остаются на месте — по ним
+  собираются порты библиотек и `ftp/curl`: [`files/deps.conf`](azbsd/azbsd/files/deps.conf),
+  `files/deps/`, `files/curl.conf`, `files/curl-deps.conf` и `files/curl/` (последние три — как в
+  azsupport/php-src, `tools/curl-sync-check.sh`); `Makefile.common` и `Makefile.lib` рядом —
+  портов библиотек.
 - **`x11-fonts/fontconfig`** (aZ, 26.11.2026): пакет `fontconfig` вместо официального, с его
   именем и файлами в `/usr/local`: официальный порт как есть (2.18.4,
   [`Mk/azbsd-official.mk`](Mk/azbsd-official.mk)), на expat и FreeType из
-  azbsd (`azbsd/expat`, `azbsd/freetype2`); его интерфейс считается как у порта
-  библиотеки (в его манифесте строка `prefix /usr/local`). Статический fontconfig остаётся в
-  статическом дереве.
+  azbsd (`textproc/expat2`, `print/freetype2`); его интерфейс считается как у порта
+  библиотеки (в его манифесте строка `prefix /usr/local`, как у них). Статический fontconfig
+  был в статическом дереве, замороженном с 14.12.2026.
 - **`ftp/curl`**: пакет `curl` вместо официального: `bin/curl` и `lib/libcurl.so.4`
   (наружу только `curl_*`) — libcurl всех пакетов (модуль curl PHP, git: libcurl одна,
   aZ 10.11.2026), опции официального порта, кроме NTLM (его убрал curl 8.24.0), против
   разделяемых библиотек azbsd
-  ([`tools/curl-build.sh`](tools/curl-build.sh)). Сборка и работа: `azbsd-libidn2`, `azbsd-libpsl`,
-  `azbsd-libssh2`, `azbsd-nghttp2`, `brotli`, `zstd`, `openssl`.
+  ([`tools/curl-build.sh`](tools/curl-build.sh)). Сборка и работа: `libidn2`, `libpsl`,
+  `libssh2`, `libnghttp2`, `brotli`, `zstd`, `openssl`.
 - **`ftp/curl-impersonate`** (aZ, 16.11.2026): curl-impersonate 2.4.2 от lexiforest вместо
   официального порта, сборка из исходников, программа и библиотека:
   `bin/curl-impersonate`, 49 обёрток `curl_<браузер>` (POSIX sh, без bash),
@@ -336,8 +345,8 @@ pkg install -r azbsd php84 php84-fpm nginx
   nghttp3 1.15.0 и ngtcp2 1.20.0 с патчами апстрима (HTTP/3 браузеров); исправления
   CVE-2026-27135 (nghttp2), CVE-2026-40170 (ngtcp2), conncache из `ftp/curl` и исправления
   curl 8.24.0 для CVE-2026-111480, 111481, 111950, 111951, 111954, 125700 и 125701; без
-  статических библиотек; сертификаты CA базы. Сборка и работа: `azbsd-c-ares`,
-  `azbsd-libidn2`, `azbsd-libpsl`, `brotli`, `zstd`.
+  статических библиотек; сертификаты CA базы. Сборка и работа: `c-ares`, `libidn2`,
+  `libpsl`, `brotli`, `zstd`.
 - **`ftp/py-curl-cffi`** (aZ, 16.11.2026): пакет `py312-curl-cffi` нашего `python312`,
   официальный порт как есть ([`Mk/azbsd-official.mk`](Mk/azbsd-official.mk)): curl_cffi 0.17.0,
   его расширение — на `libcurl-impersonate.so` из `ftp/curl-impersonate` (ничего не
@@ -357,17 +366,16 @@ pkg install -r azbsd php84 php84-fpm nginx
   апстрима, что и зачем: восстановление коэффициентов раскладки 5.1, допустимая цепочка
   масштабных множителей кодера NMR, который в 9.1 по умолчанию, ограниченное число
   повторных кодирований кадра, который не помещается, вместо бесконечного).
-  Сборка и работа: `azbsd-x264`, `azbsd-dav1d`, `azbsd-svtav1`, `azbsd-webp`,
-  `azbsd-mozjpeg`.
+  Сборка и работа: `libx264`, `dav1d`, `svt-av1`, `webp`, `mozjpeg`.
 - **`graphics/libimagemagick6`** и **`graphics/libimagemagick7`** (aZ, 14.11.2026):
   библиотеки ImageMagick 6 и 7 отдельными пакетами, чтобы модулю imagick PHP не нужны были
   программы: `libMagickCore-6`, `libMagickWand-6` и `libMagickCore-7.so`,
-  `libMagickWand-7.so` в `/usr/local/azbsd/lib`, их заголовки, `.pc` и `MagickWand-config`
-  (у ImageMagick 7 в `/usr/local/azbsd/bin`, у ImageMagick 6 в
-  `/usr/local/azbsd/libexec/ImageMagick-6/bin`: имена те же), `etc/ImageMagick-6` и
-  `etc/ImageMagick-7` с нашей policy, которую читают библиотеки; у ImageMagick 7 ещё его
-  статические библиотеки и `MagickWand-config` в `/usr/local/azbsd/static`, для статического
-  imagick из `azsupport-ports.sh`. Только JPEG, PNG, WebP, GIF, HEIC и AVIF; ImageMagick 6 с
+  `libMagickWand-7.so` в `/usr/local/lib`, их заголовки, `.pc` и `MagickWand-config`
+  (у ImageMagick 7 в `/usr/local/bin`, у ImageMagick 6 в
+  `/usr/local/libexec/ImageMagick-6/bin`: имена те же), `etc/ImageMagick-6` и
+  `etc/ImageMagick-7` с нашей policy, которую читают библиотеки (до 14.12.2026 — в
+  `/usr/local/azbsd`, у ImageMagick 7 ещё статические библиотеки для статического imagick
+  замороженного статического дерева). Только JPEG, PNG, WebP, GIF, HEIC и AVIF; ImageMagick 6 с
   исправлением, которое несёт OpenBSD, для картинки с испорченным профилем EXIF или
   8BIM: 6.9.13-60 её вовсе не записывал
   ([`files/imagemagick6-write-profiles.patch`](graphics/ImageMagick6/files/imagemagick6-write-profiles.patch),
@@ -376,9 +384,8 @@ pkg install -r azbsd php84 php84-fpm nginx
   (aZ, 25.11.2026;
   [`ImageMagick7/files/imagemagick7-jpeg-accurate-dct.patch`](graphics/ImageMagick7/files/imagemagick7-jpeg-accurate-dct.patch),
   [`ImageMagick6/files/imagemagick6-jpeg-accurate-dct.patch`](graphics/ImageMagick6/files/imagemagick6-jpeg-accurate-dct.patch));
-  `-define jpeg:dct-method=ifast` по-прежнему берёт быстрый. Сборка и работа: `azbsd-freetype2`,
-  `azbsd-lcms2`, `azbsd-libheif`, `azbsd-mozjpeg`, `azbsd-png`, `azbsd-webp`,
-  `fontconfig`; `libimagemagick7` собирается ещё и с `azbsd`.
+  `-define jpeg:dct-method=ifast` по-прежнему берёт быстрый. Сборка и работа: `freetype2`,
+  `lcms2`, `libheif`, `mozjpeg`, `png`, `webp`, `fontconfig`.
 - **`graphics/ImageMagick6`**, **`graphics/ImageMagick7`** и
   **`graphics/ImageMagick67`** (aZ, 14.11.2026): программы, друг с другом они
   конфликтуют: в `ImageMagick6` — `bin/convert`, `identify`, `mogrify`, `composite` и
@@ -392,12 +399,11 @@ pkg install -r azbsd php84 php84-fpm nginx
   собран как наш ImageMagick, только JPEG, PNG, WebP, GIF, BMP, HEIC и AVIF; файла
   политики у него нет — её заменяют зарегистрированные кодеки и пустой `delegates.mgk`
   (`files/graphicsmagick.conf`). `gm` линкуется с его разделяемыми `libGraphicsMagick` и
-  `libGraphicsMagickWand` (префикс символов `Gm`) в `/usr/local/azbsd`, с
+  `libGraphicsMagickWand` (префикс символов `Gm`) в `/usr/local`, с
   `GraphicsMagick-config`, с ними же линкуется gmagick в PHP
-  (`--with-gmagick=/usr/local/azbsd`); статические библиотеки — в `/usr/local/azbsd/static`,
-  для статического gmagick из `azsupport-ports.sh`. Сборка и работа: `azbsd-freetype2`,
-  `azbsd-lcms2`, `azbsd-libheif`, `azbsd-libzip`, `azbsd-mozjpeg`, `azbsd-png`,
-  `azbsd-webp`; сборка: `azbsd`.
+  (`--with-gmagick=/usr/local`; до 14.12.2026 — в `/usr/local/azbsd`, со статическими
+  библиотеками для замороженного статического дерева). Сборка и работа: `freetype2`,
+  `lcms2`, `libheif`, `libzip`, `mozjpeg`, `png`, `webp`.
 - **`misc/mc`**: пакет `mc` вместо официального: Midnight Commander с редактором,
   subshell, кодировками и SFTP, без X11, переводов и Aspell
   ([`misc/mc/files/mc.conf`](misc/mc/files/mc.conf): что и почему), собирает его
@@ -769,9 +775,9 @@ pkg install -r azbsd php84 php84-fpm nginx
   кроме NLS (выключен, как везде: aZ, 16.11.2026; модуль gettext сам читает файлы `.mo`),
   и файлами, чтобы официальные пакеты `py312-*` ставились поверх нашего `python312`
   и работали с ним (aZ, 11.11.2026); libffi (`_ctypes`), expat (`pyexpat`) и readline
-  из azbsd с путём поиска библиотек `/usr/local/azbsd/lib` вместо их
-  пакетов, OpenSSL из `openssl`, ncurses, zlib, bzip2 и liblzma базы; сборка видит из `/usr/local`
-  только azbsd и libmpdec. `py312-sqlite3` — официальный порт со своими flavor'ами — на
+  из azbsd (их порты библиотек в `/usr/local`, до 14.12.2026 — с путём поиска библиотек
+  `/usr/local/azbsd/lib`), OpenSSL из `openssl`, ncurses, zlib, bzip2 и liblzma базы.
+  `py312-sqlite3` — официальный порт со своими flavor'ами — на
   SQLite из azbsd. Без gdbm и tkinter (как в официальном пакете; aZ: не нужны). Версия — та
   же, что у официального порта (её читает оттуда `Mk/Uses/python.mk`). С gh-115627, как
   его несёт RHEL для своего Python 3.12 (00462, в апстриме только с 3.13):
@@ -811,8 +817,8 @@ pkg install -r azbsd php84 php84-fpm nginx
   требует и при компиляции, и в configure, `NEEDS_LIB_X11` в
   `make/autoconf/libraries.m4`), без звука (на FreeBSD нет ALSA и `libjsound`, как на
   AIX и OpenBSD: `javax.sound` не находит устройств) и без DTrace, на libjpeg
-  (mozjpeg), FreeType и Little CMS из azbsd (путь поиска библиотек `/usr/local/azbsd/lib`
-  после `$ORIGIN` — в трёх библиотеках, которые их линкуют), zlib базы и встроенном
+  (mozjpeg), FreeType и Little CMS из azbsd (в `/usr/local/lib`, их линкуют только три
+  библиотеки JDK, без пути поиска к ним), zlib базы и встроенном
   HarfBuzz (его нет ни в одном нашем порту); без шрифтов и javavmwrapper (нет
   `/usr/local/bin/java`: Elasticsearch и OpenSearch берут `JAVA_HOME`); CUPS и
   заголовки fontconfig (`x11-fonts/fontconfig`) — только для сборки, для работы зависимости от них
@@ -840,11 +846,11 @@ pkg install -r azbsd php84 php84-fpm nginx
   компилируется для Java 8 (`javac --release 8`; порт проверяет версию class-файлов —
   52). Порты
   проверяют то, что собрали (ни один ELF JDK не линкует библиотеки X11, ALSA, giflib,
-  libpng, HarfBuzz и fontconfig; библиотеки azbsd — по пути поиска; зависимости для работы —
-  только библиотеки azbsd). Тесты после установки — `tools/java-test.sh` (`openjdk21`:
+  libpng, HarfBuzz и fontconfig; библиотеки azbsd — в `/usr/local/lib`, путь поиска только
+  `$ORIGIN`; зависимости для работы — только библиотеки azbsd). Тесты после установки — `tools/java-test.sh` (`openjdk21`:
   без графики, ImageIO с JPEG и PNG, преобразование ICC, текст, `AudioSystem`, TLS 1.3
   на 127.0.0.1, библиотеки azbsd в процессе, `ldd` каждого ELF-файла JDK (только
-  библиотеки самого JDK, базы и `/usr/local/azbsd/lib`, ничего от X11), `getpid()` через
+  библиотеки самого JDK, базы и портов библиотек, ничего от X11), `getpid()` через
   JNA — из jar и из `lib/jna`, скалярное произведение через Vector API из
   `jdk.incubator.vector`, файл, отображённый как `MemorySegment`, и `getpid()` через
   `Linker` из FFM — так, как их используют OpenSearch 2.19 и 3.x; class-файлы
@@ -859,7 +865,8 @@ pkg install -r azbsd php84 php84-fpm nginx
   `ext-NN-<модуль>.ini`, у openswoole выключен.
 - **Компилятор PHP** (все версии, aZ 09.11.2026): ядра, модули Apache и модули собирает
   GCC 16 из портов (`lang/gcc16`), только как зависимость сборки: ни одному файлу не нужна
-  библиотека GCC (`-static-libgcc`, путь поиска библиотек только `/usr/local/azbsd/lib`).
+  библиотека GCC (`-static-libgcc`; путь поиска библиотек, если есть, — только
+  `/usr/local/lib`, где и так библиотеки портов).
   Zend VM PHP 7 и новее с GCC держит свои регистры в глобальных регистровых переменных,
   с clang — нет: CLI 7.4 быстрее, чем с clang 19 базовой системы, на 33–44%, 8.3 — на
   36–38% без OPcache и на 5–15% с OPcache и его JIT
@@ -908,6 +915,18 @@ sha256 /usr/local/etc/pkg/keys/azbsd.pub
 printf '%s\n' 'azbsd: { url: "https://github.com/azsupport/ports/releases/download/azbsd${VERSION_MAJOR}.${VERSION_MINOR}-amd64v3", signature_type: "pubkey", pubkey: "/usr/local/etc/pkg/keys/azbsd.pub", priority: 100, enabled: yes }' > /usr/local/etc/pkg/repos/azbsd.conf
 pkg update -r azbsd
 ```
+
+### Сервер с библиотеками до 14.12.2026
+
+С 14.12.2026 библиотеки azbsd — пакеты с официальными именами и файлами в `/usr/local`
+(`libxml2`, `icu`, `png`, …: [Порты](#порты)), а не `azbsd-<библиотека>` в `/usr/local/azbsd`,
+и пакет `azbsd` (статическое дерево) больше не публикуется. `pkg upgrade -r azbsd` берёт
+пакеты, собранные с тех пор, — они зависят от новых пакетов библиотек; пакеты
+`azbsd-<библиотека>` остаются, никому не нужные, до `pkg autoremove` (они пришли как
+зависимости), а службы держат прежние библиотеки до перезапуска. Серверу с официальным
+пакетом, в котором есть их файлы (`jpeg-turbo`: `libjpeg.so.8`, как у `mozjpeg`), сначала
+посмотреть обновление: `pkg upgrade -n -r azbsd`. Пакет `azbsd` остаётся до
+`pkg delete azbsd`.
 
 ### Сервер с именами до 14.12.2026
 
@@ -1186,10 +1205,14 @@ pkg upgrade -r azbsd
 
 `priority: 100`: для пакета, который есть в обоих (`curl`), pkg предпочитает azbsd
 репозиторию FreeBSD. `pkg update -r azbsd` отказывается от каталога, подпись которого не
-проверяется. В `ffmpeg`, `libimagemagick6`, `libimagemagick7` и `GraphicsMagick` из azbsd нет
-разделяемых библиотек официальных пакетов (`libavcodec.so`, `libMagickWand-7.so` в
-`/usr/local/lib`, …): если они нужны другому пакету (`pkg info -r ffmpeg`), оставьте
-официальный пакет.
+проверяется. В `ffmpeg` из azbsd нет разделяемых библиотек официального пакета
+(`libavcodec.so`, … в `/usr/local/lib`): если они нужны другому пакету
+(`pkg info -r ffmpeg`), оставьте официальный пакет. Библиотеки azbsd (`libxml2`, `icu`,
+`png`, …; `libimagemagick6`, `libimagemagick7`, `GraphicsMagick`) с 14.12.2026 — под именами
+официальных пакетов и с файлами в `/usr/local`, на их месте, с тем, что берут наши пакеты
+(aZ, 14.12.2026: официальные пакеты им не мерило): официальный пакет, который линкуется с
+`libicuuc.so.76`, `libgd.so.6`, `libasprintf`, `libgmpxx` или `libturbojpeg`, с ними не
+работает.
 
 PHP 7.4 с модулями:
 
@@ -1414,18 +1437,19 @@ env AZBSD_CONFIGURE_CHECK=1 sh tools/build.sh --force
   только показать волны прогона, ничего не собирая (порты, которым нужна библиотека azbsd,
   решаются после сборки её порта, если его надо собирать);
 - `AZBSD_PLAN=1` (вход `plan` workflow) — план прогона, чтобы дёшево проверить его решения:
-  порты azbsd (`azbsd/*`, `x11-fonts/fontconfig`) и нужные им порты собираются, если их
+  порты библиотек (`AZBSD_LIB`, и `x11-fonts/fontconfig`) и нужные им порты собираются, если их
   надо собирать (порты, которым нужна библиотека, решаются по интерфейсу её нового пакета), все
   остальные порты только решаются — взять из
   репозитория или собрать и почему (строки `PLAN` сводки, `results/plan.txt`), не
   собираясь; собранное попадает в репозиторий (библиотеки — чтобы следующий прогон их взял);
   без проверок, никогда не публикуется;
-- статическое дерево azbsd (`/usr/local/azbsd/static`) — пакет `azbsd`: оно есть в chroot
-  только у порта, чьи зависимости называют его файл (от `azbsd/azbsd`), а слинковать его архивы в свой
-  пакет может только порт с `AZBSD_STATIC_LIBS` ([Версии и пересборки](#версии-и-пересборки));
-- порт с `NEED_ROOT` (`azbsd/azbsd` и каждый `azbsd/<библиотека>`: собираются прямо в
-  `/usr/local/azbsd`, библиотека — там, где стоят пакеты нужных ей библиотек): в
-  `/usr/local/azbsd` своего chroot, как любой порт;
+- статическое дерево azbsd (`/usr/local/azbsd/static`, пакет `azbsd`) заморожено с 14.12.2026,
+  и ни один порт от него не зависит; правила для него остаются: оно было бы в chroot только у
+  порта, чьи зависимости называют его файл (от `azbsd/azbsd`), а слинковать его архивы в свой
+  пакет мог бы только порт с `AZBSD_STATIC_LIBS` ([Версии и пересборки](#версии-и-пересборки));
+- порт библиотеки собирается для `/usr/local`, где стоят пакеты нужных ей библиотек, в stage
+  своего рабочего каталога (`DESTDIR`), как любой порт (до 14.12.2026 — от root, `NEED_ROOT`,
+  прямо в `/usr/local/azbsd` своего chroot);
 - `AZBSD_CONFIGURE_CHECK=1`, проверка configure: после сборки каждого порта PHP (ядра,
   `apache24-phpXY`, все модули, и PECL, и те, что собирает clang), и тогда, когда сборка
   упала после своего configure, — ещё раз `make configure` в своём рабочем каталоге,
@@ -1483,32 +1507,33 @@ slave-портов: изменение блока php.ini, скрипта про
 нужных ей (aZ, 12.11.2026: как FreeBSD и Debian, которые не пересобирают зависимых от
 разделяемой библиотеки ради исправления внутри неё). Интерфейс библиотеки берётся из сборки её
 порта: [`tools/azbsd-build.sh`](tools/azbsd-build.sh) `--lib` пишет её манифест в её пакет
-(`/usr/local/azbsd/share/azbsd/interface/<библиотека>.txt`) по тому, что поставила её
-сборка (файлы, чей inode менялся после её начала): её заголовки, файлы `.pc`, скрипты
+(`/usr/local/share/azbsd/interface/<библиотека>.txt`) по тому, что поставила её
+сборка в свой stage: её заголовки, файлы `.pc`, скрипты
 `*-config`, файлы cmake и прочие с их SHA-256, SONAME её разделяемых библиотек, её версию, хеш
 её функции сборки (`s_` из `tools/azbsd-build.sh`, `lib_` из `files/curl/build-libcurl.sh`:
 её опции configure и cmake) и библиотеки azbsd, которые ей нужны (`NEEDED` её разделяемых
 библиотек, `Requires` и `-l` её файлов `.pc`, строки `#include` её заголовков), — это должны
-быть библиотеки её строки `needs` и то, что нужно им (иначе её сборка падает); у
-`x11-fonts/fontconfig` в манифесте строка `prefix /usr/local`.
+быть библиотеки её строки `needs` и то, что нужно им (иначе её сборка падает); в каждом
+манифесте строка `prefix /usr/local` (до 14.12.2026 — только у `x11-fonts/fontconfig`, у
+остальных `prefix /usr/local/azbsd`).
 [`tools/azbsd-interface.sh`](tools/azbsd-interface.sh) делает из манифеста хеш интерфейса
 (без хешей архивов) и хеш содержимого, и замыкание того, что библиотеке нужно. Порт берёт хеш
 интерфейса каждой библиотеки из замыкания тех, от чьих портов он зависит для сборки
-(`${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2` — libxml2 и libiconv, которая нужна
+(`libxml2.so:textproc/libxml2` — libxml2 и libiconv, которая нужна
 libxml2); та, что нужна ему только для работы, считается по имени её пакета. Поэтому исправление
 внутри кода библиотеки (те же заголовки, файлы `.pc`, SONAME, версия и опции) пересобирает только
 её порт; новая версия, изменённый заголовок или `.pc`, новый SONAME или изменённая опция
 пересобирают порты, которые используют эту библиотеку. Хеши портов, которым нужна библиотека,
 считаются, когда готов её порт: сразу, если её пакет в репозитории с тем же `azbsd_hash`,
-после его сборки, если он собирается (порты библиотек и `azbsd/azbsd` — первый этап); пакет библиотеки
+после его сборки, если он собирается (порты библиотек — первый этап); пакет библиотеки
 без манифеста собирается заново.
 
 Статическое использование: статическое дерево (`/usr/local/azbsd/static`) — пакет `azbsd`,
-со своими манифестами (`static/share/azbsd/interface`); ни один порт этого дерева не линкует
-его архивы в свой пакет; `graphics/libimagemagick7` и `graphics/GraphicsMagick` собирают по нему
-свои статические библиотеки для PHP, собираемого на сервере: они зависят от `azbsd/azbsd` для сборки,
-`AZBSD_STATIC_LIBS= none`, а их `AZBSD_HASH_LIBS` называет библиотеки статического дерева,
-чьи интерфейсы берёт их хеш. Порт, который бы их линковал, называет их в `AZBSD_STATIC_LIBS`
+со своими манифестами (`static/share/azbsd/interface`), заморожен с 14.12.2026: ни один порт
+этого дерева от него не зависит (до того `graphics/libimagemagick7` и `graphics/GraphicsMagick`
+собирали по нему свои статические библиотеки для PHP, собираемого на сервере). Порт, который
+собирался бы по нему, называет в `AZBSD_HASH_LIBS` библиотеки статического дерева, чьи
+интерфейсы берёт его хеш, а порт, который бы их линковал, называет их в `AZBSD_STATIC_LIBS`
 (в его `azbsd_hash` идёт хеш содержимого этих библиотек, с архивами);
 [`tools/check-tree.sh`](tools/check-tree.sh) требует `AZBSD_STATIC_LIBS` от порта, чьи
 зависимости называют файл статического дерева, и только у такого порта это дерево есть в chroot.
@@ -1544,9 +1569,9 @@ makefile этого дерева, читаемые портом, называю�
 - пакет репозитория, у которого зависимости из этого дерева в нём больше нет (убрана, как
   выше, или её порта больше нет), тоже убирается, а за ним — те, кому он нужен: pkg их не
   поставил бы («has a missing dependency»); прогон с их портами соберёт их снова;
-- пакет репозитория, которому нужна разделяемая библиотека `/usr/local/azbsd`, которой нет
+- пакет репозитория, которому нужна разделяемая библиотека порта библиотеки, которой нет
   ни в одном пакете репозитория (его `shlibs_required` против `shlibs_provided` пакетов
-  `azbsd/*` и манифестов их библиотек,
+  портов библиотек и манифестов их библиотек,
   [`tools/azbsd-shlibs-check.sh`](tools/azbsd-shlibs-check.sh): упал порт библиотеки, а
   пакета `azbsd` времён до разделения уже нет), убирается из репозитория, по строке
   `shlibs:` на каждый в сводке прогона: до сборок — чтобы его порт собрался в том же прогоне,
@@ -1761,14 +1786,11 @@ workflow**. gallery-dl следует релизам github.com/mikf/gallery-dl 
   что нужно; Makefile говорит, чем он отличается от официального и почему.
 - Makefile в стиле дерева портов (табы, порядок переменных, как хочет portlint);
   скрипты для FreeBSD `/bin/sh` с утилитами базы.
-- Зависимость от библиотеки azbsd — от её порта, по файлу, никогда не `LIB_DEPENDS` (для
-  `/usr/local/azbsd/lib` нет подсказок ldconfig):
-  `BUILD_DEPENDS+= ${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2`, и то же в `RUN_DEPENDS`
-  (fontconfig: `${LOCALBASE}/lib/libfontconfig.so:x11-fonts/fontconfig`); с
-  [`Mk/azbsd-libs.mk`](Mk/azbsd-libs.mk) — `AZBSD_LIBS= libxml2:libxml2.so`. От
-  статического дерева — по его файлу от `azbsd/azbsd`; pkg-config разделяемых библиотек — через
-  [`Mk/azbsd-pkg-config.mk`](Mk/azbsd-pkg-config.mk) (`PKG_CONFIG=${AZBSD_PKG_CONFIG}`,
-  скрипт в рабочем каталоге порта).
+- Зависимость от библиотеки azbsd — от её порта в официальном origin, как у официальных
+  портов (aZ, 14.12.2026): `LIB_DEPENDS+= libxml2.so:textproc/libxml2`; её `.pc` — через
+  pkgconf портов (`USES=pkgconfig`). Никогда не по файлу `/usr/local/azbsd` (такую зависимость
+  `tools/check-tree.sh` не пропускает) и без пути поиска к библиотекам: они в `/usr/local/lib`
+  с подсказками ldconfig. Статическое дерево `azbsd/azbsd` заморожено.
 - Наши порты берут `PORTREVISION= ${AZBSD_STAMP}`: изменение порта само по себе — новая
   сборка ([Версии и пересборки](#версии-и-пересборки)).
 - Пакеты сейчас собираются `make package` в ВМ;
@@ -1787,8 +1809,8 @@ workflow**. gallery-dl следует релизам github.com/mikf/gallery-dl 
   FreeBSD, BSD-2-Clause.
 - База уязвимостей: vuxml FreeBSD, Copyright 2003-2026 Jacques Vidrine and contributors (её лицензия
   остаётся в начале файла); изменения aZBSD.com и aZsupport.com — BSD-2-Clause.
-- У каждой программы и библиотеки своя лицензия, она в пакете (`/usr/local/share/licenses/<пакет>/`,
-  `/usr/local/azbsd/LICENSES/`); FFmpeg с x264 — GPL версии 2 или новее, а с `libfdk_aac` —
+- У каждой программы и библиотеки своя лицензия, она в пакете (`/usr/local/share/licenses/<пакет>/`);
+  FFmpeg с x264 — GPL версии 2 или новее, а с `libfdk_aac` —
   несвободный (см. `ffmpeg` выше).
 - YouTrack Server: JetBrains, [YouTrack Server License Agreement](https://www.jetbrains.com/legal/docs/youtrack/license/)
   (бесплатно до 10 пользователей и 3 агентов); его файлов нет ни в этом дереве, ни в пакетах: `youtrack fetch`

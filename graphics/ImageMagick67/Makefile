@@ -37,19 +37,17 @@ LICENSE_TEXT=	The licences are in share/licenses/ImageMagick6/ of libimagemagick
 LICENSE_PERMS=	dist-mirror dist-sell pkg-mirror pkg-sell auto-accept
 
 # the programs run with the libraries of libimagemagick6 and libimagemagick7 (also
-# when the build checks them); the libraries of azbsd they link (their NEEDED), to
-# build and to run (by a file: no ldconfig hints for /usr/local/azbsd/lib), and
-# fontconfig (x11-fonts/fontconfig)
-AZBSD_IM_LIBS=	freetype2:libfreetype.so lcms2:liblcms2.so libheif:libheif.so \
-		mozjpeg:libjpeg.so png:libpng16.so webp:libwebp.so
-BUILD_DEPENDS=	${AZBSD_IM_LIBS:@l@${AZBSD_PREFIX}/lib/${l:C/^[^:]*://}:azbsd/${l:C/:.*//}@} \
-		${LOCALBASE}/lib/libfontconfig.so:x11-fonts/fontconfig \
-		${AZBSD_PREFIX}/lib/libMagickWand-6.so:graphics/libimagemagick6 \
-		${AZBSD_PREFIX}/lib/libMagickWand-7.so:graphics/libimagemagick7
-RUN_DEPENDS=	${AZBSD_IM_LIBS:@l@${AZBSD_PREFIX}/lib/${l:C/^[^:]*://}:azbsd/${l:C/:.*//}@} \
-		${LOCALBASE}/lib/libfontconfig.so:x11-fonts/fontconfig \
-		${AZBSD_PREFIX}/lib/libMagickWand-6.so:graphics/libimagemagick6 \
-		${AZBSD_PREFIX}/lib/libMagickWand-7.so:graphics/libimagemagick7
+# when the build checks them); the libraries of azbsd they link (their NEEDED), those of
+# the library ports (their interfaces in its hash, tools/build.sh), fontconfig among them
+LIB_DEPENDS=	libfontconfig.so:x11-fonts/fontconfig \
+		libfreetype.so:print/freetype2 \
+		libheif.so:graphics/libheif \
+		libjpeg.so:graphics/mozjpeg \
+		liblcms2.so:graphics/lcms2 \
+		libpng16.so:graphics/png \
+		libwebp.so:graphics/webp \
+		libMagickWand-6.so:graphics/libimagemagick6 \
+		libMagickWand-7.so:graphics/libimagemagick7
 
 USES=		gmake perl5 pkgconfig
 USE_PERL5=	build

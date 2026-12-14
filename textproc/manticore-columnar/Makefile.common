@@ -18,7 +18,8 @@
 # - in the build only, static: FastPFor (simde), streamvbyte, PGM-index and hnswlib of
 #   Manticore (distfiles: cmake downloads nothing); the embeddings a Rust library
 #   (cargo at configure time: the crates of Cargo.lock as distfiles, offline), with
-#   rustls (no OpenSSL) and Oniguruma of azbsd (tokenizers; with the run path
+#   rustls (no OpenSSL) and Oniguruma of azbsd (tokenizers; devel/oniguruma, the library
+#   port of this tree, by the hints of ldconfig; until 14.12.2026 with the run path
 #   /usr/local/azbsd/lib);
 # - CMake 4: CMAKE_POLICY_VERSION_MINIMUM=3.5 in the environment;
 # - no debug, the flags of the make.conf of the build everywhere (-O3, the -march of the
@@ -49,9 +50,8 @@ WWW=		https://github.com/manticoresoftware/columnar \
 LICENSE=	APACHE20
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
-BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libonig.so:azbsd/oniguruma
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libonig.so:azbsd/oniguruma \
-		${LOCALBASE}/bin/searchd:textproc/manticore${MC_LINE}
+LIB_DEPENDS=	libonig.so:devel/oniguruma
+RUN_DEPENDS=	${LOCALBASE}/bin/searchd:textproc/manticore${MC_LINE}
 
 USES=		cargo cmake compiler:c++17-lang pkgconfig
 USE_GITHUB=	yes
@@ -94,8 +94,6 @@ MAKE_ENV=	${CARGO_ENV} CACHEB=${WRKDIR}/columnar-cache \
 # the install runs with it
 DO_MAKE_BUILD=	${SETENVI} ${WRK_ENV} ${MAKE_ENV:N${DESTDIRNAME}=*} ${MAKE_CMD} \
 		${MAKE_FLAGS} ${MAKEFILE} ${_MAKE_JOBS} ${MAKE_ARGS:N${DESTDIRNAME}=*}
-# libonig of azbsd by its run path (cargo.mk gives LDFLAGS to rustc as link-arg)
-LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
 
 # the line of Manticore (14, 32), and the builds of the libraries: plain and for AVX2 (the
 # line 32: AVX-512 too); searchd takes the one the CPU runs
@@ -119,10 +117,10 @@ post-patch:
 pre-configure:
 	@${MKDIR} ${WRKDIR}/cargo-home ${WRKDIR}/azbsd/include ${WRKDIR}/azbsd/lib ${WRKDIR}/azbsd/pc
 	@${CP} ${CARGO_DOT_DIR}/config.toml ${WRKDIR}/cargo-home/config.toml
-	@${LN} -sf ${AZBSD_PREFIX}/include/oniguruma.h ${WRKDIR}/azbsd/include/
-	@${LN} -sf ${AZBSD_PREFIX}/lib/libonig.so ${WRKDIR}/azbsd/lib/
-	@v=$$(${SED} -n 's/^Version: *//p' ${AZBSD_PREFIX}/lib/pkgconfig/oniguruma.pc); \
-	${PRINTF} 'Name: oniguruma\nDescription: oniguruma of azbsd\nVersion: %s\nCflags: -I${WRKDIR}/azbsd/include\nLibs: -L${WRKDIR}/azbsd/lib -Wl,-rpath,${AZBSD_PREFIX}/lib -lonig\n' \
+	@${LN} -sf ${LOCALBASE}/include/oniguruma.h ${WRKDIR}/azbsd/include/
+	@${LN} -sf ${LOCALBASE}/lib/libonig.so ${WRKDIR}/azbsd/lib/
+	@v=$$(${SED} -n 's/^Version: *//p' ${LOCALBASE}/libdata/pkgconfig/oniguruma.pc); \
+	${PRINTF} 'Name: oniguruma\nDescription: oniguruma of azbsd\nVersion: %s\nCflags: -I${WRKDIR}/azbsd/include\nLibs: -L${WRKDIR}/azbsd/lib -lonig\n' \
 		"$$v" > ${WRKDIR}/azbsd/pc/oniguruma.pc
 
 # install/strip strips the targets only: the builds with AVX and the embeddings are

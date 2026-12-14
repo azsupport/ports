@@ -4,9 +4,9 @@
 # in the place of the official one): bin/gm with only the formats of
 # graphics/GraphicsMagick/files/graphicsmagick.conf (see the head of that file
 # for which, why, and how the coders not registered take the place of a policy),
-# linking its shared libraries and those of azbsd, /usr/local/azbsd/lib
-# (installed first: the packages azbsd-<name> of their ports), with that run path: our
-# ports link each other's shared libraries (aZ, 10.11.2026). Written after
+# linking its shared libraries and those of azbsd in /usr/local/lib (installed first: the
+# packages of their library ports), by the hints of ldconfig: our ports link each
+# other's shared libraries (aZ, 10.11.2026). Written after
 # tools/imagemagick-build.sh (08.11.2026), which builds ImageMagick 7 the same way.
 #
 # Usage (FreeBSD; the port graphics/GraphicsMagick runs it in its post-fetch and
@@ -22,32 +22,25 @@
 # applies the port's patches (make patch, with the libtool and autotools fixes of
 # its configure stage); then this script narrows the coders (the module lines of
 # the conf: the table of magick/static.c; the lowest coder class "primary",
-# magick/magick.c) and applies files/graphicsmagick-*.patch, if any. A copy of
-# that source is taken for the shared build. The static build, for a static
-# gmagick of PHP built on a server (--with-gmagick=AZBSD_PREFIX/static): configure
-# with the prefix /usr/local and the configure lines of the conf,
-# --disable-shared --enable-static, against AZBSD_PREFIX/static (AZBSD_PREFIX: default
-# /usr/local/azbsd), installed into a stage directory first; kept: the static
-# libraries, headers and .pc files in the static tree AZBSD_PREFIX/static
-# (lib/libGraphicsMagick.a, lib/libGraphicsMagickWand.a, include/GraphicsMagick,
-# lib/pkgconfig), with bin/GraphicsMagick-config and bin/GraphicsMagickWand-config
-# printing the static link line, and the configuration they read,
-# /usr/local/lib/GraphicsMagick/ (type*.mgk, and the delegates.mgk of files/: no
-# delegate); not its gm. Then the package: the copy of the source with the same
-# options, --enable-shared --disable-static, against the shared libraries of
-# AZBSD_PREFIX (run path AZBSD_PREFIX/lib) and the base system, nothing of the static
-# tree; the prefix stays /usr/local (the library reads share/GraphicsMagick of the
-# package), the libdir is AZBSD_PREFIX/lib (so it reads
-# AZBSD_PREFIX/lib/GraphicsMagick/config, with the same delegates.mgk). Into the stage
-# of the package (AZBSD_STAGEDIR, default AZBSD_WORK/stage/GraphicsMagick): bin/gm (PIE,
+# magick/magick.c) and applies files/graphicsmagick-*.patch, if any. Then the package:
+# configure with the prefix /usr/local and the configure lines of the conf,
+# --enable-shared --disable-static, against the shared libraries of azbsd in
+# AZBSD_PREFIX (default /usr/local: those of their library ports, by the hints of
+# ldconfig, no run path) and the base system, installed into a stage directory first;
+# the library reads share/GraphicsMagick and lib/GraphicsMagick/config of the package
+# (type*.mgk, and the delegates.mgk of files/: no delegate). Into the stage of the
+# package (AZBSD_STAGEDIR, default AZBSD_WORK/stage/GraphicsMagick): bin/gm (PIE,
 # RELRO, BIND_NOW, stripped, linking the shared libraries), share/GraphicsMagick/
 # (colors.mgk, log.mgk, modules.mgk), share/licenses/GraphicsMagick/,
-# share/doc/GraphicsMagick/VERSIONS of /usr/local, and in AZBSD_PREFIX
-# lib/libGraphicsMagick.so*, lib/libGraphicsMagickWand.so*, lib/GraphicsMagick/,
-# lib/pkgconfig/GraphicsMagick.pc and GraphicsMagickWand.pc, include/GraphicsMagick,
-# bin/GraphicsMagick-config and bin/GraphicsMagickWand-config (--prefix AZBSD_PREFIX,
-# the link line with the run path), for gmagick of the PHP packages
-# (--with-gmagick=AZBSD_PREFIX), which links the same libraries. No Magick++, no
+# share/doc/GraphicsMagick/VERSIONS, lib/libGraphicsMagick.so*,
+# lib/libGraphicsMagickWand.so*, lib/GraphicsMagick/, libdata/pkgconfig/GraphicsMagick.pc
+# and GraphicsMagickWand.pc, include/GraphicsMagick, bin/GraphicsMagick-config and
+# bin/GraphicsMagickWand-config (--prefix /usr/local, the link line), all in /usr/local,
+# for gmagick of the PHP packages (--with-gmagick=/usr/local), which links the same
+# libraries. Until 14.12.2026 the libraries, headers, .pc files and config scripts were in
+# /usr/local/azbsd (with its run path), and a static build went into the static tree
+# /usr/local/azbsd/static (azbsd/azbsd, frozen: aZ, 14.12.2026 12:42), for a static gmagick
+# of PHP built on a server. No Magick++, no
 # manual pages. The work directory is AZBSD_WORK/graphicsmagick (default
 # /var/tmp/azbsd-work/graphicsmagick). Results go to AZBSD_RESULTS (default
 # graphicsmagick-results/ of the current directory: summary.txt, the log,
@@ -76,9 +69,9 @@ tools="$(cd "$(dirname "$0")" && pwd)"
 conf="${AZBSD_GM_CONF:-$tools/../graphics/GraphicsMagick/files/graphicsmagick.conf}"
 files="$(dirname "$conf")"
 deps_conf="${AZBSD_DEPS_CONF:-$tools/../azbsd/azbsd/files/deps.conf}"
-A="${AZBSD_PREFIX:-/usr/local/azbsd}"
-# the static tree (gm and the static libraries); the shared libraries are those of $A
-S="$A/static"
+# the shared libraries of azbsd: those of $A (lib, include, libdata/pkgconfig: the packages
+# of their library ports); the prefix of GraphicsMagick: I
+A="${AZBSD_PREFIX:-/usr/local}"
 I=/usr/local
 work="${AZBSD_WORK:-/var/tmp/azbsd-work}/graphicsmagick"
 root="${AZBSD_STAGEDIR:-${AZBSD_WORK:-/var/tmp/azbsd-work}/stage/GraphicsMagick}"
@@ -123,21 +116,16 @@ opt="$(printf '%s\n' ${opt:--O3 -pipe} | grep -v -e '^-march=' -e '^-fPIC$' | tr
 export CC="${AZBSD_CC:-cc}" CXX="${AZBSD_CXX:-c++}"
 export CFLAGS="$opt -march=$cputype -fstack-protector-strong -fstack-clash-protection -fno-delete-null-pointer-checks -Wformat -Wformat-security -D_FORTIFY_SOURCE=2 -fno-strict-aliasing -fPIC"
 export CXXFLAGS="$CFLAGS"
-export CPPFLAGS="-I$S/include"
-export LDFLAGS="-L$S/lib"
-# pkg-config with --static (only static libraries): the libraries of the static tree,
-# then the base system
-mkdir -p "$work/bin"
-printf '%s\n' '#!/bin/sh' 'exec pkgconf --static "$@"' > "$work/bin/pkg-config"
-chmod +x "$work/bin/pkg-config"
-export PKG_CONFIG="$work/bin/pkg-config"
-export PKG_CONFIG_LIBDIR="$S/lib/pkgconfig:/usr/libdata/pkgconfig"
+# the shared libraries of $A and the base system (so_env gives the build its own)
+export CPPFLAGS="-I$A/include"
+export LDFLAGS="-L$A/lib"
+export PKG_CONFIG=pkgconf
+export PKG_CONFIG_LIBDIR="$A/libdata/pkgconfig:/usr/libdata/pkgconfig"
 unset PKG_CONFIG_PATH
-export PATH="$work/bin:$PATH"
-# the libraries GraphicsMagick builds with, by their .pc names (as in the trees of azbsd);
-# pc_lib <.pc name>: its library, the port azbsd/<library> of the shared one
+# the libraries GraphicsMagick builds with, by their .pc names;
+# pc_lib <.pc name>: the origin of its library port
 pcs="libjpeg libpng16 libwebp libheif freetype2 lcms2"
-pc_lib() { case "$1" in libjpeg) echo mozjpeg ;; libpng16) echo png ;; libwebp) echo webp ;; *) echo "$1" ;; esac; }
+pc_lib() { case "$1" in libjpeg) echo graphics/mozjpeg ;; libpng16) echo graphics/png ;; libwebp) echo graphics/webp ;; libheif) echo graphics/libheif ;; freetype2) echo print/freetype2 ;; lcms2) echo graphics/lcms2 ;; *) echo "$1" ;; esac; }
 
 ports_commit="$(awk '$1 == "ports" { print $2 }' "$deps_conf")"
 gm_name="$(awk '$1 == "gm" { print $2; exit }' "$conf")"
@@ -175,22 +163,6 @@ fix_guess() {
     done
 }
 
-# pc_add <file.pc> <Libs|Libs.private> <-lname>...: add to that line of a .pc file the
-# libraries it does not name yet (as in azbsd-build.sh)
-pc_add() {
-    pc="$1"; field="$2"; shift 2
-    [ -f "$pc" ] || return 0
-    awk -v field="$field:" -v libs="$*" '
-        function add(line,   n, i, t, have) {
-            n = split(line, t, " "); for (i = 2; i <= n; i++) have[t[i]] = 1
-            n = split(libs, t, " "); for (i = 1; i <= n; i++) if (!(t[i] in have)) line = line " " t[i]
-            return line
-        }
-        $1 == field { $0 = add($0); found = 1 }
-        { print }
-        END { if (!found) print add(field) }
-    ' "$pc" > "$pc.new" && mv "$pc.new" "$pc"
-}
 # pc_clean <file.pc>: Libs.private of GraphicsMagick.pc has the LDFLAGS of the build
 # in it: no -pie, -Wl,-z or -Wl,-rpath there (the link line of a program or module
 # that links the libraries is its own)
@@ -199,30 +171,22 @@ pc_clean() {
         "$1" > "$1.new" && mv "$1.new" "$1"
 }
 
-# config_wrap <name> <pc module> <tree> <static|shared>: <tree>/bin/<name> in the
-# stage, printing the link line from the .pc files of that tree: static, the static
-# link line; shared, the libraries with their run path <tree>/lib; --prefix the
-# tree (gmagick of PHP takes the lib/ and include/GraphicsMagick of it). The
-# scripts of GraphicsMagick print the prefix /usr/local and no run path.
+# config_wrap <name> <pc module> <tree>: <tree>/bin/<name> in the stage, printing the
+# link line of the shared libraries from the .pc files of that tree (libdata/pkgconfig),
+# whatever the PKG_CONFIG_PATH of the caller; --prefix the tree (gmagick of PHP takes the
+# lib/ and include/GraphicsMagick of it)
 config_wrap() {
-    if [ "$4" = static ]; then
-        what='static libraries, so --libs gives the static link line'
-        libs="exec /usr/local/bin/pkgconf --static --libs $2"
-    else
-        what="shared libraries, so --libs gives them with the run path $3/lib"
-        libs="l=\"\$(/usr/local/bin/pkgconf --libs $2)\" || exit 1; echo \"\$l -Wl,-rpath,$3/lib\""
-    fi
     cat > "$root$3/bin/$1" <<EOF
 #!/bin/sh
 # $1 of GraphicsMagick in $3 (tools/graphicsmagick-build.sh of
-# https://github.com/azsupport/ports): $what, from the .pc files of $3.
-PKG_CONFIG_LIBDIR='$3/lib/pkgconfig:/usr/libdata/pkgconfig'
+# https://github.com/azsupport/ports): its shared libraries, from the .pc files of $3.
+PKG_CONFIG_LIBDIR='$3/libdata/pkgconfig:/usr/libdata/pkgconfig'
 export PKG_CONFIG_LIBDIR
 unset PKG_CONFIG_PATH
 case "\${1:-}" in
     --cflags|--cppflags) exec /usr/local/bin/pkgconf --cflags $2 ;;
     --ldflags) exec /usr/local/bin/pkgconf --libs-only-L $2 ;;
-    --libs) $libs ;;
+    --libs) exec /usr/local/bin/pkgconf --libs $2 ;;
     --prefix|--exec-prefix) echo '$3' ;;
     --version) exec /usr/local/bin/pkgconf --modversion $2 ;;
     *) echo "Usage: $1 [--cflags] [--cppflags] [--exec-prefix] [--ldflags] [--libs] [--prefix] [--version]" >&2; exit 1 ;;
@@ -264,27 +228,27 @@ narrow() {
     echo "== magick/magick.c: the lowest coder class is PrimaryCoderClass"
 }
 
-# so_env: the environment of the shared build, nothing of the static tree $S
+# so_env: the environment of the build: the shared libraries of azbsd in $A (no run path:
+# the hints of ldconfig)
 so_env() {
-    PATH="${PATH#"$work/bin:"}"
     PKG_CONFIG=pkgconf
-    PKG_CONFIG_LIBDIR="$A/lib/pkgconfig:/usr/libdata/pkgconfig"
+    PKG_CONFIG_LIBDIR="$A/libdata/pkgconfig:/usr/libdata/pkgconfig"
     CPPFLAGS="-I$A/include"
-    LDFLAGS="-L$A/lib -Wl,-rpath,$A/lib -pie -Wl,-z,relro,-z,now"
-    export PATH PKG_CONFIG PKG_CONFIG_LIBDIR CPPFLAGS LDFLAGS
+    LDFLAGS="-L$A/lib -pie -Wl,-z,relro,-z,now"
+    export PKG_CONFIG PKG_CONFIG_LIBDIR CPPFLAGS LDFLAGS
     unset PKG_CONFIG_PATH
 }
 
-# b_gm_shared <source>: the package, from the copy of the narrowed source (see the
-# head of this file): the shared libraries and gm (PIE) linking them, with the run
-# path $A/lib (our ports link each other's shared libraries: aZ, 10.11.2026; the
-# compiler leaves -pie out of the link of a library, as with the PIE of the ports)
+# b_gm_shared <source>: the package, from the narrowed source (see the head of this
+# file): the shared libraries and gm (PIE) linking them, by the hints of ldconfig (our
+# ports link each other's shared libraries: aZ, 10.11.2026; the compiler leaves -pie
+# out of the link of a library, as with the PIE of the ports)
 b_gm_shared() {
     sst="$work/stage-shared"
     rm -rf "$sst"
     for pc in $pcs; do
-        [ -f "$A/lib/pkgconfig/$pc.pc" ] ||
-            { echo "== shared: no $A/lib/pkgconfig/$pc.pc of the shared libraries: install the package azbsd-$(pc_lib "$pc") first"; return 1; }
+        [ -f "$A/libdata/pkgconfig/$pc.pc" ] ||
+            { echo "== shared: no $A/libdata/pkgconfig/$pc.pc of the shared libraries: install the package of $(pc_lib "$pc") first"; return 1; }
     done
     echo "== shared libraries and gm: configure, gmake and gmake install-strip in $1"
     (
@@ -314,7 +278,7 @@ b_gm_shared() {
         if [ -f "$d/GraphicsMagickWand.pc" ]; then pcd="$d"; break; fi
     done
     [ -n "$pcd" ] || { echo "== shared: no GraphicsMagickWand.pc in $sst$I/libdata/pkgconfig, $l/pkgconfig or $sst$I/lib/pkgconfig"; return 1; }
-    mkdir -p "$root$A/lib/pkgconfig" "$root$A/include" "$root$A/bin" || return 1
+    mkdir -p "$root$A/lib" "$root$A/libdata/pkgconfig" "$root$A/include" "$root$A/bin" || return 1
     keep="$(cd "$l" && ls -d libGraphicsMagick.so* libGraphicsMagickWand.so* GraphicsMagick 2>/dev/null)"
     echo "== into $root$A/lib:" $keep
     # shellcheck disable=SC2086
@@ -327,23 +291,21 @@ b_gm_shared() {
     fi
     cp -R "$sst$A/include/GraphicsMagick" "$root$A/include/" || return 1
     for pc in GraphicsMagick GraphicsMagickWand; do
-        cp "$pcd/$pc.pc" "$root$A/lib/pkgconfig/$pc.pc" && pc_clean "$root$A/lib/pkgconfig/$pc.pc" || return 1
+        cp "$pcd/$pc.pc" "$root$A/libdata/pkgconfig/$pc.pc" && pc_clean "$root$A/libdata/pkgconfig/$pc.pc" || return 1
     done
-    ld="$(PKG_CONFIG_LIBDIR="$root$A/lib/pkgconfig" pkgconf --variable=libdir GraphicsMagick)"
+    ld="$(PKG_CONFIG_LIBDIR="$root$A/libdata/pkgconfig" pkgconf --variable=libdir GraphicsMagick)"
     [ "$ld" = "$A/lib" ] || { echo "== shared: libdir of GraphicsMagick.pc is $ld, not $A/lib"; return 1; }
-    config_wrap GraphicsMagick-config GraphicsMagick "$A" shared
-    config_wrap GraphicsMagickWand-config GraphicsMagickWand "$A" shared
+    config_wrap GraphicsMagick-config GraphicsMagick "$A"
+    config_wrap GraphicsMagickWand-config GraphicsMagickWand "$A"
     rm -rf "$sst"
     return 0
 }
 
-# b_gm <source>: narrowed, a copy for the shared build, the static build (the static
-# libraries, for a static gmagick of PHP built on a server, and the configuration they
-# read in /usr/local/lib/GraphicsMagick; not its gm), then the package (b_gm_shared)
+# b_gm <source>: narrowed, patched (files/graphicsmagick-*.patch), then the package
+# (b_gm_shared) with its licence
 b_gm() {
     src="$1"
-    st="$work/stage-static"
-    rm -rf "$st" "$root"
+    rm -rf "$root"
     narrow "$src" || return 1
     for p in "$files"/graphicsmagick-*.patch; do
         [ -f "$p" ] || continue
@@ -351,51 +313,7 @@ b_gm() {
         patch -p1 -N -s -d "$src" < "$p" || { echo "== ${p##*/} does not apply"; return 1; }
     done
     fix_guess "$src"
-    shsrc="$work/wrk/graphicsmagick-shared"
-    rm -rf "$shsrc"
-    cp -Rp "$src" "$shsrc" ||
-        { echo "== cannot copy $src to $shsrc ($(df -h "$work" | awk 'NR == 2 { print $4 " free" }'))"; return 1; }
-    (
-        cd "$src" || exit 1
-        # the static libraries behind them in every link test of configure (it tries
-        # -lfreetype alone, and FreeType needs libbz2 and libz)
-        # shellcheck disable=SC2086
-        ./configure --prefix="$I" LDFLAGS="$LDFLAGS -pie -Wl,-z,relro,-z,now" \
-            LIBS="$(pkgconf --static --libs-only-l $pcs) -lc++ -lpthread -lm" PTHREAD_LIBS=-lpthread \
-            $(conf_opts configure) --disable-shared --enable-static --disable-dependency-tracking \
-            ac_cv_lib_ICE_IceConnectionNumber=no &&
-            gmake -j"$ncpu" && gmake install-strip DESTDIR="$st"
-    ) || { echo "== configure, gmake or gmake install-strip failed ($(df -h "$work" | awk 'NR == 2 { print $4 " free" }'))"; return 1; }
-    echo "== installed into $st"
-    cp "$src/config.log" "$res/config.log" 2>/dev/null
-    s="$st$I"
-    keep="$(cd "$s" && ls -d lib/GraphicsMagick 2>/dev/null)"
-    echo "== into $root$I:" $keep
-    mkdir -p "$root$I" || return 1
-    # shellcheck disable=SC2086
-    (cd "$s" && tar -cf - $keep) | (cd "$root$I" && tar -xpf -) || return 1
-    [ -d "$root$I/lib/GraphicsMagick/config" ] || { echo "== no lib/GraphicsMagick/config in $s"; return 1; }
-    cp "$files/delegates.mgk" "$root$I/lib/GraphicsMagick/config/delegates.mgk" || return 1
-    # the static libraries, headers and .pc files, for a static gmagick of PHP: in the
-    # static tree $S (the configuration they read stays that of /usr/local)
-    mkdir -p "$root$S/lib/pkgconfig" "$root$S/include" "$root$S/bin" || return 1
-    cp "$s/lib/libGraphicsMagick.a" "$s/lib/libGraphicsMagickWand.a" "$root$S/lib/" &&
-        cp -R "$s/include/GraphicsMagick" "$root$S/include/" ||
-        { echo "== no static libraries or headers of GraphicsMagick in $s: $(ls "$s/lib" | tr '\n' ' ')"; return 1; }
-    pcd="$s/libdata/pkgconfig"; [ -f "$pcd/GraphicsMagick.pc" ] || pcd="$s/lib/pkgconfig"
-    for pc in GraphicsMagick GraphicsMagickWand; do
-        [ -f "$pcd/$pc.pc" ] || { echo "== no $pc.pc in $s/libdata/pkgconfig or $s/lib/pkgconfig"; return 1; }
-        sed -e "s|^prefix=$I\$|prefix=$S|" -e "s|^exec_prefix=$I\$|exec_prefix=$S|" \
-            -e "s|=$I/include|=$S/include|g" -e "s|=$I/lib\$|=$S/lib|" \
-            "$pcd/$pc.pc" > "$root$S/lib/pkgconfig/$pc.pc" && pc_clean "$root$S/lib/pkgconfig/$pc.pc" || return 1
-    done
-    # the C++ runtime and the threads of libheif and libde265, for a static link line
-    pc_add "$root$S/lib/pkgconfig/GraphicsMagick.pc" Libs.private -lc++ -lpthread -lm
-    ld="$(PKG_CONFIG_LIBDIR="$root$S/lib/pkgconfig" pkgconf --variable=libdir GraphicsMagick)"
-    [ "$ld" = "$S/lib" ] || { echo "== libdir of the static GraphicsMagick.pc is $ld, not $S/lib"; return 1; }
-    config_wrap GraphicsMagick-config GraphicsMagick "$S" static
-    config_wrap GraphicsMagickWand-config GraphicsMagickWand "$S" static
-    b_gm_shared "$shsrc" || return 1
+    b_gm_shared "$src" || return 1
     mkdir -p "$root$I/share/licenses/GraphicsMagick"
     cp "$src/Copyright.txt" "$root$I/share/licenses/GraphicsMagick/Copyright.txt" ||
         { echo "== no Copyright.txt in $src"; return 1; }
@@ -505,23 +423,30 @@ build_one() {
     return "$rc"
 }
 
-# az_need <libraries>: of the libraries (paths, as ldd gives them) those of $A/lib, and
-# what they load themselves of /usr/local, by their ldd: the libzip of azbsd links the
-# libcrypto of security/openssl (and its brotli of archivers/brotli) and the libzstd of
-# archivers/zstd, which ldd lists for gm and the libraries of GraphicsMagick too (the
-# checks of the shared tree of azbsd took them in their ports). Such a library is no
-# finding when gm or the library does not need it itself (DT_NEEDED); one of /usr/local
-# it needs itself, or that no library of $A/lib brings, is.
+# azbsd_so <path>: a library of $A/lib that is one of azbsd (its SONAME in a manifest of a
+# library port installed, $A/share/azbsd/interface), or one of GraphicsMagick itself
+azbsd_so() {
+    case "${1##*/}" in libGraphicsMagick.so.* | libGraphicsMagickWand.so.*) return 0 ;; esac
+    grep -qxF "${1##*/}" "$work/azbsd-sonames"
+}
+
+# az_need <libraries>: of the libraries (paths, as ldd gives them) those of azbsd
+# (azbsd_so), and what they load themselves of /usr/local, by their ldd: the libzip of
+# azbsd links the libcrypto of security/openssl (and its brotli of archivers/brotli) and
+# the libzstd of archivers/zstd, which ldd lists for gm and the libraries of
+# GraphicsMagick too (the checks of the library ports took them in their ports). Such a
+# library is no finding when gm or the library does not need it itself (DT_NEEDED); one
+# of /usr/local it needs itself, or that no library of azbsd brings, is.
 az_need() {
     for p in "$@"; do
-        case "$p" in "$A"/lib/*) ldd "$p" 2> /dev/null ;; esac
+        case "$p" in "$A"/lib/*) azbsd_so "$p" && ldd "$p" 2> /dev/null ;; esac
     done | awk '$2 == "=>" && $3 ~ /^\/usr\/local\// { print $3 }' | LC_ALL=C sort -u
 }
 
-# The program: PIE, RELRO, BIND_NOW, the run path $A/lib, libraries of $A/lib (its
-# own in the stage, those of azbsd) and of the base system only, and of /usr/local
-# what those load themselves (az_need); its formats (gm convert -list format) only
-# those of the format lines, with the main ones.
+# The program: PIE, RELRO, BIND_NOW, no run path but $A/lib, libraries of azbsd (its
+# own in the stage, those of the library ports: azbsd_so) and of the base system only,
+# and of /usr/local what those load themselves (az_need); its formats (gm convert -list
+# format) only those of the format lines, with the main ones.
 check_bins() {
     f="$root$I/bin/gm"; sl="$root$A/lib"
     [ -x "$f" ] || { echo "gm: missing" >> "$res/bins-bad.txt"; return; }
@@ -532,13 +457,14 @@ check_bins() {
     rp="$(readelf -d "$f" | sed -n 's/.*[Ll]ibrary r[a-z]*path: \[\(.*\)\].*/\1/p')"
     printf 'gm: %s KB, ELF type %s, RELRO %s, BIND_NOW %s, run path %s; libraries: %s\n' \
         "$(du -Ak "$f" | cut -f1)" "$type" "$relro" "$now" "${rp:-none}" "$libs" >> "$res/bins.txt"
-    case ":$rp:" in *":$A/lib:"*) ;; *) echo "gm: run path ${rp:-none}, not $A/lib" >> "$res/bins-bad.txt" ;; esac
+    case "$rp" in "" | "$A/lib") ;; *) echo "gm: run path $rp (none but $A/lib)" >> "$res/bins-bad.txt" ;; esac
     need="$(readelf -d "$f" | sed -n 's/.*[Ss]hared library: \[\(.*\)\].*/\1/p' | tr '\n' ' ')"
     # shellcheck disable=SC2086
     az_need $libs > "$work/gm-az-need.txt"
     for l in $libs; do
+        azbsd_so "$l" && continue
         case "$l" in
-            /lib/* | /usr/lib/* | "$sl"/* | "$A"/lib/*) ;;
+            /lib/* | /usr/lib/* | "$sl"/*) ;;
             /usr/local/*)
                 case " $need " in
                     *" ${l##*/} "*) echo "gm: links $l, not of $A/lib or the base system" ;;
@@ -568,8 +494,9 @@ check_bins() {
     echo "formats: $have" >> "$res/bins.txt"
 }
 
-# The shared libraries: a SONAME, the run path $A/lib only, RELRO and BIND_NOW, only
-# libraries of $A/lib and of the base system, and every name they export with the prefix
+# The shared libraries: a SONAME, no run path but $A/lib, RELRO and BIND_NOW, only
+# libraries of azbsd (azbsd_so, and what they load: az_need) and of the base system, and
+# every name they export with the prefix
 # Gm (--enable-symbol-prefix and files/graphicsmagick-symbol-prefix.patch: imagick and
 # gmagick in one PHP, where the library loaded first would answer for a name the other
 # exports too): a name without it (but _init, _fini, _edata, _end, __bss_start) fails the
@@ -600,9 +527,8 @@ check_shared() {
             "$b" "${so:-none}" "${rp:-none}" "$relro" "$now" "$gmsyms" "$libs" "${nogm:-none}" >> "$res/shared.txt"
         names="$names ${so:-?}"
         [ -n "$so" ] || bad="$bad $b: no SONAME;"
-        case ":$rp:" in *":$A/lib:"*) ;; *) bad="$bad $b: run path ${rp:-none}, not $A/lib;" ;; esac
-        other="$(printf '%s\n' "$rp" | tr ':' '\n' | grep -v -x -F "$A/lib" | tr '\n' ' ')"
-        [ -z "$other" ] || bad="$bad $b: run path $rp has more than $A/lib;"
+        other="$(printf '%s\n' "$rp" | tr ':' '\n' | grep . | grep -v -x -F "$A/lib" | tr '\n' ' ')"
+        [ -z "$other" ] || bad="$bad $b: run path $rp (none but $A/lib);"
         [ "$relro" -gt 0 ] || bad="$bad $b: no RELRO;"
         [ "$now" -gt 0 ] || bad="$bad $b: no BIND_NOW;"
         [ "$gmsyms" -gt 0 ] || bad="$bad $b: no symbol with the prefix Gm;"
@@ -611,8 +537,9 @@ check_shared() {
         # shellcheck disable=SC2086
         az_need $libs > "$work/so-az-need.txt"
         for p in $libs; do
+            azbsd_so "$p" && continue
             case "$p" in
-                "$A"/lib/*|"$l"/*|/lib/*|/usr/lib/*) ;;
+                "$l"/*|/lib/*|/usr/lib/*) ;;
                 /usr/local/*)
                     case " $need " in
                         *" ${p##*/} "*) bad="$bad $b: links $p, not of $A/lib or the base system;" ;;
@@ -624,7 +551,7 @@ check_shared() {
     done
     [ -n "$names" ] || bad=" no libGraphicsMagick.so or libGraphicsMagickWand.so in $l;"
     if [ -z "$bad" ]; then
-        printf '%-16s OK    sonames:%s; run path %s\n' graphicsmagick-so "$names" "$A/lib" >> "$res/summary.txt"
+        printf '%-16s OK    sonames:%s; the libraries of azbsd in %s\n' graphicsmagick-so "$names" "$A/lib" >> "$res/summary.txt"
     else
         printf '%-16s FAIL  sonames:%s;%s (shared.txt)\n' graphicsmagick-so "${names:- none}" "$bad" >> "$res/summary.txt"
         echo "shared libraries:$bad" >> "$res/bins-bad.txt"
@@ -636,8 +563,8 @@ manifest() {
     {
         echo "GraphicsMagick for FreeBSD $major (amd64, $cputype), built $(date '+%Y-%m-%d %H:%M %Z') on $(uname -sr)"
         echo "freebsd-ports $ports_commit; CFLAGS: $CFLAGS"
-        echo "libraries: the shared ones of $A/lib (a package azbsd-<name> each, with that run path): mozjpeg, libpng, libwebp,"
-        echo "libheif (libde265, dav1d), FreeType, lcms2; the static libraries against the static ones of $S"
+        echo "libraries: the shared ones of azbsd in $A/lib (their library ports, by the hints of ldconfig): mozjpeg, libpng,"
+        echo "libwebp, libheif (libde265, dav1d), FreeType, lcms2"
         echo
         while read -r n pkgname port; do
             printf '%-16s %-26s %s\n' "$n" "$pkgname" "$port"
@@ -671,12 +598,10 @@ manifest() {
         echo
         echo "Program: $I/bin/gm, linking the shared libraries"
         echo "$(for f in "$root$A"/lib/libGraphicsMagick*.so*; do [ -f "$f" ] && [ ! -L "$f" ] && readelf -d "$f" | sed -n 's/.*[Ll]ibrary soname: \[\(.*\)\].*/\1/p'; done | tr '\n' ' ' | sed 's/ *$//') in $A/lib"
-        echo "(the options above with --enable-shared --disable-static, against the shared libraries of $A, run path"
-        echo "$A/lib, symbols with the prefix Gm), which gmagick of the PHP packages (--with-gmagick=$A) links too:"
-        echo "$A/include/GraphicsMagick, $A/lib/pkgconfig/GraphicsMagickWand.pc, $A/bin/GraphicsMagick-config and"
-        echo "GraphicsMagickWand-config. For a static gmagick of PHP built on a server: $S/lib/libGraphicsMagick.a,"
-        echo "libGraphicsMagickWand.a, $S/include/GraphicsMagick, $S/bin/GraphicsMagick-config and"
-        echo "GraphicsMagickWand-config (the static link line), built with the options above (static)."
+        echo "(the options above with --enable-shared --disable-static, against the shared libraries of azbsd in $A/lib,"
+        echo "symbols with the prefix Gm), which gmagick of the PHP packages (--with-gmagick=$A) links too:"
+        echo "$A/include/GraphicsMagick, $A/libdata/pkgconfig/GraphicsMagickWand.pc, $A/bin/GraphicsMagick-config and"
+        echo "GraphicsMagickWand-config."
         echo "Licence: $I/share/licenses/GraphicsMagick/Copyright.txt. Sources: the distfiles above (their SHA-256),"
         echo "the patches of the port at the commit above and tools/graphicsmagick-build.sh of"
         echo "https://github.com/azsupport/ports (graphics/GraphicsMagick/files/graphicsmagick.conf)."
@@ -726,14 +651,15 @@ if [ ! -s "$work/cpu-need" ] || [ -n "$lacks" ]; then
     report
     exit 1
 fi
-for pc in $pcs; do
-    if [ ! -f "$S/lib/pkgconfig/$pc.pc" ]; then
-        printf '%-16s FAIL  no %s of the static libraries in %s/lib/pkgconfig: install the package azbsd first (azbsd/azbsd)\n' libs "$pc" "$S" >> "$res/summary.txt"
-        echo "graphicsmagick-build: no $S/lib/pkgconfig/$pc.pc; install the package azbsd first (the port azbsd/azbsd)" >&2
-        report
-        exit 1
-    fi
-done
+# the SONAMEs of the libraries of azbsd installed (the manifests of their library ports):
+# those of $A/lib GraphicsMagick may link (azbsd_so)
+awk '$1 == "soname" && $3 != "-" { print $3 }' "$A"/share/azbsd/interface/*.txt 2> /dev/null | LC_ALL=C sort -u > "$work/azbsd-sonames"
+if [ ! -s "$work/azbsd-sonames" ]; then
+    printf '%-16s FAIL  no manifest of a library of azbsd in %s/share/azbsd/interface: install the packages of their library ports first\n' libs "$A" >> "$res/summary.txt"
+    echo "graphicsmagick-build: no manifest in $A/share/azbsd/interface; install the packages of the library ports first" >&2
+    report
+    exit 1
+fi
 ports_check || { echo "ports            FAIL  $ports is not freebsd-ports $ports_commit of deps.conf" >> "$res/summary.txt"; report; exit 1; }
 rc=0
 say "$gm_name ($gm_port)"
