@@ -44,9 +44,10 @@ Where modsecurity is on, the module (ModSecurity-nginx 1.0.5) makes nginx:
   proxy_set_header Accept-Encoding "";
 
 - send no 103 Early Hints of a proxied server (early_hints), also with
-  SecRuleEngine DetectionOnly or Off; "modsecurity_early_hints pass" sends
-  them on uninspected, "modsecurity_early_hints drop" (the default) keeps
-  nginx -t from warning about a location with both.
+  SecRuleEngine DetectionOnly or Off: "modsecurity_early_hints drop" is the
+  default. "modsecurity_early_hints pass" sends them on uninspected; nginx -t
+  warns about a location with early_hints and modsecurity on until one of
+  the two is set.
 - inspect a request again, in a new transaction, with the rules of the
   location an internal redirect (try_files, index, X-Accel-Redirect,
   error_page) takes it to, when they are not those it was inspected with:
@@ -57,8 +58,9 @@ Where modsecurity is on, the module (ModSecurity-nginx 1.0.5) makes nginx:
   of the rewrite phase) on its error_page, where the rules can block it; an
   HTTP/1 request line it refused (400, 414, 505) is only logged there.
 - enforce the phase 2 verdict on the part of a body it read before failing
-  to read the rest, on the error_page it then serves: a location there that
-  passes the body on keeps modsecurity on.
+  to read the rest, on the error_page it then serves: keep modsecurity on in
+  such a location that passes the body on, or the part read reaches the
+  backend uninspected.
 - read the output of SSI includes and slice into memory, not send it by
   sendfile; for an inspected type it counts towards SecResponseBodyLimit.
 EOM

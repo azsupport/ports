@@ -13,7 +13,8 @@ exclusions of the CRS first:
   was no limit. 0 removes one. modsecurity.conf.sample sets all four.
 - A response body is kept for the rules only with SecResponseBodyAccess On.
 - Phase 2 rules run with SecRequestBodyAccess Off too (the body is still not
-  parsed): with the CRS, the inbound anomaly score (949110) blocks there.
+  parsed): there, the detections of phase 2 and the inbound anomaly blocking
+  of the CRS (949110) begin.
 - Phase 4 rules run for every response, also with SecResponseBodyAccess Off
   or a Content-Type not in SecResponseBodyMimeType (RESPONSE_BODY empty
   then); in nginx, whose headers have gone, a phase 4 deny cuts the
@@ -41,9 +42,9 @@ exclusions of the CRS first:
 
 nginx-modsecurity3, built on this version (ModSecurity-nginx 1.0.5), changes
 nginx where modsecurity is on: no answers to Range requests, no inspection of
-a response body whose Content-Encoding is a compression, no 103 Early Hints,
-the rules of the location an internal redirect leads to; its message says
-how (pkg info -D nginx-modsecurity3).
+a response body whose Content-Encoding names a compression, no 103 Early
+Hints, a second inspection with the rules of the location an internal
+redirect leads to; its message says more (pkg info -D nginx-modsecurity3).
 EOM
 }
 ]
