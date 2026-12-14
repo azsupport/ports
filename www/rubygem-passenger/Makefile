@@ -10,7 +10,11 @@
 #   ftp/curl of this tree (the agent), OpenSSL of security/openssl of this tree;
 # - our gems: ruby34-etc, -logger, -rack, -rackup and -rake of this tree, on lang/ruby34;
 # - CFLAGS and LDFLAGS of the framework to rake too, not CXXFLAGS alone: PassengerAgent a
-#   PIE with BIND_NOW (26.11.2026), checked by tools/hardening-check.sh.
+#   PIE with BIND_NOW (26.11.2026), checked by tools/hardening-check.sh;
+# - the anonymous telemetry of the agent off unless the configuration turns it on
+#   (14.12.2026, files/patch-src-agent-Core-TelemetryCollector.h): the default of the
+#   agent itself; patch-disable-anonymous-telemetry-nginx of the official port changes
+#   only the default the configuration manifest reports.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	passenger
