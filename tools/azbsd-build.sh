@@ -1014,6 +1014,12 @@ s_slang() {
         { readelf -d "$DESTDIR$S/lib/libslang.so" | grep -qE 'NEEDED.*\[lib(tinfo|ncurses|termcap)' ||
             { echo "== slang: libslang.so has no NEEDED termcap library (tgetent of USE_TERMCAP)"; return 1; }; }
 }
+# APR (its head above S-Lang): apr-1-config and apu-1-config of the stage without the
+# directories of the work, which their configure writes into APR_SOURCE_DIR, APR_BUILD_DIR,
+# APU_SOURCE_DIR and APU_BUILD_DIR (build-jail.yml 49369636925): empty. Installed, with the
+# location=installed their make install writes, the scripts read them for --srcdir only,
+# every other answer is of the installed paths (apr-config.in of APR 1.7.6, apu-config.in of
+# APR-util 1.6.6); nothing of this tree asks --srcdir (apache24, apxs, find_apr.m4)
 s_apr() {
     fix_guess "$1"
     apu="$(ls -d "$1"/../apr-util-* 2> /dev/null | head -n 1)"
@@ -1025,7 +1031,16 @@ s_apr() {
             --with-apr="$1" --with-expat="$S" --without-berkeley-db --without-gdbm \
             --without-ndbm --without-ldap --without-mysql --without-pgsql --without-sqlite3 \
             --without-sqlite2 --without-odbc --without-crypto --without-openssl --without-nss &&
-            gmake -j"$ncpu" && gmake install)
+            gmake -j"$ncpu" && gmake install) || return 1
+    for c in apr-1-config:APR apu-1-config:APU; do
+        f="$DESTDIR$S/bin/${c%%:*}" v="${c#*:}"
+        grep -q '^location=installed$' "$f" 2> /dev/null ||
+            { echo "== apr: no $f with location=installed"; return 1; }
+        sed -i '' -e "s|^${v}_SOURCE_DIR=.*|${v}_SOURCE_DIR=\"\"|" -e "s|^${v}_BUILD_DIR=.*|${v}_BUILD_DIR=\"\"|" "$f" &&
+            [ "$(grep -c -E "^${v}_(SOURCE|BUILD)_DIR=\"\"$" "$f")" = 2 ] ||
+            { echo "== apr: ${v}_SOURCE_DIR and ${v}_BUILD_DIR of $f not emptied"; return 1; }
+    done
+    return 0
 }
 s_tidy() {
     cm_so "$1" -DBUILD_SHARED_LIB=ON -DSUPPORT_CONSOLE_APP=OFF &&
