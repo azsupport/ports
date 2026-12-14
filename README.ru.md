@@ -615,7 +615,7 @@ pkg install -r azbsd php84 php84-fpm nginx
   путь, rotate ниже порогов) и чтения освобождённой памяти (знак в левом верхнем углу);
   проверка — в `servers-test.sh`. Пакеты модулей от 17.11.2026 (aZ): `nginx-vts`
   (nginx-module-vts 128ccd2: трафик зон server, upstream и кэшей — JSON, Prometheus и HTML-страница),
-  `nginx-cache-purge` (ngx_cache_purge 4.0.2 с 02.12.2026) и `nginx-testcookie`
+  `nginx-cache-purge` (ngx_cache_purge 4.0.3 с 02.12.2026) и `nginx-testcookie`
   (testcookie-nginx-module de7ca88, с исправлениями 14.11.2026 двух переполнений кучи и чтения за
   границей запроса); проверка — в `servers-test.sh`. WebDAV от 18.11.2026 (aZ):
   `nginx-dav` (модуль DAV самого nginx — PUT, DELETE, MKCOL, COPY, MOVE — собран

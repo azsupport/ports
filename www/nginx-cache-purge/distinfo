@@ -1,5 +1,5 @@
-TIMESTAMP = 1797005189
+TIMESTAMP = 1797282710
 SHA256 (nginx-1.31.11.tar.gz) = 70a9423c0adb82c6092ce2aed7b724c0fb5a50ca15749b1be36f5d76eb19915e
 SIZE (nginx-1.31.11.tar.gz) = 1391900
-SHA256 (nginx-modules-ngx_cache_purge-4.0.2_GH0.tar.gz) = b2653d384bae2c7b4ccccee35f48c4d16cc737d78d18050dea9bd803991d37eb
-SIZE (nginx-modules-ngx_cache_purge-4.0.2_GH0.tar.gz) = 543711
+SHA256 (nginx-modules-ngx_cache_purge-4.0.3_GH0.tar.gz) = 4b74ba7f90ce0e19fb20d37d2e42c2947e2e901ecc0f14719f531c3ba782e7bc
+SIZE (nginx-modules-ngx_cache_purge-4.0.3_GH0.tar.gz) = 558303

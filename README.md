@@ -635,7 +635,7 @@ Names and origins as the ports, files at the paths of the ports:
   watermark missing or not PNG, an empty path, rotate under the thresholds) and its read of
   freed memory (the watermark in the top left corner); checked by `servers-test.sh`. Module packages of 17.11.2026 (aZ): `nginx-vts` (nginx-module-vts
   at 128ccd2: the traffic of the server, upstream and cache zones as JSON, Prometheus and an
-  HTML page), `nginx-cache-purge` (ngx_cache_purge 4.0.2 since 02.12.2026) and `nginx-testcookie`
+  HTML page), `nginx-cache-purge` (ngx_cache_purge 4.0.3 since 02.12.2026) and `nginx-testcookie`
   (testcookie-nginx-module at de7ca88, with the fixes of 14.11.2026 for two heap buffer
   overflows and a read past the query); checked by `servers-test.sh`. WebDAV of 18.11.2026
   (aZ): `nginx-dav` (the DAV module of nginx — PUT, DELETE, MKCOL, COPY, MOVE — built
