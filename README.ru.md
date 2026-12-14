@@ -60,13 +60,14 @@ Rocket.Chat, Node.js, Python, Ruby, curl и остальное: <!--n:packages--
 От root на сервере с FreeBSD 15 (amd64):
 
 ```sh
-fetch https://github.com/azsupport/php-src/releases/download/azsupport-ports/azsupport-ports.sh
-sh azsupport-ports.sh --repo
+fetch https://github.com/azsupport/php-src/releases/download/azbsd-ports/azbsd-ports.sh
+sh azbsd-ports.sh --repo
 pkg install -r azbsd php84 php84-fpm nginx
 ```
 
-`azsupport-ports.sh --repo` сам выбирает уровень процессора, ставит ключ репозитория и пишет
-`/usr/local/etc/pkg/repos/azbsd.conf`; то же [вручную](#сервер-и-репозиторий-azbsd).
+`azbsd-ports.sh --repo` сам выбирает уровень процессора, ставит ключ репозитория, пишет
+`/usr/local/etc/pkg/repos/azbsd.conf`, добавляет `PKG_RWHICH_DATABASE = NO;` в `/usr/local/etc/pkg.conf`, если такой строки
+в нём нет, и выполняет `pkg update -r azbsd`; то же [вручную](#сервер-и-репозиторий-azbsd).
 
 ## Что это
 

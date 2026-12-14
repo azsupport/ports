@@ -61,13 +61,14 @@ The numbers come from <!--n:asof-->our database of the ports of 12.12.2026, the 
 As root on a FreeBSD 15 server (amd64):
 
 ```sh
-fetch https://github.com/azsupport/php-src/releases/download/azsupport-ports/azsupport-ports.sh
-sh azsupport-ports.sh --repo
+fetch https://github.com/azsupport/php-src/releases/download/azbsd-ports/azbsd-ports.sh
+sh azbsd-ports.sh --repo
 pkg install -r azbsd php84 php84-fpm nginx
 ```
 
-`azsupport-ports.sh --repo` takes the level of the processor, installs the key of the repository and writes
-`/usr/local/etc/pkg/repos/azbsd.conf`; the same [by hand](#a-server-and-the-repository-azbsd).
+`azbsd-ports.sh --repo` takes the level of the processor, installs the key of the repository, writes
+`/usr/local/etc/pkg/repos/azbsd.conf`, adds `PKG_RWHICH_DATABASE = NO;` to `/usr/local/etc/pkg.conf` when it has no such line
+and runs `pkg update -r azbsd`; the same [by hand](#a-server-and-the-repository-azbsd).
 
 ## What it is
 
