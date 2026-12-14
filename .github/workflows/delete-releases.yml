@@ -1,0 +1,43 @@
+name: Delete releases
+
+# Deletes releases of this repository with their tags, with GITHUB_TOKEN (a session of
+# Claude may not delete a release, nor push the deletion of a tag). Only the releases of
+# the repository az, the name of the packages before 25.11.2026 (az-*): aZ 14.12.2026
+# 05:39 «Удаляй», 05:49 «да» to this workflow. Any other tag is refused.
+# Started by hand: Actions, "Delete releases", "Run workflow"; or
+#   gh api -X POST repos/azsupport/ports/actions/workflows/delete-releases.yml/dispatches -F return_run_details=true \
+#     -f ref=main -f 'inputs[tags]=az-fbsd15-amd64-v3 az-fbsd15-amd64-v2'
+
+on:
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: 'Tags of the releases, separated by spaces (az-* only)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  delete:
+    runs-on: [self-hosted, azlight]
+    timeout-minutes: 15
+    steps:
+      - name: Delete the releases and their tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAGS: ${{ inputs.tags }}
+        run: |
+          rc=0
+          for t in $TAGS; do
+            case "$t" in
+              az-*) ;;
+              *) echo "::error::$t: not a release of the repository az, left as it is"; rc=1; continue ;;
+            esac
+            if gh release delete "$t" --repo "$GITHUB_REPOSITORY" --cleanup-tag -y; then
+              echo "deleted: $t"
+            else
+              echo "::error::$t: not deleted"; rc=1
+            fi
+          done
+          exit "$rc"
