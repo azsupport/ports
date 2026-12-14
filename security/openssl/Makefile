@@ -42,7 +42,9 @@
 # - OPENSSLDIR /etc/ssl, that of the base system: its openssl.cnf and the certificates of certctl(8)
 #   (/etc/ssl/cert.pem, /etc/ssl/certs), as the base OpenSSL reads them; the port installs nothing
 #   there (install_sw);
-# - no static libraries (one OpenSSL, shared), no documentation, no c_rehash (certctl), no tests;
+# - no static libraries (one OpenSSL, shared), no documentation, no c_rehash (certctl), no tests; the
+#   static libssl.a and libcrypto.a are those of security/openssl-static, this Makefile with
+#   AZBSD_OPENSSL_STATIC (below): for ports-mgmt/pkg alone, which links them in, not for the servers;
 # - the fix of openSUSE for a NULL read in ocsp_find_signer_sk() (files/); the files of the official
 #   port are for other architectures, for OpenSSL 3.0 or for the documentation, and every other patch
 #   of Debian, Ubuntu, Fedora, RHEL, openSUSE, Alpine, Arch, Gentoo and pkgsrc is in 3.5.10 or not
@@ -57,7 +59,11 @@ CATEGORIES=	security devel
 MASTER_SITES=	https://github.com/openssl/openssl/releases/download/${DISTNAME}/
 
 MAINTAINER=	github@azsupport.com
+.if defined(AZBSD_OPENSSL_STATIC)
+COMMENT=	Static libraries of OpenSSL to build ports-mgmt/pkg with (of azsupport/ports)
+.else
 COMMENT=	TLSv1.3 capable SSL and crypto library (of azsupport/ports)
+.endif
 WWW=		https://www.openssl.org/ \
 		https://github.com/azsupport/ports
 
@@ -67,16 +73,25 @@ LICENSE_FILE=	${WRKSRC}/LICENSE.txt
 ONLY_FOR_ARCHS=	amd64
 ONLY_FOR_ARCHS_REASON=	the x86-64 levels of azsupport/ports only (the target BSD-x86_64 of OpenSSL)
 
+.if !defined(AZBSD_OPENSSL_STATIC)
 CONFLICTS_INSTALL=	boringssl libressl libressl-devel openssl[34]?
+.endif
 
 USES=		cpe perl5
 USE_PERL5=	build
+.if !defined(AZBSD_OPENSSL_STATIC)
 USE_LDCONFIG=	yes
+.endif
 
 # brotli and zstd of this tree (aZ, 12.12.2026 20:04: ports of their own, not of azbsd, whose
-# libraries are to link this OpenSSL)
+# libraries are to link this OpenSSL); the static build to build only (its libcrypto.so is not packaged)
+.if defined(AZBSD_OPENSSL_STATIC)
+BUILD_DEPENDS+=	${LOCALBASE}/lib/libbrotlienc.so:archivers/brotli \
+		${LOCALBASE}/lib/libzstd.so:archivers/zstd
+.else
 LIB_DEPENDS+=	libbrotlienc.so:archivers/brotli \
 		libzstd.so:archivers/zstd
+.endif
 
 HAS_CONFIGURE=	yes
 CONFIGURE_SCRIPT=	Configure
@@ -134,6 +149,22 @@ post-patch:
 post-configure:
 	(cd ${WRKSRC} && ${PERL} configdata.pm --dump)
 
+.if defined(AZBSD_OPENSSL_STATIC)
+# security/openssl-static: the same build; of what install_sw put into the stage only libssl.a, libcrypto.a and
+# the headers stay, moved into lib/openssl-static and include/openssl-static, out of the way of security/openssl
+# (the package of each can be installed beside the other); the archives without debug (strip -g keeps the
+# symbols a link needs)
+post-install:
+	${MKDIR} ${WRKDIR}/static-keep
+	${MV} ${STAGEDIR}${PREFIX}/lib/libssl.a ${STAGEDIR}${PREFIX}/lib/libcrypto.a \
+		${STAGEDIR}${PREFIX}/include/openssl ${WRKDIR}/static-keep/
+	${RM} -r ${STAGEDIR}${PREFIX}/bin ${STAGEDIR}${PREFIX}/include ${STAGEDIR}${PREFIX}/lib \
+		${STAGEDIR}${PREFIX}/libdata ${STAGEDIR}${PREFIX}/share
+	${MKDIR} ${STAGEDIR}${PREFIX}/lib/openssl-static ${STAGEDIR}${PREFIX}/include/openssl-static
+	${MV} ${WRKDIR}/static-keep/libssl.a ${WRKDIR}/static-keep/libcrypto.a ${STAGEDIR}${PREFIX}/lib/openssl-static/
+	${MV} ${WRKDIR}/static-keep/openssl ${STAGEDIR}${PREFIX}/include/openssl-static/
+	${STRIP_CMD} -g ${STAGEDIR}${PREFIX}/lib/openssl-static/libssl.a ${STAGEDIR}${PREFIX}/lib/openssl-static/libcrypto.a
+.else
 post-install:
 	${RM} ${STAGEDIR}${PREFIX}/bin/c_rehash ${STAGEDIR}${PREFIX}/lib/libcrypto.a \
 		${STAGEDIR}${PREFIX}/lib/libssl.a
@@ -142,5 +173,6 @@ post-install:
 		${STAGEDIR}${PREFIX}/lib/libssl.so.${OPENSSL_SHLIBVER} \
 		${STAGEDIR}${PREFIX}/lib/engines-${OPENSSL_SHLIBVER}/*.so \
 		${STAGEDIR}${PREFIX}/lib/ossl-modules/legacy.so
+.endif
 
 .include <bsd.port.mk>
