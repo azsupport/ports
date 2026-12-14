@@ -853,12 +853,16 @@ s_argon2() {
 }
 # SHLIB_LIBS, the libraries that shlib/Makefile of readline links libreadline.so
 # with, gets libncursesw of the base system (the curses of b_readline), so that
-# libreadline.so names it itself and a module that links only -lreadline loads
+# libreadline.so names it itself and a module that links only -lreadline loads.
+# DESTDIR on the command line of its install: Makefile.in, shlib/Makefile.in and
+# doc/Makefile.in of readline set "DESTDIR =" themselves, which wins over the DESTDIR of
+# the environment (so_env), so its install went into S of the machine and left the stage
+# empty (build-jail.yml 49369636925: no shared library of readline in the stage)
 s_readline() {
     fix_guess "$1"
     (cd "$1" && ./configure --prefix="$S" --libdir="$S/lib" --includedir="$S/include" \
         --disable-static --enable-shared --with-curses --enable-bracketed-paste-default &&
-        gmake -j"$ncpu" SHLIB_LIBS=-lncursesw && gmake install SHLIB_LIBS=-lncursesw)
+        gmake -j"$ncpu" SHLIB_LIBS=-lncursesw && gmake install SHLIB_LIBS=-lncursesw DESTDIR="$DESTDIR")
 }
 s_gettext() {
     at_so "$1" --disable-csharp --disable-java --disable-libasprintf --disable-threads --disable-openmp \
