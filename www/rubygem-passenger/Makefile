@@ -14,7 +14,11 @@
 # - the anonymous telemetry of the agent off unless the configuration turns it on
 #   (14.12.2026, files/patch-src-agent-Core-TelemetryCollector.h): the default of the
 #   agent itself; patch-disable-anonymous-telemetry-nginx of the official port changes
-#   only the default the configuration manifest reports.
+#   only the default the configuration manifest reports;
+# - the daily check of the agent for security updates, which sends Phusion the versions
+#   of Passenger and of nginx, off unless the configuration turns it on (aZ, 14.12.2026;
+#   files/patch-src-agent-Core-SecurityUpdateChecker.h): the default of the agent
+#   itself, as for the telemetry; the official port leaves the check on.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	passenger
