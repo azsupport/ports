@@ -1,4 +1,4 @@
-# www/rubygem-passenger of azsupport/ports: Phusion Passenger 6.2.2 for nginx, the package
+# www/rubygem-passenger of azsupport/ports: Phusion Passenger 6.3.0 for nginx, the package
 # ruby34-passenger-nginx (PassengerAgent, passenger-config, its Ruby part), which the
 # module package www/nginx-passenger needs (aZ, 20.11.2026: «nginx-devel-passenger
 # нужен обязательно. www/rubygem-passenger добавляй если у него к нему зависимость»).
@@ -14,7 +14,7 @@
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	passenger
-PORTVERSION=	6.2.2
+PORTVERSION=	6.3.0
 PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	www rubygems
 PKGNAMEPREFIX=	${RUBY_PKGNAMEPREFIX}
