@@ -132,7 +132,7 @@ pkg install -r azbsd php84 php84-fpm nginx
 |---|---|
 | `azbsd-<библиотека>`<br>`azbsd/<библиотека>` | разделяемые библиотеки сборок в `/usr/local/azbsd`, по пакету на каждую (aZ, 26.11.2026), 42: apr, argon2, c-ares, dav1d, expat, fmt, freetype2, gd, gettext, gmp, icu, lcms2, libde265, libevent, libffi, libheif, libiconv, libidn2, libmaxminddb, libmcrypt, libmemcached, libpsl, libsodium, libssh2, liburcu, libuv, libxml2, libxslt, libyaml, libzip, mozjpeg, nghttp2, oniguruma, png, readline, slang, sqlite3, svtav1, tidy, webp, x264, xxhash: её `lib` (разделяемые, с run path `/usr/local/azbsd/lib`, без ldconfig), `lib/pkgconfig`, `include`, `bin/*-config`, её манифест `share/azbsd/interface/<библиотека>.txt`, её лицензии в `LICENSES/`, `share/doc/azbsd-<библиотека>/VERSIONS`; пакет зависит от тех, с которыми линкуется, каждая из них — от нужных ей и от `azbsd-services`. zlib и bzip2 — из базовой системы; OpenSSL — из `openssl` (libssh2, libzip, libevent); brotli, zstd и lz4 — порты `brotli`, `zstd` и `liblz4` (libzip берёт `zstd`) |
 | `azbsd-services`<br>`azbsd/services` | триггер служб, `share/pkg/triggers/azbsd-services.ucl` (в конце `pkg upgrade` — команды, которые перезапускают затронутые им службы), от него зависит пакет каждой библиотеки |
-| `azbsd`<br>`azbsd/azbsd` | статические библиотеки сборок, `/usr/local/azbsd/static` (`lib`, `include`, `bin/pkg-config` с `--static`, их манифесты и лицензии), только для особых сборок `azsupport-ports.sh` из azsupport/php-src (сервер, который не собирает с ним PHP, может удалить его после обновления, `pkg autoremove`); `share/doc/azbsd/VERSIONS`. OpenSSL — из `openssl` (заголовки и `libssl.so.17`, `libcrypto.so.17` ссылками в дереве, пакет — его зависимость); brotli, zstd и lz4 здесь только статические |
+| `azbsd`<br>`azbsd/azbsd` | статические библиотеки сборок, `/usr/local/azbsd/static` (`lib`, `include`, `bin/pkg-config` с `--static`, их манифесты и лицензии), только для особых сборок `azbsd-ports.sh` из azsupport/php-src (сервер, который не собирает с ним PHP, может удалить его после обновления, `pkg autoremove`); `share/doc/azbsd/VERSIONS`. OpenSSL — из `openssl` (заголовки и `libssl.so.17`, `libcrypto.so.17` ссылками в дереве, пакет — его зависимость); brotli, zstd и lz4 здесь только статические |
 | `fontconfig`<br>`x11-fonts/fontconfig` | fontconfig 2.18.4 вместо официального пакета, с его именем и файлами в `/usr/local` (aZ, 26.11.2026), на `azbsd-expat` и `azbsd-freetype2`: для ImageMagick, cairo, pango и librsvg2 (`openjdk21` берёт только его заголовки для сборки) |
 | `curl`<br>`ftp/curl` | `bin/curl` и `libcurl.so.4`, вместо пакета порта, с SCP и SFTP (libssh2 из azbsd, без старых алгоритмов SSH: MAC на MD5, 3DES, RC4, Blowfish, CAST; так же у `ssh2` PHP и SFTP в `mc`); его `libcurl.so.4` — libcurl всех пакетов (модуль curl PHP, git) |
 | `curl-impersonate`<br>`ftp/curl-impersonate` | curl-impersonate 2.4.2, сборка из исходников: `curl-impersonate` и обёртки `curl_<браузер>` (рукопожатия TLS, HTTP/2 и HTTP/3 Chrome, Edge, Firefox, Safari и Tor Browser), `libcurl-impersonate.so` (для `py-curl-cffi`; не libcurl остальных пакетов); BoringSSL, nghttp2 1.63.0, nghttp3 и ngtcp2 внутри неё (с патчами апстрима под браузеры), c-ares, libidn2 (IDN) и libpsl (PSL) из azbsd, brotli и zstd из `brotli` и `zstd`, zlib базы |
@@ -278,7 +278,7 @@ pkg install -r azbsd php84 php84-fpm nginx
 - Не собираются: модули, которым нужна библиотека портов (enchant, imap, ldap, odbc,
   pdf, pdo_dblib, pdo_firebird, pdo_odbc, pdo_pgsql, pgsql, pspell, snmp).
 - Особая сборка (статический PHP, опции конкретного сервера) — не порт здесь: её делает
-  `azsupport-ports.sh` из [azsupport/php-src](https://github.com/azsupport/php-src).
+  `azbsd-ports.sh` из [azsupport/php-src](https://github.com/azsupport/php-src).
 
 ## Порты
 
@@ -305,7 +305,7 @@ pkg install -r azbsd php84 php84-fpm nginx
   ([`Mk/azbsd-pkg-config.mk`](Mk/azbsd-pkg-config.mk)).
 - **`azbsd/azbsd`**: пакет `azbsd`, статическое дерево `/usr/local/azbsd/static` (статические,
   position independent: библиотеки `deps.conf` вида static, и встроенный curl), только для
-  статических сборок PHP из `azsupport-ports.sh`; его `bin/pkg-config` (`--static`), его манифесты в
+  статических сборок PHP из `azbsd-ports.sh`; его `bin/pkg-config` (`--static`), его манифесты в
   `static/share/azbsd/interface`, лицензии в `static/LICENSES/`, `VERSIONS` в
   `share/doc/azbsd`. Собирается `tools/azbsd-build.sh --static` прямо в
   `/usr/local/azbsd/static` своего chroot (`NEED_ROOT`), на OpenSSL из `security/openssl`
@@ -368,7 +368,7 @@ pkg install -r azbsd php84 php84-fpm nginx
   `/usr/local/azbsd/libexec/ImageMagick-6/bin`: имена те же), `etc/ImageMagick-6` и
   `etc/ImageMagick-7` с нашей policy, которую читают библиотеки; у ImageMagick 7 ещё его
   статические библиотеки и `MagickWand-config` в `/usr/local/azbsd/static`, для статического
-  imagick из `azsupport-ports.sh`. Только JPEG, PNG, WebP, GIF, HEIC и AVIF; ImageMagick 6 с
+  imagick из `azbsd-ports.sh`. Только JPEG, PNG, WebP, GIF, HEIC и AVIF; ImageMagick 6 с
   исправлением, которое несёт OpenBSD, для картинки с испорченным профилем EXIF или
   8BIM: 6.9.13-60 её вовсе не записывал
   ([`files/imagemagick6-write-profiles.patch`](graphics/ImageMagick6/files/imagemagick6-write-profiles.patch),
@@ -396,7 +396,7 @@ pkg install -r azbsd php84 php84-fpm nginx
   `libGraphicsMagickWand` (префикс символов `Gm`) в `/usr/local/azbsd`, с
   `GraphicsMagick-config`, с ними же линкуется gmagick в PHP
   (`--with-gmagick=/usr/local/azbsd`); статические библиотеки — в `/usr/local/azbsd/static`,
-  для статического gmagick из `azsupport-ports.sh`. Сборка и работа: `azbsd-freetype2`,
+  для статического gmagick из `azbsd-ports.sh`. Сборка и работа: `azbsd-freetype2`,
   `azbsd-lcms2`, `azbsd-libheif`, `azbsd-libzip`, `azbsd-mozjpeg`, `azbsd-png`,
   `azbsd-webp`; сборка: `azbsd`.
 - **`misc/mc`**: пакет `mc` вместо официального: Midnight Commander с редактором,
@@ -1101,7 +1101,7 @@ pkg delete azsupport
 больше нет (сборки делают свой).
 
 В пакете `azbsd` остаётся только статическое дерево, которое ни одному пакету не нужно для
-работы: сервер, который собирает PHP через `azsupport-ports.sh` (`phpXY-static`), сначала
+работы: сервер, который собирает PHP через `azbsd-ports.sh` (`phpXY-static`), сначала
 оставляет его от `pkg autoremove`:
 
 ```sh
@@ -1121,7 +1121,7 @@ pkg autoremove -n
 `*-config`, её манифест и лицензии, триггер) переходит в свой новый пакет в той же транзакции,
 а `bin/pkg-config` уходит. `pkg autoremove -n` только показывает, что больше ничему не нужно.
 
-На сервере, который не собирает PHP через `azsupport-ports.sh`, `pkg autoremove` затем удаляет
+На сервере, который не собирает PHP через `azbsd-ports.sh`, `pkg autoremove` затем удаляет
 пакет `azbsd` (статическое дерево) вместе с остальным, что он показал:
 
 ```sh
@@ -1137,7 +1137,7 @@ pkg install -y -r azbsd fontconfig
 
 Если pkg откажется обновлять из-за файла старого `azbsd`, который есть в новом пакете,
 старый пакет удаляется первым (пакеты, которые линкуются с его библиотеками, остаются, а
-обновление возвращает библиотеки; сервер с `azsupport-ports.sh` затем снова ставит статическое дерево, `pkg install -y -r azbsd azbsd`):
+обновление возвращает библиотеки; сервер с `azbsd-ports.sh` затем снова ставит статическое дерево, `pkg install -y -r azbsd azbsd`):
 
 ```sh
 pkg delete -f -y azbsd

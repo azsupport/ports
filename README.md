@@ -133,7 +133,7 @@ Names and origins as the ports, files at the paths of the ports:
 |---|---|
 | `azbsd-<library>`<br>`azbsd/<library>` | the shared libraries of the builds in `/usr/local/azbsd`, a package each (aZ, 26.11.2026), 42: apr, argon2, c-ares, dav1d, expat, fmt, freetype2, gd, gettext, gmp, icu, lcms2, libde265, libevent, libffi, libheif, libiconv, libidn2, libmaxminddb, libmcrypt, libmemcached, libpsl, libsodium, libssh2, liburcu, libuv, libxml2, libxslt, libyaml, libzip, mozjpeg, nghttp2, oniguruma, png, readline, slang, sqlite3, svtav1, tidy, webp, x264, xxhash: its `lib` (shared, with the run path `/usr/local/azbsd/lib`, no ldconfig), `lib/pkgconfig`, `include`, `bin/*-config`, its manifest `share/azbsd/interface/<library>.txt`, its licences in `LICENSES/`, `share/doc/azbsd-<library>/VERSIONS`; a package depends on those it links, each of them on those it needs and on `azbsd-services`. zlib and bzip2 are those of the base system; OpenSSL that of `openssl` (libssh2, libzip, libevent); brotli, zstd and lz4 are the ports `brotli`, `zstd` and `liblz4` (libzip takes `zstd`) |
 | `azbsd-services`<br>`azbsd/services` | the trigger of the services, `share/pkg/triggers/azbsd-services.ucl` (at the end of `pkg upgrade`, the commands that restart the services it touched), which every library package depends on |
-| `azbsd`<br>`azbsd/azbsd` | the static libraries of the builds, `/usr/local/azbsd/static` (`lib`, `include`, `bin/pkg-config` with `--static`, their manifests and licences), only for the special builds of `azsupport-ports.sh` of azsupport/php-src (a server that does not build PHP with it can remove it after the upgrade, `pkg autoremove`); `share/doc/azbsd/VERSIONS`. Its OpenSSL is that of `openssl` (the headers and `libssl.so.17`, `libcrypto.so.17` by links in the tree, a dependency of the package); brotli, zstd and lz4 static here only |
+| `azbsd`<br>`azbsd/azbsd` | the static libraries of the builds, `/usr/local/azbsd/static` (`lib`, `include`, `bin/pkg-config` with `--static`, their manifests and licences), only for the special builds of `azbsd-ports.sh` of azsupport/php-src (a server that does not build PHP with it can remove it after the upgrade, `pkg autoremove`); `share/doc/azbsd/VERSIONS`. Its OpenSSL is that of `openssl` (the headers and `libssl.so.17`, `libcrypto.so.17` by links in the tree, a dependency of the package); brotli, zstd and lz4 static here only |
 | `fontconfig`<br>`x11-fonts/fontconfig` | fontconfig 2.18.4 in the place of the official package, with its name and files in `/usr/local` (aZ, 26.11.2026), on `azbsd-expat` and `azbsd-freetype2`: for ImageMagick, cairo, pango and librsvg2 (`openjdk21` takes its headers to build only) |
 | `curl`<br>`ftp/curl` | `bin/curl` and `libcurl.so.4`, in the place of the package of the port, with SCP and SFTP (libssh2 of azbsd, without the old algorithms of SSH: the MACs on MD5, 3DES, RC4, Blowfish, CAST; so are `ssh2` of PHP and the SFTP of `mc`); its `libcurl.so.4` is the libcurl of every package (the PHP module curl, git) |
 | `curl-impersonate`<br>`ftp/curl-impersonate` | curl-impersonate 2.4.2, built from source: `curl-impersonate` and the wrappers `curl_<browser>` (the TLS, HTTP/2 and HTTP/3 handshakes of Chrome, Edge, Firefox, Safari and Tor Browser), `libcurl-impersonate.so` (for `py-curl-cffi`; not the libcurl of the other packages); BoringSSL, nghttp2 1.63.0, nghttp3 and ngtcp2 inside it (patched by upstream for the browsers), c-ares, libidn2 (IDN) and libpsl (PSL) of azbsd, brotli and zstd of `brotli` and `zstd`, zlib of the base system |
@@ -281,7 +281,7 @@ Names and origins as the ports, files at the paths of the ports:
 - Not built: the modules that need a library of the ports (enchant, imap, ldap, odbc,
   pdf, pdo_dblib, pdo_firebird, pdo_odbc, pdo_pgsql, pgsql, pspell, snmp).
 - A special build (a static PHP, the options of a server of its own) is not a port
-  here: `azsupport-ports.sh` of [azsupport/php-src](https://github.com/azsupport/php-src) makes it.
+  here: `azbsd-ports.sh` of [azsupport/php-src](https://github.com/azsupport/php-src) makes it.
 
 ## The ports
 
@@ -308,7 +308,7 @@ Names and origins as the ports, files at the paths of the ports:
   ([`Mk/azbsd-pkg-config.mk`](Mk/azbsd-pkg-config.mk)).
 - **`azbsd/azbsd`**: the package `azbsd`, the static tree `/usr/local/azbsd/static` (static,
   position independent: the libraries of `deps.conf` of the kind static, the bundled curl
-  among them), only for the static PHP builds of `azsupport-ports.sh`; its `bin/pkg-config`
+  among them), only for the static PHP builds of `azbsd-ports.sh`; its `bin/pkg-config`
   (`--static`), its manifests in `static/share/azbsd/interface`, the licences in
   `static/LICENSES/`, `VERSIONS` in `share/doc/azbsd`. Built by `tools/azbsd-build.sh
   --static` into `/usr/local/azbsd/static` of its chroot (`NEED_ROOT`), on the OpenSSL of
@@ -374,7 +374,7 @@ Names and origins as the ports, files at the paths of the ports:
   `/usr/local/azbsd/libexec/ImageMagick-6/bin`: the same names), `etc/ImageMagick-6` and
   `etc/ImageMagick-7` with our policy, which the libraries read; ImageMagick 7 also its
   static libraries and `MagickWand-config` in `/usr/local/azbsd/static`, for the static
-  imagick of `azsupport-ports.sh`. JPEG, PNG, WebP, GIF, HEIC and AVIF only; ImageMagick 6 with
+  imagick of `azbsd-ports.sh`. JPEG, PNG, WebP, GIF, HEIC and AVIF only; ImageMagick 6 with
   the fix OpenBSD carries for an image with a broken EXIF or 8BIM profile, which
   6.9.13-60 did not write at all ([`files/imagemagick6-write-profiles.patch`](graphics/ImageMagick6/files/imagemagick6-write-profiles.patch),
   ImageMagick6 issue 427). JPEG with the accurate DCT of mozjpeg at every quality, where
@@ -400,7 +400,7 @@ Names and origins as the ports, files at the paths of the ports:
   its place (`files/graphicsmagick.conf`). `gm` links its shared `libGraphicsMagick` and
   `libGraphicsMagickWand` (symbol prefix `Gm`) in `/usr/local/azbsd`, with
   `GraphicsMagick-config`, which gmagick of PHP links too (`--with-gmagick=/usr/local/azbsd`);
-  its static libraries in `/usr/local/azbsd/static`, for a static gmagick of `azsupport-ports.sh`.
+  its static libraries in `/usr/local/azbsd/static`, for a static gmagick of `azbsd-ports.sh`.
   Build and run: `azbsd-freetype2`, `azbsd-lcms2`, `azbsd-libheif`, `azbsd-libzip`,
   `azbsd-mozjpeg`, `azbsd-png`, `azbsd-webp`; build: `azbsd`.
 - **`misc/mc`**: the package `mc` in the place of the official one: Midnight Commander
@@ -1162,7 +1162,7 @@ libraries of `/usr/local/azbsd` are packages of their own, `azbsd-<library>`
 `/usr/local/azbsd/bin/pkg-config` is no more (the builds make their own).
 
 The package `azbsd` keeps the static tree only, which no package needs to run: a server
-that builds PHP with `azsupport-ports.sh` (`phpXY-static`) keeps it from `pkg autoremove`
+that builds PHP with `azbsd-ports.sh` (`phpXY-static`) keeps it from `pkg autoremove`
 first:
 
 ```sh
@@ -1182,7 +1182,7 @@ pkg autoremove -n
 files, `*-config`, its manifest and licences, the trigger) moves to its new package in the same
 transaction, and `bin/pkg-config` goes. `pkg autoremove -n` only says what nothing needs any more.
 
-On a server that does not build PHP with `azsupport-ports.sh`, `pkg autoremove` then takes the
+On a server that does not build PHP with `azbsd-ports.sh`, `pkg autoremove` then takes the
 package `azbsd` (the static tree), with the rest it listed:
 
 ```sh
@@ -1198,7 +1198,7 @@ pkg install -y -r azbsd fontconfig
 
 If pkg refuses the upgrade for a file of the old `azbsd` that a new package has, the
 old package goes first (the packages that link its libraries stay, and the upgrade brings
-the libraries back; a server with `azsupport-ports.sh` then takes the static tree again, `pkg install -y -r azbsd azbsd`):
+the libraries back; a server with `azbsd-ports.sh` then takes the static tree again, `pkg install -y -r azbsd azbsd`):
 
 ```sh
 pkg delete -f -y azbsd
