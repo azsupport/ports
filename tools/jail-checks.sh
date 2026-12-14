@@ -127,7 +127,16 @@ cr_down() {
     rm -rfx "$CR"
 }
 cr_mnt() { mkdir -p "$CR$2" && mount -t nullfs -o "$1" "$3" "$CR$2"; }
-# cr_up: $repo_real is the repository, mounted read only at its path
+# cr_up: $repo_real is the repository, mounted read only at its path; the cache of pkg of
+# the jail (/var/cache/pkg) at its path, or with cr_cache "own" an empty one of the root
+# (the roots of the checks at once but the root of the checks: pkg appends what it fetches
+# to the file of the package in the cache and checks its size after, so two roots that
+# fetch one package at once break it, and one of them fails "missing or size mismatch,
+# cannot continue": pkg_fetch_file() of libpkg/fetch.c and pkg_repo_binary_try_fetch() of
+# libpkg/repo/binary/fetch.c, freebsd/pkg master 48bf817; the roots install the same
+# packages at the same time, so a package of FreeBSD-ports new since the cache got it
+# would be fetched by all of them at once)
+cr_cache=shared
 cr_up() {
     cr_down || return 1
     mkdir -p "$CR" || return 1
@@ -144,7 +153,11 @@ cr_up() {
     # 18:34), as in the jail of the runners
     mkdir -p "$CR/usr/local/etc" && printf 'PKG_RWHICH_DATABASE = NO;\n' > "$CR/usr/local/etc/pkg.conf" || return 1
     mount -t devfs devfs "$CR/dev" || return 1
-    cr_mnt rw /var/cache/pkg /var/cache/pkg || return 1
+    if [ "$cr_cache" = own ]; then
+        mkdir -p "$CR/var/cache/pkg" || return 1
+    else
+        cr_mnt rw /var/cache/pkg /var/cache/pkg || return 1
+    fi
     cr_mnt rw "$ws" "$ws" || return 1
     if [ -n "${AZBSD_W:-}" ] && [ -d "$AZBSD_W" ]; then
         cr_mnt rw "$AZBSD_W" "$AZBSD_W" || return 1
@@ -396,16 +409,20 @@ nonblocking() {
 # tests). Each version of PHP in a root of its own ($AZBSD_CR.php<XY>: php_begin, php_end),
 # up to $pslots at once; the tests of the programs in up to $tslots lanes (tests_run): the
 # units of tools/test-programs.sh --units (the tests that would get in each other's way
-# at the same time in this jail, which has one 127.0.0.1, one table of processes and one
-# cache of pkg for every root: the head of tools/test-programs.sh, 5.), shared among the
-# lanes by their seconds, the longest unit first, each into the lane with the fewest
-# seconds; the first lane in the root of the checks ($CR), the others each in a root of
-# its own ($AZBSD_CR.<tag><k>); each lane its tools/test-programs.sh --tests <its tests>
-# --results results/tests/<tag><k>. All of them at the same time; a root made as cr_up
-# makes the root of the checks, torn down when its checks end. The lines go to
-# results/checks.txt as one after another wrote them: those of PHP in the order of the
-# versions before those of the tests, those of the tests in the order of the plan
-# (merge_lines). The room: a root takes room in the tmpfs of the work directory, about
+# at the same time in this jail, which has one 127.0.0.1 and one table of processes for
+# every root: the head of tools/test-programs.sh, 5.), shared among the lanes by their
+# seconds, the longest unit first, each into the lane with the fewest seconds; the first
+# lane in the root of the checks ($CR), with the cache of pkg of the jail: the lane of the
+# tests that install the most packages of FreeBSD-ports (--units: "official"; the samples
+# of ffmpeg and ImageMagick, perl), so that what they fetch stays for the next runs; the
+# others each in a root of its own ($AZBSD_CR.<tag><k>) with a cache of pkg of its own, as
+# the roots of PHP (cr_up: two roots must not fetch into one cache); each lane its
+# tools/test-programs.sh --tests <its tests> --results results/tests/<tag><k>. All of
+# them at the same time; a root made as cr_up makes the root of the checks, torn down when
+# its checks end. The lines go to results/checks.txt as one after another wrote them:
+# those of PHP in the order of the versions before those of the tests, those of the tests
+# in the order of the plan (merge_lines). The room: a root takes room in the tmpfs of the
+# work directory, about
 # $lane_kb KB a lane of the tests (every package of the tests and their data: the root of
 # the checks of run 49336576718 took 7.8 GB, 14.12.2026) and $php_kb KB a version of PHP;
 # budget gives no more lanes and versions at once than the room there allows (the tmpfs
@@ -466,6 +483,7 @@ root_end() {
 php_root() {
     _f="$tmp/php/$1"
     CR="$AZBSD_CR.php$(echo "$1" | tr -d .)"
+    cr_cache=own
     rc=0
     _t="$(date +%s)"
     : > "$_f.txt"
@@ -542,7 +560,10 @@ php_end() {
 }
 # tests_lanes <names>: the lanes of the tests named: $tmp/lane.<k> their names in the order
 # given, $tmp/lane.load the seconds of each lane, nl their number; 1 (and nl 1) when they go
-# in one lane (tslots 1, one unit, or no units: a tools/test-programs.sh of before)
+# in one lane (tslots 1, one unit, or no units: a tools/test-programs.sh of before). The
+# units file: "<test> <unit> <seconds> [official]", official: the test installs packages of
+# FreeBSD-ports through pkg (the lane with the most seconds of such tests is lane 1, in the
+# root of the checks with the cache of pkg of the jail)
 tests_lanes() {
     nl=1
     [ "$tslots" -gt 1 ] || return 1
@@ -552,13 +573,15 @@ tests_lanes() {
         return 1
     fi
     nl="$(awk -v names="$1" -v max="$tslots" -v out="$tmp/lane." '
-        { u[$1] = $2; w[$1] = $3 }
+        { u[$1] = $2; w[$1] = $3; if ($4 == "official") o[$1] = 1 }
         END {
             n = split(names, t, " ")
             for (i = 1; i <= n; i++) {
                 k = (t[i] in u) ? u[t[i]] : t[i]
-                if (!(k in uw)) { un[++nu] = k; uw[k] = 0 }
-                uw[k] += (t[i] in w) ? w[t[i]] : 30
+                if (!(k in uw)) { un[++nu] = k; uw[k] = 0; uo[k] = 0 }
+                s = (t[i] in w) ? w[t[i]] : 30
+                uw[k] += s
+                if (t[i] in o) uo[k] += (s > 0) ? s : 1
                 ut[t[i]] = k
             }
             L = (nu < max) ? nu : max
@@ -569,7 +592,17 @@ tests_lanes() {
                 put[b] = 1
                 m = 1
                 for (l = 2; l <= L; l++) if (load[l] + 0 < load[m] + 0) m = l
-                ln[un[b]] = m; load[m] += uw[un[b]]
+                ln[un[b]] = m; load[m] += uw[un[b]]; lo[m] += uo[un[b]]
+            }
+            # the lane of the tests of FreeBSD-ports first: it goes in the root of the checks
+            f = 1
+            for (l = 2; l <= L; l++) if (lo[l] + 0 > lo[f] + 0) f = l
+            if (f != 1) {
+                for (i = 1; i <= nu; i++) {
+                    if (ln[un[i]] == f) ln[un[i]] = 1
+                    else if (ln[un[i]] == 1) ln[un[i]] = f
+                }
+                x = load[1]; load[1] = load[f]; load[f] = x
             }
             for (i = 1; i <= n; i++) print t[i] > (out ln[ut[t[i]]])
             for (l = 1; l <= L; l++) print l, load[l] + 0 > (out "load")
@@ -614,6 +647,7 @@ tests_run() {
         else
             (
                 CR="$AZBSD_CR.$_l"
+                cr_cache=own
                 _t0="$(date +%s)"
                 if cr_up; then
                     lane_one "$_l" "$_n"

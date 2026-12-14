@@ -65,7 +65,7 @@ on:
         required: false
         default: ''
       check_roots:
-        description: 'Without handoff: the roots of the checks at once (tools/jail-checks.sh, as the room of the tmpfs allows: each version of PHP in a root of its own, the tests in lanes); 1: one root, one after another, as before. With handoff: the number of the request of the build'
+        description: 'Without handoff: the roots of the checks at once (tools/jail-checks.sh, as the room of the tmpfs allows: each version of PHP in a root of its own, the tests in lanes); 1: one root, one after another, as before. With handoff not read: the request of the build has its own'
         required: false
         default: '1'
 

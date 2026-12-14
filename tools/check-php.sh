@@ -410,7 +410,12 @@ sshd_up() {
         ! cp "$_d/id_ecdsa.pub" "$_d/authorized_keys"; then
         sshd_why="ssh-keygen: $(last3 "$(cat "$_d/keygen.log")")"; return 1
     fi
-    _p=$((20000 + $$ % 20000))
+    # the first free from 30000-39999 by the pid: in build-jail.yml the checks of PHP go at
+    # the same time as the tests of the programs in the same jail (one 127.0.0.1), and no
+    # test there listens in 30000-39999 (the ports of the tests: tools/test-programs.sh of
+    # azsupport/azsupport, at its units); 20000-39999 before had 21211 of memcached and
+    # 27117-27119 of mongodb of the test servers, 26432 and up of hiredis-depth
+    _p=$((30000 + $$ % 10000))
     while nc -z 127.0.0.1 "$_p" 2> /dev/null; do _p=$((_p + 1)); done
     cat > "$_d/sshd_config" <<EOF
 Port $_p
