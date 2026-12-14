@@ -61,6 +61,11 @@
 AZBSD_OFFICIAL=	ports-mgmt/pkg
 AZBSD_USES=	azgcc
 
+# The licences of what the package links in, beside that of pkg (BSD-2-Clause, the one LICENSE of the official
+# port; libarchive is BSD-2-Clause as well): OpenSSL Apache 2.0, zstd BSD-3-Clause (of its BSD-3-Clause or GPLv2),
+# brotli MIT, GNU libiconv LGPL-2.1+ (its library; the source of all of it is public, the distfiles and this tree)
+.MAKEFLAGS:	LICENSE="BSD2CLAUSE APACHE20 BSD3CLAUSE LGPL21+ MIT" LICENSE_COMB=multi
+
 # the archives pkg links (see above), by their files
 _PKG_SSL_A=	${LOCALBASE}/lib/openssl-static/libssl.a
 _PKG_CRYPTO_A=	${LOCALBASE}/lib/openssl-static/libcrypto.a ${LOCALBASE}/lib/libbrotlienc.a \
