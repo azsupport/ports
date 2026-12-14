@@ -761,14 +761,22 @@ EOF
 # libssh2: the options of the static one (lib_libssh2 of build-libcurl.sh), with the
 # OpenSSL of security/openssl (ports_so; --disable-rpath: no run path of that directory)
 # and the zlib of the base system, as the other shared libraries, and without
-# the same old algorithms of SSH (ssh2_algos of build-libcurl.sh, aZ 12.11.2026)
+# the same old algorithms of SSH (ssh2_algos of build-libcurl.sh, aZ 12.11.2026); the
+# directory of ports-so out of libssh2.pc, where --with-libssl-prefix put it (Libs.private:
+# -L<ports-so>/lib -lssl -L<ports-so>/lib -lcrypto -lz, build-jail.yml 49369636925): libssl
+# and libcrypto of security/openssl are in S/lib, as libssh2 itself
 s_libssh2() {
+    q="$work/ports-so"
     _algos="$(sed -n 's/^ssh2_algos="\(.*\)"$/\1/p' "$files/curl/build-libcurl.sh")"
     [ -n "$_algos" ] || { echo "== no ssh2_algos in $files/curl/build-libcurl.sh"; return 1; }
-    so_conf libssh2 "$1" --with-crypto=openssl --with-libssl-prefix="$work/ports-so" --disable-rpath --with-libz --enable-hidden-symbols \
+    so_conf libssh2 "$1" --with-crypto=openssl --with-libssl-prefix="$q" --disable-rpath --with-libz --enable-hidden-symbols \
         --disable-examples-build --disable-docker-tests --disable-sshd-tests CPPFLAGS="$CPPFLAGS $_algos" &&
         so_mk libssh2 -j"$ncpu" -C src && so_mk libssh2 -C src install &&
-        so_mk libssh2 install-includeHEADERS install-pkgconfigDATA
+        so_mk libssh2 install-includeHEADERS install-pkgconfigDATA || return 1
+    for pc in "$DESTDIR$S/lib/pkgconfig/libssh2.pc" "$DESTDIR$S/libdata/pkgconfig/libssh2.pc"; do
+        [ -f "$pc" ] && sed -i '' -e "s| -L$q/lib||g" -e "s| -I$q/include||g" "$pc"
+    done
+    return 0
 }
 # lz4: static only here (b_lz4); its shared library is the port archivers/liblz4 of this tree
 # (aZ, 12.12.2026 23:10), which the packages link
@@ -926,9 +934,10 @@ s_libffi() {
 # libevent: as the static one (b_libevent), with the OpenSSL of security/openssl of this tree
 # (libevent_openssl), for databases/memcached
 # libevent_openssl: the OpenSSL of security/openssl by its pkg-config (ports_so), out of its .pc
+# (those of the stage, where its install puts them; S of the machine has none of it)
 s_libevent() {
     at_so "$1" --enable-openssl --enable-thread-support --disable-samples --disable-libevent-regress || return 1
-    for pc in "$S"/lib/pkgconfig/libevent*.pc; do
+    for pc in "$DESTDIR$S"/lib/pkgconfig/libevent*.pc; do
         [ -f "$pc" ] && sed -i '' -e "s| -L$work/ports-so/lib||g" -e "s| -I$work/ports-so/include||g" "$pc"
     done
     return 0
