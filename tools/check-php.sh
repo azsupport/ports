@@ -200,11 +200,20 @@ elf_libs() {
     # from its libtool (curl.so: /usr/local/azbsd/lib:/usr/local/azbsd/lib), the same path
     _rp="$(printf '%s\n' "$_d" | sed -n 's/.*[Ll]ibrary r[a-z]*path: \[\(.*\)\].*/\1/p' | tr ':' '\n' |
         awk 'NF && !s[$0]++ { printf "%s%s", (n++ ? ":" : ""), $0 }')"
-    if [ -n "$_rp" ] && [ "$_rp" != "$AZ/lib" ]; then
-        _bad="$_bad the run path is $_rp, not $AZ/lib;"
+    # each part of the run path is $AZ/lib or $P/lib: since 12.12.2026 the libraries of the
+    # ports OpenSSL, brotli and zstd are in $P/lib, and libtool adds its -rpath for them
+    _rpo=""
+    for _part in $(printf '%s\n' "$_rp" | tr ':' ' '); do
+        case "$_part" in "$AZ/lib"|"$P/lib") ;; *) _rpo="$_rpo $_part" ;; esac
+    done
+    if [ -n "$_rpo" ]; then
+        _bad="$_bad the run path is $_rp (only $AZ/lib and $P/lib belong there);"
     fi
-    if [ -n "$_inaz" ] && [ "$_rp" != "$AZ/lib" ]; then
-        _bad="$_bad it links a library of $AZ/lib without the run path $AZ/lib;"
+    if [ -n "$_inaz" ]; then
+        case ":$_rp:" in
+            *":$AZ/lib:"*) ;;
+            *) _bad="$_bad it links a library of $AZ/lib without the run path $AZ/lib;" ;;
+        esac
     fi
     if [ -n "$_bad" ]; then
         fail "$_n" "$(printf '%s' "${_bad# }" | sed 's/;$//')"
