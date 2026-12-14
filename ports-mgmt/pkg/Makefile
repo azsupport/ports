@@ -129,8 +129,8 @@ post-stage:
 	if /usr/bin/readelf -d sbin/pkg-static | ${GREP} -q NEEDED; then \
 		${ECHO_MSG} "===>  sbin/pkg-static links shared libraries: $$(/usr/bin/readelf -d sbin/pkg-static | ${GREP} NEEDED | ${TR} -s ' ' | ${TR} '\n' ' ')"; exit 1; \
 	fi; \
-	eo="$$(${SED} -n 's/^# *define OPENSSL_VERSION_STR "\(.*\)"/\1/p' ${LOCALBASE}/include/openssl-static/openssl/opensslv.h)"; \
-	ea="$$(${SED} -n 's/^#define ARCHIVE_VERSION_ONLY_STRING "\(.*\)"/\1/p' ${LOCALBASE}/include/archive.h)"; \
+	eo="$$(${SED} -n 's/^#[[:space:]]*define[[:space:]][[:space:]]*OPENSSL_VERSION_STR[[:space:]][[:space:]]*"\([^"]*\)".*/\1/p' ${LOCALBASE}/include/openssl-static/openssl/opensslv.h)"; \
+	ea="$$(${SED} -n 's/^#[[:space:]]*define[[:space:]][[:space:]]*ARCHIVE_VERSION_ONLY_STRING[[:space:]][[:space:]]*"\([^"]*\)".*/\1/p' ${LOCALBASE}/include/archive.h)"; \
 	[ -n "$$eo" ] && [ -n "$$ea" ] || { ${ECHO_MSG} "===>  no version in opensslv.h ($$eo) or archive.h ($$ea)"; exit 1; }; \
 	: > ${WRKDIR}/empty.conf; ${MKDIR} ${WRKDIR}/norepos; \
 	for p in sbin/pkg sbin/pkg-static; do \
