@@ -452,7 +452,9 @@ root_end() {
     if [ -n "$_lp" ]; then
         mkdir -p results/tests
         # shellcheck disable=SC2086
-        { echo "== $1 ($CR)"; ps -o pid,ppid,etime,command -p "$(echo $_lp | tr ' ' ',')" 2>&1; } >> results/tests/leftovers.txt
+        { echo "== $1 ($CR)"; ps -o pid,ppid,etime,command -p "$(echo $_lp | tr ' ' ',')" 2>&1; } > "$tmp/left.${CR##*/}"
+        # in one write, not mixed with the lines of the other roots
+        cat "$tmp/left.${CR##*/}" >> results/tests/leftovers.txt
         # shellcheck disable=SC2086
         echo $_lp | wc -w | tr -d ' ' >> "$tmp/left.extra"
     fi
