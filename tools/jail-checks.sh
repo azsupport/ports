@@ -337,11 +337,13 @@ run_tests() {
     cr_run "${tpart}sh tools/test-programs.sh --repo '$crepo'$_t" > "$_o" 2>&1
 }
 # cut_lines <file> <lines before> <to>: the lines of <file> after the first <lines
-# before> go to <to>, the file keeps the others
+# before> go to <to>, the file keeps the others (by awk: head of FreeBSD takes no -n 0,
+# "illegal line count", and the private results/tests/checks.txt, with no line before the
+# tests, kept every line of the tests and got them once more: run 49011424802, 13.12.2026)
 cut_lines() {
     [ -f "$1" ] || { : > "$3"; return 0; }
-    sed -n "$(($2 + 1)),\$p" "$1" > "$3"
-    head -n "$2" "$1" > "$1.head" && mv "$1.head" "$1"
+    awk -v n="$2" 'NR > n' "$1" > "$3"
+    awk -v n="$2" 'NR <= n' "$1" > "$1.head" && mv "$1.head" "$1"
 }
 nlines() { if [ -f "$1" ]; then wc -l < "$1" | tr -d ' '; else echo 0; fi; }
 # merge_lines <public lines of the parts> <private lines of the parts>: the lines of the
@@ -458,7 +460,7 @@ budget() {
 # line <line>, before those after it
 insert_lines() {
     [ -s "$3" ] || return 0
-    { head -n "$2" "$1" 2> /dev/null; cat "$3"; sed -n "$(($2 + 1)),\$p" "$1" 2> /dev/null; } > "$1.ins" && mv "$1.ins" "$1"
+    { awk -v n="$2" 'NR <= n' "$1" 2> /dev/null; cat "$3"; awk -v n="$2" 'NR > n' "$1" 2> /dev/null; } > "$1.ins" && mv "$1.ins" "$1"
 }
 # root_end <what> <start>: before a root of its own of the checks at once ($CR) goes: what
 # its checks left running there (listed with the private results of the tests, killed by
