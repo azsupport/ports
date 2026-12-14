@@ -76,7 +76,7 @@ SUB_LIST=	GROUPS=${GROUPS} \
 # «ну всё равно чтобы порт был свежий?»): a new one comes with the release row of youtrack
 # of freebsd/upstream.conf of azsupport/php-src (the tags of Docker Hub), tried, then here.
 # PORTEPOCH 1: the first packages had the date of the port as their version (261208).
-YOUTRACK_VERSION=	2026.3.21549
+YOUTRACK_VERSION=	2026.3.22141
 
 USERS=		youtrack
 GROUPS=		youtrack
