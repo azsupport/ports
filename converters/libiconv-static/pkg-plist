@@ -1,0 +1,5 @@
+include/libiconv-static/iconv.h
+include/libiconv-static/libcharset.h
+include/libiconv-static/localcharset.h
+lib/libiconv-static/libcharset.a
+lib/libiconv-static/libiconv.a
