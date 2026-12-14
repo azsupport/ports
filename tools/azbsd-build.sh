@@ -683,13 +683,15 @@ at_so() {
         --disable-static --enable-shared --with-pic "$@" && gmake -j"$ncpu" && gmake install)
 }
 # cm_so_in <build dir> <source> <options>: no run path in what CMake installs (it takes the
-# one of the build out at the install: CMAKE_INSTALL_RPATH empty); the static tree out of
-# its search
+# one of the build out at the install: CMAKE_INSTALL_RPATH empty, given on the command line,
+# where it is a cache entry that the default of a project does not replace: libmemcached
+# 1.2.0 sets the cache default $ORIGIN in its CMakeConfig.txt, which every library of it had,
+# build-jail.yml 49369636925); the static tree out of its search
 cm_so_in() {
     bd="$1" src="$2"; shift 2
     LDFLAGS="-L$S/lib -Wl,-z,relro,-z,now" cmake -S "$src" -B "$bd" -G Ninja -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX="$S" -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_PREFIX_PATH="$S" \
-        -DCMAKE_IGNORE_PREFIX_PATH="$P" -DBUILD_SHARED_LIBS=ON \
+        -DCMAKE_IGNORE_PREFIX_PATH="$P" -DBUILD_SHARED_LIBS=ON -DCMAKE_INSTALL_RPATH= \
         -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_C_FLAGS="$CFLAGS" -DCMAKE_CXX_FLAGS="$CXXFLAGS" "$@" &&
         cmake --build "$bd" -j "$ncpu" && cmake --install "$bd"
 }
