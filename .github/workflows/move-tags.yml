@@ -4,7 +4,10 @@ name: Move a release tag
 # another commit of main, with GITHUB_TOKEN (a tag cannot be pushed from Claude's
 # sessions). Made after the rewrite of the history of 16.11.2026: the release, its files
 # and its notes stay; only the commit the tag names changes. A tag that is not that of a
-# release, or a commit that is not in main, is refused.
+# release, or a commit that is not in main, is refused. After the rewrite of the history of
+# 14.12.2026 (docs/history-rewrite-261214 of azsupport/azsupport) a list of moves in one run,
+# the tags of the names before 13.12.2026 too (azsupport-fbsd*, azsupport-ubuntu*,
+# azsupport-debian*, vuxml: aZ 14.12.2026 09:24 «да»): input moves, "tag=sha tag=sha ...".
 # Started by hand: Actions, "Move a release tag", "Run workflow"; or
 #   gh api -X POST repos/azsupport/ports/actions/workflows/move-tags.yml/dispatches -F return_run_details=true \
 #     -f ref=main -f 'inputs[tag]=azbsd-15-amd64v3' -f 'inputs[sha]=<full SHA in main>'
@@ -14,10 +17,13 @@ on:
     inputs:
       tag:
         description: 'The tag of a release: azbsd-<major>-amd64<level> (amd64v3, amd64v2)'
-        required: true
+        required: false
       sha:
         description: 'The commit of main it is to name (full SHA)'
-        required: true
+        required: false
+      moves:
+        description: 'Instead of tag and sha: moves separated by spaces, tag=sha (full SHA of main); the tags of the names before 13.12.2026 too'
+        required: false
 
 permissions:
   contents: write
@@ -34,16 +40,35 @@ jobs:
         env:
           TAG: ${{ inputs.tag }}
           SHA: ${{ inputs.sha }}
+          MOVES: ${{ inputs.moves }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          # the names since 13.12.2026 alone: the releases of the names before, azsupport-fbsd<major>-amd64v<N>
-          # and azsupport-fbsd<major>-amd64-v<N>
-          # stay as they were (aZ)
-          case "$TAG" in azbsd-[0-9]*-amd64v[0-9]*) ;; *) echo "::error::not the tag of a release: $TAG"; exit 1 ;; esac
-          case "$SHA" in *[!0-9a-f]*|"") echo "::error::not a full SHA: $SHA"; exit 1 ;; esac
-          [ "${#SHA}" = 40 ] || { echo "::error::not a full SHA: $SHA"; exit 1; }
-          gh release view "$TAG" > /dev/null || { echo "::error::no release $TAG"; exit 1; }
-          git merge-base --is-ancestor "$SHA" origin/main || { echo "::error::$SHA is not a commit of main"; exit 1; }
-          old="$(git rev-parse "refs/tags/$TAG^{commit}" 2>/dev/null || echo none)"
-          git push --force origin "$SHA:refs/tags/$TAG"
-          echo "$TAG: $old -> $SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+          # one move: the tag of a release (azbsd-<major>-amd64v<N>, the names since 13.12.2026; in a
+          # list of moves also those before, which a rewrite of the history moves), a full SHA of main
+          move() {
+            t="$1"; c="$2"; old_ok="$3"
+            case "$t" in
+              azbsd-[0-9]*-amd64v[0-9]*) ;;
+              azsupport-fbsd[0-9]*|azsupport-ubuntu[0-9]*|azsupport-debian[0-9]*|vuxml)
+                [ "$old_ok" = 1 ] || { echo "::error::$t: a tag of the names before, only in a list of moves"; return 1; } ;;
+              *) echo "::error::not the tag of a release: $t"; return 1 ;;
+            esac
+            case "$c" in *[!0-9a-f]*|"") echo "::error::$t: not a full SHA: $c"; return 1 ;; esac
+            [ "${#c}" = 40 ] || { echo "::error::$t: not a full SHA: $c"; return 1; }
+            gh release view "$t" > /dev/null 2>&1 || git rev-parse -q --verify "refs/tags/$t" > /dev/null || { echo "::error::no release and no tag $t"; return 1; }
+            git merge-base --is-ancestor "$c" origin/main || { echo "::error::$t: $c is not a commit of main"; return 1; }
+            old="$(git rev-parse "refs/tags/$t^{commit}" 2>/dev/null || echo none)"
+            git push --force origin "$c:refs/tags/$t" || { echo "::error::$t: the push failed"; return 1; }
+            echo "$t: $old -> $c" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+          rc=0
+          if [ -n "$MOVES" ]; then
+            for m in $MOVES; do
+              case "$m" in *=*) ;; *) echo "::error::not tag=sha: $m"; rc=1; continue ;; esac
+              move "${m%%=*}" "${m#*=}" 1 || rc=1
+            done
+          else
+            [ -n "$TAG" ] && [ -n "$SHA" ] || { echo "::error::tag and sha, or moves"; exit 1; }
+            move "$TAG" "$SHA" 0 || rc=1
+          fi
+          exit "$rc"
