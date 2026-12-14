@@ -790,7 +790,12 @@ s_oniguruma() { cm_so "$1" -DBUILD_TEST=OFF -DENABLE_POSIX_API=ON; }
 # Its CMakeLists.txt sets CMAKE_INSTALL_RPATH_USE_LINK_PATH on every system but Linux, a
 # variable of its own over one of the command line, which put the directory of ports-so it
 # links from into the run path of libzip.so (build-jail.yml 49071878720): off, the run path
-# is that of cm_so_in alone, S/lib
+# is that of cm_so_in alone (none). Out of libzip.pc too: the run path its CMakeLists.txt
+# writes into its Libs on BSD (PKG_CONFIG_RPATH, -Wl,-R${libdir}; the official package has
+# it too), which gave the run path S/lib to whatever links libzip by its pkg-config: gm of
+# graphics/GraphicsMagick had it three times and libGraphicsMagickWand twice (its configure
+# copies the -Wl, tokens of pkg-config --libs into LDFLAGS, libtool adds its own;
+# build-jail.yml 49369636925); libzip.so is found by the hints of ldconfig, as the others
 s_libzip() {
     q="$work/ports-so"
     sed -i '' -e 's/CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE/CMAKE_INSTALL_RPATH_USE_LINK_PATH FALSE/' "$1/CMakeLists.txt" || return 1
@@ -803,7 +808,12 @@ s_libzip() {
         -DBUILD_TOOLS=OFF -DBUILD_REGRESS=OFF -DBUILD_OSSFUZZ=OFF -DBUILD_EXAMPLES=OFF -DBUILD_DOC=OFF \
         -DOPENSSL_ROOT_DIR="$q" -DZstd_INCLUDE_DIR="$q/include" -DZstd_LIBRARY="$q/lib/libzstd.so" || return 1
     for pc in "$DESTDIR$S/lib/pkgconfig/libzip.pc" "$DESTDIR$S/libdata/pkgconfig/libzip.pc"; do
-        [ -f "$pc" ] && sed -i '' -e "s| -L$q/lib||g" -e "s|$q/lib/lib\([a-z]*\)\.so|-l\1|g" "$pc"
+        [ -f "$pc" ] || continue
+        sed -i '' -e "s| -L$q/lib||g" -e "s|$q/lib/lib\([a-z]*\)\.so|-l\1|g" -e '/^Libs:/ s| *-Wl,-R[^ ]*||g' "$pc" || return 1
+        if grep -q -e '-Wl,-R' -e '-rpath' "$pc"; then
+            echo "== libzip: a run path is still in $pc: $(grep -e '-Wl,-R' -e '-rpath' "$pc" | tr '\n' ' ')"
+            return 1
+        fi
     done
     return 0
 }
