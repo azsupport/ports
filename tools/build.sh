@@ -81,6 +81,14 @@
 #   AZBSD_RUN           "<branch> <run> <attempt>" (build-jail.yml, a branch): the packages
 #                    the run puts into the repository, each with it in .az-runs there, by
 #                    which a run that takes one of them says the run that built it
+#   AZBSD_NOFORCE       ports (category/port, separated by spaces) into the queue besides
+#                    those asked for, with the last group of them, which --force does not
+#                    reach: they and the ports of this tree they need that the ports asked
+#                    for do not need are built only when their package of the same
+#                    azbsd_hash is not in the repository, as without --force
+#                    (build-jail.yml: the ports of the packages of the tests of a check of
+#                    a branch older than their ports in the tree, tools/jail-checks.sh
+#                    tests-ports); not without ports asked for
 #   AZBSD_CFLAGS, AZBSD_GCC_SO, AZBSD_CC_BASE, AZBSD_GCC_BIN, MAKE_CONF  given to the builds (the scripts of
 #                    tools/ read them); a build sees no other variable of the caller
 #   MAKE_JOBS_NUMBER given to the builds too: the make -j of each port (bsd.port.mk;
@@ -1237,6 +1245,19 @@ for o in "$@"; do
     ours "${o%/}" || die "not a port of this tree: $o (no $top/${o%/}/Makefile)"
     echo "$g ${o%/}" >> "$q/groups"
 done
+# AZBSD_NOFORCE (see the head): with the last group of the ports asked for, those not asked
+# for already ($q/noforce.txt); $q/forced-want.txt: the ports asked for, which --force reaches
+: > "$q/noforce.txt"
+if [ $# -gt 0 ] && [ -n "${AZBSD_NOFORCE:-}" ]; then
+    awk '{ print $2 }' "$q/groups" | LC_ALL=C sort -u > "$q/forced-want.txt"
+    for o in $AZBSD_NOFORCE; do
+        ours "${o%/}" || die "not a port of this tree: $o (AZBSD_NOFORCE; no $top/${o%/}/Makefile)"
+        grep -qxF "${o%/}" "$q/forced-want.txt" "$q/noforce.txt" && continue
+        echo "${o%/}" >> "$q/noforce.txt"
+        echo "$g ${o%/}" >> "$q/groups"
+    done
+    [ -s "$q/noforce.txt" ] && say "the ports of AZBSD_NOFORCE in the queue, which --force does not reach: $(tr '\n' ' ' < "$q/noforce.txt")"
+fi
 if [ $# -eq 0 ]; then
     all_ports > "$q/all.txt"
     g=1
@@ -1266,6 +1287,22 @@ while [ -s "$q/new.txt" ]; do
     cat "$q/next.txt" >> "$q/set.txt"
     mv "$q/next.txt" "$q/new.txt"
 done
+# --force with AZBSD_NOFORCE: the ports it reaches, those asked for and the ports of this
+# tree they need ($q/forced.txt); the other ports of the queue as without it. forced <origin>:
+# the port is built also when its package of the same azbsd_hash is in the repository
+rm -f "$q/forced.txt"
+if [ "$force" = 1 ] && [ -s "$q/noforce.txt" ]; then
+    cp "$q/forced-want.txt" "$q/forced.txt"
+    cp "$q/forced-want.txt" "$q/fnew.txt"
+    while [ -s "$q/fnew.txt" ]; do
+        for o in $(cat "$q/fnew.txt"); do cat "$q/deps/$(key "$o")" 2> /dev/null; done | LC_ALL=C sort -u |
+            grep -vxF -f "$q/forced.txt" > "$q/fnext.txt" || :
+        cat "$q/fnext.txt" >> "$q/forced.txt"
+        mv "$q/fnext.txt" "$q/fnew.txt"
+    done
+    say "--force: $(wc -l < "$q/forced.txt" | tr -d ' ') ports of the queue (the ports asked for and those they need); the others as without it (AZBSD_NOFORCE)"
+fi
+forced() { [ "$force" = 1 ] && { [ ! -f "$q/forced.txt" ] || grep -qxF "$1" "$q/forced.txt"; }; }
 # the order: each port after the ports of this tree it needs (a loop: the rest in the
 # order of their names, said)
 : > "$q/queue.txt"
@@ -1968,7 +2005,7 @@ fi
 # libraries is built again ($q/nomani-<key>, said)
 lib_manicheck() {
     lm_hf="$(awk -v o="$1" '$2 == o { print $3, $4; exit }' "$q/repo-had")"
-    [ -n "$lm_hf" ] && [ "$force" = 0 ] && hash_same "$2" "$1" "${lm_hf%% *}" || return 0
+    [ -n "$lm_hf" ] && ! forced "$1" && hash_same "$2" "$1" "${lm_hf%% *}" || return 0
     if [ "$1" = azbsd/azbsd ]; then
         sh "$top/tools/azbsd-interface.sh" extract "$repo/${lm_hf#* }" "$q/chk/s" "$apre" static/share/azbsd/interface > /dev/null 2>&1 && return 0
         say "azbsd/azbsd: ${lm_hf#* } of the repository has no manifests of the interfaces of its static libraries: built again"
@@ -2229,7 +2266,7 @@ overlay_rev="$(git -C "$top" log -1 --format='%h %s' 2>/dev/null)"
     echo "pkg:      $(pkg -v 2>/dev/null); the official packages from: $(printf '%s\n' "$off_repos" | awk 'NF {
         printf "%s%s %s%s", (n++ ? ", " : ""), $1, $2, ($2 == $3 ? "" : " (the machine: " $3 ")") }')"
     echo "repo:     $repo ($(npkg "$repo") packages before the run)"
-    echo "queue:    $(wc -l < "$q/queue.txt" | tr -d ' ') ports$( [ "$force" = 1 ] && echo ', --force')$( [ "$serial" = 0 ] && echo ", AZBSD_JOBS=$jobs")$( [ "$dryrun" = 1 ] && echo ', AZBSD_DRYRUN')$( [ "$plan" = 1 ] && echo ', AZBSD_PLAN: the library ports, azbsd/azbsd and the ports they need built, the others only decided')$( [ "$ccheck" = 1 ] && echo ', AZBSD_CONFIGURE_CHECK')"
+    echo "queue:    $(wc -l < "$q/queue.txt" | tr -d ' ') ports$( [ "$force" = 1 ] && echo ', --force')$( [ "$serial" = 0 ] && echo ", AZBSD_JOBS=$jobs")$( [ "$dryrun" = 1 ] && echo ', AZBSD_DRYRUN')$( [ "$plan" = 1 ] && echo ', AZBSD_PLAN: the library ports, azbsd/azbsd and the ports they need built, the others only decided')$( [ "$ccheck" = 1 ] && echo ', AZBSD_CONFIGURE_CHECK')$( [ -s "$q/noforce.txt" ] && echo ", $(wc -l < "$q/noforce.txt" | tr -d ' ') of AZBSD_NOFORCE: $(tr '\n' ' ' < "$q/noforce.txt" | sed 's/ $//')")"
 } > "$sum"
 
 # --- the builds ------------------------------------------------------------------------
@@ -2396,7 +2433,7 @@ take_mani() {
 }
 take_check() {
     tk_why=""
-    [ -n "${AZBSD_TAKE_FROM:-}" ] && [ "$force" = 0 ] || return 1
+    [ -n "${AZBSD_TAKE_FROM:-}" ] && ! forced "$1" || return 1
     _tlib=""
     grep -qxF "$1=$k" "$q/libres" 2> /dev/null && _tlib=1
     _tn="${pn%-*}"
@@ -2505,7 +2542,7 @@ pre_port() {
     fi
     abi="$(tr '\n' ';' < "$q/abifail/$k" 2> /dev/null | sed 's/;$//; s/;/; /g')"
     # its package in the repository: the same azbsd_hash, another one, none
-    if [ -n "$had" ] && [ "$force" = 0 ] && hash_same "$k" "$1" "${had%% *}" && [ -z "$abi" ] && [ ! -f "$q/nomani-$k" ] &&
+    if [ -n "$had" ] && ! forced "$1" && hash_same "$k" "$1" "${had%% *}" && [ -z "$abi" ] && [ ! -f "$q/nomani-$k" ] &&
         ! krb_needs "$repo/${had#* }" > /dev/null; then
         echo "$repo/${had#* }" > "$q/file/$k"
         # kept by the interfaces of libraries built again in this run ($q/ifbuilt)
@@ -2517,7 +2554,7 @@ pre_port() {
         record "$1" repo "${had#* }: in the repository already with the same azbsd_hash $hs$hs_how$ki$(lib_cover_check "$1" "$repo/${had#* }")"
         return 1
     fi
-    if [ "$force" = 1 ]; then why="--force"
+    if forced "$1"; then why="--force"
     elif [ -n "$abi" ]; then why="${had#* } fails the ABI check against the new package of $abi"
     elif [ -f "$q/nomani-$k" ]; then why="${had#* } in the repository has no manifests of the interfaces of its libraries"
     elif [ -z "$had" ]; then why="no package of $1 in the repository"
@@ -2680,7 +2717,7 @@ pf_fetch() {
         [ -s "$q/hash/$_k" ] || continue
         if [ "$plan" = 1 ] && ! grep -qxF "$_o" "$q/azpre"; then continue; fi
         _hh="$(awk -v o="$_o" '$2 == o { print $3; exit }' "$q/repo-had")"
-        [ "$force" = 0 ] && hash_same "$_k" "$_o" "$_hh" && [ ! -f "$q/abifail/$_k" ] && [ ! -f "$q/nomani-$_k" ] && continue
+        ! forced "$_o" && hash_same "$_k" "$_o" "$_hh" && [ ! -f "$q/abifail/$_k" ] && [ ! -f "$q/nomani-$_k" ] && continue
         dep_lists "$_o"
         _np=$((_np + 1))
         for _p in $(cat "$q/dl/$_k.off"); do echo "$_p"; done >> "$q/prefetch"

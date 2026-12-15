@@ -35,6 +35,14 @@
 #   What only a run of every test finds, a package that did not change broken by a new
 #   official package it needs, is for checks-jail.yml once a day;
 # - or the tests named (tests "<name> <name>": a check of a branch; never published).
+# A check (the input ports, no publish: a branch, or main not published) tests only packages
+# built from its tree (aZ, 15.12.2026: run 49592775864 of the branch php-mongodb, test servers
+# FAIL on the mrtg and bsnmp-ucd of the release, older than their ports and servers-test.sh,
+# which had come into main with the branch mrtg-bsnmpd-261214 before a publish): before
+# tools/build.sh, tests-ports below puts into its queue the ports of the packages of the
+# tests it is to run that are older in the repository than their ports in the tree, when
+# their builds take no more than 30 minutes; else, and when such a port fails, those tests
+# SKIP ("older", older_apply).
 #
 # Usage (as root in a jail of a build server, in the tree, the tests in tools/):
 #   sh tools/jail-checks.sh build        the checks of a run of build-jail.yml, after
@@ -46,6 +54,10 @@
 #   sh tools/jail-checks.sh plan         the plan of the tests alone, no test: which
 #                                        would run for AZBSD_TESTS on AZBSD_REPO
 #                                        (results/tests/select/plan.txt)
+#   sh tools/jail-checks.sh tests-ports  before tools/build.sh of a check (AZBSD_PORTS):
+#                                        the ports of the packages of its tests older in
+#                                        the repository than their ports in the tree, to
+#                                        build in the run ($AZBSD_RUNS_STATE/tests-ports.*)
 #   sh tools/jail-checks.sh release-list <tag>   the files of the release <tag> with
 #                                        their SHA-256 into $AZBSD_RUNS_STATE
 #                                        (release-digests.txt, release-digests.ok)
@@ -76,6 +88,9 @@
 #   AZBSD_TEST_LANES   the most lanes of the tests at once (default 2)
 #   AZBSD_HANDOFF      the directory of the two parts, <run>-<attempt>-<level> (part)
 #   AZBSD_REPO         the repository to check (full)
+#   AZBSD_PORTS, AZBSD_FORCE   the inputs ports and force of build-jail.yml (tests-ports:
+#                          the dry runs of tools/build.sh as the build has them)
+#   AZBSD_TESTS_BUILD_MINUTES  the most minutes of the builds tests-ports adds (default 30)
 #   GH_TOKEN               the token of the run: the run of checks-jail.yml (build), the
 #                          files of the release (release-list)
 #   RUNS_TOKEN             the token of azsupport/azsupport (state-fetch, state-push)
@@ -300,6 +315,9 @@ case "${AZBSD_TESTS:-all}" in
 esac
 sdir=results/tests/select
 plan="$sdir/plan.txt"
+# plan_new: a file of the names of the packages new against the release to take instead of
+# those of the repository (tests-ports: those the run is to build too)
+plan_new=""
 make_plan() {
     mkdir -p "$sdir" || return 1
     rm -f "$plan" "$sdir/state.txt"
@@ -310,7 +328,13 @@ make_plan() {
     nnew=""
     case "$tests_mode" in
         changed)
-            if new_packages "$crepo" > "$sdir/new.txt"; then
+            _nok=0
+            if [ -n "$plan_new" ]; then
+                cp "$plan_new" "$sdir/new.txt" && _nok=1
+            elif new_packages "$crepo" > "$sdir/new.txt"; then
+                _nok=1
+            fi
+            if [ "$_nok" = 1 ]; then
                 nnew="$(grep -c . "$sdir/new.txt" || :)"
                 : > "$sdir/ref.txt"
                 [ -n "$st" ] && [ -s "$st/tests-ref.txt" ] && cp "$st/tests-ref.txt" "$sdir/ref.txt"
@@ -348,22 +372,29 @@ cut_lines() {
 nlines() { if [ -f "$1" ]; then wc -l < "$1" | tr -d ' '; else echo 0; fi; }
 # merge_lines <public lines of the parts> <private lines of the parts>: the lines of the
 # tests in the order of the plan into results/checks.txt and results/tests/checks.txt: of
-# a test that ran its line of a part (none: FAIL), of the others their SKIP; then the
-# lines of the parts that are of no test of the plan
+# a test that ran its line of a part (none: FAIL), of the others their SKIP (of an "older"
+# one, older_apply, with its packages: older_why, @ the names); then the lines of the parts
+# that are of no test of the plan
+older_why="its packages @ are older than their ports in the tree; the run of main tests them"
 merge_lines() {
     case "$tests_mode" in
         changed) _g="its packages are those of the release, its test did not change" ;;
         names) _g="not among the tests asked for" ;;
         *) _g="not in the plan of this run" ;;
     esac
-    awk -v g="$_g" -v pub="$1" -v chk=results/checks.txt '
-        FILENAME == ARGV[1] { if ($1 == "uncovered") next; n++; name[n] = $1; stt[n] = $3; inplan[$1] = 1; next }
+    awk -v g="$_g" -v pub="$1" -v chk=results/checks.txt -v old="$older_why" '
+        FILENAME == ARGV[1] {
+            if ($1 == "uncovered") next
+            n++; name[n] = $1; stt[n] = $3; inplan[$1] = 1
+            w = $0; sub(/^[^ ]+ [^ ]+ [^ ]+ ?/, "", w); why[n] = w; next
+        }
         { k = $2; sub(/:$/, "", k); if ($1 == "test" && (k in inplan)) { if (!(k in got)) got[k] = $0 } else other[++o] = $0 }
         END {
             for (i = 1; i <= n; i++) {
                 t = name[i]
                 if (stt[i] == "skip") print "test " t ": SKIP (" g ")" >> chk
                 else if (stt[i] == "stand") print "test " t ": SKIP" >> chk
+                else if (stt[i] == "older") { x = old; sub(/@/, why[i], x); print "test " t ": SKIP (" x ")" >> chk }
                 else if (t in got) print got[t] >> chk
                 else { print "test " t ": FAIL (no result: its part of the tests did not end)" >> chk; bad = 1 }
             }
@@ -371,7 +402,7 @@ merge_lines() {
             exit bad
         }' "$plan" "$1" || mrc=1
     mkdir -p results/tests
-    awk -v chk=results/tests/checks.txt -v m="$tests_mode" '
+    awk -v chk=results/tests/checks.txt -v m="$tests_mode" -v old="$older_why" '
         FILENAME == ARGV[1] {
             if ($1 == "uncovered") { sub(/^uncovered /, ""); unc = $0; next }
             n++; name[n] = $1; stt[n] = $3; inplan[$1] = 1
@@ -382,6 +413,7 @@ merge_lines() {
             for (i = 1; i <= n; i++) {
                 t = name[i]
                 if (stt[i] == "skip" || stt[i] == "stand") print "test " t ": SKIP (" why[i] ")" >> chk
+                else if (stt[i] == "older") { x = old; sub(/@/, why[i], x); print "test " t ": SKIP (" x ")" >> chk }
                 else if (t in got) print got[t] (m == "changed" ? " [the plan: " why[i] "]" : "") >> chk
                 else print "test " t ": FAIL (no result: its part of the tests did not end)" >> chk
             }
@@ -757,7 +789,7 @@ state_update() {
     _c="$(cat "$st/tests-commit.txt" 2> /dev/null || :)"
     _when="$(date -u +%Y-%m-%dT%H:%MZ)"
     awk -v c="${_c:-unknown}" -v run="${GITHUB_RUN_ID:-0}" -v w="$_when" -v m="$1" -v r="$2" '
-        FILENAME == ARGV[1] { if ($1 == "uncovered") next; n++; if ($3 == "run") want[$1] = 1; else if ($3 == "skip") skipped++; next }
+        FILENAME == ARGV[1] { if ($1 == "uncovered") next; n++; if ($3 == "run") want[$1] = 1; else if ($3 == "skip" || $3 == "older") skipped++; next }
         FILENAME == ARGV[2] { if ($1 == "t") tl[$2] = $0; next }
         $1 == "test" { k = $2; sub(/:$/, "", k); if (!(k in want)) next
             if ($3 == "OK") { if (k in tl) print tl[k] } else if ($3 == "FAIL") { print "fail " k; bad++ } }
@@ -798,6 +830,210 @@ cancel_part() {
     done
 }
 
+# --- the packages of the tests of a check (tests-ports, before tools/build.sh; the head says
+# why). The plan of the tests (make_plan) with, as new against the release (tests=changed),
+# also the packages the run is to build, by dry runs of tools/build.sh (AZBSD_DRYRUN: the
+# input force and the ports given in AZBSD_NOFORCE as the build has them), which say what the
+# run would build (the azbsd_hash of a port in this tree is not that of its package in the
+# repository): of the tests to run, each package of the repository whose port of this tree
+# the dry run would build and the run does not (not among the ports asked for and those they
+# need) is older than its port; its port goes into the queue (AZBSD_NOFORCE of
+# tools/build.sh: the input force does not reach it), and the plan again: a package built
+# is new against the release, and the tests of it run too, so until no test to run has such
+# a package (the ports of the packages of the tests to run no dry run decided yet go into the
+# next one, at most $tp_dry_max). Added when the usual builds of the ports added and of the
+# ports they bring to build (tools/build-minutes.conf, $tp_default minutes a port not there:
+# the median of the ports built is 23 s, 9 of 10 under 6 minutes, the reports of build.yml
+# and build-jail.yml to 15.12.2026) take no more than AZBSD_TESTS_BUILD_MINUTES (30) in all;
+# else none, and after the build such tests SKIP (older_apply). Into $st: tests-ports.add
+# (the ports to add, a line each), tests-ports.stale ("<package> <origin>" of the packages
+# older than their ports), tests-ports.lines (the lines of results/checks.txt; also printed),
+# tests-ports/ (the plans, the dry runs and their logs: with the private results of the
+# tests, tp_report). The work is in work/tests-ports ($tp: the root of the checks sees it,
+# and tools/build.sh, which takes results/ away at each run, does not touch it)
+tp_default=5
+tp_dry_max=3
+tp_line() { echo "$*" >> "$st/tests-ports.lines"; say "$*"; }
+# tp_dry <n> <origins>...: a dry run of tools/build.sh of the ports asked for (AZBSD_PORTS,
+# AZBSD_FORCE) with these in AZBSD_NOFORCE; into $tp: dry<n>.log, dry<n>.summary, and of the
+# last one queue.txt (its queue), deps.txt ("<origin> <port of this tree it needs>"),
+# tobuild.txt ("<origin> <package>" of the ports it would build), pending.txt (the same of
+# those it decides only once the library ports they build against are built: they may be
+# new, never older; the ABI check of tools/build.sh has the packages of before against the
+# new libraries) and repo-had.txt (the packages of the repository, "<package> <origin>
+# <azbsd_hash> <file>")
+tp_dry() {
+    _n="$1"; shift
+    _r=0
+    # shellcheck disable=SC2086
+    env AZBSD_DRYRUN=1 AZBSD_PLAN= AZBSD_NOFORCE="$*" sh tools/build.sh ${AZBSD_FORCE:+--force} --repo repo $AZBSD_PORTS > "$tp/dry$_n.log" 2>&1 || _r=$?
+    cp results/summary.txt "$tp/dry$_n.summary" 2> /dev/null || : > "$tp/dry$_n.summary"
+    [ "$_r" = 0 ] && [ -s work/queue/queue.txt ] && [ -f work/queue/repo-had ] || return 1
+    cp work/queue/queue.txt "$tp/queue.txt" && cp work/queue/repo-had "$tp/repo-had.txt" || return 1
+    while read -r _o; do
+        for _d in $(cat "work/queue/deps/$(printf '%s' "$_o" | tr '/@' '__')" 2> /dev/null); do echo "$_o $_d"; done
+    done < "$tp/queue.txt" > "$tp/deps.txt"
+    : > "$tp/pending.txt"
+    awk -v p="$tp/pending.txt" '$1 ~ /\// && $2 == "OK" { n = $3; sub(/:$/, "", n); sub(/-[^-]*$/, "", n)
+            if (index($0, ": dry run, not built")) print $1, n; else print $1, n >> p }' "$tp/dry$_n.summary" > "$tp/tobuild.txt"
+    say "the packages of the tests: dry run $_n of tools/build.sh: $(grep -c . "$tp/queue.txt") ports, $(grep -c . "$tp/tobuild.txt") of them to build"
+}
+# tp_closure <origins>...: these and the ports of this tree they need, in turn (deps.txt)
+tp_closure() {
+    printf '%s\n' "$@" | sed 's#/$##' | grep -v -x -e ';' -e '' | awk 'FILENAME == ARGV[1] { d[$1] = d[$1] " " $2; next }
+        { q[++n] = $1 }
+        END {
+            for (i = 1; i <= n; i++) {
+                p = q[i]; if (p in s) continue; s[p] = 1; print p
+                m = split(d[p], t, " "); for (j = 1; j <= m; j++) if (!(t[j] in s)) q[++n] = t[j]
+            }
+        }' "$tp/deps.txt" - | LC_ALL=C sort -u
+}
+cmd_tests_ports() {
+    [ -n "$st" ] || { echo "jail-checks.sh tests-ports: no AZBSD_RUNS_STATE" >&2; return 1; }
+    rm -rf "$st/tests-ports"
+    : > "$st/tests-ports.add"; : > "$st/tests-ports.stale"; : > "$st/tests-ports.lines"
+    # a run of every port builds every package from the tree
+    [ -n "$(printf '%s' "${AZBSD_PORTS:-}" | tr -d ' ;')" ] || return 0
+    [ -f tools/test-programs.sh ] || return 0
+    if [ ! -f repo/meta.conf ]; then
+        tp_line "tests: the packages of the tests not checked against the tree (no catalog in the repository before the build)"
+        return 0
+    fi
+    tp="$ws/work/tests-ports"
+    rm -rf "$tp" && mkdir -p "$tp" || return 1
+    crepo=repo
+    repo_real="$(realpath repo)" || return 1
+    sdir=work/tests-ports/select; plan="$sdir/plan.txt"
+    bmax="${AZBSD_TESTS_BUILD_MINUTES:-30}"
+    case "$bmax" in ''|*[!0-9]*) bmax=30 ;; esac
+    : > "$tp/repo-new.txt"
+    if [ "$tests_mode" = changed ] && ! new_packages "$crepo" > "$tp/repo-new.txt"; then
+        tests_mode=all
+    fi
+    tpn=1
+    if ! tp_dry 1; then
+        tp_line "tests: the packages of the tests not checked against the tree (the dry run of tools/build.sh failed: $(tail -n 1 "$tp/dry1.log" 2> /dev/null | cut -c1-160))"
+        cp -R "$tp" "$st/tests-ports" 2> /dev/null
+        return 0
+    fi
+    if ! cr_up; then
+        tp_line "tests: the packages of the tests not checked against the tree (no root of the checks for their plan)"
+        cp -R "$tp" "$st/tests-ports" 2> /dev/null
+        return 0
+    fi
+    add=""; cand=""; stop=""; i=0
+    : > "$tp/stale.txt"; : > "$tp/unknown.txt"
+    while [ "$i" -lt 12 ]; do
+        i=$((i + 1))
+        # what the run builds: of the ports the dry run would build, those asked for, those
+        # added and the ports of this tree they need
+        # shellcheck disable=SC2086
+        tp_closure $AZBSD_PORTS $add > "$tp/closure.txt"
+        cat "$tp/tobuild.txt" "$tp/pending.txt" | awk 'FILENAME == ARGV[1] { c[$1] = 1; next } ($1 in c)' "$tp/closure.txt" - > "$tp/built.txt"
+        plan_new=""
+        if [ "$tests_mode" = changed ]; then
+            { cat "$tp/repo-new.txt"; awk '{ print $2 }' "$tp/built.txt"; } | grep . | LC_ALL=C sort -u > "$tp/new.txt"
+            plan_new="$tp/new.txt"
+        fi
+        if ! make_plan; then
+            stop="no plan of tools/test-programs.sh: $(tail -n 1 "$sdir/plan.out" 2> /dev/null | cut -c1-120)"
+            break
+        fi
+        # the packages of the tests to run that the repository has, by their ports of this tree
+        awk 'FILENAME == ARGV[1] { if ($3 == "run") r[$1] = 1; next } $1 == "t" && ($2 in r) { for (j = 4; j <= NF; j++) print $j }' "$plan" "$sdir/state.txt" |
+            LC_ALL=C sort -u > "$tp/pk.txt"
+        awk 'FILENAME == ARGV[1] { o[$1] = $2; next } ($1 in o) { print $1, o[$1] }' "$tp/repo-had.txt" "$tp/pk.txt" |
+            while read -r _p _o; do [ -f "${_o%%@*}/Makefile" ] && echo "$_p $_o"; done > "$tp/pko.txt"
+        # those of ports no dry run decided yet: into the next one
+        awk 'FILENAME == ARGV[1] { q[$1] = 1; next } !($2 in q) { print $2 }' "$tp/queue.txt" "$tp/pko.txt" | LC_ALL=C sort -u > "$tp/unknown.txt"
+        if [ -s "$tp/unknown.txt" ]; then
+            if [ "$tpn" -ge "$tp_dry_max" ]; then stop=unknown; break; fi
+            cand="$cand $(tr '\n' ' ' < "$tp/unknown.txt")"
+            tpn=$((tpn + 1))
+            # shellcheck disable=SC2086
+            if ! tp_dry "$tpn" $add $cand; then
+                stop="the dry run $tpn of tools/build.sh failed: $(tail -n 1 "$tp/dry$tpn.log" 2> /dev/null | cut -c1-160)"
+                break
+            fi
+            continue
+        fi
+        # older than their ports: those the dry run would build and the run does not
+        awk 'FILENAME == ARGV[1] { b[$1] = 1; next } FILENAME == ARGV[2] { c[$1] = 1; next } ($2 in b) && !($2 in c)' \
+            "$tp/tobuild.txt" "$tp/closure.txt" "$tp/pko.txt" > "$tp/older-now.txt"
+        [ -s "$tp/older-now.txt" ] || break
+        cat "$tp/older-now.txt" >> "$tp/stale.txt"
+        add="$add $(awk '{ print $2 }' "$tp/older-now.txt" | LC_ALL=C sort -u | tr '\n' ' ')"
+    done
+    nt="$(plan_names any run | wc -w | tr -d ' ')"
+    LC_ALL=C sort -u -o "$tp/stale.txt" "$tp/stale.txt"
+    case "$stop" in
+        '') ;;
+        unknown) tp_line "tests: the packages of the ports $(tr '\n' ' ' < "$tp/unknown.txt" | sed 's/ $//') not checked against the tree (more than $tp_dry_max dry runs of tools/build.sh)" ;;
+        *) tp_line "tests: the packages of the tests not all checked against the tree ($stop)" ;;
+    esac
+    if [ ! -s "$tp/stale.txt" ]; then
+        [ -n "$stop" ] || [ "$nt" = 0 ] || tp_line "tests: the packages of the $nt tests to run are those of this tree: of their $(grep -c . "$tp/pko.txt") packages in the repository none older than its port (dry runs of tools/build.sh: $tpn)"
+    else
+        # what the ports added bring to build: of those the dry run would build, the ports
+        # added and those they need, but those the ports asked for bring
+        # shellcheck disable=SC2086
+        tp_closure $AZBSD_PORTS > "$tp/closure0.txt"
+        # shellcheck disable=SC2086
+        tp_closure $AZBSD_PORTS $add > "$tp/closure1.txt"
+        awk 'FILENAME == ARGV[1] { c0[$1] = 1; next } FILENAME == ARGV[2] { c1[$1] = 1; next } ($1 in c1) && !($1 in c0)' \
+            "$tp/closure0.txt" "$tp/closure1.txt" "$tp/tobuild.txt" > "$tp/extra.txt"
+        mins=0
+        while read -r _o _n; do
+            _m="$(awk -v o="${_o%%@*}" '$1 == o && $2 ~ /^[0-9]+$/ { print $2; exit }' tools/build-minutes.conf 2> /dev/null)"
+            mins=$((mins + ${_m:-$tp_default}))
+        done < "$tp/extra.txt"
+        # each package with its port and the tests to run that have it
+        desc="$(awk 'FILENAME == ARGV[1] { if ($3 == "run") r[$1] = 1; next }
+            FILENAME == ARGV[2] { if ($1 == "t" && ($2 in r)) for (j = 4; j <= NF; j++) t[$j] = t[$j] (t[$j] == "" ? "" : " ") $2; next }
+            { printf "%s%s (%s; test %s)", (n++ ? ", " : ""), $1, $2, (($1 in t) ? t[$1] : "-") }' "$plan" "$sdir/state.txt" "$tp/stale.txt")"
+        bring="$(awk 'FILENAME == ARGV[1] { s[$2] = 1; next } !($1 in s) { printf "%s%s", (n++ ? " " : ""), $1 }' "$tp/stale.txt" "$tp/extra.txt")"
+        how="about $mins minutes of builds$( [ -z "$bring" ] || echo " with the ports they bring, $bring") (tools/build-minutes.conf, $tp_default a port not there)"
+        if [ "$mins" -le "$bmax" ]; then
+            awk '{ print $2 }' "$tp/stale.txt" | LC_ALL=C sort -u > "$st/tests-ports.add"
+            tp_line "tests: built in this run for the tests, their packages in the repository older than their ports in the tree: $desc; $how, no more than $bmax"
+        else
+            tp_line "tests: not built for the tests, their packages in the repository older than their ports in the tree: $desc; $how, more than $bmax: those tests SKIP"
+        fi
+        cp "$tp/stale.txt" "$st/tests-ports.stale"
+    fi
+    cr_down || echo "the root of the checks: not torn down (the build step does it)"
+    cp -R "$tp" "$st/tests-ports" 2> /dev/null
+    return 0
+}
+# older_apply: in a check, each test of the plan to run with a package of
+# $st/tests-ports.stale whose port the run neither built nor kept with the same azbsd_hash
+# (not added: their builds too long; failed): "<test> <part> older <those packages>", a
+# SKIP (merge_lines); nold their number
+older_apply() {
+    nold=0
+    [ -n "$st" ] && [ -s "$st/tests-ports.stale" ] && [ -s "$sdir/state.txt" ] || return 0
+    awk 'FILENAME == ARGV[1] { if ($1 ~ /\// && ($2 == "OK" || index($0, " in the repository already with the same azbsd_hash "))) f[$1] = 1; next }
+        !($2 in f) { print $1 }' results/summary.txt "$st/tests-ports.stale" > "$tmp/older.txt" 2> /dev/null
+    [ -s "$tmp/older.txt" ] || return 0
+    awk 'FILENAME == ARGV[1] { o[$1] = 1; next }
+        FILENAME == ARGV[2] { if ($1 == "t") { s = ""; for (i = 4; i <= NF; i++) if ($i in o) s = s (s == "" ? "" : " ") $i; if (s != "") old[$2] = s }; next }
+        $3 == "run" && ($1 in old) { print $1, $2, "older", old[$1]; next }
+        { print }' "$tmp/older.txt" "$sdir/state.txt" "$plan" > "$plan.older" && mv "$plan.older" "$plan"
+    nold="$(plan_names any older | wc -w | tr -d ' ')"
+    [ "$nold" = 0 ] || say "the tests with packages older than their ports in the tree, SKIP: $(plan_names any older)"
+}
+# tp_report: the lines of tests-ports into results/checks.txt, its plans and dry runs with the
+# private results of the tests (results/tests/tests-ports/)
+tp_report() {
+    [ -n "$st" ] || return 0
+    [ ! -s "$st/tests-ports.lines" ] || cat "$st/tests-ports.lines" >> results/checks.txt
+    if [ -d "$st/tests-ports" ]; then
+        mkdir -p results/tests/tests-ports && cp -R "$st/tests-ports/." results/tests/tests-ports/ 2> /dev/null
+    fi
+    return 0
+}
+
 cmd_build() {
     rc=0; mrc=0
     core_check=1
@@ -836,6 +1072,7 @@ cmd_build() {
         # no plan: every test here in the root of the checks, as before (the checks of PHP at
         # the same time in their own roots, with more than one)
         echo "tests: every test, in this job (no plan of tools/test-programs.sh: $(tail -n 1 "$sdir/plan.out" 2> /dev/null | cut -c1-120))" >> results/checks.txt
+        tp_report
         n0="$(nlines results/checks.txt)"
         room_begin
         php_begin "$pv"
@@ -851,12 +1088,16 @@ cmd_build() {
     if [ "$tests_mode" = changed ]; then
         pv="$pv $(sed -n -E 's/^(apache24-)?php([0-9])([0-9])(-.*)?$/\2.\3/p' "$sdir/new.txt")"
     fi
+    # a check: the tests whose packages are still older than their ports in the tree
+    older_apply
     run1="$(plan_names 1 run)"; run2="$(plan_names 2 run)"
     nrun="$(plan_names any run | wc -w | tr -d ' ')"; nskip="$(plan_names any skip | wc -w | tr -d ' ')"
+    nolds="$( [ "$nold" = 0 ] || echo "; $nold with packages older than their ports in the tree SKIP")"
     case "$tests_mode" in
-        changed) echo "tests: $nrun of $((nrun + nskip)) by the plan (tests=changed: those of the ${nnew:-0} packages new against the release, those that changed and those that failed last; the others SKIP)" >> results/checks.txt ;;
-        names) echo "tests: $nrun of $((nrun + nskip)) by the plan (tests=$tests_names; the others SKIP: never published)" >> results/checks.txt ;;
+        changed) echo "tests: $nrun of $((nrun + nskip + nold)) by the plan (tests=changed: those of the ${nnew:-0} packages new against the release, those that changed and those that failed last; the others SKIP$nolds)" >> results/checks.txt ;;
+        names) echo "tests: $nrun of $((nrun + nskip + nold)) by the plan (tests=$tests_names; the others SKIP: never published$nolds)" >> results/checks.txt ;;
     esac
+    tp_report
     # two parts at once: when both have tests, the catalog is the signed one of the
     # repository (the second jail has the repository, not the work directory) and the
     # commit of the tests is known (the second runner fetches the same)
@@ -1245,7 +1486,7 @@ cmd_state_push() {
 }
 
 case "$cmd" in
-    build|part|full|plan)
+    build|part|full|plan|tests-ports)
         [ "$(uname -s)" = FreeBSD ] && [ "$(id -u)" = 0 ] || { echo "jail-checks.sh $cmd: FreeBSD, as root" >&2; exit 2; }
         [ -n "$level" ] && [ -n "$CR" ] || { echo "jail-checks.sh $cmd: AZBSD_CPUTYPE and AZBSD_CR are to be set" >&2; exit 2; }
         if [ "$cmd" != part ]; then
@@ -1255,7 +1496,7 @@ case "$cmd" in
         # root here; the same at the end of this one
         par_stop
         trap 'par_stop; cr_down > /dev/null 2>&1' EXIT
-        "cmd_$cmd"
+        "cmd_$(echo "$cmd" | tr - _)"
         exit $?
         ;;
     release-list) cmd_release_list "${2:-}"; exit $? ;;

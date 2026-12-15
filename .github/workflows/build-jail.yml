@@ -65,7 +65,11 @@ name: Build the packages of the repository azbsd in the jails
 #   (azcheck<N> beside azbuild<N>; none there: this job does both); the input tests,
 #   "changed": only the tests of the packages new against the release and the tests that
 #   changed (every test: checks-jail.yml, once a day), or the names of the tests to run
-#   (a check of a branch: never published). Without them, as before.
+#   (a check of a branch: never published). Without them, as before;
+# - a check (the input ports, no publish) tests only packages built from its tree: the
+#   packages of the tests it runs older in the repository than their ports are built in
+#   the run, when that takes no more than 30 minutes, else those tests SKIP
+#   (tools/jail-checks.sh tests-ports, before tools/build.sh; aZ, 15.12.2026).
 # Started by hand: Actions, "Build the packages of the repository azbsd in the jails".
 
 on:
@@ -912,6 +916,7 @@ jobs:
           MAKE_JOBS_NUMBER: ${{ inputs.make_jobs || '5' }}
           AZBSD_CONFIGURE_CHECK: ${{ inputs.configure_check && '1' || '' }}
           AZBSD_PLAN: ${{ inputs.plan && '1' || '' }}
+          AZBSD_PUBLISH: ${{ inputs.publish && '1' || '' }}
           AZBSD_PHP_CHECKS: ${{ inputs.php_checks }}
           AZBSD_TESTS_NONBLOCKING: ${{ inputs.tests_nonblocking }}
           AZBSD_TESTS: ${{ inputs.tests || 'all' }}
@@ -967,8 +972,21 @@ jobs:
           fi
           unset PKG_SIGNING_KEY
           export AZBSD_WORLD AZBSD_PORTSDIR
+          # a check (the input ports, no publish): its tests only on packages built from this
+          # tree (aZ, 15.12.2026: test servers of run 49592775864 failed on mrtg and bsnmp-ucd
+          # of the release, older than their ports in main): before the build, as what the
+          # run builds says which tests run (tools/jail-checks.sh tests-ports, its head), the
+          # ports of the packages of those tests older in the repository than their ports go
+          # into the queue (AZBSD_NOFORCE: the input force does not reach them) when their
+          # builds take no more than 30 minutes; else those tests SKIP after it
+          tpa=""
+          if [ -n "$AZBSD_PORTS" ] && [ -z "$AZBSD_PUBLISH" ] && [ -z "$AZBSD_PLAN" ] && [ -f tools/jail-checks.sh ] && [ -f tools/test-programs.sh ]; then
+            sh tools/jail-checks.sh tests-ports || echo "tools/jail-checks.sh tests-ports: exit $? (the tests take the packages of the repository as they are)"
+            tpa="$(tr '\n' ' ' < "$AZBSD_RUNS_STATE/tests-ports.add" 2> /dev/null | sed 's/ *$//')"
+            [ -z "$tpa" ] || echo "the ports of the packages of the tests, into the queue of the build (AZBSD_NOFORCE): $tpa"
+          fi
           rc=0
-          sh tools/build.sh ${AZBSD_FORCE:+--force} --repo repo $AZBSD_PORTS || rc=$?
+          AZBSD_NOFORCE="$tpa" sh tools/build.sh ${AZBSD_FORCE:+--force} --repo repo $AZBSD_PORTS || rc=$?
           mkdir -p results
           echo "$rc" > results/rc
           # the packages taken from the checks of other branches (tools/build.sh, results/taken.txt):
