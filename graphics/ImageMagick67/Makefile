@@ -30,11 +30,12 @@ WWW=		https://imagemagick.org/ \
 		https://legacy.imagemagick.org/ \
 		https://github.com/azsupport/ports
 
-# the licence name of build-az.sh
+# the licence name of build-az.sh, a licence the framework knows (Mk/bsd.licenses.db.mk):
+# no LICENSE_NAME, LICENSE_PERMS or LICENSE_TEXT (an error of check-license for a known
+# licence); its file, beside its LICENSE and catalog.mk, says it is standard, and the
+# LICENSE and NOTICE of ImageMagick are next to it, ImageMagick<6|7>-LICENSE and -NOTICE
+# (tools/imagemagick-build.sh)
 LICENSE=	ImageMagick
-LICENSE_NAME=	ImageMagick License
-LICENSE_TEXT=	The licences are in share/licenses/ImageMagick6/ of libimagemagick6 and share/licenses/ImageMagick7/ of libimagemagick7
-LICENSE_PERMS=	dist-mirror dist-sell pkg-mirror pkg-sell auto-accept
 
 # the programs run with the libraries of libimagemagick6 and libimagemagick7 (also
 # when the build checks them); the libraries of azbsd they link (their NEEDED), those of

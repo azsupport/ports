@@ -45,8 +45,10 @@
 # magick and the usual names linked to it; ImageMagick 6: the usual names with
 # AZBSD_IM6_SUFFIX at the end, convert6, identify6... in ImageMagick67),
 # etc/ImageMagick-<6|7>/ (its configuration, with the policy
-# graphics/ImageMagick7/files/policy.xml), share/ImageMagick-<6|7>/,
-# share/licenses/ImageMagick<6|7>/, and its libraries (libMagickCore, libMagickWand) with
+# graphics/ImageMagick7/files/policy.xml), share/ImageMagick-<6|7>/, its LICENSE and
+# NOTICE as ImageMagick<6|7>-LICENSE and -NOTICE in share/licenses/<AZBSD_LICENSES>/ (that of
+# the framework the port gives, <package>-<version>, beside its LICENSE, catalog.mk and
+# ImageMagick; default ImageMagick<6|7>), and its libraries (libMagickCore, libMagickWand) with
 # lib/ImageMagick-<version>/ (configure.xml), so the libraries read the configuration,
 # the policy and the share files of the package (/usr/local/etc/ImageMagick-<6|7>), with
 # their headers (include/ImageMagick-<6|7>), .pc files (libdata/pkgconfig) and
@@ -109,7 +111,7 @@ case "$s6" in *[!0-9A-Za-z_-]*) echo "imagemagick-build: AZBSD_IM6_SUFFIX=$s6: l
 # packages of their own, which the programs and imagick of PHP depend on): lib, the
 # libraries with their headers, .pc files, config scripts, configuration (the policy),
 # share files, licences and VERSIONS (the ports graphics/libimagemagick6 and
-# graphics/libimagemagick7); bin, the programs only (the
+# graphics/libimagemagick7); bin, the programs and the licences (the
 # ports graphics/ImageMagick6, ImageMagick7 and ImageMagick67, which depend on those);
 # all (default), both
 part="${AZBSD_IM_PART:-all}"
@@ -339,9 +341,12 @@ b_im() {
     done
     fix_guess "$src"
     b_im_shared "$n" "$src" "$v" || return 1
-    [ "$part" != bin ] || return 0
-    mkdir -p "$root$I/share/licenses/ImageMagick$v"
-    for f in LICENSE NOTICE; do [ -f "$src/$f" ] && cp "$src/$f" "$root$I/share/licenses/ImageMagick$v/$f"; done
+    # the licence files of ImageMagick, in every package (the programs too): named
+    # ImageMagick<v>-*, as LICENSE is the report of the framework in the same directory
+    # (AZBSD_LICENSES, share/licenses/<package>-<version>), and ImageMagick67 has those of 6 and 7
+    licd="share/licenses/${AZBSD_LICENSES:-ImageMagick$v}"
+    mkdir -p "$root$I/$licd"
+    for f in LICENSE NOTICE; do [ -f "$src/$f" ] && cp "$src/$f" "$root$I/$licd/ImageMagick$v-$f"; done
     return 0
 }
 
@@ -495,7 +500,7 @@ manifest() {
             echo "$A/libdata/pkgconfig/MagickWand-7.pc, $A/bin/MagickWand-config."
         fi
         echo "Policy: $I/etc/ImageMagick-$v/policy.xml (graphics/ImageMagick7/files/policy.xml)."
-        echo "Licences: $I/share/licenses/ImageMagick$v/. Sources: the distfiles above (their SHA-256), the patches of the"
+        echo "Licences: $I/share/licenses/${AZBSD_LICENSES:-ImageMagick$v}/ImageMagick$v-*. Sources: the distfiles above (their SHA-256), the patches of the"
         echo "port at the commit above and tools/imagemagick-build.sh of https://github.com/azsupport/ports"
         echo "(graphics/ImageMagick7/files/imagemagick.conf)."
     } > "$res/$im.VERSIONS"
