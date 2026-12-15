@@ -6,7 +6,9 @@
 # command of check_snmp needs only the path of its plugin changed and net-snmp can leave the
 # server of Nagios (its snmpget, then bsnmp-ucd there, which conflicts with it). A script of
 # /bin/sh and awk of the base system (files/check_bsnmp.in): no ELF file, nothing to build,
-# no dependency (bsnmpget is in the base system unless it is built WITHOUT_BSNMP).
+# no dependency (bsnmpget is in the base system unless it is built WITHOUT_BSNMP). The cc of
+# the base system (AZBSD_CLANG=base, Mk/bsd.overlay.mk): with nothing to compile, no
+# devel/llvm<N> among the dependencies of its build, which the overlay gives the other ports.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	check_bsnmp
@@ -21,6 +23,8 @@ COMMENT=	Nagios plugin to check SNMP values with bsnmpget of the base system
 WWW=		https://github.com/azsupport/ports
 
 LICENSE=	BSD2CLAUSE
+
+AZBSD_CLANG=	base
 
 NO_BUILD=	yes
 NO_ARCH=	yes
