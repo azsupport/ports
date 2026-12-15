@@ -105,8 +105,10 @@ DEFAULT_VERSIONS+= llvm=23 mysql=10.11m perl5=5.42 php=8.3 python=3.12 ruby=3.4 
 OPENSSLDIR= /etc/ssl
 
 BATCH=	yes
-DISABLE_LICENSES= yes
 DISABLE_VULNERABILITIES= yes
+# No DISABLE_LICENSES: Mk/bsd.licenses.mk puts the licence files into every package,
+# share/licenses/<package>-<version>/ (LICENSE, catalog.mk and the texts), as the
+# packages of FreeBSD have them
 
 # No GSSAPI of the base (WITHOUT_KERBEROS in the src.conf of the servers): a port with
 # the single group GSSAPI takes GSSAPI_NONE whatever its default, GSSAPI_BASE being
