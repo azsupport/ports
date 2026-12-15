@@ -69,7 +69,10 @@ name: Build the packages of the repository azbsd in the jails
 # - a check (the input ports, no publish) tests only packages built from its tree: the
 #   packages of the tests it runs older in the repository than their ports are built in
 #   the run, when that takes no more than 30 minutes, else those tests SKIP
-#   (tools/jail-checks.sh tests-ports, before tools/build.sh; aZ, 15.12.2026).
+#   (tools/jail-checks.sh tests-ports, before tools/build.sh; aZ, 15.12.2026);
+# - a check goes only for a branch that has main of azsupport/ports in it, with tests that
+#   have main of azsupport/azsupport in them: else it stops at its start (the step "A check
+#   only of a branch with main in it"; aZ, 15.12.2026).
 # Started by hand: Actions, "Build the packages of the repository azbsd in the jails".
 
 on:
@@ -211,6 +214,80 @@ jobs:
           echo "the jail: $(freebsd-version -u), $(cpuset -g -p $$ | sed -n '1s/^[^:]*: *//p' | tr ',' '\n' | grep -c .) cores"
 
       - uses: actions/checkout@v5
+
+      # a check (the input ports, no publish, no plan) only of a branch that has main of
+      # azsupport/ports in it as main is now, with tests that have main of azsupport/azsupport
+      # in them (aZ, 15.12.2026 19:54: check 49605596462 of the branch tests-ports-261215, made
+      # before ImageMagick 7.1.2-38 and 6.9.13-63 came into main, took the tests of main, whose
+      # new test of ImageMagick failed on the ImageMagick of the branch). Before anything else,
+      # by the API of GitHub (the checkout has one commit, no history to compare): the commit
+      # of this run against main of azsupport/ports, and a tests_ref other than main against
+      # main of azsupport/azsupport; behind, or not compared: the job stops here, the lines why
+      # in branch-check.txt (tools/report.sh, into the report). The tests are those of the
+      # commit of tests_ref read here (AZBSD_TESTS_SHA: the step of the build tests), read
+      # before main of azsupport/ports, so that a port and its new test that come into main
+      # while the job is on its way to that step do not meet the tree of the branch
+      - name: A check only of a branch with main in it
+        id: branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
+          PORTS: ${{ inputs.ports }}
+          PUBLISH: ${{ inputs.publish && '1' || '' }}
+          PLAN: ${{ inputs.plan && '1' || '' }}
+          TESTS_REF: ${{ inputs.tests_ref || 'main' }}
+        run: |
+          f=branch-check.txt
+          : > "$f"
+          if [ -z "$(printf '%s' "$PORTS" | tr -d ' ;')" ] || [ -n "$PUBLISH" ] || [ -n "$PLAN" ]; then
+            echo "not a check of a branch (the input ports empty, publish or plan): not compared with main"
+            exit 0
+          fi
+          # api <token> <accept> <path>: a GET of the API of GitHub
+          api() {
+            curl -fsSL --retry 5 --retry-all-errors -m 60 -H "Authorization: Bearer $1" -H "Accept: $2" "https://api.github.com/repos/$3"
+          }
+          # behind <token> <repository> <commit>: how many commits of main of the repository the
+          # commit has not (the comparison main...<commit>, its page 2 of one commit: no files)
+          behind() {
+            api "$1" application/vnd.github+json "$2/compare/main...$3?per_page=1&page=2" | tr -d '\n' |
+              grep -o '"behind_by": *[0-9]*' | head -n 1 | grep -o '[0-9]*$'
+          }
+          fail() { echo "branch: FAIL ($*)" | tee -a "$f"; }
+          head="$(git rev-parse HEAD)"
+          ts=""
+          case "$TESTS_REF" in
+            ''|*[!A-Za-z0-9._/-]*) fail "not a branch of azsupport/azsupport: $TESTS_REF (the input tests_ref)" ;;
+            *)
+              if [ -z "$RUNS_TOKEN" ]; then
+                fail "no RUNS_TOKEN: the tests not compared with main of azsupport/azsupport"
+              elif ! ts="$(api "$RUNS_TOKEN" application/vnd.github.sha "azsupport/azsupport/commits/$TESTS_REF")" ||
+                ! printf '%s' "$ts" | grep -q -x -E '[0-9a-f]{40}'; then
+                ts=""
+                fail "the branch $TESTS_REF of the tests (tests_ref) not found in azsupport/azsupport, or the API of GitHub did not answer: start the check again"
+              elif [ "$TESTS_REF" != main ]; then
+                n="$(behind "$RUNS_TOKEN" azsupport/azsupport "$ts")" || n=""
+                if [ -z "$n" ]; then
+                  fail "the branch $TESTS_REF of the tests (tests_ref) not compared with main of azsupport/azsupport (the API of GitHub did not answer): start the check again"
+                elif [ "$n" -gt 0 ]; then
+                  fail "the branch $TESTS_REF of the tests (tests_ref) is $n commits behind main of azsupport/azsupport: merge main into it"
+                fi
+              fi
+              ;;
+          esac
+          n="$(behind "$GH_TOKEN" "$GITHUB_REPOSITORY" "$head")" || n=""
+          if [ -z "$n" ]; then
+            fail "the commit ${head:0:8} of this run not compared with main of azsupport/ports (the API of GitHub did not answer): start the check again"
+          elif [ "$n" -gt 0 ] && [ "$GITHUB_REF_NAME" = main ]; then
+            fail "the commit ${head:0:8} of this run of main is $n commits behind main of azsupport/ports now (main moved on after the run was started): start the check again"
+          elif [ "$n" -gt 0 ]; then
+            fail "the branch $GITHUB_REF_NAME is $n commits behind main of azsupport/ports: merge main into it"
+          fi
+          if grep -q FAIL "$f"; then
+            exit 1
+          fi
+          echo "AZBSD_TESTS_SHA=$ts" >> "$GITHUB_ENV"
+          echo "a check of $GITHUB_REF_NAME: main of azsupport/ports in it (the commit of this run ${head:0:8}); the tests: $TESTS_REF of azsupport/azsupport$( [ "$TESTS_REF" = main ] || echo ', main in it'), at the commit read here"
 
       # work/, packages/, distfiles/, repo/ and portcache/ of this tree: directories of the
       # jail. The work directory is /var/azbuild/work/<level> (tmpfs); what stays between
@@ -732,8 +809,10 @@ jobs:
             ''|*[!A-Za-z0-9._/-]*) echo "::error title=tests::not a branch of azsupport/azsupport: $TESTS_REF (the input tests_ref)"; exit 1 ;;
           esac
           t="$AZBSD_RUNS_STATE/azsupport-tests.tgz"
+          # a check: the commit of tests_ref its first step compared with main (AZBSD_TESTS_SHA);
+          # else tests_ref as it is now
           curl -fsSL --retry 5 --retry-all-errors -H "Authorization: Bearer $RUNS_TOKEN" -H "Accept: application/vnd.github+json" \
-            -o "$t" "https://api.github.com/repos/azsupport/azsupport/tarball/$TESTS_REF"
+            -o "$t" "https://api.github.com/repos/azsupport/azsupport/tarball/${AZBSD_TESTS_SHA:-$TESTS_REF}"
           tar -xzf "$t" -C tools --strip-components=3 '*/tests/ports/*'
           echo "tests in tools/: $(ls tools/test-programs.sh tools/*-test.sh 2> /dev/null | wc -l | tr -d ' ') scripts"
           ref="$AZBSD_RUNS_STATE/ref"
@@ -1414,7 +1493,7 @@ jobs:
         env:
           RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
           RUNS_INPUTS: release=${{ inputs.release }} cputype=${{ matrix.cputype }} runner=${{ inputs.runner }} ports=${{ inputs.ports }} force=${{ inputs.force }} jobs=${{ inputs.jobs }} make_jobs=${{ inputs.make_jobs }} configure_check=${{ inputs.configure_check }} plan=${{ inputs.plan }} fork_ref=${{ inputs.fork_ref }} publish=${{ inputs.publish }} publish_only=${{ inputs.publish_only }} drafts=${{ inputs.drafts }} tests=${{ inputs.tests }} split_checks=${{ inputs.split_checks }} check_roots=${{ inputs.check_roots }}
-          RUNS_STEPS: build=${{ steps.build.outcome }} outcome=${{ steps.outcome.outcome }} report=${{ steps.report.outcome }} publish=${{ steps.publish.outcome }}
+          RUNS_STEPS: build=${{ steps.build.outcome }} outcome=${{ steps.outcome.outcome }} report=${{ steps.report.outcome }} publish=${{ steps.publish.outcome }} branch=${{ steps.branch.outcome }}
           PART: ${{ matrix.cputype }}
         run: sh tools/runs-report.sh report.md "$PART"
 
