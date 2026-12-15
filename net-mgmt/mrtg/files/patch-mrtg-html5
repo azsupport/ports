@@ -1,0 +1,96 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+The pages of mrtg are HTML5 since 2.17.7 (oetiker/mrtg pull request 12), with three
+faults left at 2.17.10 and master 30e1921:
+- <meta charset="UTF-8"> of every page, but 24 translations of locales_mrtg.pm in a
+  legacy charset (their 'iso-8859-1' entry or their bytes: big5, bulgarian, chinese, cn,
+  croatian, czech, eucjp, gb, gb2312, greek, icelandic, korean, lithuanian, macedonian,
+  polish, romanian, russian (KOI8-R), russian1251, serbian, slovak, swedish, turkish,
+  ukrainian, ukrainian1251): their pages were not UTF-8 (the template of 2.17.7 declared
+  LOC('UTF-8'), which no translation has), and a browser showed their letters broken.
+  Upstream converted polish.pmd alone (792553c, 07.01.2025). The strings of such a
+  translation are converted to UTF-8 for the page (Encode; gb: cp936, the nearest of
+  GB18030 in Encode); the graphs of rateup, its gd font of ISO-8859-2, get them as before.
+- <html lang="en"> whatever the Language: the language of the page by it.
+- Options avgpeak: a row of colspan="8" in a table of 4 columns (a row wider than the
+  first one, an error of the table model): colspan="4".
+Ours (azsupport/ports, 15.12.2026), not upstream's.
+
+--- bin/mrtg.orig
++++ bin/mrtg
+@@ -1566,6 +1566,49 @@
+     my($router, $cfg, $rcfg, $maxin, $maxout, $maxpercent,
+        $avin, $avout, $avmxin, $avmxout, $avpercent, 
+        $cuin, $cuout, $cupercent, $uptime, $name, $LOC) = @_;
++
++    # HTML5: the language of the page (lang) by the Language of the configuration,
++    # and the strings of a translation in a legacy charset converted to UTF-8, which
++    # the page declares (<meta charset> below; the translations below are in these
++    # charsets, gb in GB18030, of which Encode has cp936)
++    my %htmllang = (english => 'en', belarusian => 'be', big5 => 'zh-TW',
++        brazilian => 'pt-BR', bulgarian => 'bg', catalan => 'ca', chinese => 'zh-CN',
++        cn => 'zh-CN', croatian => 'hr', czech => 'cs', czechutf8 => 'cs',
++        danish => 'da', dutch => 'nl', estonian => 'et', eucjp => 'ja',
++        finnish => 'fi', french => 'fr', galician => 'gl', gb => 'zh-CN',
++        gb2312 => 'zh-CN', german => 'de', greek => 'el', hungarian => 'hu',
++        icelandic => 'is', indonesia => 'id', iso2022jp => 'ja', italian => 'it',
++        korean => 'ko', lithuanian => 'lt', macedonian => 'mk', malay => 'ms',
++        norwegian => 'no', polish => 'pl', portuguese => 'pt', romanian => 'ro',
++        russian => 'ru', russian1251 => 'ru', serbian => 'sr', slovak => 'sk',
++        slovenian => 'sl', spanish => 'es', swedish => 'sv', turkish => 'tr',
++        ukrainian => 'uk', ukrainian1251 => 'uk');
++    my %legacy = (big5 => 'big5', bulgarian => 'cp1251', chinese => 'euc-cn',
++        cn => 'euc-cn', croatian => 'iso-8859-2', czech => 'cp1250',
++        eucjp => 'euc-jp', gb => 'cp936', gb2312 => 'euc-cn', greek => 'iso-8859-7',
++        icelandic => 'iso-8859-1', korean => 'euc-kr', lithuanian => 'cp1257',
++        macedonian => 'cp1251', polish => 'iso-8859-2', romanian => 'iso-8859-2',
++        russian => 'koi8-r', russian1251 => 'cp1251', serbian => 'cp1250',
++        slovak => 'iso-8859-2', swedish => 'iso-8859-1', turkish => 'iso-8859-9',
++        ukrainian => 'koi8-u', ukrainian1251 => 'cp1251');
++    my $language = lc($$cfg{'language'} || 'english');
++    my $htmllang = $htmllang{$language} || 'en';
++    my $utf8 = sub { $_[0] };
++    if (my $charset = $legacy{$language}) {
++        require Encode;
++        # a string already in UTF-8 (a translation kept in $rcfg by an earlier
++        # page) as it is
++        $utf8 = sub {
++            my $t = shift;
++            return $t if not defined $t or $t !~ /[\x80-\xff]/;
++            my $u = $t;
++            return $t if utf8::decode($u);
++            Encode::from_to($t, $charset, 'utf-8');
++            return $t;
++        };
++        my $LOC0 = $LOC;
++        $LOC = sub { return $utf8->(&$LOC0(@_)) };
++    }
+   
+     my($VERSION,$Today,$peri);
+   
+@@ -1634,7 +1677,7 @@
+     # it out for now ... :-(
+     # print HTML '<?xml version="1.0" encoding="' . &$LOC('UTF-8') . '"?>' . "\n";
+     print HTML '<!DOCTYPE html>' . "\n";
+-    print HTML '<html lang="en">' . "\n";
++    print HTML '<html lang="' . $htmllang . '">' . "\n";
+     my $interval =$$cfg{'interval'};
+     my $expiration = &expistr($interval);
+     my $refresh =  defined $$cfg{'refresh'} ? $$cfg{'refresh'} : 300;
+@@ -1896,7 +1939,7 @@
+ 				</tr>" if ($$rcfg{'options'}{'dorelpercent'}{$router} and $PercentCo);
+ print HTML "
+ 				<tr>
+-					<td colspan=\"8\">
++					<td colspan=\"4\">
+ 						" . &$LOC("Average max 5 min values for $sample{$peri} interval):") . "
+ 						<span class=\"in\">$InCo</span> " . &fmi($$avmxin{$peri}{$router}, $$rcfg{'maxbytes1'}{$router}, $router, @foo) . "/
+ 						<span class=\"out\">$OutCo</span> " . &fmi($$avmxout{$peri}{$router}, $$rcfg{'maxbytes2'}{$router}, $router, @foo) . "
+@@ -2001,7 +2044,7 @@
+     {
+         if (defined($credits::LOCALE{"\L$$cfg{'language'}\E"})) {
+             print HTML "<br />
+-				".$credits::LOCALE{"\L$$cfg{'language'}\E"};
++				".$utf8->($credits::LOCALE{"\L$$cfg{'language'}\E"});
+         } else {
+             print HTML "<br />
+ 				".$credits::LOCALE{'default'};

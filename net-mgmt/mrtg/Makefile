@@ -22,7 +22,13 @@
 # 15.12.2026: upstream, its forks, Debian, Fedora, openSUSE, Gentoo, OpenBSD, NetBSD,
 # Alpine and others): files/patch-rateup.c-prototypes (a64a832: the prototypes C23 asks
 # of rateup, as Gentoo carries it) and files/patch-cfgmaker-nxos (6ed2d8f: the
-# descriptions of the ports of Cisco NX-OS 10.x, which cfgmaker took for IOS 10.x).
+# descriptions of the ports of Cisco NX-OS 10.x, which cfgmaker took for IOS 10.x). And
+# files/patch-indexmaker-html5 of ours: the index page of indexmaker in HTML5, as the
+# pages of mrtg are since 2.17.7 (aZ, 15.12.2026: «так же глянь патчи вывода на хтмл5 для
+# мртг»; no such patch upstream, in its forks, in the distributions or on the web); and
+# files/patch-mrtg-html5 of ours: the pages of mrtg in UTF-8, which they declare, for the 24
+# translations of a legacy charset (their letters broken since 2.17.7), lang by Language,
+# the row of avgpeak in the table of 4 columns.
 # The configuration root's, read by the group of the program (aZ, 08.12.2026
 # 15:41, as textproc/manticore): the package installs none, read by mrtg, which reads it again when it changes;
 # the rc script warns when that user can change it, with the commands.
