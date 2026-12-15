@@ -7,4 +7,9 @@
 
 AZBSD_OFFICIAL=	lang/python3
 
+# The official port names no licence; that of the Python its links are of (the package
+# python312 of lang/python312 has its own files of licences): so the package has its
+# directory of licences too (share/licenses/<package>-<version>/, Mk/bsd.licenses.mk)
+LICENSE=	PSFL
+
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

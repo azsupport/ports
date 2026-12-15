@@ -5,6 +5,17 @@
 
 AZBSD_OFFICIAL=	www/mod_fastcgi
 
+# The official port names no licence: mod_fastcgi 2.4.7.1 is under the licence of Open
+# Market for FastCGI, its docs/LICENSE.TERMS (the head of mod_fastcgi.c: "See the file
+# "LICENSE.TERMS" for information on usage and redistribution of this file"), OML of SPDX,
+# not a licence the framework knows: its name and permissions here (use, copy, distribution
+# for the FastCGI specification, the notice included in every distribution), and that file
+# into the package
+LICENSE=	OML
+LICENSE_NAME=	Open Market License (FastCGI)
+LICENSE_FILE=	${WRKSRC}/docs/LICENSE.TERMS
+LICENSE_PERMS=	dist-mirror dist-sell pkg-mirror pkg-sell auto-accept
+
 # The package apache24-mod_fastcgi (aZ, 21.11.2026: the name with the version first,
 # as php84, as apache24-suexec): PKGNAMEPREFIX, which USES=apache sets to ap24- only
 # when it is not set; it conflicts with the official ap24-mod_fastcgi (the same
