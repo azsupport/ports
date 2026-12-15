@@ -205,11 +205,12 @@ if [ -s "$res/checks.txt" ]; then
             grep '^FAIL' "$f" | head -n 40 | cut -c1-240
         done
         # the run dependencies that are no packages of the repository (tools/repo-deps-check.sh,
-        # a warning for now: aZ, 26.11.2026)
-        if [ -f "$res/repo-deps.txt" ] && grep -q '^WARN' "$res/repo-deps.txt"; then
+        # a warning for now: aZ, 26.11.2026), the packages on the OpenSSL of the base system
+        # (FAIL) and its exceptions (EXCEPT: pkg)
+        if [ -f "$res/repo-deps.txt" ] && grep -q -E '^(WARN|FAIL|EXCEPT) ' "$res/repo-deps.txt"; then
             echo
-            echo "== repo-deps.txt: the run dependencies that are no packages of the repository"
-            grep '^WARN' "$res/repo-deps.txt" | head -n 60 | cut -c1-400
+            echo "== repo-deps.txt: the run dependencies that are no packages of the repository, the OpenSSL of the base system"
+            grep -E '^(FAIL|WARN|EXCEPT) ' "$res/repo-deps.txt" | head -n 60 | cut -c1-400
         fi
     } > "$tmp/php.txt"
     echo "==================== the checks"
