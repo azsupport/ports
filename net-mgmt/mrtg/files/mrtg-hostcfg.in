@@ -26,8 +26,9 @@
 # Options:
 #   --write           write the file and add to mrtg.cfg its Include line and the LoadMIBs line
 #                     of the names when they are missing (nothing else there); a file there that
-#                     this script did not make is kept once as .mrtg.<name>.cfg. Without
-#                     --write: a dry run, the diff against the file there, nothing written
+#                     this script did not make is kept once as .mrtg.<name>.cfg; a new file
+#                     takes the owner, group and mode of mrtg.cfg. Without --write: a dry run,
+#                     the diff against the file there, nothing written
 #   --dir <dir>       the directory of mrtg.cfg and of the files of the hosts (%%ETCDIR%%)
 #   --mibs <dir>      the directory of the MIB files of LoadMIBs (%%PREFIX%%/share/snmp/mibs)
 #   --ip <a.b.c.d>    the interface of this address too, though the address is not public
@@ -467,7 +468,9 @@ gen() {
     if [ -n "$old" ]; then
         cmp -s "$old" "$new" || { cat "$new" > "$file" && echo "  written: $file"; }
     else
-        cp "$new" "$file" && echo "  written: $file"
+        # a new file: the owner, group and mode of mrtg.cfg (root, read by the group of mrtg)
+        cp "$new" "$file" && chown "$(stat -f %u:%g "$cfg")" "$file" && chmod "$(stat -f %Lp "$cfg")" "$file" &&
+            echo "  written: $file (the owner, group and mode of $cfg)"
     fi
     if ! cmp -s "$cfg" "$tmp/cfg.new"; then
         cat "$tmp/cfg.new" > "$cfg" && echo "  written: $cfg"
