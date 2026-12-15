@@ -1,0 +1,75 @@
+# From upstream MRTG (a64a832, pull request 119, 23.05.2025), as Gentoo carries it (mrtg-2.17.10-c23.patch). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+The functions of rateup with prototypes, not the definitions of K&R, which C23 has no
+more (oetiker/mrtg issue 115: GCC 15 warns "old-style function definition"); the code
+is the same. Upstream after 2.17.10, by Joao Eriberto Mota Filho; Gentoo applies it to
+2.17.10 (net-analyzer/mrtg, mrtg-2.17.10-r1).
+
+--- src/rateup.c.orig
++++ src/rateup.c
+@@ -256,18 +256,11 @@
+ }
+ 
+ static void
+-image (file, maxvi, maxvo, maxx, maxy, xscale, yscale, growright, step, bits,
+-       ytics, yticsf, peak, currdatetimeformat, currdatetimepos)
+-     char *file;
+-     long long maxvi, maxvo;
+-     long maxx;
+-     long maxy, growright, step, bits;
+-     double xscale, yscale;
+-     int ytics;			/* number of tics on the y axis */
+-     double yticsf;		/* scale everything on the y axis with this factor */
+-     int peak;
+-     char *currdatetimeformat;
+-     int currdatetimepos;
++image (char *file, long long maxvi, long long maxvo, long maxx, long maxy, double xscale, double yscale,
++       long growright, long step, long bits, int ytics, double yticsf, int peak, char *currdatetimeformat,
++       int currdatetimepos)
++     	/* ytics: number of tics on the y axis */
++     	/* yticsf: scale everything on the y axis with this factor */
+ {
+   FILE *fo;
+   char file_tmp[10240];
+@@ -1148,8 +1141,7 @@
+ 
+ 
+ static double
+-diff (a, b)
+-     char *a, *b;
++diff (char *a, char *b)
+ {
+   char res[MAXL], *a1, *b1, *r1;
+   int c, x, m;
+@@ -1220,8 +1212,7 @@
+ }
+ 
+ static int
+-readhist (file)
+-     char *file;
++readhist (char *file)
+ {
+   FILE *fi;
+   int x, retcode = 0;
+@@ -1372,10 +1363,7 @@
+ }
+ 
+ static void
+-update (in, out, abs_max, absupdate)
+-     char *in, *out;
+-     long long abs_max;
+-     int absupdate;
++update (char *in, char *out, long long abs_max, int absupdate)
+ {
+   FILE *fo;
+   char buf[128], buf1[128], buf2[128];
+@@ -1816,9 +1804,7 @@
+ }
+ 
+ int
+-main (argc, argv)
+-     int argc;
+-     char **argv;
++main (int argc, char **argv)
+ {
+   int x, argi, used, initarg;
+ 

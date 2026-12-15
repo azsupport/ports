@@ -18,6 +18,11 @@
 # link of the user of the daemon) and files/patch-bin_mrtg-RouterUpTime (the options of
 # a target of RouterUpTime dropped); the other fixes of Debian are in the official port
 # (cfgmaker: ubiquiti, the counter value 0 of noHC) or are of its documents and builds.
+# Two more fixes upstream made after 2.17.10 (the review of the patches of MRTG of
+# 15.12.2026: upstream, its forks, Debian, Fedora, openSUSE, Gentoo, OpenBSD, NetBSD,
+# Alpine and others): files/patch-rateup.c-prototypes (a64a832: the prototypes C23 asks
+# of rateup, as Gentoo carries it) and files/patch-cfgmaker-nxos (6ed2d8f: the
+# descriptions of the ports of Cisco NX-OS 10.x, which cfgmaker took for IOS 10.x).
 # The configuration root's, read by the group of the program (aZ, 08.12.2026
 # 15:41, as textproc/manticore): the package installs none, read by mrtg, which reads it again when it changes;
 # the rc script warns when that user can change it, with the commands.
