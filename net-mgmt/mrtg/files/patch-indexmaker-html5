@@ -20,9 +20,13 @@ beside the page: a PNG of its pixels (151 bytes, a palette of 4 bits) and, for t
 that take SVG icons, an SVG of the same pixels (MRTG has none: the rectangles of its 5
 colours, shape-rendering crispEdges); both the same as the ICO pixel for pixel in
 rsvg-convert and Chrome at 16, 32 and 256 px.
-And the copyright of the package, (c) aZBSD.com and aZsupport.com with their links, in a
-small grey line under the footer of MRTG, which stays as it is (its authors, its version);
-alone with --nolegend.
+The footer one line in one style (one size, one colour, the links in it), wrapping between
+its parts on a narrow screen: "MRTG 2.17.10 &middot; Tobias Oetiker <tobi@oetiker.ch> and
+Dave Rand <dlr@bungi.com> &middot; (c) aZBSD.com, aZsupport.com", each name with its link as
+before; the copyright of the package alone with --nolegend. No logo of MRTG in it (mrtg-l,
+mrtg-m and mrtg-r, three images the page loaded from IconDir), nor what was there only for
+it, so the page loads no file but its graphs. --icondir is accepted and not used (the help
+and doc/indexmaker.1 say so).
 Ours (azsupport/ports, 15.12.2026), not upstream's.
 
 --- bin/indexmaker.orig
@@ -73,10 +77,21 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
      my $refresh =  $$cfg{'refresh'} ? $$cfg{'refresh'} : 300;
      for ($$opt{show}) {
         $refresh = /^week$/     && 1800
-@@ -298,38 +294,43 @@
-    }
+@@ -287,49 +283,40 @@
+                || $refresh ;
+     }
  
+-    my $gifPath = '';
  
+-    if ($$cfg{icondir} || $$opt{icondir}) {
+-       $gifPath = $$opt{icondir} || $$cfg{icondir};
+-       #lets make sure there is a trailing path separator
+-     $gifPath =~ s|/*$|/|;
+-   } else {
+-       $gifPath = "$$cfg{imagehtml}";
+-   }
+-
+-
 -if ($$opt{optlog}) {
 -    $metaCmdLine = $argz;
 -} else {
@@ -135,17 +150,13 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
 +table.mrtgindex { border-spacing: $$opt{cellspacing}px; }
 +table.mrtgindex td { padding: 0; }
 +table.mrtgindex img { border: $$opt{imgborder}px solid; }
-+div#footer { border: none; font-size: .8em; font-family: Arial, Helvetica, sans-serif; width: 476px; }
-+div#footer img { border: none; height: 25px; }
-+div#footer address { text-align: right; }
-+div#footer #version { margin: 0; padding: 0; float: left; width: 88px; text-align: right; }
-+div#footer p#copyright { clear: left; margin: 5px 0 0; color: #888; text-align: right; }
-+div#footer p#copyright a { color: inherit; text-decoration: none; }
-+div#footer p#copyright a:hover { text-decoration: underline; }
++footer#footer { font: .8em Arial, Helvetica, sans-serif; color: #888; }
++footer#footer a { color: inherit; text-decoration: none; }
++footer#footer a:hover { text-decoration: underline; }
  </style>
  ECHO
  
-@@ -337,11 +338,7 @@
+@@ -337,11 +324,7 @@
      $$opt{addhead}
  ECHO
  
@@ -158,7 +169,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
      $index .= <<ECHO;
  
  $$opt{pagetop}
-@@ -354,38 +351,45 @@
+@@ -354,38 +337,45 @@
      
      $index .= <<ECHO;
  
@@ -218,7 +229,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
  	$index .= "<td>";
          my $dirrel = "../" x ($$rcfg{'directory_web'}{$item} =~ tr|/|/|);
  
-@@ -453,15 +457,15 @@
+@@ -453,15 +443,15 @@
             if ($$cfg{logformat} eq 'rrdtool') {
                  my $sep = $$opt{rrdviewer} =~ /\?/ ? '&amp;' : '?'; 
                  $index .= 
@@ -238,7 +249,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
  	    }
  	} else {
  		#loop used for reversing (text,images) to (images,text) if req.
-@@ -470,11 +474,11 @@
+@@ -470,11 +460,11 @@
  				$index .= "$$opt{boldon}$itemnr. $$opt{boldoff}"
  	  			  if $$opt{enumerate};
  			    if ($$opt{clicktext}) {
@@ -252,7 +263,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
  			    } else {
  			    	$index .= "$$opt{boldon}$section$$opt{boldoff}";
  			    }
-@@ -485,29 +489,29 @@
+@@ -485,29 +475,29 @@
  		    	# figure show name for rrd viewer
  			    if ($$cfg{logformat} eq 'rrdtool') {
                 my $sep = $$opt{rrdviewer} =~ /\?/ ? '&amp;' : '?'; 
@@ -295,7 +306,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
  			    }
  			    $index .= "</$$opt{div}>\n<$$opt{div}>" if $picfirstloop;
  			}
-@@ -519,9 +523,11 @@
+@@ -519,9 +509,11 @@
  
  	# --- new table column if necessary ----
  	if (($itemnr) % $$opt{columns} == 0) {
@@ -308,7 +319,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
      # -----------------------------------------------------------
      # print page end
      # -----------------------------------------------------------
-@@ -529,46 +535,31 @@
+@@ -529,46 +521,28 @@
  
      my $VERSION = "2.17.10";
      $index .= <<ECHO;
@@ -322,8 +333,9 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
  $$opt{pageend}
  ECHO
  
-+   # the copyright of the package under the footer of MRTG, alone with --nolegend
-+   my $copyright = '<p id="copyright">&copy; <a href="https://azbsd.com">aZBSD.com</a>, <a href="https://azsupport.com">aZsupport.com</a></p>';
++   # the footer, one line in one style: MRTG, its version and its authors, and the copyright
++   # of the package; with --nolegend the copyright alone. No logo: no file to load
++   my $copyright = '&copy;&nbsp;<a href="https://azbsd.com">aZBSD.com</a>, <a href="https://azsupport.com">aZsupport.com</a>';
     $index .= <<ECHO if (!$$opt{nolegend});
 -<BR>
 -<TABLE BORDER=0 CELLSPACING=0 CELLPADDING=0>
@@ -351,18 +363,14 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
 -  </TD>
 -</TR>
 -</TABLE>
-+<div id="footer">
-+<a href="http://oss.oetiker.ch/mrtg/"><img src="${gifPath}mrtg-l.${main::GRAPHFMT}" width="63" height="25" alt="MRTG"><img src="${gifPath}mrtg-m.${main::GRAPHFMT}" width="25" height="25" alt=""><img src="${gifPath}mrtg-r.${main::GRAPHFMT}" width="388" height="25" alt="Multi Router Traffic Grapher"></a>
-+<p id="version">version $VERSION</p>
-+<address>
-+<a href="http://tobi.oetiker.ch/">Tobias Oetiker</a>
-+<a href="mailto:tobi+mrtglink\@oetiker.ch">&lt;tobi\@oetiker.ch&gt;</a><br>
-+and&nbsp;<a href="http://www.bungi.com/">Dave&nbsp;Rand</a>&nbsp;<a href="mailto:dlr\@bungi.com">&lt;dlr\@bungi.com&gt;</a>
-+</address>
++<footer id="footer">
++<a href="http://oss.oetiker.ch/mrtg/">MRTG</a>&nbsp;$VERSION&nbsp;&middot;
++<a href="http://tobi.oetiker.ch/">Tobias&nbsp;Oetiker</a>&nbsp;<a href="mailto:tobi+mrtglink\@oetiker.ch">&lt;tobi\@oetiker.ch&gt;</a>
++and <a href="http://www.bungi.com/">Dave&nbsp;Rand</a>&nbsp;<a href="mailto:dlr\@bungi.com">&lt;dlr\@bungi.com&gt;</a>&nbsp;&middot;
 +$copyright
-+</div>
++</footer>
  ECHO
-+   $index .= "<div id=\"footer\">\n$copyright\n</div>\n" if ($$opt{nolegend});
++   $index .= "<footer id=\"footer\">$copyright</footer>\n" if ($$opt{nolegend});
     $index .= <<ECHO;
 -</BODY>
 -</HTML>
@@ -371,7 +379,16 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
  ECHO
  
      # -----------------------------------------------------------
-@@ -762,9 +753,8 @@
+@@ -724,7 +698,7 @@
+  --sectionhost       Try to prepend the host to the section heading if missing
+ 
+  --rrdviewer=path    path to rrdviewer (default: /cgi-bin/14all.cgi)
+- --icondir=path      path to icondir
++ --icondir=path      not used: the page loads no icons
+  --prefix=path       path from the location of the index.html to the graphs
+  --headeradd=string  add string to the html page header
+  --autoprefix        try to set prefix automatically
+@@ -762,9 +736,8 @@
  
  The value of this argument gets appended to
  the E<lt>BODYE<gt> tag. This allows you to set document colors.
@@ -385,6 +402,15 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
  
 --- doc/indexmaker.1.orig
 +++ doc/indexmaker.1
+@@ -196,7 +196,7 @@
+ \& \-\-sectionhost       Try to prepend the host to the section heading if missing
+ \&
+ \& \-\-rrdviewer=path    path to rrdviewer (default: /cgi\-bin/14all.cgi)
+-\& \-\-icondir=path      path to icondir
++\& \-\-icondir=path      not used: the page loads no icons
+ \& \-\-prefix=path       path from the location of the index.html to the graphs
+ \& \-\-headeradd=string  add string to the html page header
+ \& \-\-autoprefix        try to set prefix automatically
 @@ -228,11 +228,8 @@
  .IX Item "--bodyopt text"
  The value of this argument gets appended to

@@ -30,8 +30,11 @@
 # translations of a legacy charset (their letters broken since 2.17.7), lang by Language,
 # the row of avgpeak in the table of 4 columns. Both with the favicon of MRTG
 # (images/favicon.ico) in data URIs, a PNG of its pixels and an SVG of them, and the
-# copyright of the package under the footer of MRTG (aZ, 15.12.2026 03:18 and 03:19:
-# «фавиконку еще вшей и красиво копирайты наши снизу в футере», «значок бери от мртг»).
+# footer one line in one style, MRTG, its authors and the copyright of the package,
+# without the logo of MRTG, so a page loads no file but its graphs (aZ, 15.12.2026 03:18,
+# 03:19, 08:32 and 08:33: «фавиконку еще вшей и красиво копирайты наши снизу в футере»,
+# «значок бери от мртг», «вырезай как рудимент и как замедляющее открытик страницы»,
+# «оформи локанично чтобы смотрелось единым целым»).
 # And files/patch-rrdtool-version of ours:
 # the version of RRDtool read in every form of $RRDs::VERSION (aZ, 15.12.2026 02:45:
 # «ну а это пропатчишь?»): RRDtool 1.10 and later (1.11.0 of the ports of FreeBSD,

@@ -23,7 +23,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
 
 --- bin/mrtg.orig
 +++ bin/mrtg
-@@ -870,6 +870,8 @@
+@@ -868,6 +868,8 @@
  
      if ($$cfg{logformat} eq 'rrdtool') {
          debug('base',"start RRDtool section");
@@ -32,7 +32,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
          # make sure we got some sane default here
          my %dstype = qw/u COUNTER a ABSOLUTE g GAUGE h COUNTER m COUNTER d DERIVE/;
          $up_abs = $dstype{$up_abs};
-@@ -886,11 +888,11 @@
+@@ -884,11 +886,11 @@
          $abso = 'U' if $abso == 0;
          # check to see if we already have an RRD file or have to create it
          # maybe we can convert an .log file to the new rrd format
@@ -46,7 +46,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
                 # This version of RRD doesnt support info, create and tune
                 debug('base',"Unable to verify RRD file with this version of rrdcached");
                 if( !$main::verified_rrd{$dotrrd} ) {
-@@ -953,7 +955,7 @@
+@@ -951,7 +953,7 @@
              }
          } elsif (-e $dotlog and not -e $dotrrd) {
               debug('base',"converting $dotlog to RRD format");
@@ -55,7 +55,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
                  die "$NOW: ERROR: RRDtool version 1.0.27 or later required to perform log2rrd conversion\n";
               }
               log2rrd($router,$cfg,$rcfg);
-@@ -1009,11 +1011,11 @@
+@@ -1007,11 +1009,11 @@
          debug('log', "RRDs::update($dotrrd, '$time:$inlast:$outlast')");
          my $start = gettimeofday();
  	my $rrddata = 0;
@@ -69,7 +69,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
  	    $rrddata=RRDs::updatev($dotrrd, "$time:$inlast:$outlast");
              debug('prof',sprintf("RRDs::updatev $dotrrd - %.3fs",gettimeofday()-$start));
          } else {
-@@ -1104,7 +1106,7 @@
+@@ -1102,7 +1104,7 @@
  
  
  
@@ -78,7 +78,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
               # get the rrdtool-processed values back from rrdtool
               # for the threshold checks (we cannot use the fetched data)
  	     $start = gettimeofday();
-@@ -1122,7 +1124,7 @@
+@@ -1120,7 +1122,7 @@
               debug('log', "RRDs::fetch($dotrrd,'AVERAGE','-s',$lasttime,'-e',$lasttime)");        
               $cuin{d}{$router} = $fetch->[0][0];
               $cuout{d}{$router} = $fetch->[0][1];
