@@ -1,0 +1,5 @@
+TIMESTAMP = 1797331040
+SHA256 (net-snmp-5.9.5.2.tar.gz) = 16707719f833184a4b72835dac359ae188123b06b5e42817c00790d7dc1384bf
+SIZE (net-snmp-5.9.5.2.tar.gz) = 6826866
+SHA256 (trociny-bsnmp-ucd-0.4.5_GH0.tar.gz) = 5c87b197d5f036acaa7eb9c613e825f08cf807085cd1638e5bd027697c04bb3b
+SIZE (trociny-bsnmp-ucd-0.4.5_GH0.tar.gz) = 27823

@@ -1,0 +1,83 @@
+HOST-RESOURCES-MIB.txt in share/snmp/mibs of this package is the MIB module
+HOST-RESOURCES-MIB of RFC 2790, "Host Resources MIB" (S. Waldbusser,
+P. Grillo, March 2000), as net-snmp 5.9.5.2 ships it, byte for byte
+(mibs/HOST-RESOURCES-MIB.txt of its distfile, without a notice of its own).
+This code was derived from IETF RFC 2790. Please reproduce this note if
+possible.
+
+MIB modules are Code Components of IETF Documents ("Management Information
+Base (MIB) modules" in the list of Code Components of the IETF Trust,
+https://trustee.ietf.org/documents/trust-legal-provisions/code-components-list-3/),
+which the IETF Trust licenses on the terms of the Revised BSD License of
+section 4.c of its Legal Provisions Relating to IETF Documents (TLP 5,
+https://trustee.ietf.org/documents/trust-legal-provisions/tlp-5), below with
+2000, the year of RFC 2790, for its <insert year>. Of the RFCs published
+before the TLP
+(https://trustee.ietf.org/assets/the-ietf-trusts-copyrights-and-licenses):
+
+   The Internet Society and the Corporation for National Research
+   Initiatives contributed their rights to RFCs at the time the Trust was
+   created, and some authors have assigned their rights in early RFCs to the
+   Trust. The Trust licenses these RFCs as IETF Documents under the same
+   terms as RFCs published under the TLP.
+
+The copyright notice of RFC 2790 (its section 12, Full Copyright Statement):
+
+   Copyright (C) The Internet Society (2000).  All Rights Reserved.
+
+   This document and translations of it may be copied and furnished to
+   others, and derivative works that comment on or otherwise explain it
+   or assist in its implementation may be prepared, copied, published
+   and distributed, in whole or in part, without restriction of any
+   kind, provided that the above copyright notice and this paragraph are
+   included on all such copies and derivative works.  However, this
+   document itself may not be modified in any way, such as by removing
+   the copyright notice or references to the Internet Society or other
+   Internet organizations, except as needed for the purpose of
+   developing Internet standards in which case the procedures for
+   copyrights defined in the Internet Standards process must be
+   followed, or as required to translate it into languages other than
+   English.
+
+   The limited permissions granted above are perpetual and will not be
+   revoked by the Internet Society or its successors or assigns.
+
+   This document and the information contained herein is provided on an
+   "AS IS" basis and THE INTERNET SOCIETY AND THE INTERNET ENGINEERING
+   TASK FORCE DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING
+   BUT NOT LIMITED TO ANY WARRANTY THAT THE USE OF THE INFORMATION
+   HEREIN WILL NOT INFRINGE ANY RIGHTS OR ANY IMPLIED WARRANTIES OF
+   MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
+
+The BSD License of section 4.c of TLP 5:
+
+Copyright (c) 2000 IETF Trust and the persons identified as authors of the
+code. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice,
+  this list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of Internet Society, IETF or IETF Trust, nor the names of
+  specific contributors, may be used to endorse or promote products derived
+  from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS”
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+From RFC 2790 and the Legal Provisions Relating to IETF Documents of the IETF Trust. Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com

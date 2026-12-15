@@ -1,3 +1,12 @@
 #!/bin/sh
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
-rm -rf %%MRTG_RUNDIR%% 
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
+
+# %%MRTG_RUNDIR%% holds the pid file of the running daemon: removed after the files of
+# the package (POST-DEINSTALL), and not in an upgrade or a reinstall, in which pkg runs
+# this script of the old package with DEINSTALL alone and PKG_UPGRADE=true
+case "$2" in
+POST-DEINSTALL)
+	[ "${PKG_UPGRADE}" = true ] || rm -rf %%MRTG_RUNDIR%%
+	;;
+esac
+exit 0

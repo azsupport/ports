@@ -4,7 +4,7 @@
 # убираем, нужные собираем у нас.»): each dependency of each package of its catalog (the
 # deps of packagesite.yaml: a name and an origin) is to be a package of the repository
 # (the same name and origin), pkg too: ports-mgmt/pkg is a port of this tree (aZ, 12.12.2026
-# 23:32), so net-snmp, which links libpkg.so, has the pkg of the repository (until then pkg
+# 23:32), so a package that links libpkg.so has the pkg of the repository (until then pkg
 # was the one exception, aZ 26.11.2026 13:40: the libpkg.so of the pkg of FreeBSD, checked
 # against the pkg of the build). A warning only, for now (aZ, 26.11.2026): the list.
 # And OpenSSL (DEFAULT_VERSIONS ssl=openssl of tools/make.conf.in since 12.12.2026, aZ 18:32:

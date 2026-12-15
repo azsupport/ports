@@ -1,6 +1,7 @@
 bin/cfgmaker
 bin/indexmaker
 bin/mrtg
+bin/mrtg-hostcfg
 bin/mrtg-traffic-sum
 bin/rateup
 %%ETCDIR%%/mrtg.cfg.sample

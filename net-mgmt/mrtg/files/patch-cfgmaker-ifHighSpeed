@@ -1,0 +1,29 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+cfgmaker took the speed of an interface, and its MaxBytes, from ifSpeed, and from
+ifHighSpeed only when ifSpeed was 4294967295, the maximum RFC 2863 asks of an agent for
+a speed of 2**32 bit/s or more. bsnmpd of FreeBSD gives the low 32 bits of the speed
+instead (contrib/bsnmp/snmp_mibII/mibII_interfaces.c, LEAF_ifSpeed: the 64-bit
+ifi_baudrate in a 32-bit value; releng/15.1 3eb35a58c7 and main 0c3352bd9b): for an
+interface of 10 Gbit/s 1410065408 bit/s, a MaxBytes of 176258176 instead of 1250000000,
+and mrtg ignores every rate above it (mrtg-reference.pod, MaxBytes). Ours
+(azsupport/ports, 14.12.2026), not upstream's (the test of oetiker/mrtg master 30e1921
+is the same): an ifHighSpeed of the same interface of 4295 Mbit/s or more, a speed that
+ifSpeed cannot hold, is taken whatever ifSpeed says; below it, and with an agent that
+gives 4294967295, nothing changes.
+
+--- bin/cfgmaker.orig
++++ bin/cfgmaker
+@@ -224,7 +224,12 @@
+ #            maximum value (4,294,967,295) and ifHighSpeed must be used
+ #            to report the interface's speed.  For a sub-layer which has
+ #            no concept of bandwidth, this object should be zero."
+-            if ( (not defined $value) || ($value == 2**32-1) ) {
++# an agent may give the ifSpeed of 2**32 bit/s or more cut to its low 32 bits instead
++# (bsnmpd of FreeBSD): an ifHighSpeed of the same interface of 4295 Mbit/s or more is a
++# speed that ifSpeed cannot hold, and is taken whatever ifSpeed says
++            my ($hif, $hvalue) = split /:/, ($ifHighSpeed[$i] // ''), 2;
++            if ( (not defined $value) || ($value == 2**32-1) ||
++                 (defined $hvalue and $hif eq $if and $hvalue =~ /^\d+$/ and $hvalue >= 4295) ) {
+                 ($if, $value) = split /:/, $ifHighSpeed[$i], 2;
+ 	        $value = $value * 1000000;  # highSpeed = contador * 10^6
+                 debug('base',"Speed: $if - $value");
