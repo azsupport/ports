@@ -94,8 +94,7 @@ JPEG_PORT= graphics/mozjpeg
 # of the ports GCC does not build (Mk/bsd.overlay.mk: AZBSD_CLANG), the latest release
 # ssl: the OpenSSL of every port with USES=ssl, openssl, the port security/openssl of this
 # tree (OpenSSL 3.5 with the certificate compression of brotli, zlib and zstd), in the
-# place of the OpenSSL of the base system, which the world and the kernel keep (aZ,
-# 12.12.2026 18:32: «линукуем на порт все что требуюет у нас ссл вместо базы»): Mk/Uses/ssl.mk
+# place of the OpenSSL of the base system, which the world and the kernel keep: Mk/Uses/ssl.mk
 # takes OPENSSL_SHLIBVER of the version.mk of the official security/openssl and depends on
 # ${LOCALBASE}/lib/libcrypto.so.<N> of that origin, which is the port of this tree
 DEFAULT_VERSIONS+= llvm=23 mysql=10.11m perl5=5.42 php=8.3 python=3.12 ruby=3.4 ssl=openssl
