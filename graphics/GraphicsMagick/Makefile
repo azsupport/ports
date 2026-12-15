@@ -22,8 +22,15 @@ PORTNAME=	GraphicsMagick
 PORTVERSION=	1.3.50
 PORTEPOCH=	1
 CATEGORIES=	graphics
-# the distfiles are those of the official port (its make fetch in post-fetch)
-DISTFILES=
+# the release of the take line of files/graphicsmagick.conf (before the port's), a distfile of
+# this port (in DISTDIR/azbsd: DIST_SUBDIR of Makefile.common), so that the framework fetches it
+# on every build host, checks it against distinfo (the SHA-256 of the line) and keeps it in the
+# distfiles, and tools/graphicsmagick-build.sh takes it from there (AZBSD_TAKE_DISTFILES); until
+# 15.12.2026 the script fetched it into its work directory at each build, kept nowhere. Not
+# extracted (EXTRACT_ONLY). Without a take line: the distfiles of the official port (its make
+# fetch in post-fetch)
+MASTER_SITES=	https://downloads.sourceforge.net/project/graphicsmagick/graphicsmagick/${PORTVERSION}/
+DISTFILES=	${PORTNAME}-${PORTVERSION}.tar.xz
 
 COMMENT=	GraphicsMagick for the video sites (gm), and its libraries for gmagick
 WWW=		https://graphicsmagick.sourceforge.io/ \
