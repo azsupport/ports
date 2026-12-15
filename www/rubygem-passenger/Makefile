@@ -1,4 +1,4 @@
-# www/rubygem-passenger of azsupport/ports: Phusion Passenger 6.2.2 for nginx, the package
+# www/rubygem-passenger of azsupport/ports: Phusion Passenger 6.3.0 for nginx, the package
 # ruby34-passenger-nginx (PassengerAgent, passenger-config, its Ruby part), which the
 # module package www/nginx-passenger needs (aZ, 20.11.2026: «nginx-devel-passenger
 # нужен обязательно. www/rubygem-passenger добавляй если у него к нему зависимость»).
@@ -10,11 +10,19 @@
 #   ftp/curl of this tree (the agent), OpenSSL of security/openssl of this tree;
 # - our gems: ruby34-etc, -logger, -rack, -rackup and -rake of this tree, on lang/ruby34;
 # - CFLAGS and LDFLAGS of the framework to rake too, not CXXFLAGS alone: PassengerAgent a
-#   PIE with BIND_NOW (26.11.2026), checked by tools/hardening-check.sh.
+#   PIE with BIND_NOW (26.11.2026), checked by tools/hardening-check.sh;
+# - the anonymous telemetry of the agent off unless the configuration turns it on
+#   (14.12.2026, files/patch-src-agent-Core-TelemetryCollector.h): the default of the
+#   agent itself; patch-disable-anonymous-telemetry-nginx of the official port changes
+#   only the default the configuration manifest reports;
+# - the daily check of the agent for security updates, which sends Phusion the versions
+#   of Passenger and of nginx, off unless the configuration turns it on (aZ, 14.12.2026;
+#   files/patch-src-agent-Core-SecurityUpdateChecker.h): the default of the agent
+#   itself, as for the telemetry; the official port leaves the check on.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	passenger
-PORTVERSION=	6.2.2
+PORTVERSION=	6.3.0
 PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	www rubygems
 PKGNAMEPREFIX=	${RUBY_PKGNAMEPREFIX}
