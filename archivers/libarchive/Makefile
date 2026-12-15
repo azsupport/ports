@@ -69,7 +69,8 @@ CONFIGURE_ENV=	ac_cv_header_localcharset_h=no \
 INSTALL_TARGET=	install-strip
 TEST_TARGET=	check
 
-PLIST_SUB=	SHLIBVER=${DISTVERSION}
+# libarchive.so.13.<minor>.<patch>: libtool interface 13 + minor, revision patch, age minor (configure.ac)
+PLIST_SUB=	SHLIBVER=13.${DISTVERSION:R:E}.${DISTVERSION:E}
 
 post-install:
 	${RM} -r ${STAGEDIR}${PREFIX}/share/man
