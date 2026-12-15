@@ -22,7 +22,7 @@
 # (default AZBSD_WORK/stage/curl) as files of /usr/local: bin/curl (PIE, RELRO,
 # BIND_NOW, stripped, linking lib/libcurl.so.4), lib/libcurl.so.4 (only curl_*
 # exported), include/curl/, libdata/pkgconfig/libcurl.pc, curl-config,
-# libcurl.m4, the licence, share/doc/curl/VERSIONS (this build and
+# libcurl.m4, share/doc/curl/VERSIONS (this build and
 # AZBSD_PREFIX/share/azbsd/versions/<name>.txt of those libraries). Moved from
 # build_curl_program of tools/build-deps.sh of https://github.com/azsupport/php-src (08.11.2026),
 # where it ran in the build of the libraries; here it runs after them, against their
@@ -136,7 +136,7 @@ cv="$(sed -n 's/^#define LIBCURL_VERSION "\(.*\)"$/\1/p' "$cs/include/curl/curlv
 (
     [ -x "$cs/configure" ] || { echo "== no source of curl in $cs"; exit 1; }
     rm -rf "$ob" "$stage" "$work/curl-sys-dest"
-    mkdir -p "$ob" "$r/bin" "$r/lib" "$r/libdata/pkgconfig" "$r/share/licenses/curl" || exit 1
+    mkdir -p "$ob" "$r/bin" "$r/lib" "$r/libdata/pkgconfig" || exit 1
     echo "== configure (the options of the port ftp/curl)"
     (cd "$ob" && LDFLAGS="$LDFLAGS -pie" "$cs/configure" \
         --prefix=/usr/local --enable-shared --disable-static --with-pic --disable-dependency-tracking \
@@ -183,7 +183,8 @@ cv="$(sed -n 's/^#define LIBCURL_VERSION "\(.*\)"$/\1/p' "$cs/include/curl/curlv
     awk '/^ *--static-libs\)/ { print; print "    echo \"curl-config: the libcurl of this package is libcurl.so only\" >&2"; print "    exit 1"; skip = 1; next }
         skip && /;;/ { skip = 0 }
         !skip { print }' "$d/bin/curl-config" > "$r/bin/curl-config" && chmod 755 "$r/bin/curl-config" || exit 1
-    cp "$cs/COPYING" "$r/share/licenses/curl/COPYING" || exit 1
+    # no licence here: the COPYING of curl is the LICENSE_FILE of the port, which the
+    # framework puts into share/licenses/curl-<version>/ as MIT (Mk/bsd.licenses.mk)
     # the program and libcurl.so as they are: libcurl.so.4 of the stage, the libraries of
     # azbsd and of the ports by the hints of ldconfig, the base system
     LD_LIBRARY_PATH="$r/lib" "$r/bin/curl" --version > "$res/curl-version.txt" 2>&1 || exit 1

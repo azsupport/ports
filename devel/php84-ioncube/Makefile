@@ -15,7 +15,10 @@
 #   01-ioncube_loader.ini; Arch: 00-ioncube_loader.ini), zend_extension=ioncube_loader.so
 #   as for our OPcache (Remi the same from PHP 5.5 on);
 # - the license of ionCube with it (LICENSE.txt 2.1: the loader may be distributed
-#   "provided that this license is also included"), in share/licenses/<package>/.
+#   "provided that this license is also included"): LICENSE_FILE, which the framework puts
+#   into share/licenses/<package>-<version>/ as IONCUBE-PHP-LOADER, beside its LICENSE and
+#   catalog.mk (Mk/bsd.licenses.mk; a copy of its own in share/licenses/<package>/ until the
+#   licence files of the framework were in the packages of this tree).
 # The tarball of the version (ionCube keeps one per release, as Remi takes it) over
 # the one of the latest release, whose name stays and whose content changes.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
@@ -50,19 +53,16 @@ WRKSRC=		${WRKDIR}/ioncube
 PHP_DOTVER=	${PHP_VER:C/^(.)/\1./}
 IC_INI=		etc/php${PHP_VER}/conf.d/ext-05-ioncube.ini
 PLIST_FILES=	lib/php/${PHP_EXT_DIR}/ioncube_loader.so \
-		"@sample ${IC_INI}.sample" \
-		share/licenses/${PKGBASE}/LICENSE.txt
+		"@sample ${IC_INI}.sample"
 
 do-install:
 	@${MKDIR} ${STAGEDIR}${PREFIX}/lib/php/${PHP_EXT_DIR} \
-		${STAGEDIR}${PREFIX}/etc/php${PHP_VER}/conf.d \
-		${STAGEDIR}${PREFIX}/share/licenses/${PKGBASE}
+		${STAGEDIR}${PREFIX}/etc/php${PHP_VER}/conf.d
 	${INSTALL_DATA} ${WRKSRC}/ioncube_loader_fre_${PHP_DOTVER}.so \
 		${STAGEDIR}${PREFIX}/lib/php/${PHP_EXT_DIR}/ioncube_loader.so
 	${CHMOD} 0555 ${STAGEDIR}${PREFIX}/lib/php/${PHP_EXT_DIR}/ioncube_loader.so
 	${PRINTF} '%s\n' '; the ionCube Loader ${DISTVERSION}: the first zend_extension of PHP ${PHP_DOTVER}' \
 		'; (ext-05, before ext-10-opcache.ini)' 'zend_extension=ioncube_loader.so' \
 		> ${STAGEDIR}${PREFIX}/${IC_INI}.sample
-	${INSTALL_DATA} ${WRKSRC}/LICENSE.txt ${STAGEDIR}${PREFIX}/share/licenses/${PKGBASE}/LICENSE.txt
 
 .include <bsd.port.mk>
