@@ -30,12 +30,27 @@
 #   the same file, the sites of its official Makefile (SF/net-snmp/net-snmp/<version> and ZI,
 #   the group netsnmp here) and its two lines of distinfo, so that the builds fetch it once.
 #   The archive of bsnmp-ucd alone is extracted (EXTRACT_ONLY), of that of net-snmp only the
-#   two MIBs and COPYING (post-extract). net-snmp installs files of those paths, the two files
-#   of the packages in common, so they conflict (CONFLICTS_INSTALL here and in
-#   net-mgmt/net-snmp of this tree; aZ, 15.12.2026 10:23: «выходит что эти файлы по дефолту не
-#   ложили потому чтобы не иметь конфликтов с net-snmp портом»): net-snmp stays in the tree
-#   for Nagios (aZ, 14.12.2026 18:47) until Nagios too moves to bsnmpd (aZ, 15.12.2026 10:29:
-#   «nagios тоже переведем на bsnmp»);
+#   MIBs (NETSNMP_MIBS, with HOST-RESOURCES-MIB.txt below) and COPYING (post-extract).
+#   net-snmp installs files of those paths, the three files of the packages in common, so they
+#   conflict (CONFLICTS_INSTALL here and in net-mgmt/net-snmp of this tree; aZ, 15.12.2026
+#   10:23: «выходит что эти файлы по дефолту не ложили потому чтобы не иметь конфликтов с
+#   net-snmp портом»): net-snmp stays in the tree for Nagios (aZ, 14.12.2026 18:47) until
+#   Nagios too moves to bsnmpd (aZ, 15.12.2026 10:29: «nagios тоже переведем на bsnmp»);
+# - share/snmp/mibs/HOST-RESOURCES-MIB.txt, the MIB of the module hostres of bsnmpd of the
+#   base system (which installs BEGEMOT-HOSTRES-MIB.txt alone), for hrProcessorLoad.<index>
+#   and hrSystemProcesses.0 in the targets of MRTG (mrtg-hostcfg of net-mgmt/mrtg writes
+#   LoadMIBs of UCD-SNMP-MIB.txt, UCD-DISKIO-MIB.txt and HOST-RESOURCES-MIB.txt; the last
+#   imports none of the others, and SNMP_util knows mib-2 by itself; HOST-RESOURCES-TYPES,
+#   the OIDs of the values of hrDeviceType and hrFSType, is not needed for those names and
+#   not installed): the newest text (aZ, 15.12.2026 12:47: «да, только максимально новый
+#   файл бери»), that of net-snmp 5.9.5.2, byte for byte that of its master (b5c3f20c), the
+#   module of RFC 2790 (LAST-UPDATED and REVISION 200003060000Z, REVISION 9910202200Z of RFC
+#   1514 before it), the text of the RFC but for its page breaks, indent and blank lines
+#   (diff -w -B empty, jail.yml run 49534145800). RFC 2790 is obsoleted and updated by none
+#   and has no errata (rfc-editor.org, 15.12.2026), and IANA keeps no module of Host
+#   Resources (its list of IANA-maintained MIBs). mrtg 2.17.10 with LoadMIBs of the three, no
+#   net-snmp installed: hrProcessorLoad.<index> and hrSystemProcesses.0 by name, and without
+#   HOST-RESOURCES-MIB.txt "Unknown SNMP var" (jail.yml run 49533726934);
 # - share/snmp/defs/ucd_tree.def, the tree of the module, for -i of bsnmpget and bsnmpwalk
 #   (the same names in their requests and output): the directory of definitions that
 #   bsnmptools search themselves, /usr/share/snmp/defs and /usr/local/share/snmp/defs (paths[]
@@ -72,13 +87,19 @@
 # + memCachedX + the ARC above c_min, and with sysctlbyname() of kstat.zfs.* failing as
 # without zfs.ko (LD_PRELOAD), memAvailRealX + memCachedX, nothing logged.
 # The licences, all of them (LICENSE_COMB multi): BSD2CLAUSE, the module (the notices of its
-# sources; the archive has no file of a licence), and MIT-CMU, the two MIBs: neither file has
-# a notice of its own, both are MIBs of UC Davis (ORGANIZATION of their MODULE-IDENTITY;
-# UCD-DISKIO-MIB derived from VEST-INTERNETT-MIB) kept by the net-snmp project, under part 1
-# of COPYING of net-snmp, "CMU/UCD copyright notice: (BSD like)", the CMU License of SPDX
-# (MIT-CMU; its id Net-SNMP, the whole COPYING, is deprecated), not a licence the framework
-# knows (Mk/bsd.licenses.db.mk at the pin), so named here, with COPYING of net-snmp 5.9.5.2
-# as its file. LICENSE on the command line of make (.MAKEFLAGS), which the LICENSE= of the
+# sources; the archive has no file of a licence); MIT-CMU, UCD-SNMP-MIB.txt and
+# UCD-DISKIO-MIB.txt: neither file has a notice of its own, both are MIBs of UC Davis
+# (ORGANIZATION of their MODULE-IDENTITY; UCD-DISKIO-MIB derived from VEST-INTERNETT-MIB) kept
+# by the net-snmp project, under part 1 of COPYING of net-snmp, "CMU/UCD copyright notice:
+# (BSD like)", the CMU License of SPDX (MIT-CMU; its id Net-SNMP, the whole COPYING, is
+# deprecated), not a licence the framework knows (Mk/bsd.licenses.db.mk at the pin), so named
+# here, with COPYING of net-snmp 5.9.5.2 as its file; BSD3CLAUSE, HOST-RESOURCES-MIB.txt: the
+# module of RFC 2790 (Copyright (C) The Internet Society (2000), its Full Copyright Statement;
+# the copy of net-snmp has no notice, part 11 of its COPYING is for code of 2013), a Code
+# Component of an IETF document (MIB modules are on the list of the IETF Trust), which the
+# IETF Trust licenses under the Revised BSD License (section 4.c of its Legal Provisions, TLP
+# 5; the Internet Society gave the Trust its rights in the RFCs before it, licensed on the
+# same terms). LICENSE on the command line of make (.MAKEFLAGS), which the LICENSE= of the
 # official Makefile does not replace. The builds of this tree have DISABLE_LICENSES
 # (tools/make.conf.in): the package gets LICENSE and LICENSE_COMB in its manifest (licenses,
 # licenselogic), the rest serves the framework of the licences where it is on.
@@ -90,21 +111,22 @@ EXTRA_PATCHES=	${.CURDIR}/files/patch-memX-memSysAvail-ssCpuNumCpus
 
 NETSNMP_VERSION=	5.9.5.2
 NETSNMP_DISTFILE=	net-snmp-${NETSNMP_VERSION}.tar.gz
-NETSNMP_MIBS=	UCD-SNMP-MIB.txt UCD-DISKIO-MIB.txt
+NETSNMP_MIBS=	UCD-SNMP-MIB.txt UCD-DISKIO-MIB.txt HOST-RESOURCES-MIB.txt
 MASTER_SITES=	SF/net-snmp/net-snmp/${NETSNMP_VERSION}:netsnmp ZI:netsnmp
 DISTFILES=	${NETSNMP_DISTFILE}:netsnmp
 EXTRACT_ONLY=	${_DISTFILES:N${NETSNMP_DISTFILE}}
 DISTINFO_FILE=	${.CURDIR}/distinfo
 
-.MAKEFLAGS:	LICENSE="BSD2CLAUSE MIT-CMU"
+.MAKEFLAGS:	LICENSE="BSD2CLAUSE MIT-CMU BSD3CLAUSE"
 LICENSE_COMB=	multi
 LICENSE_NAME_MIT-CMU=	CMU License (part 1 of COPYING of net-snmp: the CMU/UCD notice)
 LICENSE_FILE_MIT-CMU=	${WRKDIR}/net-snmp-${NETSNMP_VERSION}/COPYING
 LICENSE_PERMS_MIT-CMU=	dist-mirror dist-sell pkg-mirror pkg-sell auto-accept
 LICENSE_DISTFILES_BSD2CLAUSE=	${EXTRACT_ONLY}
 LICENSE_DISTFILES_MIT-CMU=	${NETSNMP_DISTFILE}
+LICENSE_DISTFILES_BSD3CLAUSE=	${NETSNMP_DISTFILE}
 
-CONFLICTS_INSTALL=	net-snmp # share/snmp/mibs/UCD-SNMP-MIB.txt, UCD-DISKIO-MIB.txt
+CONFLICTS_INSTALL=	net-snmp # share/snmp/mibs/UCD-SNMP-MIB.txt, UCD-DISKIO-MIB.txt, HOST-RESOURCES-MIB.txt
 
 PLIST_FILES+=	share/snmp/defs/ucd_tree.def ${NETSNMP_MIBS:S|^|share/snmp/mibs/|}
 
