@@ -236,6 +236,7 @@ jobs:
           PUBLISH: ${{ inputs.publish && '1' || '' }}
           PLAN: ${{ inputs.plan && '1' || '' }}
           TESTS_REF: ${{ inputs.tests_ref || 'main' }}
+          LEVEL: ${{ matrix.cputype }}
         run: |
           f=branch-check.txt
           : > "$f"
@@ -252,6 +253,18 @@ jobs:
           behind() {
             api "$1" application/vnd.github+json "$2/compare/main...$3?per_page=1&page=2" | tr -d '\n' |
               grep -o '"behind_by": *[0-9]*' | head -n 1 | grep -o '[0-9]*$'
+          }
+          # read_of <token> <commit>: the files of main of azsupport/azsupport changed after its merge
+          # base with the commit that this build reads (the step of the build tests): tests/ports/,
+          # freebsd/<level>/src.conf, freebsd/world-obj, distfiles/ (the comparison <commit>...main,
+          # its page 1: up to 300 files; 300 or more: "many", taken as read). Its other files (the
+          # ROADMAP, research...: several commits a minute on 15.12.2026, three checks of php-hcp
+          # stopped here, 49658899524, 49660781397, 49661080745) do not hold a check back
+          read_of() {
+            _j="$(api "$1" application/vnd.github+json "azsupport/azsupport/compare/$2...main?per_page=1")" || return 1
+            _fl="$(printf '%s' "$_j" | tr -d '\n' | grep -o '"filename": *"[^"]*"' | sed -e 's/^"filename": *"//' -e 's/"$//')"
+            if [ "$(printf '%s\n' "$_fl" | grep -c .)" -ge 300 ]; then echo many; return 0; fi
+            printf '%s\n' "$_fl" | grep -E "^(tests/ports/|freebsd/$LEVEL/src\.conf\$|freebsd/world-obj|distfiles/)" | head -n 5 | tr '\n' ' '
           }
           fail() { echo "branch: FAIL ($*)" | tee -a "$f"; }
           head="$(git rev-parse HEAD)"
@@ -270,7 +283,14 @@ jobs:
                 if [ -z "$n" ]; then
                   fail "the branch $TESTS_REF of the tests (tests_ref) not compared with main of azsupport/azsupport (the API of GitHub did not answer): start the check again"
                 elif [ "$n" -gt 0 ]; then
-                  fail "the branch $TESTS_REF of the tests (tests_ref) is $n commits behind main of azsupport/azsupport: merge main into it"
+                  r="$(read_of "$RUNS_TOKEN" "$ts")" || r="?"
+                  if [ "$r" = "?" ]; then
+                    fail "the branch $TESTS_REF of the tests (tests_ref) is $n commits behind main of azsupport/azsupport, their files not compared (the API of GitHub did not answer): start the check again"
+                  elif [ -n "$r" ]; then
+                    fail "the branch $TESTS_REF of the tests (tests_ref) is $n commits behind main of azsupport/azsupport, which changed what the build reads ($r): merge main into it"
+                  else
+                    echo "the branch $TESTS_REF of the tests (tests_ref): $n commits of main of azsupport/azsupport not in it, none of them in what the build reads (tests/ports/, freebsd/$LEVEL/src.conf, freebsd/world-obj, distfiles/)" | tee -a "$f"
+                  fi
                 fi
               fi
               ;;
