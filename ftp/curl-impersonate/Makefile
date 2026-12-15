@@ -44,9 +44,11 @@
 #   CVE-2026-40170 (upstream 708a764 of 1.22.1: qlog, which curl writes with QLOGDIR),
 #   in curl the conncache fix of ftp/curl (upstream ef6b17c, after 8.23.0), and
 #   CVE-2026-144579 (the SSRF protection of the redirects in the safe mode let
-#   0.0.0.0 and the IPv4 addresses inside IPv6 through: bundled-curl-ssrf.patch, ours,
-#   no fix upstream in 2.4.2 nor in the main of curl_cffi of 08.12.2026; ftp/py-curl-cffi
-#   0.17.0 links this library); the fixes of curl 8.24.0 for the 7 of its advisories that
+#   0.0.0.0 and the IPv4 addresses inside IPv6 through; ftp/py-curl-cffi 0.17.0 links
+#   this library): the fix of upstream after 2.4.2 (786b792 of 13.12.2026: 0.0.0.0
+#   and ::ffff:0:0/96, the address of the socket rather than its text; EXTRA_PATCHES
+#   below) with ours on top (bundled-curl-ssrf.patch, ours since 04.12.2026: 0.0.0.0/8,
+#   ::/96 and 64:ff9b::/96 too); the fixes of curl 8.24.0 for the 7 of its advisories that
 #   touch this curl 8.23.0 (upstream 2.4.2 and its main, 2c7e888 on 12.12.2026, are on
 #   8.23.0): CVE-2026-111480, 111481, 111950, 111951, 111954, 125700 and 125701
 #   (bundled-curl-cve-2026-<number>.patch, those of upstream curl; the fix of 111950
@@ -125,6 +127,11 @@ USE_GITHUB=	yes
 GH_ACCOUNT=	lexiforest
 
 BORING_SSL_COMMIT=	156c7b75ae9b8c3b3f847acf264f17594c3859fb
+
+# the fix of upstream after 2.4.2 for CVE-2026-144579 (786b792 of 13.12.2026), a change of
+# patches/curl.patch, applied before files/patch-patches_curl.patch; ours goes on top of
+# it in post-patch (bundled-curl-ssrf.patch)
+EXTRA_PATCHES=	${FILESDIR}/upstream-786b792-location-safe.patch:-p1
 
 # AZBSD_INCLUDE_DIR, AZBSD_LIB_DIR and BASE_ZLIB_LIBRARY: files/patch-CMakeLists.txt
 CMAKE_ARGS=	-DAZ_INCLUDE_DIR:PATH=${WRKDIR}/azbsd-include \
