@@ -1,0 +1,4 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# The groups of aZBSD, as the GIDs of the ports tree of FreeBSD: a line of group(5) a group,
+# sorted by GID; the users are in UIDs.
+azbsd:*:42850:
