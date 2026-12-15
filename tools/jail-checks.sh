@@ -398,7 +398,7 @@ merge_lines() {
 nonblocking() {
     [ "$1" != 0 ] || return 0
     if [ "$1" != 1 ]; then
-        _to="$(ls results/tests/test-programs.out results/tests/*/test-programs.out 2> /dev/null | head -n 1)"
+        _to="${tp_stop:-$(ls results/tests/test-programs.out results/tests/*/test-programs.out 2> /dev/null | head -n 1)}"
         echo "tests: FAIL (tools/test-programs.sh stopped, exit $1${_to:+: $(tail -n 1 "$_to" 2> /dev/null | cut -c1-120)})" >> results/checks.txt
         rc=1
         return 0
@@ -419,26 +419,60 @@ nonblocking() {
 # тесты долго идут? параллельные тесты сделать можешь?»; run 49318325890 of 16 ports spent
 # 55 minutes after its build on them, one after another: 8 on the checks of PHP, 47 on the
 # tests). Each version of PHP in a root of its own ($AZBSD_CR.php<XY>: php_begin, php_end),
-# up to $pslots at once; the tests of the programs in up to $tslots lanes (tests_run): the
-# units of tools/test-programs.sh --units (the tests that would get in each other's way
-# at the same time in this jail, which has one 127.0.0.1 and one table of processes for
-# every root: the head of tools/test-programs.sh, 5.), shared among the lanes by their
-# seconds, the longest unit first, each into the lane with the fewest seconds; the first
-# lane in the root of the checks ($CR), with the cache of pkg of the jail: the lane of the
-# tests that install the most packages of FreeBSD-ports (--units: "official"; the samples
-# of ffmpeg and ImageMagick, perl), so that what they fetch stays for the next runs; the
-# others each in a root of its own ($AZBSD_CR.<tag><k>) with a cache of pkg of its own, as
-# the roots of PHP (cr_up: two roots must not fetch into one cache); each lane its
-# tools/test-programs.sh --tests <its tests> --results results/tests/<tag><k>. All of
-# them at the same time; a root made as cr_up makes the root of the checks, torn down when
-# its checks end. The lines go to results/checks.txt as one after another wrote them:
-# those of PHP in the order of the versions before those of the tests, those of the tests
-# in the order of the plan (merge_lines). The room: a root takes room in the tmpfs of the
-# work directory, about
+# up to $pslots at once; the tests of the programs in up to $tslots lanes (tests_run), which
+# take their work from one queue (aZ, 15.12.2026 14:46: «и проверки ты же можешь делать в
+# несколько потоков, там же по сути скачивать с разных мест уже подготовленных»): the units
+# of tools/test-programs.sh --units (the tests that would get in each other's way at the
+# same time in this jail, which has one 127.0.0.1 and one table of processes for every
+# root: the head of tools/test-programs.sh, 5.), the longest first by their seconds; a lane
+# that is free takes the next one (q_claim: one lane gets it), runs tools/test-programs.sh
+# --tests <its tests> --results results/tests/<tag><k>/<n>-<unit> in its root, and takes
+# the next, until none is left. So a lane that ends early takes what is left instead of
+# standing idle: until 15.12.2026 the lanes had their units fixed beforehand by the seconds
+# of run 49318325890, and in check 49496615604 lane 2 (curl-impersonate, servers) ended at
+# 14:38:20 and stood idle while lane 1 ran hardening (9 s in that run) for more than 14
+# minutes and compiler after it. The first lane, in the root of the checks ($CR) with the
+# cache of pkg of the jail, takes the units that install packages of FreeBSD-ports first
+# (--units: "official": the samples of ffmpeg and ImageMagick, perl, python), so that what
+# they fetch stays there for the next runs; the others, each in a root of its own
+# ($AZBSD_CR.<tag><k>) with a cache of pkg of its own, as the roots of PHP (cr_up: two roots
+# must not fetch into one cache), take those only when no other unit is left. All of them
+# at the same time; a root made as cr_up makes the root of the checks, torn down when its
+# checks end. The lines go to results/checks.txt as one after another wrote them: those of
+# PHP in the order of the versions before those of the tests, those of the tests in the
+# order of the plan (merge_lines). The room: a root takes room in the tmpfs of the work
+# directory, about
 # $lane_kb KB a lane of the tests (every package of the tests and their data: the root of
 # the checks of run 49336576718 took 7.8 GB, 14.12.2026) and $php_kb KB a version of PHP;
 # budget gives no more lanes and versions at once than the room there allows (the tmpfs
 # of 16 GB of the jail azcheck: one lane), and the lanes first (the tests take longest).
+#
+# A run of tools/test-programs.sh (tests/ports/test-programs.sh of azsupport/azsupport, as
+# at its commit 9dcabe5b2 of 15.12.2026; its head, 2. and 3.), the same whatever --tests
+# says: at its start the repository as "azbuild" of pkg (pkg update -f), the samples of the
+# tests asked for that read them (only the unit "samples" has such), pkg autoremove and
+# pkgconf, then pkg install -f of the packages of every test ("the packages go in as for
+# all of them"), pkg install -f -r azbuild of each installed package of the repository that
+# came from another one, a pkg query of each package, and the list of the official packages
+# in the places of ours; then its tests, in their order; at its end nothing is taken away:
+# what its tests installed stays, and what they started and did not stop runs on (the
+# leftovers). Its results go to its --results directory: its lines appended to checks.txt
+# and tests/checks.txt, test-programs.log and the logs of the installs written anew,
+# <test>-results/ and <test>-test.log of its tests. Several runs one after another in one
+# root are safe: each puts every package of every test back first (pkg install -f takes
+# away what a test put in the place of one of them: node18 that of node24, opensearch219
+# and opensearch211 that of opensearch217, the Dashboards 2.19 those of 2.17, ImageMagick6
+# and ImageMagick7 that of ImageMagick67; and installs again what the test of node18
+# deleted), and a server a test left running holds only ports of its own unit, which no
+# other unit uses; each run has a directory of results of its own, so none writes over the
+# logs of another, and their lines and statuses add up here (tests_run). What it costs: its
+# start, whatever its tests: from its first line to its first test 109 and 108 s in the two
+# lanes of check 49553123535 (15.12.2026, fresh roots, no samples asked for), 120 s in lane
+# 2 of run 49376296877, 92 s of them the pkg install -f. A queue of U units in L lanes pays
+# that U times instead of L, about (U - L) x 110 s more in all than lanes fixed beforehand,
+# which what a lane takes over from another has to make up for; the line of each lane says
+# what the start cost each of its units ("first test after N s", from the start of the run;
+# a run in a root that a run before used installs every package again: not measured yet).
 roots="${AZBSD_CHECK_ROOTS:-1}"
 case "$roots" in ''|*[!0-9]*) roots=1 ;; esac
 [ "$roots" -ge 1 ] || roots=1
@@ -447,7 +481,7 @@ case "$lmax" in ''|*[!0-9]*) lmax=2 ;; esac
 [ "$lmax" -ge 1 ] || lmax=1
 lane_kb=$((9 * 1048576)); php_kb=1048576
 tslots=1; pslots=1
-pvs=""; php_pid=""; php_t0=0; n_php=0; nl=1; lane_pids=""; room_pid=""
+pvs=""; php_pid=""; php_t0=0; n_php=0; nl=1; lane_pids=""; room_pid=""; qd=""; tlog=""; tp_stop=""
 gb() { awk -v k="$1" 'BEGIN { printf "%.1fG", k / 1048576 }'; }
 # budget: the lanes of the tests (tslots) and the versions of PHP (pslots) at once, by
 # $roots and the room in the tmpfs of the roots now; with one root (or no room for more)
@@ -576,103 +610,147 @@ php_end() {
     insert_lines results/checks.txt "$1" "$tmp/php.lines"
     : > "$tmp/php.lines"
 }
-# tests_lanes <names>: the lanes of the tests named: $tmp/lane.<k> their names in the order
-# given, $tmp/lane.load the seconds of each lane, nl their number; 1 (and nl 1) when they go
-# in one lane (tslots 1, one unit, or no units: a tools/test-programs.sh of before). The
-# units file: "<test> <unit> <seconds> [official]", official: the test installs packages of
-# FreeBSD-ports through pkg (the lane with the most seconds of such tests is lane 1, in the
-# root of the checks with the cache of pkg of the jail)
-tests_lanes() {
+# tests_queue <names>: the queue of the tests named, $qd/queue, for the lanes of tests_run:
+# their units (tools/test-programs.sh --units: "<test> <unit> <seconds> official|-" a line;
+# a test it does not name is a unit by itself, of 30 s), the longest first by the seconds of
+# their tests (of two as long, the one first in the plan), a line each: "<n> <unit>
+# <seconds> official|- <its tests in the order given>" (official: one of its tests installs
+# packages of FreeBSD-ports through pkg); nl the lanes, tslots but no more than the units.
+# 1 (and nl 1) when the tests go in one lane: tslots 1, one unit, or no units (a
+# tools/test-programs.sh of before)
+tests_queue() {
     nl=1
     [ "$tslots" -gt 1 ] || return 1
-    rm -f "${tmp:?}"/lane.*
     if ! sh tools/test-programs.sh --units "$tmp/units.txt" > "$tmp/units.out" 2>&1 || [ ! -s "$tmp/units.txt" ]; then
         say "the tests in one lane: no units of tools/test-programs.sh ($(tail -n 1 "$tmp/units.out" 2> /dev/null | cut -c1-120))"
         return 1
     fi
-    nl="$(awk -v names="$1" -v max="$tslots" -v out="$tmp/lane." '
+    rm -rf "${qd:?}" && mkdir -p "$qd" || return 1
+    _nu="$(awk -v names="$1" -v q="$qd/queue" '
         { u[$1] = $2; w[$1] = $3; if ($4 == "official") o[$1] = 1 }
         END {
             n = split(names, t, " ")
             for (i = 1; i <= n; i++) {
                 k = (t[i] in u) ? u[t[i]] : t[i]
-                if (!(k in uw)) { un[++nu] = k; uw[k] = 0; uo[k] = 0 }
-                s = (t[i] in w) ? w[t[i]] : 30
-                uw[k] += s
-                if (t[i] in o) uo[k] += (s > 0) ? s : 1
-                ut[t[i]] = k
+                if (!(k in uw)) { un[++nu] = k; uw[k] = 0; uo[k] = 0; ut[k] = "" }
+                uw[k] += (t[i] in w) ? w[t[i]] : 30
+                if (t[i] in o) uo[k] = 1
+                ut[k] = ut[k] " " t[i]
             }
-            L = (nu < max) ? nu : max
-            if (L < 1) L = 1
             for (j = 1; j <= nu; j++) {
                 b = 0
                 for (i = 1; i <= nu; i++) if (!(i in put) && (b == 0 || uw[un[i]] > uw[un[b]])) b = i
                 put[b] = 1
-                m = 1
-                for (l = 2; l <= L; l++) if (load[l] + 0 < load[m] + 0) m = l
-                ln[un[b]] = m; load[m] += uw[un[b]]; lo[m] += uo[un[b]]
+                print j, un[b], uw[un[b]], (uo[un[b]] ? "official" : "-") ut[un[b]] > q
             }
-            # the lane of the tests of FreeBSD-ports first: it goes in the root of the checks
-            f = 1
-            for (l = 2; l <= L; l++) if (lo[l] + 0 > lo[f] + 0) f = l
-            if (f != 1) {
-                for (i = 1; i <= nu; i++) {
-                    if (ln[un[i]] == f) ln[un[i]] = 1
-                    else if (ln[un[i]] == 1) ln[un[i]] = f
-                }
-                x = load[1]; load[1] = load[f]; load[f] = x
-            }
-            for (i = 1; i <= n; i++) print t[i] > (out ln[ut[t[i]]])
-            for (l = 1; l <= L; l++) print l, load[l] + 0 > (out "load")
-            print L
+            print nu + 0
         }' "$tmp/units.txt")"
-    case "$nl" in ''|*[!0-9]*) nl=1 ;; esac
+    case "$_nu" in ''|*[!0-9]*) _nu=0 ;; esac
+    nl="$tslots"
+    [ "$nl" -le "$_nu" ] || nl="$_nu"
     [ "$nl" -gt 1 ] || { nl=1; return 1; }
     return 0
 }
-# lane_one <tag><k> <names>: tools/test-programs.sh of a lane in the root $CR, its results
-# in results/tests/<tag><k>, its status and seconds in $tmp/<tag><k>.rc
+# q_claim <lane>: the next unit of the queue $qd for the lane <lane>, claimed: the first one
+# not claimed yet, those whose tests install packages of FreeBSD-ports first for the lane 1
+# and last for the others; the claim is the directory <n>.claim, which one lane alone can
+# make; the line of the unit on the standard output, 1 when none is left
+q_claim() {
+    for _qi in $(awk -v k="$1" '{ if (($4 == "official") == (k == 1)) a = a " " $1; else b = b " " $1 } END { print a b }' "$qd/queue"); do
+        mkdir "$qd/$_qi.claim" 2> /dev/null || continue
+        awk -v i="$_qi" '$1 == i { print; exit }' "$qd/queue"
+        return 0
+    done
+    return 1
+}
+# lsay <words>: say, and the same line into $tlog (results/tests/<tag>s.txt, private: the
+# queue of the tests, what each lane took and when, how each lane ended)
+lsay() { _m="$(say "$*")"; echo "$_m"; echo "$_m" >> "$tlog"; }
+# lane_one <tag><k> <n>-<unit> <names>: tools/test-programs.sh of a unit in the root $CR, its
+# results and its output in results/tests/<tag><k>/<n>-<unit>/; lo_rc its status, lo_s its
+# seconds, lo_h the time it began, lo_first its seconds before its first test ("-": none
+# began)
 lane_one() {
-    _t="$(date +%s)"
-    _r=0
-    cr_run "${tpart}sh tools/test-programs.sh --repo '$crepo' --tests '$2' --results '$ws/results/tests/$1'" > "results/tests/$1/test-programs.out" 2>&1 || _r=$?
-    echo "$_r $(($(date +%s) - _t))" > "$tmp/$1.rc"
+    _d="results/tests/$1/$2"
+    mkdir -p "$_d"
+    lo_h="$(date +%H:%M:%S)"; _t="$(date +%s)"
+    lo_rc=0
+    cr_run "${tpart}sh tools/test-programs.sh --repo '$crepo' --tests '$3' --results '$ws/$_d'" > "$_d/test-programs.out" 2>&1 || lo_rc=$?
+    lo_s=$(($(date +%s) - _t))
+    # the first line of a test in its output ("<script>-test.sh (<test>)", or "test <test>:"
+    # of one that did not run), by the time tools/test-programs.sh puts on each of its lines
+    lo_first="$(awk -v h="$lo_h" '
+        function sod(s, a) { split(s, a, ":"); return a[1] * 3600 + a[2] * 60 + a[3] }
+        /^\[test-programs [0-9][0-9]:[0-9][0-9]:[0-9][0-9]\] ([^ ]+-test\.sh \(|test [^ ]+: )/ {
+            d = sod(substr($2, 1, 8)) - sod(h); if (d < 0) d += 86400; print d; f = 1; exit
+        }
+        END { if (!f) print "-" }' "$_d/test-programs.out" 2> /dev/null)"
+    [ -n "$lo_first" ] || lo_first=-
+}
+# lane_run <tag> <k>: the lane k in the root $CR: a unit of the queue at a time (q_claim) by
+# lane_one, until none is left; a line a unit in results/tests/<tag><k>/units.txt: "<n>
+# <unit> <status> <seconds> <seconds before its first test> <time it began> <its tests>";
+# the status of the lane (1 when a unit says 1, else the first other than 0 one says) and
+# its seconds in $tmp/<tag><k>.rc
+lane_run() {
+    _ll="$1$2"; _lk="$2"
+    _lt0="$(date +%s)"; _lx=0; _lc=0
+    while _lq="$(q_claim "$_lk")"; do
+        _lu="${_lq#* }"; _lu="${_lu%% *}"
+        _ln="${_lq#* * * * }"
+        _lc=$((_lc + 1))
+        if [ "$_ln" = "$_lu" ]; then lsay "lane $_lk: $_lu"; else lsay "lane $_lk: $_lu ($_ln)"; fi
+        lane_one "$_ll" "$_lc-$_lu" "$_ln"
+        echo "$_lc $_lu $lo_rc $lo_s $lo_first $lo_h $_ln" >> "results/tests/$_ll/units.txt"
+        case "$lo_rc" in
+            0) ;;
+            1) _lx=1 ;;
+            *) [ "$_lx" != 0 ] || _lx="$lo_rc" ;;
+        esac
+    done
+    echo "$_lx $(($(date +%s) - _lt0))" > "$tmp/$_ll.rc"
 }
 # tests_run <output> <tag> [<names>]: the tests of tools/test-programs.sh, every test or
-# those named: in the root of the checks (run_tests), or in the lanes of tests_lanes at
-# once; then the lines of the lanes into results/checks.txt and results/tests/checks.txt,
-# the outputs of each test (<test>-results, <test>-test.log) into results/tests/ as one
-# after another leaves them, the rest of each lane in results/tests/<tag><k>/; the status as
-# that of tools/test-programs.sh (1: a test failed)
+# those named: in the root of the checks (run_tests), or in lanes at once that take the
+# units of the queue of tests_queue one at a time (lane_run); then, lane after lane and in
+# each the units in the order it took them, their lines into results/checks.txt and
+# results/tests/checks.txt (a line of no test asked for, such as "test programs: FAIL" of
+# a catalog that did not update, which each run writes: once), the outputs of each test
+# (<test>-results, <test>-test.log) into results/tests/ as one after another leaves them,
+# the rest of each run in results/tests/<tag><k>/<n>-<unit>/; the status as that of
+# tools/test-programs.sh (1: a test failed)
 tests_run() {
-    _o="$1"; _tag="$2"
-    if [ $# -lt 3 ] || ! tests_lanes "$3"; then
+    _o="$1"; _tag="$2"; qd="$tmp/q.$2"
+    if [ $# -lt 3 ] || ! tests_queue "$3"; then
         if [ $# -ge 3 ]; then run_tests "$_o" "$3"; else run_tests "$_o"; fi
         return
     fi
-    say "the tests in $nl lanes at once:$(awk '{ printf " lane %s %s s,", $1, $2 }' "$tmp/lane.load" | sed 's/,$//') (the seconds of run 49318325890)"
+    tlog="results/tests/${_tag}s.txt"
+    : > "$tlog"
+    lsay "the tests in $nl lanes at once, a unit at a time from a queue of $(nlines "$qd/queue") (the longest first, by the seconds of run 49318325890; lane 1 takes those that install packages of FreeBSD-ports first, the other lanes last): $(awk '{ t = ""; for (i = 5; i <= NF; i++) t = t (i > 5 ? " " : "") $i
+        printf "%s%s%s %s s%s", (NR > 1 ? ", " : ""), $2, (t == $2 ? "" : " (" t ")"), $3, ($4 == "official" ? " official" : "") }' "$qd/queue")"
     lane_pids=""
     k=1
     while [ "$k" -le "$nl" ]; do
         _l="$_tag$k"
-        rm -f "$tmp/$_l.rc"
+        rm -f "$tmp/$_l.rc" "$tmp/$_l.note"
         if [ -e "results/tests/$_l" ]; then mv "results/tests/$_l" "results/tests/$_l.before-$$"; fi
         mkdir -p "results/tests/$_l"
-        _n="$(tr '\n' ' ' < "$tmp/lane.$k" | sed 's/ $//')"
-        say "lane $k: $_n"
+        : > "results/tests/$_l/units.txt"
         if [ "$k" = 1 ]; then
-            lane_one "$_l" "$_n" &
+            lane_run "$_tag" 1 &
         else
             (
                 CR="$AZBSD_CR.$_l"
                 cr_cache=own
                 _t0="$(date +%s)"
                 if cr_up; then
-                    lane_one "$_l" "$_n"
+                    lane_run "$_tag" "$k"
                     root_end "lane $k of the tests" "$_t0"
                 else
-                    echo "checks: FAIL (no root of the checks for the lane $k of the tests: $_n)" > "results/tests/$_l/checks.txt"
-                    echo "1 0" > "$tmp/$_l.rc"
+                    # no unit taken: the lanes with a root take them all
+                    echo "checks: WARN (no root of the checks for the lane $k of the tests: the other lanes took its units)" > "$tmp/$_l.note"
+                    echo "0 0" > "$tmp/$_l.rc"
                 fi
                 cr_down > /dev/null 2>&1 || echo "the root of the checks of the lane $k: not torn down (the next job does it)"
             ) &
@@ -689,23 +767,35 @@ tests_run() {
     while [ "$k" -le "$nl" ]; do
         _l="$_tag$k"
         _x="$(cut -d ' ' -f 1 "$tmp/$_l.rc" 2> /dev/null)"
-        cat "results/tests/$_l/checks.txt" >> "$tmp/$_tag.pub" 2> /dev/null
-        cat "results/tests/$_l/tests/checks.txt" >> "$tmp/$_tag.priv" 2> /dev/null
+        cat "$tmp/$_l.note" >> "$tmp/$_tag.pub" 2> /dev/null
+        _us=""
+        while read -r _c _u _ux _uts _uf _; do
+            _d="results/tests/$_l/$_c-$_u"
+            cat "$_d/checks.txt" >> "$tmp/$_tag.pub" 2> /dev/null
+            cat "$_d/tests/checks.txt" >> "$tmp/$_tag.priv" 2> /dev/null
+            for _f in "$_d"/tests/*-results "$_d"/tests/*-test.log; do
+                [ -e "$_f" ] || continue
+                [ -e "results/tests/${_f##*/}" ] || mv "$_f" results/tests/
+            done
+            # the output of a run that stopped before its tests ended: its last line in that
+            # of nonblocking
+            case "$_ux" in 0|1) ;; *) [ -n "$tp_stop" ] || tp_stop="$_d/test-programs.out" ;; esac
+            if [ "$_uf" = - ]; then _uf="no test began"; else _uf="first test after $_uf s"; fi
+            _us="$_us${_us:+, }$_u (exit $_ux, $_uts s, $_uf)"
+        done < "results/tests/$_l/units.txt"
         case "$_x" in
             0) ;;
             1) _r=1 ;;
             ''|*[!0-9]*) _r=1; _x="none (it did not end)" ;;
             *) [ "$_r" = 1 ] || _r="$_x" ;;
         esac
-        for _f in "results/tests/$_l"/tests/*-results "results/tests/$_l"/tests/*-test.log; do
-            [ -e "$_f" ] || continue
-            [ -e "results/tests/${_f##*/}" ] || mv "$_f" results/tests/
-        done
-        say "lane $k: exit $_x, $(cut -s -d ' ' -f 2 "$tmp/$_l.rc" 2> /dev/null) s"
+        lsay "lane $k: exit $_x, $(cut -s -d ' ' -f 2 "$tmp/$_l.rc" 2> /dev/null) s; units: ${_us:-none}"
         k=$((k + 1))
     done
-    cat "$tmp/$_tag.pub" >> results/checks.txt
-    cat "$tmp/$_tag.priv" >> results/tests/checks.txt
+    for _f in pub:results/checks.txt priv:results/tests/checks.txt; do
+        awk -v names=" $3 " '{ k = $2; sub(/:$/, "", k) } ($1 == "test" && index(names, " " k " ")) || !s[$0]++' \
+            "$tmp/$_tag.${_f%%:*}" >> "${_f#*:}"
+    done
     return "$_r"
 }
 # room_watch: the room in the tmpfs of the roots every 15 s ("<time> <KB used> <KB free>"),
