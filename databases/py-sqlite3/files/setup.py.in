@@ -5,9 +5,9 @@ import platform
 import sysconfig
 from setuptools import setup, Extension
 
-# the SQLite of azbsd (azsupport/ports): its headers, its library and its directory as
-# the run path, not those of the prefix of Python
-azbsd = '%%AZBSD_PREFIX%%'
+# the SQLite of azbsd (databases/sqlite3 of azsupport/ports): its headers and its library in
+# LOCALBASE, no run path (the hints of ldconfig), not those of the prefix of Python
+azbsd = '%%LOCALBASE%%'
 inc_dirs = [sysconfig.get_path('include') + "/internal",
             azbsd + "/include"]
 lib_dirs = [azbsd + "/lib"]
@@ -47,6 +47,5 @@ setup(ext_modules = [Extension('_sqlite3', sqlite_srcs,
                                include_dirs = inc_dirs,
                                libraries = libs,
                                library_dirs = lib_dirs,
-                               runtime_library_dirs = lib_dirs,
                                define_macros = macros)]
       )

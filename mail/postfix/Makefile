@@ -6,8 +6,8 @@
 # PostgreSQL, Cyrus SASL (Dovecot SASL is always built in), SQLite, the test
 # programs and the docs (the official default has blocklistd, CDB and LMDB too).
 # The libraries of our ports, as shared ones (aZ, 10.11.2026: our ports link each
-# other's shared libraries): ICU of azbsd for EAI, with the run path /usr/local/azbsd/lib
-# (its headers alone in a directory of the work), PCRE2 of devel/pcre2, libtlsrpt
+# other's shared libraries): ICU of azbsd for EAI (devel/icu, a library port of this tree;
+# its headers alone in a directory of the work), PCRE2 of devel/pcre2, libtlsrpt
 # of mail/libtlsrpt and, in postfix-mysql, the client library of
 # databases/mariadb1011-client (mysql=10.11m of tools/make.conf.in; the official one takes icu, pcre2, libtlsrpt and
 # the MySQL 8.4 client of the ports); the OpenSSL of security/openssl of this tree. No flavors:
@@ -103,8 +103,7 @@ TLSRPT_DESC=		Enable sending RFC 8460 TLS reports
 
 BDB_USES=			bdb
 CDB_LIB_DEPENDS=		libcdb.so:databases/tinycdb
-EAI_BUILD_DEPENDS=		${AZBSD_PREFIX}/lib/libicuuc.so:azbsd/icu
-EAI_RUN_DEPENDS=		${AZBSD_PREFIX}/lib/libicuuc.so:azbsd/icu
+EAI_LIB_DEPENDS=		libicuuc.so:devel/icu
 LDAP_USES=			ldap
 MONGO_LIB_DEPENDS=		libbson2.so:devel/libbson \
 				libmongoc2.so:devel/mongo-c-driver
@@ -210,7 +209,7 @@ POSTFIX_CCARGS+=	-DUSE_SASL_AUTH
 .if ${PORT_OPTIONS:MEAI}
 # ICU of azbsd: its headers and libraries alone in a directory of the work
 POSTFIX_CCARGS+=	-DHAS_EAI -I${WRKDIR}/azbsd
-POSTFIX_AUXLIBS+=	-L${WRKDIR}/azbsd/lib -licuuc -Wl,-rpath,${AZBSD_PREFIX}/lib
+POSTFIX_AUXLIBS+=	-L${WRKDIR}/azbsd/lib -licuuc
 .else
 POSTFIX_CCARGS+=	-DNO_EAI
 .endif
@@ -383,14 +382,14 @@ post-patch:
 
 # makedefs takes EAI only when pkg-config gives it icu-uc and icu-i18n and a test of
 # uidna_openUTS46() built with them runs, else -DNO_EAI (run 43714775412:
-# smtputf8_enable = no): .pc files of their own for the headers and libraries of azbsd
-# in the work, with the run path /usr/local/azbsd/lib
+# smtputf8_enable = no): .pc files of their own for the headers and libraries of ICU of
+# azbsd in the work (the libraries by the hints of ldconfig)
 pre-configure-EAI-on:
 	@${MKDIR} ${WRKDIR}/azbsd/lib ${WRKDIR}/azbsd/pc
-	@${LN} -sfh ${AZBSD_PREFIX}/include/unicode ${WRKDIR}/azbsd/unicode
-	@${LN} -sf ${AZBSD_PREFIX}/lib/libicuuc.so ${AZBSD_PREFIX}/lib/libicui18n.so ${AZBSD_PREFIX}/lib/libicudata.so ${WRKDIR}/azbsd/lib/
-	@v=$$(${SED} -n 's/^Version: *//p' ${AZBSD_PREFIX}/lib/pkgconfig/icu-uc.pc); \
-	${PRINTF} 'Name: icu-uc\nDescription: ICU of azbsd\nVersion: %s\nCflags: -I${WRKDIR}/azbsd\nLibs: -L${WRKDIR}/azbsd/lib -Wl,-rpath,${AZBSD_PREFIX}/lib -licuuc -licudata\n' "$$v" > ${WRKDIR}/azbsd/pc/icu-uc.pc; \
+	@${LN} -sfh ${LOCALBASE}/include/unicode ${WRKDIR}/azbsd/unicode
+	@${LN} -sf ${LOCALBASE}/lib/libicuuc.so ${LOCALBASE}/lib/libicui18n.so ${LOCALBASE}/lib/libicudata.so ${WRKDIR}/azbsd/lib/
+	@v=$$(${SED} -n 's/^Version: *//p' ${LOCALBASE}/libdata/pkgconfig/icu-uc.pc); \
+	${PRINTF} 'Name: icu-uc\nDescription: ICU of azbsd\nVersion: %s\nCflags: -I${WRKDIR}/azbsd\nLibs: -L${WRKDIR}/azbsd/lib -licuuc -licudata\n' "$$v" > ${WRKDIR}/azbsd/pc/icu-uc.pc; \
 	${PRINTF} 'Name: icu-i18n\nDescription: ICU of azbsd\nVersion: %s\nRequires: icu-uc\nLibs: -licui18n\n' "$$v" > ${WRKDIR}/azbsd/pc/icu-i18n.pc
 
 # PLUGIN_LD: the maps of dynamicmaps (lib/postfix/postfix-pcre.so, postfix-mysql.so) are

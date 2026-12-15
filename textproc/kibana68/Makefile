@@ -125,7 +125,7 @@ LICENSE_PERMS_ELASTIC10=	none
 # uv.h, which nan includes: of the libuv of azbsd, which our node24 links (the
 # official kibana8 has devel/libuv for it)
 BUILD_DEPENDS=	node24-npm>0:www/npm-node24 \
-		${AZBSD_PREFIX}/include/uv.h:azbsd/libuv
+		${LOCALBASE}/include/uv.h:devel/libuv
 
 USES=		compiler:c++20-lang cpe dos2unix gmake nodejs:24,build,run python:build
 CPE_VENDOR=	elastic
@@ -155,9 +155,9 @@ RE2_VENDOR_ABSEIL=	20260817.0
 RE2_WRKSRC=	${WRKDIR}/re2
 NODE_GYP=	${LOCALBASE}/bin/node ${LOCALBASE}/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
 
-# node-gyp: the headers of node in ${LOCALBASE}/include/node, uv.h of azbsd; abseil
-# takes backtrace() of libexecinfo on FreeBSD
-CPPFLAGS+=	-I${AZBSD_PREFIX}/include
+# node-gyp: the headers of node in ${LOCALBASE}/include/node, uv.h of azbsd (devel/libuv);
+# abseil takes backtrace() of libexecinfo on FreeBSD
+CPPFLAGS+=	-I${LOCALBASE}/include
 LDFLAGS+=	-lexecinfo
 # BIND_NOW of the framework (WITH_BIND_NOW of tools/make.conf.in), as every port (13.12.2026;
 # BIND_NOW_UNSAFE until then): the waiter of abseil on FreeBSD is PthreadWaiter (no futex

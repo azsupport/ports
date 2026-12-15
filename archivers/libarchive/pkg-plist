@@ -1,0 +1,7 @@
+include/archive.h
+include/archive_entry.h
+lib/libarchive.a
+lib/libarchive.so
+lib/libarchive.so.13
+lib/libarchive.so.%%SHLIBVER%%
+libdata/pkgconfig/libarchive.pc

@@ -1,11 +1,13 @@
 # ftp/wget: the wget of azsupport/ports in the place of the official ftp/wget (aZ,
 # 10.11.2026): the official port with IPv6, IRI and the OpenSSL of security/openssl of this tree,
-# IDN (libidn2) and PSL (libpsl) the shared libraries of azbsd (those of curl, with
-# the run path /usr/local/azbsd/lib), and PCRE2 the shared library of devel/pcre2 of
+# IDN (libidn2) and PSL (libpsl) the shared libraries of azbsd (those of curl: the library
+# ports dns/libidn2 and dns/libpsl, until 14.12.2026 azbsd/<name> with the run path
+# /usr/local/azbsd/lib), and PCRE2 the shared library of devel/pcre2 of
 # this tree: our ports link each other's shared libraries (aZ, 10.11.2026), so that
-# it takes no package but azbsd and pcre2 (the official one takes libidn2 and
+# it takes no package but those of this tree (the official one takes libidn2 and
 # libunistring, libpsl, pcre2). The unistring of IRI is the one wget bundles
-# (--with-included-libunistring); iconv that of libc. Without NLS, NTLM, OPIE
+# (--with-included-libunistring); iconv that of libc (USES=iconv: -DLIBICONV_PLUG, as the
+# official ports, for the GNU iconv.h of converters/libiconv in /usr/local/include). Without NLS, NTLM, OPIE
 # (the S/KEY logins of FTP: aZ, 19.11.2026, never used), Metalink, the man page
 # (MANPAGES of the make.conf of the servers) and the info page.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
@@ -24,11 +26,9 @@ WWW=		https://www.gnu.org/s/wget/ \
 LICENSE=	GPLv3+
 LICENSE_FILE=	${WRKSRC}/COPYING
 
-BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libidn2.so:azbsd/libidn2 \
-		${AZBSD_PREFIX}/lib/libpsl.so:azbsd/libpsl
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libidn2.so:azbsd/libidn2 \
-		${AZBSD_PREFIX}/lib/libpsl.so:azbsd/libpsl
-LIB_DEPENDS=	libpcre2-8.so:devel/pcre2
+LIB_DEPENDS=	libidn2.so:dns/libidn2 \
+		libpcre2-8.so:devel/pcre2 \
+		libpsl.so:dns/libpsl
 
 USES=		charsetfix cpe iconv pkgconfig ssl tar:lz
 CPE_VENDOR=	gnu
@@ -36,14 +36,9 @@ USE_CSTD=	c99
 
 GNU_CONFIGURE=	yes
 GNU_CONFIGURE_MANPREFIX=	${PREFIX}/share
-# the pkg-config of the shared libraries of azbsd (Mk/azbsd-pkg-config.mk: their .pc
-# files and those of the base system: zlib, OpenSSL; nothing of /usr/local); libidn2 and libpsl of
-# azbsd by hand: idn2.h and libpsl.h alone in a directory of the work (pre-configure: the
-# include directory of azbsd has GNU iconv.h, which would take wget's iconv from the
-# libiconv of azbsd), -lidn2 and -lpsl from the -L of azbsd, which has no other library
-# wget links, its run path in LDFLAGS; PCRE2 of devel/pcre2 by hand too: pcre2.h
-# alone in a directory of the work (no other header of /usr/local),
-# libpcre2-8.so by its path (no -L/usr/local/lib for the others); OpenSSL of
+# libidn2 and libpsl of azbsd and PCRE2 of devel/pcre2 by hand: idn2.h, libpsl.h and pcre2.h
+# alone in directories of the work (pre-configure), the libraries by their paths (no
+# -L/usr/local/lib for the others), by the hints of ldconfig (no run path); OpenSSL of
 # security/openssl of this tree (--with-libssl-prefix)
 CONFIGURE_ARGS=	--with-ssl=openssl \
 		--with-libssl-prefix=${OPENSSLBASE} \
@@ -58,25 +53,21 @@ CONFIGURE_ARGS=	--with-ssl=openssl \
 		--disable-opie \
 		--without-metalink \
 		--without-libuuid
-CONFIGURE_ENV=	PKG_CONFIG="${AZBSD_PKG_CONFIG}" \
-		LIBIDN2_CFLAGS="-I${WRKDIR}/azbsd" \
-		LIBIDN2_LIBS="-L${AZBSD_PREFIX}/lib -lidn2" \
-		LIBPSL_CFLAGS="-I${WRKDIR}/azbsd" \
-		LIBPSL_LIBS="-L${AZBSD_PREFIX}/lib -lpsl" \
+CONFIGURE_ENV=	LIBIDN2_CFLAGS="-I${WRKDIR}/idn" \
+		LIBIDN2_LIBS="${LOCALBASE}/lib/libidn2.so" \
+		LIBPSL_CFLAGS="-I${WRKDIR}/idn" \
+		LIBPSL_LIBS="${LOCALBASE}/lib/libpsl.so" \
 		PCRE2_CFLAGS="-I${WRKDIR}/pcre2" \
 		PCRE2_LIBS="${LOCALBASE}/lib/libpcre2-8.so" \
 		ac_cv_path_POD2MAN=no
-LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
 
 PLIST_FILES=	bin/wget \
 		"@sample etc/wgetrc.sample"
 
-.include "${.CURDIR:H:H}/Mk/azbsd-pkg-config.mk"
-
 pre-configure:
-	@${MKDIR} ${WRKDIR}/pcre2 ${WRKDIR}/azbsd
+	@${MKDIR} ${WRKDIR}/pcre2 ${WRKDIR}/idn
 	@${LN} -sf ${LOCALBASE}/include/pcre2.h ${WRKDIR}/pcre2/pcre2.h
-	@${LN} -sf ${AZBSD_PREFIX}/include/idn2.h ${AZBSD_PREFIX}/include/libpsl.h ${WRKDIR}/azbsd/
+	@${LN} -sf ${LOCALBASE}/include/idn2.h ${LOCALBASE}/include/libpsl.h ${WRKDIR}/idn/
 
 post-patch:
 	${REINPLACE_CMD} -e 's,WGETRC = $$(sysconfdir)/wgetrc,&.sample,' \

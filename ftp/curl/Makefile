@@ -1,12 +1,14 @@
 # ftp/curl: the curl of azsupport/ports in the place of the official ftp/curl
-# (the design: the head of azbsd/azbsd/Makefile), the package curl of tools/build-az.sh
+# (azbsd/azbsd/Makefile.common), the package curl of tools/build-az.sh
 # of azsupport/php-src: bin/curl and lib/libcurl.so.4 (only curl_* exported),
 # the libcurl of every package (the PHP module curl, git and the others that link
 # libcurl.so: one libcurl, aZ 10.11.2026). Built by tools/curl-build.sh
 # (build_curl_program of build-deps.sh of php-src) against the shared libraries of
-# azbsd (nghttp2, libidn2, libpsl, libssh2: a port azbsd/<name> each, with the run
-# path /usr/local/azbsd/lib: our ports link each other's shared libraries, aZ
-# 10.11.2026), brotli and zstd of archivers/brotli and archivers/zstd and the OpenSSL of
+# azbsd (nghttp2, libidn2, libpsl, libssh2: the library ports www/libnghttp2, dns/libidn2,
+# dns/libpsl and security/libssh2 under the official names of their packages, in
+# /usr/local/lib: our ports link each other's shared libraries, aZ 10.11.2026; until
+# 14.12.2026 the ports azbsd/<name> with the run path /usr/local/azbsd/lib), brotli and zstd
+# of archivers/brotli and archivers/zstd and the OpenSSL of
 # security/openssl of this tree (aZ, 12.12.2026: ports of their own; USES=ssl) and zlib of
 # the base system, with the options of the official port
 # (its CONFIGURE_ARGS and default options) and SCP and SFTP, without GSSAPI (the
@@ -18,8 +20,7 @@
 # (docs/compiler-choice/decision.md of azsupport/azsupport; the program curl within the
 # spread): tools/curl-build.sh takes AZBSD_CC, gcc<N> of Mk/Uses/azgcc.mk with
 # -static-libgcc, as the CC of its configure, and the flags of GCC of tools/azbsd-build.sh
-# (libtool hands no -pie to the link of libcurl.so: bin/curl alone is PIE). The static
-# libcurl.a of azbsd/azbsd, for the PHP of the servers, keeps the compiler of that port.
+# (libtool hands no -pie to the link of libcurl.so: bin/curl alone is PIE).
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	curl
@@ -35,16 +36,16 @@ WWW=		https://curl.se/ \
 LICENSE=	MIT
 LICENSE_FILE=	${WRKSRC}/COPYING
 
-# the libraries of azbsd libcurl.so.4 links, to build and to run (by a file: no ldconfig
-# hints for /usr/local/azbsd/lib; their interfaces in its hash, tools/build.sh); brotli and
-# zstd of their ports; the patch of curl of azbsd/azbsd is in its hash as its
-# EXTRA_PATCHES
-AZBSD_CURL_LIBS=	libidn2:libidn2.so libpsl:libpsl.so libssh2:libssh2.so nghttp2:libnghttp2.so
-BUILD_DEPENDS=	${AZBSD_CURL_LIBS:@l@${AZBSD_PREFIX}/lib/${l:C/^[^:]*://}:azbsd/${l:C/:.*//}@} \
-		python3:lang/python3
+# the libraries of azbsd libcurl.so.4 links, those of the library ports (their interfaces
+# in its hash, tools/build.sh), brotli and zstd of their ports; the patch of curl of
+# azbsd/azbsd is in its hash as its EXTRA_PATCHES
+BUILD_DEPENDS=	python3:lang/python3
 LIB_DEPENDS+=	libbrotlidec.so:archivers/brotli \
+		libidn2.so:dns/libidn2 \
+		libnghttp2.so:www/libnghttp2 \
+		libpsl.so:dns/libpsl \
+		libssh2.so:security/libssh2 \
 		libzstd.so:archivers/zstd
-RUN_DEPENDS=	${AZBSD_CURL_LIBS:@l@${AZBSD_PREFIX}/lib/${l:C/^[^:]*://}:azbsd/${l:C/:.*//}@}
 
 USES=		azgcc gmake perl5 pkgconfig ssl tar:xz
 USE_PERL5=	build

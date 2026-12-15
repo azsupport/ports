@@ -33,16 +33,15 @@ EXTRA_PATCHES=	${PATCHDIR}/extra-patch-config.m4
 # include/swoole_ssl.h includes its headers, no build without it), so not that
 # of the port either: swoole has OpenSSL always, and no variant swoole-openssl
 # (aZ, 11.11.2026: it differed only by its dependency on mysqlnd-openssl).
-# The pkg-config of the modules is that of azbsd (Mk/Uses/php.mk,
-# Mk/azbsd-pkg-config.mk): it searches ${AZBSD_PREFIX}/lib/pkgconfig, where azbsd has
-# no OpenSSL and no brotli, then /usr/libdata/pkgconfig (the libssl.pc and libcrypto.pc
-# of the OpenSSL of the base system, which the ports no longer take), and nothing of
-# /usr/local: so the brotli of archivers/brotli and the OpenSSL of security/openssl
-# (USES=ssl) are given to PKG_CHECK_MODULES by its variables (BROTLIENC_CFLAGS,
-# BROTLIENC_LIBS, SSL_CFLAGS, SSL_LIBS...), as Makefile.ext of lang/php* gives OpenSSL
-# (build-jail.yml 49071878720: "Package requirements (libbrotlienc) were not met"; past
-# brotli its pkg-config would have given the libssl.pc and libcrypto.pc of the base
-# system); CARES, CURL and ZSTD (off) would need the same.
+# The brotli of archivers/brotli and the OpenSSL of security/openssl (USES=ssl) are given
+# to PKG_CHECK_MODULES by its variables (BROTLIENC_CFLAGS, BROTLIENC_LIBS, SSL_CFLAGS,
+# SSL_LIBS...), as Makefile.ext of lang/php* gives OpenSSL: until 14.12.2026 the
+# pkg-config of the modules was that of the shared tree of azbsd (Mk/azbsd-pkg-config.mk),
+# which had no OpenSSL and no brotli, then /usr/libdata/pkgconfig (the libssl.pc and
+# libcrypto.pc of the OpenSSL of the base system, which the ports no longer take), and
+# nothing of /usr/local (build-jail.yml 49071878720: "Package requirements (libbrotlienc)
+# were not met"); the pkgconf of USES=pkgconfig now finds the same .pc files in
+# /usr/local, the variables stay. CARES, CURL and ZSTD (off) would need the same.
 # Not the options ODBC, PGSQL, FIREBIRD and SSH2 of the port (aZ, 09.11.2026):
 # each needs what is not here, so it could not be switched on:
 #   ODBC: the module odbc, which this overlay does not build;

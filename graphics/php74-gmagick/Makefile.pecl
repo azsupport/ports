@@ -14,7 +14,7 @@ GH_ACCOUNT=	vitoc
 GH_PROJECT=	gmagick
 GH_TAGNAME=	2936e731e964719d84995a1e64722de5c5c0ee48
 
-# GraphicsMagick of the overlay in ${AZBSD_PREFIX} (its libraries and
+# GraphicsMagick of the overlay in ${LOCALBASE} (its libraries and
 # GraphicsMagick-config, which config.m4 runs), not LIB_DEPENDS of the port;
 # not its DEPRECATED, EXPIRATION_DATE and IGNORE_WITH_PHP (for 1.1.7RC3, PHP
 # 5.6 only; 2.0.6RC1 is for PHP 7 and 8). On by default, next to imagick (aZ,
@@ -30,11 +30,11 @@ WWW=		https://pecl.php.net/package/gmagick
 LICENSE=	PHP301
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
-AZBSD_GMAGICK_DEP=	${AZBSD_PREFIX}/lib/libGraphicsMagickWand.so:graphics/GraphicsMagick
+AZBSD_GMAGICK_DEP=	${LOCALBASE}/lib/libGraphicsMagickWand.so:graphics/GraphicsMagick
 BUILD_DEPENDS+=	${AZBSD_GMAGICK_DEP}
 RUN_DEPENDS+=	${AZBSD_GMAGICK_DEP}
 
-CONFIGURE_ARGS+=--with-gmagick=${AZBSD_PREFIX}
+CONFIGURE_ARGS+=--with-gmagick=${LOCALBASE}
 # the base clang, not GCC (Mk/Uses/azgcc.mk): its configure links -lgomp
 # when omp.h builds (omp_pause_resource_all() at shutdown), with GCC the
 # libgomp of the gcc package, a library of it at run time (with the base

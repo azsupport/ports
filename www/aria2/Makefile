@@ -5,9 +5,10 @@
 # SSH2 (aZ, 17.11.2026: the event poll is kqueue anyway; the cookies of Firefox and
 # Chromium and SFTP are not needed, and each is more code that can be vulnerable;
 # on 15.11.2026 LIBUV and SSH2 were on): libxml2 (Metalink, XML-RPC) and c-ares the
-# shared libraries of azbsd with the run path /usr/local/azbsd/lib (our ports link each
-# other's shared libraries: aZ, 10.11.2026), given to configure by their FOO_CFLAGS
-# and FOO_LIBS (no pkg-config, no other header of azbsd seen); expat, libuv, SQLite and
+# shared libraries of azbsd (their library ports, by the hints of ldconfig; until
+# 14.12.2026 with the run path /usr/local/azbsd/lib: our ports link each other's shared
+# libraries, aZ 10.11.2026), given to configure by their FOO_CFLAGS and FOO_LIBS (no
+# pkg-config, no other header of /usr/local seen); expat, libuv, SQLite and
 # libssh2 of azbsd for the options off; OpenSSL of security/openssl and the zlib of the base system (the
 # official one takes libxml2 and sqlite3 of the ports). With the fix of openSUSE for
 # IOFile::getLine() (files/patch-src_IOFile.cc; aZ, 16.11.2026).
@@ -53,8 +54,6 @@ CONFIGURE_ENV=	OPENSSL_CFLAGS=-I${OPENSSLINC} \
 		OPENSSL_LIBS="-L${OPENSSLLIB} -lcrypto -lssl" \
 		ac_cv_path_RST2HTML=no
 GNU_CONFIGURE=	yes
-# the libraries of azbsd with their run path
-LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
 INSTALL_TARGET=	install-strip
 USE_CXXSTD=	c++11
 USE_LDCONFIG=	yes
@@ -81,10 +80,9 @@ CARES_CONFIGURE_WITH=	libcares
 EXPAT_CONFIGURE_WITH=	libexpat
 LIBUV_CONFIGURE_WITH=	libuv
 LIBXML2_CONFIGURE_WITH=	libxml2
-LIBXML2_BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2
-LIBXML2_RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2
-LIBXML2_CONFIGURE_ENV=	LIBXML2_CFLAGS="-I${AZBSD_PREFIX}/include/libxml2" \
-			LIBXML2_LIBS="-L${AZBSD_PREFIX}/lib -lxml2"
+LIBXML2_LIB_DEPENDS=	libxml2.so:textproc/libxml2
+LIBXML2_CONFIGURE_ENV=	LIBXML2_CFLAGS="-I${LOCALBASE}/include/libxml2" \
+			LIBXML2_LIBS="-L${LOCALBASE}/lib -lxml2"
 NLS_CONFIGURE_OFF=	--disable-nls --without-libintl-prefix
 NLS_CONFIGURE_ON=	--with-libintl-prefix=${LOCALBASE}
 NLS_LDFLAGS=		-lintl
@@ -95,46 +93,41 @@ STATIC_CONFIGURE_ENABLE=static
 
 # c-ares, expat, libuv, SQLite and libssh2 of azbsd: their headers alone in a
 # directory of the work
-CARES_BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libcares.so:azbsd/c-ares
-CARES_RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libcares.so:azbsd/c-ares
+CARES_LIB_DEPENDS=	libcares.so:dns/c-ares
 CARES_CONFIGURE_ENV=	LIBCARES_CFLAGS="-I${WRKDIR}/azbsd" \
-			LIBCARES_LIBS="-L${AZBSD_PREFIX}/lib -lcares"
-EXPAT_BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libexpat.so:azbsd/expat
-EXPAT_RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libexpat.so:azbsd/expat
+			LIBCARES_LIBS="-L${LOCALBASE}/lib -lcares"
+EXPAT_LIB_DEPENDS=	libexpat.so:textproc/expat2
 EXPAT_CONFIGURE_ENV=	EXPAT_CFLAGS="-I${WRKDIR}/azbsd" \
-			EXPAT_LIBS="-L${AZBSD_PREFIX}/lib -lexpat"
-LIBUV_BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libuv.so:azbsd/libuv
-LIBUV_RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libuv.so:azbsd/libuv
+			EXPAT_LIBS="-L${LOCALBASE}/lib -lexpat"
+LIBUV_LIB_DEPENDS=	libuv.so:devel/libuv
 LIBUV_CONFIGURE_ENV=	LIBUV_CFLAGS="-I${WRKDIR}/azbsd" \
-			LIBUV_LIBS="-L${AZBSD_PREFIX}/lib -luv"
-SQLITE_BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libsqlite3.so:azbsd/sqlite3
-SQLITE_RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libsqlite3.so:azbsd/sqlite3
+			LIBUV_LIBS="-L${LOCALBASE}/lib -luv"
+SQLITE_LIB_DEPENDS=	libsqlite3.so:databases/sqlite3
 SQLITE_CONFIGURE_ENV=	SQLITE3_CFLAGS="-I${WRKDIR}/azbsd" \
-			SQLITE3_LIBS="-L${AZBSD_PREFIX}/lib -lsqlite3"
-SSH2_BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libssh2.so:azbsd/libssh2
-SSH2_RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libssh2.so:azbsd/libssh2
+			SQLITE3_LIBS="-L${LOCALBASE}/lib -lsqlite3"
+SSH2_LIB_DEPENDS=	libssh2.so:security/libssh2
 SSH2_CONFIGURE_ENV=	LIBSSH2_CFLAGS="-I${WRKDIR}/azbsd" \
-			LIBSSH2_LIBS="-L${AZBSD_PREFIX}/lib -lssh2"
+			LIBSSH2_LIBS="-L${LOCALBASE}/lib -lssh2"
 
 pre-configure-CARES-on:
 	@${MKDIR} ${WRKDIR}/azbsd
-	cd ${AZBSD_PREFIX}/include && ${LN} -sf ${AZBSD_PREFIX}/include/ares*.h ${WRKDIR}/azbsd/
+	cd ${LOCALBASE}/include && ${LN} -sf ${LOCALBASE}/include/ares*.h ${WRKDIR}/azbsd/
 
 pre-configure-EXPAT-on:
 	@${MKDIR} ${WRKDIR}/azbsd
-	cd ${AZBSD_PREFIX}/include && ${LN} -sf ${AZBSD_PREFIX}/include/expat*.h ${WRKDIR}/azbsd/
+	cd ${LOCALBASE}/include && ${LN} -sf ${LOCALBASE}/include/expat*.h ${WRKDIR}/azbsd/
 
 pre-configure-LIBUV-on:
 	@${MKDIR} ${WRKDIR}/azbsd
-	cd ${AZBSD_PREFIX}/include && ${LN} -sf ${AZBSD_PREFIX}/include/uv.h ${AZBSD_PREFIX}/include/uv ${WRKDIR}/azbsd/
+	cd ${LOCALBASE}/include && ${LN} -sf ${LOCALBASE}/include/uv.h ${LOCALBASE}/include/uv ${WRKDIR}/azbsd/
 
 pre-configure-SQLITE-on:
 	@${MKDIR} ${WRKDIR}/azbsd
-	cd ${AZBSD_PREFIX}/include && ${LN} -sf ${AZBSD_PREFIX}/include/sqlite3.h ${AZBSD_PREFIX}/include/sqlite3ext.h ${WRKDIR}/azbsd/
+	cd ${LOCALBASE}/include && ${LN} -sf ${LOCALBASE}/include/sqlite3.h ${LOCALBASE}/include/sqlite3ext.h ${WRKDIR}/azbsd/
 
 pre-configure-SSH2-on:
 	@${MKDIR} ${WRKDIR}/azbsd
-	cd ${AZBSD_PREFIX}/include && ${LN} -sf ${AZBSD_PREFIX}/include/libssh2*.h ${WRKDIR}/azbsd/
+	cd ${LOCALBASE}/include && ${LN} -sf ${LOCALBASE}/include/libssh2*.h ${WRKDIR}/azbsd/
 
 post-install:
 	${MKDIR} ${STAGEDIR}${PREFIX}/etc/bash_completion.d/

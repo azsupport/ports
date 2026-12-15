@@ -1,11 +1,11 @@
 # shells/bash of azsupport/ports: the official port (Mk/azbsd-official.mk) without
 # NLS (translations: gettext), on the GNU readline of azbsd (aZ 20.11.2026 19:59: «зачем ты
 # встраивал readline если у нас есть эта библиотка в az?»; 12.12.2026 23:54: «делаем»):
-# libreadline.so and libhistory.so 8.3.6 of the port azbsd/readline, with the run path
-# /usr/local/azbsd/lib (--with-installed-readline: bash 5.3 takes readline 8.3), not
-# the copy of readline in bash, which the official port builds into it (statically) unless
-# its option PORTS_READLINE, which takes the package of devel/readline (on here, with the
-# readline of azbsd in its place, below). The fix of the prompt of
+# libreadline.so and libhistory.so 8.3.6 of devel/readline, the library port of this tree
+# (--with-installed-readline: bash 5.3 takes readline 8.3; until 14.12.2026 the port
+# azbsd/readline with the run path /usr/local/azbsd/lib), not the copy of readline in bash,
+# which the official port builds into it (statically) unless its option PORTS_READLINE,
+# which takes devel/readline (on here, as the official port has it). The fix of the prompt of
 # readline in a single-byte locale (C) after a line that wrapped (Gentoo), which bash
 # carried on its copy, is in that readline (azbsd/azbsd/files/deps/readline-8.3.6.patch,
 # the same hunk), so not here any more. With three fixes the official port lacks
@@ -34,25 +34,11 @@ AZBSD_USES=		azgcc
 EXTRA_PATCHES=	${.CURDIR}/files/patch-jobs.c-bgp_delete \
 		${.CURDIR}/files/patch-execute_cmd.c-comsub-env \
 		${.CURDIR}/files/patch-general.h-unsigned-char
-# the readline of azbsd: its headers and libraries alone in ${WRKDIR}/rl (the include
-# directory of azbsd has others, GNU iconv.h among them), its run path; to build and
-# to run by a file (no ldconfig hints for /usr/local/azbsd/lib)
-BUILD_DEPENDS+=	${AZBSD_PREFIX}/lib/libreadline.so:azbsd/readline
-RUN_DEPENDS+=	${AZBSD_PREFIX}/lib/libreadline.so:azbsd/readline
-# the option PORTS_READLINE on, whose helper gives --with-installed-readline, here with the
-# directory of the readline of azbsd, and without its dependencies on devel/readline
-# (BUILD_DEPENDS, USES=readline): variables of the command line, which the official Makefile
-# does not replace (an option off or excluded gets --without-installed-readline from the
-# helpers of bsd.options.mk, after any of ours, and configure takes the last one)
+# the option PORTS_READLINE on, as the official port has it: devel/readline, the readline of
+# azbsd (its interface in its hash, tools/build.sh), by USES=readline (LIB_DEPENDS, -I and -L
+# of /usr/local; the GNU iconv.h of converters/libiconv there is that of LIBICONV_PLUG,
+# USES=iconv of the official port), by the hints of ldconfig
 shells_bash_SET+=	PORTS_READLINE
-.MAKEFLAGS:	PORTS_READLINE_BUILD_DEPENDS= PORTS_READLINE_USES= PORTS_READLINE_CONFIGURE_WITH=installed-readline=$${WRKDIR}/rl
-LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
-
-pre-configure:
-	@${MKDIR} ${WRKDIR}/rl/include ${WRKDIR}/rl/lib
-	@${LN} -sf ${AZBSD_PREFIX}/include/readline ${WRKDIR}/rl/include/readline
-	@${LN} -sf ${AZBSD_PREFIX}/lib/libreadline.so ${AZBSD_PREFIX}/lib/libhistory.so \
-		${WRKDIR}/rl/lib/
 
 post-configure:
 	@${REINPLACE_CMD} -E -e '/^SHOBJ_LDFLAGS[[:space:]]*=/s/[[:space:]]-pie([[:space:]]|$$)/\1/' \

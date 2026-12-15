@@ -2,8 +2,9 @@
 # (aZ, 10.11.2026): the official port (its patches, the extra patch of the option
 # FLAGS: the flags of the files, --fileflags; ssh; zlib of the base system; the popt
 # it bundles; its rc.d script, pkg-plist, pkg-descr, pkg-message) with xxhash the shared
-# library of azbsd, with the run path /usr/local/azbsd/lib (our ports link each
-# other's shared libraries: aZ, 10.11.2026), zstd and lz4 of archivers/zstd and
+# library of azbsd (devel/xxhash, a library port of this tree; until 14.12.2026 with the run
+# path /usr/local/azbsd/lib: our ports link each other's shared libraries, aZ
+# 10.11.2026), zstd and lz4 of archivers/zstd and
 # archivers/liblz4 of this tree (aZ, 12.12.2026 20:04 and 23:10: ports of their own) and the
 # OpenSSL of security/openssl of this tree
 # (MD4, MD5; USES=ssl, DEFAULT_VERSIONS ssl=openssl: aZ, 12.12.2026 18:32). Without ICONV (--iconv: GNU libiconv)
@@ -40,10 +41,9 @@ WWW=		https://rsync.samba.org/ \
 LICENSE=	GPLv3+
 LICENSE_FILE=	${WRKSRC}/COPYING
 
-BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libxxhash.so:azbsd/xxhash
 LIB_DEPENDS+=	liblz4.so:archivers/liblz4 \
+		libxxhash.so:devel/xxhash \
 		libzstd.so:archivers/zstd
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libxxhash.so:azbsd/xxhash
 
 USES=		autoreconf:build cpe python shebangfix ssl
 CPE_VENDOR=	samba
@@ -70,11 +70,12 @@ CONFIGURE_ARGS=		--disable-debug \
 			ac_cv_search_libiconv_open=no
 INSTALL_TARGET=	install-strip
 
-# the shared tree of azbsd, with its run path (iconv is off, so its GNU iconv.h does
-# not matter), then the OpenSSL of security/openssl and the zstd of archivers/zstd
-# (${OPENSSLINC} and ${OPENSSLLIB} are ${LOCALBASE}/include and ${LOCALBASE}/lib)
-CPPFLAGS+=	-I${AZBSD_PREFIX}/include -I${OPENSSLINC} -I${LOCALBASE}/include
-LDFLAGS+=	-L${AZBSD_PREFIX}/lib -Wl,-rpath,${AZBSD_PREFIX}/lib -L${OPENSSLLIB} -L${LOCALBASE}/lib
+# /usr/local: xxhash of azbsd (iconv is off, so the GNU iconv.h of converters/libiconv does
+# not matter), the OpenSSL of security/openssl and the zstd of archivers/zstd
+# (${OPENSSLINC} and ${OPENSSLLIB} are ${LOCALBASE}/include and ${LOCALBASE}/lib), by the
+# hints of ldconfig
+CPPFLAGS+=	-I${OPENSSLINC} -I${LOCALBASE}/include
+LDFLAGS+=	-L${OPENSSLLIB} -L${LOCALBASE}/lib
 
 SUB_LIST=	NAME=rsyncd
 EXTRA_PATCHES=	${FILESDIR}/extra-patch-file-flags.diff

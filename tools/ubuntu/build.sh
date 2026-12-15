@@ -424,8 +424,9 @@ b_ffmpeg() {
     for f in COPYING.GPLv2 COPYING.LGPLv2.1 LICENSE.md; do cp "$1/$f" "$stage$F/share/licenses/ffmpeg/$f" || return 1; done
 }
 # ImageMagick 7: our patches, configure with the lines configure and configure7 of
-# imagemagick.conf (static, the coders built in) as tools/imagemagick-build.sh
-# (b_im7_static), the C++ runtime of libheif and libde265 at the end of the link;
+# imagemagick.conf (static, the coders built in) as the static build of
+# tools/imagemagick-build.sh did until 14.12.2026 (b_im7_static, for the frozen static tree of
+# azbsd/azbsd), the C++ runtime of libheif and libde265 at the end of the link;
 # installed into a stage of its own, and from there into the stage of the archive: the
 # programs (PIE, RELRO, BIND_NOW; magick and the names linked to it, not conjure and the
 # config scripts), etc/ImageMagick-7 with our policy, share/ImageMagick-7,

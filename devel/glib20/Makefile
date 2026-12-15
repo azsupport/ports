@@ -6,8 +6,10 @@
 # gobject-introspection to build it), translations (NLS), the documents and the
 # manual pages (USES=meson gives --auto-features=enabled: each feature of GLib named
 # below; libelf on, of the base system). libffi, libintl and libiconv (GNU, as the official one takes it:
-# USES=iconv:wchar_t) of azbsd, with the run path /usr/local/azbsd/lib, as the GLib of
-# tools/mc-build.sh had them; PCRE2 of devel/pcre2, zlib and libelf of the base
+# USES=iconv:wchar_t) of azbsd, devel/libffi, devel/gettext-runtime and converters/libiconv
+# of this tree under the official names of their packages (until 14.12.2026 in
+# /usr/local/azbsd with its run path), as the GLib of tools/mc-build.sh had them; PCRE2
+# of devel/pcre2, zlib and libelf of the base
 # system; the file monitor of GIO the inotify of the base system (FreeBSD 15).
 # Python only to build: the scripts of GLib (glib-mkenums, gdbus-codegen ...) need
 # it to run, the libraries do not.
@@ -47,16 +49,12 @@ WWW=		https://www.gtk.org/ \
 
 LICENSE=	LGPL20
 
-# the libraries of azbsd, to build and to run (no ldconfig hints for /usr/local/azbsd/lib:
-# by a file)
-BUILD_DEPENDS=	${PYTHON_PKGNAMEPREFIX}packaging>0:devel/py-packaging@${PY_FLAVOR} \
-		${AZBSD_PREFIX}/lib/libffi.so:azbsd/libffi \
-		${AZBSD_PREFIX}/lib/libiconv.so:azbsd/libiconv \
-		${AZBSD_PREFIX}/lib/libintl.so:azbsd/gettext
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libffi.so:azbsd/libffi \
-		${AZBSD_PREFIX}/lib/libiconv.so:azbsd/libiconv \
-		${AZBSD_PREFIX}/lib/libintl.so:azbsd/gettext
-LIB_DEPENDS=	libpcre2-8.so:devel/pcre2
+# the libraries of azbsd, to build and to run
+BUILD_DEPENDS=	${PYTHON_PKGNAMEPREFIX}packaging>0:devel/py-packaging@${PY_FLAVOR}
+LIB_DEPENDS=	libffi.so:devel/libffi \
+		libiconv.so:converters/libiconv \
+		libintl.so:devel/gettext-runtime \
+		libpcre2-8.so:devel/pcre2
 
 USES=		azgcc compiler:c11 cpe meson perl5 pkgconfig python:build tar:xz trigger
 USE_LDCONFIG=	yes
@@ -83,14 +81,14 @@ CPE_VENDOR=	gnome
 
 CONFLICTS_INSTALL=	p5-Giovanni
 
-# libffi, libintl and libiconv of azbsd: its include directory and its libraries (as
-# for the GLib of tools/mc-build.sh: GNU iconv.h and libintl.h are those GLib is to
-# take there), its .pc files; PCRE2 of devel/pcre2 by pcre2.h, libpcre2-8.so and a
-# .pc of its own alone in a directory of the work (pre-configure): nothing else of
-# /usr/local is seen
-CONFIGURE_ENV=	PKG_CONFIG_LIBDIR=${WRKDIR}/pcre2/pc:${AZBSD_PREFIX}/lib/pkgconfig:/usr/libdata/pkgconfig
-CPPFLAGS+=	-I${WRKDIR}/pcre2 -I${AZBSD_PREFIX}/include
-LDFLAGS+=	-L${WRKDIR}/pcre2 -L${AZBSD_PREFIX}/lib -Wl,-rpath,${AZBSD_PREFIX}/lib
+# libffi, libintl and libiconv of azbsd: the include directory and the libraries of
+# ${LOCALBASE}, as the official port (USES=localbase; as for the GLib of tools/mc-build.sh:
+# GNU iconv.h and libintl.h are those GLib is to take there), their .pc files; PCRE2 of
+# devel/pcre2 by pcre2.h, libpcre2-8.so and a .pc of its own alone in a directory of the
+# work (pre-configure), first (since 11.11.2026, when nothing else of /usr/local was seen)
+CONFIGURE_ENV=	PKG_CONFIG_LIBDIR=${WRKDIR}/pcre2/pc:${LOCALBASE}/libdata/pkgconfig:/usr/libdata/pkgconfig
+CPPFLAGS+=	-I${WRKDIR}/pcre2 -I${LOCALBASE}/include
+LDFLAGS+=	-L${WRKDIR}/pcre2 -L${LOCALBASE}/lib
 
 _LIBVERSION=	0.${DISTVERSION:R:E}00.${DISTVERSION:E}
 PLIST_SUB=	LIBVERSION=${_LIBVERSION}

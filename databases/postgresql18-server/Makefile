@@ -20,12 +20,13 @@
 # off as everywhere (tools/make.conf.in), OPTIMIZED_CFLAGS on (-O3 -funroll-loops, as
 # the make.conf of his servers), the time zones of the base system (TZDATA off), the
 # man pages of the client off (MANPAGES, as everywhere: no docbook to build them).
-# The libraries of azbsd (ICU, libxml2, libxslt) with the run path
-# /usr/local/azbsd/lib, and lz4 and zstd of archivers/liblz4 and archivers/zstd of this
-# tree (aZ, 12.12.2026 20:04 and 23:10: ports of their own), alone in a directory of the work
-# with .pc files of their own (as
-# mail/postfix: no other header or library of /usr/local/azbsd); the readline of azbsd
-# for psql (azbsd/readline; aZ 20.11.2026 19:58 «переводи», 12.12.2026 23:54 «делаем»: GNU
+# The libraries of azbsd (ICU, libxml2, libxslt: devel/icu, textproc/libxml2 and
+# textproc/libxslt of this tree under the official names of their packages, aZ 14.12.2026;
+# until then the shared tree /usr/local/azbsd with its run path), and lz4 and zstd of
+# archivers/liblz4 and archivers/zstd of this tree (aZ, 12.12.2026 20:04 and 23:10: ports of
+# their own), alone in a directory of the work with .pc files of their own (as
+# mail/postfix: no other header or library of /usr/local of them); the readline of azbsd
+# for psql (devel/readline; aZ 20.11.2026 19:58 «переводи», 12.12.2026 23:54 «делаем»: GNU
 # readline in the place of the libedit of the base system, as the PHP and the Python of this
 # tree have it); the OpenSSL of security/openssl of this tree (USES=ssl, DEFAULT_VERSIONS
 # ssl=openssl: aZ, 12.12.2026 18:32), by the -I and -L of ${LOCALBASE}.
@@ -76,8 +77,8 @@ PG_GROUP?=	postgres
 PG_UID?=	770
 
 # the libraries of azbsd (and lz4 and zstd of archivers/) of the component (AZBSD_PG_LIBS: icu
-# lz4 zstd xml2 xslt readline), alone in ${WRKDIR}/azbsd (pre-configure), with the run path of azbsd
-LDFLAGS+=	-L${WRKDIR}/azbsd/lib -Wl,-rpath,${AZBSD_PREFIX}/lib -L${LOCALBASE}/lib
+# lz4 zstd xml2 xslt readline), alone in ${WRKDIR}/azbsd (pre-configure), no run path
+LDFLAGS+=	-L${WRKDIR}/azbsd/lib -L${LOCALBASE}/lib
 INCLUDES+=	-I${WRKDIR}/azbsd/include -I${WRKDIR}/azbsd/include/libxml2 -I${LOCALBASE}/include
 CONFIGURE_ARGS+=--with-libraries=${PREFIX}/lib \
 		--with-includes=${PREFIX}/include \
@@ -152,16 +153,14 @@ LLVM_CONFIGURE_ENV=	LLVM_CONFIG=${LLVM_CONFIG} \
 LLVM_USES=		llvm:lib
 
 CONFIGURE_ARGS+=	--with-icu
-BUILD_DEPENDS+=		${AZBSD_PREFIX}/lib/libicuuc.so:azbsd/icu
-RUN_DEPENDS+=		${AZBSD_PREFIX}/lib/libicuuc.so:azbsd/icu
+LIB_DEPENDS+=		libicuuc.so:devel/icu
 USES+=			pkgconfig
 
 XML_CONFIGURE_WITH=	libxml
 # libxml2 of azbsd, its flags given (they go before pkg-config and xml2-config)
 XML_CONFIGURE_ENV=	XML2_CFLAGS=-I${WRKDIR}/azbsd/include/libxml2 \
-			XML2_LIBS="-L${WRKDIR}/azbsd/lib -Wl,-rpath,${AZBSD_PREFIX}/lib -lxml2"
-XML_BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2
-XML_RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2
+			XML2_LIBS="-L${WRKDIR}/azbsd/lib -lxml2"
+XML_LIB_DEPENDS=	libxml2.so:textproc/libxml2
 .else
 CONFIGURE_ARGS+=	--without-icu
 .endif
@@ -237,17 +236,17 @@ INSTALL_DIRS+=		src/backend/jit/llvm
 .endif
 
 # the libraries of azbsd: their headers and shared libraries alone in ${WRKDIR}/azbsd, a .pc
-# of each with the version of that of azbsd, the run path of azbsd; nothing else of
-# /usr/local/azbsd is seen (as mail/postfix)
+# of each with the version of that of its package (libdata/pkgconfig), no run path; nothing
+# else of them in /usr/local is seen (as mail/postfix)
 pre-configure:
 	@${MKDIR} ${WRKDIR}/azbsd/include ${WRKDIR}/azbsd/lib ${WRKDIR}/azbsd/pc
 	@for l in ${AZBSD_PG_LIBS:O:u}; do \
-	    src=${AZBSD_PREFIX}; pcd=${AZBSD_PREFIX}/lib/pkgconfig; \
+	    src=${LOCALBASE}; pcd=${LOCALBASE}/libdata/pkgconfig; \
 	    case $$l in \
 	    icu) pc="icu-uc:-licuuc,-licudata icu-i18n:-licui18n"; \
 		libs="libicuuc libicui18n libicudata"; incs="unicode" ;; \
-	    lz4) pc="liblz4:-llz4"; libs="liblz4"; incs="lz4.h lz4hc.h lz4frame.h"; src=${LOCALBASE}; pcd=${LOCALBASE}/libdata/pkgconfig ;; \
-	    zstd) pc="libzstd:-lzstd"; libs="libzstd"; incs="zstd.h zdict.h zstd_errors.h"; src=${LOCALBASE}; pcd=${LOCALBASE}/libdata/pkgconfig ;; \
+	    lz4) pc="liblz4:-llz4"; libs="liblz4"; incs="lz4.h lz4hc.h lz4frame.h" ;; \
+	    zstd) pc="libzstd:-lzstd"; libs="libzstd"; incs="zstd.h zdict.h zstd_errors.h" ;; \
 	    xml2) pc="libxml-2.0:-lxml2"; libs="libxml2"; incs="libxml2" ;; \
 	    xslt) pc=""; libs="libxslt libexslt"; incs="libxslt libexslt" ;; \
 	    readline) pc=""; libs="libreadline libhistory"; incs="readline" ;; \
@@ -260,7 +259,7 @@ pre-configure:
 		[ -n "$$v" ] || { ${ECHO_MSG} "no $$pcd/$$n.pc"; exit 1; }; \
 		r=""; [ $$n = icu-i18n ] && r="Requires: icu-uc"; \
 		c="-I${WRKDIR}/azbsd/include"; [ $$n = libxml-2.0 ] && c="$$c -I${WRKDIR}/azbsd/include/libxml2"; \
-		${PRINTF} 'Name: %s\nDescription: %s of azbsd\nVersion: %s\n%s\nCflags: %s\nLibs: -L${WRKDIR}/azbsd/lib -Wl,-rpath,${AZBSD_PREFIX}/lib %s\n' \
+		${PRINTF} 'Name: %s\nDescription: %s of azbsd\nVersion: %s\n%s\nCflags: %s\nLibs: -L${WRKDIR}/azbsd/lib %s\n' \
 		    "$$n" "$$n" "$$v" "$$r" "$$c" "$$L" > ${WRKDIR}/azbsd/pc/$$n.pc; \
 	    done; \
 	done

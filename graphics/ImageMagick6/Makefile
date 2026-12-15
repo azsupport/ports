@@ -1,5 +1,5 @@
 # graphics/ImageMagick6: the programs of the ImageMagick 6 of azsupport/ports in the
-# place of the official graphics/ImageMagick6 (the design: the head of azbsd/azbsd/Makefile):
+# place of the official graphics/ImageMagick6 (azbsd/azbsd/Makefile.common):
 # bin/convert, identify, mogrify, composite and the others by their usual names (aZ,
 # 14.11.2026: without the 6 at the end, which only graphics/ImageMagick67 gives them,
 # next to ImageMagick 7), with only what the video sites need. Its libraries,
@@ -10,8 +10,9 @@
 # 14.11.2026: the libraries in packages of their own). tools/imagemagick-build.sh
 # makes the official port of the pinned commit with the release of the take line of
 # imagemagick.conf (a distfile of this port), applies files/imagemagick6-*.patch,
-# builds it against the shared tree of azbsd (run path /usr/local/azbsd/lib: our ports link
-# each other's shared libraries, aZ 10.11.2026) and keeps the programs
+# builds it against the shared libraries of azbsd in /usr/local/lib (their library ports,
+# by the hints of ldconfig: our ports link each other's shared libraries, aZ 10.11.2026)
+# and keeps the programs
 # (AZBSD_IM_PART=bin). It conflicts with ImageMagick7 and ImageMagick67 (their files).
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
@@ -38,17 +39,16 @@ LICENSE_PERMS=	dist-mirror dist-sell pkg-mirror pkg-sell auto-accept
 
 # its libraries: built with the programs, the package has only the programs, which
 # run with those of libimagemagick6 (also when the build checks them); the libraries of
-# azbsd its shared libraries and its programs link (their NEEDED), to build and to run
-# (by a file: no ldconfig hints for /usr/local/azbsd/lib), and fontconfig
-# (x11-fonts/fontconfig)
-AZBSD_IM_LIBS=	freetype2:libfreetype.so lcms2:liblcms2.so libheif:libheif.so \
-		mozjpeg:libjpeg.so png:libpng16.so webp:libwebp.so
-BUILD_DEPENDS=	${AZBSD_IM_LIBS:@l@${AZBSD_PREFIX}/lib/${l:C/^[^:]*://}:azbsd/${l:C/:.*//}@} \
-		${LOCALBASE}/lib/libfontconfig.so:x11-fonts/fontconfig \
-		${AZBSD_PREFIX}/lib/libMagickWand-6.so:graphics/libimagemagick6
-RUN_DEPENDS=	${AZBSD_IM_LIBS:@l@${AZBSD_PREFIX}/lib/${l:C/^[^:]*://}:azbsd/${l:C/:.*//}@} \
-		${LOCALBASE}/lib/libfontconfig.so:x11-fonts/fontconfig \
-		${AZBSD_PREFIX}/lib/libMagickWand-6.so:graphics/libimagemagick6
+# azbsd its shared libraries and its programs link (their NEEDED), those of the library
+# ports (their interfaces in its hash, tools/build.sh), fontconfig among them
+LIB_DEPENDS=	libfontconfig.so:x11-fonts/fontconfig \
+		libfreetype.so:print/freetype2 \
+		libheif.so:graphics/libheif \
+		libjpeg.so:graphics/mozjpeg \
+		liblcms2.so:graphics/lcms2 \
+		libpng16.so:graphics/png \
+		libwebp.so:graphics/webp \
+		libMagickWand-6.so:graphics/libimagemagick6
 
 USES=		gmake perl5 pkgconfig
 USE_PERL5=	build

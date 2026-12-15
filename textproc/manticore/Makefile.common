@@ -30,8 +30,9 @@
 # - Galera (replication: CREATE CLUSTER; aZ, 16.11.2026): the module
 #   share/manticore/modules/libgalera_manticore.so of the galera and wsrep-API of
 #   Manticore (it needs OpenSSL: that of the base system), Boost 1.89+ fixed;
-# - the libraries of azbsd wherever azbsd has them (aZ, 16.11.2026): ICU linked (with the run
-#   path /usr/local/azbsd/lib), xxHash 0.8.4 (its header, inline), and loaded when used
+# - the libraries of azbsd wherever azbsd has them (aZ, 16.11.2026; their library ports, by
+#   the hints of ldconfig; until 14.12.2026 in /usr/local/azbsd/lib, with that run path): ICU
+#   linked, xxHash 0.8.4 (its header, inline), and loaded when used
 #   (dlopen, as upstream builds it): zstd, expat (xmlpipe2 of indexer); libcurl (Buddy)
 #   that of our ftp/curl, the libcurl of every package (azbsd has it static only, for PHP);
 #   the client of MariaDB (MySQL sources of indexer) of databases/mariadb1011-client,
@@ -88,15 +89,13 @@ LICENSE=	GPLv3+
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
 BUILD_DEPENDS=	bison:devel/bison \
-		${AZBSD_PREFIX}/lib/libexpat.so:azbsd/expat \
-		${AZBSD_PREFIX}/lib/libicuuc.so:azbsd/icu \
-		${AZBSD_PREFIX}/lib/libxxhash.so:azbsd/xxhash
+		${LOCALBASE}/lib/libxxhash.so:devel/xxhash
 LIB_DEPENDS=	libboost_context.so:devel/boost-libs \
 		libboost_filesystem.so:devel/boost-libs \
 		libcurl.so:ftp/curl \
+		libexpat.so:textproc/expat2 \
+		libicuuc.so:devel/icu \
 		libzstd.so:archivers/zstd
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libexpat.so:azbsd/expat \
-		${AZBSD_PREFIX}/lib/libicuuc.so:azbsd/icu
 
 USES=		cmake compiler:c++17-lang mysql ssl
 USE_GITHUB=	yes
@@ -154,8 +153,6 @@ CONFIGURE_ENV=	CMAKE_POLICY_VERSION_MINIMUM=3.5 CFLAGS="${CFLAGS}" CXXFLAGS="${C
 CONFIGURE_ENV+=	${MC_COLUMNAR_ENV}
 CMAKE_ARGS+=	${MC_COLUMNAR_ARGS}
 MAKE_ENV=	CMAKE_POLICY_VERSION_MINIMUM=3.5
-# ICU of azbsd (and the libraries of azbsd loaded at run time) by the run path of azbsd
-LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
 # PIE (aZ, 13.12.2026; none from 26.11.2026 until then: the static archives of Boost of the
 # official devel/boost-libs, boost::system and boost::context, were not PIC, "ld: error:
 # relocation R_X86_64_32 cannot be used against symbol boost::system::detail…", build-jail.yml
@@ -207,18 +204,18 @@ post-patch:
 # Boost: its headers and its two shared libraries alone in ${WRKDIR}/deps (the include
 # directory of devel/boost-libs is /usr/local/include, with what else is installed there;
 # FindBoost takes what it finds there by its path);
-# the libraries of azbsd alone in ${WRKDIR}/azbsd (nothing else of
-# /usr/local/azbsd is seen), with the libcurl of ftp/curl
+# the libraries of azbsd alone in ${WRKDIR}/azbsd (nothing else of /usr/local is seen),
+# with the libcurl of ftp/curl
 pre-configure:
 	@${MKDIR} ${WRKDIR}/deps/include ${WRKDIR}/deps/lib ${WRKDIR}/azbsd/include ${WRKDIR}/azbsd/lib
 	@${LN} -sf ${LOCALBASE}/include/boost ${WRKDIR}/deps/include/boost
 	@${LN} -sf ${LOCALBASE}/lib/libboost_context.so ${LOCALBASE}/lib/libboost_filesystem.so \
 		${WRKDIR}/deps/lib/
 .for i in unicode expat.h expat_external.h expat_config.h xxhash.h xxh3.h
-	@if [ -e ${AZBSD_PREFIX}/include/${i} ]; then ${LN} -sf ${AZBSD_PREFIX}/include/${i} ${WRKDIR}/azbsd/include/${i}; fi
+	@if [ -e ${LOCALBASE}/include/${i} ]; then ${LN} -sf ${LOCALBASE}/include/${i} ${WRKDIR}/azbsd/include/${i}; fi
 .endfor
 .for l in libicuuc libicudata libicui18n libexpat
-	@${LN} -sf ${AZBSD_PREFIX}/lib/${l}.so ${WRKDIR}/azbsd/lib/${l}.so
+	@${LN} -sf ${LOCALBASE}/lib/${l}.so ${WRKDIR}/azbsd/lib/${l}.so
 .endfor
 # zstd of archivers/zstd of this tree (aZ, 12.12.2026 20:04: a port of its own), loaded by its
 # SONAME (dlopen), found by the hints of ldconfig

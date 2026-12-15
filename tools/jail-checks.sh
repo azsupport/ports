@@ -390,9 +390,19 @@ merge_lines() {
         }' "$plan" "$2"
 }
 # nonblocking <exit status of the tests>: as build-jail.yml: the FAIL of tests of
-# tests_nonblocking alone does not keep the publish (it stays FAIL in the checks)
+# tests_nonblocking alone does not keep the publish (it stays FAIL in the checks). Another
+# status than 0 and 1 is tools/test-programs.sh stopped before its tests ended (2: a shell
+# error, such as a parameter not set under set -u), with no line of a test to say so: a FAIL
+# of its own (run 49412664320 of libs-official-261214 ran no test of the programs and said
+# nothing of it)
 nonblocking() {
-    [ "$1" = 1 ] || return 0
+    [ "$1" != 0 ] || return 0
+    if [ "$1" != 1 ]; then
+        _to="$(ls results/tests/test-programs.out results/tests/*/test-programs.out 2> /dev/null | head -n 1)"
+        echo "tests: FAIL (tools/test-programs.sh stopped, exit $1${_to:+: $(tail -n 1 "$_to" 2> /dev/null | cut -c1-120)})" >> results/checks.txt
+        rc=1
+        return 0
+    fi
     _tf="$(awk '/^test [^ ]+: FAIL/ { sub(/^test /, ""); sub(/: FAIL.*/, ""); print }' results/checks.txt | sort -u | tr '\n' ' ')"
     _tb=""
     for _tn in $_tf; do

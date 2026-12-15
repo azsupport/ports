@@ -10,9 +10,11 @@
 # - without JAWT on FreeBSD (-DNO_JAWT in native/Makefile, as JNA builds for
 #   Android and macOS: Native.getWindowHandle0 gives 0), without the include
 #   directories of X11 there: nothing of X11;
-# - the libffi of azbsd, shared (DYNAMIC_LIBFFI: the property dynlink.native of
-#   build.xml), with the pkg-config of azbsd and its directory as the run path, not
-#   the static copy JNA bundles (so no texinfo, autoreconf and libtool);
+# - the libffi of azbsd (devel/libffi of this tree under the official name of its
+#   package; until 14.12.2026 in /usr/local/azbsd), shared (DYNAMIC_LIBFFI: the property
+#   dynlink.native of build.xml), with its pkg-config and its directory as the run path
+#   (FFI_RPATH of files/patch-native_Makefile-freebsd), not the static copy JNA bundles
+#   (so no texinfo, autoreconf and libtool);
 # - built with our java/openjdk21 (JAVA_VERSION 21; aZ, 12.11.2026: the one JDK
 #   of this tree) and the Ant of our devel/apache-ant, which runs on it: one JDK
 #   in the build; JNA compiles for Java 8 (javac.release 8 of its common.xml,
@@ -28,7 +30,7 @@
 #   jna-platform.jar (the official port installs build/freebsd-x86-64.jar, the jar
 #   of the native library, under this name) and lib/jna/libjnidispatch.so are the
 #   one built here, which links the libffi of azbsd by its run path and nothing of
-#   X11; the package needs azbsd only.
+#   X11; the package needs devel/libffi only.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	jna
@@ -64,10 +66,8 @@ IGNORE=		has no patches of the official port (${AZBSD_OFFICIAL_PORT}/files)
 .endif
 EXTRA_PATCHES=	${_AZ_OFFICIAL_PATCHES:S|^|${AZBSD_OFFICIAL_PORT}/files/|}
 
-# the libffi of azbsd, to build and to run (by a file: no ldconfig hints for
-# /usr/local/azbsd/lib)
-BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libffi.so:azbsd/libffi
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libffi.so:azbsd/libffi
+# the libffi of azbsd, to build and to run
+LIB_DEPENDS=	libffi.so:devel/libffi
 
 USES=		gmake java:ant pkgconfig
 USE_GITHUB=	yes
@@ -79,7 +79,7 @@ MAKE_ARGS=	-DCC="${CC}" \
 		-Dcflags_extra.native="${CFLAGS}"
 MAKE_ENV=	ANT_OPTS="-Drelease -DARCH=${ANT_ARCH}" \
 		JAVACMD=${JAVA} \
-		PKG_CONFIG_LIBDIR=${AZBSD_PREFIX}/lib/pkgconfig:/usr/libdata/pkgconfig
+		PKG_CONFIG_LIBDIR=${LOCALBASE}/libdata/pkgconfig:/usr/libdata/pkgconfig
 ALL_TARGET=	native jar
 TEST_TARGET=	test
 
@@ -122,8 +122,8 @@ do-install-DOCS-on:
 post-install:
 	@v="$$(${TAR} -xOf ${STAGEDIR}${JAVAJARDIR}/jna.jar com/sun/jna/Native.class | od -An -j 7 -N 1 -t u1 | ${TR} -d ' ')"; \
 	[ "$$v" = 52 ] || { ${ECHO_MSG} "jna.jar: com/sun/jna/Native.class is of class file version $${v:-none}, not 52 (Java 8)"; exit 1; }
-	@[ -z "${LIB_DEPENDS}${RUN_DEPENDS:N*\:azbsd/*}" ] || \
-		{ ${ECHO_MSG} "the package needs more than azbsd: ${LIB_DEPENDS} ${RUN_DEPENDS:N*\:azbsd/*}"; ${FALSE}; }
+	@[ -z "${LIB_DEPENDS:Nlibffi.so\:devel/libffi}${RUN_DEPENDS}" ] || \
+		{ ${ECHO_MSG} "the package needs more than devel/libffi: ${LIB_DEPENDS} ${RUN_DEPENDS}"; ${FALSE}; }
 	@d=${WRKDIR}/azbsd-jars && ${RM} -r $$d && ${MKDIR} $$d/jna.jar $$d/jna-platform.jar && \
 	${TAR} -xf ${STAGEDIR}${JAVAJARDIR}/jna.jar -C $$d/jna.jar com/sun/jna/freebsd-${ANT_ARCH}/libjnidispatch.so && \
 	${TAR} -xf ${STAGEDIR}${JAVAJARDIR}/jna-platform.jar -C $$d/jna-platform.jar libjnidispatch.so || \
@@ -134,11 +134,11 @@ post-install:
 		cmp -s $$f ${WRKSRC}/build/native-freebsd-${ANT_ARCH}/libjnidispatch.so || \
 			{ ${ECHO_MSG} "the libjnidispatch.so of $$j is not the one built here"; exit 1; }; \
 		so="$$(${READELF} -d $$f | ${SED} -n 's/.*Shared library: \[\(libffi\.so\.[0-9.]*\)\].*/\1/p')"; \
-		[ -n "$$so" ] && [ -f ${AZBSD_PREFIX}/lib/$$so ] || \
-			{ ${ECHO_MSG} "the libjnidispatch.so of $$j does not link the libffi of ${AZBSD_PREFIX}/lib: $${so:-none}"; exit 1; }; \
+		[ -n "$$so" ] && [ -f ${LOCALBASE}/lib/$$so ] || \
+			{ ${ECHO_MSG} "the libjnidispatch.so of $$j does not link the libffi of ${LOCALBASE}/lib: $${so:-none}"; exit 1; }; \
 		rp="$$(${READELF} -d $$f | ${SED} -n 's/.*Library r[a-z]*path: \[\(.*\)\].*/\1/p')"; \
-		case ":$$rp:" in *:${AZBSD_PREFIX}/lib:*) ;; \
-		*) ${ECHO_MSG} "the libjnidispatch.so of $$j: the run path is '$$rp', not ${AZBSD_PREFIX}/lib"; exit 1 ;; esac; \
+		case ":$$rp:" in *:${LOCALBASE}/lib:*) ;; \
+		*) ${ECHO_MSG} "the libjnidispatch.so of $$j: the run path is '$$rp', not ${LOCALBASE}/lib"; exit 1 ;; esac; \
 		b="$$(${READELF} -d $$f | ${SED} -n 's/.*Shared library: \[\(.*\)\].*/\1/p' | ${GREP} -E '^lib(X|xcb|jawt)' | ${TR} '\n' ' ')"; \
 		[ -z "$$b" ] || { ${ECHO_MSG} "the libjnidispatch.so of $$j links $$b"; exit 1; }; \
 	done

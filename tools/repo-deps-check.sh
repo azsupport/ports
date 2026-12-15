@@ -13,9 +13,9 @@
 # provides (its shlibs_required against the shlibs_provided of all) links the OpenSSL of the base
 # system, not that of security/openssl: a FAIL since 14.12.2026 (a warning before), with the
 # packages, and the summary FAIL, which tools/report.sh counts as a failed check (no publish).
-# The one exception is pkg (the list ssl_base below, each name with its reason; 13.12.2026): the
-# package pkg can depend on no package, so it takes the OpenSSL of the base system as the official
-# one (ports-mgmt/pkg/Makefile).
+# The exceptions are the list ssl_base below, each name with its reason; it is empty: pkg, the
+# exception from 13.12.2026, links the static OpenSSL of security/openssl-static into pkg,
+# pkg-static and libpkg.so (ports-mgmt/pkg/Makefile), and needs no libssl or libcrypto.
 #
 # Usage: sh tools/repo-deps-check.sh <repository>
 #   <repository>: the directory of the repository (its catalog packagesite.pkg, or .txz
@@ -39,7 +39,7 @@
 
 set -u
 # the packages that may take the OpenSSL of the base system: <name>|<the reason>, one a line
-ssl_base='pkg|the package pkg can depend on no package (pkg(7) bootstraps it alone, the official port registers it with its own pkg-static, pkg upgrades itself before the others), as the official package (ports-mgmt/pkg/Makefile)'
+ssl_base=''
 [ $# -eq 1 ] || { echo "usage: sh tools/repo-deps-check.sh <repository directory | packagesite.yaml>" >&2; exit 2; }
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/repo-deps-check.XXXXXX")" || { echo "repo-deps-check: no temporary directory" >&2; exit 2; }
 trap 'rm -rf "$tmp"' EXIT

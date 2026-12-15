@@ -59,14 +59,16 @@
 #   include/php56, share/php56, etc/rc.d/php56_fpm,
 #   libexec/apache24/libphp56.so (www/mod_php56); the modules in
 #   lib/php/20131226 as the ports. No CONFLICTS with other versions.
-# - Libraries: libxml2 of azbsd (azbsd/libxml2, ${AZBSD_PREFIX}), by a file, with its
-#   run path; PCRE the shared library of devel/pcre of this tree (8.45, as the
+# - Libraries: libxml2 of azbsd, the port of its official origin textproc/libxml2 with the
+#   official name of its package (LIB_DEPENDS; aZ, 14.12.2026: until then azbsd/libxml2 in
+#   /usr/local/azbsd, by a file, with that run path), in /usr/local/lib with the hints of
+#   ldconfig; PCRE the shared library of devel/pcre of this tree (8.45, as the
 #   fork bundles; --with-pcre-regex), not the one the fork bundles (aZ,
 #   10.11.2026).
 #   PHP 5.6 takes libxml2 by xml2-config only, and that of azbsd names the zlib of
 #   the base system with -L/lib in --libs, which configure would put into the
-#   run path of php56 (the run path is ${AZBSD_PREFIX}/lib only): AZBSD_XML2_CONFIG,
-#   xml2-config of azbsd without that -L/lib (the modules of libxml2 take it too).
+#   run path of php56 (no /lib there): AZBSD_XML2_CONFIG, xml2-config of azbsd
+#   without that -L/lib (the modules of libxml2 take it too).
 #   No --with-zlib-dir: it was for the mysqlnd of the core, and without
 #   patch-ext_zlib_config0.m4 of the port (SKIPPED by the fork) it would build
 #   zlib into the core.
@@ -127,7 +129,7 @@ PHP_VER=	56
 
 # the dated release of the fork: its tag freebsd-5.6-<date>-<commit>; DISTNAME
 # without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
-AZBSD_PHP_RELEASE=	261213-4b327540
+AZBSD_PHP_RELEASE=	261214-4b327540
 
 # xml2-config of azbsd without the -L/lib of its --libs (the head): configure
 # takes it from the cache variable of PHP_SETUP_LIBXML (acinclude.m4), the core
@@ -142,8 +144,7 @@ AZBSD_HASH_NOT_FOR_DEPENDENTS=	${MASTERDIR}/files/php.ini-az-56.in ${MASTERDIR}/
 				${MASTERDIR}/files/pkg-message.in
 
 .if !defined(PKGNAMESUFFIX)
-BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2
+LIB_DEPENDS=	libxml2.so:textproc/libxml2
 
 GNU_CONFIGURE=	yes
 CONFIGURE_ARGS+=--with-layout=GNU \
@@ -151,7 +152,7 @@ CONFIGURE_ARGS+=--with-layout=GNU \
 		--with-config-file-scan-dir=${PREFIX}/etc/php${PHP_VER}/conf.d \
 		--disable-all \
 		--enable-libxml \
-		--with-libxml-dir=${AZBSD_PREFIX} \
+		--with-libxml-dir=${LOCALBASE} \
 		--program-prefix="" \
 		--program-suffix=${PHP_VER} \
 		--sysconfdir=${PREFIX}/etc/php${PHP_VER} \
@@ -164,7 +165,7 @@ CONFIGURE_ENV=	EXTENSION_DIR=${PREFIX}/lib/php/${PHP_EXT_DIR} \
 # feature-3-build-provider.patch of azsupport/php-src): AZBSD_VENDOR of
 # Mk/bsd.overlay.mk
 CONFIGURE_ENV+=	PHP_BUILD_PROVIDER="${AZBSD_VENDOR}"
-LDFLAGS+=	-L${AZBSD_PREFIX}/lib -Wl,-rpath,${AZBSD_PREFIX}/lib
+LDFLAGS+=	-L${LOCALBASE}/lib
 # PCRE: the shared library of devel/pcre of this tree (aZ, 10.11.2026: our ports
 # link each other's shared libraries), --with-pcre-regex of a directory of the
 # work with pcre.h and libpcre.so alone in it (links to those of /usr/local:
@@ -172,7 +173,7 @@ LDFLAGS+=	-L${AZBSD_PREFIX}/lib -Wl,-rpath,${AZBSD_PREFIX}/lib
 # configure adds for it goes (post-configure): libpcre.so.1 is in /usr/local/lib,
 # one of ldconfig. The modules find pcre.h next to php_pcre.h, which includes it
 # ("pcre.h"): the link ext/pcre/pcre.h of the headers (post-install)
-LIB_DEPENDS=	libpcre.so:devel/pcre
+LIB_DEPENDS+=	libpcre.so:devel/pcre
 CONFIGURE_ARGS+=--with-pcre-regex=${WRKDIR}/pcre
 
 # the directory of the modules: ZEND_MODULE_API_NO of PHP 5.6, as the ports
@@ -342,7 +343,7 @@ post-patch:
 # xml2-config of azbsd without -L/lib (AZBSD_XML2_CONFIG); the directory of PCRE
 pre-configure:
 	@${PRINTF} '%s\n' '#!/bin/sh' \
-		'${AZBSD_PREFIX}/bin/xml2-config "$$@" | ${SED} -e "s|[[:space:]]-L/lib[[:space:]]| |g"' \
+		'${LOCALBASE}/bin/xml2-config "$$@" | ${SED} -e "s|[[:space:]]-L/lib[[:space:]]| |g"' \
 		> ${AZBSD_XML2_CONFIG}
 	@${CHMOD} 755 ${AZBSD_XML2_CONFIG}
 	@${MKDIR} ${WRKDIR}/pcre/include ${WRKDIR}/pcre/lib

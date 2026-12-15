@@ -3,7 +3,8 @@
 # azbsd, checked against a new package of its library port before they are used with it
 # (tools/build.sh, aZ 12.11.2026: a port that builds against a library port is built again
 # only when the interface of a library it uses changes, so a fix inside a library leaves
-# them as they are; 26.11.2026: a port a library, azbsd/<lib> and x11-fonts/fontconfig):
+# them as they are; 26.11.2026: a port a library, x11-fonts/fontconfig and those of azbsd,
+# at their official origins since 14.12.2026, azbsd/<lib> until then):
 # each SONAME of the library their NEEDED name is in the new package, and each undefined
 # dynamic symbol they bind from it is defined there. The symbols they bind from it: those
 # the package they were kept with (the package of the port in the repository before the run)
@@ -16,8 +17,8 @@
 #
 # Usage (FreeBSD; pkg, tar, readelf, nm of the base system):
 #   sh tools/azbsd-abi-check.sh <old package> <new package> <work dir> <package>...
-# Environment: AZBSD_PREFIX (default /usr/local/azbsd): the prefix of the library in its
-# packages (its shared libraries in AZBSD_PREFIX/lib; /usr/local for x11-fonts/fontconfig);
+# Environment: AZBSD_PREFIX (default /usr/local; /usr/local/azbsd until 14.12.2026): the
+# prefix of the library in its packages (its shared libraries in AZBSD_PREFIX/lib);
 # AZBSD_ABI_LIB: the name of the library, for the output (default azbsd).
 # Output: "<name>: ..." (what the new package lost), then a line a package that needs it:
 # "ok <package>" or "fail <package> <why>"; the packages that need no SONAME of it are left
@@ -29,7 +30,7 @@
 set -u
 [ $# -ge 3 ] || { echo "usage: sh tools/azbsd-abi-check.sh <old package> <new package> <work dir> <package>..." >&2; exit 2; }
 old="$1"; new="$2"; w="$3"; shift 3
-pre="${AZBSD_PREFIX:-/usr/local/azbsd}"
+pre="${AZBSD_PREFIX:-/usr/local}"
 lib="${AZBSD_ABI_LIB:-azbsd}"
 rm -rf "$w" && mkdir -p "$w/old" "$w/new" "$w/drop" || { echo "azbsd-abi-check: cannot make $w" >&2; exit 2; }
 

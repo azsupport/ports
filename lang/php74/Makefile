@@ -37,10 +37,12 @@
 #   libexec/apache24/libphp74.so (www/mod_php74); the modules in
 #   lib/php/20190902 as the ports. So no CONFLICTS_INSTALL with the other
 #   versions (the modules set theirs in Makefile.ext).
-# - Libraries: libxml2 and argon2 of azbsd (azbsd/libxml2, azbsd/argon2), depended
-#   on by a file (no ldconfig hints for ${AZBSD_PREFIX}/lib: never LIB_DEPENDS),
-#   linked with its run path and found by its pkg-config; PCRE2 the shared
-#   library of devel/pcre2 of this tree, not the one the fork bundles.
+# - Libraries: libxml2 and argon2 of azbsd, the ports of their official origins
+#   textproc/libxml2 and security/libargon2 with the official names of their packages
+#   (LIB_DEPENDS; aZ, 14.12.2026: until then azbsd/libxml2 and azbsd/argon2 in
+#   /usr/local/azbsd, by a file, with that run path), in /usr/local/lib with the hints of
+#   ldconfig, no run path, found by their pkg-config; PCRE2 the shared library of
+#   devel/pcre2 of this tree, not the one the fork bundles.
 # - Options: no MYSQLND (mysqlnd is the module php74-mysqlnd); EMBED and DTRACE
 #   off by default; PHPDBG off is --disable-phpdbg (7.4 builds phpdbg unless
 #   told not to). OPcache and json are modules too (php74-opcache, php74-json),
@@ -115,10 +117,8 @@ AZBSD_HASH_NOT_FOR_DEPENDENTS=	${MASTERDIR}/files/php.ini-az-74.in ${MASTERDIR}/
 				${MASTERDIR}/files/pkg-message.in
 
 .if !defined(PKGNAMESUFFIX)
-BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libargon2.so:azbsd/argon2 \
-		${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libargon2.so:azbsd/argon2 \
-		${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2
+LIB_DEPENDS=	libargon2.so:security/libargon2 \
+		libxml2.so:textproc/libxml2
 
 GNU_CONFIGURE=	yes
 CONFIGURE_ARGS+=--with-layout=GNU \
@@ -126,30 +126,30 @@ CONFIGURE_ARGS+=--with-layout=GNU \
 		--with-config-file-scan-dir=${PREFIX}/etc/php74/conf.d \
 		--disable-all \
 		--with-libxml \
-		--with-password-argon2=${AZBSD_PREFIX} \
+		--with-password-argon2=${LOCALBASE} \
 		--program-prefix="" \
 		--program-suffix=74 \
 		--sysconfdir=${PREFIX}/etc/php74 \
 		--libdir=${PREFIX}/lib/php74 \
 		--includedir=${PREFIX}/include/php74 \
 		--datadir=${PREFIX}/share/php74
-CONFIGURE_ENV=	CPPFLAGS="-I${AZBSD_PREFIX}/include" \
+CONFIGURE_ENV=	CPPFLAGS="-I${LOCALBASE}/include" \
 		EXTENSION_DIR=${PREFIX}/lib/php/${PHP_EXT_DIR}
 # the row "Build Provider" of phpinfo() (PHP_BUILD_PROVIDER of configure, from
 # feature-3-build-provider.patch of azsupport/php-src): AZBSD_VENDOR of
 # Mk/bsd.overlay.mk
 CONFIGURE_ENV+=	PHP_BUILD_PROVIDER="${AZBSD_VENDOR}"
-LDFLAGS+=	-L${AZBSD_PREFIX}/lib -Wl,-rpath,${AZBSD_PREFIX}/lib
+LDFLAGS+=	-L${LOCALBASE}/lib
 # PCRE2: the shared library of devel/pcre2 of this tree, not the one the fork
 # bundles (aZ, 10.11.2026: our ports link each other's shared libraries; one PCRE2
-# for PHP, Apache, git, nginx): --with-external-pcre, its flags by hand (the
-# pkg-config of the core is that of azbsd): pcre2.h and libpcre2-8.so alone in a
-# directory of the work (links to those of /usr/local: no other header or library
-# of /usr/local is seen; pre-configure), -lpcre2-8 by its -L after that of azbsd; no
+# for PHP, Apache, git, nginx): --with-external-pcre, its flags by hand (since
+# 10.11.2026, when the pkg-config of the core was that of the shared tree of azbsd):
+# pcre2.h and libpcre2-8.so alone in a directory of the work (links to those of
+# /usr/local; pre-configure), -lpcre2-8 by its -L; no
 # run path, libpcre2-8.so.0 is in /usr/local/lib, one of ldconfig. The modules find pcre2.h next to
 # php_pcre.h, which includes it ("pcre2.h"): the link ext/pcre/pcre2.h of the
 # headers (post-install)
-LIB_DEPENDS=	libpcre2-8.so:devel/pcre2
+LIB_DEPENDS+=	libpcre2-8.so:devel/pcre2
 CONFIGURE_ARGS+=	--with-external-pcre
 CONFIGURE_ENV+=	PCRE2_CFLAGS="-I${WRKDIR}/pcre2" \
 		PCRE2_LIBS="-lpcre2-8"
@@ -256,12 +256,6 @@ PLIST_SUB+=	SAPI_INC="@comment "
 
 CONFIGURE_ENV+=	ac_cv_decimal_fp_supported="no" \
 		lt_cv_path_SED="sed"
-
-# the pkg-config of the shared libraries of azbsd (Mk/azbsd-pkg-config.mk: pkgconf with
-# the .pc files of ${AZBSD_PREFIX}): after USES=pkgconfig added PKG_CONFIG=pkgconf to
-# CONFIGURE_ENV, so that this one, the last, is the one configure gets
-.include "${.CURDIR:H:H}/Mk/azbsd-pkg-config.mk"
-CONFIGURE_ENV+=	PKG_CONFIG=${AZBSD_PKG_CONFIG}
 
 post-patch:
 	@${TOUCH} ${WRKSRC}/ext/php_config.h

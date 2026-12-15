@@ -1,4 +1,4 @@
-SimpleXML: XML documents as objects, with libxml2 of the package azbsd.
+SimpleXML: XML documents as objects, with libxml2 of azbsd.
 
 The module simplexml of PHP 8.5 for php85 of azsupport/ports, which
 installs side by side with the other versions of PHP:

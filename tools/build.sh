@@ -10,7 +10,7 @@
 #                 this tree they need; none: every <category>/<port> with a Makefile
 #   ";"           between groups of them: stages, each built after the one before it
 #                 (with the ports it needs that no stage before it has); none, for every
-#                 port: azbsd (azbsd/*, x11-fonts/fontconfig), then PHP 5.6, 7.4, 8.1,
+#                 port: azbsd (azbsd/*, the library ports), then PHP 5.6, 7.4, 8.1,
 #                 8.3, 8.2, 8.4, 8.5 (each with mod_php and its modules), then the rest (the
 #                 order of aZ, 11.11.2026)
 #   --force       build every port of the queue, also those whose package with the
@@ -62,8 +62,8 @@
 #                    or built, no repository (the ports that build against a library port of
 #                    azbsd or azbsd/azbsd to be built: decided once it is built,
 #                    AZBSD_PLAN)
-#   AZBSD_PLAN          1: the plan of the run: the library ports of azbsd (azbsd/<lib>,
-#                    x11-fonts/fontconfig), azbsd/azbsd and the ports they need built when
+#   AZBSD_PLAN          1: the plan of the run: the library ports of azbsd (AZBSD_LIB,
+#                    x11-fonts/fontconfig among them), azbsd/azbsd and the ports they need built when
 #                    they are to be (the hashes of the ports that build against them are made
 #                    with the interfaces of the new packages), every other port only decided:
 #                    kept from the repository or to be built, and why (results/plan.txt,
@@ -118,8 +118,9 @@
 #   run), of the compilers (lang/gcc<N>: USES=azgcc and the library ports that build with
 #   it; devel/llvm<N>, a dependency of every port GCC does not build: Mk/bsd.overlay.mk)
 #   the names of their packages too (a release 23.1.x of llvm23 builds again itself alone),
-#   but of a library port of azbsd (AZBSD_LIB of its Makefile: azbsd/<lib>,
-#   package azbsd-<lib>, and x11-fonts/fontconfig) the interface hashes of its library
+#   but of a library port of azbsd (AZBSD_LIB of its Makefile: the official origin of the
+#   library under the official name of its package since 14.12.2026, azbsd/<lib> and
+#   azbsd-<lib> until then; x11-fonts/fontconfig) the interface hashes of its library
 #   and of those it needs, and of azbsd/azbsd (the static tree, package azbsd)
 #   those of the static libraries the port builds against (aZ, 12.11.2026: the manifests
 #   of their packages, tools/azbsd-interface.sh; the content hash of the libraries of
@@ -216,9 +217,10 @@
 #   builds go it waits and the ports ready after it start meanwhile, until it has to
 #   start to end before AZBSD_TIME_HARD (alone_due; aZ, 24.11.2026); the summary in the
 #   order of the queue, results/waves.txt (the ports that came ready together);
-# - a NEED_ROOT port (azbsd/azbsd and the library ports azbsd/<lib> build into the
-#   real prefix and refuse files of a package of theirs there): into the /usr/local/azbsd
-#   of its own chroot, as any port, with the packages of the libraries it needs there;
+# - a NEED_ROOT port (azbsd/azbsd, frozen since 14.12.2026, built into the real prefix
+#   and refused files of a package of its there; the library ports build into their stage
+#   since): into the /usr/local/azbsd of its own chroot, as any port, with the packages
+#   of the libraries it needs there;
 # - the repository: one package per origin (of two in <dir> at the start, the newer
 #   build: its stamp, else its version), the new ones in the place of the old ones of the same name or origin,
 #   away with the packages of origins this tree has no more, pkg repo, signed and
@@ -301,7 +303,19 @@ ports_url="https://github.com/freebsd/freebsd-ports"
 # 23:32); every port needs pkg to be packaged (the PKG_DEPENDS of bsd.port.mk), security/openssl
 # and devel/llvm23 too, which ours needs to build: the official package, so that no cycle
 # comes and a change of ours builds again only what runs with it (net-mgmt/net-snmp, libpkg)
-AZBSD_TOOLS_OFFICIAL="lang/python3 lang/python312 lang/perl5.42 devel/meson devel/gmake devel/pkgconf lang/rust devel/autoconf devel/autoconf-switch devel/m4 devel/binutils www/py-requests ports-mgmt/pkg"
+# textproc/libxslt: since 14.12.2026 a library port of this tree (the shared libraries of
+# azbsd under the official names of their packages, aZ 12:40), whose package has the
+# libraries alone (aZ 12:57: what our packages take); the program xsltproc of the official
+# package for the ports that run it to build (emulators/virtualbox72 and
+# virtualbox72-additions: BUILD_DEPENDS xsltproc:textproc/libxslt of the official Makefile)
+# math/gmp: since 14.12.2026 a library port of this tree too, which builds with our
+# devel/automake (USES=autoreconf of azbsd/azbsd/Makefile.lib), automake runs with our
+# autoconf and Perl, Perl builds with lang/gcc16, which runs with our devel/binutils, and
+# binutils needs gmp to build (BUILD_DEPENDS libgmp.so:math/gmp of the official Makefile):
+# a cycle (tools/dep-cycles.sh); binutils, which needs it only to build (the only port of
+# this tree that does), takes the official package, as it took it until then; the ports
+# that link it (lang/ruby34, the phpXY-gmp) take ours
+AZBSD_TOOLS_OFFICIAL="lang/python3 lang/python312 lang/perl5.42 devel/meson devel/gmake devel/pkgconf lang/rust devel/autoconf devel/autoconf-switch devel/m4 devel/binutils www/py-requests ports-mgmt/pkg textproc/libxslt math/gmp"
 # the ports that build against the sources of the kernel without being kernel modules
 # (no USES=kmod, no IGNORE without them): they get them as a kernel module does
 # (ksrc_get). VirtualBox generates headers of the kernel out of them (VBOX_FREEBSD_SRC=
@@ -543,6 +557,16 @@ ours() {
 all_ports() {
     for m in "$top"/*/*/Makefile; do
         [ -f "$m" ] || continue
+        o="${m%/Makefile}"; o="${o#"$top"/}"
+        ours "$o" && echo "$o"
+    done
+}
+# lib_ports_all: the library ports of this tree (a line AZBSD_LIB= in the Makefile: those
+# of azbsd at their official origins under the official names of their packages since
+# 14.12.2026, azbsd/<lib> until then, and x11-fonts/fontconfig), by their Makefiles, whether
+# in the queue or not
+lib_ports_all() {
+    grep -l -E '^AZBSD_LIB=' "$top"/*/*/Makefile 2> /dev/null | while read -r m; do
         o="${m%/Makefile}"; o="${o#"$top"/}"
         ours "$o" && echo "$o"
     done
@@ -917,7 +941,9 @@ tree_file() {
 # into the hash of their ports
 tools_names() {
     grep -o -E '(tools|AZBSD_TOOLS[})]?)/[A-Za-z0-9_.-]+' | sed -E 's#^[^/]*/#tools/#; s/\.+$//' | LC_ALL=C sort -u |
-        grep -v -x -e 'tools/build\.sh' -e 'tools/make\.conf\.in' | while read -r _n; do [ -f "$topr/$_n" ] && echo "$topr/$_n"; done
+        grep -v -x -e 'tools/build\.sh' -e 'tools/make\.conf\.in' | while read -r _n; do
+            [ -f "$topr/$_n" ] && grep -qxF "$_n" "$q/tools-tracked" && echo "$topr/$_n"
+        done
 }
 tools_named() {
     [ $# -gt 0 ] || return 0
@@ -1201,9 +1227,9 @@ ch_deps() {
 # ports of this tree it needs that no group before it has) built after the one before
 # it; without ports the order of aZ (11.11.2026: "Первым делом ... azbsd, на php 5.6, 7.4,
 # 8.1, 8.3, 8.2, 8.4 - в таком порядке"; 8.5 after 8.4, 04.12.2026): azbsd (the ports
-# azbsd/*: azbsd/azbsd, the static tree, the library ports azbsd/<lib>,
-# azbsd/services; and x11-fonts/fontconfig, the library port of fontconfig), then each
-# PHP version (its core, mod_php and modules), then the other ports. $q/groups: "<group> <origin>"
+# azbsd/*: azbsd/services; the library ports, AZBSD_LIB of their Makefiles: lib_ports_all,
+# x11-fonts/fontconfig among them), then each PHP version (its core, mod_php and
+# modules), then the other ports. $q/groups: "<group> <origin>"
 : > "$q/groups"
 g=1
 for o in "$@"; do
@@ -1214,7 +1240,7 @@ done
 if [ $# -eq 0 ]; then
     all_ports > "$q/all.txt"
     g=1
-    grep -E '^(azbsd/|x11-fonts/fontconfig$)' "$q/all.txt" | sed 's#^#1 #' > "$q/g.txt"
+    { grep -E '^azbsd/' "$q/all.txt"; lib_ports_all; } | LC_ALL=C sort -u | sed 's#^#1 #' > "$q/g.txt"
     if [ -s "$q/g.txt" ]; then cat "$q/g.txt" >> "$q/groups"; g=2; fi
     for v in 56 74 81 83 82 84 85; do
         grep -E "^(lang/php$v|www/apache24-php$v|[^/]+/php$v-.*)\$" "$q/all.txt" | sed "s#^#$g #" > "$q/g.txt"
@@ -1328,9 +1354,10 @@ while read -r l; do say "$l"; done < "$res/stages.txt"
 # The libraries of azbsd (aZ, 12.11.2026: no build again of what needs a library for a fix
 # inside it, as FreeBSD and Debian do not build again the dependents of a shared library for
 # one; 26.11.2026: every library a port of its own). A library port (AZBSD_LIB of its
-# Makefile, $q/libports: azbsd/<lib>, package azbsd-<lib>, built by
-# tools/azbsd-build.sh --lib into /usr/local/azbsd; x11-fonts/fontconfig, the official
-# port into /usr/local) is built again when anything of it changes (its files, its rows of
+# Makefile, $q/libports: the port of the official origin of the library under the official
+# name of its package, built by tools/azbsd-build.sh --lib into its stage for /usr/local (aZ,
+# 14.12.2026; azbsd/<lib>, package azbsd-<lib>, in /usr/local/azbsd until then);
+# x11-fonts/fontconfig, the official port) is built again when anything of it changes (its files, its rows of
 # deps.conf written in its Makefile, the files of its official port: AZBSD_HASH_OFFICIAL,
 # the interfaces of the libraries it needs); a port that builds against library ports (they
 # are among its dependencies to build) folds in, instead of their hashes, the interface
@@ -1419,6 +1446,15 @@ base_hash="$({ echo "freebsd-ports files $off_hash"; echo "cputype $cputype"; ec
     for _p in 1 3 paths; do echo "make.conf part $_p"; sh "$top/tools/make-conf.sh" part "$_p" || echo "make.conf part $_p: none"; done; } | hin)"
 base_hash_old="$({ echo "freebsd-ports $ports_head"; echo "cputype $cputype"; echo "builder chroot"; cat "$top/tools/make.conf.in"; } | hin)"
 mkdir -p "$q/dhash" "$q/hash-old" "$q/dhash-old" "$q/hash-prev" "$q/dhash-prev" "$q/azcov" "$q/uncov" "$q/abifail" "$q/ccpath"
+# the files of tools/ that this tree has (tools_names): not the tests of azsupport/azsupport
+# that the workflows unpack into tools/ before the build (lib-bench.sh, *-test.sh): a change of
+# such a test built every library port again (tests/ports/lib-bench.sh of 14.12.2026 13:32,
+# named in a comment of tools/azbsd-build.sh: the publications 49350215894 and 49350222116)
+if git -C "$topr" rev-parse --git-dir > /dev/null 2>&1; then
+    git -C "$topr" ls-files tools > "$q/tools-tracked"
+else
+    (cd "$topr" && find tools -type f) | LC_ALL=C sort > "$q/tools-tracked"
+fi
 : > "$res/cc-path-check.txt"
 : > "$res/cflags-check.txt"
 : > "$q/legacy"
@@ -1440,7 +1476,7 @@ mkdir -p "$q/azif" "$q/azif.d" "$q/azst"
 lib_extract() {
     mkdir -p "${4%/*}" || return 1
     le_pre="$(sed -n 22p "$q/info/$(key "$2")" 2> /dev/null)"
-    if ! sh "$top/tools/azbsd-interface.sh" extract "$3" "$4" "${le_pre:-/usr/local/azbsd}" 2> "$4.err" || [ ! -f "$4/$1.txt" ]; then
+    if ! sh "$top/tools/azbsd-interface.sh" extract "$3" "$4" "${le_pre:-/usr/local}" 2> "$4.err" || [ ! -f "$4/$1.txt" ]; then
         le_mp="$(pkg query -F "$3" '%Fp' 2> /dev/null | grep -E "/share/azbsd/interface/$1\\.txt\$" | grep -v '/static/share/azbsd/interface/' | head -n 1)"
         [ -n "$le_mp" ] || return 1
         sh "$top/tools/azbsd-interface.sh" extract "$3" "$4" "${le_mp%/share/azbsd/interface/*}" 2>> "$4.err" && [ -f "$4/$1.txt" ] || return 1
@@ -1796,14 +1832,19 @@ newer_build() {
 # two packages of an origin (the repository of the last run and the files of the
 # release, restored together) the newer build stays (newer_build: its stamp, else the version)
 : > "$q/repo-all"; : > "$q/azsn"
+lib_ports_all > "$q/liborigins"
 for f in "$repo"/*.pkg; do
     [ -f "$f" ] || continue
     catalog "${f##*/}" && continue
     nm="$(pkg query -F "$f" '%n %o %v' 2>/dev/null)"
     if [ -z "$nm" ]; then say "the repository: ${f##*/} is not a package: removed"; rm -f "$f"; continue; fi
     echo "$nm ${f##*/}" >> "$q/repo-all"
-    # the shared libraries of a package of azbsd/* ($q/azsn: the check of the libraries below)
-    case "$nm" in *" azbsd/"*) pkg query -F "$f" '%b' 2> /dev/null >> "$q/azsn" ;; esac
+    # the shared libraries of a package of a library port or of azbsd/* ($q/azsn: the check
+    # of the libraries below)
+    _ro="${nm#* }"; _ro="${_ro%% *}"
+    case "$_ro" in azbsd/*) pkg query -F "$f" '%b' 2> /dev/null >> "$q/azsn" ;;
+        *) if grep -qxF "$_ro" "$q/liborigins"; then pkg query -F "$f" '%b' 2> /dev/null >> "$q/azsn"; fi ;;
+    esac
 done
 : > "$q/repo-had"
 for og in $(awk '{ print $2 }' "$q/repo-all" | LC_ALL=C sort -u); do
@@ -1835,9 +1876,10 @@ if [ -n "${AZBSD_TAKE_FROM:-}" ]; then
     say "the checks of other branches on this machine (AZBSD_TAKE_FROM), a port to be built takes its package of the same azbsd_hash from there:${_tl:- none there}"
 fi
 
-# AZBSD_PREFIX (every port has it of Mk/bsd.overlay.mk)
+# AZBSD_PREFIX (every port has it of Mk/bsd.overlay.mk: LOCALBASE since 14.12.2026, the
+# shared tree /usr/local/azbsd until then)
 apre="$(sed -n 22p "$q/info/$(key "$(head -n 1 "$q/queue.txt")")" 2> /dev/null)"
-apre="${apre:-/usr/local/azbsd}"
+apre="${apre:-/usr/local}"
 # The manifests of the repository before this run, for what changed
 # (results/azbsd-interface.txt): $q/azold/<lib>.txt of the package of each library port
 # of the queue ("<lib> <file>" into $q/azold.src); the first run after the split of
@@ -1866,12 +1908,13 @@ while read -r lo ll; do
             echo "$ll $azcomb (azbsd/azbsd of before the split)" >> "$q/azold.src"
     fi
 done < "$q/libports"
-# The packages of the repository that need a shared library of /usr/local/azbsd which no
+# The packages of the repository that need a shared library of azbsd (of AZBSD_PREFIX,
+# /usr/local/azbsd until 14.12.2026) which no
 # package of it has (aZ, 27.11.2026; tools/azbsd-shlibs-check.sh): a library port failed or
 # not built when the package azbsd of before the split, which had every library, is gone
 # (php84-gd and nginx-devel-image-filter of before on libgd.so.3, build-jail.yml 45928963778).
-# $q/azsn: the SONAMEs of /usr/local/azbsd, the shlibs_provided of the packages of
-# azbsd/* (above, and those built in this run at the end) and the soname lines of the
+# $q/azsn: the SONAMEs of azbsd, the shlibs_provided of the packages of the library ports
+# and of azbsd/* (above, and those built in this run at the end) and the soname lines of the
 # manifests (azsn_of: not those of another prefix, fontconfig); shl_scan <file>...: the
 # shlibs_provided and shlibs_required of those packages of the repository ($q/shl.b,
 # $q/shl.B: "<file> <SONAME>"). Before the decisions (below): such a package goes, a line in
@@ -2164,7 +2207,7 @@ lib_cover_check() {
     done < "$q/cov-$lc_k"
     [ -n "$lc_m$lc_r" ] || return 0
     {
-        [ -z "$lc_m" ] || echo "$1: its package links$lc_m of azbsd, which its azbsd_hash does not take: name their library ports (azbsd/<lib>) among its dependencies to build"
+        [ -z "$lc_m" ] || echo "$1: its package links$lc_m of azbsd, which its azbsd_hash does not take: name their library ports (LIB_DEPENDS on their origins) among its dependencies to build"
         [ -z "$lc_r" ] || echo "$1: its package needs$lc_r, which none of its dependencies to run brings (pkg refuses it): LIB_DEPENDS or RUN_DEPENDS on those library ports"
     } > "$q/uncov/$lc_k"
     [ -z "$lc_m" ] || printf '; warning: links%s of azbsd, not in its azbsd_hash (no library port of it among its dependencies to build)' "$lc_m"
@@ -2268,12 +2311,13 @@ ksrc_get() {
 # $q/take-debug and $q/take-ccp), and built with the library ports and azbsd/azbsd of this
 # run: each dependency of the package on one of them ($q/libres) is of the version of the
 # package of that port in this run (kept, built now or taken: $q/file/<key>; that of a library
-# port the one the ABI check of the repository is made against, lib_abi). A shared library of
+# port the one the ABI check of the repository is made against, lib_abi), or, for a library
+# port, another build of it with the same interface (take_abi). A shared library of
 # a library port it needs that none of its dependencies to run brings: lib_cover_check, on
 # its line of the summary as on that of a package built now. 1, said, when it fails
 take_ok() {
     if _okk="$(krb_needs "$1")"; then echo "it needs the Kerberos of the base ($_okk)"; return 1; fi
-    : > "$q/take-debug"; : > "$q/take-ccp"
+    : > "$q/take-debug"; : > "$q/take-ccp"; : > "$q/take-abi"
     if [ -f "$top/tools/debug-check.sh" ] && ! sh "$top/tools/debug-check.sh" "$1" > "$q/take-debug" 2>&1; then
         echo "tools/debug-check.sh: $(grep -v '^OK ' "$q/take-debug" | head -n 1 | cut -c1-160)"; return 1
     fi
@@ -2287,9 +2331,42 @@ take_ok() {
         _oka="$(cat "$q/file/$_odk" 2> /dev/null)"
         _okv=""
         [ -n "$_oka" ] && [ -f "$_oka" ] && _okv="$(pkg query -F "$_oka" '%v' 2> /dev/null)"
-        if [ "$_odv" != "$_okv" ]; then echo "built with $_odn $_odv, this run has ${_okv:-none}"; return 1; fi
+        [ "$_odv" = "$_okv" ] && continue
+        if [ "${_odo%%@*}" != azbsd/azbsd ] && [ -n "$_okv" ] && take_abi "$1" "${_odo%%@*}" "$_odn" "$_odv" "$_oka" < /dev/null; then
+            continue
+        fi
+        echo "built with $_odn $_odv, this run has ${_okv:-none}${ta_why:+ ($ta_why)}"; return 1
     done < "$q/take-deps"
     return 0
+}
+# take_abi <package file> <origin> <name> <version> <package of this run>: a package of a
+# check built with another build (<version>) of a library port than that of this run (14.12.2026:
+# the lesson of 13.12.2026, when a new build of archivers/brotli in a check built
+# security/openssl and the library ports on it again in the publication, and take_ok, which
+# then wanted the same version, refused the packages of the checks of 230 ports that link
+# them, which were built again). Its azbsd_hash is that of this run (take_check), and the
+# hash takes the interface of each library port it builds against (libs_dep: headers, .pc
+# files, SONAMEs, version, options), so the two builds of the library differ inside only, as
+# for a package kept from the repository when its library is built again: the same ABI
+# check as lib_abi (tools/azbsd-abi-check.sh), the package of the library it was built with
+# (<name>-<version>.pkg next to it in the repository of the check, in the repository or put
+# aside, $q/took-old) against that of this run. 0 when it passes (its lines into $q/take-abi,
+# for results/abi-check.txt), else 1 and ta_why
+take_abi() {
+    ta_why=""
+    ta_old=""
+    for ta_f in "${1%/*}/$3-$4.pkg" "$repo/$3-$4.pkg" "$q/took-old/$3-$4.pkg"; do
+        if [ -f "$ta_f" ] && [ "$(pkg query -F "$ta_f" '%o %n %v' 2> /dev/null)" = "$2 $3 $4" ]; then ta_old="$ta_f"; break; fi
+    done
+    [ -n "$ta_old" ] || { ta_why="no package $3-$4 to compare with"; return 1; }
+    ta_l="$(cat "$q/islib/$(key "$2")" 2> /dev/null)"
+    take_n=$((take_n + 1))
+    if AZBSD_PREFIX="$apre" AZBSD_ABI_LIB="${ta_l:-$3}" sh "$top/tools/azbsd-abi-check.sh" "$ta_old" "$5" "$work/abi-take$take_n" "$1" > "$q/take-abi.t" 2>&1; then
+        { echo "== ${1##*/} (taken from a check): built with $3 $4, this run has ${5##*/}"; cat "$q/take-abi.t"; } >> "$q/take-abi"
+        return 0
+    fi
+    ta_why="the ABI check against ${5##*/}: $(grep -E '^(fail|[^ ]+:)' "$q/take-abi.t" | head -n 1 | cut -c1-120)"
+    return 1
 }
 
 # take_check <origin>: a port to be built (pre_port: no package of its azbsd_hash in the
@@ -2378,6 +2455,7 @@ take_check() {
         echo "$1 $_tr ${_tf%/*}" >> "$res/taken.txt"
         cat "$q/take-debug" >> "$res/debug-check.txt"
         cat "$q/take-ccp" >> "$res/cc-path-check.txt"
+        cat "$q/take-abi" >> "$res/abi-check.txt"
         record "$1" repo "$_tt: in the repository already with the same azbsd_hash $hs, taken from the check of $_tb ($_trn)$(lib_cover_check "$1" "$repo/$_tt")"
         return 0
     done 3< "$q/take-$k"
@@ -2939,8 +3017,8 @@ else
     # it needs are done (built, kept, failed or skipped); up to AZBSD_JOBS ports at once,
     # each in a chroot of its own with only its own dependencies (so that the ports
     # building at once never take each other's packages away: one of a pair with the
-    # same files, phpXY-mysqlnd and phpXY-mysqlnd-openssl, goes beside the other; azbsd/azbsd
-    # and the library ports, NEED_ROOT, as any port, into the /usr/local/azbsd of its chroot), each with its log
+    # same files, phpXY-mysqlnd and phpXY-mysqlnd-openssl, goes beside the other; azbsd/azbsd,
+    # NEED_ROOT, as any port, into the /usr/local/azbsd of its chroot), each with its log
     # and its own packages directory; its screen output said when it ends. A port
     # starts as soon as it is ready and a place is free, not after the whole wave
     # before it (aZ, 24.11.2026 13:54: the 37 ports left waited from 13:22 to the end
@@ -3390,12 +3468,14 @@ presplit_check() {
     ps_n=0
     while read -r ps_name ps_o ps_h ps_f; do
         case "$ps_o" in azbsd/*|x11-fonts/fontconfig) continue ;; esac
+        grep -qxF "$ps_o" "$q/liborigins" && continue
         [ "$(st "$ps_o")" = repo ] && continue
         ps_libs="$(awk -v f="$ps_f" 'NR == FNR { s[$1] = $2; next } $2 == f && ($3 in s) { print s[$3] }' "$q/azif.sonames" "$q/repo-shlibs" | LC_ALL=C sort -u | tr '\n' ' ' | sed 's/ $//')"
         [ -n "$ps_libs" ] || continue
         ps_d="$(pkg query -F "$repo/$ps_f" '%do' 2> /dev/null)"
         printf '%s\n' "$ps_d" | grep -qx 'azbsd/azbsd' || continue
         printf '%s\n' "$ps_d" | grep -v -x -e azbsd/azbsd -e azbsd/services | grep -q -E '^(azbsd/|x11-fonts/fontconfig$)' && continue
+        printf '%s\n' "$ps_d" | grep -q -x -F -f "$q/liborigins" && continue
         echo "azbsd/azbsd: $ps_f was built before the split of azbsd (it needs $ps_libs of the library ports, but depends on azbsd/azbsd, the static tree since)" >> "$q/abifail/$(key "$ps_o")"
         echo "$ps_o $ps_f $ps_libs" >> "$q/presplit"
         ps_n=$((ps_n + 1))
@@ -3455,16 +3535,20 @@ done
 # azbsd, and the tests of build-jail.yml 45734425567 had none of them), cannot be
 # installed: away too, and in turn those that need it; a run with their ports builds them
 # again
-# The packages of the repository now that need a shared library of /usr/local/azbsd which
-# no package of it has (see shl_scan above; the SONAMEs of /usr/local/azbsd with those of
-# the packages of azbsd/* built in this run or taken from a check, and of their manifests):
+# The packages of the repository now that need a shared library of azbsd which
+# no package of it has (see shl_scan above; the SONAMEs of azbsd with those of
+# the packages of the library ports and of azbsd/* built in this run or taken from a check,
+# and of their manifests):
 # away, a line each in the summary with what its port did in this run, and the run fails (its
 # port was not built in it); those that need them go below. The lines of the check before the
 # builds first.
 cat "$q/shl.lines" >> "$sum"
 if [ -f "$top/tools/azbsd-shlibs-check.sh" ]; then
     for f in $(cat "$q/made" "$q"/taken/* 2> /dev/null); do
-        case "$(pkg query -F "$f" '%o' 2> /dev/null)" in azbsd/*) pkg query -F "$f" '%b' 2> /dev/null ;; esac
+        _mo="$(pkg query -F "$f" '%o' 2> /dev/null)"
+        case "$_mo" in azbsd/*) pkg query -F "$f" '%b' 2> /dev/null ;;
+            *) if grep -qxF "$_mo" "$q/liborigins"; then pkg query -F "$f" '%b' 2> /dev/null; fi ;;
+        esac
     done >> "$q/azsn"
     for _f in "$q"/azif/*.txt; do [ -f "$_f" ] && azsn_of "$_f"; done >> "$q/azsn"
     LC_ALL=C sort -u -o "$q/azsn" "$q/azsn"

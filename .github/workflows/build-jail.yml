@@ -106,7 +106,7 @@ on:
         type: boolean
         default: false
       plan:
-        description: 'The plan only: azbsd/azbsd and the ports it needs built when they are to be, every other port decided (kept or to be built, and why: results/plan.txt), not built; no checks, never published'
+        description: 'The plan only: the library ports (x11-fonts/fontconfig among them) and the ports they need built when they are to be, every other port decided (kept or to be built, and why: results/plan.txt), not built; no checks, never published'
         type: boolean
         default: false
       fork_ref:
@@ -1177,7 +1177,7 @@ jobs:
           url="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag"
           commit="$(sed -n 's/^ports_commit="\([0-9a-f]*\)".*/\1/p' tools/build.sh)"
           php="$(ls "$dir" | sed -n 's/^php\([0-9]\)\([0-9]\)-[0-9][^/]*\.pkg$/\1.\2/p' | sort -u | tr '\n' ' ' | sed 's/ $//; s/ /, /g')"
-          notes="A repository of pkg for FreeBSD $major (amd64, CPUTYPE $CPUTYPE) of the packages of $GITHUB_REPOSITORY: the ports of this overlay built over freebsd-ports $commit with the make.conf of tools/make.conf.in: azbsd (the libraries of /usr/local/azbsd), curl (with SCP and SFTP), ffmpeg, ImageMagick6, ImageMagick7, GraphicsMagick, mc, yt-dlp and PHP $php (phpXY with phpXY-apache and the modules phpXY-<module>, phpXY-ssh2 among them). On a server, /usr/local/etc/pkg/repos/azbsd.conf: azbsd: { url: \"$url\", signature_type: \"pubkey\", pubkey: \"/usr/local/etc/pkg/keys/azbsd.pub\", priority: 100, enabled: yes } with the key keys/azbsd.pub of $GITHUB_REPOSITORY, then: pkg update -r azbsd, pkg install -r azbsd php84 php84-apache php84-gd ... (yt-dlp: pkg install -r azbsd yt-dlp, its Python packages and node24 are in it too; README.md). Each publish is kept also as a release of its own that does not change, $tag-<YYMMDDHHMM> (UTC, the newest $AZBSD_SNAPSHOTS): its url in azbsd.conf takes a server back to it (README.md, A server and the repository azbsd)."
+          notes="A repository of pkg for FreeBSD $major (amd64, CPUTYPE $CPUTYPE) of the packages of $GITHUB_REPOSITORY: the ports of this overlay built over freebsd-ports $commit with the make.conf of tools/make.conf.in: the libraries, each a package of its official name in /usr/local (libxml2, icu, png...), curl (with SCP and SFTP), ffmpeg, ImageMagick6, ImageMagick7, GraphicsMagick, mc, yt-dlp and PHP $php (phpXY with phpXY-apache and the modules phpXY-<module>, phpXY-ssh2 among them). On a server, /usr/local/etc/pkg/repos/azbsd.conf: azbsd: { url: \"$url\", signature_type: \"pubkey\", pubkey: \"/usr/local/etc/pkg/keys/azbsd.pub\", priority: 100, enabled: yes } with the key keys/azbsd.pub of $GITHUB_REPOSITORY, then: pkg update -r azbsd, pkg install -r azbsd php84 php84-apache php84-gd ... (yt-dlp: pkg install -r azbsd yt-dlp, its Python packages and node24 are in it too; README.md). Each publish is kept also as a release of its own that does not change, $tag-<YYMMDDHHMM> (UTC, the newest $AZBSD_SNAPSHOTS): its url in azbsd.conf takes a server back to it (README.md, A server and the repository azbsd)."
           # the copyright of aZsupport.com, the last line of the notes (one paragraph a line: GitHub draws
           # the notes of a release as a comment, a line break of the text is a break on the page)
           notes="$(printf '%s\n\n%s' "$notes" '© [aZBSD.com](https://azbsd.com), [aZsupport.com](https://azsupport.com)')"

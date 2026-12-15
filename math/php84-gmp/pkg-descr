@@ -1,4 +1,4 @@
-GMP: arbitrary length integers with the GNU MP library of the package
+GMP: arbitrary length integers with the GNU MP library of
 azbsd.
 
 The module gmp of PHP 8.4 for php84 of azsupport/ports, which installs

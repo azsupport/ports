@@ -1,10 +1,10 @@
 # www/node24 of azsupport/ports: Node.js 24 (aZ, 11.11.2026: our node24 with npm and
 # yarn, for yt-dlp and Kibana 6), the official port (its patches, Makefile.version,
-# pkg-plist, pkg-descr) on the shared libraries of azbsd, with the run path
-# /usr/local/azbsd/lib (our ports link each other's shared libraries: aZ,
-# 10.11.2026): c-ares, ICU, nghttp2, libuv and SQLite of azbsd (azbsd
-# builds SQLite with the session extension that node:sqlite needs), instead of
-# dns/c-ares, devel/icu, www/libnghttp2, devel/libuv and databases/sqlite3; brotli and
+# pkg-plist, pkg-descr) on the shared libraries of azbsd (our ports link each other's
+# shared libraries: aZ, 10.11.2026): c-ares, ICU, nghttp2, libuv and SQLite of azbsd (azbsd
+# builds SQLite with the session extension that node:sqlite needs), the library ports
+# dns/c-ares, devel/icu, www/libnghttp2, devel/libuv and databases/sqlite3 of this tree, by
+# the hints of ldconfig (until 14.12.2026 with the run path /usr/local/azbsd/lib); brotli and
 # zstd of archivers/brotli and archivers/zstd of this tree (aZ, 12.12.2026 20:04: ports of
 # their own, no longer of azbsd); ada, llhttp, nbytes, nghttp3, ngtcp2,
 # simdjson, uvwasi and hdr_histogram, which Node.js bundles, of the ports of this
@@ -75,10 +75,8 @@ BROKEN_SSL=	libressl libressl-devel
 BROKEN_SSL_REASON=	Node.js ${PORTVERSION:R:R}.x requires OpenSSL or the BUNDLED_SSL option enabled
 ONLY_FOR_ARCHS=	aarch64 amd64 armv6 armv7 i386 powerpc64 powerpc64le
 
-# the libraries of azbsd that node links, with their run path
-AZBSD_NODE_LIBS=	c-ares:libcares.so icu:libicui18n.so nghttp2:libnghttp2.so \
-		sqlite3:libsqlite3.so libuv:libuv.so
-BUILD_DEPENDS=	${AZBSD_NODE_LIBS:@l@${AZBSD_PREFIX}/lib/${l:C/^[^:]*://}:azbsd/${l:C/:.*//}@}
+# the libraries of azbsd that node links (their library ports: their interfaces in its hash,
+# tools/build.sh) and those of the ports of this tree
 LIB_DEPENDS=	libada.so:devel/libada \
 		libbrotlidec.so:archivers/brotli \
 		libhdr_histogram.so:graphics/hdr_histogram \
@@ -88,9 +86,13 @@ LIB_DEPENDS=	libada.so:devel/libada \
 		libngtcp2.so:net/libngtcp2 \
 		libsimdjson.so:devel/simdjson \
 		libuvwasi.so:devel/uvwasi \
-		libzstd.so:archivers/zstd
-RUN_DEPENDS=	${AZBSD_NODE_LIBS:@l@${AZBSD_PREFIX}/lib/${l:C/^[^:]*://}:azbsd/${l:C/:.*//}@} \
-		node24-corepack>=0:www/corepack-node24
+		libzstd.so:archivers/zstd \
+		libcares.so:dns/c-ares \
+		libicui18n.so:devel/icu \
+		libnghttp2.so:www/libnghttp2 \
+		libsqlite3.so:databases/sqlite3 \
+		libuv.so:devel/libuv
+RUN_DEPENDS=	node24-corepack>=0:www/corepack-node24
 
 USES=		compiler:c++20-lang cpe gmake localbase pkgconfig python:build shebangfix tar:xz
 
@@ -119,13 +121,10 @@ CONFIGURE_ARGS=	--prefix=${PREFIX:S|^${DESTDIR}||} \
 		--without-corepack \
 		--without-npm
 # The configure of node takes the include directories and the -L of the shared
-# libraries from pkg-config: those of azbsd first (c-ares, ICU, nghttp2, libuv,
-# sqlite3), then those of the ports of this tree (brotli, zstd, the OpenSSL of
-# security/openssl), then zlib of the base system. The -L of azbsd goes before the -L${LOCALBASE}/lib of
-# USES=localbase, so that a library of the same name in ${LOCALBASE}/lib (an
-# official package of the build machine) is not taken instead.
-CONFIGURE_ENV=	PKG_CONFIG_LIBDIR=${AZBSD_PREFIX}/lib/pkgconfig:${LOCALBASE}/libdata/pkgconfig:/usr/libdata/pkgconfig
-LDFLAGS+=	-L${AZBSD_PREFIX}/lib -Wl,-rpath,${AZBSD_PREFIX}/lib
+# libraries from pkg-config: those of azbsd and of the ports of this tree (c-ares, ICU,
+# nghttp2, libuv, sqlite3; brotli, zstd, the OpenSSL of security/openssl), all of
+# /usr/local, then zlib of the base system.
+CONFIGURE_ENV=	PKG_CONFIG_LIBDIR=${LOCALBASE}/libdata/pkgconfig:/usr/libdata/pkgconfig
 HAS_CONFIGURE=	yes
 MAKE_ENV=	CC.host="${CCACHE_BIN} ${CC}" \
 		CFLAGS.host="${CFLAGS}" \
@@ -204,9 +203,9 @@ post-configure:
 	# USES+=localbase above will ensure that we pick up includes for real
 	# external dependencies.
 	@${FIND} ${WRKSRC}/out -type f -print0 | ${XARGS} -0 ${REINPLACE_CMD} -e 's|-I${LOCALBASE}/include||g'
-# the include directory of azbsd, as pkg-config gave it
-	@${GREP} -q -- '${AZBSD_PREFIX}/include' ${WRKSRC}/config.gypi || \
-		{ ${ECHO_MSG} "config.gypi: no include directory ${AZBSD_PREFIX}/include (pkg-config of azbsd)"; ${FALSE}; }
+# no include directory of /usr/local/azbsd (the libraries of azbsd until 14.12.2026)
+	@if ${GREP} -q -- '/usr/local/azbsd' ${WRKSRC}/config.gypi; then \
+		${ECHO_MSG} "config.gypi: an include directory of /usr/local/azbsd"; ${FALSE}; fi
 
 post-install:
 	${STRIP_CMD} ${STAGEDIR}${PREFIX}/bin/node
@@ -215,11 +214,11 @@ post-install:
 # to the wrong one and CJS export lexing SIGBUSes). Importing a CommonJS
 # module from ESM runs that lexer; stdin avoids a temp file.
 	${ECHO_CMD} 'exports.ok = 1' | ${STAGEDIR}${PREFIX}/bin/node --input-type=module -e 'import "/dev/stdin"'
-# bin/node: the libraries of azbsd by its run path, those of our ports (brotli, zstd,
+# bin/node: the libraries of azbsd and those of our ports (brotli, zstd,
 # the OpenSSL of security/openssl) and the zlib of the base system (nghttp3 and ngtcp2 are
 # for QUIC, which this build has not: not asked for)
-	@${READELF} -d ${STAGEDIR}${PREFIX}/bin/node | ${GREP} -E -q '(RUNPATH|RPATH).*${AZBSD_PREFIX}/lib' || \
-		{ ${ECHO_MSG} "bin/node has no run path ${AZBSD_PREFIX}/lib"; ${FALSE}; }
+	@rp="$$(${READELF} -d ${STAGEDIR}${PREFIX}/bin/node | ${SED} -n 's/.*[Ll]ibrary r[a-z]*path: \[\(.*\)\].*/\1/p')"; \
+	case "$$rp" in "" | "${LOCALBASE}/lib") ;; *) ${ECHO_MSG} "bin/node: the run path $$rp (none but ${LOCALBASE}/lib)"; ${FALSE} ;; esac
 .for l in libbrotlidec libcares libicui18n libnghttp2 libsqlite3 libuv libzstd libada libllhttp \
 	libnbytes libsimdjson libuvwasi libhdr_histogram libssl libcrypto libz
 	@${READELF} -d ${STAGEDIR}${PREFIX}/bin/node | ${GREP} -q 'Shared library: \[${l}\.so' || \

@@ -532,10 +532,10 @@ report() {
             clang19)
                 echo "compiler $_v: $(cc --version | head -n 1) — the cc of the base system (FreeBSD $(uname -r), not a package); its linker: ${_ld19:-?}$_x" ;;
             clang23)
-                echo "compiler $_v: $("$LLVM23/clang" --version | head -n 1) — ours: the package $(pkg query %n-%v llvm23 2> /dev/null) of the repository azbsd ($(pkg query %R llvm23 2> /dev/null); the release azbsd-15-amd64v3 of azsupport/ports), as Mk/bsd.overlay.mk: its ld.lld ($("$LLVM23/ld.lld" --version | head -n 1)), llvm-ar, llvm-nm and llvm-ranlib by the names ld, ar, nm and ranlib$_x" ;;
+                echo "compiler $_v: $("$LLVM23/clang" --version | head -n 1) — ours: the package $(pkg query %n-%v llvm23 2> /dev/null) of the repository azbsd ($(pkg query %R llvm23 2> /dev/null); the release azbsd$(uname -r | cut -d- -f1)-amd64v3 of azsupport/ports), as Mk/bsd.overlay.mk: its ld.lld ($("$LLVM23/ld.lld" --version | head -n 1)), llvm-ar, llvm-nm and llvm-ranlib by the names ld, ar, nm and ranlib$_x" ;;
             gcc16)
                 _gld="$("$gcc_bin" -print-prog-name=ld)"
-                echo "compiler $_v: $("$gcc_bin" --version | head -n 1) — ours: the package $(pkg query %n-%v gcc16 2> /dev/null) of the repository azbsd ($(pkg query %R gcc16 2> /dev/null); the release azbsd-15-amd64v3 of azsupport/ports), as Mk/Uses/azgcc.mk; its linker: $_gld ($("$_gld" --version 2> /dev/null | head -n 1))$_x" ;;
+                echo "compiler $_v: $("$gcc_bin" --version | head -n 1) — ours: the package $(pkg query %n-%v gcc16 2> /dev/null) of the repository azbsd ($(pkg query %R gcc16 2> /dev/null); the release azbsd$(uname -r | cut -d- -f1)-amd64v3 of azsupport/ports), as Mk/Uses/azgcc.mk; its linker: $_gld ($("$_gld" --version 2> /dev/null | head -n 1))$_x" ;;
             esac
         done
         echo

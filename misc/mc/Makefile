@@ -5,8 +5,9 @@
 # and why), against the shared libraries of our ports (aZ, 10.11.2026: our ports
 # link each other's shared libraries): GLib of devel/glib20 (mc had a static GLib of
 # its own before 11.11.2026) and libssh2 of azbsd (with the OpenSSL of security/openssl
-# of this tree), with the run path /usr/local/azbsd/lib. So mc needs the packages azbsd-libssh2,
-# azbsd-slang and glib (with pcre2) at run time (the official one needs glib with Python, libssh2,
+# of this tree), by the hints of ldconfig (until 14.12.2026 with the run path
+# /usr/local/azbsd/lib). So mc needs the packages libssh2,
+# libslang2 and glib (with pcre2) at run time (the official one needs glib with Python, libssh2,
 # gettext-runtime, libiconv, pcre2, libffi, zip, Perl and Python) and libraries of
 # the base system (libutil, libz, libcrypto; libtinfow through S-Lang), with the S-Lang
 # of azbsd as the screen library (aZ, 20.11.2026: «переходим на libslang2»). zip, jar, 7z, rar and
@@ -32,16 +33,14 @@ WWW=		https://midnight-commander.org/ \
 
 LICENSE=	GPLv3+
 
-# libssh2 and S-Lang of azbsd and GLib of devel/glib20, to build and to run; the
+# libssh2 and S-Lang of azbsd (their library ports) and GLib of devel/glib20; the
 # tools of the build of mc (gmake, Perl for its help file; autoconf, automake, libtool
 # and autopoint for the autoreconf after files/copy-clone-1.patch, which changes
 # configure.ac; check for the unit test of that patch: tools/mc-build.sh)
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libssh2.so:azbsd/libssh2 \
-		${AZBSD_PREFIX}/lib/libslang.so:azbsd/slang
-LIB_DEPENDS=	libglib-2.0.so:devel/glib20
-BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libssh2.so:azbsd/libssh2 \
-		${AZBSD_PREFIX}/lib/libslang.so:azbsd/slang \
-		${LOCALBASE}/libdata/pkgconfig/check.pc:devel/check
+LIB_DEPENDS=	libglib-2.0.so:devel/glib20 \
+		libslang.so:devel/libslang2 \
+		libssh2.so:security/libssh2
+BUILD_DEPENDS=	${LOCALBASE}/libdata/pkgconfig/check.pc:devel/check
 
 USES=		autoreconf:build gettext-tools gmake libtool:build perl5 pkgconfig
 USE_PERL5=	build

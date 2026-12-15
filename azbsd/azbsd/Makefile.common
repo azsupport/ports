@@ -1,8 +1,10 @@
-# What the ports azbsd/azbsd, ftp/curl, multimedia/ffmpeg, graphics/ImageMagick6,
-# graphics/ImageMagick7, graphics/GraphicsMagick and misc/mc share (the design: the head of
-# azbsd/azbsd/Makefile). Each of
-# them includes this file before bsd.port.mk; AZBSD_PREFIX (/usr/local/azbsd),
-# AZBSD_STATIC (/usr/local/azbsd/static) and AZBSD_STAMP come from Mk/bsd.overlay.mk.
+# What the ports of the shared libraries of azbsd (Makefile.lib), azbsd/services, ftp/curl,
+# multimedia/ffmpeg, graphics/ImageMagick6, graphics/ImageMagick7, graphics/GraphicsMagick,
+# graphics/libimagemagick6, graphics/libimagemagick7 and misc/mc share, and the frozen
+# azbsd/azbsd (the design: the head of azbsd/azbsd/Makefile.frozen). Each of them includes
+# this file before bsd.port.mk; AZBSD_PREFIX (/usr/local, the prefix of the shared libraries
+# of azbsd: LOCALBASE), AZBSD_STATIC (/usr/local/azbsd/static, the static tree of the frozen
+# azbsd/azbsd) and AZBSD_STAMP come from Mk/bsd.overlay.mk.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 MAINTAINER=	github@azsupport.com
@@ -27,7 +29,7 @@ AZBSD_PORTS_COMMIT!=	/usr/bin/awk '$$1 == "ports" { print $$2 }' ${AZBSD_DEPS_CO
 # distfiles (those of the official ports in DISTDIR, ours in DISTDIR/azbsd).
 AZBSD_STAGEDIR=	${WRKDIR}/azbsd-stage
 AZBSD_RESULTS?=	${WRKDIR}/azbsd-results
-AZBSD_ENV=		AZBSD_PREFIX=${AZBSD_PREFIX} AZBSD_WORK=${WRKDIR}/azbsd-work \
+AZBSD_ENV=		AZBSD_PREFIX=${AZBSD_PREFIX} AZBSD_STATIC=${AZBSD_STATIC} AZBSD_WORK=${WRKDIR}/azbsd-work \
 		AZBSD_STAGEDIR=${AZBSD_STAGEDIR} AZBSD_RESULTS=${AZBSD_RESULTS} \
 		AZBSD_DEPS_CONF=${AZBSD_DEPS_CONF} AZBSD_DISTDIR=${DISTDIR} \
 		AZBSD_TAKE_DISTFILES=${DISTDIR}/${DIST_SUBDIR} PORTSDIR=${PORTSDIR} \

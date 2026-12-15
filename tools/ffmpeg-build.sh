@@ -4,7 +4,7 @@
 # /usr/local/bin/ffmpeg, /usr/local/bin/ffprobe) from the official FreeBSD port of
 # multimedia/ffmpeg/files/ffmpeg.conf, with only the formats, codecs and protocols
 # listed there (see the head of that file for why), against the shared libraries of
-# azbsd, /usr/local/azbsd/lib (installed: the packages azbsd-<name>). Moved from
+# azbsd in /usr/local/lib (installed: the packages of their library ports). Moved from
 # tools/build-ffmpeg.sh of https://github.com/azsupport/php-src (08.11.2026).
 #
 # Usage (FreeBSD; the port multimedia/ffmpeg runs it in its post-fetch and do-build):
@@ -20,8 +20,10 @@
 # source tree with its own options. A take line gives a new upstream release
 # instead (from AZBSD_TAKE_DISTFILES, else fetched; with the port's patches, or those
 # of files/deps/<name>-<version>/). FFmpeg links x264, dav1d, SVT-AV1 and libwebp, the
-# shared libraries of AZBSD_PREFIX/lib (AZBSD_PREFIX: default /usr/local/azbsd), with that
-# run path (our ports link each other's shared libraries: aZ, 10.11.2026); its own
+# shared libraries of azbsd in AZBSD_PREFIX/lib (AZBSD_PREFIX: default /usr/local; their
+# library ports), by the hints of ldconfig, no run path (our ports link each other's
+# shared libraries: aZ, 10.11.2026; until 14.12.2026 in /usr/local/azbsd/lib, with that
+# run path); its own
 # libraries (libavcodec, libavformat ...) are in its two programs, which need
 # nothing else of /usr/local (libc, libm, libthr and libz of the base system), and
 # is installed (prefix /usr/local) into the stage AZBSD_STAGE/ffmpeg (default
@@ -64,7 +66,7 @@ nonfree="${AZBSD_FFMPEG_NONFREE:-}"
 case "$nonfree" in yes) ;; ""|no) nonfree="" ;; *) echo "ffmpeg-build: AZBSD_FFMPEG_NONFREE is yes or empty, not $nonfree" >&2; exit 2 ;; esac
 deps_conf="${AZBSD_DEPS_CONF:-$tools/../azbsd/azbsd/files/deps.conf}"
 # the shared tree of azbsd (its libraries, .pc files and headers)
-A="${AZBSD_PREFIX:-/usr/local/azbsd}"
+A="${AZBSD_PREFIX:-/usr/local}"
 work="${AZBSD_WORK:-/var/tmp/azbsd-work}/ffmpeg"
 F=/usr/local
 stage="${AZBSD_STAGEDIR:-${AZBSD_WORK:-/var/tmp/azbsd-work}/stage/ffmpeg}"
@@ -122,8 +124,8 @@ export CC="${AZBSD_CC:-cc}" CXX="${AZBSD_CXX:-c++}"
 export CFLAGS="$ffcflags -fPIC"
 export CXXFLAGS="$CFLAGS"
 export CPPFLAGS="-I$A/include"
-export LDFLAGS="-L$A/lib -Wl,-rpath,$A/lib"
-export PKG_CONFIG_LIBDIR="$A/lib/pkgconfig:/usr/libdata/pkgconfig"
+export LDFLAGS="-L$A/lib"
+export PKG_CONFIG_LIBDIR="$A/libdata/pkgconfig:/usr/libdata/pkgconfig"
 unset PKG_CONFIG_PATH
 # LTO (FFmpeg) puts LLVM bitcode into its static archives: their index needs the ar
 # of LLVM, taken by name when ar of the base system is another one.
@@ -196,7 +198,7 @@ b_ffmpeg() {
         cd "$1" || exit 1
         set -- --prefix="$F" --cc="$CC" --cxx="$CXX" --pkg-config=pkgconf --pkg-config-flags=--static \
             --extra-cflags="$ffcflags -I$A/include" --extra-cxxflags="$ffcflags -I$A/include" \
-            --extra-ldflags="-L$A/lib -Wl,-rpath,$A/lib"
+            --extra-ldflags="-L$A/lib"
         if [ -n "${AR:-}" ]; then set -- "$@" --ar="$AR" --ranlib="$RANLIB" --nm="$NM -g"; fi
         [ -z "$nonfree" ] || export PKG_CONFIG_LIBDIR="$fdk/lib/pkgconfig:$PKG_CONFIG_LIBDIR"
         # shellcheck disable=SC2046
@@ -309,7 +311,7 @@ manifest() {
     {
         echo "FFmpeg for FreeBSD $major (amd64, $cputype), built $(date '+%Y-%m-%d %H:%M %Z') on $(uname -sr)"
         echo "freebsd-ports $ports_commit; CFLAGS: $ffcflags"
-        echo "x264, dav1d, SVT-AV1 and libwebp: the shared libraries of $A/lib (a package azbsd-<name> each, with that run path)"
+        echo "x264, dav1d, SVT-AV1 and libwebp: the shared libraries of azbsd in $A/lib (their library ports, by the hints of ldconfig)"
         [ -z "$nonfree" ] || echo "fdk-aac: its static library, built here (the nonfree build, files/ffmpeg-nonfree.conf)"
         echo
         while read -r n pkgname port; do
@@ -345,10 +347,10 @@ manifest() {
             echo "Licence: nonfree and unredistributable (FFmpeg with --enable-gpl and --enable-nonfree:"
             echo "x264 under the GPL and libfdk_aac under the licence of the Fraunhofer FDK AAC library);"
             echo "this package may not be given to anyone. The licences are in share/licenses/ffmpeg/"
-            echo "(fdk-aac-NOTICE; x264, dav1d, SVT-AV1 and webp, shared libraries: LICENSES/ of /usr/local/azbsd, their packages azbsd-<name>)."
+            echo "(fdk-aac-NOTICE; x264, dav1d, SVT-AV1 and webp, shared libraries: share/licenses/ of their packages)."
         else
             echo "Licence: GPL version 2 or later (FFmpeg with --enable-gpl, x264); the licences are in"
-            echo "share/licenses/ffmpeg/ (x264, dav1d, SVT-AV1 and webp, shared libraries: LICENSES/ of /usr/local/azbsd, their packages azbsd-<name>)."
+            echo "share/licenses/ffmpeg/ (x264, dav1d, SVT-AV1 and webp, shared libraries: share/licenses/ of their packages)."
         fi
         echo "Sources: the distfiles above (their SHA-256), the patches of the port at the commit above,"
         echo "files/ffmpeg/ and tools/ffmpeg-build.sh of https://github.com/azsupport/ports (multimedia/ffmpeg/files/ffmpeg.conf)."
@@ -368,15 +370,16 @@ check_bins() {
         rp="$(readelf -d "$f" | sed -n 's/.*[Ll]ibrary r[a-z]*path: \[\(.*\)\].*/\1/p')"
         printf '%s: %s KB, ELF type %s, RELRO %s, BIND_NOW %s, run path %s; libraries: %s\n' "$b" \
             "$(du -Ak "$f" | cut -f1)" "$type" "$relro" "$now" "${rp:-none}" "$libs" >> "$res/bins.txt"
-        # the base system and the shared tree of azbsd (by the run path), nothing else
+        # the base system and the libraries of azbsd of $A/lib (their SONAMEs in the
+        # manifests of their library ports), nothing else; no run path but $A/lib
         for l in $libs; do
             case "$l" in
                 /lib/* | /usr/lib/*) ;;
-                "$A"/static/*) echo "$b: $l of the static tree" ;;
-                "$A"/lib/*) case ":$rp:" in *":$A/lib:"*) ;; *) echo "$b: $l without the run path $A/lib (${rp:-none})" ;; esac ;;
+                "$A"/lib/*) grep -qxF "${l##*/}" "$work/azbsd-sonames" || echo "$b: $l, not of the base system or of azbsd" ;;
                 *) echo "$b: $l, not of the base system or of azbsd" ;;
             esac
         done >> "$res/bins-bad.txt"
+        case "$rp" in "" | "$A/lib") ;; *) echo "$b: run path $rp (none but $A/lib)" >> "$res/bins-bad.txt" ;; esac
         [ "$type" = DYN ] || echo "$b: not a PIE (ELF type $type)" >> "$res/bins-bad.txt"
         [ "$relro" -gt 0 ] || echo "$b: no RELRO" >> "$res/bins-bad.txt"
         [ "$now" -gt 0 ] || echo "$b: no BIND_NOW" >> "$res/bins-bad.txt"
@@ -427,14 +430,22 @@ if [ ! -s "$work/cpu-need" ] || [ -n "$lacks" ]; then
     echo "ffmpeg-build: this CPU ${why:-cannot tell the features of} -march=$cputype" >&2
     exit 1
 fi
-for e in x264:x264 dav1d:dav1d svtav1:SvtAv1Enc webp:libwebp; do
-    lib="${e%%:*}"; pc="${e#*:}"
-    if [ ! -f "$A/lib/pkgconfig/$pc.pc" ]; then
-        printf '%-8s FAIL  no %s of the shared libraries in %s/lib/pkgconfig: install the package azbsd-%s first (azbsd/%s)\n' libs "$pc" "$A" "$lib" "$lib" >> "$res/summary.txt"
-        echo "ffmpeg-build: no $A/lib/pkgconfig/$pc.pc; install the package azbsd-$lib first (the port azbsd/$lib)" >&2
+for e in multimedia/libx264:x264 multimedia/dav1d:dav1d multimedia/svt-av1:SvtAv1Enc graphics/webp:libwebp; do
+    o="${e%%:*}"; pc="${e#*:}"
+    if [ ! -f "$A/libdata/pkgconfig/$pc.pc" ]; then
+        printf '%-8s FAIL  no %s of the shared libraries in %s/libdata/pkgconfig: install the package of %s first\n' libs "$pc" "$A" "$o" >> "$res/summary.txt"
+        echo "ffmpeg-build: no $A/libdata/pkgconfig/$pc.pc; install the package of $o first" >&2
         exit 1
     fi
 done
+# the SONAMEs of the libraries of azbsd installed (the manifests of their library ports):
+# those of $A/lib the programs may link (check_bins)
+awk '$1 == "soname" && $3 != "-" { print $3 }' "$A"/share/azbsd/interface/*.txt 2> /dev/null | LC_ALL=C sort -u > "$work/azbsd-sonames"
+if [ ! -s "$work/azbsd-sonames" ]; then
+    printf '%-8s FAIL  no manifest of a library of azbsd in %s/share/azbsd/interface: install the packages of their library ports first\n' libs "$A" >> "$res/summary.txt"
+    echo "ffmpeg-build: no manifest in $A/share/azbsd/interface; install the packages of the library ports first" >&2
+    exit 1
+fi
 ports_check || { echo "ports    FAIL  $ports is not freebsd-ports $ports_commit of deps.conf" >> "$res/summary.txt"; report; exit 1; }
 rc=0
 for n in $libs_all; do
