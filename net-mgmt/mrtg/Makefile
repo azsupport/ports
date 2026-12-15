@@ -32,7 +32,15 @@
 # the ifSpeed of an interface of 2**32 bit/s or more cut to 32 bits, not 4294967295,
 # after which alone cfgmaker reads ifHighSpeed (10 Gbit/s: a MaxBytes of 176258176
 # instead of 1250000000, the rates above it ignored); cfgmaker takes an ifHighSpeed of
-# 4295 Mbit/s or more whatever ifSpeed says.
+# 4295 Mbit/s or more whatever ifSpeed says. The pid file of mrtg --daemon, by which the rc
+# script finds the daemon (aZ, 15.12.2026: «была у меня проблема что пид не видел при
+# перезапуске»): files/pkg-deinstall.in removes /var/run/mrtg on POST-DEINSTALL alone and not
+# in an upgrade (pkg runs DEINSTALL of the old package there, with PKG_UPGRADE=true: the
+# official script removed the pid file of the running daemon in every upgrade, and restart
+# started a second daemon beside it); files/mrtg_daemon.in stops a daemon of its pid file
+# that lost it before it starts one; and files/patch-daemon-pidfile of ours: the children of
+# Forks removed the pid file of the daemon on their exit (oetiker/mrtg issue 113), and the
+# daemon that ran itself again after an error took its own pid for another copy and quit.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	mrtg
