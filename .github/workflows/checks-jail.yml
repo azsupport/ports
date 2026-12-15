@@ -64,6 +64,10 @@ on:
         description: 'With handoff: the commit of the run of build-jail.yml'
         required: false
         default: ''
+      check_roots:
+        description: 'Without handoff: the roots of the checks at once (tools/jail-checks.sh, as the room of the tmpfs allows: each version of PHP in a root of its own, the tests in lanes); 1: one root, one after another, as before. With handoff not read: the request of the build has its own'
+        required: false
+        default: '1'
 
 permissions:
   contents: read
@@ -220,6 +224,7 @@ jobs:
           AZBSD_PHP_CHECKS: ${{ inputs.php_checks || 'all' }}
           AZBSD_TESTS_REF: ${{ inputs.tests_ref || 'main' }}
           AZBSD_RUNNER: ${{ runner.name || inputs.runner }}
+          AZBSD_CHECK_ROOTS: ${{ inputs.check_roots || '1' }}
         run: |
           [ -f "$AZBSD_RUNS_STATE/go" ] || { echo "nothing to do"; exit 0; }
           if [ -n "$AZBSD_HANDOFF" ]; then
@@ -304,7 +309,7 @@ jobs:
         continue-on-error: true
         env:
           RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
-          RUNS_INPUTS: cputype=${{ matrix.cputype }} runner=${{ inputs.runner }} tests=${{ inputs.tests }} php_checks=${{ inputs.php_checks }} tests_ref=${{ inputs.tests_ref }} release=${{ inputs.release }}
+          RUNS_INPUTS: cputype=${{ matrix.cputype }} runner=${{ inputs.runner }} tests=${{ inputs.tests }} php_checks=${{ inputs.php_checks }} tests_ref=${{ inputs.tests_ref }} release=${{ inputs.release }} check_roots=${{ inputs.check_roots }}
           RUNS_STEPS: checks=${{ steps.checks.outcome }} report=${{ steps.report.outcome }}
           PART: ${{ matrix.cputype }}
         run: |
