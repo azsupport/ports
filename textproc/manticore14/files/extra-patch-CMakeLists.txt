@@ -1,7 +1,9 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
-OpenSSL: upstream links the static libraries (OPENSSL_USE_STATIC_LIBS ON);
-the port links the shared OpenSSL of the base system (-DOPENSSL_USE_STATIC_LIBS=OFF),
-so that the updates of the base system reach searchd.
+OpenSSL: upstream links the static libraries (OPENSSL_USE_STATIC_LIBS ON) and its set
+overrides the -DOPENSSL_USE_STATIC_LIBS=OFF of textproc/manticore/Makefile.common; the
+port links the shared OpenSSL of security/openssl, so that its updates reach searchd.
+The line 14 alone (EXTRA_PATCHES of textproc/manticore14): Manticore 32.2.18 has the same
+change (80c26a1, "respect OPENSSL_USE_STATIC_LIBS set by the user").
 
 --- CMakeLists.txt.orig
 +++ CMakeLists.txt

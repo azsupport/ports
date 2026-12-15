@@ -1,7 +1,7 @@
 # textproc/manticore32 of azsupport/ports (aZ, 16.11.2026: Manticore Search 14 and the
 # current line, one of the two installed; 20.11.2026: «manticore32 уже вышла, так что на
-# неё переходи, а manticore31 удаляем (нигде ещё не ставил)»): Manticore Search 32.2.16 of
-# 11.12.2026, the current line (upstream fixes no older line: a release is a tag of its
+# неё переходи, а manticore31 удаляем (нигде ещё не ставил)»): Manticore Search 32.2.19 of
+# 14.12.2026, the current line (upstream fixes no older line: a release is a tag of its
 # master; after 32.1.6: the permissions of the tables in the HTTP API compatible with
 # Elasticsearch, the NULLs of a JOIN, the terms aggregation of mixed numeric JSON arrays;
 # 32.1.11: the crashes of indexer on the field lengths of an SQL source and of searchd
@@ -38,12 +38,24 @@
 # an empty table (b19b539), a transaction on an RT table whose definition ATTACH replaced is
 # refused (8e659d2), the columnar string attributes no longer return the value of another
 # document (268cd82, #5201: the submodule mcl moved to columnar 2cb6761, the tag 14.5.10);
-# cmake/ and CMakeLists.txt as in 32.2.8.
+# cmake/ and CMakeLists.txt as in 32.2.8; 32.2.17 to 32.2.19 (frozen at 32.2.16 by aZ on 14.12.2026
+# 21:56, «пока не надо»; 15.12.2026 23:40: «размораживай мантикору 32 и пересобирай её со словарями
+# (и на новую версию если есть в апстриме)»): no crash of searchd when a session that ran SET
+# profiling=1 ends while others search (c73ad72, #5162: its profile was kept in the readers of the
+# doclists and hitlists of a disk chunk, which every session shares; each search now has its own),
+# OPENSSL_USE_STATIC_LIBS of the command line kept (80c26a1: the change of
+# textproc/manticore14/files/extra-patch-CMakeLists.txt, which the line 14 alone takes now), ALTER
+# TABLE REBUILD SECONDARY (and KNN) stops a merge of the disk chunks first (f10c4b3, #5205: both wrote
+# the temporary files of the chunk the merge makes, and the .spidx saved gave wrong rows or crashed
+# searchd); src/ and CMakeLists.txt alone, cmake/, the dependencies and mcl as in 32.2.16.
+# The lemmatizer dictionaries (de, en, ru, uk .pak): textproc/manticore-lemmatizer, a package of its
+# own (aZ, 15.12.2026 23:43: «не надо чтобы подтягивал сам»), as textproc/manticore32-columnar (23:44: a
+# dependency «не обязательная»).
 # The build (Galera, the libraries, the patches, the rc.d script with profiles, the sample,
 # the user): textproc/manticore/Makefile.common, which textproc/manticore14 reads too (a
 # slave of textproc/manticore14 until 07.12.2026, when every change of that port built this
 # one again; aZ, 19:43: «конечно!» on what is common in a file of its own); here what the
-# line 32 has of its own: cctz 8ca8e32, nlohmann/json 3.12.0 (cmake/ of 32.2.16
+# line 32 has of its own: cctz 8ca8e32, nlohmann/json 3.12.0 (cmake/ of 32.2.19
 # is that of 31.0.24), and the API of columnar from its submodule mcl (columnar 2cb6761
 # of 11.12.2026, the tag 14.5.10; the fix of the string reads after a block change; 28b95bc
 # of 27.11.2026, the tag 14.5.9: the cutoff of the secondary index lost the rows of an
@@ -57,7 +69,7 @@
 # CRoaring of both lines with the fix for clang 23 (textproc/manticore/files).
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-DISTVERSION=	32.2.16
+DISTVERSION=	32.2.19
 PKGNAMESUFFIX=	32
 
 MC_TUPLES=	manticoresoftware:cctz:8ca8e325cb3d8a0b768f7530d0e31a907982c6d4:cctz/freebsd-deps/cctz \

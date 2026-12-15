@@ -279,6 +279,15 @@ pfiles="$(pdir "$port" FILESDIR files)" && ppatches="$(pdir "$port" PATCHDIR fil
 for f in "$pdistinfo" "$cdistinfo" "$pfiles/manticore.conf.sample" "$pfiles/galera-local.cmake.in"; do
     [ -f "$f" ] || { echo "ubuntu/manticore: no $f" >&2; exit 2; }
 done
+# their EXTRA_PATCHES, the paths make gives them (a patch of one line alone: the line 14,
+# textproc/manticore14/files/extra-patch-CMakeLists.txt, which 32.2.18 has upstream); <file>:-p<n>
+# is not taken here
+pextra="$(for w_ in $(pwords "$port" EXTRA_PATCHES); do pexp "$port" "$w_" || exit 1; done)" &&
+    cextra="$(for w_ in $(pwords "$cport" EXTRA_PATCHES); do pexp "$cport" "$w_" || exit 1; done)" || exit 2
+for f in $pextra $cextra; do
+    case "$f" in *:*) echo "ubuntu/manticore: an EXTRA_PATCHES with its -p is not taken here: $f" >&2; exit 2 ;; esac
+    [ -f "$f" ] || { echo "ubuntu/manticore: no $f (EXTRA_PATCHES)" >&2; exit 2; }
+done
 # the files of this tree they are made of (the common makefiles they include), for the manifest
 mfiles="$(mk_files "$port" | sed "s#^$tree/##" | tr '\n' ' ' | sed 's/ *$//')" &&
     cfiles="$(mk_files "$cport" | sed "s#^$tree/##" | tr '\n' ' ' | sed 's/ *$//')" || exit 2
@@ -368,13 +377,15 @@ gh_tuples() {
         gh_fetch "$d_" "$a_" "$p_" "$g_" "$s_/$sub_" || return 1
     done
 }
-# port_patches <patch directory> <source tree> [<patches of Linux>...]: the patch-* of the
-# PATCHDIR of the port (-p0, as the ports framework), then those of
+# port_patches <patch directory> <source tree> <EXTRA_PATCHES of the port> [<patches of Linux>...]:
+# as the ports framework, the EXTRA_PATCHES first (one argument, the paths separated by blanks),
+# then the patch-* of the PATCHDIR of the port (-p0), then those of
 # tools/ubuntu/manticore/<line>-<tree>-*.patch (what the GCC of Linux needs and the clang of
 # the port does not: a fix of upstream after the release, each with its origin on top)
 port_patches() {
-    pp_="$1"; ps_="$2"; shift 2
-    for p_ in "$pp_"/patch-* "$@"; do
+    pp_="$1"; ps_="$2"; px_="$3"; shift 3
+    # shellcheck disable=SC2086
+    for p_ in $px_ "$pp_"/patch-* "$@"; do
         [ -f "$p_" ] || continue
         echo "== ${p_#"$tree/"}"
         patch -p0 -N -s -d "$ps_" < "$p_" || { echo "== ${p_##*/} does not apply"; return 1; }
@@ -473,7 +484,7 @@ b_manticore_src() {
     gh_fetch "$pdistinfo" "$mc_acc" "$mc_proj" "$mc_ver" "$ms" || return 1
     # shellcheck disable=SC2086
     gh_tuples "$pdistinfo" "$ms" $mc_tuples || return 1
-    port_patches "$ppatches" "$ms" "$here"/manticore/"$line"-manticore-*.patch || return 1
+    port_patches "$ppatches" "$ms" "$pextra" "$here"/manticore/"$line"-manticore-*.patch || return 1
     # the post-patch of the port: the version in src/sphinxversion.h.in, galera from the
     # sources here, RE2 patched by the patch of Manticore (is_patched.txt: done)
     sed -i "s|^#define VERNUMBERS \"0\\.0\\.0\"\$|#define VERNUMBERS \"$mc_ver\"|" "$ms/src/sphinxversion.h.in" &&
@@ -551,7 +562,7 @@ b_columnar_src() {
     gh_fetch "$cdistinfo" "$col_acc" "$col_proj" "$col_tag" "$cs" || return 1
     # shellcheck disable=SC2086
     gh_tuples "$cdistinfo" "$cs" $col_tuples || return 1
-    port_patches "$cpatches" "$cs" "$here"/manticore/"$line"-columnar-*.patch || return 1
+    port_patches "$cpatches" "$cs" "$cextra" "$here"/manticore/"$line"-columnar-*.patch || return 1
     sed -i "s|^project ( columnar VERSION 0\\.0\\.0 )|project ( columnar VERSION ${col_ver%%-*} )|" "$cs/CMakeLists.txt" &&
         grep -q "^project ( columnar VERSION ${col_ver%%-*} )" "$cs/CMakeLists.txt" ||
         { echo "== columnar: no project VERSION ${col_ver%%-*} in CMakeLists.txt"; return 1; }
@@ -754,6 +765,9 @@ manifest() {
             [ -f "$p" ] && echo "  ${p#"$tree/"}: $(grep -v -m 1 'aZsupport\.com' "$p" | cut -c 1-140)"
         done
         echo "  and the post-patch of the ports: VERNUMBERS $mc_ver, columnar VERSION ${col_ver%%-*}, RE2 with libre2.patch of Manticore"
+        for p in $pextra $cextra; do
+            echo "  and EXTRA_PATCHES ${p#"$tree/"}, applied first: $(grep -v -m 1 'aZsupport\.com' "$p" | cut -c 1-140)"
+        done
         echo "The API of columnar in Manticore: ${mc_locator:+the sources of the port (COLUMNAR_LOCATOR, freebsd-deps/$mc_locator)}${mc_col_args:+its submodule mcl ($mc_col_args)};"
         echo "the columnar libraries: the builds $col_builds${col_cmake_args:+, $col_cmake_args}"
         echo
