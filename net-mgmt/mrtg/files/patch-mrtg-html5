@@ -13,6 +13,16 @@ faults left at 2.17.10 and master 30e1921:
 - <html lang="en"> whatever the Language: the language of the page by it.
 - Options avgpeak: a row of colspan="8" in a table of 4 columns (a row wider than the
   first one, an error of the table model): colspan="4".
+And the favicon of MRTG in every page (the pages had none): images/favicon.ico of MRTG
+2.17.10 (16x16, 4 bits, 5 colours; Copyright (c) 1996-2001 Tobias Oetiker and the
+contributors to MRTG, GNU GPL v2 or later, as MRTG) in data URIs, so no file of it is needed
+beside the page: a PNG of its pixels (151 bytes, a palette of 4 bits) and, for the browsers
+that take SVG icons, an SVG of the same pixels (MRTG has none: the rectangles of its 5
+colours, shape-rendering crispEdges); both the same as the ICO pixel for pixel in
+rsvg-convert and Chrome at 16, 32 and 256 px.
+And the copyright of the package, (c) aZBSD.com and aZsupport.com with their links, in a
+small grey line under the footer of MRTG, which stays as it is (its authors, its version);
+alone with Options[] nobanner.
 Ours (azsupport/ports, 15.12.2026), not upstream's.
 
 --- bin/mrtg.orig
@@ -76,7 +86,38 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
      my $interval =$$cfg{'interval'};
      my $expiration = &expistr($interval);
      my $refresh =  defined $$cfg{'refresh'} ? $$cfg{'refresh'} : 300;
-@@ -1896,7 +1939,7 @@
+@@ -1651,6 +1694,10 @@
+ #		<meta http-equiv="generator" content="MRTG $VERSION" />
+ #		<meta http-equiv="date" content="$expiration" />
+     print HTML "\t\t" . '<title>' . "$$rcfg{'title'}{$router}" . '</title>' . "\n";
++    # the favicon of MRTG, images/favicon.ico, in the page (no file beside it): its 16x16
++    # pixels in a PNG, and the same pixels in an SVG for the browsers that take SVG icons
++    print HTML "\t\t" . '<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEX///85xjnOzs4hMd7/ABCzX+0rAAAAQ0lEQVR42n3KsQ2AQAwEwZVNAydcwUEDxvRfGwnZC7IJBoKNAFbYPm2bn/MisX3bR0NMTaQgu3S1mFFpl2ipJAl94gF3pAb8+hZQuQAAAABJRU5ErkJggg==" sizes="16x16" type="image/png" />' . "\n";
++    print HTML "\t\t" . q{<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0,0,16,16'%20shape-rendering='crispEdges'%3E%3Cpath%20fill='%2339c639'%20d='M0,0h16v16H0z'/%3E%3Cpath%20fill='%23fff'%20d='M0,0h16v8h-16zM0,9h3v2h-3zM10,9h3v1h-3z'/%3E%3Cpath%20fill='%232131de'%20d='M0,11h4v1h-4zM6,8h9v1h-9zM4,9h2v1h-2zM8,9h2v1h-2zM3,10h2v1h-2zM10,10h3v1h-3zM15,7h1v1h-1zM13,9h1v1h-1zM11,11h1v1h-1zM0,12h1v1h-1z'/%3E%3Cpath%20fill='%23cecece'%20d='M0,3h16v1h-16zM11,0h1v11h-1zM3,0h1v10h-1zM0,8h6v1h-6zM8,8h5v1h-5z'/%3E%3Cpath%20fill='%23ff0010'%20d='M7,0h1v16h-1z'/%3E%3C/svg%3E" type="image/svg+xml" />} . "\n";
+     foreach $peri (qw(d w m y)) {
+         print HTML <<"TEXT";
+ <!-- maxin $peri $$maxin{$peri}{$router} -->
+@@ -1766,6 +1813,19 @@
+ 				width: 88px;
+ 				text-align: right;
+ 			}
++			div#footer p#copyright {
++				clear: left;
++				margin: 5px 0 0;
++				color: #888;
++				text-align: right;
++			}
++			div#footer p#copyright a {
++				color: inherit;
++				text-decoration: none;
++			}
++			div#footer p#copyright a:hover {
++				text-decoration: underline;
++			}
+ 		</style>";
+ 
+     # allow for \n in addhead
+@@ -1896,7 +1956,7 @@
  				</tr>" if ($$rcfg{'options'}{'dorelpercent'}{$router} and $PercentCo);
  print HTML "
  				<tr>
@@ -85,7 +126,16 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
  						" . &$LOC("Average max 5 min values for $sample{$peri} interval):") . "
  						<span class=\"in\">$InCo</span> " . &fmi($$avmxin{$peri}{$router}, $$rcfg{'maxbytes1'}{$router}, $router, @foo) . "/
  						<span class=\"out\">$OutCo</span> " . &fmi($$avmxout{$peri}{$router}, $$rcfg{'maxbytes2'}{$router}, $router, @foo) . "
-@@ -2001,7 +2044,7 @@
+@@ -1949,6 +2009,8 @@
+ ";
+     }
+ 
++    # the copyright of the package under the footer of MRTG, alone with Options[] nobanner
++    my $copyright = '<p id="copyright">&copy; <a href="https://azbsd.com">aZBSD.com</a>, <a href="https://azsupport.com">aZsupport.com</a></p>';
+     if (!(defined $$rcfg{'options'}{'nobanner'}{$router})) {
+     my $gifPath;
+ 
+@@ -2001,7 +2063,7 @@
      {
          if (defined($credits::LOCALE{"\L$$cfg{'language'}\E"})) {
              print HTML "<br />
@@ -94,3 +144,16 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
          } else {
              print HTML "<br />
  				".$credits::LOCALE{'default'};
+@@ -2010,9 +2072,12 @@
+     }
+     print HTML <<TEXT
+ 			</address>
++			$copyright
+ 		</div>
+ <!-- End MRTG Block -->
+ TEXT
++    } else {
++        print HTML "\t\t<div id=\"footer\">\n\t\t\t$copyright\n\t\t</div>\n";
+     }
+ 
+     print HTML $$rcfg{'pagefoot'}{$router} if defined $$rcfg{'pagefoot'}{$router};

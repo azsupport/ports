@@ -28,7 +28,11 @@
 # мртг»; no such patch upstream, in its forks, in the distributions or on the web); and
 # files/patch-mrtg-html5 of ours: the pages of mrtg in UTF-8, which they declare, for the 24
 # translations of a legacy charset (their letters broken since 2.17.7), lang by Language,
-# the row of avgpeak in the table of 4 columns. And files/patch-rrdtool-version of ours:
+# the row of avgpeak in the table of 4 columns. Both with the favicon of MRTG
+# (images/favicon.ico) in data URIs, a PNG of its pixels and an SVG of them, and the
+# copyright of the package under the footer of MRTG (aZ, 15.12.2026 03:18 and 03:19:
+# «фавиконку еще вшей и красиво копирайты наши снизу в футере», «значок бери от мртг»).
+# And files/patch-rrdtool-version of ours:
 # the version of RRDtool read in every form of $RRDs::VERSION (aZ, 15.12.2026 02:45:
 # «ну а это пропатчишь?»): RRDtool 1.10 and later (1.11.0 of the ports of FreeBSD,
 # 1.011000) came out below 1.2 as numbers, and mrtg updated their RRDs with RRDs::update,

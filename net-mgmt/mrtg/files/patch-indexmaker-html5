@@ -13,6 +13,16 @@ footer as that of the pages of mrtg), a host of --perhost on a row over all the 
 with its id, rows opened only for an item, the tags nested: 0 errors in the same 18
 variants (with --bodyopt, the attributes it names). The page looks as before. The text of
 --bodyopt in the help and in doc/indexmaker.1 with it.
+The favicon of MRTG in the page, not a link to favicon.ico of IconDir: images/favicon.ico of
+MRTG 2.17.10 (16x16, 4 bits, 5 colours; Copyright (c) 1996-2001 Tobias Oetiker and the
+contributors to MRTG, GNU GPL v2 or later, as MRTG) in data URIs, so no file of it is needed
+beside the page: a PNG of its pixels (151 bytes, a palette of 4 bits) and, for the browsers
+that take SVG icons, an SVG of the same pixels (MRTG has none: the rectangles of its 5
+colours, shape-rendering crispEdges); both the same as the ICO pixel for pixel in
+rsvg-convert and Chrome at 16, 32 and 256 px.
+And the copyright of the package, (c) aZBSD.com and aZsupport.com with their links, in a
+small grey line under the footer of MRTG, which stays as it is (its authors, its version);
+alone with --nolegend.
 Ours (azsupport/ports, 15.12.2026), not upstream's.
 
 --- bin/indexmaker.orig
@@ -63,7 +73,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
      my $refresh =  $$cfg{'refresh'} ? $$cfg{'refresh'} : 300;
      for ($$opt{show}) {
         $refresh = /^week$/     && 1800
-@@ -298,38 +294,39 @@
+@@ -298,38 +294,43 @@
     }
  
  
@@ -106,7 +116,8 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
 +    <meta charset="utf-8">
 +    <title>$$opt{title}</title>
 +    <meta http-equiv="refresh" content="$refresh">
-+    <link href="${gifPath}favicon.ico" rel="icon">
++    <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEX///85xjnOzs4hMd7/ABCzX+0rAAAAQ0lEQVR42n3KsQ2AQAwEwZVNAydcwUEDxvRfGwnZC7IJBoKNAFbYPm2bn/MisX3bR0NMTaQgu3S1mFFpl2ipJAl94gF3pAb8+hZQuQAAAABJRU5ErkJggg==" sizes="16x16" type="image/png">
++    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0,0,16,16'%20shape-rendering='crispEdges'%3E%3Cpath%20fill='%2339c639'%20d='M0,0h16v16H0z'/%3E%3Cpath%20fill='%23fff'%20d='M0,0h16v8h-16zM0,9h3v2h-3zM10,9h3v1h-3z'/%3E%3Cpath%20fill='%232131de'%20d='M0,11h4v1h-4zM6,8h9v1h-9zM4,9h2v1h-2zM8,9h2v1h-2zM3,10h2v1h-2zM10,10h3v1h-3zM15,7h1v1h-1zM13,9h1v1h-1zM11,11h1v1h-1zM0,12h1v1h-1z'/%3E%3Cpath%20fill='%23cecece'%20d='M0,3h16v1h-16zM11,0h1v11h-1zM3,0h1v10h-1zM0,8h6v1h-6zM8,8h5v1h-5z'/%3E%3Cpath%20fill='%23ff0010'%20d='M7,0h1v16h-1z'/%3E%3C/svg%3E" type="image/svg+xml">
      $headeradd
 +<style>
  ECHO
@@ -128,10 +139,13 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
 +div#footer img { border: none; height: 25px; }
 +div#footer address { text-align: right; }
 +div#footer #version { margin: 0; padding: 0; float: left; width: 88px; text-align: right; }
++div#footer p#copyright { clear: left; margin: 5px 0 0; color: #888; text-align: right; }
++div#footer p#copyright a { color: inherit; text-decoration: none; }
++div#footer p#copyright a:hover { text-decoration: underline; }
  </style>
  ECHO
  
-@@ -337,11 +334,7 @@
+@@ -337,11 +338,7 @@
      $$opt{addhead}
  ECHO
  
@@ -144,7 +158,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
      $index .= <<ECHO;
  
  $$opt{pagetop}
-@@ -354,38 +347,45 @@
+@@ -354,38 +351,45 @@
      
      $index .= <<ECHO;
  
@@ -204,7 +218,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
  	$index .= "<td>";
          my $dirrel = "../" x ($$rcfg{'directory_web'}{$item} =~ tr|/|/|);
  
-@@ -453,15 +453,15 @@
+@@ -453,15 +457,15 @@
             if ($$cfg{logformat} eq 'rrdtool') {
                  my $sep = $$opt{rrdviewer} =~ /\?/ ? '&amp;' : '?'; 
                  $index .= 
@@ -224,7 +238,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
  	    }
  	} else {
  		#loop used for reversing (text,images) to (images,text) if req.
-@@ -470,11 +470,11 @@
+@@ -470,11 +474,11 @@
  				$index .= "$$opt{boldon}$itemnr. $$opt{boldoff}"
  	  			  if $$opt{enumerate};
  			    if ($$opt{clicktext}) {
@@ -238,7 +252,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
  			    } else {
  			    	$index .= "$$opt{boldon}$section$$opt{boldoff}";
  			    }
-@@ -485,29 +485,29 @@
+@@ -485,29 +489,29 @@
  		    	# figure show name for rrd viewer
  			    if ($$cfg{logformat} eq 'rrdtool') {
                 my $sep = $$opt{rrdviewer} =~ /\?/ ? '&amp;' : '?'; 
@@ -281,7 +295,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
  			    }
  			    $index .= "</$$opt{div}>\n<$$opt{div}>" if $picfirstloop;
  			}
-@@ -519,9 +519,11 @@
+@@ -519,9 +523,11 @@
  
  	# --- new table column if necessary ----
  	if (($itemnr) % $$opt{columns} == 0) {
@@ -294,7 +308,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
      # -----------------------------------------------------------
      # print page end
      # -----------------------------------------------------------
-@@ -529,9 +531,7 @@
+@@ -529,46 +535,31 @@
  
      my $VERSION = "2.17.10";
      $index .= <<ECHO;
@@ -305,9 +319,11 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
  ECHO
  
     $index .= <<ECHO if (defined $$opt{pageend});
-@@ -539,36 +539,19 @@
+ $$opt{pageend}
  ECHO
  
++   # the copyright of the package under the footer of MRTG, alone with --nolegend
++   my $copyright = '<p id="copyright">&copy; <a href="https://azbsd.com">aZBSD.com</a>, <a href="https://azsupport.com">aZsupport.com</a></p>';
     $index .= <<ECHO if (!$$opt{nolegend});
 -<BR>
 -<TABLE BORDER=0 CELLSPACING=0 CELLPADDING=0>
@@ -340,11 +356,13 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
 +<p id="version">version $VERSION</p>
 +<address>
 +<a href="http://tobi.oetiker.ch/">Tobias Oetiker</a>
-+<a href="mailto:tobi+mrtglink\@oetiker.ch">&lt;tobi\@oetiker.ch&gt;</a>
++<a href="mailto:tobi+mrtglink\@oetiker.ch">&lt;tobi\@oetiker.ch&gt;</a><br>
 +and&nbsp;<a href="http://www.bungi.com/">Dave&nbsp;Rand</a>&nbsp;<a href="mailto:dlr\@bungi.com">&lt;dlr\@bungi.com&gt;</a>
 +</address>
++$copyright
 +</div>
  ECHO
++   $index .= "<div id=\"footer\">\n$copyright\n</div>\n" if ($$opt{nolegend});
     $index .= <<ECHO;
 -</BODY>
 -</HTML>
@@ -353,7 +371,7 @@ Ours (azsupport/ports, 15.12.2026), not upstream's.
  ECHO
  
      # -----------------------------------------------------------
-@@ -762,9 +745,8 @@
+@@ -762,9 +753,8 @@
  
  The value of this argument gets appended to
  the E<lt>BODYE<gt> tag. This allows you to set document colors.
