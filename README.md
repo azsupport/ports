@@ -4,7 +4,7 @@
 
 **FreeBSD 15 packages for production servers: fresh, hardened, tested and built for the processor.**
 PHP 5.6 to 8.5 with all their extensions, nginx with Lua and its modules, FFmpeg, ImageMagick, OpenSearch,
-Elasticsearch, Rocket.Chat, Node.js, Python, Ruby, curl and the rest: <!--n:packages-->780 packages<!--/n--> in the signed pkg repository
+Elasticsearch, Rocket.Chat, Node.js, Python, Ruby, curl and the rest: <!--n:packages-->831 packages<!--/n--> in the signed pkg repository
 **azbsd**, built from this tree, so that nothing is built on a server.
 
 Not affiliated with the FreeBSD Project. Provided as is, without warranty, by [aZBSD.com](https://azbsd.com) and [aZsupport.com](https://azsupport.com).
@@ -43,31 +43,32 @@ default options. A production server needs more:
 
 | What | In detail |
 |---|---|
-| **<!--n:packages-->780 packages<!--/n-->, two processor levels** | every package for x86-64-v3 (AVX2, BMI2, FMA) and for x86-64-v2; <!--n:ours_only-->400 of them have<!--/n--> no counterpart in the official ports, <!--n:newer-->35 are<!--/n--> newer than the official port |
+| **<!--n:packages-->831 packages<!--/n-->, two processor levels** | every package for x86-64-v3 (AVX2, BMI2, FMA) and for x86-64-v2; <!--n:ours_only-->443 of them have<!--/n--> no counterpart in the official ports, <!--n:newer-->38 are<!--/n--> newer than the official port |
 | **PHP 5.6, 7.4, 8.1, 8.2, 8.3, 8.4 and 8.5 side by side** | one package per extension, each version in its own directories and with its own php-fpm, all on one server ([the layout](#the-layout-of-php-on-a-server)); the sources of [azsupport/php-src](https://github.com/azsupport/php-src) with the security fixes of every version, for the versions past their end of life the backports of Remi Collet |
 | **Faster PHP** | built with GCC 16: `Zend/bench.php` and `micro_bench.php` 33–44% faster than with the clang of the base system for PHP 7.4, 36–38% for 8.3 without OPcache ([how](#the-libraries-and-programs-with-gcc)) |
-| **Fixes beyond the version** | <!--n:cves_patched-->166 CVEs closed<!--/n--> by patches on top of the releases the packages are built from; <!--n:foreign_seen-->52,180 patches<!--/n--> of <!--n:foreign_systems-->27 other systems<!--/n--> for <!--n:foreign_ports-->251 of our ports<!--/n--> (Debian, Ubuntu, Fedora and the RHEL rebuilds, SUSE, Gentoo, Alpine, Arch, Void, OpenBSD, pkgsrc and others) compared with ours |
-| **Hardened** | every port with PIE, RELRO, BIND_NOW, `_FORTIFY_SOURCE=2`, `-fstack-protector-strong` and `-fstack-clash-protection`: of the <!--n:elf_files-->2,508 ELF files<!--/n--> of the repository <!--n:relro_pct-->98%<!--/n--> have RELRO and <!--n:bind_now_pct-->93%<!--/n--> BIND_NOW, <!--n:pie_pct-->93%<!--/n--> of the programs are PIE |
-| **Tested before it is published** | a publication installs its packages as a server would and runs <!--n:test_suites-->34 test suites<!--/n-->; the one of the servers alone makes <!--n:servers_checks-->475 checks<!--/n--> (nginx with its modules and Lua, PHP, databases, mail, search, Rocket.Chat); one failure, and nothing is published |
+| **Fixes beyond the version** | <!--n:cves_patched-->185 CVEs closed<!--/n--> by patches on top of the releases the packages are built from; <!--n:foreign_seen-->52,706 patches<!--/n--> of <!--n:foreign_systems-->29 other systems<!--/n--> for <!--n:foreign_ports-->299 of our ports<!--/n--> (Debian, Ubuntu, Fedora and the RHEL rebuilds, SUSE, Gentoo, Alpine, Arch, Void, OpenBSD, pkgsrc and others) compared with ours |
+| **Hardened** | every port with PIE, RELRO, BIND_NOW, `_FORTIFY_SOURCE=2`, `-fstack-protector-strong` and `-fstack-clash-protection`: of the <!--n:elf_files-->2,623 ELF files<!--/n--> of the repository <!--n:relro_pct-->98%<!--/n--> have RELRO and <!--n:bind_now_pct-->96%<!--/n--> BIND_NOW, <!--n:pie_pct-->94%<!--/n--> of the programs are PIE |
+| **Tested before it is published** | a publication installs its packages as a server would and runs <!--n:test_suites-->37 test suites<!--/n-->; the one of the servers alone makes <!--n:servers_checks-->495 checks<!--/n--> (nginx with its modules and Lua, PHP, databases, mail, search, Rocket.Chat); one failure, and nothing is published |
 | **Watched every day** | the releases of the upstreams, the security trackers and the patches of the distributions, port by port |
 | **Its own libraries** | the shared libraries of the builds are ports of this tree at the origins of the official ports, under the names of their packages, in `/usr/local` (aZ, 14.12.2026): one copy of each library, built as we build them |
 | **A way back** | every publication keeps a snapshot of the whole repository (<!--n:snapshots-->the newest 31<!--/n-->), and a server goes back to one with a line of its `azbsd.conf` ([how](#a-server-and-the-repository-azbsd)) |
 | **Lighter pictures, true colours** | FFmpeg 9.1 and ImageMagick 7.1.2 on mozjpeg: at the same quality a JPEG is 6.5% smaller than with libjpeg-turbo (the median of 24 photos); the accurate DCT; thumbnails straight from the frame of a video, in its colours; a strict policy of ImageMagick and only the formats that are needed |
 
-The numbers come from <!--n:asof-->our database of the ports of 12.12.2026, the tests of the publication of 12.12.2026 and the audit of the ELF files of the packages of 12.12.2026<!--/n-->; they are counted anew with each publication and each review of the ports.
+The numbers come from <!--n:asof-->our database of the ports of 14.12.2026, the tests of the publication of 14.12.2026 and the audit of the ELF files of the packages of 14.12.2026<!--/n-->; they are counted anew with each publication and each review of the ports.
 
 ## Quick start
 
 As root on a FreeBSD 15 server (amd64):
 
 ```sh
-fetch https://github.com/azsupport/php-src/releases/download/azsupport-ports/azsupport-ports.sh
-sh azsupport-ports.sh --repo
+fetch https://github.com/azsupport/php-src/releases/download/azbsd-ports/azbsd-ports.sh
+sh azbsd-ports.sh --repo
 pkg install -r azbsd php84 php84-fpm nginx
 ```
 
-`azsupport-ports.sh --repo` takes the level of the processor, installs the key of the repository and writes
-`/usr/local/etc/pkg/repos/azbsd.conf`; the same [by hand](#a-server-and-the-repository-azbsd).
+`azbsd-ports.sh --repo` takes the level of the processor, installs the key of the repository, writes
+`/usr/local/etc/pkg/repos/azbsd.conf`, adds `PKG_RWHICH_DATABASE = NO;` to `/usr/local/etc/pkg.conf` when it has no such line
+and runs `pkg update -r azbsd`; the same [by hand](#a-server-and-the-repository-azbsd).
 
 ## What it is
 
@@ -284,7 +285,7 @@ Names and origins as the ports, files at the paths of the ports:
 - Not built: the modules that need a library of the ports (enchant, imap, ldap, odbc,
   pdf, pdo_dblib, pdo_firebird, pdo_odbc, pdo_pgsql, pgsql, pspell, snmp).
 - A special build (a static PHP, the options of a server of its own) is not a port
-  here: `azsupport-ports.sh` of [azsupport/php-src](https://github.com/azsupport/php-src) makes it.
+  here: `azbsd-ports.sh` of [azsupport/php-src](https://github.com/azsupport/php-src) makes it.
 
 ## The ports
 
@@ -1182,7 +1183,7 @@ libraries of `/usr/local/azbsd` are packages of their own, `azbsd-<library>`
 `/usr/local/azbsd/bin/pkg-config` is no more (the builds make their own).
 
 The package `azbsd` keeps the static tree only, which no package needs to run: a server
-that builds PHP with `azsupport-ports.sh` (`phpXY-static`) keeps it from `pkg autoremove`
+that builds PHP with `azbsd-ports.sh` (`phpXY-static`) keeps it from `pkg autoremove`
 first:
 
 ```sh
@@ -1202,7 +1203,7 @@ pkg autoremove -n
 files, `*-config`, its manifest and licences, the trigger) moves to its new package in the same
 transaction, and `bin/pkg-config` goes. `pkg autoremove -n` only says what nothing needs any more.
 
-On a server that does not build PHP with `azsupport-ports.sh`, `pkg autoremove` then takes the
+On a server that does not build PHP with `azbsd-ports.sh`, `pkg autoremove` then takes the
 package `azbsd` (the static tree), with the rest it listed:
 
 ```sh
@@ -1218,7 +1219,7 @@ pkg install -y -r azbsd fontconfig
 
 If pkg refuses the upgrade for a file of the old `azbsd` that a new package has, the
 old package goes first (the packages that link its libraries stay, and the upgrade brings
-the libraries back; a server with `azsupport-ports.sh` then takes the static tree again, `pkg install -y -r azbsd azbsd`):
+the libraries back; a server with `azbsd-ports.sh` then takes the static tree again, `pkg install -y -r azbsd azbsd`):
 
 ```sh
 pkg delete -f -y azbsd
