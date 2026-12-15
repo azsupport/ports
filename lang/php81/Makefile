@@ -56,6 +56,17 @@
 #   version) and the profiles of the rc.d script php81_fpm, as lang/php74.
 # - The Apache module (PKGNAMEPREFIX mod_): libphp81.so (8.x builds
 #   libs/libphp.so: aZ, libphpXY.so for every version), not loaded by itself.
+# - opcache.huge_code_pages = 1 of our php.ini works on FreeBSD (aZ, 15.12.2026: «сделай
+#   чтобы худжепейджес заработали на фрибсд и чтобы не было ошибок»): since the release
+#   261215 the fork has compat-opcache-huge-code-pages.patch (php-src
+#   freebsd/patches/8.1). The code of bin/php81, bin/php81-cgi and sbin/php81-fpm goes
+#   onto 2 MB pages of physical memory: a largepage shm object mapped over it in one
+#   step, read and execute only, never writable, also with kern.elf64.allow_wx=0;
+#   php81-fpm lets the kernel make such pages free, the CLI and the CGI take them when
+#   they are free; with none PHP runs as without the option and says nothing. Before,
+#   the option did nothing here. The code of the move is in opcache.so
+#   (www/php81-opcache); the configure of the fork links the programs with
+#   -z max-page-size=2097152, so that they load at a 2 MB boundary.
 #
 # The slave ports, the modules php81-<module>: a slave's Makefile sets
 #	CATEGORIES=	<category>
@@ -93,7 +104,7 @@ PHP_VER=	81
 
 # the dated release of the fork: its tag freebsd-8.1-<date>-<commit>; DISTNAME
 # without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
-AZBSD_PHP_RELEASE=	261213-8acdc6cb
+AZBSD_PHP_RELEASE=	261215-8acdc6cb
 
 # the files of this port that the ports needing it need not see (tools/build.sh),
 # as in lang/php74: run-time files of the core only (post-install, USE_RC_SUBR,
