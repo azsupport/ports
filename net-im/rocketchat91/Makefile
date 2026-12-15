@@ -13,8 +13,10 @@
 #   rocketchat/2026-12-03-npm-audit-9.1.0.md), the fixed versions within the ranges of
 #   the modules that need them, and those out of range that are reached (the websocket of
 #   DDP, the parsers of uploads, the REST router; aZ, 03.12.2026 21:20): RC_NPM_FIX of
-#   Makefile.npm; file-type 16.5.4, which the image service runs on uploads, with the check
-#   of file-type 21.3.1 against an endless loop (files/patch-*: 17 and newer are ESM alone);
+#   Makefile.npm; file-type 16.5.4, which the image service runs on uploads, as the bundle
+#   has it: its loop over the headers of an ASF file stops when the position does not move
+#   on (GHSA-5v7r-6r5c-r473; 17 and newer are ESM alone; the check of file-type 21.3.1 in
+#   files/ was a second one, removed 15.12.2026);
 # - the modules of programs/server from their tarballs: RC_NPM_SERVER of Makefile.npm
 #   (the npm-shrinkwrap.json of 9.1.0 has the same 18 as 8.9.1);
 # - every native module built here from its source; the bundle has those of Linux,
