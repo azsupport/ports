@@ -13,7 +13,7 @@
 # disks, processors, memory and the rest only in a --host-template, Perl that cfgmaker
 # evaluates (bin/cfgmaker of MRTG 2.17.10, lines 433-448), which would have to walk diskIOTable
 # and hrProcessorTable and load the MIB files itself; and what is done around the file (the diff
-# against the file there, the labels of its disks, the commands that move the history of a
+# against the file there, the disks renamed since it, the commands that move the history of a
 # renamed target, the lines of mrtg.cfg, one copy of a file made by hand) is no part of
 # cfgmaker. This script does it all with the tools of the base system.
 #
@@ -34,11 +34,9 @@
 #   --ip <a.b.c.d>    the interface of this address too, though the address is not public
 #   --speed <Mbit/s>, --speed <ifName>=<Mbit/s>
 #                     the speed of an interface whose ifHighSpeed is 0 or not answered
-#   --label <device>=<label>
-#                     the label of a disk in its title (<name> <device>/<label>), when the file
-#                     there has none for it
 #   --timeout <s>     of a query, 3 by default
-# The targets, as in the files made by hand before (their names, titles, the units of MaxBytes):
+# The targets, as in the files made by hand before (their names, the units of MaxBytes, their
+# titles but for the disks, which go by their devices alone, without a label):
 #   traffic.<name>    the first interface with a public IPv4 address (or the one the
 #                     traffic.<name> of the file there names), /<address>:<community>@<host>:
 #                     [<port>]::::2: the interface by its address, which ifIndex numbers changed
@@ -48,7 +46,9 @@
 #                     (Mbit/s) x 125000; <ifName>.<name> each other such interface
 #   la.<name>         laLoadInt.1, the load average of 1 minute x 100 (MaxBytes 50000)
 #   <device>.<name>   diskIOLA5.<index> of each disk of diskIOTable, the busy percentage of 5
-#                     minutes (MaxBytes 100); cd, md, pass, sa, ch, pt, ses, sg and fd skipped
+#                     minutes (MaxBytes 100), its title <name> <device>; cd, md, pass, sa, ch,
+#                     pt, ses, sg and fd skipped; a disk of the file there at the same index whose
+#                     device is gone (nvd0 to nda0) is renamed, with the mv of its history
 #   cpu<n>.<name>     hrProcessorLoad.<index>, by the order of the indexes (MaxBytes 100)
 #   tcp.<name>        tcpCurrEstab.0 (MaxBytes 1000000)
 #   processes.<name>  hrSystemProcesses.0 (MaxBytes 1000000)
@@ -59,7 +59,9 @@
 #                     4194304000)
 #   swap.<name>       $swap below: memTotalSwap.0 - memAvailSwap.0 (kB, MaxBytes 4194304000)
 # Each target but those of the traffic has two OIDs, the second the same as the first (MRTG
-# takes two), and Options noo: no line of the second in the graphs, no row of it in the tables.
+# takes two), and an empty LegendO: no row of the second in the tables, while the graphs draw
+# its line, Out, over the area of the first, In, as the files made by hand before do it, by
+# intent (Options noo would take that line away).
 # The tables (ipAddrTable, diskIOTable, hrProcessorTable) are walked by their names: bsnmpwalk(1)
 # takes the name of a column for one instance of it (<column>[0] and No Such Instance, or the row
 # of 0.0.0.0 of ipAddrTable for ipAdEntIfIndex), not for the column. The names need LoadMIBs of
@@ -83,7 +85,6 @@ all=0
 timeout=3
 ips=""
 speeds=""
-labels=""
 nondisks="cd md pass sa ch pt ses sg fd"
 marker="made by mrtg-hostcfg from what the agent answers"
 # The formulas of memory.<name> and swap.<name>, in kB, each here only: names of the agent with
@@ -105,7 +106,6 @@ while [ "$#" -gt 0 ]; do
         --mibs) need "$#" "$1"; mibs="$2"; shift ;;
         --ip) need "$#" "$1"; ips="$ips $2"; shift ;;
         --speed) need "$#" "$1"; speeds="$speeds $2"; shift ;;
-        --label) need "$#" "$1"; labels="$labels $2"; shift ;;
         --timeout) need "$#" "$1"; timeout="$2"; shift ;;
         -h|--help) sed -n '2,/^# Exit status/p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         --) shift; break ;;
@@ -218,8 +218,8 @@ gen() {
         return 1
     fi
 
-    # the file there: its targets, the interface of traffic.<name>, the labels and indexes of its
-    # disks, whether this script made it
+    # the file there: its targets, the interface of traffic.<name>, the indexes of its disks,
+    # whether this script made it
     old=""
     [ -f "$file" ] && old="$file"
     : > "$tmp/old"
@@ -234,10 +234,6 @@ gen() {
             if (t == "traffic." n) { r = v; sub(/:.*$/, "", r); print "traffic", r }
             i = idx(v)
             if (i != "" && t ~ /\./) { d = t; sub(/\..*$/, "", d); print "disk", d, i }
-        }
-        tolower($0) ~ /^title\[[^]]*\][ \t]*:/ {
-            t = $0; sub(/^[^[]*\[/, "", t); sub(/\].*$/, "", t); v = $0; sub(/^[^:]*:[ \t]*/, "", v)
-            if (index(v, "/")) { d = t; sub(/\..*$/, "", d); l = v; sub(/^.*\//, "", l); print "label", d, l }
         }
         NR == 1 && index($0, "'"$marker"'") { print "made" }' "$old" > "$tmp/old"
     fi
@@ -305,7 +301,7 @@ gen() {
         echo "$_t" >> "$tmp/newt"
     }
     : > "$tmp/newt"
-    g="nopercent,growright,gauge,noinfo,nobanner,noarrow,noo"
+    g="nopercent,growright,gauge,noinfo,nobanner,noarrow"
     ok=1
     gsp=""
     for p in $speeds; do case "$p" in *=*) ;; *) gsp="$p" ;; esac; done
@@ -325,7 +321,7 @@ gen() {
     done < "$tmp/ifs2"
     if [ -n "$la" ]; then
         blk "la.$name" "laLoadInt.1&laLoadInt.1:$mt" 50000 "$name load averages" "$g" \
-            "ShortLegend: %" "YLegend: load averages" "Legend1: Load averages in percents" "LegendI: Active:"
+            "ShortLegend: %" "YLegend: load averages" "Legend1: Load averages in percents" "LegendI: Active:" "LegendO:"
     else note "skipped: la.$name: no laLoadInt.1 (the module ucd of bsnmpd?)"; fi
     : > "$tmp/used"
     while read -r ix dev; do
@@ -334,45 +330,41 @@ gen() {
             note "skipped: $dev (diskIOTable $ix): $kind is not a disk"
             continue ;;
         esac
-        lab="$(sed -n "s/^label $dev //p" "$tmp/old" | head -n 1)"
         from=""
         if ! grep -q "^disk $dev " "$tmp/old"; then
             # a renamed device: the disk of the file there at the same index, whose device is gone
             for od in $(sed -n "s/^disk \([^ ]*\) $ix\$/\1/p" "$tmp/old"); do
                 grep -q " $od\$" "$tmp/disks" && continue
                 from="$od"
-                lab="$(sed -n "s/^label $od //p" "$tmp/old" | head -n 1)"
                 break
             done
         fi
-        o="$(kv "$labels" "$dev")" && lab="$o"
-        if [ -n "$lab" ]; then dl="$dev/$lab"; else dl="$dev"; note "no label of $dev in the file there: its title $name $dev (--label $dev=<label>)"; fi
-        blk "$dev.$name" "diskIOLA5.$ix&diskIOLA5.$ix:$mt" 100 "$name $dl" "$g" \
-            "ShortLegend: %" "YLegend: $dl" "Legend1: $dl usage in percents" "LegendI: Active:"
+        blk "$dev.$name" "diskIOLA5.$ix&diskIOLA5.$ix:$mt" 100 "$name $dev" "$g" \
+            "ShortLegend: %" "YLegend: $dev" "Legend1: $dev usage in percents" "LegendI: Active:" "LegendO:"
         [ -n "$from" ] && echo "$from.$name $dev.$name" >> "$tmp/renamed"
     done < "$tmp/disks"
     [ -s "$tmp/disks" ] || note "skipped: no diskIOTable (the module ucd of bsnmpd?): no target of a disk"
     n=0
     while read -r ix; do
         blk "cpu$n.$name" "hrProcessorLoad.$ix&hrProcessorLoad.$ix:$mt" 100 "$name cpu$n" "$g" \
-            "ShortLegend: %" "YLegend: cpu$n" "Legend1: cpu$n usage in percents" "LegendI: Active:"
+            "ShortLegend: %" "YLegend: cpu$n" "Legend1: cpu$n usage in percents" "LegendI: Active:" "LegendO:"
         n=$((n + 1))
     done < "$tmp/cpus"
     [ "$n" -gt 0 ] && note "processors: $n, hrProcessorLoad $(tr '\n' ' ' < "$tmp/cpus" | sed 's/ $//')"
     [ "$n" = 0 ] && note "skipped: no hrProcessorLoad (the module hostres of bsnmpd?): no target cpu<n>"
     blk "tcp.$name" "tcpCurrEstab.0&tcpCurrEstab.0:$mt" 1000000 "$name connections" "$g" \
-        "ShortLegend: connections" "YLegend: connections" "Legend1: Open TCP connections, count" "LegendI: Connections:"
+        "ShortLegend: connections" "YLegend: connections" "Legend1: Open TCP connections, count" "LegendI: Connections:" "LegendO:"
     if [ -n "$procs" ]; then
         blk "processes.$name" "hrSystemProcesses.0&hrSystemProcesses.0:$mt" 1000000 "$name processes" "$g" \
-            "ShortLegend: processes" "YLegend: processes" "Legend1: System processes, count" "LegendI: Processes:"
+            "ShortLegend: processes" "YLegend: processes" "Legend1: System processes, count" "LegendI: Processes:" "LegendO:"
     else note "skipped: processes.$name: no hrSystemProcesses.0 (the module hostres of bsnmpd?)"; fi
     if m="$(formula "memory.$name" "$memory")"; then
         blk "memory.$name" "$m" 4194304000 "$name memory" "$g" \
-            "kMG: k,M,G,T,P,E" "ShortLegend: bytes" "YLegend: bytes" "Legend1: Used memory, not including swap, in bytes" "LegendI: Memory:"
+            "kMG: k,M,G,T,P,E" "ShortLegend: bytes" "YLegend: bytes" "Legend1: Used memory, not including swap, in bytes" "LegendI: Memory:" "LegendO:"
     fi
     if m="$(formula "swap.$name" "$swap")"; then
         blk "swap.$name" "$m" 4194304000 "$name swap" "$g" \
-            "kMG: k,M,G,T,P,E" "ShortLegend: bytes" "YLegend: bytes" "Legend1: Swap memory used, in bytes" "LegendI: Swap:"
+            "kMG: k,M,G,T,P,E" "ShortLegend: bytes" "YLegend: bytes" "Legend1: Swap memory used, in bytes" "LegendI: Swap:" "LegendO:"
     fi
 
     # the targets of the file there that the new one has not
