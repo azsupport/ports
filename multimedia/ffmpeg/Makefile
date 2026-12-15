@@ -25,8 +25,15 @@ COMMENT?=	FFmpeg for the video sites (ffmpeg, ffprobe)
 WWW=		https://ffmpeg.org/ \
 		https://github.com/azsupport/ports
 
-# GPL: --enable-gpl, with libx264 (as build-az.sh)
-LICENSE=	GPLv2+
+# GPL: --enable-gpl, with libx264 (as build-az.sh); NONFREE: --enable-nonfree, with libfdk_aac,
+# whose licence is not compatible with the GPL, as the official port names it with its
+# options FDK_AAC and NONFREE (the text of the package says it may not be given to anyone,
+# tools/ffmpeg-build.sh; fdk-aac-NOTICE beside the licences of the framework)
+LICENSE=	GPLv2+ NONFREE
+LICENSE_COMB=	multi
+LICENSE_NAME_NONFREE=	Non free code
+LICENSE_TEXT_NONFREE=	enabling fdk-aac restricts redistribution
+LICENSE_PERMS_NONFREE=	auto-accept
 
 # the libraries of azbsd it links, those of the library ports (their interfaces and those
 # of the libraries they need in its hash, tools/build.sh): x264, dav1d, SVT-AV1, libwebp and
