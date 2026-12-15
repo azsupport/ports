@@ -64,6 +64,17 @@
 # that lost it before it starts one; and files/patch-daemon-pidfile of ours: the children of
 # Forks removed the pid file of the daemon on their exit (oetiker/mrtg issue 113), and the
 # daemon that ran itself again after an error took its own pid for another copy and quit.
+# And bin/mrtg-hostcfg of ours (files/mrtg-hostcfg.in; aZ, 15.12.2026 11:35: «Нужен генератор
+# mrtg шаблонов по примеру как я сейчас делаю», «Все значения берём через словарь букавенных
+# названий. Удаляем рудименты из моего примера»): the file of MRTG of a host, mrtg.<name>.cfg,
+# made from what its bsnmpd answers to bsnmpget and bsnmpwalk of the base system with the def
+# files of bsnmpd and share/snmp/defs/ucd_tree.def of net-mgmt/bsnmp-ucd, every OID by its
+# name: the traffic of each interface with a public IPv4 address (MaxBytes by its ifHighSpeed),
+# the load average, each disk of diskIOTable, each processor, the TCP connections, the
+# processes, the memory and the swap. By default a dry run with the diff against the file there;
+# --write writes it and adds to mrtg.cfg its Include and the one LoadMIBs line of the names
+# (UCD-SNMP-MIB.txt and UCD-DISKIO-MIB.txt of net-mgmt/bsnmp-ucd, HOST-RESOURCES-MIB.txt, which
+# net-mgmt/net-snmp installs). Not cfgmaker with templates: why, in its header.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	mrtg
@@ -102,7 +113,7 @@ SHEBANG_FILES=	bin/cfgmaker bin/indexmaker bin/mrtg bin/mrtg-traffic-sum
 perl_OLD_CMD=	/home/oetiker/.plenv/shims/perl
 
 USE_RC_SUBR=	mrtg_daemon
-SUB_FILES=	pkg-deinstall pkg-install pkg-message
+SUB_FILES=	mrtg-hostcfg pkg-deinstall pkg-install pkg-message
 SUB_LIST=	PERL=${PERL} \
 		MRTG_RUNDIR=${MRTG_RUNDIR} \
 		USERS=${USERS} \
@@ -175,5 +186,6 @@ do-install:
 	${INSTALL_PROGRAM} ${WRKSRC}/bin/rateup ${STAGEDIR}${PREFIX}/bin/
 	${INSTALL_SCRIPT} ${SCRIPTS:S,^,${WRKSRC}/bin/,} \
 		${STAGEDIR}${PREFIX}/bin/
+	${INSTALL_SCRIPT} ${WRKDIR}/mrtg-hostcfg ${STAGEDIR}${PREFIX}/bin/
 
 .include <bsd.port.mk>
