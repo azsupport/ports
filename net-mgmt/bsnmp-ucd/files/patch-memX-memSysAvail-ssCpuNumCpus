@@ -15,15 +15,22 @@ them in the jail; memSysAvail by the formula free + inactive + laundry, or not?"
   those values cast to int32_t (above 2^31-1 kB, 2 TiB, they wrap, as before).
 - memSysAvail: memory 27, 1.3.6.1.4.1.2021.4.27 (lines 754-767; REVISION
   202008210000Z), CounterBasedGauge64, kB, "an estimate of how much memory is
-  available for starting new applications, without swapping": the free, inactive and
-  laundry queues of the VM, vm.stats.vm.v_free_count + v_inactive_count +
-  v_laundry_count (VM_STATS_PROC of sys/vm/vm_meter.c, lines 388, 393, 394 at
-  releng/15.1 3eb35a58c777), pages of hw.pagesize, in kB, read in get_mem_data() with
-  the other values of the group: memAvailRealX + memCachedX + the laundry queue (aZ's
-  formula). The laundry queue holds dirty pages, which are written out (anonymous
-  memory to swap) before they are reused. Before FreeBSD 12 (osreldate < 1200016,
-  the test of the module for the cache queue) the cache queue, in memCachedX there,
-  in the place of the laundry.
+  available for starting new applications, without swapping": the free and
+  inactive pages of the VM, vm.stats.vm.v_free_count + v_inactive_count
+  (VM_STATS_PROC of sys/vm/vm_meter.c, lines 388 and 393 at releng/15.1
+  3eb35a58c777), that is memAvailRealX + memCachedX, and the part of the ARC of
+  ZFS above its minimum, kstat.zfs.misc.arcstats.size - c_min (bytes, / 1024):
+  "size" and "c_min" of arc_stats (sys/contrib/openzfs/module/zfs/arc.c, lines
+  544 and 546), 64-bit sysctls (kstat_sysctl() of
+  sys/contrib/openzfs/module/os/freebsd/spl/spl_kstat.c, lines 104-119), and
+  arc_reduce_target_size() (arc.c, lines 4712-4731) gives back the ARC down to
+  c_min, not below. All read in get_mem_data() with the other values of the
+  group (aZ, 15.12.2026 12:16: "давай D"). The ARC part is 0 when the ARC is not
+  above c_min, and when there are no such sysctls (zfs.ko not loaded: not an
+  error, not logged). Not the laundry queue (the formula of 11:20, before):
+  its pages are dirty, anonymous ones go to swap before they are reused, and
+  the MIB says "without swapping". Before FreeBSD 12 (osreldate < 1200016, the
+  test of the module for the cache queue) memCachedX has the cache queue too.
 - ssCpuNumCpus: systemStats 67, 1.3.6.1.4.1.2021.11.67 (lines 1629-1643; REVISION
   201407310000Z), Integer32, "the number of processors, as counted by the agent", the
   N of the ssCpuRaw* counters: hw.ncpu. The module counted no CPUs before (it read
@@ -73,15 +80,39 @@ objects with the types of the MIB, so that bsnmpget -i and bsnmpwalk -i name the
  {
  	struct kvm_swap swapary[1];
  
-@@ -98,34 +112,54 @@
- {
- 	static struct	vmtotal total;
- 	size_t		total_size;
--	u_long		val;
-+	u_long		val, laundry;
+@@ -91,6 +105,31 @@
+ #undef  CONVERT
+ }
  
- 	total_size = sizeof(total);
++/*
++ * The part of the ARC of ZFS above its minimum, in kB: what the ARC gives
++ * back when the memory is short (it is not shrunk below c_min),
++ * kstat.zfs.misc.arcstats.size - kstat.zfs.misc.arcstats.c_min, 0 when the
++ * ARC is not above it. 0 without ZFS: no such sysctls when zfs.ko is not
++ * loaded, which is not an error and is not logged.
++ */
++static uint64_t
++arc_avail(void)
++{
++	uint64_t	size, cmin;
++	size_t		len;
++
++	size = cmin = 0;
++	len = sizeof(size);
++	if (sysctlbyname("kstat.zfs.misc.arcstats.size", &size, &len,
++	    NULL, 0) != 0 || len != sizeof(size))
++		return (0);
++	len = sizeof(cmin);
++	if (sysctlbyname("kstat.zfs.misc.arcstats.c_min", &cmin, &len,
++	    NULL, 0) != 0 || len != sizeof(cmin))
++		return (0);
++	return (size > cmin ? (size - cmin) / 1024 : 0);
++}
++
+ /* get memory data and fill mibmem */
  
+ static void
+@@ -105,27 +144,46 @@
  	if (sysctlbyname("vm.vmtotal", &total, &total_size, NULL, 0) < 0)
  		syslog(LOG_ERR, "sysctl filed: %s: %m", __func__);
  
@@ -103,7 +134,6 @@ objects with the types of the MIB, so that bsnmpget -i and bsnmpwalk -i name the
 +	mibmem.availReal = (int32_t) mibmem.availRealX;
 +	mibmem.totalFreeX = pagetok((uint64_t) total.t_free);
 +	mibmem.totalFree = (int32_t) mibmem.totalFreeX;
-+	laundry = 0;
  	if (osreldate < 1200016) {
  		sysctlval("vm.stats.vm.v_cache_count", &val);
 -		mibmem.cached = (int32_t) pagetok(val);
@@ -111,7 +141,6 @@ objects with the types of the MIB, so that bsnmpget -i and bsnmpwalk -i name the
  	} else {
 -		mibmem.cached = 0;
 +		mibmem.cachedX = 0;
-+		sysctlval("vm.stats.vm.v_laundry_count", &laundry);
  	}
  	sysctlval("vm.stats.vm.v_inactive_count", &val);
 -	mibmem.cached += (int32_t) pagetok(val);
@@ -119,14 +148,15 @@ objects with the types of the MIB, so that bsnmpget -i and bsnmpwalk -i name the
 +	mibmem.cached = (int32_t) mibmem.cachedX;
 +	/*
 +	 * memSysAvail, the memory available for new programs without
-+	 * swapping: the free, inactive and laundry queues of the VM
-+	 * (vm.stats.vm.v_free_count, v_inactive_count and
-+	 * v_laundry_count; before FreeBSD 12, v_cache_count in the
-+	 * place of the laundry), read with the values above, that is
-+	 * memAvailRealX + memCachedX + the laundry queue, in kB.
++	 * swapping: the free and inactive pages of the VM
++	 * (vm.stats.vm.v_free_count and v_inactive_count, before
++	 * FreeBSD 12 with v_cache_count: memAvailRealX + memCachedX)
++	 * and the part of the ARC of ZFS above its minimum
++	 * (arc_avail()), read with the values above, in kB. Not the
++	 * laundry queue: its pages are dirty, anonymous ones go to swap
++	 * before they are reused.
 +	 */
-+	mibmem.sysAvail = mibmem.availRealX + mibmem.cachedX +
-+	    pagetok((uint64_t) laundry);
++	mibmem.sysAvail = mibmem.availRealX + mibmem.cachedX + arc_avail();
  	sysctlval("vfs.bufspace", &val);
 -	mibmem.buffer = (int32_t) (val / 1024);
 -	mibmem.shared = pagetok(total.t_vmshr + total.t_avmshr +
@@ -139,7 +169,7 @@ objects with the types of the MIB, so that bsnmpget -i and bsnmpwalk -i name the
  }
  
  static uint64_t last_mem_update;	/* Ticks of the last mem data update. */
-@@ -239,6 +273,36 @@
+@@ -239,6 +297,36 @@
  	case LEAF_memCached:
  		value->v.integer = mibmem.cached;
  		break;

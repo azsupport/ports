@@ -56,16 +56,21 @@
 # 11:20: «делай», to the objects of that UCD-SNMP-MIB which FreeBSD can give, with
 # ucd_tree.def, checked in the jail): memTotalSwapX ... memCachedX (1.3.6.1.4.1.2021.4.18 to
 # .26, Counter64: the values of the 32-bit objects, not cut to 32 bits), memSysAvail (.4.27,
-# Counter64, kB: the free, inactive and laundry queues of the VM) and ssCpuNumCpus (.11.67,
-# Integer32: hw.ncpu), in ucd_tree.def too, which is installed from WRKSRC, so with them; not
+# Counter64, kB: the free and inactive pages of the VM and the part of the ARC of ZFS above its
+# minimum, kstat.zfs.misc.arcstats.size - c_min, 0 without ZFS; aZ, 15.12.2026 12:16: «давай
+# D»; not the laundry queue of 11:20: its pages are dirty, anonymous ones go to swap before
+# they are reused, and the MIB says "without swapping") and ssCpuNumCpus (.11.67, Integer32:
+# hw.ncpu), in ucd_tree.def too, which is installed from WRKSRC, so with them; not
 # ssCpuRawSteal, ssCpuRawGuest, ssCpuRawGuestNice: kern.cp_time has no such states (the
 # header of the patch). Checked on FreeBSD 15.1 (jail.yml run 49521278539): 0.4.5 and 0.4.5
 # with the patch built by the cc of the base with bsd.snmpmod.mk (WARNS=6, -Werror), a bsnmpd
 # of the base with mibII, hostres and each; the new objects by number (Counter64, Integer)
 # and by name, each 32-bit object equal to its X in one request, ssCpuNumCpus.0 = hw.ncpu,
-# memSysAvail.0 = memAvailRealX.0 + memCachedX.0 + the laundry queue, the 64 objects of
-# 0.4.5 in config, memory, laTable, systemStats and version with the same OIDs and types (and
-# as many rows of diskIOTable), the 11 new ones beside them.
+# the 64 objects of 0.4.5 in config, memory, laTable, systemStats and version with the same
+# OIDs and types (and as many rows of diskIOTable), the 11 new ones beside them; memSysAvail
+# by the formula D (run 49528092384): built with -Werror, by number and by name, memAvailRealX
+# + memCachedX + the ARC above c_min, and with sysctlbyname() of kstat.zfs.* failing as
+# without zfs.ko (LD_PRELOAD), memAvailRealX + memCachedX, nothing logged.
 # The licences, all of them (LICENSE_COMB multi): BSD2CLAUSE, the module (the notices of its
 # sources; the archive has no file of a licence), and MIT-CMU, the two MIBs: neither file has
 # a notice of its own, both are MIBs of UC Davis (ORGANIZATION of their MODULE-IDENTITY;
