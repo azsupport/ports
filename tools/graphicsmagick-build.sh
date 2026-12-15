@@ -31,8 +31,9 @@
 # (type*.mgk, and the delegates.mgk of files/: no delegate). Into the stage of the
 # package (AZBSD_STAGEDIR, default AZBSD_WORK/stage/GraphicsMagick): bin/gm (PIE,
 # RELRO, BIND_NOW, stripped, linking the shared libraries), share/GraphicsMagick/
-# (colors.mgk, log.mgk, modules.mgk), share/licenses/GraphicsMagick/,
-# share/doc/GraphicsMagick/VERSIONS, lib/libGraphicsMagick.so*,
+# (colors.mgk, log.mgk, modules.mgk), Copyright.txt in share/licenses/<AZBSD_LICENSES>/
+# (that of the framework the port gives, GraphicsMagick-<version>, beside its LICENSE,
+# catalog.mk and MIT; default GraphicsMagick), share/doc/GraphicsMagick/VERSIONS, lib/libGraphicsMagick.so*,
 # lib/libGraphicsMagickWand.so*, lib/GraphicsMagick/, libdata/pkgconfig/GraphicsMagick.pc
 # and GraphicsMagickWand.pc, include/GraphicsMagick, bin/GraphicsMagick-config and
 # bin/GraphicsMagickWand-config (--prefix /usr/local, the link line), all in /usr/local,
@@ -73,6 +74,9 @@ deps_conf="${AZBSD_DEPS_CONF:-$tools/../azbsd/azbsd/files/deps.conf}"
 # of their library ports); the prefix of GraphicsMagick: I
 A="${AZBSD_PREFIX:-/usr/local}"
 I=/usr/local
+# the directory of the licence files of the package under share/licenses
+# (AZBSD_LICENSES of azbsd/azbsd/Makefile.common)
+licd="share/licenses/${AZBSD_LICENSES:-GraphicsMagick}"
 work="${AZBSD_WORK:-/var/tmp/azbsd-work}/graphicsmagick"
 root="${AZBSD_STAGEDIR:-${AZBSD_WORK:-/var/tmp/azbsd-work}/stage/GraphicsMagick}"
 res="${AZBSD_RESULTS:-$(pwd)/graphicsmagick-results}"
@@ -314,8 +318,8 @@ b_gm() {
     done
     fix_guess "$src"
     b_gm_shared "$src" || return 1
-    mkdir -p "$root$I/share/licenses/GraphicsMagick"
-    cp "$src/Copyright.txt" "$root$I/share/licenses/GraphicsMagick/Copyright.txt" ||
+    mkdir -p "$root$I/$licd"
+    cp "$src/Copyright.txt" "$root$I/$licd/Copyright.txt" ||
         { echo "== no Copyright.txt in $src"; return 1; }
     return 0
 }
@@ -602,7 +606,7 @@ manifest() {
         echo "symbols with the prefix Gm), which gmagick of the PHP packages (--with-gmagick=$A) links too:"
         echo "$A/include/GraphicsMagick, $A/libdata/pkgconfig/GraphicsMagickWand.pc, $A/bin/GraphicsMagick-config and"
         echo "GraphicsMagickWand-config."
-        echo "Licence: $I/share/licenses/GraphicsMagick/Copyright.txt. Sources: the distfiles above (their SHA-256),"
+        echo "Licence: $I/$licd/Copyright.txt. Sources: the distfiles above (their SHA-256),"
         echo "the patches of the port at the commit above and tools/graphicsmagick-build.sh of"
         echo "https://github.com/azsupport/ports (graphics/GraphicsMagick/files/graphicsmagick.conf)."
         echo

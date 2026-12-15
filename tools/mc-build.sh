@@ -30,7 +30,9 @@
 # AZBSD_WORK/stage/mc) and runs the unit test of upstream for file cloning
 # (tests/lib/vfs/vfs_clone_file.c, with check of devel/check, in a build of its own),
 # with files/ubsdtar in libexec/mc/extfs.d, its VERSIONS in
-# share/doc/mc and its licence in share/licenses/mc. So mc needs the packages libssh2,
+# share/doc/mc and its licence, mc-COPYING, in share/licenses/<AZBSD_LICENSES> (that of the
+# framework the port gives, mc-<version>, beside its LICENSE, catalog.mk and GPLv3+; default
+# mc). So mc needs the packages libssh2,
 # libslang2 and glib (with pcre2) and libraries of the base system (libutil, libz, libthr, libc;
 # the termcap of libtinfow through the S-Lang of azbsd, the screen of mc). The work directory is AZBSD_WORK/mc (default
 # /var/tmp/azbsd-work/mc). Results go to AZBSD_RESULTS (default mc-results/ of the current
@@ -63,6 +65,9 @@ work="${AZBSD_WORK:-/var/tmp/azbsd-work}/mc"
 # the .pc of GLib and the link of its library, for the build of mc only
 W="$work/deps"
 F=/usr/local
+# the directory of the licence files of the package under share/licenses
+# (AZBSD_LICENSES of azbsd/azbsd/Makefile.common)
+licd="share/licenses/${AZBSD_LICENSES:-mc}"
 stage="${AZBSD_STAGEDIR:-${AZBSD_WORK:-/var/tmp/azbsd-work}/stage/mc}"
 res="${AZBSD_RESULTS:-$(pwd)/mc-results}"
 ports="${PORTSDIR:-/usr/ports}"
@@ -252,7 +257,7 @@ b_mc() {
     install -m 755 "$files/ubsdtar" "$stage$F/libexec/mc/extfs.d/ubsdtar" || return 1
     # the licence of mc (the shared libraries it links are those of the packages
     # libssh2, libslang2 and glib, with their licences, and of the base system)
-    lic="$stage$F/share/licenses/mc"
+    lic="$stage$F/$licd"
     mkdir -p "$lic" && cp "$1/COPYING" "$lic/mc-COPYING" || return 1
     return 0
 }
@@ -327,7 +332,7 @@ manifest() {
         echo "configure of mc (after --prefix=$F, the paths and the flags):"
         conf_opts | sed 's/^/    /'
         echo
-        echo "Licence: GPL version 3 or later (mc), in share/licenses/mc/ (those of the shared"
+        echo "Licence: GPL version 3 or later (mc), in $licd/ (those of the shared"
         echo "libraries in their packages)."
         echo "Sources: the distfiles above (their SHA-256), the patches of the ports at the commit above,"
         echo "files/ of misc/mc and tools/mc-build.sh of https://github.com/azsupport/ports (misc/mc/files/mc.conf)."

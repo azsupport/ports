@@ -27,12 +27,14 @@
 # libraries (libavcodec, libavformat ...) are in its two programs, which need
 # nothing else of /usr/local (libc, libm, libthr and libz of the base system), and
 # is installed (prefix /usr/local) into the stage AZBSD_STAGE/ffmpeg (default
-# AZBSD_WORK/stage/ffmpeg): usr/local/bin/ffmpeg, usr/local/bin/ffprobe,
-# usr/local/share/licenses/ffmpeg/, usr/local/share/doc/ffmpeg/VERSIONS
-# (AZBSD_STAGEDIR: the stage itself). Its work directory is AZBSD_WORK/ffmpeg (default
-# /var/tmp/azbsd-work/ffmpeg). Results go to AZBSD_RESULTS (default ffmpeg-results/ of
-# the current directory: summary.txt, the log, VERSIONS); the summary is printed at
-# the end. tools/ffmpeg-test.sh tests it, once installed.
+# AZBSD_WORK/stage/ffmpeg): usr/local/bin/ffmpeg, usr/local/bin/ffprobe, the licence
+# files in usr/local/share/licenses/<AZBSD_LICENSES>/ (that of the framework the port
+# gives, ffmpeg-<version>, beside its LICENSE, catalog.mk and GPLv2+; default ffmpeg),
+# usr/local/share/doc/ffmpeg/VERSIONS (AZBSD_STAGEDIR: the stage itself). Its work
+# directory is AZBSD_WORK/ffmpeg (default /var/tmp/azbsd-work/ffmpeg). Results go to
+# AZBSD_RESULTS (default ffmpeg-results/ of the current directory: summary.txt, the log,
+# VERSIONS); the summary is printed at the end. tools/ffmpeg-test.sh tests it, once
+# installed.
 #
 # Compiler flags as for PHP and the libraries: CPUTYPE and CFLAGS of
 # /etc/make.conf with the protections of tools/make.conf.in (-fstack-protector-strong,
@@ -69,6 +71,9 @@ deps_conf="${AZBSD_DEPS_CONF:-$tools/../azbsd/azbsd/files/deps.conf}"
 A="${AZBSD_PREFIX:-/usr/local}"
 work="${AZBSD_WORK:-/var/tmp/azbsd-work}/ffmpeg"
 F=/usr/local
+# the directory of the licence files of the package under share/licenses
+# (AZBSD_LICENSES of azbsd/azbsd/Makefile.common)
+licd="share/licenses/${AZBSD_LICENSES:-ffmpeg}"
 stage="${AZBSD_STAGEDIR:-${AZBSD_WORK:-/var/tmp/azbsd-work}/stage/ffmpeg}"
 res="${AZBSD_RESULTS:-$(pwd)/ffmpeg-results}"
 ports="${PORTSDIR:-/usr/ports}"
@@ -205,9 +210,9 @@ b_ffmpeg() {
         ./configure "$@" $(conf_opts) && gmake -j"$ncpu" && gmake install-progs DESTDIR="$stage"
     ) || { cp "$1/ffbuild/config.log" "$res/ffmpeg-config.log" 2>/dev/null; return 1; }
     cp "$1/ffbuild/config.log" "$res/ffmpeg-config.log" 2>/dev/null
-    mkdir -p "$stage$F/share/licenses/ffmpeg"
-    for f in COPYING.GPLv2 COPYING.LGPLv2.1 LICENSE.md; do cp "$1/$f" "$stage$F/share/licenses/ffmpeg/$f"; done
-    [ -z "$nonfree" ] || cp "$work/licenses/fdk-aac-NOTICE" "$stage$F/share/licenses/ffmpeg/fdk-aac-NOTICE"
+    mkdir -p "$stage$F/$licd"
+    for f in COPYING.GPLv2 COPYING.LGPLv2.1 LICENSE.md; do cp "$1/$f" "$stage$F/$licd/$f"; done
+    [ -z "$nonfree" ] || cp "$work/licenses/fdk-aac-NOTICE" "$stage$F/$licd/fdk-aac-NOTICE"
 }
 
 take_args() {
@@ -346,11 +351,11 @@ manifest() {
         if [ -n "$nonfree" ]; then
             echo "Licence: nonfree and unredistributable (FFmpeg with --enable-gpl and --enable-nonfree:"
             echo "x264 under the GPL and libfdk_aac under the licence of the Fraunhofer FDK AAC library);"
-            echo "this package may not be given to anyone. The licences are in share/licenses/ffmpeg/"
+            echo "this package may not be given to anyone. The licences are in $licd/"
             echo "(fdk-aac-NOTICE; x264, dav1d, SVT-AV1 and webp, shared libraries: share/licenses/ of their packages)."
         else
             echo "Licence: GPL version 2 or later (FFmpeg with --enable-gpl, x264); the licences are in"
-            echo "share/licenses/ffmpeg/ (x264, dav1d, SVT-AV1 and webp, shared libraries: share/licenses/ of their packages)."
+            echo "$licd/ (x264, dav1d, SVT-AV1 and webp, shared libraries: share/licenses/ of their packages)."
         fi
         echo "Sources: the distfiles above (their SHA-256), the patches of the port at the commit above,"
         echo "files/ffmpeg/ and tools/ffmpeg-build.sh of https://github.com/azsupport/ports (multimedia/ffmpeg/files/ffmpeg.conf)."

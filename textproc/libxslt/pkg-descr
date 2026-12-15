@@ -3,6 +3,6 @@ headers, pkg-config files and *-config scripts in /usr/local, built from the Fre
 port textproc/libxslt (its version, distfiles and patches at the commit of deps.conf, or the
 release of its take line) with the options of the static one,
 no run path, for the packages of azsupport/ports in the place of the
-official package; its licences in share/licenses/libxslt and its manifest
+official package; its licences in share/licenses/libxslt-<version> and its manifest
 share/azbsd/interface/libxslt.txt (the interface the ports that link it take into their
 hash).

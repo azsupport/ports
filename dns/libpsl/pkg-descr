@@ -2,6 +2,6 @@ libpsl of azbsd under the name of the official package libpsl: its shared librar
 headers, pkg-config files and *-config scripts in /usr/local, built from its release of
 the bundled curl (its line of curl-deps.conf) with the options of the static one,
 no run path, for the packages of azsupport/ports in the place of the
-official package; its licences in share/licenses/libpsl and its manifest
+official package; its licences in share/licenses/libpsl-<version> and its manifest
 share/azbsd/interface/libpsl.txt (the interface the ports that link it take into their
 hash).

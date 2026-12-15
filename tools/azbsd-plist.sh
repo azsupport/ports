@@ -7,8 +7,11 @@
 # policy of ImageMagick (etc/ImageMagick-6/policy.xml, etc/ImageMagick-7/policy.xml)
 # and the delegates of GraphicsMagick (lib/GraphicsMagick/config/delegates.mgk, also
 # under another lib) as @config, so that pkg keeps them when they were changed. The post-install of the
-# ports appends this to TMPPLIST (the framework adds its own lines after it, such
-# as share/licenses/<package>/).
+# ports appends this to TMPPLIST, where the framework has its own lines: those of its files of
+# the licences (PLIST_FILES of Mk/bsd.licenses.mk: LICENSE, catalog.mk and a file per licence in
+# share/licenses/<package>-<version>/) since generate-plist, before the post-install, while
+# install-license puts the files into the stage after it, so they are not in this list; the
+# licence files of a script there (AZBSD_LICENSES of azbsd/azbsd/Makefile.common) are.
 #
 # Usage: sh tools/azbsd-plist.sh <stagedir> <prefix>
 # Exit status: 0 the list printed, 1 no files there, 2 usage.

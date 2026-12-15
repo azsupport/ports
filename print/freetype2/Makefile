@@ -18,7 +18,7 @@ LICENSE=	FTL GPLv2+
 LICENSE_COMB=	dual
 LICENSE_NAME_FTL=	The FreeType Project license
 LICENSE_PERMS_FTL=	dist-mirror dist-sell pkg-mirror pkg-sell auto-accept
-LICENSE_TEXT_FTL=	the licence files of freetype2 are in share/licenses/freetype2
+LICENSE_TEXT_FTL=	the licence files of freetype2 are those of this directory named freetype2-*
 
 BUILD_DEPENDS=	gcc16:lang/gcc16
 AZBSD_LIB_CC=	gcc16

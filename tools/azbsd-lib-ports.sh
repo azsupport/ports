@@ -495,7 +495,10 @@ for n in $libs; do
             printf 'LICENSE_NAME_%s=\t%s\n' "$l" "$ln"
             lp="$(offvar "$origin" "LICENSE_PERMS_$l" "$@")"; [ -z "$lp" ] || printf 'LICENSE_PERMS_%s=\t%s\n' "$l" "$lp"
             lg="$(offvar "$origin" "LICENSE_GROUPS_$l" "$@")"; [ -z "$lg" ] || printf 'LICENSE_GROUPS_%s=\t%s\n' "$l" "$lg"
-            printf 'LICENSE_TEXT_%s=\tthe licence files of %s are in share/licenses/%s\n' "$l" "$n" "$pkgbase"
+            # the text of the file of that licence in the directory of the licences of the package,
+            # share/licenses/<package>-<version>/, beside the licence files of the library that
+            # tools/azbsd-build.sh --lib puts there (AZBSD_LICENSES of Makefile.common), <name>-*
+            printf 'LICENSE_TEXT_%s=\tthe licence files of %s are those of this directory named %s-*\n' "$l" "$n" "$n"
         done
         # the compiler of the library (gcc_so, cc_base of tools/azbsd-build.sh): the annotation
         # azbsd_cc of its package (Makefile.lib), GCC 16 to build
@@ -532,7 +535,7 @@ for n in $libs; do
         case " $po " in *" ssl "*) w="$w, the OpenSSL of security/openssl" ;; esac
         case " $po " in *" zstd "*) w="$w, the libzstd of archivers/zstd" ;; esac
         echo "$w, for the packages of azsupport/ports in the place of the"
-        echo "official package; its licences in share/licenses/$pkgbase and its manifest"
+        echo "official package; its licences in share/licenses/$pkgbase-<version> and its manifest"
         echo "share/azbsd/interface/$n.txt (the interface the ports that link it take into their"
         echo "hash)."
     } > "$d/pkg-descr"

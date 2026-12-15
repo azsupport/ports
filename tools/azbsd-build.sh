@@ -90,7 +90,9 @@
 # line are; in the stage what its build installed less what our packages leave out
 # (archives, programs, manual pages, documents: finish_so), its .pc files in
 # libdata/pkgconfig (as fixup-lib-pkgconfig of the framework), its licences
-# (share/licenses/<package>/<name>-*, AZBSD_LIB_PKGBASE), its manifest
+# (share/licenses/<directory>/<name>-*: AZBSD_LICENSES, the directory of the licences of
+# its package, which the framework makes, share/licenses/<package>-<version>; without it
+# AZBSD_LIB_PKGBASE, the name of the package), its manifest
 # (share/azbsd/interface/<name>.txt) and its VERSIONS (share/azbsd/versions/<name>.txt);
 # its port copies the stage into its own. --lib does not start while its own manifest is
 # installed (its package). The work in AZBSD_WORK/deps (default
@@ -186,8 +188,10 @@ esac
 # the stage is a directory of its own (the files of the library and its licences go there)
 case "$stage" in ""|/) echo "azbsd-build: AZBSD_STAGEDIR is /: no stage of its own" >&2; exit 2 ;; esac
 # the licences: of the static tree, or of the library in the stage, in the directory of
-# share/licenses of its package (AZBSD_LIB_PKGBASE, the name of the package of its port)
-if [ "$mode" = lib ]; then licd="$R/share/licenses/${AZBSD_LIB_PKGBASE:-$lib}"; else licd="$P/LICENSES"; fi
+# share/licenses of its package: AZBSD_LICENSES (Makefile.common of the port: that of the
+# framework, <package>-<version>, beside its LICENSE, catalog.mk and texts), else
+# AZBSD_LIB_PKGBASE (the name of the package of its port)
+if [ "$mode" = lib ]; then licd="$R/share/licenses/${AZBSD_LICENSES:-${AZBSD_LIB_PKGBASE:-$lib}}"; else licd="$P/LICENSES"; fi
 
 say() { printf '[azbsd-build %s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
 

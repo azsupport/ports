@@ -29,8 +29,10 @@
 # PREFIX, in the chroot or jail of the port, where the packages of the libraries of its needs
 # line are installed (its LIB_DEPENDS), and installs it with DESTDIR into ${WRKDIR}/azbsd-stage
 # (nothing into PREFIX of the machine): what its build installed less what our packages leave
-# out, its .pc files in libdata/pkgconfig, its licences (share/licenses/<package>/<name>-*),
-# its manifest (share/azbsd/interface/<name>.txt) and its VERSIONS
+# out, its .pc files in libdata/pkgconfig, its licences (<name>-* of the licence files of its
+# sources, in share/licenses/<package>-<version>/, the directory the framework makes for the
+# package: AZBSD_LICENSES of Makefile.common), its manifest
+# (share/azbsd/interface/<name>.txt) and its VERSIONS
 # (share/azbsd/versions/<name>.txt); do-install copies that into ${STAGEDIR}, the plist is
 # made from the stage. Its libraries in PREFIX/lib with the hints of ldconfig, no run path,
 # as the official ones (USE_LDCONFIG).
@@ -97,8 +99,9 @@ post-fetch:
 	@${SETENV} ${AZBSD_ENV} AZBSD_FILESDIR=${AZBSD_DEPS_CONF:H} ${SH} ${AZBSD_TOOLS}/azbsd-build.sh \
 		--fetch ${AZBSD_LIB}
 
-# the library for PREFIX, into the stage (AZBSD_STAGEDIR of Makefile.common); the name of
-# its package for the directory of its licences
+# the library for PREFIX, into the stage (AZBSD_STAGEDIR of Makefile.common; its licences
+# into AZBSD_LICENSES of AZBSD_ENV); the name of its package for its VERSIONS and to see
+# whether it is installed
 do-build:
 	@cd ${WRKDIR} && ${SETENV} ${AZBSD_ENV} AZBSD_PREFIX=${PREFIX} AZBSD_FILESDIR=${AZBSD_DEPS_CONF:H} \
 		AZBSD_LIB_CONF=${AZBSD_LIB_CONF:Q} AZBSD_LIB_FILES=${AZBSD_LIB_FILES:Q} AZBSD_LIB_PKGBASE=${PKGBASE} \

@@ -3,6 +3,6 @@ headers, pkg-config files and *-config scripts in /usr/local, built from the Fre
 port archivers/libzip (its version, distfiles and patches at the commit of deps.conf, or the
 release of its take line) with the options of the static one,
 no run path, the OpenSSL of security/openssl, the libzstd of archivers/zstd, for the packages of azsupport/ports in the place of the
-official package; its licences in share/licenses/libzip and its manifest
+official package; its licences in share/licenses/libzip-<version> and its manifest
 share/azbsd/interface/libzip.txt (the interface the ports that link it take into their
 hash).
