@@ -1,0 +1,9 @@
+check_bsnmp is a plugin of Nagios that reads the values of SNMP objects with
+bsnmpget(1) of the FreeBSD base system, in the place of check_snmp of
+nagios-plugins, which needs snmpget of net-snmp. It takes the options of
+check_snmp that its commands use (-H, -o, -C, -w, -c, -u, -l, -P 1|2c, -t, -p),
+reads the thresholds as check_snmp does and prints its status line, performance
+data and exit codes, so that a command of check_snmp needs only the path of its
+plugin changed. OIDs by number, or by name from the files .def of bsnmpget
+(/usr/share/snmp/defs, /usr/local/share/snmp/defs: ucd_tree.def of bsnmp-ucd).
+SNMPv1 and SNMPv2c; a script of /bin/sh and awk.
