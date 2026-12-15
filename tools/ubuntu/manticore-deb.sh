@@ -21,6 +21,12 @@
 #                                       _secondary, _knn (each plain and _avx2, the line 32
 #                                       also _avx512) and _knn_embeddings;
 #                                       /usr/local/share/licenses/manticore<line>-columnar/
+#   azsupport-manticore-lemmatizer      /usr/local/share/manticore/de.pak, en.pak, ru.pak, uk.pak
+#                                       and lemmatizer.conf.sample (textproc/manticore-lemmatizer,
+#                                       the same for both lines: Architecture all, no Depends);
+#                                       its postinst makes /usr/local/etc/manticore.d/lemmatizer.conf
+#                                       (the section common, lemmatizer_base) as pkg-post-install
+#                                       of the port, its prerm removes it unchanged
 #
 # each with /usr/local/share/doc/<package>/ (VERSIONS of the build, copyright, and the
 # licences of the libraries inside its files). Every file of the stage goes into one of them
@@ -72,7 +78,7 @@ main="azsupport-manticore$line"
 col="$main-columnar"
 [ -x "$L/bin/searchd" ] && [ -f "$L/share/manticore/modules/lib_manticore_columnar.so" ] ||
     { echo "ubuntu/manticore-deb: no $L/bin/searchd or modules/lib_manticore_columnar.so (tools/ubuntu/manticore.sh first)" >&2; exit 2; }
-for f in manticore.service manticore@.service manticore-logrotate.service manticore-logrotate.timer logrotate.conf postinst prerm postrm postinst-columnar sysctl.conf; do
+for f in manticore.service manticore@.service manticore-logrotate.service manticore-logrotate.timer logrotate.conf postinst prerm postrm postinst-columnar postinst-lemmatizer prerm-lemmatizer sysctl.conf; do
     [ -f "$files/$f" ] || { echo "ubuntu/manticore-deb: no $files/$f" >&2; exit 2; }
     grep -q 'aZsupport\.com, https://azsupport\.com' "$files/$f" || { echo "ubuntu/manticore-deb: no line of aZsupport.com in $files/$f" >&2; exit 2; }
 done
@@ -145,22 +151,28 @@ pkg() {
         echo "$F/share/doc/$n/VERSIONS."
     } > "$r$F/share/doc/$n/copyright"
     elfs="$(cd "$r" && find usr -type f | while read -r f; do [ "$(head -c 4 "$f" | od -An -c | tr -d ' ')" = '177ELF' ] && echo "$r/$f"; done)"
-    # shellcheck disable=SC2086
-    dep="$(shdeps $elfs)"
-    [ -n "$dep" ] || { echo "== $n: dpkg-shlibdeps gave no Depends ($(tail -n 3 "$res/shlibdeps.log" | tr '\n' ' '))"; return 1; }
-    [ -z "$dadd" ] || dep="$dep, $dadd"
+    # a package of data (the dictionaries): no ELF file, no Depends of dpkg-shlibdeps, Architecture all
+    arch=amd64
+    if [ -z "$elfs" ]; then
+        arch=all; dep="$dadd"
+    else
+        # shellcheck disable=SC2086
+        dep="$(shdeps $elfs)"
+        [ -n "$dep" ] || { echo "== $n: dpkg-shlibdeps gave no Depends ($(tail -n 3 "$res/shlibdeps.log" | tr '\n' ' '))"; return 1; }
+        [ -z "$dadd" ] || dep="$dep, $dadd"
+    fi
     {
-        printf '%s\n' "Package: $n" "Version: $v-$rev~$sys" "Architecture: amd64" \
-            "Maintainer: aZ <github@azsupport.com>" "Installed-Size: $(du -sk "$r/usr" | cut -f 1)" \
-            "Depends: $dep"
+        printf '%s\n' "Package: $n" "Version: $v-$rev~$sys" "Architecture: $arch" \
+            "Maintainer: aZ <github@azsupport.com>" "Installed-Size: $(du -sk "$r/usr" | cut -f 1)"
+        [ -z "$dep" ] || echo "Depends: $dep"
         [ -z "$rec" ] || echo "Recommends: $rec"
         [ -z "$con" ] || echo "Conflicts: $con"
         printf '%s\n' "Section: database" "Priority: optional" "Homepage: https://github.com/azsupport/ports" \
-            "Description: $sum ($cputype, $os_name)"
+            "Description: $sum ($([ "$arch" = all ] || printf '%s, ' "$cputype")$os_name)"
         sed -e 's/^$/./' -e 's/^/ /' "$desc"
         printf ' .\n %s\n' "Built by aZsupport.com, https://azsupport.com."
     } > "$r/DEBIAN/control"
-    cat > "$r/DEBIAN/preinst" <<EOF
+    [ "$arch" = all ] || cat > "$r/DEBIAN/preinst" <<EOF
 #!/bin/sh
 # $n of $cputype: a CPU without $cputype would die on the first instruction of it
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
@@ -189,8 +201,10 @@ EOF
                 { echo "== $n: $t_ without the text of sysctl.conf"; return 1; }
         fi
     done
-    chmod 755 "$r"/DEBIAN/p*
-    for s in "$r"/DEBIAN/p*; do sh -n "$s" || { echo "== $n: ${s##*/} is not sh"; return 1; }; done
+    for s in "$r"/DEBIAN/p*; do
+        [ -f "$s" ] || continue
+        chmod 755 "$s" && sh -n "$s" || { echo "== $n: ${s##*/} is not sh"; return 1; }
+    done
     (cd "$r" && find usr -type f ! -path usr/local/etc/logrotate.d/manticore -exec md5sum {} + | LC_ALL=C sort -k 2) > "$r/DEBIAN/md5sums" || return 1
     f="$n-$rel-amd64$level.deb"
     dpkg-deb --root-owner-group -Zxz --build "$r" "$out/$f" > /dev/null || { echo "== $n: dpkg-deb --build failed"; return 1; }
@@ -255,7 +269,7 @@ textproc/manticore$line-columnar of azsupport/ports.
 EOF
 
 rc=0
-mfiles="usr/local/bin usr/local/etc/manticore.conf.sample usr/local/include/manticore usr/local/share/man/man1
+mfiles="usr/local/bin usr/local/etc/manticore.conf.sample usr/local/etc/manticore.d/indexer.conf.sample usr/local/include/manticore usr/local/share/man/man1
 usr/local/share/manticore/stopwords usr/local/share/manticore/jieba usr/local/share/manticore/icu
 usr/local/share/manticore/tzdata usr/local/share/manticore/modules/libgalera_manticore.so
 usr/local/share/licenses/manticore$line"
@@ -270,6 +284,26 @@ cfiles="$(cd "$stage" && ls -d usr/local/share/manticore/modules/lib_manticore_*
     "postinst=postinst-columnar" "FastPFor streamvbyte PGM-index hnswlib oniguruma" \
     "Manticore Columnar $cver, the libraries of Manticore Search $mver" \
     "$work/col.desc" $cfiles || rc=1
+cat > "$work/lem.desc" <<EOF
+The dictionaries of the lemmatizers of Manticore Search, the same files for
+azsupport-manticore14 and azsupport-manticore32: de.pak, en.pak and ru.pak (AOT:
+morphology lemmatize_de, lemmatize_en, lemmatize_ru and their _all), uk.pak
+(lemmatize_uk of the line 32), in $F/share/manticore, where searchd looks by
+default; $F/etc/manticore.d/lemmatizer.conf (the section common with
+lemmatizer_base) made on install when Manticore is installed and no section
+common is in its config: textproc/manticore-lemmatizer of azsupport/ports.
+EOF
+lfiles="$(cd "$stage" && ls usr/local/share/manticore/*.pak usr/local/share/manticore/lemmatizer.conf.sample 2> /dev/null | tr '\n' ' ')"
+if [ "$rc" = 0 ]; then
+    if [ -n "$lfiles" ] && [ -n "${AZSUPPORT_LEMMATIZER_VERSION:-}" ]; then
+        # shellcheck disable=SC2086
+        pkg azsupport-manticore-lemmatizer "$AZSUPPORT_LEMMATIZER_VERSION" "" "" "" "postinst=postinst-lemmatizer prerm=prerm-lemmatizer" "" \
+            "The dictionaries of the lemmatizers of Manticore Search" "$work/lem.desc" $lfiles || rc=1
+    else
+        echo "== no dictionaries in the stage (or no AZSUPPORT_LEMMATIZER_VERSION): no azsupport-manticore-lemmatizer"
+        rc=1
+    fi
+fi
 # every file of the stage in a package (share/licenses/azsupport-<rel>: into the doc of each)
 if [ "$rc" = 0 ]; then
     left="$(cd "$stage" && find usr \( -type f -o -type l \) | while read -r f; do

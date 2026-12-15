@@ -1,0 +1,10 @@
+#!/bin/sh
+# prerm of azsupport-manticore-lemmatizer: on removal /usr/local/etc/manticore.d/lemmatizer.conf goes when it
+# is still the sample; a changed one stays; not on an upgrade.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+set -e
+f=/usr/local/etc/manticore.d/lemmatizer.conf
+if [ "$1" = remove ] && [ -f "$f" ] && cmp -s "$f" /usr/local/share/manticore/lemmatizer.conf.sample; then
+    rm -f "$f"
+fi
+exit 0
