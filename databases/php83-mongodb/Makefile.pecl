@@ -1,0 +1,99 @@
+# PECL mongodb 1.21.16 for PHP 8.3: the archive of the release 1.21.16 of
+# https://github.com/mongodb/mongo-php-driver on GitHub (the tag 1.21.16, commit
+# 54385163d823; its asset mongodb-1.21.16.tgz, the package of PECL), its patches (files/:
+# none) and the rules of the module for databases/php83-mongodb: its Makefile names this
+# directory (AZBSD_PECL), and lang/php83/Makefile.ext includes this file. A new release
+# changes this directory alone: DISTVERSION here, distinfo, files/.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+AZBSD_PECL_NAME=	mongodb
+DISTVERSION=	1.21.16
+# The asset of the release, not the archive of the tag (USE_GITHUB, as the other PECL
+# extensions of this tree have it): the libraries the driver bundles are submodules, which
+# the archive of a tag has not; the asset is the package of PECL with them, src/libmongoc
+# (mongo-c-driver 1.30.17: its tag, commit 0fe08e46860d) and src/libmongocrypt
+# (libmongocrypt 1.12.0: its tag, commit 085a0ce6538a), file by file those of the three tags.
+# The name is that of the official databases/pecl-mongodb (PECL/mongodb-<version>.tgz)
+MASTER_SITES=	https://github.com/mongodb/mongo-php-driver/releases/download/${DISTVERSION}/
+DISTNAME=	mongodb-${DISTVERSION}
+EXTRACT_SUFX=	.tgz
+DIST_SUBDIR=	PECL
+WRKSRC=		${WRKDIR}/mongodb-${DISTVERSION}
+
+# PECL mongodb (aZ, 15.12.2026), the 1.x line of the driver, which the applications that
+# require ext-mongodb ^1 (mongodb/mongodb 1.x, mongodb/laravel-mongodb 4.x) take: 1.21.16
+# (02.12.2026), the newest of 1.x, not the 1.21.0 of the official port (28.02.2025): libmongoc
+# 1.30.17 in the place of 1.30.1, with the fixes of the C driver of 2025 and 2026
+# (bson_validate, write command options, HTTP responses, GridFS, OCSP, the JSON parser,
+# SCRAM, cursor namespaces, malformed and compressed server replies, the AWS credentials),
+# and those of the driver itself (the nesting of BSON, NUL bytes in namespaces and
+# credentials, __pclass in monitoring events, option strings, credentials in errors): a CVE
+# of MongoDB for most of them; 1.21.0 has none of these fixes
+COMMENT=	PHP extension for MongoDB (the mongodb driver, 1.x)
+WWW=		https://pecl.php.net/package/mongodb \
+		https://github.com/mongodb/mongo-php-driver
+
+LICENSE=	APACHE20
+LICENSE_FILE=	${WRKSRC}/LICENSE
+
+# Makefile.frag of the driver is for GNU make (ifneq, $(shell ...)), as the official port has it
+USES+=		gmake ssl
+LIB_DEPENDS+=	libzstd.so:archivers/zstd
+
+# The options of the build (aZ, 15.12.2026), every one of config.m4 given, so that nothing
+# depends on what the build root has (config.m4 detects them by default):
+# - libbson and libmongoc bundled (compiled into mongodb.so, as the official port has them):
+#   this tree has no port of them, and the official devel/libbson and devel/mongo-c-driver
+#   are of the 2.x line of the C driver, which the 1.x line of the driver does not take
+#   (config.m4: libbson-1.0 and libmongoc-1.0 >= 1.30.17);
+# - TLS and the crypto of SCRAM on the OpenSSL of security/openssl of this tree (USES=ssl):
+#   its headers and libraries by PHP_MONGODB_SSL_CFLAGS and PHP_MONGODB_SSL_LIBS, the
+#   variables of the pkg-config check of config.m4, as OPENSSL_CFLAGS and OPENSSL_LIBS of the
+#   module openssl; no crypto profile of the system;
+# - no client-side encryption (aZ, 15.12.2026: the applications use none): libmongocrypt
+#   1.12.0, which every 1.21 release bundles (none a newer one), is not built; the fixes of
+#   libmongocrypt of 2026 (1.20.2 to 1.21.3) are not in 1.12.0. The class
+#   MongoDB\Driver\ClientEncryption and the driver option autoEncryption throw an exception;
+# - no SASL (Cyrus: Kerberos, GSSAPI);
+# - the compression of the wire protocol: zlib of the base system (PHP_MONGODB_ZLIB_LIBS, as
+#   ZLIB_LIBS of the module zlib) and zstd of archivers/zstd of this tree (its pkg-config),
+#   no snappy (no port of it here);
+# - utf8proc 2.8.0, which libmongoc bundles, for the SASLprep of SCRAM-SHA-256;
+# - SRV (mongodb+srv://) is not an option: res_nsearch() of the libc of FreeBSD
+#   (CheckResolv.m4), so on;
+# - no flags of its developers, no coverage.
+CONFIGURE_ARGS+=--enable-mongodb \
+		--disable-mongodb-developer-flags \
+		--disable-mongodb-coverage \
+		--with-mongodb-system-libs=no \
+		--with-mongodb-client-side-encryption=no \
+		--with-mongodb-ssl=openssl \
+		--disable-mongodb-crypto-system-profile \
+		--with-mongodb-sasl=no \
+		--with-mongodb-snappy=no \
+		--with-mongodb-zlib=system \
+		--with-mongodb-zstd=yes \
+		--with-mongodb-utf8proc=bundled
+CONFIGURE_ENV+=	PHP_MONGODB_SSL_CFLAGS="-I${OPENSSLINC}" \
+		PHP_MONGODB_SSL_LIBS="-L${OPENSSLLIB} -lssl -lcrypto" \
+		PHP_MONGODB_ZLIB_LIBS="-lz"
+
+# No CPE, as the official databases/pecl-mongodb: that of lang/php83 (CPE_PRODUCT=php)
+# would make it cpe:2.3:a:php:php:<the version of the driver>. Taken out here, not by the
+# list AZBSD_NO_CPE of lang/php83/Makefile.ext, which would build every module again
+USES:=		${USES:Ncpe}
+
+# The headers the configure of its packager left in the archive (the features of that
+# build: common-config.h, bson-config.h, bson-version.h, mongoc-config.h, mongoc-version.h,
+# mongocrypt-config.h) taken out, so that those of this build are the ones its configure
+# writes (AC_CONFIG_FILES of config.m4), or the build stops (mongocrypt-config.h is of the
+# client-side encryption alone, not built here)
+AZBSD_MONGODB_GENERATED=	src/libmongoc/src/common/src/common-config.h \
+				src/libmongoc/src/libbson/src/bson/bson-config.h \
+				src/libmongoc/src/libbson/src/bson/bson-version.h \
+				src/libmongoc/src/libmongoc/src/mongoc/mongoc-config.h \
+				src/libmongoc/src/libmongoc/src/mongoc/mongoc-version.h \
+				src/libmongocrypt/src/mongocrypt-config.h
+
+post-extract:
+	@cd ${WRKSRC} && ${RM} ${AZBSD_MONGODB_GENERATED}
