@@ -108,7 +108,12 @@ BATCH=	yes
 DISABLE_VULNERABILITIES= yes
 # No DISABLE_LICENSES: Mk/bsd.licenses.mk puts the licence files into every package,
 # share/licenses/<package>-<version>/ (LICENSE, catalog.mk and the texts), as the
-# packages of FreeBSD have them
+# packages of FreeBSD have them. A licence without auto-accept in its LICENSE_PERMS asks
+# to be accepted, which BATCH turns into IGNORE ("needs confirmation, but BATCH is
+# defined"): those of the ports of this tree, accepted here by name. ELASTIC10, the
+# Elastic License 1.0 of X-Pack: textproc/elasticsearch68 and textproc/kibana68
+# (LICENSE_PERMS_ELASTIC10 none: an agreement its use accepts)
+LICENSES_ACCEPTED= ELASTIC10
 
 # No GSSAPI of the base (WITHOUT_KERBEROS in the src.conf of the servers): a port with
 # the single group GSSAPI takes GSSAPI_NONE whatever its default, GSSAPI_BASE being
