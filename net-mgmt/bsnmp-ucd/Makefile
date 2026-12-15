@@ -66,7 +66,21 @@
 #   with its row (bsnmpget ... diskIOLA5.1), walked by the name of its table or entry
 #   (bsnmpwalk ... diskIOTable) or by its number: given alone, bsnmpwalk of 15.1 takes it as
 #   its row 0 ("No Such Instance", diskIODevice[0]), with -P getnext too (jail.yml runs
-#   49521999143 and 49522338859).
+#   49521999143 and 49522338859);
+# - share/licenses/bsnmp-ucd/ (PKGBASE), the notices of those MIBs, always: the licence files
+#   of the framework are not in the packages of this tree (DISABLE_LICENSES of
+#   tools/make.conf.in), and share/licenses/<package>/ is where its packages keep the
+#   licences of others (devel/php84-ioncube, the ports of the libraries, azbsd/azbsd/Makefile.lib;
+#   aZ, 15.12.2026: the notice a file of its own, HOST-RESOURCES-MIB.txt byte for byte as in
+#   net-snmp): IETF-MIB-LICENSE.txt (files/ here), for HOST-RESOURCES-MIB.txt, whose copy of
+#   net-snmp has no notice, while RFC 2790 allows copies "provided that the above copyright
+#   notice and this paragraph are included on all such copies" and the BSD License of the
+#   IETF Trust asks to "retain the above copyright notice": the copyright notice of RFC 2790
+#   (its section 12, Full Copyright Statement) and the BSD License of section 4.c of TLP 5,
+#   verbatim (the texts of jail.yml run 49536156090; 2000 for its <insert year>), as
+#   IETF-MIB-LICENSE.txt of the net-snmp of CentOS; net-snmp-COPYING, the COPYING of net-snmp
+#   5.9.5.2 as it is, whose part 1 is the notice of UCD-SNMP-MIB.txt and UCD-DISKIO-MIB.txt
+#   ("this permission notice appear in supporting documentation").
 # The module with a patch of ours (files/patch-memX-memSysAvail-ssCpuNumCpus; aZ, 15.12.2026
 # 11:20: «делай», to the objects of that UCD-SNMP-MIB which FreeBSD can give, with
 # ucd_tree.def, checked in the jail): memTotalSwapX ... memCachedX (1.3.6.1.4.1.2021.4.18 to
@@ -99,10 +113,11 @@
 # Component of an IETF document (MIB modules are on the list of the IETF Trust), which the
 # IETF Trust licenses under the Revised BSD License (section 4.c of its Legal Provisions, TLP
 # 5; the Internet Society gave the Trust its rights in the RFCs before it, licensed on the
-# same terms). LICENSE on the command line of make (.MAKEFLAGS), which the LICENSE= of the
-# official Makefile does not replace. The builds of this tree have DISABLE_LICENSES
-# (tools/make.conf.in): the package gets LICENSE and LICENSE_COMB in its manifest (licenses,
-# licenselogic), the rest serves the framework of the licences where it is on.
+# same terms), its file files/IETF-MIB-LICENSE.txt. LICENSE on the command line of make
+# (.MAKEFLAGS), which the LICENSE= of the official Makefile does not replace. The builds of
+# this tree have DISABLE_LICENSES (tools/make.conf.in): the package gets LICENSE and
+# LICENSE_COMB in its manifest (licenses, licenselogic), the rest serves the framework of the
+# licences where it is on; the notices of the MIBs are in the package anyway (above).
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZBSD_OFFICIAL=	net-mgmt/bsnmp-ucd
@@ -124,20 +139,26 @@ LICENSE_FILE_MIT-CMU=	${WRKDIR}/net-snmp-${NETSNMP_VERSION}/COPYING
 LICENSE_PERMS_MIT-CMU=	dist-mirror dist-sell pkg-mirror pkg-sell auto-accept
 LICENSE_DISTFILES_BSD2CLAUSE=	${EXTRACT_ONLY}
 LICENSE_DISTFILES_MIT-CMU=	${NETSNMP_DISTFILE}
+LICENSE_FILE_BSD3CLAUSE=	${.CURDIR}/files/IETF-MIB-LICENSE.txt
 LICENSE_DISTFILES_BSD3CLAUSE=	${NETSNMP_DISTFILE}
 
 CONFLICTS_INSTALL=	net-snmp # share/snmp/mibs/UCD-SNMP-MIB.txt, UCD-DISKIO-MIB.txt, HOST-RESOURCES-MIB.txt
 
-PLIST_FILES+=	share/snmp/defs/ucd_tree.def ${NETSNMP_MIBS:S|^|share/snmp/mibs/|}
+PLIST_FILES+=	share/snmp/defs/ucd_tree.def ${NETSNMP_MIBS:S|^|share/snmp/mibs/|} \
+		share/licenses/${PKGBASE}/IETF-MIB-LICENSE.txt share/licenses/${PKGBASE}/net-snmp-COPYING
 
 post-extract:
 	${TAR} -xf ${_DISTDIR}/${NETSNMP_DISTFILE} -C ${WRKDIR} --no-same-owner --no-same-permissions \
 		${NETSNMP_MIBS:S|^|net-snmp-${NETSNMP_VERSION}/mibs/|} net-snmp-${NETSNMP_VERSION}/COPYING
 
 post-install:
-	@${MKDIR} ${STAGEDIR}${PREFIX}/share/snmp/defs ${STAGEDIR}${PREFIX}/share/snmp/mibs
+	@${MKDIR} ${STAGEDIR}${PREFIX}/share/snmp/defs ${STAGEDIR}${PREFIX}/share/snmp/mibs \
+		${STAGEDIR}${PREFIX}/share/licenses/${PKGBASE}
 	${INSTALL_DATA} ${WRKSRC}/ucd_tree.def ${STAGEDIR}${PREFIX}/share/snmp/defs
 	${INSTALL_DATA} ${NETSNMP_MIBS:S|^|${WRKDIR}/net-snmp-${NETSNMP_VERSION}/mibs/|} \
 		${STAGEDIR}${PREFIX}/share/snmp/mibs
+	${INSTALL_DATA} ${.CURDIR}/files/IETF-MIB-LICENSE.txt ${STAGEDIR}${PREFIX}/share/licenses/${PKGBASE}
+	${INSTALL_DATA} ${WRKDIR}/net-snmp-${NETSNMP_VERSION}/COPYING \
+		${STAGEDIR}${PREFIX}/share/licenses/${PKGBASE}/net-snmp-COPYING
 
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"
