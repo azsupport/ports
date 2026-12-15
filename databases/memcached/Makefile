@@ -10,7 +10,7 @@
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	memcached
-DISTVERSION=	1.6.46
+DISTVERSION=	1.6.47
 PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	databases
 MASTER_SITES=	http://www.memcached.org/files/
