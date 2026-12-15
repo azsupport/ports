@@ -38,9 +38,18 @@
 # The configuration root's, read by the group of the program (aZ, 08.12.2026
 # 15:41, as textproc/manticore): the package installs none, read by snmpd, which reads it again at a reload after its -u snmpd;
 # the rc script warns when that user can change it, with the commands.
+# It conflicts with net-mgmt/bsnmp-ucd of this tree (CONFLICTS_INSTALL, and there too): both
+# install share/snmp/mibs/UCD-SNMP-MIB.txt (here %%DATADIR%%/mibs/UCD-SNMP-MIB.txt of the
+# pkg-plist of the official port), the one file of the two packages in common, since
+# bsnmp-ucd puts the files of its archive where its author meant them (aZ, 15.12.2026 10:23:
+# «выходит что эти файлы по дефолту не ложили потому чтобы не иметь конфликтов с net-snmp
+# портом»; 10:28: «сделай путь который задумывался и конфликт портов сделай»). MRTG polls
+# bsnmpd with bsnmp-ucd, and Nagios moves to bsnmpd too (aZ, 15.12.2026 10:29: «nagios тоже
+# переведем на bsnmp»).
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZBSD_OFFICIAL=	net-mgmt/net-snmp
+CONFLICTS_INSTALL=	bsnmp-ucd # share/snmp/mibs/UCD-SNMP-MIB.txt
 OPTIONS_SLAVE=	MFD_REWRITES NOLIBPKG
 OPTIONS_EXCLUDE=	DUMMY NEWSYSLOG PERL PERL_EMBEDDED SMUX
 .MAKEFLAGS:	LIB_DEPENDS=
