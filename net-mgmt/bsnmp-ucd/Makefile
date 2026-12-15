@@ -25,17 +25,19 @@
 #   old file have the same OIDs in SNMP_util of MRTG 2.17.10), and UCD-DISKIO-MIB of
 #   04.04.2016 (201604040000Z, 4965 bytes). UCD-SNMP-MIB takes HCNUM-TC (CounterBasedGauge64),
 #   which only a MIB compiler needs (smilint, the tools of net-snmp, which have it), not MRTG.
-#   Out of the distfile of net-snmp, that of net-mgmt/net-snmp of this tree: NETSNMP_VERSION
-#   below follows the version of that port (the official one at the pin of tools/build.sh),
-#   the same file, the sites of its official Makefile (SF/net-snmp/net-snmp/<version> and ZI,
-#   the group netsnmp here) and its two lines of distinfo, so that the builds fetch it once.
+#   Out of the distfile of net-snmp, that of the official net-mgmt/net-snmp: NETSNMP_VERSION
+#   below follows the version of that port at the pin of tools/build.sh, the same file, the
+#   sites of its official Makefile (SF/net-snmp/net-snmp/<version> and ZI, the group netsnmp
+#   here) and its two lines of distinfo (net-mgmt/net-snmp of this tree, which fetched the same
+#   file, left it on 15.12.2026: MOVED).
 #   The archive of bsnmp-ucd alone is extracted (EXTRACT_ONLY), of that of net-snmp only the
 #   MIBs (NETSNMP_MIBS, with HOST-RESOURCES-MIB.txt below) and COPYING (post-extract).
-#   net-snmp installs files of those paths, the three files of the packages in common, so they
-#   conflict (CONFLICTS_INSTALL here and in net-mgmt/net-snmp of this tree; aZ, 15.12.2026
-#   10:23: «выходит что эти файлы по дефолту не ложили потому чтобы не иметь конфликтов с
-#   net-snmp портом»): net-snmp stays in the tree for Nagios (aZ, 14.12.2026 18:47) until
-#   Nagios too moves to bsnmpd (aZ, 15.12.2026 10:29: «nagios тоже переведем на bsnmp»);
+#   The official package net-snmp installs files of those paths, the three files of the
+#   packages in common, so they conflict (CONFLICTS_INSTALL below; aZ, 15.12.2026 10:23:
+#   «выходит что эти файлы по дефолту не ложили потому чтобы не иметь конфликтов с net-snmp
+#   портом»): one or the other on a server, which can have that package; Nagios moves to
+#   bsnmpd too (aZ, 15.12.2026 10:29: «nagios тоже переведем на bsnmp»), and net-mgmt/net-snmp
+#   of this tree left it (aZ, 15.12.2026 14:42; MOVED);
 # - share/snmp/mibs/HOST-RESOURCES-MIB.txt, the MIB of the module hostres of bsnmpd of the
 #   base system (which installs BEGEMOT-HOSTRES-MIB.txt alone), for hrProcessorLoad.<index>
 #   and hrSystemProcesses.0 in the targets of MRTG (mrtg-hostcfg of net-mgmt/mrtg writes
@@ -142,7 +144,7 @@ LICENSE_DISTFILES_MIT-CMU=	${NETSNMP_DISTFILE}
 LICENSE_FILE_BSD3CLAUSE=	${.CURDIR}/files/IETF-MIB-LICENSE.txt
 LICENSE_DISTFILES_BSD3CLAUSE=	${NETSNMP_DISTFILE}
 
-CONFLICTS_INSTALL=	net-snmp # share/snmp/mibs/UCD-SNMP-MIB.txt, UCD-DISKIO-MIB.txt, HOST-RESOURCES-MIB.txt
+CONFLICTS_INSTALL=	net-snmp # the official package: share/snmp/mibs/UCD-SNMP-MIB.txt, UCD-DISKIO-MIB.txt, HOST-RESOURCES-MIB.txt
 
 PLIST_FILES+=	share/snmp/defs/ucd_tree.def ${NETSNMP_MIBS:S|^|share/snmp/mibs/|} \
 		share/licenses/${PKGBASE}/IETF-MIB-LICENSE.txt share/licenses/${PKGBASE}/net-snmp-COPYING

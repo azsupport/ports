@@ -302,7 +302,7 @@ ports_url="https://github.com/freebsd/freebsd-ports"
 # ports-mgmt/pkg: ours for the servers, on the OpenSSL of security/openssl (aZ, 12.12.2026
 # 23:32); every port needs pkg to be packaged (the PKG_DEPENDS of bsd.port.mk), security/openssl
 # and devel/llvm23 too, which ours needs to build: the official package, so that no cycle
-# comes and a change of ours builds again only what runs with it (net-mgmt/net-snmp, libpkg)
+# comes and a change of ours builds again only what runs with it (no port of this tree links libpkg)
 # textproc/libxslt: since 14.12.2026 a library port of this tree (the shared libraries of
 # azbsd under the official names of their packages, aZ 12:40), whose package has the
 # libraries alone (aZ 12:57: what our packages take); the program xsltproc of the official

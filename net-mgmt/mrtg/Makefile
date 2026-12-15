@@ -47,9 +47,9 @@
 # net-mgmt/p5-SNMP_Session (Perl on a UDP socket: no libnetsnmp loaded, no snmpget or
 # snmpwalk run), and needs nothing of net-snmp (aZ, 14.12.2026 21:51: «отвязать его
 # полностью от net-snmpd»): its agent is bsnmpd(1) of the base system with
-# net-mgmt/bsnmp-ucd (its share/snmp/mibs/UCD-SNMP-MIB.txt for LoadMIBs), and net-snmp
-# stays in the tree for Nagios (aZ, 14.12.2026 18:47) until Nagios too moves to bsnmpd (aZ,
-# 15.12.2026 10:29: «nagios тоже переведем на bsnmp»). files/mrtg_daemon.in requires
+# net-mgmt/bsnmp-ucd (its share/snmp/mibs/UCD-SNMP-MIB.txt for LoadMIBs); Nagios moves to
+# bsnmpd too (aZ, 15.12.2026 10:29: «nagios тоже переведем на bsnmp»), and net-mgmt/net-snmp
+# left this tree (aZ, 15.12.2026 14:42; MOVED). files/mrtg_daemon.in requires
 # bsnmpd alone, not the snmpd of net-snmp as well (the official REQUIRE: DAEMON bsnmpd
 # snmpd). And a fix of ours for bsnmpd, files/patch-cfgmaker-ifHighSpeed: bsnmpd gives
 # the ifSpeed of an interface of 2**32 bit/s or more cut to 32 bits, not 4294967295,
@@ -73,8 +73,8 @@
 # the load average, each disk of diskIOTable, each processor, the TCP connections, the
 # processes, the memory and the swap. By default a dry run with the diff against the file there;
 # --write writes it and adds to mrtg.cfg its Include and the one LoadMIBs line of the names
-# (UCD-SNMP-MIB.txt and UCD-DISKIO-MIB.txt of net-mgmt/bsnmp-ucd, HOST-RESOURCES-MIB.txt, which
-# net-mgmt/net-snmp installs). Not cfgmaker with templates: why, in its header.
+# (UCD-SNMP-MIB.txt, UCD-DISKIO-MIB.txt and HOST-RESOURCES-MIB.txt of net-mgmt/bsnmp-ucd). Not
+# cfgmaker with templates: why, in its header.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	mrtg
