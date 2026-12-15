@@ -47,7 +47,25 @@
 #   a bare -i ucd_tree.def is looked up in /usr/share/snmp/defs alone (parse_flist of
 #   bsnmptools.c puts SNMP_DEFS_DIR, "/usr/share/snmp/defs/" of bsnmptools.h, before a name
 #   that begins with a letter); -I joins path and file as they are, so its path ends in "/":
-#   -I path=/usr/local/share/snmp/defs/,file=ucd_tree.def.
+#   -I path=/usr/local/share/snmp/defs/,file=ucd_tree.def. A column of a table by its name
+#   with its row (bsnmpget ... diskIOLA5.1), walked by the name of its table or entry
+#   (bsnmpwalk ... diskIOTable) or by its number: given alone, bsnmpwalk of 15.1 takes it as
+#   its row 0 ("No Such Instance", diskIODevice[0]), with -P getnext too (jail.yml runs
+#   49521999143 and 49522338859).
+# The module with a patch of ours (files/patch-memX-memSysAvail-ssCpuNumCpus; aZ, 15.12.2026
+# 11:20: «делай», to the objects of that UCD-SNMP-MIB which FreeBSD can give, with
+# ucd_tree.def, checked in the jail): memTotalSwapX ... memCachedX (1.3.6.1.4.1.2021.4.18 to
+# .26, Counter64: the values of the 32-bit objects, not cut to 32 bits), memSysAvail (.4.27,
+# Counter64, kB: the free, inactive and laundry queues of the VM) and ssCpuNumCpus (.11.67,
+# Integer32: hw.ncpu), in ucd_tree.def too, which is installed from WRKSRC, so with them; not
+# ssCpuRawSteal, ssCpuRawGuest, ssCpuRawGuestNice: kern.cp_time has no such states (the
+# header of the patch). Checked on FreeBSD 15.1 (jail.yml run 49521278539): 0.4.5 and 0.4.5
+# with the patch built by the cc of the base with bsd.snmpmod.mk (WARNS=6, -Werror), a bsnmpd
+# of the base with mibII, hostres and each; the new objects by number (Counter64, Integer)
+# and by name, each 32-bit object equal to its X in one request, ssCpuNumCpus.0 = hw.ncpu,
+# memSysAvail.0 = memAvailRealX.0 + memCachedX.0 + the laundry queue, the 64 objects of
+# 0.4.5 in config, memory, laTable, systemStats and version with the same OIDs and types (and
+# as many rows of diskIOTable), the 11 new ones beside them.
 # The licences, all of them (LICENSE_COMB multi): BSD2CLAUSE, the module (the notices of its
 # sources; the archive has no file of a licence), and MIT-CMU, the two MIBs: neither file has
 # a notice of its own, both are MIBs of UC Davis (ORGANIZATION of their MODULE-IDENTITY;
@@ -62,6 +80,8 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZBSD_OFFICIAL=	net-mgmt/bsnmp-ucd
+
+EXTRA_PATCHES=	${.CURDIR}/files/patch-memX-memSysAvail-ssCpuNumCpus
 
 NETSNMP_VERSION=	5.9.5.2
 NETSNMP_DISTFILE=	net-snmp-${NETSNMP_VERSION}.tar.gz
