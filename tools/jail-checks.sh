@@ -535,6 +535,7 @@ php_begin() {
             ( php_root "$_pv"; : > "$tmp/php/$_pv.ended" ) &
         done
         wait
+        date +%s > "$tmp/php/end"
     ) &
     php_pid=$!
 }
@@ -554,7 +555,12 @@ php_end() {
             fi
             [ "$(cat "$tmp/php/$_pv.rc" 2> /dev/null)" = 0 ] || rc=1
         done
-        say "the checks of PHP ${pvs% }: $(($(date +%s) - php_t0)) s, at once"
+        # their own seconds, to the end of the last of them ($tmp/php/end of php_begin), not
+        # to now: php_end comes after the tests (run 49376296877 said 1343 s of the checks of
+        # PHP that took 84-86 s each at once, results/tests/check-roots.txt)
+        _pe="$(cat "$tmp/php/end" 2> /dev/null)"
+        case "$_pe" in ''|*[!0-9]*) _pe="$(date +%s)" ;; esac
+        say "the checks of PHP ${pvs% }: $((_pe - php_t0)) s, at once"
     fi
     n_php="$(nlines "$tmp/php.lines")"
     insert_lines results/checks.txt "$1" "$tmp/php.lines"
