@@ -1,0 +1,50 @@
+[
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+{ type: upgrade
+  maximum_version: "3.0.18"
+  message: <<EOM
+libmodsecurity 3.0.18 changes what some settings and rules do (its CHANGES,
+"Behaviour change"). Check the rules of the server against them, its
+exclusions of the CRS first:
+
+- SecRequestBodyLimit, SecResponseBodyLimit, SecRequestBodyLimitAction and
+  SecResponseBodyLimitAction that are not set: 134217728 bytes (128 MB) for
+  a request body, 524288 (512 KB) for a response body, both Reject; there
+  was no limit. 0 removes one. modsecurity.conf.sample sets all four.
+- A response body is kept for the rules only with SecResponseBodyAccess On.
+- Phase 2 rules run with SecRequestBodyAccess Off too (the body is still not
+  parsed): there, the detections of phase 2 and the inbound anomaly blocking
+  of the CRS (949110) begin.
+- Phase 4 rules run for every response, also with SecResponseBodyAccess Off
+  or a Content-Type not in SecResponseBodyMimeType (RESPONSE_BODY empty
+  then); in nginx, whose headers have gone, a phase 4 deny cuts the
+  response short.
+- A regex exclusion of SecRuleUpdateTargetById, ByTag or ByMsg removes only
+  targets of the collection it names: !ARGS:/re/ no longer ARGS_NAMES,
+  ARGS_GET or ARGS_POST, !ARGS_GET:/re/ nothing of ARGS. A literal one
+  compares the key without case.
+- The :/regex/ selector of IP, SESSION and USER runs on the name alone:
+  anchored ones (IP:/^count/, SESSION:/_login$/) match now.
+- A multipart body with an error in a part header (one twice, a blank
+  before "=") is a REQBODY_ERROR, and none of its parts reaches ARGS or
+  FILES: rule 200002 of modsecurity.conf.sample rejects it (rule 200003
+  logs RE %{REQBODY_ERROR} there now).
+- A regular expression that fails sets TX:MSC_PCRE_ERROR, which rule
+  200005 of modsecurity.conf.sample denies; !@rx and !@rxGlobal do not
+  match on such an error.
+- !@ipMatch and !@ipMatchFromFile match a value with a NUL byte.
+- @rxGlobal on a pattern that matches the empty string gives one set of
+  captures per match; [ref] names the origin of the last match only.
+- t:normalizePath and t:normalizePathWin keep a value that ends in ".."
+  without being a ".." segment whole, and make "/" of the root.
+- A " in a value from the request is \x22 in the logs and in the "match"
+  of the JSON audit log; SecUploadFileMode is octal again.
+
+nginx-modsecurity3, built on this version (ModSecurity-nginx 1.0.5), changes
+nginx where modsecurity is on: no answers to Range requests, no inspection of
+a response body whose Content-Encoding names a compression, no 103 Early
+Hints, a second inspection with the rules of the location an internal
+redirect leads to; its message says more (pkg info -D nginx-modsecurity3).
+EOM
+}
+]
