@@ -1,0 +1,948 @@
+#!/bin/sh
+#
+# check_bsnmp - a plugin of Nagios: the values of SNMP objects through bsnmpget(1) of the
+# FreeBSD base system, in the place of check_snmp of nagios-plugins 2.4.4, which runs
+# snmpget of net-snmp. It takes the options of check_snmp that its commands give it, reads
+# the thresholds as check_snmp does (N, N:, ~:N, N:M, @N:M; per OID, separated by commas),
+# and prints the status line, the performance data and the exit code of check_snmp, so
+# that a command of check_snmp needs only the path of its plugin changed:
+#
+#   check_bsnmp -H <host> -o <OID>[,<OID>...] [-C community] [-P 1|2c] [-p port]
+#               [-w range] [-c range] [-u units] [-l label] [-t timeout[:state]]
+#               [-e retries] [-D delimiter] [-O] [-v] [-i deffile[,deffile...]]
+#
+# An OID is a number (1.3.6.1.4.1.2021.10.1.5.1, with or without the leading dot) or a name
+# of the files .def of bsnmpget: those of the base system (/usr/share/snmp/defs: tree.def,
+# mibII_tree.def), every file of /usr/local/share/snmp/defs (ucd_tree.def of bsnmp-ucd) and
+# those of -i, by their full paths. The value of each OID is asked for by its own run of
+# bsnmpget (-o verbose: its type). bsnmpget exits with 0 on a timeout and on an error of
+# the agent as well: what went wrong comes from what it prints, the lines of its standard
+# error marked here (\001) and its exit status after them (\002). A timeout is the state of
+# -t (CRITICAL unless -t <seconds>:<state>), as check_snmp gives it; an object the agent
+# has not (noSuchObject, noSuchInstance), a value without a number when thresholds are
+# set, an error of the agent or of bsnmpget: UNKNOWN, with what bsnmpget said.
+#
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+PATH=/sbin:/bin:/usr/sbin:/usr/bin
+export PATH
+if [ ! -x /usr/bin/bsnmpget ]; then
+	echo "check_bsnmp: no /usr/bin/bsnmpget (a base system built without BSNMP, WITHOUT_BSNMP in src.conf)"
+	exit 3
+fi
+defs=""
+for f in /usr/local/share/snmp/defs/*.def; do
+	[ -f "$f" ] && defs="${defs:+$defs,}$f"
+done
+exec /usr/bin/awk '
+function die(st, msg) {
+	printf "%s\n", msg
+	exit st
+}
+function print_usage() {
+	print "Usage:"
+	print PROG " -H <ip_address> -o <OID> [-w warn_range] [-c crit_range]"
+	print "[-C community] [-t timeout[:state]] [-e retries] [-l label] [-u units]"
+	print "[-p port-number] [-D output-delimiter] [-P 1|2c] [-O] [-v]"
+	print "[-i deffile[,deffile...]]"
+}
+function usage2(msg, arg) {
+	printf "%s: %s - %s\n", PROG, msg, arg
+	print_usage()
+	exit 3
+}
+function usage4(msg) {
+	printf "%s: %s\n", PROG, msg
+	print_usage()
+	exit 3
+}
+function print_help() {
+	printf "%s v%s (nagios-check_bsnmp %s)\n", PROG, VERSION, VERSION
+	print "Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)"
+	print ""
+	print "Check status of remote machines and obtain system information via SNMP, with"
+	print "bsnmpget(1) of the FreeBSD base system, as check_snmp of nagios-plugins 2.4.4"
+	print "does with snmpget of net-snmp: its options, thresholds, output and exit codes."
+	print ""
+	print_usage()
+	print ""
+	print "Options:"
+	print " -h, --help"
+	print "    Print this help"
+	print " -V, --version"
+	print "    Print the version"
+	print " -H, --hostname=ADDRESS"
+	print "    Host name or IP address (IPv6 with or without brackets)"
+	print " -p, --port=INTEGER"
+	print "    Port number (default: 161)"
+	print " -4, --ipv4 / -6, --ipv6"
+	print "    IPv4 (default) / IPv6 for a host name (udp6:: of bsnmpget)"
+	print " -P, --protocol=[1|2c]"
+	print "    SNMP protocol version (default: 1); SNMPv3 is not supported"
+	print " -C, --community=STRING"
+	print "    Community string (default: public)"
+	print " -o, --oid=OID(s)"
+	print "    Object identifier(s): numbers or names of the files .def, separated by"
+	print "    commas or spaces"
+	print " -i, --deffiles=FILE[,FILE...]"
+	print "    More files .def of bsnmpget for names, by full path (by default the files"
+	print "    of /usr/share/snmp/defs that bsnmpget reads and /usr/local/share/snmp/defs/*.def)"
+	print " -m, --miblist=STRING"
+	print "    Accepted for check_snmp and ignored: names come from the files .def"
+	print " -w, --warning=THRESHOLD(s) / -c, --critical=THRESHOLD(s)"
+	print "    Warning / critical threshold range(s), separated by commas, one per OID:"
+	print "    N, N:, ~:N, N:M, @N:M (\"10:5\" is read as \"@5:10\", as check_snmp does)"
+	print " -l, --label=STRING"
+	print "    Label(s) of the values in the output and the performance data"
+	print " -u, --units=STRING"
+	print "    Unit(s) of the values in the output and the performance data"
+	print " -D, --output-delimiter=STRING"
+	print "    Separates the values of several OIDs in the output (default: a space)"
+	print " -O, --perf-oids"
+	print "    Label the performance data with the OIDs instead of the labels of -l"
+	print " -t, --timeout=INTEGER[:STATE]"
+	print "    Seconds for all the tries of one OID (default: 10); STATE of a timeout:"
+	print "    OK, WARNING, CRITICAL (default), UNKNOWN or 0..3"
+	print " -e, --retries=INTEGER"
+	print "    Retries as check_snmp counts them (default: 5): the seconds of a try are"
+	print "    timeout/retries+1, as many tries as fit in the timeout"
+	print " -v, --verbose"
+	print "    Print the run of bsnmpget and what it printed before the result"
+	print ""
+	print "Not supported (options of check_snmp): -n, -s, -r, -R, --invert-search, -d,"
+	print "--rate, --rate-multiplier, --offset, --multiplier, --strict, -N, -L, -U, -a,"
+	print "-x, -A, -X (SNMPv3), --extra-opts."
+	exit 0
+}
+# sh quoting of one argument of bsnmpget, for the shell of getline
+function shq(s,    n, p, k, o) {
+	n = split(s, p, SQ)
+	o = SQ p[1]
+	for (k = 2; k <= n; k++)
+		o = o SQ "\\" SQ SQ p[k]
+	return o SQ
+}
+# is_integer and is_intpos of the utilities of nagios-plugins: digits, minus signs and
+# spaces only, in the range of an int; ATOI: the value (strtol)
+function is_integer(s,    k, n, neg, v, c) {
+	if (s !~ /^[-0-9 ]*$/)
+		return 0
+	ATOI = 0
+	n = length(s)
+	k = 1
+	while (k <= n && substr(s, k, 1) == " ")
+		k++
+	neg = 0
+	if (substr(s, k, 1) == "-") {
+		neg = 1
+		k++
+	}
+	v = 0
+	while (k <= n && (c = substr(s, k, 1)) ~ /[0-9]/) {
+		v = v * 10 + c
+		k++
+	}
+	if (neg)
+		v = -v
+	if (v > 2147483647 || v < -2147483648)
+		return 0
+	ATOI = v
+	return 1
+}
+function translate_state(s,    u) {
+	u = toupper(s)
+	if (u == "OK" || s == "0")
+		return 0
+	if (u == "WARNING" || s == "1")
+		return 1
+	if (u == "CRITICAL" || s == "2")
+		return 2
+	if (u == "UNKNOWN" || s == "3")
+		return 3
+	return -1
+}
+# -t <seconds>[:<state>], as parse_timeout_string of check_snmp reads it (strtok on ":")
+function parse_timeout(s,    n, f, k, val, sta, tok, nt) {
+	val = ""
+	sta = ""
+	nt = 0
+	n = split(s, f, ":")
+	for (k = 1; k <= n; k++)
+		if (f[k] != "")
+			tok[++nt] = f[k]
+	if (index(s, ":") == 0)
+		val = s
+	else if (substr(s, 1, 1) == ":") {
+		if (nt >= 1)
+			sta = tok[1]
+	} else {
+		val = tok[1]
+		if (nt >= 2)
+			sta = tok[2]
+	}
+	if (sta != "") {
+		timeout_state = translate_state(sta)
+		if (timeout_state < 0)
+			usage4("Timeout result must be a valid state name (OK, WARNING, CRITICAL, UNKNOWN) or integer (0-3).")
+	}
+	if (val == "")
+		return
+	if (is_integer(val) && ATOI > 0) {
+		timeout = ATOI
+		return
+	}
+	usage4("Timeout value must be a positive integer")
+}
+# the labels (-l) or the units (-u) of one option, split as thisarg() and nextarg() of
+# check_snmp 2.4.4 split them: a comma ends one when something follows it; a leading
+# quote begins one that takes the rest of the option
+function thisarg(v, p,    n) {
+	n = length(v)
+	while (p <= n && index(" \t\r\n", substr(v, p, 1)))
+		p++
+	if (substr(v, p, 1) == SQ) {
+		if (p == n || index(substr(v, p + 1), SQ) == 0)
+			die(3, "Unbalanced quotes")
+	}
+	return p
+}
+function nextarg(v, p,    n, c, q) {
+	n = length(v)
+	c = substr(v, p, 1)
+	if (c == SQ || c == ",") {
+		LNUL[p] = 1
+		return 0
+	}
+	q = index(substr(v, p), ",")
+	if (q > 0 && n - (p + q - 1) + 1 > 1) {
+		LNUL[p + q - 1] = 1
+		return p + q
+	}
+	return 0
+}
+function add_list(v, kind,    n, p, ns, k, st, e) {
+	delete LNUL
+	delete LST
+	n = length(v)
+	p = thisarg(v, 1)
+	ns = 1
+	LST[1] = (substr(v, p, 1) == SQ) ? p + 1 : p
+	while (p > 0) {
+		p = nextarg(v, p)
+		if (p == 0)
+			break
+		p = thisarg(v, p)
+		LST[++ns] = (substr(v, p, 1) == SQ) ? p + 1 : p
+	}
+	for (k = 1; k <= ns; k++) {
+		st = LST[k]
+		e = st
+		while (e <= n && !(e in LNUL))
+			e++
+		if (kind == "l")
+			LABEL[nlabels++] = substr(v, st, e - st)
+		else
+			UNIT[nunits++] = substr(v, st, e - st)
+	}
+}
+# -o: OIDs separated by commas or spaces (strtok)
+function add_oids(v,    n, t, k) {
+	n = split(v, t, /[, ]/)
+	for (k = 1; k <= n; k++)
+		if (t[k] != "")
+			OID[noids++] = t[k]
+}
+function unsupported(o) {
+	usage4("the option " o " of check_snmp is not supported by check_bsnmp")
+}
+function doopt(c, v) {
+	if (c == "C")
+		community = v
+	else if (c == "H") {
+		host = v
+		hostset = 1
+	} else if (c == "p")
+		port = v
+	else if (c == "m")
+		miblist = v
+	else if (c == "P")
+		proto = v
+	else if (c == "t")
+		parse_timeout(v)
+	else if (c == "c") {
+		crit = v
+		cset = 1
+	} else if (c == "w") {
+		warn = v
+		wset = 1
+	} else if (c == "e" || c == "E") {
+		if (!is_integer(v))
+			usage2("Retries interval must be a positive integer", v)
+		retries = ATOI
+	} else if (c == "o")
+		add_oids(v)
+	else if (c == "l")
+		add_list(v, "l")
+	else if (c == "u")
+		add_list(v, "u")
+	else if (c == "D")
+		output_delim = v
+	else if (c == "i")
+		defs = (defs == "") ? v : defs "," v
+	else if (c == "O")
+		perf_labels = 0
+	else if (c == "v")
+		verbose++
+	else if (c == "4")
+		ipv6 = 0
+	else if (c == "6")
+		ipv6 = 1
+	else if (c == "h")
+		print_help()
+	else if (c == "V") {
+		printf "%s v%s (nagios-check_bsnmp %s)\n", PROG, VERSION, VERSION
+		exit 0
+	}
+}
+# the first character of s that is in set (strpbrk): its position, 0 for none
+function strpbrk(s, set,    k, n) {
+	n = length(s)
+	for (k = 1; k <= n; k++)
+		if (index(set, substr(s, k, 1)))
+			return k
+	return 0
+}
+function hexval(m, e,    k, n, c, v, f, fr, d) {
+	v = 0
+	fr = 0
+	f = 1
+	n = length(m)
+	for (k = 3; k <= n; k++) {
+		c = substr(m, k, 1)
+		if (c == ".") {
+			fr = 1
+			continue
+		}
+		d = index("0123456789abcdef", tolower(c)) - 1
+		if (fr) {
+			f /= 16
+			v += d * f
+		} else
+			v = v * 16 + d
+	}
+	if (e != "")
+		v *= 2 ^ (substr(e, 2) + 0)
+	return v
+}
+# strtod(3) of the C locale on s: the number of characters it takes (0: none), its value
+# in STRTOD_VAL (0 for none); the white space before the number and its sign are taken
+function strtod(s,    n, k, c, sign, r, m, l) {
+	STRTOD_VAL = 0
+	n = length(s)
+	k = 1
+	while (k <= n && index(WS, substr(s, k, 1)))
+		k++
+	sign = ""
+	c = substr(s, k, 1)
+	if (c == "+" || c == "-") {
+		sign = c
+		k++
+	}
+	r = substr(s, k)
+	if (r ~ /^0[xX]([0-9a-fA-F]|\.[0-9a-fA-F])/) {
+		match(r, /^0[xX][0-9a-fA-F]*(\.[0-9a-fA-F]*)?/)
+		m = substr(r, 1, RLENGTH)
+		l = ""
+		if (match(substr(r, length(m) + 1), /^[pP][-+]?[0-9]+/))
+			l = substr(r, length(m) + 1, RLENGTH)
+		STRTOD_VAL = hexval(m, l)
+		if (sign == "-")
+			STRTOD_VAL = -STRTOD_VAL
+		return k - 1 + length(m) + length(l)
+	}
+	if (tolower(substr(r, 1, 8)) == "infinity" || tolower(substr(r, 1, 3)) == "inf") {
+		STRTOD_VAL = ((sign == "-") ? "-inf" : "+inf") + 0
+		return k - 1 + ((tolower(substr(r, 1, 8)) == "infinity") ? 8 : 3)
+	}
+	if (tolower(substr(r, 1, 3)) == "nan") {
+		STRTOD_VAL = ((sign == "-") ? "-nan" : "+nan") + 0
+		l = 3
+		if (match(substr(r, 4), /^\([0-9A-Za-z_]*\)/))
+			l += RLENGTH
+		return k - 1 + l
+	}
+	if (match(r, /^([0-9]+\.?[0-9]*|\.[0-9]+)/)) {
+		m = substr(r, 1, RLENGTH)
+		if (match(substr(r, length(m) + 1), /^[eE][-+]?[0-9]+/))
+			m = m substr(r, length(m) + 1, RLENGTH)
+		STRTOD_VAL = (sign m) + 0
+		return k - 1 + length(m)
+	}
+	return 0
+}
+# fix_snmp_range of check_snmp: "2:1" is "@1:2"
+function fix_range(th,    c, left, right) {
+	c = index(th, ":")
+	if (c == 0 || c == length(th))
+		return th
+	strtod(th)
+	left = STRTOD_VAL
+	strtod(substr(th, c + 1))
+	right = STRTOD_VAL
+	if (right >= left)
+		return th
+	return "@" substr(th, c + 1) ":" substr(th, 1, c - 1)
+}
+# parse_range_string of nagios-plugins: [@][start:][end], start "~" for minus infinity,
+# end empty for plus infinity; 0 when the start is above the end
+function parse_range(str, kind, i,    c, endstr, ev) {
+	RGIN[kind, i] = 0
+	RGS[kind, i] = 0
+	RGSINF[kind, i] = 0
+	RGE[kind, i] = 0
+	RGEINF[kind, i] = 1
+	if (substr(str, 1, 1) == "@") {
+		RGIN[kind, i] = 1
+		str = substr(str, 2)
+	}
+	c = index(str, ":")
+	if (c) {
+		if (substr(str, 1, 1) == "~")
+			RGSINF[kind, i] = 1
+		else {
+			strtod(str)
+			RGS[kind, i] = STRTOD_VAL
+		}
+		endstr = substr(str, c + 1)
+	} else
+		endstr = str
+	strtod(endstr)
+	ev = STRTOD_VAL
+	if (endstr != "") {
+		RGE[kind, i] = ev
+		RGEINF[kind, i] = 0
+	}
+	if (RGSINF[kind, i] || RGEINF[kind, i] || RGS[kind, i] <= RGE[kind, i])
+		return 1
+	return 0
+}
+# check_range of nagios-plugins: 1 when the value is to alert
+function check_range(v, kind, i,    no, yes) {
+	no = 0
+	yes = 1
+	if (RGIN[kind, i]) {
+		no = 1
+		yes = 0
+	}
+	if (!RGEINF[kind, i] && !RGSINF[kind, i])
+		return (RGS[kind, i] <= v && v <= RGE[kind, i]) ? no : yes
+	if (!RGSINF[kind, i] && RGEINF[kind, i])
+		return (RGS[kind, i] <= v) ? no : yes
+	if (RGSINF[kind, i] && !RGEINF[kind, i])
+		return (v <= RGE[kind, i]) ? no : yes
+	return no
+}
+function get_status(v, i) {
+	if (HASC[i] && check_range(v, "c", i))
+		return 2
+	if (HASW[i] && check_range(v, "w", i))
+		return 1
+	return 0
+}
+# max_state of nagios-plugins: CRITICAL, WARNING, OK, UNKNOWN, DEPENDENT
+function max_state(a, b) {
+	if (a == 2 || b == 2)
+		return 2
+	if (a == 1 || b == 1)
+		return 1
+	if (a == 0 || b == 0)
+		return 0
+	if (a == 3 || b == 3)
+		return 3
+	if (a == 4 || b == 4)
+		return 4
+	return (a > b) ? a : b
+}
+# an OID of numbers as net-snmp prints it without MIBs: iso.3.6.1...
+function netsnmp_oid(o,    f) {
+	sub(/^\./, "", o)
+	f = o
+	sub(/\..*$/, "", f)
+	if (f == "0")
+		return "ccitt" substr(o, 2)
+	if (f == "1")
+		return "iso" substr(o, 2)
+	if (f == "2")
+		return "joint-iso-ccitt" substr(o, 2)
+	return o
+}
+# TimeTicks as net-snmp prints them (uptimeString)
+function ticks_text(t,    cs, d, h, m, s) {
+	cs = t % 100
+	t = int(t / 100)
+	d = int(t / 86400)
+	t = t % 86400
+	h = int(t / 3600)
+	t = t % 3600
+	m = int(t / 60)
+	s = t % 60
+	if (d == 0)
+		return sprintf("%d:%02d:%02d.%02d", h, m, s, cs)
+	if (d == 1)
+		return sprintf("%d day, %d:%02d:%02d.%02d", d, h, m, s, cs)
+	return sprintf("%d days, %d:%02d:%02d.%02d", d, h, m, s, cs)
+}
+# the text of a value as snmpget of net-snmp prints it after "<OID> = ", from the type
+# and the value of bsnmpget -o verbose, for the parsing of check_snmp below
+function netsnmp_value(t, v,    o, k, n, c) {
+	if (t == "Integer")
+		return "INTEGER: " v
+	if (t == "Gauge")
+		return "Gauge32: " v
+	if (t == "Counter32")
+		return "Counter32: " v
+	if (t == "Counter64")
+		return "Counter64: " v
+	if (t == "TimeTicks")
+		return "Timeticks: (" v ") " ticks_text(v + 0)
+	if (t == "IpAddress")
+		return "IpAddress: " v
+	if (t == "OID")
+		return "OID: " ((v ~ /^[0-9]+(\.[0-9]+)*$/) ? netsnmp_oid(v) : v)
+	if (v ~ /^0x([0-9a-f][0-9a-f])+$/) {
+		o = "Hex-STRING: "
+		n = length(v)
+		for (k = 3; k < n; k += 2)
+			o = o toupper(substr(v, k, 2)) " "
+		return o
+	}
+	o = ""
+	n = length(v)
+	for (k = 1; k <= n; k++) {
+		c = substr(v, k, 1)
+		if (c == "\\" || c == "\"")
+			o = o "\\"
+		o = o c
+	}
+	return "STRING: \"" o "\""
+}
+# one run of bsnmpget for the OID i: OUTL[] its standard output, ERRL[] its standard
+# error, BRC its exit status
+function query(i,    oid, cmd, full, line, p1, p2, p) {
+	oid = OID[i]
+	if (oid ~ /^\.?[0-9]+(\.[0-9]+)*$/) {
+		ISNUM = 1
+		cmd = BSNMPGET " -n"
+	} else {
+		ISNUM = 0
+		cmd = BSNMPGET
+		if (defs != "")
+			cmd = cmd " -i " shq(defs)
+	}
+	cmd = cmd " -o verbose -v " ((proto == "1") ? "1" : "2") " -t " interval " -r " (attempts - 1)
+	if (verbose)
+		printf "%s -s %s %s\n", cmd, shq(shown_server), shq(oid)
+	cmd = cmd " -s " shq(server) " " shq(oid)
+	full = "{ { " cmd " 2>&1 1>&3 3>&-; printf \"\\002%d\\n\" \"$?\" 1>&3; } | while IFS= read -r l || [ -n \"$l\" ]; do printf \"\\001%s\\n\" \"$l\"; done; } 3>&1"
+	NOUT = 0
+	NERR = 0
+	BRC = ""
+	while ((full | getline line) > 0) {
+		if (verbose) {
+			p = line
+			gsub(STX, "(stderr) ", p)
+			gsub(ETX, "(exit) ", p)
+			print p
+		}
+		p1 = index(line, STX)
+		p2 = index(line, ETX)
+		if (p1 == 0 && p2 == 0) {
+			OUTL[++NOUT] = line
+			continue
+		}
+		p = (p1 && (p2 == 0 || p1 < p2)) ? p1 : p2
+		if (p > 1)
+			OUTL[++NOUT] = substr(line, 1, p - 1)
+		if (p == p1)
+			ERRL[++NERR] = substr(line, p + 1)
+		else
+			BRC = substr(line, p + 1)
+	}
+	close(full)
+}
+function external_error(    k, s) {
+	s = "External command error: " ERRL[1]
+	for (k = 2; k <= NERR; k++)
+		s = s "\n" ERRL[k]
+	die(3, s)
+}
+BEGIN {
+	PROG = "check_bsnmp"
+	VERSION = "%%PORTVERSION%%"
+	BSNMPGET = "/usr/bin/bsnmpget"
+	SQ = sprintf("%c", 39)
+	STX = sprintf("%c", 1)
+	ETX = sprintf("%c", 2)
+	WS = " \t\n\r\f" sprintf("%c", 11)
+	ST[0] = "OK"
+	ST[1] = "WARNING"
+	ST[2] = "CRITICAL"
+	ST[3] = "UNKNOWN"
+	ST[4] = "DEPENDENT"
+	community = "public"
+	port = "161"
+	proto = ""
+	miblist = ""
+	timeout = 10
+	timeout_state = 2
+	retries = 5
+	output_delim = " "
+	perf_labels = 1
+	verbose = 0
+	ipv6 = 0
+	host = ""
+	hostset = 0
+	warn = ""
+	wset = 0
+	crit = ""
+	cset = 0
+	nlabels = 0
+	nunits = 0
+	noids = 0
+	defs = ARGV[1]
+	split("t c w H C o e E l u p m P D i", a, " ")
+	for (k in a)
+		ARGOPT[a[k]] = 1
+	split("h v V O 4 6", a, " ")
+	for (k in a)
+		FLAGOPT[a[k]] = 1
+	split("d s R r N L U a x A X n", a, " ")
+	for (k in a)
+		UNSUPOPT[a[k]] = 1
+	split("community:C oid:o object:o timeout:t label:l units:u port:p retries:e miblist:m protocol:P output-delimiter:D perf-oids:O ipv4:4 ipv6:6 hostname:H warning:w critical:c help:h version:V verbose:v deffiles:i", a, " ")
+	for (k in a) {
+		split(a[k], b, ":")
+		LONGOPT[b[1]] = b[2]
+	}
+	split("delimiter string regex ereg eregi invert-search rate rate-multiplier offset multiplier next strict context seclevel secname authproto privproto authpasswd privpasswd extra-opts", a, " ")
+	for (k in a)
+		UNSUPLONG[a[k]] = 1
+	# the options, as getopt_long of check_snmp takes them; the first other argument is
+	# the host when -H is not given
+	n = 0
+	for (k = 2; k < ARGC; k++) {
+		A[++n] = ARGV[k]
+		if (A[n] == "-to")
+			A[n] = "-t"
+		if (A[n] == "-wv")
+			A[n] = "-w"
+		if (A[n] == "-cv")
+			A[n] = "-c"
+	}
+	if (n < 1)
+		usage4("Could not parse arguments")
+	i = 1
+	while (i <= n) {
+		s = A[i]
+		if (s == "--") {
+			for (i++; i <= n; i++)
+				if (!hostset && pos_host == "")
+					pos_host = A[i]
+			break
+		}
+		if (substr(s, 1, 2) == "--") {
+			name = substr(s, 3)
+			val = ""
+			hasval = 0
+			if ((p = index(name, "=")) > 0) {
+				val = substr(name, p + 1)
+				name = substr(name, 1, p - 1)
+				hasval = 1
+			}
+			if (name in UNSUPLONG)
+				unsupported("--" name)
+			if (!(name in LONGOPT))
+				usage4("unrecognized option " SQ "--" name SQ)
+			c = LONGOPT[name]
+			if (c in ARGOPT) {
+				if (!hasval) {
+					if (i == n)
+						usage4("option " SQ "--" name SQ " requires an argument")
+					val = A[++i]
+				}
+			} else if (hasval)
+				usage4("option " SQ "--" name SQ " doesn" SQ "t allow an argument")
+			doopt(c, val)
+			i++
+			continue
+		}
+		if (substr(s, 1, 1) == "-" && length(s) > 1) {
+			for (k = 2; k <= length(s); k++) {
+				c = substr(s, k, 1)
+				if (c in ARGOPT) {
+					if (k < length(s))
+						val = substr(s, k + 1)
+					else {
+						if (i == n)
+							usage4("option requires an argument -- " c)
+						val = A[++i]
+					}
+					doopt(c, val)
+					break
+				}
+				if (c in FLAGOPT) {
+					doopt(c, "")
+					continue
+				}
+				if (c in UNSUPOPT)
+					unsupported("-" c)
+				usage4("invalid option -- " c)
+			}
+			i++
+			continue
+		}
+		if (pos_host == "")
+			pos_host = s
+		i++
+	}
+	if (!hostset && pos_host != "") {
+		host = pos_host
+		hostset = 1
+	}
+	# validate_arguments of check_snmp; an empty host too (bsnmpget would ask localhost)
+	if (!hostset || host == "")
+		die(3, "No host specified")
+	if (noids == 0)
+		die(3, "No OIDs specified")
+	if (proto == "")
+		proto = "1"
+	if (proto == "3")
+		usage2("SNMPv3 is not supported by check_bsnmp", proto)
+	if (proto != "1" && proto != "2c")
+		usage2("Invalid SNMP version", proto)
+	if (length(community) > 128)
+		usage2("Community string longer than 128 bytes (SNMP_COMMUNITY_MAXLEN of bsnmp)", length(community))
+	# the tries of bsnmpget in the timeout: the seconds of each as check_snmp gives snmpget
+	# (timeout/retries + 1), as many tries as fit in the timeout (check_snmp gives snmpget
+	# retries + 1 tries and stops it with an alarm after timeout + 1 seconds)
+	# retries 0: one try of the whole timeout (check_snmp divides by zero there)
+	if (retries != 0) {
+		interval = int(timeout / retries) + 1
+		if (interval < 1)
+			usage4("Command timeout must be 1 second or greater. Please increase timeout (-t) value or decrease retries (-e) value.")
+	} else
+		interval = timeout
+	if (interval > timeout)
+		interval = timeout
+	attempts = int(timeout / interval)
+	if (attempts > retries + 1)
+		attempts = retries + 1
+	if (attempts < 1)
+		attempts = 1
+	h = host
+	if (index(h, ":") && substr(h, 1, 1) != "[")
+		h = "[" h "]"
+	server = (ipv6 ? "udp6::" : "udp::") community "@" h ":" port
+	shown_server = (ipv6 ? "udp6::" : "udp::") "[community]@" h ":" port
+	# the thresholds of each OID, as check_snmp populates them: the next of each
+	# comma-separated list, "2:1" as "@1:2", from the first character of
+	# "-0123456789.:@~"; one that does not parse: UNKNOWN
+	TCH = "-0123456789.:@~"
+	twp = warn
+	twn = !wset
+	tcp = crit
+	tcn = !cset
+	for (i = 0; i < noids; i++) {
+		HASW[i] = 0
+		HASC[i] = 0
+		if (!twn) {
+			c = index(twp, ",")
+			w = c ? substr(twp, 1, c - 1) : twp
+			w = fix_range(w)
+			if ((p = strpbrk(w, TCH)) > 0) {
+				WSTR[i] = substr(w, p)
+				HASW[i] = 1
+			}
+			if (c)
+				twp = substr(twp, c + 1)
+			else
+				twn = 1
+		}
+		if (!tcn) {
+			c = index(tcp, ",")
+			w = c ? substr(tcp, 1, c - 1) : tcp
+			w = fix_range(w)
+			if ((p = strpbrk(w, TCH)) > 0) {
+				CSTR[i] = substr(w, p)
+				HASC[i] = 1
+			}
+			if (c)
+				tcp = substr(tcp, c + 1)
+			else
+				tcn = 1
+		}
+		if (HASW[i] && !parse_range(WSTR[i], "w", i))
+			die(3, "Range format incorrect")
+		if (HASC[i] && !parse_range(CSTR[i], "c", i))
+			die(3, "Range format incorrect")
+	}
+	# the OIDs one after another, as check_snmp parses the lines of snmpget
+	result = 3
+	outbuff = ""
+	perf = "| "
+	for (i = 0; i < noids; i++) {
+		query(i)
+		# a timeout: the state of -t, as the alarm of check_snmp gives it
+		for (k = 1; k <= NERR; k++) {
+			if (ERRL[k] ~ /Snmp dialog: (Operation timed out|Connection refused)$/) {
+				printf "%s - Plugin timed out while executing system call\n", ST[timeout_state]
+				printf "bsnmpget: no answer from %s:%s in %d tries of %d s (%s)\n", h, port, attempts, interval, ERRL[k]
+				exit timeout_state
+			}
+		}
+		val_found = 0
+		vtext = ""
+		vname = ""
+		agent_err = ""
+		unexpected = ""
+		for (k = 1; k <= NOUT; k++) {
+			l = OUTL[k]
+			if (l ~ /^Engine ID 0x/ || l ~ /^Boots : / || l ~ /^Localized keys for / || l ~ /^(MD5|SHA|DES|AES) : 0x/)
+				continue
+			if (l ~ /^Agent .* returned error *$/) {
+				sub(/ *$/, "", l)
+				agent_err = l
+				continue
+			}
+			if (agent_err != "" && index(l, " caused error - ")) {
+				agent_err = agent_err ": " l
+				continue
+			}
+			if (l == "Invalid error index in PDU") {
+				agent_err = l
+				continue
+			}
+			if (!val_found && (p = index(l, " = ")) > 0) {
+				val_found = 1
+				vname = substr(l, 1, p - 1)
+				vtext = substr(l, p + 3)
+				continue
+			}
+			unexpected = unexpected ((unexpected == "") ? "" : " | ") l
+		}
+		if (agent_err != "")
+			die(3, "External command error: " agent_err)
+		oidname = ISNUM ? netsnmp_oid(val_found ? vname : OID[i]) : OID[i]
+		# SNMPv1: the error noSuchName of the agent, in the words of snmpget of net-snmp,
+		# which check_snmp reports
+		for (k = 1; k <= NERR; k++)
+			if (ERRL[k] ~ /Error - No Such Name$/)
+				die(3, "External command error: Error in packet\nReason: (noSuchName) There is no such variable name in this MIB.\nFailed object: " oidname)
+		if (!val_found) {
+			if (NERR > 0)
+				external_error()
+			if (unexpected != "")
+				die(3, "External command error: unexpected output of bsnmpget: " unexpected)
+			die(3, "External command error with no output (return code: " BRC ")")
+		}
+		# what the agent has not: the text of net-snmp, which check_snmp reports with
+		# thresholds (and with none too, here)
+		exc = ""
+		if (vtext == "") {
+			for (k = 1; k <= NERR; k++) {
+				if (ERRL[k] == "No Such Object")
+					exc = "No Such Object available on this agent at this OID"
+				else if (ERRL[k] == "No Such Instance")
+					exc = "No Such Instance currently exists at this OID"
+			}
+			if (exc != "")
+				die(3, "No valid data returned (" exc ")")
+			if (NERR > 0)
+				external_error()
+			response = "STRING: \"\""
+		} else if (match(vtext, /^(Integer|OctetString|OID|IpAddress|Counter32|Gauge|TimeTicks|Counter64) : /)) {
+			t = substr(vtext, 1, RLENGTH - 3)
+			response = netsnmp_value(t, substr(vtext, RLENGTH + 1))
+		} else if (vtext == "End of Mib View")
+			die(3, "No valid data returned (No more variables left in this MIB View (It is past the end of the MIB tree))")
+		else
+			die(3, "External command error: unexpected output of bsnmpget: " vname " = " vtext)
+		# check_snmp from here: the type of the value by its text, the value for the
+		# thresholds, the output and the performance data
+		conv = "%.0f"
+		type = ""
+		is_ticks = 0
+		if ((p = index(response, "Gauge: ")) > 0)
+			show = substr(response, p + 7)
+		else if ((p = index(response, "Gauge32: ")) > 0)
+			show = substr(response, p + 9)
+		else if ((p = index(response, "Counter32: ")) > 0) {
+			show = substr(response, p + 11)
+			type = "c"
+		} else if ((p = index(response, "Counter64: ")) > 0) {
+			show = substr(response, p + 11)
+			type = "c"
+		} else if ((p = index(response, "INTEGER: ")) > 0)
+			show = substr(response, p + 9)
+		else if ((p = index(response, "OID: ")) > 0)
+			show = substr(response, p + 5)
+		else if ((p = index(response, "STRING: ")) > 0) {
+			show = substr(response, p + 8)
+			conv = "%.10g"
+		} else if ((p = index(response, "Timeticks: ")) > 0) {
+			show = substr(response, p)
+			q = strpbrk(show, "-0123456789")
+			show = q ? substr(show, q) : ""
+			is_ticks = 1
+		} else
+			show = response
+		if (HASW[i] || HASC[i] || is_ticks) {
+			q = strpbrk(show, "-0123456789")
+			if (q == 0)
+				die(3, "No valid data returned (" show ")")
+			strtod(substr(show, q))
+			value = STRTOD_VAL
+			iresult = get_status(value, i)
+			if (is_ticks)
+				show = response
+			else
+				show = sprintf(conv, value)
+		} else
+			iresult = 0
+		result = max_state(result, iresult)
+		mk = iresult ? "*" : ""
+		sep = (i == 0) ? " " : output_delim
+		if (i < nlabels)
+			outbuff = outbuff sep LABEL[i] " " mk show mk
+		else
+			outbuff = outbuff sep mk show mk
+		if (i < nunits)
+			outbuff = outbuff " " UNIT[i]
+		ps = show
+		if (is_ticks) {
+			ps = substr(response, index(response, "Timeticks: "))
+			q = strpbrk(ps, "-0123456789")
+			ps = q ? substr(ps, q) : ""
+		}
+		q = strtod(ps)
+		if (q > 0) {
+			lab = (perf_labels && i < nlabels) ? LABEL[i] : oidname
+			if (strpbrk(lab, " =" SQ "\"")) {
+				qc = index(lab, SQ) ? "\"" : SQ
+				lab = qc lab qc
+			}
+			perf = perf lab "=" substr(ps, 1, q)
+			if (i < nunits)
+				perf = perf UNIT[i]
+			perf = perf type
+			if (HASW[i] || HASC[i])
+				perf = perf ";" (HASW[i] ? WSTR[i] : "") ";" (HASC[i] ? CSTR[i] : "") ";"
+			if (substr(perf, length(perf)) == ";")
+				perf = substr(perf, 1, length(perf) - 1)
+			perf = perf " "
+		}
+	}
+	printf "SNMP %s -%s %s\n", ST[result], outbuff, perf
+	exit result
+}
+' "$defs" "$@"
