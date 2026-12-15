@@ -52,8 +52,8 @@
 #   tcp.<name>        tcpCurrEstab.0 (MaxBytes 1000000)
 #   processes.<name>  hrSystemProcesses.0 (MaxBytes 1000000)
 #   memory.<name>     the first formula of $memory below whose names the agent answers:
-#                     memTotalReal.0 - memSysAvail.0 (memSysAvail of net-mgmt/bsnmp-ucd: the
-#                     free, inactive and laundry memory; the ZFS ARC counts as used), else
+#                     memTotalReal.0 - memSysAvail.0 (memSysAvail of net-mgmt/bsnmp-ucd, the
+#                     memory available to new programs as its module counts it), else
 #                     memTotalReal.0 - memAvailReal.0, the free memory only (kB, MaxBytes
 #                     4194304000)
 #   swap.<name>       $swap below: memTotalSwap.0 - memAvailSwap.0 (kB, MaxBytes 4194304000)
@@ -87,7 +87,7 @@ nondisks="cd md pass sa ch pt ses sg fd"
 marker="made by mrtg-hostcfg from what the agent answers"
 # The formulas of memory.<name> and swap.<name>, in kB, each here only: names of the agent with
 # + and - between them; of several, split by |, the first whose every name the agent answers.
-# memSysAvail: free + inactive + laundry (net-mgmt/bsnmp-ucd), the ZFS ARC counts as used.
+# memSysAvail: of the module of net-mgmt/bsnmp-ucd (how it counts it: the header of its patch).
 memory="memTotalReal.0 - memSysAvail.0 | memTotalReal.0 - memAvailReal.0"
 swap="memTotalSwap.0 - memAvailSwap.0"
 
