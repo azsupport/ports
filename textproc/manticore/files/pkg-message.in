@@ -1,19 +1,30 @@
 [
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 { type: install
   message: <<EOM
 Manticore Search %%MC_LINE%% (searchd):
 
 - the config: %%PREFIX%%/etc/manticore.conf (a copy of manticore.conf.sample, a
-  script: the tables in %%PREFIX%%/etc/manticore.d/*.conf, root:manticore, the
-  directory 750, the files 640, only root writes them; RT mode: see its comment;
-  on 127.0.0.1 only); the logs: every day at 00:00, 14 kept
+  script printing searchd and %%PREFIX%%/etc/manticore.d/*.conf, root:manticore,
+  the directory 750, the files 640, only root writes them; on 127.0.0.1 only):
+  manticore.d holds the sections common and indexer in any mode, the tables in
+  plain mode only (RT mode: see the comment of the sample); a section once in all
+  of them, else searchd and indexer stop ("section ... already exists");
+- the section indexer: manticore.d/indexer.conf, made from indexer.conf.sample
+  when no section indexer was in manticore.conf or manticore.d (the install says
+  so; a manticore.conf of the sample of before keeps its own);
+- the logs: every day at 00:00, 14 kept
   (%%PREFIX%%/etc/newsyslog.conf.d/manticore.conf);
 - the service: sysrc manticore_enable=YES; service manticore start
   (several searchd: manticore_profiles="a b", one config each,
   %%PREFIX%%/etc/manticore-a.conf ...);
 - the columnar storage, secondary indexes and vector search (KNN, auto
-  embeddings): pkg install manticore%%MC_LINE%%-columnar;
+  embeddings; without them "knn library not loaded"): pkg install
+  manticore%%MC_LINE%%-columnar;
+- the dictionaries of the lemmatizers (morphology lemmatize_en, lemmatize_ru,
+  lemmatize_de and their _all; without them "failed to open .../en.pak"):
+  pkg install manticore-lemmatizer (%%PREFIX%%/share/manticore, where searchd
+  looks when the config names no lemmatizer_base);
 - Buddy (fuzzy search, autocomplete, SHOW QUERIES and more) is not packaged:
   searchd logs "[BUDDY] ... disabled" and works without it.
 EOM

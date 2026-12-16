@@ -2,7 +2,7 @@
 # package nginx-devel until 07.12.2026, when aZ took the -devel away, there being no other
 # branch of nginx in this tree: 18:08, «да»), in the place of the official www/nginx (the
 # stable branch) and the twin of the official www/nginx-devel (the same mainline:
-# AZSUPPORT_TWIN below) (aZ, 15.11.2026: «давай еще свой nginx-devel добавим», «может
+# AZBSD_TWIN below) (aZ, 15.11.2026: «давай еще свой nginx-devel добавим», «может
 # модулями его разбить»): nginx 1.31.11 (the security update of the twin, 513e6868ac,
 # 11.12.2026, vuxml f9d5ff6a63: CVE-2026-137663, a use after free with a subrequest made
 # while the request body is discarded, files/patch-src_http_ngx__http__request.c on the
@@ -176,11 +176,16 @@
 # byte for byte, files/patch-src_event_quic_ngx__event__quic__migration.c and
 # patch-src_core_ngx__resolver.c out.
 #
-# Libraries: OpenSSL of the base system (HTTP/3 too: the configure of nginx finds the
-# QUIC API of OpenSSL 3.5, SSL_set_quic_tls_cbs, else it builds its compatibility layer),
-# PCRE2 of devel/pcre2 of this tree, zlib of the base system; brotli, zstd and
-# libmaxminddb (and the libgd of image_filter) of azsupport: only their headers and libraries in ${WRKDIR}/azsupport,
-# with the run path /usr/local/azsupport/lib (our ports link each other's shared libraries).
+# Libraries: the OpenSSL of security/openssl of this tree (USES=ssl, DEFAULT_VERSIONS
+# ssl=openssl: aZ, 12.12.2026 18:32; the compression of certificates, RFC 8879, with brotli,
+# zlib and zstd, which that of the base system cannot do; HTTP/3 too: the configure of nginx
+# finds the QUIC API of OpenSSL 3.5, SSL_set_quic_tls_cbs, else it builds its compatibility
+# layer), found by the -I and -L of ${LOCALBASE} of its --with-cc-opt and --with-ld-opt,
+# PCRE2 of devel/pcre2 of this tree, zlib of the base system; brotli and zstd of
+# archivers/brotli and archivers/zstd of this tree (aZ, 12.12.2026 20:04: ports of their own),
+# libmaxminddb (and the libgd of image_filter) of azbsd (their library ports, by the hints
+# of ldconfig; until 14.12.2026 with the run path /usr/local/azbsd/lib: our ports link each
+# other's shared libraries): only their headers and libraries in ${WRKDIR}/azbsd.
 # The sources of brotli, headers-more, geoip2 and zstd come by GH_TUPLE, the commits of the
 # official www/nginx-module-brotli, -headers-more and -geoip2 of the pinned commit (the
 # same archives: their checksums in distinfo), headers-more ahead of it at 0.42, that of
@@ -215,12 +220,22 @@
 # (files/patch-src_event_ngx__event__openssl.c, the patch of OpenResty for nginx 1.31.8,
 # as Debian has it; aZ, 18.11.2026): ssl_certificate_by_lua* of www/nginx-lua can
 # then do non-blocking I/O.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+#
+# Dynamic TLS records (files/extra-patch-dynamic-tls-records, the patch of
+# nginx-modules/ngx_http_tls_dyn_size 4665761 for nginx 1.31.11, from that of Cloudflare;
+# aZ, 12.12.2026: «да», «окей»): ssl_dyn_rec_enable, off by default. On, a connection
+# starts with records of one TCP segment (1369 bytes, ssl_dyn_rec_size_lo), after 40
+# records (ssl_dyn_rec_threshold) goes to 4229 bytes (ssl_dyn_rec_size_hi), after 80 to
+# ssl_buffer_size, and again from the small ones after an idle second
+# (ssl_dyn_rec_timeout): the first bytes of a response readable at once, the large
+# records for the rest. In the core and in every module package (EXTRA_PATCHES below):
+# it adds fields to ngx_ssl_t and ngx_ssl_connection_t.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	nginx
 PORTVERSION=	${NGINX_VERSION}
 .include "version.mk"
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 # the epoch of the core (its modules have none): above the 3 of the official www/nginx,
 # whose package of the stable branch has the same name, so that pkg takes ours for the
 # newer one in each of its choices, as it takes our other packages over the official
@@ -258,12 +273,12 @@ CPE_PRODUCT=	nginx_open_source
 # www/nginx of its directory, the stable branch; not for the module packages, whose official
 # ports are the www/nginx-module-* below; nothing of the build reads it
 .if !defined(NGINX_AZ_MODULE)
-AZSUPPORT_TWIN=	www/nginx-devel
+AZBSD_TWIN=	www/nginx-devel
 .endif
 # the official ports of the modules of GH_TUPLE below (and of passenger): their commits
 # are reviewed with those of this port, for the fixes of their own patches (that of
 # www/nginx-module-vod of 27.11.2026 had no other source); nothing of the build reads it
-AZSUPPORT_WATCH=	www/nginx-module-brotli www/nginx-module-cache-purge \
+AZBSD_WATCH=	www/nginx-module-brotli www/nginx-module-cache-purge \
 			www/nginx-module-dav-ext www/nginx-module-geoip2 \
 			www/nginx-module-headers-more www/nginx-module-lua \
 			www/nginx-module-lua-stream www/nginx-module-modsecurity3 \
@@ -295,6 +310,9 @@ USE_GITHUB=	nodefault
 GH_TUPLE=	${NGINX_AZ_GH_TUPLE}
 .endif
 
+# dynamic TLS records (above), in the core and in every module package
+EXTRA_PATCHES+=	${FILESDIR}/extra-patch-dynamic-tls-records:-p1
+
 NGINX_VARDIR?=	/var
 NGINX_LOGDIR?=	${NGINX_VARDIR}/log/nginx
 NGINX_RUNDIR?=	${NGINX_VARDIR}/run
@@ -320,8 +338,8 @@ HAS_CONFIGURE=	yes
 # its FreeBSD.cpp is false with -shared): it gets -znow and -zrelro, as does
 # www/nginx-passenger, whose PIE_UNSAFE keeps -pie out of LDFLAGS.
 CONFIGURE_ARGS+=--prefix=${ETCDIR} \
-		--with-cc-opt="-DNGX_HTTP_AZ_SERVER=0 -I ${WRKDIR}/azsupport/include -I ${LOCALBASE}/include" \
-		--with-ld-opt="-L ${WRKDIR}/azsupport/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib -L ${LOCALBASE}/lib ${LDFLAGS:M-pie} ${LDFLAGS:M-Wl,-z*}" \
+		--with-cc-opt="-DNGX_HTTP_AZ_SERVER=0 -I ${WRKDIR}/azbsd/include -I ${LOCALBASE}/include" \
+		--with-ld-opt="-L ${WRKDIR}/azbsd/lib -L ${LOCALBASE}/lib ${LDFLAGS:M-pie} ${LDFLAGS:M-Wl,-z*}" \
 		--conf-path=${ETCDIR}/nginx.conf \
 		--sbin-path=${PREFIX}/sbin/nginx \
 		--modules-path=${MODULESDIR} \
@@ -372,7 +390,7 @@ DEBUG_CFLAGS=		-g
 DEBUG_VARS=		STRIP=#do not strip if nginx with debug information
 DEBUGLOG_CONFIGURE_ON=	--with-debug
 FILE_AIO_CONFIGURE_ON=	--with-file-aio
-IPV6_CONFIGURE_OFF=	--with-cc-opt="-DNGX_HAVE_INET6=0 -DNGX_HTTP_AZ_SERVER=0 -I ${WRKDIR}/azsupport/include -I ${LOCALBASE}/include"
+IPV6_CONFIGURE_OFF=	--with-cc-opt="-DNGX_HAVE_INET6=0 -DNGX_HTTP_AZ_SERVER=0 -I ${WRKDIR}/azbsd/include -I ${LOCALBASE}/include"
 THREADS_CONFIGURE_ON=	--with-threads
 
 HTTP_CONFIGURE_ON=		--http-client-body-temp-path=${NGINX_TMPDIR}/client_body_temp \
@@ -410,19 +428,17 @@ MAIL_SMTP_CONFIGURE_OFF=	--without-mail_smtp_module
 MAIL_SSL_USES=			ssl
 MAIL_SSL_CONFIGURE_ON=		--with-mail_ssl_module
 
-# brotli, libzstd and libmaxminddb of azsupport (only the headers and the libraries they need,
-# in ${WRKDIR}/azsupport: pre-configure)
-BROTLI_BUILD_DEPENDS=		${AZSUPPORT_PREFIX}/lib/libbrotlienc.so:azsupport/azsupport
-BROTLI_RUN_DEPENDS=		${AZSUPPORT_PREFIX}/lib/libbrotlienc.so:azsupport/azsupport
+# brotli and libzstd of archivers/ of this tree and libmaxminddb of azbsd (only the headers
+# and the libraries they need, in ${WRKDIR}/azbsd: pre-configure)
+BROTLI_LIB_DEPENDS=		libbrotlienc.so:archivers/brotli
 HEADERS_MORE_CONFIGURE_ON=	--add-module=${WRKSRC_headers_more}
-HTTP_GEOIP2_BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libmaxminddb.so:azsupport/azsupport
-HTTP_GEOIP2_RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libmaxminddb.so:azsupport/azsupport
+HTTP_GEOIP2_LIB_DEPENDS=	libmaxminddb.so:net/libmaxminddb
 HTTP_GEOIP2_CONFIGURE_ON=	--add-module=${WRKSRC_geoip2}
-# the shared libzstd of azsupport: only libzstd.so in ZSTD_LIB, so the config of the module, which
-# takes an archive first for a module built in, finds none and links the shared library
-ZSTD_BUILD_DEPENDS=		${AZSUPPORT_PREFIX}/lib/libzstd.so:azsupport/azsupport
-ZSTD_RUN_DEPENDS=		${AZSUPPORT_PREFIX}/lib/libzstd.so:azsupport/azsupport
-ZSTD_CONFIGURE_ENV=		ZSTD_INC=${WRKDIR}/azsupport/include ZSTD_LIB=${WRKDIR}/azsupport/lib
+# the shared libzstd of archivers/zstd: only libzstd.so in ZSTD_LIB, so the config of the module,
+# which takes an archive first for a module built in, finds none (the libzstd.a of the port is in
+# ${LOCALBASE}/lib) and links the shared library
+ZSTD_LIB_DEPENDS=		libzstd.so:archivers/zstd
+ZSTD_CONFIGURE_ENV=		ZSTD_INC=${WRKDIR}/azbsd/include ZSTD_LIB=${WRKDIR}/azbsd/lib
 # the --add-module of zstd and brotli: after bsd.port.pre.mk, in their order
 
 .if defined(NGINX_AZ_MODULE)
@@ -445,14 +461,12 @@ CONFIGURE_ARGS+=	--with-stream=dynamic --with-stream_realip_module \
 			--with-stream_ssl_module --with-stream_ssl_preread_module \
 			--add-dynamic-module=${WRKSRC_geoip2}
 USES+=		ssl
-BUILD_DEPENDS+=	${AZSUPPORT_PREFIX}/lib/libmaxminddb.so:azsupport/azsupport
-RUN_DEPENDS+=	${AZSUPPORT_PREFIX}/lib/libmaxminddb.so:azsupport/azsupport
+LIB_DEPENDS+=	libmaxminddb.so:net/libmaxminddb
 NGINX_AZ_OBJS=	ngx_stream_module.so ngx_stream_geoip2_module.so
 . elif ${NGINX_AZ_MODULE} == image-filter
-# image_filter on the libgd of azsupport
+# image_filter on the libgd of azbsd
 CONFIGURE_ARGS+=	--with-http_image_filter_module=dynamic
-BUILD_DEPENDS+=	${AZSUPPORT_PREFIX}/lib/libgd.so:azsupport/azsupport
-RUN_DEPENDS+=	${AZSUPPORT_PREFIX}/lib/libgd.so:azsupport/azsupport
+LIB_DEPENDS+=	libgd.so:graphics/gd
 NGINX_AZ_OBJS=	ngx_http_image_filter_module.so
 . elif ${NGINX_AZ_MODULE} == lua
 # ndk and the http lua module, on the LuaJIT of lang/luajit-openresty (lua-nginx-module
@@ -503,14 +517,12 @@ CONFIGURE_ARGS+=	--with-http_dav_module=dynamic
 NGINX_AZ_OBJS=	ngx_http_dav_module.so
 . elif ${NGINX_AZ_MODULE} == dav-ext
 # PROPFIND, OPTIONS, LOCK and UNLOCK (dav_ext_methods, dav_ext_lock_zone, dav_ext_lock)
-# on libxml2 and libxslt of azsupport; with the DAV module of nginx (www/nginx-dav) for
+# on libxml2 and libxslt of azbsd; with the DAV module of nginx (www/nginx-dav) for
 # the methods that write
 CONFIGURE_ARGS+=	--add-dynamic-module=${WRKSRC_dav_ext}
-BUILD_DEPENDS+=	${AZSUPPORT_PREFIX}/lib/libxml2.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libxslt.so:azsupport/azsupport
-RUN_DEPENDS+=	${AZSUPPORT_PREFIX}/lib/libxml2.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libxslt.so:azsupport/azsupport \
-		nginx-dav>=${NGINX_VERSION}:www/nginx-dav
+LIB_DEPENDS+=	libxml2.so:textproc/libxml2 \
+		libxslt.so:textproc/libxslt
+RUN_DEPENDS+=	nginx-dav>=${NGINX_VERSION}:www/nginx-dav
 NGINX_AZ_OBJS=	ngx_http_dav_ext_module.so
 . elif ${NGINX_AZ_MODULE} == vod
 # vod hls, dash and the others in vod_mode local, mapped and remote, out of MP4 and MKV on
@@ -590,31 +602,31 @@ CONFIGURE_ARGS+=	--add-module=${WRKSRC_brotli}
 CONFIGURE_ARGS+=	--add-module=${WRKSRC_zstd}/static
 .endif
 
-# the headers and libraries of azsupport the port needs, and only them
+# the headers and libraries of azbsd and of brotli and zstd the port needs, and only them
 pre-configure:
-	@${MKDIR} ${WRKDIR}/azsupport/include ${WRKDIR}/azsupport/lib
+	@${MKDIR} ${WRKDIR}/azbsd/include ${WRKDIR}/azbsd/lib
 .if !empty(PORT_OPTIONS:MBROTLI) && !defined(NGINX_AZ_MODULE)
-	@${LN} -sfh ${AZSUPPORT_PREFIX}/include/brotli ${WRKDIR}/azsupport/include/brotli
-	@${LN} -sf ${AZSUPPORT_PREFIX}/lib/libbrotlienc.so ${AZSUPPORT_PREFIX}/lib/libbrotlicommon.so ${WRKDIR}/azsupport/lib/
+	@${LN} -sfh ${LOCALBASE}/include/brotli ${WRKDIR}/azbsd/include/brotli
+	@${LN} -sf ${LOCALBASE}/lib/libbrotlienc.so ${LOCALBASE}/lib/libbrotlicommon.so ${WRKDIR}/azbsd/lib/
 .endif
 .if !empty(PORT_OPTIONS:MZSTD) && !defined(NGINX_AZ_MODULE)
-	@${LN} -sf ${AZSUPPORT_PREFIX}/include/zstd.h ${AZSUPPORT_PREFIX}/include/zstd_errors.h ${WRKDIR}/azsupport/include/
-	@${LN} -sf ${AZSUPPORT_PREFIX}/lib/libzstd.so ${WRKDIR}/azsupport/lib/
+	@${LN} -sf ${LOCALBASE}/include/zstd.h ${LOCALBASE}/include/zstd_errors.h ${WRKDIR}/azbsd/include/
+	@${LN} -sf ${LOCALBASE}/lib/libzstd.so ${WRKDIR}/azbsd/lib/
 .endif
 .if (!empty(PORT_OPTIONS:MHTTP_GEOIP2) && !defined(NGINX_AZ_MODULE)) || ${NGINX_AZ_MODULE:U} == stream
-	@${LN} -sf ${AZSUPPORT_PREFIX}/include/maxminddb.h ${AZSUPPORT_PREFIX}/include/maxminddb_config.h ${WRKDIR}/azsupport/include/
-	@${LN} -sf ${AZSUPPORT_PREFIX}/lib/libmaxminddb.so ${WRKDIR}/azsupport/lib/
+	@${LN} -sf ${LOCALBASE}/include/maxminddb.h ${LOCALBASE}/include/maxminddb_config.h ${WRKDIR}/azbsd/include/
+	@${LN} -sf ${LOCALBASE}/lib/libmaxminddb.so ${WRKDIR}/azbsd/lib/
 .endif
 .if ${NGINX_AZ_MODULE:U} == image-filter
-	@${LN} -sf ${AZSUPPORT_PREFIX}/include/gd*.h ${WRKDIR}/azsupport/include/
-	@${LN} -sf ${AZSUPPORT_PREFIX}/lib/libgd.so ${WRKDIR}/azsupport/lib/
+	@${LN} -sf ${LOCALBASE}/include/gd*.h ${WRKDIR}/azbsd/include/
+	@${LN} -sf ${LOCALBASE}/lib/libgd.so ${WRKDIR}/azbsd/lib/
 .endif
 # dav-ext (ngx_module_libs=LIBXSLT): libxml and libxslt, not libexslt, so that the
-# configure of nginx finds the first two in ${WRKDIR}/azsupport and links nothing more
+# configure of nginx finds the first two in ${WRKDIR}/azbsd and links nothing more
 .if ${NGINX_AZ_MODULE:U} == dav-ext
-	@${LN} -sfh ${AZSUPPORT_PREFIX}/include/libxml2/libxml ${WRKDIR}/azsupport/include/libxml
-	@${LN} -sfh ${AZSUPPORT_PREFIX}/include/libxslt ${WRKDIR}/azsupport/include/libxslt
-	@${LN} -sf ${AZSUPPORT_PREFIX}/lib/libxml2.so ${AZSUPPORT_PREFIX}/lib/libxslt.so ${WRKDIR}/azsupport/lib/
+	@${LN} -sfh ${LOCALBASE}/include/libxml2/libxml ${WRKDIR}/azbsd/include/libxml
+	@${LN} -sfh ${LOCALBASE}/include/libxslt ${WRKDIR}/azbsd/include/libxslt
+	@${LN} -sf ${LOCALBASE}/lib/libxml2.so ${LOCALBASE}/lib/libxslt.so ${WRKDIR}/azbsd/lib/
 .endif
 
 post-patch:
@@ -637,7 +649,7 @@ post-patch:
 # headers-more: more_clear_headers 'server' with nothing to clear does nothing (aZ,
 # 22.11.2026): this nginx adds no Server line of its own (-DNGX_HTTP_AZ_SERVER=0)
 	@cd ${WRKSRC_headers_more} && ${PATCH} -s -p0 < ${FILESDIR}/extra-patch-headers-more-server
-	@${REINPLACE_CMD} 's!%%PREFIX%%!${WRKDIR}/azsupport!g' ${WRKSRC_brotli}/filter/config
+	@${REINPLACE_CMD} 's!%%PREFIX%%!${WRKDIR}/azbsd!g' ${WRKSRC_brotli}/filter/config
 # zstd (aZ, 22.11.2026): the static module out of the config of the module (a module of
 # its own, above), the length as a hint and the capped window, the q-values of
 # Accept-Encoding, h->next of the Content-Encoding line, the static module, no flush

@@ -1,4 +1,4 @@
-SOAP: SOAP clients and servers, with libxml2 of the package azsupport and the
+SOAP: SOAP clients and servers, with libxml2 of azbsd and the
 session persistence of SoapServer (php85-session).
 
 The module soap of PHP 8.5 for php85 of azsupport/ports, which installs

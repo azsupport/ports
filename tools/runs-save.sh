@@ -10,8 +10,8 @@
 #
 # On the runner of build.yml, in the background (nohup), with GH_TOKEN (contents: write),
 # GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT, GITHUB_REF_NAME and
-# GITHUB_WORKSPACE as GitHub Actions sets them; its files in AZSUPPORT_RUNS_STATE (default
-# /tmp/azsupport-runs), outside /home/runner/work: vmactions copies that whole tree into the
+# GITHUB_WORKSPACE as GitHub Actions sets them; its files in AZBSD_RUNS_STATE (default
+# /tmp/azbsd-runs), outside /home/runner/work: vmactions copies that whole tree into the
 # VM at its start and back at its end, which put the files of the start back in
 # place of those written meanwhile (17.11.2026, run 44149788389: an empty log and no
 # id of the draft, which then stayed). Every <minutes> (5; the first time after
@@ -20,12 +20,12 @@
 # here with scp, its SHA-256 compared with that of the file in the VM, and uploaded to
 # the draft release wip-<part>-<branch>-<run>-<attempt> of this repository (a draft is
 # seen only by those who may push). The VM: the first host of ~/.ssh/config that answers
-# ssh, as for tools/runs-progress.sh. $AZSUPPORT_RUNS_STATE/runs-save.id has the id of the
-# release, $AZSUPPORT_RUNS_STATE/runs-save.tag its tag, $AZSUPPORT_RUNS_STATE/runs-save/saved/ a file
+# ssh, as for tools/runs-progress.sh. $AZBSD_RUNS_STATE/runs-save.id has the id of the
+# release, $AZBSD_RUNS_STATE/runs-save.tag its tag, $AZBSD_RUNS_STATE/runs-save/saved/ a file
 # per package saved. The next run of the branch takes the files of such drafts into repo/
 # before the VM starts (build.yml, "The packages saved by runs that did not end"), where
 # tools/build.sh keeps the newest package of each origin and builds no port whose
-# package has its azsupport_hash; build.yml deletes the drafts of main once a publish has their
+# package has its azbsd_hash; build.yml deletes the drafts of main once a publish has their
 # packages (the release), delete-branches.yml those of a branch with it: a cache of the
 # repository alone is not enough, GitHub pushes caches out past 10 GB (17.11.2026: that
 # of main went while a branch saved its own, and 179 packages built and not published
@@ -34,7 +34,7 @@
 # last minutes: the packages work/queue/made-* names, from the files the VM gave back.
 # A failure here never touches the build: it goes into the log of this script (build.yml
 # shows its end) and the package is tried again the next time.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 part="${1:?usage: sh tools/runs-save.sh <part> [<minutes>]}"
@@ -42,7 +42,7 @@ every="${2:-5}"
 ws="${GITHUB_WORKSPACE:-$(pwd)}"
 cd "$ws" || exit 0
 repo="${GITHUB_REPOSITORY:?}"
-t="${AZSUPPORT_RUNS_STATE:-/tmp/azsupport-runs}"
+t="${AZBSD_RUNS_STATE:-/tmp/azbsd-runs}"
 w="$t/runs-save"
 mkdir -p "$w/pkgs" "$w/saved" || exit 0
 branch="$(printf '%s' "${GITHUB_REF_NAME:-main}" | tr -c 'A-Za-z0-9._-' '-')"

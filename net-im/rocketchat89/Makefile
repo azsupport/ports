@@ -12,9 +12,11 @@
 # - the modules of programs/server from their tarballs: RC_NPM_SERVER of Makefile.npm
 #   (npm install --omit=dev would add the node-gyp and node-pre-gyp of its package.json,
 #   which only rebuild the native modules: here the port builds them);
-# - file-type 16.5.4, which the image service runs on uploads, with the check of
-#   file-type 21.3.1 against an endless loop (files/patch-*: 17 and newer are ESM
-#   alone), as for rocketchat91 (04.12.2026; GHSA-5v7r-6r5c-r473);
+# - file-type 16.5.4, which the image service runs on uploads, as the bundle has it: its
+#   loop over the headers of an ASF file stops when the position does not move on (the
+#   endless loop of GHSA-5v7r-6r5c-r473; 17 and newer are ESM alone); the check of
+#   file-type 21.3.1 the port added (04.12.2026, files/) was a second one, removed
+#   15.12.2026, as for rocketchat91;
 # - every native module built here from its source; the bundle has those of Linux,
 #   Windows, macOS and Android, all removed: argon2 and bcrypt of accounts-password,
 #   bcrypt, isolated-vm (its thread suspension and CPU clock of Linux for FreeBSD too),
@@ -32,9 +34,10 @@
 #   graphics/vips, static in its module, with the formats of sharp-libvips 1.3.4: JPEG,
 #   PNG, WebP, GIF, AVIF and HEIF, TIFF, SVG (librsvg), text (Pango, fontconfig), ICC,
 #   EXIF, Ultra HDR, the C++ API (aZ, 18.11.2026 15:26: «давай так»); its libraries the
-#   shared ones of azsupport and of the ports of this tree (16:02: «да конечно»): expat, lcms2,
-#   libheif, mozjpeg, libpng, WebP, fontconfig, FreeType, libxml2, libintl of azsupport (each
-#   with its own headers: Mk/azsupport-libs.mk); GLib, cgif, libexif, Highway, libimagequant,
+#   shared ones of azbsd and of the ports of this tree (16:02: «да конечно»): expat, lcms2,
+#   libheif, mozjpeg, libpng, WebP, fontconfig, FreeType, libxml2, libintl of azbsd (their
+#   library ports; until 14.12.2026 each with its own headers: Mk/azbsd-libs.mk); GLib,
+#   cgif, libexif, Highway, libimagequant,
 #   libtiff, Cairo, Pango, HarfBuzz, FriBidi, librsvg, libultrahdr of this tree;
 #   libarchive and zlib of the base system; graphics/vips of nginx as it is;
 # - LTO wherever there is one: ThinLTO for the native modules and libsodium (sharp has
@@ -48,11 +51,11 @@
 # directories rocketchat8) until 07.12.2026; now the name and the line of upstream it builds,
 # as the packages of PHP and net-im/rocketchat91 (aZ, 07.12.2026 17:50: «порт rocketchat8
 # переименовываем в rocketchat89»); the move is in MOVED of this tree.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	rocketchat
 DISTVERSION=	8.9.2
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	net-im www
 MASTER_SITES=	https://cdn-download.rocket.chat/build/:bundle \
 		https://github.com/jedisct1/libsodium/releases/download/${RC_SODIUM}-RELEASE/:sodium \
@@ -79,7 +82,7 @@ BUILD_DEPENDS=	go:lang/go \
 		meson:devel/meson \
 		ninja:devel/ninja \
 		npm:www/npm-node24
-# the libraries of this tree sharp links (its libvips: below); those of azsupport: AZSUPPORT_LIBS
+# the libraries of this tree sharp links (its libvips: below); those of azbsd below
 LIB_DEPENDS=	libcairo.so:graphics/cairo \
 		libcgif.so:graphics/cgif \
 		libexif.so:graphics/libexif \
@@ -97,7 +100,7 @@ LIB_DEPENDS=	libcairo.so:graphics/cairo \
 RUN_DEPENDS=	dejavu>0:x11-fonts/dejavu \
 		node24>=24.15:www/node24
 
-USES=		cargo compiler:c++20-lang gmake pkgconfig python:build tar:bzip2
+USES=		cargo compiler:c++20-lang gmake pkgconfig python:build ssl tar:bzip2
 USE_GITHUB=	nodefault
 GH_TUPLE=	meteor:node-source-map-support:81bce1f99625e62af73338f63afcf2b44c6cfa5e:sms \
 		evanw:esbuild:v0.28.1:esb1 \
@@ -204,21 +207,21 @@ RC_VIPS_ENV=	CC="${CC}" \
 		AR=llvm-ar \
 		RANLIB=llvm-ranlib \
 		NM=llvm-nm \
-		PKG_CONFIG_LIBDIR=${WRKDIR}/base-pc:${AZSUPPORT_LIBS_PKG_CONFIG_LIBDIR}
+		PKG_CONFIG_LIBDIR=${WRKDIR}/base-pc:${RC_PKG_CONFIG_LIBDIR}
 RC_SERVER=	${WRKSRC}/programs/server
 RC_NM=		${RC_SERVER}/npm/node_modules
 RC_NODE=	${LOCALBASE}/bin/node
 RC_NODE_GYP=	${LOCALBASE}/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
 # the C and C++ of the native modules and of libsodium: the flags of the build with
-# ThinLTO (clang and its lld); the headers of the libuv of azsupport last (uv.h: node24 is on
-# the shared libuv of azsupport, and node-gyp gives only include/node of the nodedir: build
-# run 44313885867, "'uv.h' file not found")
+# ThinLTO (clang and its lld); the headers of /usr/local last, for the libuv of azbsd (uv.h:
+# node24 is on the shared libuv of devel/libuv, and node-gyp gives only include/node of the
+# nodedir: build run 44313885867, "'uv.h' file not found")
 RC_ENV=		HOME=${WRKDIR} \
 		CC="${CC}" \
 		CXX="${CXX}" \
-		CFLAGS="${CFLAGS} -flto=thin -idirafter ${AZSUPPORT_PREFIX}/include" \
-		CXXFLAGS="${CXXFLAGS} -flto=thin -idirafter ${AZSUPPORT_PREFIX}/include" \
-		LDFLAGS="${LDFLAGS} -flto=thin" \
+		CFLAGS="${CFLAGS} -flto=thin -I${WRKDIR}/rc-ssl/include -idirafter ${LOCALBASE}/include" \
+		CXXFLAGS="${CXXFLAGS} -flto=thin -I${WRKDIR}/rc-ssl/include -idirafter ${LOCALBASE}/include" \
+		LDFLAGS="${LDFLAGS} -flto=thin -L${OPENSSLLIB}" \
 		AR=llvm-ar \
 		RANLIB=llvm-ranlib \
 		MAKE=${GMAKE} \
@@ -249,19 +252,21 @@ RC_GO_ENV=	HOME=${WRKDIR} \
 		CGO_ENABLED=0 \
 		${RC_GOAMD64:S/^/GOAMD64=/}
 
-# the libraries of azsupport of the libvips of sharp, each with its own headers (gettext: the
-# libintl.h of glib/gi18n.h; libxml2: the .pc librsvg requires)
-AZSUPPORT_LIBS=	expat:libexpat.so \
-		fontconfig:libfontconfig.so \
-		freetype2:libfreetype.so \
-		gettext:libintl.so \
-		lcms2:liblcms2.so \
-		libheif:libheif.so \
-		libxml2:libxml2.so \
-		mozjpeg:libjpeg.so \
-		png:libpng16.so \
-		webp:libwebp.so
-.include "${.CURDIR:H:H}/Mk/azsupport-libs.mk"
+# the libraries of azbsd of the libvips of sharp (their library ports: their interfaces in its
+# hash, tools/build.sh; gettext: the libintl.h of glib/gi18n.h; libxml2: the .pc librsvg
+# requires); pkg-config: the .pc files of the framework, of /usr/local and of the base system
+RC_PKG_CONFIG_LIBDIR=	${WRKDIR}/.pkgconfig:${LOCALBASE}/libdata/pkgconfig:${LOCALBASE}/share/pkgconfig:/usr/libdata/pkgconfig
+CPPFLAGS+=	-I${LOCALBASE}/include
+LIB_DEPENDS+=	libexpat.so:textproc/expat2 \
+		libfontconfig.so:x11-fonts/fontconfig \
+		libfreetype.so:print/freetype2 \
+		libheif.so:graphics/libheif \
+		libintl.so:devel/gettext-runtime \
+		libjpeg.so:graphics/mozjpeg \
+		liblcms2.so:graphics/lcms2 \
+		libpng16.so:graphics/png \
+		libwebp.so:graphics/webp \
+		libxml2.so:textproc/libxml2
 
 .include "${.CURDIR}/Makefile.npm"
 
@@ -363,6 +368,12 @@ post-patch:
 		${ECHO_MSG} "@napi-rs/pinyin: a mimalloc of Cargo.toml without local_dynamic_tls"; exit 1; fi
 
 do-build:
+# the headers of the OpenSSL of security/openssl of this tree alone (USES=ssl, DEFAULT_VERSIONS
+# ssl=openssl: aZ, 12.12.2026 18:32) before /usr/include, whose OpenSSL the native modules took
+# before (node-gyp gives include/node of node24 only, built with --shared-openssl); its
+# libssl and libcrypto by -L${OPENSSLLIB} (RC_ENV)
+	@${MKDIR} ${WRKDIR}/rc-ssl/include
+	@${LN} -sfh ${OPENSSLINC}/openssl ${WRKDIR}/rc-ssl/include/openssl
 	@${ECHO_MSG} "===>  libsodium ${RC_SODIUM} (static, PIC)"
 	cd ${WRKDIR}/libsodium-${RC_SODIUM} && ${SETENV} ${RC_ENV} ./configure \
 		--prefix=${WRKDIR}/sodium --disable-shared --enable-static --with-pic \
@@ -405,20 +416,20 @@ do-build:
 	cd ${RC_VIPS_SRC} && ${SETENV} ${RC_VIPS_ENV} meson install -C _build --no-rebuild --tags devel
 # the .pc of it sharp reads (its binding.gyp: pkg-config --libs vips-cpp): libvips and
 # libvips-cpp static, the libraries they need shared (pkgconf --static: those of
-# Libs.private), the run path of azsupport; the symbols of the archives not exported, the
+# Libs.private), by the hints of ldconfig; the symbols of the archives not exported, the
 # module kept loaded (the types of GLib cannot be unloaded)
 	@${MKDIR} ${WRKDIR}/vips-sharp-pc
-	@l="$$(${SETENV} PKG_CONFIG_LIBDIR=${RC_VIPS_PREFIX}/libdata/pkgconfig:${WRKDIR}/base-pc:${AZSUPPORT_LIBS_PKG_CONFIG_LIBDIR} pkgconf --static --libs vips-cpp)" && \
-	c="$$(${SETENV} PKG_CONFIG_LIBDIR=${RC_VIPS_PREFIX}/libdata/pkgconfig:${WRKDIR}/base-pc:${AZSUPPORT_LIBS_PKG_CONFIG_LIBDIR} pkgconf --cflags vips-cpp)" && \
+	@l="$$(${SETENV} PKG_CONFIG_LIBDIR=${RC_VIPS_PREFIX}/libdata/pkgconfig:${WRKDIR}/base-pc:${RC_PKG_CONFIG_LIBDIR} pkgconf --static --libs vips-cpp)" && \
+	c="$$(${SETENV} PKG_CONFIG_LIBDIR=${RC_VIPS_PREFIX}/libdata/pkgconfig:${WRKDIR}/base-pc:${RC_PKG_CONFIG_LIBDIR} pkgconf --cflags vips-cpp)" && \
 	${PRINTF} '%s\n' 'Name: vips-cpp' 'Description: libvips of net-im/rocketchat89, static' \
 		'Version: ${RC_VIPS}' \
-		"Libs: -L${LOCALBASE}/lib $$l -Wl,-rpath,${AZSUPPORT_PREFIX}/lib -Wl,-z,nodelete -Wl,--exclude-libs=ALL" \
+		"Libs: -L${LOCALBASE}/lib $$l -Wl,-z,nodelete -Wl,--exclude-libs=ALL" \
 		"Cflags: $$c" > ${WRKDIR}/vips-sharp-pc/vips-cpp.pc && \
 	${CAT} ${WRKDIR}/vips-sharp-pc/vips-cpp.pc
 	@${ECHO_MSG} "===>  sharp: node-gyp, on that libvips (pkg-config vips-cpp)"
 	cd ${RC_NM}/sharp/src && ${SETENV} ${RC_ENV} \
 		PKG_CONFIG_PATH=${WRKDIR}/vips-sharp-pc:${RC_VIPS_PREFIX}/libdata/pkgconfig \
-		PKG_CONFIG_LIBDIR=${WRKDIR}/vips-sharp-pc:${RC_VIPS_PREFIX}/libdata/pkgconfig:${WRKDIR}/base-pc:${AZSUPPORT_LIBS_PKG_CONFIG_LIBDIR} \
+		PKG_CONFIG_LIBDIR=${WRKDIR}/vips-sharp-pc:${RC_VIPS_PREFIX}/libdata/pkgconfig:${WRKDIR}/base-pc:${RC_PKG_CONFIG_LIBDIR} \
 		SHARP_FORCE_GLOBAL_LIBVIPS=1 ${RC_GYP}
 	@m="$$(${FIND} ${RC_NM}/sharp/src/build/Release -maxdepth 1 -name 'sharp-*.node')" && \
 	n="$$(/usr/bin/readelf -d $$m | ${GREP} NEEDED)" && \

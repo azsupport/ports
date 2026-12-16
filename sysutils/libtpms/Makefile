@@ -2,7 +2,7 @@
 # freebsd-ports 3c9affb17b35, pkg-descr, pkg-plist and distinfo): libtpms, the emulated
 # TPM of the option TPM of emulators/virtualbox72 (aZ, 26.11.2026 13:09: «Делаем
 # его самодостаточным — лишние зависимости убираем, нужные собираем у нас.»), on the
-# OpenSSL of the base system (USES=ssl, ssl=base of tools/make.conf.in). 0.10.3 ahead of
+# OpenSSL of security/openssl of this tree (USES=ssl, ssl=openssl of tools/make.conf.in). 0.10.3 ahead of
 # the pin of tools/build.sh, which has 0.10.2: a release of the version we have that
 # fixes vulnerabilities (the rule of aZ of 04.11.2026), in what a guest sends to its TPM
 # and what the TPM state loads: CVE-2026-85769 (a read past the buffer of the state
@@ -12,13 +12,13 @@
 # loaded), GHSA-mj5h-vxqm-vjf9 (an integer overflow by an addition in TPM 1.2),
 # GHSA-q844-94j6-gj2p (the number of the MSA list of TPM 1.2), GHSA-627q-vjcr-3fjj
 # (CBC input not of whole blocks in TPM 1.2), and more checks of commands and state.
-# Back to the official port (Mk/azsupport-official.mk) when the pin has 3c9affb17b35.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Back to the official port (Mk/azbsd-official.mk) when the pin has 3c9affb17b35.
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	libtpms
 DISTVERSIONPREFIX=	v
 DISTVERSION=	0.10.3
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	sysutils
 
 MAINTAINER=	github@azsupport.com
@@ -38,5 +38,22 @@ USE_LDCONFIG=	yes
 GNU_CONFIGURE=	yes
 INSTALL_TARGET=	install-strip
 PLIST_SUB=	DISTVERSION=${DISTVERSION}
+
+# the OpenSSL of security/openssl: its headers and libraries before those of the base system,
+# which the configure of libtpms found (the full check 49101518949, 13.12.2026: libtpms needed
+# libcrypto.so.35): CPPFLAGS and LDFLAGS, and LIBCRYPTO_CFLAGS and LIBCRYPTO_LIBS for a
+# PKG_CHECK_MODULES of libcrypto (whatever .pc file of libcrypto a pkg-config finds first: that
+# of the base system is another OpenSSL); post-stage checks the NEEDED of libtpms
+CPPFLAGS+=	-I${OPENSSLINC}
+LDFLAGS+=	-L${OPENSSLLIB}
+CONFIGURE_ENV+=	LIBCRYPTO_CFLAGS="-I${OPENSSLINC}" LIBCRYPTO_LIBS="-L${OPENSSLLIB} -lcrypto"
+
+post-stage:
+	@for f in ${STAGEDIR}${PREFIX}/lib/libtpms.so.*; do \
+		[ -f "$$f" ] && [ ! -L "$$f" ] || continue; \
+		n="$$(/usr/bin/readelf -d "$$f" | ${SED} -n -E 's/.*NEEDED.*\[(lib(ssl|crypto)\.so\.[0-9]+)\].*/\1/p' | ${SORT} | ${TR} '\n' ' ')"; \
+		[ "$$n" = "libcrypto.so.${OPENSSL_SHLIBVER} " ] || \
+			{ ${ECHO_MSG} "===>  $${f##*/} links $${n:-no libcrypto}, not libcrypto.so.${OPENSSL_SHLIBVER} of security/openssl alone"; exit 1; }; \
+	done
 
 .include <bsd.port.mk>

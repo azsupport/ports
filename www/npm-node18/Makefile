@@ -5,7 +5,7 @@
 # port made the same way for this tarball) and the fixes below. Without
 # USES=nodejs: the official Mk/Uses/nodejs.mk of the pin knows Node 22, 24 and 26
 # only, and a Mk/Uses/nodejs.mk of this tree would be read by npm-node24 and
-# yarn-node24 too (in their azsupport_hash: they would build again with each change) and
+# yarn-node24 too (in their azbsd_hash: they would build again with each change) and
 # have to follow the official one at each move of the pin, for what
 # USES=nodejs:18,run gives: the RUN_DEPENDS on node of www/node18 and the suffix
 # -node18, written here (the prefix node18-). node18-npm and node24-npm, one of the
@@ -50,11 +50,11 @@
 # npm 12.2.2 of npm-node24 has none of these but glob and minimatch (pacote 22.0.1,
 # brace-expansion 5.0.12, ip-address 10.7.5, picomatch and postcss-selector-parser
 # without an advisory).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	npm
 PORTVERSION=	10.9.10
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	www
 MASTER_SITES=	https://registry.npmjs.org/${PORTNAME}/-/ \
 		https://registry.npmjs.org/brace-expansion/-/:brace \

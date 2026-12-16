@@ -1,10 +1,10 @@
-# archivers/unzip of azsupport/ports: the official port (Mk/azsupport-official.mk) with
+# archivers/unzip of azsupport/ports: the official port (Mk/azbsd-official.mk) with
 # ICONV: the names of a Windows archive (without the UTF-8 flag) converted by
 # iconv(3) of the base system, from CP866 in a UTF-8 locale (Cyrillic names);
 # unzip -O <charset> for another one.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	archivers/unzip
+AZBSD_OFFICIAL=	archivers/unzip
 OPTIONS_SLAVE=	ICONV
 
 # The fixes of the vulnerabilities of UnZip 6.0 (no release since 2009) that the
@@ -16,7 +16,8 @@ OPTIONS_SLAVE=	ICONV
 # the charset names of -I and -O). The patches of Fedora
 # (https://src.fedoraproject.org/rpms/unzip, as Void Linux srcpkgs/unzip carries them),
 # as they are, in files/fedora, after all the patches of the port: one of them
-# (COVSCAN) fixes the code of its ICONV patches. In the order of Fedora, with four
+# (COVSCAN) fixes the code of its ICONV patches. In the order of Fedora, but for its
+# overflow (CVE-2014-9636; files/cve-2014-9636-stored.patch below), with four
 # more of its fixes (12.11.2026): close (an error of closing an extracted file was
 # ignored: the status 0 for a file left short when close(2) reports a write that
 # failed late, as on NFS; a full local disk fails write(2) and was caught already),
@@ -25,11 +26,10 @@ OPTIONS_SLAVE=	ICONV
 # descriptor of a Zip64 entry with 32-bit lengths, as the zip library of Java writes
 # it, refused as a "possible zip bomb", status 12) and sast (a strcpy() of
 # overlapping strings for a backslash in UNZIP or UNZIPOPT, envargs.c: memmove()).
-AZSUPPORT_UNZIP_FIXES=	unzip-6.0-close.patch \
+AZBSD_UNZIP_FIXES=	unzip-6.0-close.patch \
 		unzip-6.0-attribs-overflow.patch \
 		unzip-6.0-format-secure.patch \
 		unzip-6.0-valgrind.patch \
-		unzip-6.0-overflow.patch \
 		unzip-6.0-cve-2014-8141.patch \
 		unzip-6.0-overflow-long-fsize.patch \
 		0001-Fix-CVE-2016-9844-rhbz-1404283.patch \
@@ -67,7 +67,7 @@ AZSUPPORT_UNZIP_FIXES=	unzip-6.0-close.patch \
 # newline after a prompt interrupted by SIGINT (Debian #1144371). Not taken:
 # CAN-2026-2034440 (EF_IZUNIX3 uid/gid, code this build leaves out) and the code page
 # changes of Ubuntu (this port has its own ICONV patches).
-AZSUPPORT_UNZIP_FIXES_DEBIAN=	can-2026-2034442.patch \
+AZBSD_UNZIP_FIXES_DEBIAN=	can-2026-2034442.patch \
 			can-2026-2034443.patch \
 			fix-integer-underflow-csiz-decrypted.patch \
 			zipgrep-cve-2022-1271.patch \
@@ -91,17 +91,26 @@ AZSUPPORT_UNZIP_FIXES_DEBIAN=	can-2026-2034442.patch \
 # extra block shorter than 4 bytes: unzip -t failed on every jar of jar(1) and
 # Java (status 2); files/zipinfo-usage.patch: the help of zipinfo had four %c of
 # the official ICONV patch without their arguments (printf() read past them).
-AZSUPPORT_UNZIP_FIXES_OPENBSD=	patch-explode_c \
+# files/cve-2014-9636-stored.patch (15.12.2026), first, on the official patches alone:
+# the check of the size of a STORED compressed extra block as mancha corrected it
+# (unzip-6.0_overflow3.diff, 11.02.2015; the condition of OpenBSD and Fedora) in place
+# of his first one, which the official files/patch-extract.c carries and which is off
+# by the 6 bytes of the method and the CRC (EB_CMPRHEADLEN): unzip -t refused every
+# well-formed STORED compressed extra block. Until then the overflow patch of Fedora
+# went in after the official one as a second check, with fuzz 2, and the two together
+# refused every such block (azsupport/azsupport ports/research/261215-patch-fuzz.md).
+AZBSD_UNZIP_FIXES_OPENBSD=	patch-explode_c \
 			patch-inflate_c
 
 post-patch:
-.for p in ${AZSUPPORT_UNZIP_FIXES}
+	@${PATCH} -d ${WRKSRC} -p1 -s -f < ${.CURDIR}/files/cve-2014-9636-stored.patch
+.for p in ${AZBSD_UNZIP_FIXES}
 	@${PATCH} -d ${WRKSRC} -p1 -s -f < ${.CURDIR}/files/fedora/${p}
 .endfor
-.for p in ${AZSUPPORT_UNZIP_FIXES_DEBIAN}
+.for p in ${AZBSD_UNZIP_FIXES_DEBIAN}
 	@${PATCH} -d ${WRKSRC} -p1 -s -f < ${.CURDIR}/files/debian/${p}
 .endfor
-.for p in ${AZSUPPORT_UNZIP_FIXES_OPENBSD}
+.for p in ${AZBSD_UNZIP_FIXES_OPENBSD}
 	@${PATCH} -d ${WRKSRC} -p0 -s -f < ${.CURDIR}/files/openbsd/${p}
 .endfor
 	@${PATCH} -d ${WRKSRC} -p1 -s -f < ${.CURDIR}/files/cve-2014-8139-pkvms.patch
@@ -119,4 +128,4 @@ post-patch:
 post-install:
 	@${SH} ${.CURDIR:H:H}/tools/hardening-check.sh ${STAGEDIR}${PREFIX}/bin
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

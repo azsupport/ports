@@ -3,7 +3,7 @@ name: yt-dlp at the latest release of GitHub
 # www/yt-dlp follows the releases of github.com/yt-dlp/yt-dlp, not the version of
 # the official port (aZ, 12.11.2026: «yt-dl кстати надо подхватывать свежие релизы из
 # гитхаба, а не сидеть на том что в порте»), and its yt-dlp-ejs with it:
-# tools/ytdlp-update.sh every 6 hours on main. A newer release: AZSUPPORT_UPSTREAM_VERSION
+# tools/ytdlp-update.sh every 6 hours on main. A newer release: AZBSD_UPSTREAM_VERSION
 # (the release), PORTVERSION (its date as YYMMDD) and distinfo of www/yt-dlp (the SHA-256 that of the API of GitHub and of the
 # SHA2-256SUMS of the release), its patches checked against the new source (one that
 # applies only with fuzz made again), DISTVERSION and distinfo of www/py-yt-dlp-ejs
@@ -54,6 +54,26 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+
+      # the commit signed with the key of aZ (secret SIGNING_KEY, the signing key of his account):
+      # Verified on GitHub (aZ 14.12.2026 08:42 «мой ключ там верифицирован», 08:57 the secret;
+      # checked by sign-check.yml: 2dd0895f, valid); without the secret the commit is unsigned
+      - name: The signing of the commit
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then
+            echo "::warning::no secret SIGNING_KEY: the commit of this run is not signed"
+            exit 0
+          fi
+          umask 077
+          k="$RUNNER_TEMP/signing_key"
+          printf '%s\n' "$SIGNING_KEY" > "$k"
+          ssh-keygen -y -f "$k" > "$k.pub" || { echo "::error::SIGNING_KEY is not a private key ssh-keygen reads"; exit 1; }
+          echo "the key: $(ssh-keygen -lf "$k.pub")"
+          git config gpg.format ssh
+          git config user.signingkey "$k"
+          git config commit.gpgsign true
 
       - name: The latest release of yt-dlp, into www/yt-dlp
         id: update

@@ -42,7 +42,7 @@ jobs:
             fi
           }
           about azsupport/ports \
-            'FreeBSD 15 ports overlay and its signed pkg repository azsupport for amd64 (x86-64-v3, v2): hardened builds checked for PIE, RELRO and BIND_NOW, tested before release. PHP 5.6, 7.4 and 8.1 to 8.5 as ports (a package per module) with security backports, curl, FFmpeg, ImageMagick 6 and 7, GraphicsMagick, yt-dlp, nginx with Lua, OpenSearch and more' \
+            'FreeBSD 15 ports overlay and its signed pkg repository azbsd for amd64 (x86-64-v3, v2): hardened builds checked for PIE, RELRO and BIND_NOW, tested before release. PHP 5.6, 7.4 and 8.1 to 8.5 as ports (a package per module) with security backports, curl, FFmpeg, ImageMagick 6 and 7, GraphicsMagick, yt-dlp, nginx with Lua, OpenSearch and more' \
             https://azsupport.com \
             freebsd freebsd-ports freebsd15 pkg package-repository binary-packages php php-fpm php56 \
             legacy-php security-patches backports hardening ffmpeg imagemagick nginx luajit curl \

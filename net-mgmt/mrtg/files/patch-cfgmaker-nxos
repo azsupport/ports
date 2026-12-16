@@ -1,0 +1,24 @@
+# From upstream MRTG (6ed2d8f, pull request 95, 10.08.2022). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+cfgmaker took the version in sysDescr of a Cisco device for that of IOS and, for 10.x
+and 11.x, asked CiscolocIfDescr in the place of ifAlias, and no vmVlan nor
+vlanTrunkPortDynamicStatus below 11.3: NX-OS 10.x of Nexus (oetiker/mrtg issue 93)
+got no descriptions of its ports. IOS 10.x and 11.x are long retired: ifAlias, vmVlan
+and vlanTrunkPortDynamicStatus for every Cisco device. Upstream after 2.17.10, by
+nistor; on the line of the vendors after files/patch-cfgmaker (ubiquiti).
+
+--- bin/cfgmaker.orig
++++ bin/cfgmaker
+@@ -170,11 +170,8 @@
+ 
+     my $snmphost = v4onlyifnecessary($router, $routers->{$router}{ipv4only});
+ 
+-    if ($routers->{$router}{deviceinfo}{Vendor} eq 'cisco' &&
+-        $routers->{$router}{deviceinfo}{sysDescr} =~ m/Version\s+(\d+\.\d+)/) {
+-        push @Variables,  ($1 > 11.0 or $1 < 10.0 ) ? "ifAlias" : "CiscolocIfDescr";
+-        if ($1 > 11.2) {push @Variables, "vmVlan";};
+-       if ($1 > 11.3) {push @Variables, "vlanTrunkPortDynamicStatus";};
++    if ($routers->{$router}{deviceinfo}{Vendor} eq 'cisco') {
++        push @Variables,  ("ifAlias", "vmVlan", "vlanTrunkPortDynamicStatus");
+     } elsif ( $routers->{$router}{deviceinfo}{Vendor} =~ /(?:hp|juniper|dlink|wwp|foundry|dellLan|force10|3com|extremenetworks|openBSD|arista|enterasys|zyxel|vyatta|dcn|brocade|datacom|alcatel|mikrotik|huawei|eltex|ubiquiti)/i) {
+         push @Variables, "ifAlias";
+     }

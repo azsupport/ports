@@ -7,11 +7,11 @@
 # "release coreruleset" of freebsd/upstream.conf of azsupport/php-src. Everything in
 # ${ETCDIR}: crs-setup.conf and the two exclusion files of the rules are made from
 # their examples and kept over updates (@sample), the rules and their data replaced.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	modsecurity-crs
 DISTVERSION=	4.31.0
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	security www
 MASTER_SITES=	https://github.com/coreruleset/coreruleset/releases/download/v${DISTVERSION}/
 DISTNAME=	coreruleset-${DISTVERSION}-minimal

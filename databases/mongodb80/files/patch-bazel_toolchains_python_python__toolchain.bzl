@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- bazel/toolchains/python/python_toolchain.bzl.orig
 +++ bazel/toolchains/python/python_toolchain.bzl
 @@ -55,82 +55,89 @@

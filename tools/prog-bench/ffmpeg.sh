@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/ffmpeg.sh: the group ffmpeg of tools/prog-bench.sh (sourced by it).
 # FFmpeg 9.1 (multimedia/ffmpeg, the tarball of files/ffmpeg.conf) as tools/ffmpeg-build.sh
 # builds it: static, --enable-pic, LTO (the ar, ranlib and nm of the compiler: those of the
@@ -9,7 +9,7 @@
 # the muxers mp4, mov, matroska, webm, image2, null, every filter, lavfi), with the encoders
 # wrapped_avframe and pcm_s16le of -f null more, without libjpeg (our encoder on mozjpeg:
 # the time of a JPEG of it is that of the library) and fdk-aac; x264, dav1d, SVT-AV1 and libwebp
-# the packages of FreeBSD (in our package, those of azsupport: the libraries, not ffmpeg).
+# the packages of FreeBSD (in our package, those of azbsd: the libraries, not ffmpeg).
 # The inputs: 1080p of testsrc2 encoded by the ffmpeg of the packages (H.264 by x264; HEVC,
 # VP9 and AV1 where it has their encoders). The benchmarks, one thread (-threads 1), timed:
 # decoding of H.264, HEVC, VP9 (the decoders of FFmpeg) and AV1 (libdav1d), x264 at 720p

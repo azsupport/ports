@@ -18,7 +18,7 @@
 #                                rc script youtrack runs it so)
 #
 # The settings are the variables youtrack_* of rc.conf (see the rc script youtrack).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 . /etc/rc.subr
 load_rc_config youtrack

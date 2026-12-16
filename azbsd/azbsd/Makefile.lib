@@ -1,0 +1,115 @@
+# Makefile.lib: what the ports of the shared libraries of azbsd share (aZ, 26.11.2026: every
+# library a port of its own; 14.12.2026 12:40: «заменяем официальные пакеты на свои и
+# расковыриваем azbsd либ порт на порты свои»): each is the port of the origin of its lib line
+# in files/deps.conf next to this file (devel/icu, textproc/libxml2 ...), its package has the
+# name of the official one (icu, libxml2 ...; their names and epochs: PORTNAME, PKGNAMEPREFIX,
+# PKGNAMESUFFIX and PORTEPOCH of the official port), its files are in PREFIX (/usr/local),
+# where the official package of the same name has them, and it takes the place of that
+# package on a server and in the builds of this tree (every port that depends on the origin).
+# tools/azbsd-lib-ports.sh makes them from files/deps.conf (until 14.12.2026 the ports
+# azbsd/<name>, the packages azbsd-<name> in /usr/local/azbsd). The Makefile of such a port
+# gives the name and version, the distfiles (of a take line or of the bundled curl), the
+# licence of its official port, its dependencies on the ports of the libraries of its needs
+# line (LIB_DEPENDS) and:
+#   AZBSD_LIB            its name in deps.conf
+#   AZBSD_LIB_PORT       its port of FreeBSD, or bundle (the bundled curl)
+#   AZBSD_LIB_CONF       its lines of the confs (lib, take, needs of deps.conf, its line
+#                            of curl-deps.conf), as they are: in its hash, and its build
+#                            stops when the confs have other lines (tools/azbsd-build.sh
+#                            --lib: conf_lines_of)
+#   AZBSD_LIB_FILES      its files of files/ (deps/<name>-*.patch, the directory of its
+#                            take line, curl/<name>-<version>.patch, curl/build-libcurl.sh
+#                            of libssh2): in its hash (AZBSD_HASH_FILES below), checked
+#                            by its build as its lines
+#   AZBSD_HASH_OFFICIAL  the official ports it is built from (their files in its hash,
+#                            tools/build.sh)
+# then includes this file and bsd.port.mk.
+#
+# How it is built: tools/azbsd-build.sh --lib builds the library with its s_<name> for
+# PREFIX, in the chroot or jail of the port, where the packages of the libraries of its needs
+# line are installed (its LIB_DEPENDS), and installs it with DESTDIR into ${WRKDIR}/azbsd-stage
+# (nothing into PREFIX of the machine): what its build installed less what our packages leave
+# out, its .pc files in libdata/pkgconfig, its licences (share/licenses/<package>/<name>-*),
+# its manifest (share/azbsd/interface/<name>.txt) and its VERSIONS
+# (share/azbsd/versions/<name>.txt); do-install copies that into ${STAGEDIR}, the plist is
+# made from the stage. Its libraries in PREFIX/lib with the hints of ldconfig, no run path,
+# as the official ones (USE_LDCONFIG).
+#
+# Dependencies: on the ports of the libraries of its needs line, to build and to run (the
+# builder folds in their interface hashes, by their manifests, not the hashes of their ports:
+# a fix inside a library builds again only its port; a change of its interface the ports that
+# use it); the trigger of pkg that names the services to restart (azbsd/services) to run only:
+# by the name of its package, not its hash. What the build takes of the other ports of this
+# tree (ports_of of tools/azbsd-build.sh), its Makefile has as USES=ssl (the OpenSSL of
+# security/openssl: libssh2, libzip, libevent) and LIB_DEPENDS (the libzstd of
+# archivers/zstd: libzip), to build and to run.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+# the build tools of tools/azbsd-build.sh --tools (git only checks the commit of
+# PORTSDIR, when it is there); libtool for the autoreconf -fi of gd and APR-util
+# (USES=autoreconf brings autoconf and automake, libtoolize only with USES=libtool)
+BUILD_DEPENDS+=	bison:devel/bison \
+		cmake:devel/cmake-core \
+		gperf:devel/gperf \
+		libtoolize:devel/libtool \
+		lzip:archivers/lzip \
+		meson:devel/meson \
+		msgfmt:devel/gettext-tools \
+		nasm:devel/nasm \
+		ninja:devel/ninja \
+		python3:lang/python3 \
+		tclsh8.6:lang/tcl86
+RUN_DEPENDS+=	${LOCALBASE}/share/pkg/triggers/azbsd-services.ucl:azbsd/services
+
+USES+=		autoreconf:build gmake perl5 pkgconfig
+USE_PERL5=	build
+USE_LDCONFIG=	yes
+
+# Nothing is extracted by the framework: the official port of the library extracts its
+# own distfiles (make patch of tools/azbsd-build.sh), tools/azbsd-curl-sources.sh the
+# release of the bundled curl.
+NO_WRKSUBDIR=	yes
+EXTRACT_ONLY=
+# no distfiles but those of its Makefile (a take line, the bundled curl)
+DISTFILES?=
+
+# The compiler of the library as the annotation azbsd_cc of its package (pkg info -A;
+# tests/ports/compiler-test.sh of azsupport/azsupport compares it with the decision of the
+# port): tools/azbsd-build.sh builds a library of gcc_so with GCC 16 and one of cc_base
+# with the cc of the base system, not with the clang of Mk/bsd.overlay.mk, whose annotation
+# would say clang<N>; AZBSD_LIB_CC of the Makefile of the port (gcc16, or base: the
+# major version of /usr/bin/cc), a variable of the command line, so that the PKG_NOTE= of
+# Mk/bsd.overlay.mk does not replace it. None: that of Mk/bsd.overlay.mk.
+.if defined(AZBSD_LIB_CC) && ${AZBSD_LIB_CC} == base
+_AZBSD_LIB_BASE_CC!=	/usr/bin/cc --version 2> /dev/null | sed -n '1s/.*clang version \([0-9][0-9]*\).*/\1/p'
+.MAKEFLAGS:	PKG_NOTE_azbsd_cc=clang${_AZBSD_LIB_BASE_CC}
+.elif defined(AZBSD_LIB_CC)
+.MAKEFLAGS:	PKG_NOTE_azbsd_cc=${AZBSD_LIB_CC}
+.endif
+
+# this directory, with the confs (files/) and Makefile.common
+_AZBSD_LIB_DIR:=	${.PARSEDIR}
+AZBSD_HASH_FILES+=	${AZBSD_LIB_FILES:@f@${_AZBSD_LIB_DIR}/files/${f}@}
+
+.include "${_AZBSD_LIB_DIR}/Makefile.common"
+
+post-fetch:
+	@${SETENV} ${AZBSD_ENV} AZBSD_FILESDIR=${AZBSD_DEPS_CONF:H} ${SH} ${AZBSD_TOOLS}/azbsd-build.sh \
+		--fetch ${AZBSD_LIB}
+
+# the library for PREFIX, into the stage (AZBSD_STAGEDIR of Makefile.common); the name of
+# its package for the directory of its licences
+do-build:
+	@cd ${WRKDIR} && ${SETENV} ${AZBSD_ENV} AZBSD_PREFIX=${PREFIX} AZBSD_FILESDIR=${AZBSD_DEPS_CONF:H} \
+		AZBSD_LIB_CONF=${AZBSD_LIB_CONF:Q} AZBSD_LIB_FILES=${AZBSD_LIB_FILES:Q} AZBSD_LIB_PKGBASE=${PKGBASE} \
+		CURL_DISTFILES=${DISTDIR}/${DIST_SUBDIR} LOCALBASE=${LOCALBASE} OPENSSLBASE=${OPENSSLBASE} \
+		${SH} ${AZBSD_TOOLS}/azbsd-build.sh --lib ${AZBSD_LIB}
+
+# what the build of the library installed (its stage), its shared libraries stripped (no
+# debug in our packages, aZ 17.11.2026)
+do-install:
+	@${AZBSD_COPY_STAGE}
+	@${SETENV} STRIP_CMD="${STRIP_CMD}" ${SH} ${AZBSD_TOOLS}/strip-elf.sh ${STAGEDIR}${PREFIX}
+
+post-install:
+	@${AZBSD_PLIST}

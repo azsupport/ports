@@ -1,13 +1,13 @@
 # PECL swoole 6.3.1 for PHP 8.4: the archive of the tag v6.3.1 of
 # https://github.com/swoole/swoole-src on GitHub (commit 16a1cec6f3f7), its patches (files/)
 # and the rules of the module, which lang/php84/Makefile.ext had, for devel/php84-swoole:
-# their Makefiles name this directory (AZSUPPORT_PECL), and lang/php84/Makefile.ext includes
+# their Makefiles name this directory (AZBSD_PECL), and lang/php84/Makefile.ext includes
 # this file. Until 07.12.2026 the source was ext/swoole of the tarball of PHP of
 # azsupport/php-src (the same commit, freebsd/pecl.conf there). A new release changes this
 # directory alone: DISTVERSION and GH_TAGNAME here, distinfo, files/.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_PECL_NAME=	swoole
+AZBSD_PECL_NAME=	swoole
 DISTVERSIONPREFIX=	v
 DISTVERSION=	6.3.1
 USE_GITHUB=	yes
@@ -24,7 +24,7 @@ EXTRA_PATCHES=	${PATCHDIR}/extra-patch-config.m4
 # makes mysqlnd a module that must be loaded (ZEND_MOD_REQUIRED) and adds a
 # line to phpinfo(); the coroutine hooks of mysqli and PDO MySQL go through
 # the streams of PHP (SWOOLE_HOOK_TCP) without it. The options BROTLI, with the
-# brotli of azsupport, and SOCKETS on (ext.conf); not USES=localbase:ldflags: no
+# brotli of archivers/brotli of this tree, and SOCKETS on (ext.conf); not USES=localbase:ldflags: no
 # library of the ports by default. Brotli and OpenSSL by pkg-config, into
 # SWOOLE_SHARED_LIBADD: not the --with-brotli-dir and --with-openssl-dir of
 # ext.conf, whose branches of config.m4 add the libraries to LIBS only, which
@@ -33,17 +33,21 @@ EXTRA_PATCHES=	${PATCHDIR}/extra-patch-config.m4
 # include/swoole_ssl.h includes its headers, no build without it), so not that
 # of the port either: swoole has OpenSSL always, and no variant swoole-openssl
 # (aZ, 11.11.2026: it differed only by its dependency on mysqlnd-openssl).
-# The pkg-config of the modules is that of azsupport
-# (Mk/Uses/php.mk): it searches ${AZSUPPORT_PREFIX}/lib/pkgconfig, where azsupport has no
-# OpenSSL, then /usr/libdata/pkgconfig, where FreeBSD 15 installs libssl.pc and
-# libcrypto.pc of its OpenSSL, and nothing else (PKG_CONFIG_PATH unset): never
-# an OpenSSL of the ports. Without them configure stops (PKG_CHECK_MODULES).
+# The brotli of archivers/brotli and the OpenSSL of security/openssl (USES=ssl) are given
+# to PKG_CHECK_MODULES by its variables (BROTLIENC_CFLAGS, BROTLIENC_LIBS, SSL_CFLAGS,
+# SSL_LIBS...), as Makefile.ext of lang/php* gives OpenSSL: until 14.12.2026 the
+# pkg-config of the modules was that of the shared tree of azbsd (Mk/azbsd-pkg-config.mk),
+# which had no OpenSSL and no brotli, then /usr/libdata/pkgconfig (the libssl.pc and
+# libcrypto.pc of the OpenSSL of the base system, which the ports no longer take), and
+# nothing of /usr/local (build-jail.yml 49071878720: "Package requirements (libbrotlienc)
+# were not met"); the pkgconf of USES=pkgconfig now finds the same .pc files in
+# /usr/local, the variables stay. CARES, CURL and ZSTD (off) would need the same.
 # Not the options ODBC, PGSQL, FIREBIRD and SSH2 of the port (aZ, 09.11.2026):
 # each needs what is not here, so it could not be switched on:
 #   ODBC: the module odbc, which this overlay does not build;
 #   PGSQL: pdo_pgsql and the PostgreSQL client library of the ports;
 #   FIREBIRD: the Firebird client library of the ports;
-#   SSH2: libssh2 of the ports (azsupport has none).
+#   SSH2: libssh2 of the ports (azbsd has none).
 COMMENT=	Asynchronous, concurrent, and distributed networking framework
 WWW=		https://github.com/swoole/swoole-src
 
@@ -55,7 +59,7 @@ NOT_FOR_ARCHS_REASON=	upstream drop 32 bits support
 
 USES+=		compiler:c11 pkgconfig ssl
 # C++: the base clang, not GCC (Mk/Uses/azgcc.mk)
-AZSUPPORT_GCC=		no
+AZBSD_GCC=		no
 
 CONFIGURE_ARGS+=	--enable-swoole
 
@@ -66,7 +70,13 @@ OPTIONS_DEFAULT=	BROTLI SOCKETS
 CONFIGURE_ARGS+=	--disable-swoole-sqlite
 BROTLI_CONFIGURE_OFF=	--disable-brotli
 BROTLI_CONFIGURE_ON=	--enable-brotli
-BROTLI_VARS=		AZSUPPORT_LIBS+=libbrotlienc.so
+BROTLI_LIB_DEPENDS=	libbrotlienc.so:archivers/brotli
+BROTLI_CONFIGURE_ENV=	BROTLIENC_CFLAGS="-I${LOCALBASE}/include" \
+			BROTLIENC_LIBS="-L${LOCALBASE}/lib -lbrotlienc" \
+			BROTLIDEC_CFLAGS="-I${LOCALBASE}/include" \
+			BROTLIDEC_LIBS="-L${LOCALBASE}/lib -lbrotlidec"
+CONFIGURE_ENV+=	SSL_CFLAGS="-I${OPENSSLINC}" SSL_LIBS="-L${OPENSSLLIB} -lssl" \
+		CRYPTO_CFLAGS="-I${OPENSSLINC}" CRYPTO_LIBS="-L${OPENSSLLIB} -lcrypto"
 CARES_CONFIGURE_ON=	--enable-cares
 CARES_LIB_DEPENDS=	libcares.so:dns/c-ares
 CURL_CONFIGURE_ON=	--enable-swoole-curl

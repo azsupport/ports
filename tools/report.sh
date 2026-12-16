@@ -10,7 +10,7 @@
 # Usage: sh tools/report.sh [<results>]    (default: results/ of the tree)
 # REPORT_TITLE: the title of the summary (default "azsupport/ports").
 # Exit status: 0 the build and every check passed, 1 otherwise.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 top="$(cd "$(dirname "$0")/.." && pwd)"
@@ -49,11 +49,11 @@ if [ -s "$top/check-tree.txt" ] && grep -q 'FAIL' "$top/check-tree.txt"; then
         printf '::error title=check-tree::%s\n' "$(printf '%s\n' "$l" | escape)"
     done
 fi
-# the curl of azsupport against that of azsupport/php-src (curl-sync-check.txt of the
+# the curl of azbsd against that of azsupport/php-src (curl-sync-check.txt of the
 # workflow): all of it when something differs
 if [ -s "$top/curl-sync-check.txt" ] && grep -q 'FAIL' "$top/curl-sync-check.txt"; then
     {
-        echo "### $title: the curl of azsupport and that of azsupport/php-src (tools/curl-sync-check.sh)"
+        echo "### $title: the curl of azbsd and that of azsupport/php-src (tools/curl-sync-check.sh)"
         echo
         echo '```'
         cut -c1-240 "$top/curl-sync-check.txt"
@@ -62,6 +62,21 @@ if [ -s "$top/curl-sync-check.txt" ] && grep -q 'FAIL' "$top/curl-sync-check.txt
     } >> "$summary"
     grep 'FAIL' "$top/curl-sync-check.txt" | head -n 30 | while read -r l; do
         printf '::error title=curl-sync-check::%s\n' "$(printf '%s\n' "$l" | escape)"
+    done
+fi
+# a check of a branch behind main (branch-check.txt of build-jail.yml, the step "A check only
+# of a branch with main in it"): why it stopped at its start
+if [ -s "$top/branch-check.txt" ] && grep -q 'FAIL' "$top/branch-check.txt"; then
+    {
+        echo "### $title: a check only of a branch with main in it"
+        echo
+        echo '```'
+        grep 'FAIL' "$top/branch-check.txt" | cut -c1-240
+        echo '```'
+        echo
+    } >> "$summary"
+    grep 'FAIL' "$top/branch-check.txt" | head -n 30 | while read -r l; do
+        printf '::error title=branch::%s\n' "$(printf '%s\n' "$l" | escape)"
     done
 fi
 if [ ! -s "$res/summary.txt" ]; then
@@ -87,24 +102,31 @@ trap 'rm -rf "$tmp"' EXIT
         echo "..."
         tail -n 15 "$l" | cut -c1-240
     done
-    # the libraries of azsupport/azsupport, a line each (tools/azsupport-build.sh), when it was built, with
-    # their interfaces (azsupport-results/azsupport_azsupport/interface.txt)
-    if [ -s "$res/azsupport-results/azsupport_azsupport/summary.txt" ]; then
+    # the libraries of azbsd built in this run, a line each (tools/azbsd-build.sh: the
+    # summary.txt of each port of azbsd it built, azbsd-results/azbsd_<port>/), the
+    # flags and the CPU once; with what failed in their checks (shared-bad.txt)
+    fl=""
+    for f in "$res"/azbsd-results/azbsd_*/summary.txt; do
+        [ -s "$f" ] || continue
+        if [ -z "$fl" ]; then
+            echo
+            echo "== the libraries of azbsd built in this run (azbsd-results/azbsd_*/summary.txt)"
+            grep -E '^(flags|cpu): ' "$f" | cut -c1-200
+            fl=1
+        fi
+        d="${f%/summary.txt}"
+        grep -v -E '^(flags|cpu): ' "$f" | cut -c1-200
+        if [ -s "$d/shared-bad.txt" ]; then
+            echo "  ${d##*/}/shared-bad.txt:"
+            head -n 20 "$d/shared-bad.txt" | cut -c1-200 | sed 's/^/    /'
+        fi
+    done
+    # the library ports of azbsd in this run: built or kept, what changed, the ABI check,
+    # the ports kept by interface (tools/build.sh, results/azbsd-interface.txt)
+    if [ -s "$res/azbsd-interface.txt" ]; then
         echo
-        echo "== azsupport/azsupport: the libraries (azsupport-results/azsupport_azsupport/summary.txt)"
-        cut -c1-200 "$res/azsupport-results/azsupport_azsupport/summary.txt"
-    fi
-    if [ -s "$res/azsupport-results/azsupport_azsupport/interface.txt" ]; then
-        echo
-        echo "== azsupport/azsupport: the interfaces of its libraries (azsupport-results/azsupport_azsupport/interface.txt)"
-        cut -c1-240 "$res/azsupport-results/azsupport_azsupport/interface.txt"
-    fi
-    # the interfaces of azsupport in this run: what changed, the ABI check, the ports kept by
-    # interface (tools/build.sh, results/azsupport-interface.txt)
-    if [ -s "$res/azsupport-interface.txt" ]; then
-        echo
-        echo "== azsupport: the interfaces of its libraries in the hashes of the ports (results/azsupport-interface.txt)"
-        cut -c1-400 "$res/azsupport-interface.txt"
+        echo "== azbsd: the library ports and their interfaces in the hashes of the ports (results/azbsd-interface.txt)"
+        cut -c1-400 "$res/azbsd-interface.txt"
     fi
 } > "$tmp/build.txt"
 echo "==================== build"
@@ -113,15 +135,15 @@ cat "$tmp/build.txt"
 result() { grep '^result:' "$1" 2>/dev/null | tail -n 1 | sed 's/^result: *//'; }
 r="$(result "$res/summary.txt")"
 case "$r" in OK) level=notice ;; *) level=error; rc=1 ;; esac
-# the plan of the run (AZSUPPORT_PLAN of tools/build.sh, results/plan.txt): first, a section
+# the plan of the run (AZBSD_PLAN of tools/build.sh, results/plan.txt): first, a section
 # and an annotation of its own
 if [ -s "$res/plan.txt" ]; then
     echo "==================== the plan"
     cat "$res/plan.txt"
     head -n 60 "$res/plan.txt" | cut -c1-300 > "$tmp/plan.txt"
-    annot notice "$title: the plan ($(head -n 1 "$res/plan.txt" | sed 's/^The plan of the run (AZSUPPORT_PLAN): //' | cut -c1-120))" "$tmp/plan.txt"
+    annot notice "$title: the plan ($(head -n 1 "$res/plan.txt" | sed 's/^The plan of the run (AZBSD_PLAN): //' | cut -c1-120))" "$tmp/plan.txt"
     {
-        echo "### $title: the plan (AZSUPPORT_PLAN: what the run would build)"
+        echo "### $title: the plan (AZBSD_PLAN: what the run would build)"
         echo
         echo '```'
         cat "$res/plan.txt"
@@ -143,7 +165,7 @@ done
     echo
 } >> "$summary"
 
-# the configure check (AZSUPPORT_CONFIGURE_CHECK of tools/build.sh): results/configure-check.txt
+# the configure check (AZBSD_CONFIGURE_CHECK of tools/build.sh): results/configure-check.txt
 # in the summary (its first 5000 lines), and an annotation of its head (a warning
 # when a PHP port has differences); it does not fail the run
 if [ -s "$res/configure-check.txt" ]; then
@@ -165,12 +187,32 @@ if [ -s "$res/configure-check.txt" ]; then
     } >> "$summary"
 fi
 
+# the split of azbsd compared (tools/split-compare.sh, build.yml with compare_release:
+# results/split-compare.txt): a section, its FAIL lines in an annotation (the line
+# "split-compare: ..." of results/checks.txt fails the run)
+if [ -s "$res/split-compare.txt" ]; then
+    echo "==================== the split of azbsd compared"
+    cat "$res/split-compare.txt"
+    sr="$(sed -n 's/^result: *//p' "$res/split-compare.txt" | tail -n 1)"
+    case "$sr" in OK) slevel=notice ;; *) slevel=error ;; esac
+    grep -v '^INFO ' "$res/split-compare.txt" | head -n 80 | cut -c1-300 > "$tmp/sc.txt"
+    annot "$slevel" "$title: the split of azbsd compared (${sr:-no result line})" "$tmp/sc.txt"
+    {
+        echo "### $title: the packages of azbsd before and after (tools/split-compare.sh)"
+        echo
+        echo '```'
+        head -n 600 "$res/split-compare.txt" | cut -c1-400
+        echo '```'
+        echo
+    } >> "$summary"
+fi
+
 # the checks of PHP: results/checks.txt (a line per version, written by the workflow)
 # and the output of tools/check-php.sh, results/check-php-<version>.txt
 if [ -s "$res/checks.txt" ]; then
     {
         cat "$res/checks.txt"
-        for f in "$res"/debug-check.txt "$res"/docs-check.txt "$res"/check-php-*.txt "$res"/check-variants-*.txt "$res"/*-results/tests.txt; do
+        for f in "$res"/debug-check.txt "$res"/docs-check.txt "$res"/split-compare.txt "$res"/check-php-*.txt "$res"/check-variants-*.txt "$res"/*-results/tests.txt; do
             [ -f "$f" ] || continue
             grep -q '^FAIL' "$f" || continue
             echo
@@ -178,11 +220,12 @@ if [ -s "$res/checks.txt" ]; then
             grep '^FAIL' "$f" | head -n 40 | cut -c1-240
         done
         # the run dependencies that are no packages of the repository (tools/repo-deps-check.sh,
-        # a warning for now: aZ, 26.11.2026)
-        if [ -f "$res/repo-deps.txt" ] && grep -q '^WARN' "$res/repo-deps.txt"; then
+        # a warning for now: aZ, 26.11.2026), the packages on the OpenSSL of the base system
+        # (FAIL) and its exceptions (EXCEPT: pkg)
+        if [ -f "$res/repo-deps.txt" ] && grep -q -E '^(WARN|FAIL|EXCEPT) ' "$res/repo-deps.txt"; then
             echo
-            echo "== repo-deps.txt: the run dependencies that are no packages of the repository"
-            grep '^WARN' "$res/repo-deps.txt" | head -n 60 | cut -c1-400
+            echo "== repo-deps.txt: the run dependencies that are no packages of the repository, the OpenSSL of the base system"
+            grep -E '^(FAIL|WARN|EXCEPT) ' "$res/repo-deps.txt" | head -n 60 | cut -c1-400
         fi
     } > "$tmp/php.txt"
     echo "==================== the checks"

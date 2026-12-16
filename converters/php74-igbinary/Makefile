@@ -1,12 +1,12 @@
 # PECL igbinary for PHP 7.4: its version, the archive of its release on GitHub and the rules
 # of the module in Makefile.pecl, its patches in files/, distinfo here
-# (lang/php74/Makefile.ext includes Makefile.pecl: AZSUPPORT_PECL)
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# (lang/php74/Makefile.ext includes Makefile.pecl: AZBSD_PECL)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 CATEGORIES=	converters
 
 MASTERDIR=	${.CURDIR}/../../lang/php74
 
 PKGNAMESUFFIX=	-igbinary
-AZSUPPORT_PECL=	php74-igbinary
+AZBSD_PECL=	php74-igbinary
 
 .include "${MASTERDIR}/Makefile"

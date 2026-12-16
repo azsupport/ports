@@ -14,12 +14,12 @@
 # (#1293); the same API and libada.so.4, two headers more (url_pattern_list.h,
 # url_pattern_list-inl.h). SHA-256 of the archive as in the ada-url formula of
 # Homebrew (distinfo.yml of 22.11.2026, run 45027832708).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	libada
 DISTVERSIONPREFIX=	v
 DISTVERSION=	4.1.1
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	devel www
 
 MAINTAINER=	github@azsupport.com

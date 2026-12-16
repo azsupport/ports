@@ -27,11 +27,11 @@
 # of GitHub). No openssl module as a dependency, as in the
 # official port: phpXY-openssl or phpXY-openssl-legacy, one of the two, for
 # packagist.org over HTTPS.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	composer
 DISTVERSION?=	2.11.4
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	devel
 MASTER_SITES=	https://github.com/composer/composer/releases/download/${DISTVERSION}/ \
 		https://getcomposer.org/download/${DISTVERSION}/

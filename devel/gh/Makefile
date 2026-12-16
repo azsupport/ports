@@ -1,4 +1,4 @@
-# devel/gh of azsupport/ports: the official port (Mk/azsupport-official.mk), the command line
+# devel/gh of azsupport/ports: the official port (Mk/azbsd-official.mk), the command line
 # tool of GitHub (aZ, 20.11.2026: the steps of the builds on the runner in a jail of
 # FreeBSD, devel/github-act-runner, call gh api), on the git of our devel/git, with its
 # telemetry off unless the user turns it on (aZ, 21.11.2026: «ну конечно!»): gh sends
@@ -10,10 +10,14 @@
 #   (ours): the patch of Fedora takes the default "enabled" of the option for an
 #   opt-in, so without this one gh would still send it where nobody chose it.
 # Turning it on: gh config set telemetry enabled, or GH_TELEMETRY=1.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Built by the go of lang/go127 of this tree with the flags of the ports (Mk/Uses/azgo.mk,
+# AZBSD_USES: GOAMD64 of the level, the CFLAGS of the ports for its cgo, RELRO and
+# BIND_NOW of its link; aZ, 12.12.2026 09:34).
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	devel/gh
+AZBSD_OFFICIAL=	devel/gh
+AZBSD_USES=	azgo
 EXTRA_PATCHES=	${.CURDIR}/files/extra-patch-telemetry-opt-in:-p1 \
 		${.CURDIR}/files/extra-patch-telemetry-config-default:-p1
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

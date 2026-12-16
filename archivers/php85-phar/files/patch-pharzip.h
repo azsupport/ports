@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- pharzip.h.orig	2025-08-19 05:41:37 UTC
 +++ pharzip.h
 @@ -17,6 +17,10 @@

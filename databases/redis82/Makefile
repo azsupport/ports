@@ -5,8 +5,8 @@
 # the jemalloc of Redis (deps/jemalloc), which its active defragmentation needs
 # (aZ, 15.11.2026: «jemalloc врубаем по умолчанию»), and without TLS, which the
 # official one has on (as databases/memcached of this tree); redis82-openssl
-# (PKGNAMESUFFIX 82-openssl, the same files) has it, on the OpenSSL of the base
-# system. No library of the ports: Redis bundles hiredis, linenoise, lua, fpconv,
+# (PKGNAMESUFFIX 82-openssl, the same files) has it, on the OpenSSL of security/openssl
+# of this tree. No library of the ports: Redis bundles hiredis, linenoise, lua, fpconv,
 # hdr_histogram and jemalloc (deps/). The configurations of aZ for Redis 8.2 in the
 # place of the redis.conf of Redis (aZ, 15.11.2026: «Составь из трёх конфигов
 # идеальный конфиг», «кеш по умолчанию не сохранять»): files/redis.conf, the main
@@ -16,7 +16,7 @@
 # snapshots, with the variants of a snapshot commented out.
 # The C compiled by GCC 16 of the ports instead of the base clang (USES=azgcc,
 # Mk/Uses/azgcc.mk; a build dependency only), aZ 17.11.2026 («а) Python, Redis и xxhash
-# в azsupport»): tools/prog-bench.sh measured redis-server 8.2.11 built with GCC 16 against the
+# в azbsd»): tools/prog-bench.sh measured redis-server 8.2.11 built with GCC 16 against the
 # base clang 19 (redis-benchmark, 50 clients, pipeline 16, the server alone on a CPU):
 # faster in 9 of 11 tests, the median -6.3% (prog-bench run 44043639827), and in 10 of
 # 14, the median -5.9% (run 44046254033). Its one C++ file, fast_float_strtod.cpp of
@@ -39,7 +39,17 @@
 # missed every redisAsync* (build runs 44301381623 and 44307117115, 18.11.2026).
 # MAKE=gmake for the lto-wrapper of GCC: it runs the parallel part of the link
 # (LTRANS) by $MAKE, else by make, which is BSD make here.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# The configuration root's, read by the group of Redis (aZ, 08.12.2026 15:41:
+# «почему бы не делать рута владельцем, а группой юзера программы давать только
+# чтение?», as textproc/manticore): redis.conf.sample and redis-session.conf.sample,
+# and so the configuration pkg makes of them, root:redis 0640 (root:wheel 0644
+# until then); Redis reads it as redis at its start (the rc script runs it as
+# redis_user), and CONFIG REWRITE cannot write it. sentinel.conf stays
+# redis:redis, as the official port has it: Sentinel writes its state into its
+# configuration (and the rc script sentinel refuses another owner). pkg changes
+# no configuration installed before: the rc script warns when redis can change
+# it, with the commands.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	redis
 DISTVERSION=	8.2.13
@@ -47,7 +57,7 @@ DISTVERSION=	8.2.13
 # was deleted or lost its authentication went on as the user default, until it was
 # freed: the rest of its MULTI and EXEC, a blocked command woken before (491e15c);
 # now the user (unpriv) without permissions, NOPERM
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	databases
 MASTER_SITES=	https://download.redis.io/releases/
 PKGNAMESUFFIX?=	82
@@ -113,6 +123,10 @@ TLS_DESC=	Use TLS (openssl req.)
 JEMALLOC_MAKE_ENV=	USE_JEMALLOC=yes
 TLS_USES=		ssl
 TLS_MAKE_ENV=		BUILD_TLS=yes
+# the OpenSSL of security/openssl of this tree (DEFAULT_VERSIONS ssl=openssl: aZ, 12.12.2026
+# 18:32): the Makefile of redis takes -lssl -lcrypto, found by these flags
+TLS_CFLAGS=		-I${OPENSSLINC}
+TLS_LDFLAGS=		-L${OPENSSLLIB}
 
 BIN_FILES=	redis-benchmark redis-check-aof redis-check-rdb redis-cli \
 		redis-sentinel redis-server
@@ -138,7 +152,7 @@ do-test:
 
 .include <bsd.port.pre.mk>
 
-.if ${AZSUPPORT_GCC} != no
+.if ${AZBSD_GCC} != no
 LDFLAGS+=	-static-libgcc
 
 post-patch:

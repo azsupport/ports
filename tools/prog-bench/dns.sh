@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: BSD-2-Clause
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/dns.sh: the group dns of tools/prog-bench.sh (sourced by it).
 #
 # Unbound 1.26.2 (dns/unbound, its distinfo) with the options of the port: ECDSA, libevent,
 # threads, TCP Fast Open (client and server), expat and libevent of the packages (in our
-# package those of azsupport), the OpenSSL of the base system, no nghttp2; its LTO as its
+# package those of azbsd), the OpenSSL of the base system, no nghttp2; its LTO as its
 # configure takes it (--enable-flto by default). BIND 9.20.31 (dns/bind920, its distinfo)
 # with the options of the port: DNSRPS, the OpenSSL of the base system, libedit, no tracing;
 # libuv, liburcu, nghttp2 (DoH) and libidn2 of the packages.

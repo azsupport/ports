@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- erts/etc/unix/run_erl.c.orig	2025-02-12 10:24:27 UTC
 +++ erts/etc/unix/run_erl.c
 @@ -81,9 +81,6 @@

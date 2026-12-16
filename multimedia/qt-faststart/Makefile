@@ -11,11 +11,11 @@
 # the atoms checked, a limit on ftyp, stco made co64 when the offsets pass 4 GB).
 # One file of C, no library: bin/qt-faststart (PIE, RELRO, BIND_NOW); 9.1 is
 # above 0.2, so pkg upgrades an old one.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	qt-faststart
 DISTVERSION=	9.1
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	multimedia
 MASTER_SITES=	https://ffmpeg.org/releases/
 DISTNAME=	ffmpeg-${DISTVERSION}

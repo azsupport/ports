@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- compiler-rt/lib/builtins/fp_trunc.h.orig
 +++ compiler-rt/lib/builtins/fp_trunc.h
 @@ -93,7 +93,7 @@

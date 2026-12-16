@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: BSD-2-Clause
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench.sh <group> [<rounds>]: the speed of programs of this tree built by
 # the base clang (clang19, as our ports built them until 26.11.2026), by clang 23
 # (clang23, as Mk/bsd.overlay.mk builds them since: devel/llvm23) and by our GCC 16
@@ -22,11 +22,11 @@
 # The compilers:
 #   clang19  cc and c++ of the base system, its ld (lld 19) and ar
 #   clang23  clang23, clang++23 and clang-cpp23 of our package llvm23 (the repository
-#            azsupport; the official package of the same release until 02.12.2026: ours was
+#            azbsd; the official package of the same release until 02.12.2026: ours was
 #            not built before 01.12.2026, and the VM went on taking that one), and its ld.lld,
 #            llvm-ar, llvm-nm and llvm-ranlib by the names ld, ar, nm and ranlib first in the
 #            PATH, as the BINARY_ALIAS of Mk/bsd.overlay.mk
-#   gcc16    gcc16 and g++16 of our package gcc16 (the repository azsupport), as
+#   gcc16    gcc16 and g++16 of our package gcc16 (the repository azbsd), as
 #            Mk/Uses/azgcc.mk: -static-libgcc (and -static-libstdc++ for C++), -std=gnu17
 #            for C (GCC 15 and later default to C23), -fno-semantic-interposition (for C++ too:
 #            with -fPIC GCC would not inline the exported functions); it assembles and links
@@ -204,8 +204,8 @@ LLVM23=/usr/local/llvm23/bin
 gcc_bin="$(command -v gcc16 || :)"
 gxx_bin="$(command -v g++16 || :)"
 case " $compilers " in *" gcc16 "*)
-    [ -n "$gcc_bin" ] || die "no gcc16 (pkg install -r azsupport gcc16)"
-    [ "$(pkg query %R gcc16 2> /dev/null)" = azsupport ] || die "gcc16 is not of the repository azsupport: $(pkg query '%n-%v of %R' gcc16 2> /dev/null)"
+    [ -n "$gcc_bin" ] || die "no gcc16 (pkg install -r azbsd gcc16)"
+    [ "$(pkg query %R gcc16 2> /dev/null)" = azbsd ] || die "gcc16 is not of the repository azbsd: $(pkg query '%n-%v of %R' gcc16 2> /dev/null)"
     "$gcc_bin" --version | head -n 1 | grep -q ' 16\.2\.0' || die "gcc16 is not our 16.2.0: $("$gcc_bin" --version | head -n 1)" ;;
 esac
 case " $compilers " in *" gcc16 "*)
@@ -222,10 +222,10 @@ case " $compilers " in *" gcc16 "*)
     gcc_bin="$W/bin-gcc16/gcc16" gxx_bin="$W/bin-gcc16/g++16" ;;
 esac
 case " $compilers " in *" clang23 "*)
-    [ -x "$LLVM23/clang" ] || die "no clang23 (pkg install -r azsupport llvm23)"
+    [ -x "$LLVM23/clang" ] || die "no clang23 (pkg install -r azbsd llvm23)"
     # ours, as the ports are built by: not the official package of the same release (the
     # clang 23 of the measurements until 02.12.2026)
-    [ "$(pkg query %R llvm23 2> /dev/null)" = azsupport ] || die "llvm23 is not of the repository azsupport: $(pkg query '%n-%v of %R' llvm23 2> /dev/null)"
+    [ "$(pkg query %R llvm23 2> /dev/null)" = azbsd ] || die "llvm23 is not of the repository azbsd: $(pkg query '%n-%v of %R' llvm23 2> /dev/null)"
     # the BINARY_ALIAS of Mk/bsd.overlay.mk
     mkdir -p "$W/bin-clang23"
     for t in cc:clang c++:clang++ cpp:clang-cpp clang:clang clang++:clang++ ar:llvm-ar nm:llvm-nm ranlib:llvm-ranlib ld:ld.lld; do
@@ -336,7 +336,7 @@ fmt_drop() {
     done
 }
 
-# need <package>...: packages the group needs: those of the repository azsupport where it
+# need <package>...: packages the group needs: those of the repository azbsd where it
 # has them (its priority in the VM, as on a server), else those of FreeBSD; the report
 # lists the packages of each
 need() {
@@ -532,16 +532,16 @@ report() {
             clang19)
                 echo "compiler $_v: $(cc --version | head -n 1) — the cc of the base system (FreeBSD $(uname -r), not a package); its linker: ${_ld19:-?}$_x" ;;
             clang23)
-                echo "compiler $_v: $("$LLVM23/clang" --version | head -n 1) — ours: the package $(pkg query %n-%v llvm23 2> /dev/null) of the repository azsupport ($(pkg query %R llvm23 2> /dev/null); the release azsupport-fbsd15-amd64v3 of azsupport/ports), as Mk/bsd.overlay.mk: its ld.lld ($("$LLVM23/ld.lld" --version | head -n 1)), llvm-ar, llvm-nm and llvm-ranlib by the names ld, ar, nm and ranlib$_x" ;;
+                echo "compiler $_v: $("$LLVM23/clang" --version | head -n 1) — ours: the package $(pkg query %n-%v llvm23 2> /dev/null) of the repository azbsd ($(pkg query %R llvm23 2> /dev/null); the release azbsd$(uname -r | cut -d- -f1)-amd64v3 of azsupport/ports), as Mk/bsd.overlay.mk: its ld.lld ($("$LLVM23/ld.lld" --version | head -n 1)), llvm-ar, llvm-nm and llvm-ranlib by the names ld, ar, nm and ranlib$_x" ;;
             gcc16)
                 _gld="$("$gcc_bin" -print-prog-name=ld)"
-                echo "compiler $_v: $("$gcc_bin" --version | head -n 1) — ours: the package $(pkg query %n-%v gcc16 2> /dev/null) of the repository azsupport ($(pkg query %R gcc16 2> /dev/null); the release azsupport-fbsd15-amd64v3 of azsupport/ports), as Mk/Uses/azgcc.mk; its linker: $_gld ($("$_gld" --version 2> /dev/null | head -n 1))$_x" ;;
+                echo "compiler $_v: $("$gcc_bin" --version | head -n 1) — ours: the package $(pkg query %n-%v gcc16 2> /dev/null) of the repository azbsd ($(pkg query %R gcc16 2> /dev/null); the release azbsd$(uname -r | cut -d- -f1)-amd64v3 of azsupport/ports), as Mk/Uses/azgcc.mk; its linker: $_gld ($("$_gld" --version 2> /dev/null | head -n 1))$_x" ;;
             esac
         done
         echo
-        echo "packages of the repository azsupport: $(pkg query -a '%R %n-%v' 2> /dev/null | awk '$1 == "azsupport" { printf "%s ", $2 }')"
+        echo "packages of the repository azbsd: $(pkg query -a '%R %n-%v' 2> /dev/null | awk '$1 == "azbsd" { printf "%s ", $2 }')"
         echo
-        echo "packages of FreeBSD (the repository azsupport has none of that name; those of the base system aside): $(pkg query -a '%R %n-%v' 2> /dev/null | awk '$1 != "azsupport" && $1 != "FreeBSD-base" && $2 !~ /^FreeBSD-/ { printf "%s ", $2 }')"
+        echo "packages of FreeBSD (the repository azbsd has none of that name; those of the base system aside): $(pkg query -a '%R %n-%v' 2> /dev/null | awk '$1 != "azbsd" && $1 != "FreeBSD-base" && $2 !~ /^FreeBSD-/ { printf "%s ", $2 }')"
         echo
         echo "<variant> against <variant>: a minus is faster (for times and for rates); spread <variant>: (max - min) / median of its rounds;"
         echo "units: s (seconds, lower is better), s5 (seconds of five runs), MBps (MB/s), MiBps (MiB/s), rps (requests/s),"

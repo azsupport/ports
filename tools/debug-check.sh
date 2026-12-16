@@ -14,11 +14,12 @@
 # crtbegin.c... about 1 KB; with a piece of compiler-rt up to about 5 KB), what strip
 # takes away. An object file (relocatable) and a static library
 # (the .debug_info of its members) need their symbols: they fail with debug
-# information only.
+# information only. An ELF file by the type file(1) gives it: "ELF ...", or "setuid ELF
+# ...", "setgid ELF ..." (left out until 14.12.2026: sudo, postdrop, suexec...).
 #
 # tools/build.sh runs it on the packages of each port it builds (results/debug-check.txt);
 # .github/workflows/build.yml makes the line "debug: OK|FAIL" of results/checks.txt of it.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 [ $# -gt 0 ] || { echo "usage: $0 <package>..." >&2; exit 2; }
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/debug-check.XXXXXX")" || exit 2
@@ -40,7 +41,7 @@ for p in "$@"; do
         awk -F '|' '{
             t = $2; sub(/^ +/, "", t)
             if (t ~ /ar archive/) { printf "- a %s\n", $1; next }
-            if (t !~ /^ELF /) next
+            if (t !~ /^((setuid|setgid|sticky),? )*ELF /) next
             printf "%s %s %s\n", (t ~ /not stripped/ ? "s" : "-"), (t ~ /relocatable/ ? "r" : "-"), $1
         }' > "$tmp/elf"
     ne=0; nd=0; ns=0; : > "$tmp/bad"

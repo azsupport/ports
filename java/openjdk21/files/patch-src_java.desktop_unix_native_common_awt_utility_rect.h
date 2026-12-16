@@ -1,4 +1,4 @@
-# From upstream OpenJDK. Distributed by aZsupport.com, https://azsupport.com
+# From upstream OpenJDK. Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- src/java.desktop/unix/native/common/awt/utility/rect.h.orig	2026-10-27 21:45:31 UTC
 +++ src/java.desktop/unix/native/common/awt/utility/rect.h
 @@ -28,7 +28,7 @@

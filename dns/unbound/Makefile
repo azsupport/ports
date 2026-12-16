@@ -5,17 +5,17 @@
 # servers is built WITHOUT_UNBOUND): the official port (its Makefile, distinfo and
 # pkg-plist at freebsd-ports dce03d625e, Unbound 1.26.3, the newest release, ahead of
 # the pin of tools/build.sh, which has 1.26.2) with expat and libevent the shared
-# libraries of azsupport, with the run path /usr/local/azsupport/lib (our ports link
-# each other's shared libraries: aZ, 10.11.2026), so that it takes no package but
-# azsupport (the official one takes expat2, libnghttp2, libevent and libsodium); OpenSSL
-# of the base system. A resolver of the
+# libraries of azbsd, textproc/expat2 and devel/libevent of this tree under the official
+# names of their packages (our ports link each other's shared libraries: aZ, 10.11.2026;
+# until 14.12.2026 in /usr/local/azbsd with its run path), and without libnghttp2 and
+# libsodium (the official one takes them); OpenSSL of the base system. A resolver of the
 # server itself (aZ, 20.11.2026 18:20: «а нужны ли EVAPI, GOST? да и DNSCRYPT,
 # DYNLIB?»): ECDSA (the DNSSEC algorithms 13 and 14), LIBEVENT (kqueue, large
 # outgoing ranges), THREADS and TFOCL, TFOSE (TCP Fast Open, as TCP_FASTOPEN of our
 # dns/bind920) on; off: DNSCRYPT (DNSCrypt to clients, libsodium), DYNLIB (modules of
 # other libraries), EVAPI (the event API of libunbound for programs that embed it),
-# GOST (GOST R 34.10-2001 of DNSSEC, RFC 8624: not to be used; the OpenSSL of the
-# base system has no GOST), and as in the official one DEP-RSA1024, DNSTAP,
+# GOST (GOST R 34.10-2001 of DNSSEC, RFC 8624: not to be used; OpenSSL 3 has no GOST
+# algorithms without the external gost-engine), and as in the official one DEP-RSA1024, DNSTAP,
 # FILTER_AAAA, HIREDIS, MUNIN_PLUGIN, PYTHON, SUBNET; no DNS over HTTPS for clients
 # (nghttp2, always on in the official port); no DOCS and no manual pages (the
 # make.conf of the servers). The rest as the official port: the rc.d
@@ -27,7 +27,23 @@
 # 19, run 45900388811: GCC 16 -5.1%, clang 23 -2.1% by the median, GCC 16 faster than clang
 # 23 by 3.1%, clear in 2 of 2. libunbound.so by libtool, which leaves the -pie of LDFLAGS
 # out of the link of a shared library.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# The configuration root's, read by the group unbound (aZ, 08.12.2026 15:41: «почему бы не
+# делать рута владельцем, а группой юзера программы давать только чтение?», as
+# textproc/manticore; 17:27 on the place of what unbound writes): unbound reads it as root
+# at its start and again as unbound at a reload (SIGHUP; daemon/unbound.c of 1.26.2, the
+# same file in 1.26.3), so ETCDIR root:unbound 0750 (unbound's until then) and
+# unbound.conf.sample, and so the unbound.conf pkg makes of it, root:unbound 0640
+# (root:wheel 0644). What unbound writes is out of ETCDIR: root.key, which unbound
+# rewrites itself (RFC 5011, a new file beside it moved over it: validator/autotrust.c)
+# and unbound-anchor of the rc script makes as unbound, in ETCDIR/db of unbound
+# (--with-rootkey-file: the default of unbound-anchor -a and of auto-trust-anchor-file of
+# the sample); the pid file, which unbound writes as root before its chroot and its drop
+# and does not give to itself, /var/run/unbound.pid (--with-pidfile).
+# validator/autotrust.c, smallapp/unbound-anchor.c and these two options of configure.ac
+# are the same in 1.26.3. pkg changes no configuration installed before: the rc script
+# warns, with the commands (and stops an unbound of a build before by its pid file of
+# before).
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	unbound
 DISTVERSION=	1.26.3
@@ -39,7 +55,7 @@ DISTVERSION=	1.26.3
 # CVE-2026-137154 (denial of service with tcp-connection-limit); DNS over QUIC
 # (CVE-2026-131913, CVE-2026-133557, CVE-2026-133569) and DNSCrypt (CVE-2026-133572) are
 # not in our build: no libngtcp2, DNSCRYPT off
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	dns
 MASTER_SITES=	https://www.nlnetlabs.nl/downloads/unbound/
 
@@ -51,10 +67,9 @@ WWW=		https://www.nlnetlabs.nl/projects/unbound \
 LICENSE=	BSD3CLAUSE
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
-# expat of azsupport (unbound-anchor): configure takes its header and library under the
+# expat of azbsd (unbound-anchor): configure takes its header and library under the
 # path of --with-libexpat
-BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libexpat.so:azsupport/azsupport
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libexpat.so:azsupport/azsupport
+LIB_DEPENDS=	libexpat.so:textproc/expat2
 
 USES=		autoreconf cpe libtool pkgconfig ssl
 # GCC of the ports for the C, at build time only (Mk/Uses/azgcc.mk)
@@ -64,10 +79,11 @@ USE_LDCONFIG=	yes
 USE_RC_SUBR=	${PORTNAME}
 
 GNU_CONFIGURE=	yes
-CONFIGURE_ARGS=	--with-libexpat=${AZSUPPORT_PREFIX} \
+CONFIGURE_ARGS=	--with-libexpat=${LOCALBASE} \
+		--with-pidfile=/var/run/unbound.pid \
+		--with-rootkey-file=${ETCDIR}/db/root.key \
 		--without-libnghttp2 \
 		--with-ssl=${OPENSSLBASE}
-LDFLAGS+=	-Wl,-rpath,${AZSUPPORT_PREFIX}/lib
 TEST_TARGET=	test
 
 USERS=		${PORTNAME}
@@ -106,10 +122,9 @@ STRIP_FILES=	.libs/libunbound.so.8.1.42 unbound-checkconf unbound unbound-contro
 		.libs/unbound-host .libs/unbound-anchor
 
 DEP-RSA1024_CONFIGURE_ON=	--with-deprecate-rsa-1024
-DNSCRYPT_BUILD_DEPENDS=		${AZSUPPORT_PREFIX}/lib/libsodium.so:azsupport/azsupport
-DNSCRYPT_RUN_DEPENDS=		${AZSUPPORT_PREFIX}/lib/libsodium.so:azsupport/azsupport
+DNSCRYPT_LIB_DEPENDS=	libsodium.so:security/libsodium
 DNSCRYPT_CONFIGURE_ENABLE=	dnscrypt
-DNSCRYPT_CONFIGURE_ON=		--with-libsodium=${AZSUPPORT_PREFIX}
+DNSCRYPT_CONFIGURE_ON=		--with-libsodium=${LOCALBASE}
 DNSTAP_LIB_DEPENDS=		libfstrm.so:devel/fstrm \
 				libprotobuf-c.so:devel/protobuf-c
 DNSTAP_CONFIGURE_ENABLE=	dnstap
@@ -122,9 +137,8 @@ GOST_VARS=			DEPENDS_ARGS+=WITH_GOST=yes
 HIREDIS_LIB_DEPENDS=		libhiredis.so:databases/hiredis
 HIREDIS_CONFIGURE_ON=		--enable-cachedb \
 				--with-libhiredis
-LIBEVENT_BUILD_DEPENDS=		${AZSUPPORT_PREFIX}/lib/libevent.so:azsupport/azsupport
-LIBEVENT_RUN_DEPENDS=		${AZSUPPORT_PREFIX}/lib/libevent.so:azsupport/azsupport
-LIBEVENT_CONFIGURE_ON=		--with-libevent=${AZSUPPORT_PREFIX}
+LIBEVENT_LIB_DEPENDS=	libevent.so:devel/libevent
+LIBEVENT_CONFIGURE_ON=		--with-libevent=${LOCALBASE}
 LIBEVENT_CONFIGURE_OFF=		--without-libevent
 MUNIN_PLUGIN_SUB_FILES=		pkg-message
 PYTHON_BUILD_DEPENDS=		swig:devel/swig
@@ -151,6 +165,10 @@ post-patch-FILTER_AAAA-on:
 
 post-build:
 	${STRIP_CMD} ${STRIP_FILES:S|^|${WRKSRC}/|}
+
+# the directory of root.key, of unbound (pkg-plist @dir ETCDIR/db)
+post-install:
+	@${MKDIR} ${STAGEDIR}${ETCDIR}/db
 
 post-install-DOCS-on:
 	${MKDIR} ${STAGEDIR}${DOCSDIR}

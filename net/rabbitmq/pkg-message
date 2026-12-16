@@ -1,5 +1,5 @@
 [
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 { type: upgrade
   message: <<EOM
 In preparation for upgrading to future RabbitMQ releases, users *must*
@@ -21,6 +21,21 @@ with a default username and password of guest:guest. You should change it..
 
 See https://www.rabbitmq.com/docs for install help, and
 https://www.rabbitmq.com/docs/configure for further options.
+EOM
+}
+{ type: upgrade
+  maximum_version: "4.4.1_26120707"
+  message: <<EOM
+The configuration of RabbitMQ is root's now, read by the group rabbitmq:
+etc/rabbitmq root:rabbitmq 1770, where rabbitmq-plugins (as rabbitmq) and
+the node write enabled_plugins, the sticky bit keeping the files of root
+from them, and its other files root:rabbitmq 640 (the directory was
+rabbitmq's); pkg does not change the owners of a configuration installed
+before. A start warns while rabbitmq can change it; these commands make it
+root's (enabled_plugins stays rabbitmq's):
+
+chown root:rabbitmq /usr/local/etc/rabbitmq
+chmod 1770 /usr/local/etc/rabbitmq
 EOM
 }
 ]

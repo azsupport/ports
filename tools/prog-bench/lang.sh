@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/lang.sh: the group lang of tools/prog-bench.sh (sourced by it): the
 # interpreters of this tree (Python: the group python), each benchmark a script of its own,
 # on the last CPU, its own time (without the start of the interpreter) or the time of the run.
@@ -7,13 +7,13 @@
 # Perl 5.42.3 (lang/perl5.42: the official port, its distinfo): threads, MULTIPLICITY,
 # 64-bit integers, the shared libperl, as the official package. Ruby 3.4.13 (lang/ruby34):
 # shared libruby, pthread, GMP and YJIT (the Rust of the packages: YJIT is Rust, the same
-# for the three), _setjmp; libyaml, libffi and gmp of the packages (ours: azsupport), the
+# for the three), _setjmp; libyaml, libffi and gmp of the packages (ours: azbsd), the
 # OpenSSL and zlib of the base system; each benchmark without YJIT and with it (--yjit).
 # LuaJIT 2.1-20261107 of OpenResty (lang/luajit-openresty) with the patches of the port: the
 # interpreter of LuaJIT is assembler (DynASM), the code it compiles its own; the C of it is
 # its runtime (the GC, the string library, the parser, the compiler of traces). Tcl: the group
 # tcl (Tcl 8.6.18; Tcl 8.4.20 was here until 02.12.2026). calc 2.17.0.2
-# (math/calc): its own arbitrary precision; readline of the packages (ours: azsupport). bash 5.3 (shells/bash: the official port, its tarball without
+# (math/calc): its own arbitrary precision; readline of the packages (ours: azbsd). bash 5.3 (shells/bash: the official port, its tarball without
 # the 20 patches of the port, which fix bugs), without its malloc, no NLS.
 # The benchmarks: regular expressions over log lines, hashes, strings, sorting, function
 # and method calls, pack (Perl), JSON (Ruby), bignum (Ruby, calc), the GC; see the scripts.

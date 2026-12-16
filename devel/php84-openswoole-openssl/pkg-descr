@@ -1,5 +1,5 @@
 OpenSwoole with OpenSSL: the module openswoole of php84-openswoole built
-with the OpenSSL of the base system (its SSL and TLS: SWOOLE_SSL, HTTPS,
+with the OpenSSL of security/openssl of this tree (its SSL and TLS: SWOOLE_SSL, HTTPS,
 WSS), with php84-mysqlnd-openssl instead of php84-mysqlnd; its ini comes
 with its line commented out, as that of php84-openswoole. The same files
 as php84-openswoole: install one of the two.

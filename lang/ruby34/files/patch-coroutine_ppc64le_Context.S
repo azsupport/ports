@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- coroutine/ppc64le/Context.S.orig	2025-11-17 12:39:04 UTC
 +++ coroutine/ppc64le/Context.S
 @@ -1,11 +1,19 @@

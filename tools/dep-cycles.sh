@@ -1,11 +1,11 @@
 #!/bin/sh
 # SPDX-License-Identifier: BSD-2-Clause
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 #
 # dep-cycles.sh - the cycles among the ports of this tree, as tools/build.sh takes their
 # dependencies: a port needs the packages of the ports of this tree that its FETCH_,
 # EXTRACT_, PATCH_, BUILD_, LIB_, RUN_ and PKG_DEPENDS name (make -V), but not a build tool of
-# AZSUPPORT_TOOLS_OFFICIAL of tools/build.sh it needs only to build (not among its LIB_ and
+# AZBSD_TOOLS_OFFICIAL of tools/build.sh it needs only to build (not among its LIB_ and
 # RUN_DEPENDS, the port no extension of Python: tool_official of tools/build.sh), which comes
 # official; the ports of this tree a dependency runs with are among the dependencies of that
 # one, so these edges are all there is to its chroot. A cycle never builds: each of its ports
@@ -18,7 +18,7 @@
 #   need... (default: every port of this tree). MAKE and MAKE_CONF as for tools/check-tree.sh
 #   (make on FreeBSD; bmake on Linux, where the ports see a FreeBSD 15.1 amd64 machine).
 # Output: a line a port ("<origin>: <dependency> (<kinds>) ...", "official: <tools>" for the
-#   tools of AZSUPPORT_TOOLS_OFFICIAL it gets official), "FAIL <origin>: <error of make>",
+#   tools of AZBSD_TOOLS_OFFICIAL it gets official), "FAIL <origin>: <error of make>",
 #   then each cycle ("CYCLE <a> -> <b> (BUILD) -> ... -> <a> (RUN)", one for each set of
 #   ports that need each other) or "no cycle among <n> ports".
 #   --test: its cases on a graph of its own ("ok" or "FAIL" a line).
@@ -105,8 +105,8 @@ fi
 off="$(cd "$1" 2>/dev/null && pwd)" || { echo "dep-cycles: no directory $1" >&2; exit 2; }
 shift
 [ -f "$off/Mk/bsd.port.mk" ] || { echo "dep-cycles: $off has no Mk/bsd.port.mk: not a ports tree" >&2; exit 2; }
-tools_off="$(sed -n 's/^AZSUPPORT_TOOLS_OFFICIAL="\(.*\)"$/\1/p' "$top/tools/build.sh")"
-[ -n "$tools_off" ] || { echo "dep-cycles: no AZSUPPORT_TOOLS_OFFICIAL in tools/build.sh" >&2; exit 2; }
+tools_off="$(sed -n 's/^AZBSD_TOOLS_OFFICIAL="\(.*\)"$/\1/p' "$top/tools/build.sh")"
+[ -n "$tools_off" ] || { echo "dep-cycles: no AZBSD_TOOLS_OFFICIAL in tools/build.sh" >&2; exit 2; }
 os="$(uname -s)"
 if [ -z "${MAKE:-}" ]; then
     if [ "$os" = FreeBSD ]; then MAKE='make'; else MAKE='bmake'; fi

@@ -1,0 +1,280 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+The objects of UCD-SNMP-MIB that net-snmp added after the MIB of bsnmp-ucd 0.4.5 and
+that FreeBSD can give, as UCD-SNMP-MIB.txt of net-snmp 5.9.5.2 (LAST-UPDATED
+202008210000Z; the port installs it, the archive has that of 200611220000Z) defines
+them. Ours (azsupport/ports, 15.12.2026), not upstream's: aZ, 15.12.2026 11:20,
+"делай" to "add mem*X and ssCpuNumCpus to the module, with ucd_tree.def, and check
+them in the jail; memSysAvail by the formula free + inactive + laundry, or not?".
+- memTotalSwapX, memAvailSwapX, memTotalRealX, memAvailRealX, memTotalFreeX,
+  memMinimumSwapX, memSharedX, memBufferX, memCachedX: memory 18 to 26,
+  1.3.6.1.4.1.2021.4.18 ... .4.26 (lines 647-752 of the MIB; REVISION 201606100000Z,
+  "New 64-bit memory objects"), CounterBasedGauge64 of HCNUM-TC (a Counter64 on the
+  wire), UNITS "kB": the values of the 32-bit objects of the same names without X,
+  from the same sysctls and kvm_getswapinfo(3) at the same moment, in 64 bits, not cut
+  to 32 bits; memMinimumSwapX is memMinimumSwap. The 32-bit objects stay as they were:
+  those values cast to int32_t (above 2^31-1 kB, 2 TiB, they wrap, as before).
+- memSysAvail: memory 27, 1.3.6.1.4.1.2021.4.27 (lines 754-767; REVISION
+  202008210000Z), CounterBasedGauge64, kB, "an estimate of how much memory is
+  available for starting new applications, without swapping": the free and
+  inactive pages of the VM, vm.stats.vm.v_free_count + v_inactive_count
+  (VM_STATS_PROC of sys/vm/vm_meter.c, lines 388 and 393 at releng/15.1
+  3eb35a58c777), that is memAvailRealX + memCachedX, and the part of the ARC of
+  ZFS above its minimum, kstat.zfs.misc.arcstats.size - c_min (bytes, / 1024):
+  "size" and "c_min" of arc_stats (sys/contrib/openzfs/module/zfs/arc.c, lines
+  544 and 546), 64-bit sysctls (kstat_sysctl() of
+  sys/contrib/openzfs/module/os/freebsd/spl/spl_kstat.c, lines 104-119), and
+  arc_reduce_target_size() (arc.c, lines 4712-4731) gives back the ARC down to
+  c_min, not below. All read in get_mem_data() with the other values of the
+  group (aZ, 15.12.2026 12:16: "давай D"). The ARC part is 0 when the ARC is not
+  above c_min, and when there are no such sysctls (zfs.ko not loaded: not an
+  error, not logged). Not the laundry queue (the formula of 11:20, before):
+  its pages are dirty, anonymous ones go to swap before they are reused, and
+  the MIB says "without swapping". Before FreeBSD 12 (osreldate < 1200016, the
+  test of the module for the cache queue) memCachedX has the cache queue too.
+- ssCpuNumCpus: systemStats 67, 1.3.6.1.4.1.2021.11.67 (lines 1629-1643; REVISION
+  201407310000Z), Integer32, "the number of processors, as counted by the agent", the
+  N of the ssCpuRaw* counters: hw.ncpu. The module counted no CPUs before (it read
+  neither hw.ncpu nor kern.smp.cpus); its ssCpuRaw* are kern.cp_time, which
+  read_cpu_time() sums over the CPUs of CPU_FOREACH (sys/kern/kern_clock.c, lines
+  310-322), mp_ncpus of them, and hw.ncpu is mp_ncpus (sys/kern/kern_mib.c, lines
+  171-172), while kern.smp.cpus is smp_cpus, the CPUs started (sys/kern/subr_smp.c,
+  lines 132-134), the same number on a running system; net-snmp 5.9.5.2 counts them by
+  HW_NCPU too (agent/mibgroup/hardware/cpu/cpu_sysctl.c, lines 48-72). Read once when
+  the module starts: it does not change after the boot.
+- Not implemented: ssCpuRawSteal, ssCpuRawGuest, ssCpuRawGuestNice (systemStats 64 to
+  66, lines 1577-1627; REVISION 201105140000Z): kern.cp_time has no such states
+  (CPUSTATES of sys/sys/resource.h: user, nice, sys, intr, idle), so they are not in
+  ucd_tree.def.
+ucd_tree.def, which the port installs as share/snmp/defs/ucd_tree.def, has the new
+objects with the types of the MIB, so that bsnmpget -i and bsnmpwalk -i name them.
+
+--- mibmem.c.orig
++++ mibmem.c
+@@ -62,6 +62,20 @@
+ 	int32_t		cached;
+ 	int32_t		swapError;
+ 	u_char		*swapErrorMsg;
++	/*
++	 * The 64-bit objects (memTotalSwapX ... memCachedX): the values
++	 * of the 32-bit ones above, not cut to 32 bits; memMinimumSwapX
++	 * is minimumSwap. memSysAvail: see get_mem_data().
++	 */
++	uint64_t	totalSwapX;
++	uint64_t	availSwapX;
++	uint64_t	totalRealX;
++	uint64_t	availRealX;
++	uint64_t	totalFreeX;
++	uint64_t	sharedX;
++	uint64_t	bufferX;
++	uint64_t	cachedX;
++	uint64_t	sysAvail;
+ };
+ 
+ static struct mibmemory mibmem;
+@@ -73,7 +87,7 @@
+ #define pagetok(size) ((size) * (pagesize >> 10))
+ 
+ static void
+-swapmode(int *rettotal, int *retavail)
++swapmode(uint64_t *rettotal, uint64_t *retavail)
+ {
+ 	struct kvm_swap swapary[1];
+ 
+@@ -91,6 +105,31 @@
+ #undef  CONVERT
+ }
+ 
++/*
++ * The part of the ARC of ZFS above its minimum, in kB: what the ARC gives
++ * back when the memory is short (it is not shrunk below c_min),
++ * kstat.zfs.misc.arcstats.size - kstat.zfs.misc.arcstats.c_min, 0 when the
++ * ARC is not above it. 0 without ZFS: no such sysctls when zfs.ko is not
++ * loaded, which is not an error and is not logged.
++ */
++static uint64_t
++arc_avail(void)
++{
++	uint64_t	size, cmin;
++	size_t		len;
++
++	size = cmin = 0;
++	len = sizeof(size);
++	if (sysctlbyname("kstat.zfs.misc.arcstats.size", &size, &len,
++	    NULL, 0) != 0 || len != sizeof(size))
++		return (0);
++	len = sizeof(cmin);
++	if (sysctlbyname("kstat.zfs.misc.arcstats.c_min", &cmin, &len,
++	    NULL, 0) != 0 || len != sizeof(cmin))
++		return (0);
++	return (size > cmin ? (size - cmin) / 1024 : 0);
++}
++
+ /* get memory data and fill mibmem */
+ 
+ static void
+@@ -105,27 +144,46 @@
+ 	if (sysctlbyname("vm.vmtotal", &total, &total_size, NULL, 0) < 0)
+ 		syslog(LOG_ERR, "sysctl filed: %s: %m", __func__);
+ 
+-	swapmode(&mibmem.totalSwap, &mibmem.availSwap);
++	swapmode(&mibmem.totalSwapX, &mibmem.availSwapX);
++	mibmem.totalSwap = (int32_t) mibmem.totalSwapX;
++	mibmem.availSwap = (int32_t) mibmem.availSwapX;
+ 
+ 	mibmem.swapError = mibmem.availSwap <= mibmem.minimumSwap;
+ 
+ 	sysctlval("hw.physmem", &val);
+-	mibmem.totalReal = (int32_t) (val >> 10);
++	mibmem.totalRealX = val >> 10;
++	mibmem.totalReal = (int32_t) mibmem.totalRealX;
+ 	sysctlval("vm.stats.vm.v_free_count", &val);
+-	mibmem.availReal = pagetok(val);
+-	mibmem.totalFree = pagetok(total.t_free);
++	mibmem.availRealX = pagetok((uint64_t) val);
++	mibmem.availReal = (int32_t) mibmem.availRealX;
++	mibmem.totalFreeX = pagetok((uint64_t) total.t_free);
++	mibmem.totalFree = (int32_t) mibmem.totalFreeX;
+ 	if (osreldate < 1200016) {
+ 		sysctlval("vm.stats.vm.v_cache_count", &val);
+-		mibmem.cached = (int32_t) pagetok(val);
++		mibmem.cachedX = pagetok((uint64_t) val);
+ 	} else {
+-		mibmem.cached = 0;
++		mibmem.cachedX = 0;
+ 	}
+ 	sysctlval("vm.stats.vm.v_inactive_count", &val);
+-	mibmem.cached += (int32_t) pagetok(val);
++	mibmem.cachedX += pagetok((uint64_t) val);
++	mibmem.cached = (int32_t) mibmem.cachedX;
++	/*
++	 * memSysAvail, the memory available for new programs without
++	 * swapping: the free and inactive pages of the VM
++	 * (vm.stats.vm.v_free_count and v_inactive_count, before
++	 * FreeBSD 12 with v_cache_count: memAvailRealX + memCachedX)
++	 * and the part of the ARC of ZFS above its minimum
++	 * (arc_avail()), read with the values above, in kB. Not the
++	 * laundry queue: its pages are dirty, anonymous ones go to swap
++	 * before they are reused.
++	 */
++	mibmem.sysAvail = mibmem.availRealX + mibmem.cachedX + arc_avail();
+ 	sysctlval("vfs.bufspace", &val);
+-	mibmem.buffer = (int32_t) (val / 1024);
+-	mibmem.shared = pagetok(total.t_vmshr + total.t_avmshr +
+-				total.t_rmshr + total.t_armshr);
++	mibmem.bufferX = val / 1024;
++	mibmem.buffer = (int32_t) mibmem.bufferX;
++	mibmem.sharedX = pagetok((uint64_t) (total.t_vmshr + total.t_avmshr +
++				total.t_rmshr + total.t_armshr));
++	mibmem.shared = (int32_t) mibmem.sharedX;
+ }
+ 
+ static uint64_t last_mem_update;	/* Ticks of the last mem data update. */
+@@ -239,6 +297,36 @@
+ 	case LEAF_memCached:
+ 		value->v.integer = mibmem.cached;
+ 		break;
++	case LEAF_memTotalSwapX:
++		value->v.counter64 = mibmem.totalSwapX;
++		break;
++	case LEAF_memAvailSwapX:
++		value->v.counter64 = mibmem.availSwapX;
++		break;
++	case LEAF_memTotalRealX:
++		value->v.counter64 = mibmem.totalRealX;
++		break;
++	case LEAF_memAvailRealX:
++		value->v.counter64 = mibmem.availRealX;
++		break;
++	case LEAF_memTotalFreeX:
++		value->v.counter64 = mibmem.totalFreeX;
++		break;
++	case LEAF_memMinimumSwapX:
++		value->v.counter64 = (uint64_t) mibmem.minimumSwap;
++		break;
++	case LEAF_memSharedX:
++		value->v.counter64 = mibmem.sharedX;
++		break;
++	case LEAF_memBufferX:
++		value->v.counter64 = mibmem.bufferX;
++		break;
++	case LEAF_memCachedX:
++		value->v.counter64 = mibmem.cachedX;
++		break;
++	case LEAF_memSysAvail:
++		value->v.counter64 = mibmem.sysAvail;
++		break;
+ 	case LEAF_memSwapError:
+ 		value->v.integer = mibmem.swapError;
+ 		break;
+--- mibss.c.orig
++++ mibss.c
+@@ -65,6 +65,7 @@
+ 	uint32_t	rawContexts;
+ 	uint32_t	rawSwapIn;
+ 	uint32_t	rawSwapOut;
++	int32_t		cpuNumCpus;
+ };
+ 
+ static struct mibss mibss;
+@@ -135,6 +136,7 @@
+ void
+ mibss_init(void)
+ {
++	u_long val;
+ 
+ 	pagesize = getpagesize();
+ 
+@@ -142,6 +144,15 @@
+ 	mibss.index = 1;
+ 	mibss.errorName = (const u_char *)"systemStats";
+ 
++	/*
++	 * ssCpuNumCpus, the N of the ssCpuRaw* counters: kern.cp_time is
++	 * the sum of the times of the CPUs of CPU_FOREACH
++	 * (read_cpu_time()), mp_ncpus of them, which hw.ncpu gives and
++	 * which does not change after the boot.
++	 */
++	sysctlval("hw.ncpu", &val);
++	mibss.cpuNumCpus = (int32_t) val;
++
+ 	update_ss_data(NULL);
+ 
+ 	register_update_interval_timer(update_ss_data);
+@@ -382,6 +393,10 @@
+ 		value->v.uint32 = mibss.rawSwapOut;
+ 		break;
+ 
++	case LEAF_ssCpuNumCpus:
++		value->v.integer = mibss.cpuNumCpus;
++		break;
++
+ 	default:
+ 		ret = SNMP_ERR_RES_UNAVAIL;
+ 		break;
+--- ucd_tree.def.orig
++++ ucd_tree.def
+@@ -38,6 +38,16 @@
+           (13 memShared INTEGER32 op_memory GET)
+           (14 memBuffer INTEGER32 op_memory GET)
+           (15 memCached INTEGER32 op_memory GET)
++          (18 memTotalSwapX COUNTER64 op_memory GET)
++          (19 memAvailSwapX COUNTER64 op_memory GET)
++          (20 memTotalRealX COUNTER64 op_memory GET)
++          (21 memAvailRealX COUNTER64 op_memory GET)
++          (22 memTotalFreeX COUNTER64 op_memory GET)
++          (23 memMinimumSwapX COUNTER64 op_memory GET)
++          (24 memSharedX COUNTER64 op_memory GET)
++          (25 memBufferX COUNTER64 op_memory GET)
++          (26 memCachedX COUNTER64 op_memory GET)
++          (27 memSysAvail COUNTER64 op_memory GET)
+           (100 memSwapError INTEGER32 op_memory GET)
+           (101 memSwapErrorMsg OCTETSTRING op_memory GET)
+         )
+@@ -112,6 +122,7 @@
+ #          (61 ssCpuRawSoftIRQ COUNTER op_systemStats GET)
+           (62 ssRawSwapIn COUNTER op_systemStats GET)
+           (63 ssRawSwapOut COUNTER op_systemStats GET)
++          (67 ssCpuNumCpus INTEGER32 op_systemStats GET)
+         )
+ #        (12 ucdInternal
+ #        )

@@ -1,28 +1,36 @@
 # graphics/GraphicsMagick: the GraphicsMagick of azsupport/ports in the place of
-# the official graphics/GraphicsMagick (the design: the head of azsupport/azsupport/Makefile),
+# the official graphics/GraphicsMagick (azbsd/azbsd/Makefile.common),
 # built as our ImageMagick 7: bin/gm with only the formats of our ImageMagick
 # (files/graphicsmagick.conf: which, and how the coders not registered take the
 # place of a policy, which GraphicsMagick does not have), linking its shared
-# libGraphicsMagick.so and libGraphicsMagickWand.so in the shared tree of azsupport
-# (/usr/local/azsupport/lib, run path, with GraphicsMagick-config there), which the PHP
-# module gmagick links too (--with-gmagick=/usr/local/azsupport; the libraries with the
+# libGraphicsMagick.so and libGraphicsMagickWand.so in /usr/local/lib (with
+# GraphicsMagick-config in /usr/local/bin, where the official port has them), which the PHP
+# module gmagick links too (--with-gmagick=/usr/local; the libraries with the
 # symbol prefix Gm on every name they export, files/graphicsmagick-symbol-prefix.patch
 # too: most of their names are those of ImageMagick otherwise, and imagick and gmagick
-# load into one PHP); its static libraries, headers and GraphicsMagick-config in the
-# static tree (/usr/local/azsupport/static), for the static gmagick of PHP built on a
-# server.
+# load into one PHP).
 # tools/graphicsmagick-build.sh makes the official port of the pinned commit (its
 # distfiles, distinfo and patches; fetched in post-fetch), narrows its coders and
-# builds it twice: static against the static tree of azsupport, shared against its shared
-# tree (our ports link each other's shared libraries: aZ, 10.11.2026).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# builds it shared against the shared libraries of azbsd in /usr/local/lib (their library
+# ports, by the hints of ldconfig; our ports link each other's shared libraries: aZ,
+# 10.11.2026). Until 14.12.2026 its libraries were in /usr/local/azbsd (with its run path),
+# and it built static libraries too, against the static tree of azbsd/azbsd (frozen: aZ,
+# 14.12.2026 12:42), for the static gmagick of PHP built on a server.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	GraphicsMagick
 PORTVERSION=	1.3.50
 PORTEPOCH=	1
 CATEGORIES=	graphics
-# the distfiles are those of the official port (its make fetch in post-fetch)
-DISTFILES=
+# the release of the take line of files/graphicsmagick.conf (before the port's), a distfile of
+# this port (in DISTDIR/azbsd: DIST_SUBDIR of Makefile.common), so that the framework fetches it
+# on every build host, checks it against distinfo (the SHA-256 of the line) and keeps it in the
+# distfiles, and tools/graphicsmagick-build.sh takes it from there (AZBSD_TAKE_DISTFILES); until
+# 15.12.2026 the script fetched it into its work directory at each build, kept nowhere. Not
+# extracted (EXTRACT_ONLY). Without a take line: the distfiles of the official port (its make
+# fetch in post-fetch)
+MASTER_SITES=	https://downloads.sourceforge.net/project/graphicsmagick/graphicsmagick/${PORTVERSION}/
+DISTFILES=	${PORTNAME}-${PORTVERSION}.tar.xz
 
 COMMENT=	GraphicsMagick for the video sites (gm), and its libraries for gmagick
 WWW=		https://graphicsmagick.sourceforge.io/ \
@@ -30,17 +38,15 @@ WWW=		https://graphicsmagick.sourceforge.io/ \
 
 LICENSE=	MIT
 
-# the static tree for the static libraries, the shared tree for gm and the shared
-# libraries, which link it
-BUILD_DEPENDS=	${AZSUPPORT_STATIC}/lib/libheif.a:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libheif.so:azsupport/azsupport
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libheif.so:azsupport/azsupport
-# the libraries of azsupport in its hash (tools/build.sh) besides libheif: those its shared
-# libraries and gm link (their NEEDED), and their headers in the static tree
-AZSUPPORT_HASH_LIBS=	freetype2 lcms2 libzip mozjpeg png webp
-# its static libraries are its own objects (PHP built on a server links them with the
-# archives of azsupport): no code of azsupport in its package
-AZSUPPORT_STATIC_LIBS=	none
+# the libraries of azbsd gm and the shared libraries link (their NEEDED), those of the
+# library ports (their interfaces in its hash, tools/build.sh)
+LIB_DEPENDS=	libfreetype.so:print/freetype2 \
+		libheif.so:graphics/libheif \
+		libjpeg.so:graphics/mozjpeg \
+		liblcms2.so:graphics/lcms2 \
+		libpng16.so:graphics/png \
+		libwebp.so:graphics/webp \
+		libzip.so:archivers/libzip
 
 USES=		gmake pkgconfig
 
@@ -50,20 +56,20 @@ CONFLICTS_INSTALL=	GraphicsMagick-nox11
 NO_WRKSUBDIR=	yes
 EXTRACT_ONLY=
 
-.include "${.CURDIR:H:H}/azsupport/azsupport/Makefile.common"
+.include "${.CURDIR:H:H}/azbsd/azbsd/Makefile.common"
 
-AZSUPPORT_GM_ENV=	AZSUPPORT_GM_CONF=${FILESDIR}/graphicsmagick.conf
+AZBSD_GM_ENV=	AZBSD_GM_CONF=${FILESDIR}/graphicsmagick.conf
 
 post-fetch:
-	@${SETENV} ${AZSUPPORT_ENV} ${AZSUPPORT_GM_ENV} ${SH} ${AZSUPPORT_TOOLS}/graphicsmagick-build.sh --fetch
+	@${SETENV} ${AZBSD_ENV} ${AZBSD_GM_ENV} ${SH} ${AZBSD_TOOLS}/graphicsmagick-build.sh --fetch
 
 do-build:
-	@cd ${WRKDIR} && ${SETENV} ${AZSUPPORT_ENV} ${AZSUPPORT_GM_ENV} ${SH} ${AZSUPPORT_TOOLS}/graphicsmagick-build.sh
+	@cd ${WRKDIR} && ${SETENV} ${AZBSD_ENV} ${AZBSD_GM_ENV} ${SH} ${AZBSD_TOOLS}/graphicsmagick-build.sh
 
 do-install:
-	@${AZSUPPORT_COPY_STAGE}
+	@${AZBSD_COPY_STAGE}
 
 post-install:
-	@${AZSUPPORT_PLIST}
+	@${AZBSD_PLIST}
 
 .include <bsd.port.mk>

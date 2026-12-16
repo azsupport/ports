@@ -1,0 +1,29 @@
+#!/bin/sh
+# postinst of azsupport-manticore-lemmatizer: /usr/local/etc/manticore.d/lemmatizer.conf, the section common
+# with lemmatizer_base, made from /usr/local/share/manticore/lemmatizer.conf.sample (root, the group of
+# manticore.d, 640) when Manticore is installed (manticore.d is there: this package does not make it), it is not
+# there and no section common is in manticore.conf or manticore.d/*.conf: searchd and indexer refuse a section
+# twice ("section 'common' (type='common') already exists"). What it did, or why not, on the screen.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+set -e
+d=/usr/local/etc/manticore.d
+f="$d/lemmatizer.conf"
+s=/usr/local/share/manticore/lemmatizer.conf.sample
+if [ "$1" = configure ]; then
+    in_=""
+    for c_ in /usr/local/etc/manticore.conf "$d"/*.conf; do
+        [ -f "$c_" ] || continue
+        if grep -q -E '^[[:space:]]*common[[:space:]]*(\{|$)' "$c_"; then in_="$c_"; break; fi
+    done
+    if [ ! -d "$d" ]; then
+        echo "azsupport-manticore-lemmatizer: no $d (Manticore is not installed): lemmatizer.conf not made; searchd looks in /usr/local/share/manticore by default"
+    elif [ -e "$f" ]; then
+        echo "azsupport-manticore-lemmatizer: $f is there: kept"
+    elif [ -n "$in_" ]; then
+        echo "azsupport-manticore-lemmatizer: $in_ has a section common: $f not made (a section twice stops searchd and indexer); its lemmatizer_base, if any, must be /usr/local/share/manticore"
+    else
+        install -o root -g "$(stat -c %g "$d")" -m 640 "$s" "$f"
+        echo "azsupport-manticore-lemmatizer: $f made (common: lemmatizer_base = /usr/local/share/manticore)"
+    fi
+fi
+exit 0

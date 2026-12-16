@@ -3,18 +3,21 @@
 # port went on 2025-09-03): the official port of its last state (freebsd-ports
 # d0f03d433e19, the parent of its removal f9d9e0a5dd66, the same as 2025Q3) with its
 # patches, Makefile.version, distinfo and pkg-descr, made as our www/node24: on the
-# shared libraries of azsupport, with the run path /usr/local/azsupport/lib (our ports link each
-# other's shared libraries: aZ, 10.11.2026): brotli, c-ares, ICU, nghttp2 and libuv
-# of azsupport instead of archivers/brotli, dns/c-ares, devel/icu, www/libnghttp2 and
-# devel/libuv (Node 18 takes them newer than it bundles: the official port built
-# with those of the ports, ICU 76 with its patch-icu); llhttp of www/llhttp (9.4.3,
+# shared libraries of azbsd (our ports link each other's shared libraries: aZ,
+# 10.11.2026): c-ares, ICU, nghttp2 and libuv of azbsd, the library ports dns/c-ares,
+# devel/icu, www/libnghttp2 and devel/libuv of this tree, by the hints of ldconfig (until
+# 14.12.2026 with the run path /usr/local/azbsd/lib), and brotli of
+# archivers/brotli of this tree (aZ, 12.12.2026 20:04: a port of its own) (Node 18 takes
+# them newer than it bundles: the official port built with those of the ports, ICU 76 with
+# its patch-icu); llhttp of www/llhttp (9.4.3,
 # the llhttp the patches of SUSE below put into Node 18: llhttp 9 fills its
 # llhttp_settings_t in another order than the llhttp 6.1.1 of 18.20.8, which
-# src/node_http_parser.cc of 18.20.8 does not compile with); OpenSSL (with the CA
-# store of the base system, as node24: no security/ca_root_nss) and zlib of the base
-# system. Bundled, as Node 18 has no option for a shared one: ada 2.8.0 (no
+# src/node_http_parser.cc of 18.20.8 does not compile with); the OpenSSL of
+# security/openssl of this tree (USES=ssl: aZ, 12.12.2026 18:32), with the CA store of the
+# base system (its OPENSSLDIR /etc/ssl, as node24: no security/ca_root_nss), and the zlib of
+# the base system. Bundled, as Node 18 has no option for a shared one: ada 2.8.0 (no
 # --shared-ada; our devel/libada is ada 3), uvwasi 0.0.19 (no --shared-uvwasi; it
-# builds on the uv.h of azsupport), HdrHistogram, simdutf and base64; GoogleTest goes into
+# builds on the uv.h of azbsd), HdrHistogram, simdutf and base64; GoogleTest goes into
 # the test program cctest only, which is not installed; ngtcp2 and nghttp3 are not
 # built (QUIC: Node 18 has it only with the QUIC API of an OpenSSL fork). Node 18
 # has no SQLite and no zstd. npm, Yarn and corepack: www/npm-node18,
@@ -31,7 +34,7 @@
 # nodejs18 18.20.8 of SUSE Linux Enterprise 15 SP4 LTSS (Adam Majer, 15.09.2026;
 # https://api.opensuse.org/public/source/SUSE:SLE-15-SP4:Update/nodejs18.46615), in
 # files/suse: CVE-2026-21637.patch, CVE-2025-59465.patch and cves.patch (without the
-# parts the libraries of azsupport and www/llhttp take the place of: its header says
+# parts the libraries of azbsd and www/llhttp take the place of: its header says
 # which), applied in the order of SUSE (EXTRA_PATCHES, before the patches of the
 # official port, which touch other files): CVE-2025-23166, CVE-2025-23167 (llhttp
 # 9), CVE-2025-55131, CVE-2025-59465, CVE-2025-59466, CVE-2026-21637,
@@ -82,15 +85,38 @@
 # 20 and later); CVE-2026-105483 (code of Node 24 and later), CVE-2026-106070
 # (zlib.ZipFile of Node 26). The others of 2025 and 2026 are of the Permission
 # Model, node:sqlite, Windows or code of Node 20 and later; CVE-2026-111497 is in
-# the brotli of 18.20.8, not in the brotli 1.2.1 of azsupport. llhttp 9.4.4 (22.23.5,
+# the brotli of 18.20.8, not in the brotli 1.2.1 of archivers/brotli. llhttp 9.4.4 (22.23.5,
 # nodejs/node 554fff40f0) fixes the check of header values in its SIMD code of
 # arm64 (NEON) and WebAssembly; the C and SSE4.2 code of amd64 parses as 9.4.3
 # does, the llhttp of www/llhttp (a differential fuzzing of the two, 12.11.2026).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+#
+# Of the Node.js security release of 09.12.2026 (22.24.0, 24.24.0; aZ,
+# 12.12.2026), in files/upstream as well, applied after those above, each with
+# its commit of nodejs/node (22.24.0) and how the backport differs:
+# CVE-2026-143937 (PSK servers without a session id context), CVE-2026-143938
+# (an SNI context with ca: []), CVE-2026-143941 (HTTP/2 respondWithFD(): use
+# after free), CVE-2026-143942 (authorized over a TLS 1.2 renegotiation),
+# CVE-2026-143943 (bracketed IPv6 hosts in checkServerIdentity()),
+# CVE-2026-144276 (http.request() with an https.Agent and a checkServerIdentity
+# of its own), CVE-2026-143948 (no passphrase prompt for a public key in PEM),
+# CVE-2026-143947 (external TLS session caches bound to the SNI, here to that
+# of the ClientHello, which upstream misses), CVE-2026-144277 (client sessions
+# of unverified connections), CVE-2026-143940 (the crl of an SNI context
+# without a certificate), CVE-2026-144283 (no dispatch on destroyed sockets:
+# HTTP/1, TLS and HTTP/2), CVE-2026-143884 (an HTTP/2 termination by nghttp2
+# after a GOAWAY of the session reported, the peer closing the connection seen
+# after a GOAWAY; without the graceful close of HTTP/2 sessions of Node 20 and
+# later, which 18 does not have, with its hasPendingData()), CVE-2026-143936
+# (inbound DATA charged to maxSessionMemory until JavaScript consumes it, which
+# completes the fix of CVE-2026-123868 taken above; on the paused receive of
+# nghttp2 that 18 keeps, which nodejs/node 4355d35994 took out of 22). Not
+# taken: CVE-2026-144275 (the proxy support of http and https, which Node 18
+# does not have), CVE-2026-143949 (its record names Node 24 alone).
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	node
 PORTVERSION=	${NODEJS_PORTVERSION}
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 DISTVERSIONPREFIX=	v
 CATEGORIES=	www
 MASTER_SITES=	https://nodejs.org/dist/v${PORTVERSION}/ \
@@ -113,12 +139,15 @@ BROKEN_SSL=	libressl libressl-devel
 BROKEN_SSL_REASON=	Node.js ${PORTVERSION:R:R}.x requires OpenSSL or the BUNDLED_SSL option enabled
 ONLY_FOR_ARCHS=	aarch64 amd64 armv6 armv7 i386 powerpc64 powerpc64le
 
-# the libraries of azsupport that node links, with their run path
-AZSUPPORT_NODE_LIBS=	libbrotlidec.so libcares.so libicui18n.so libnghttp2.so libuv.so
-BUILD_DEPENDS=	${AZSUPPORT_NODE_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsupport@}
-LIB_DEPENDS=	libllhttp.so:www/llhttp
-RUN_DEPENDS=	${AZSUPPORT_NODE_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsupport@} \
-		node18-corepack>=0:www/corepack-node18
+# the libraries of azbsd that node links (their library ports: their interfaces in its hash,
+# tools/build.sh) and those of the ports of this tree
+LIB_DEPENDS+=	libbrotlidec.so:archivers/brotli \
+		libcares.so:dns/c-ares \
+		libicui18n.so:devel/icu \
+		libllhttp.so:www/llhttp \
+		libnghttp2.so:www/libnghttp2 \
+		libuv.so:devel/libuv
+RUN_DEPENDS=	node18-corepack>=0:www/corepack-node18
 
 # python: the configure of Node 18 takes Python 3.6 to 3.13
 USES=		compiler:c++11-lib gmake localbase pkgconfig python:3.9-3.13,build \
@@ -127,7 +156,8 @@ USES=		compiler:c++11-lib gmake localbase pkgconfig python:3.9-3.13,build \
 # the security fixes (see the top): those of SUSE in its order, then those of
 # Node.js 22 and 24, made on them in this order (later ones build on earlier ones
 # where they touch the same files: src/crypto/crypto_tls.cc,
-# src/crypto/crypto_context.cc, src/node_http2.cc and lib/tls.js)
+# src/crypto/crypto_context.cc, src/node_http2.cc, lib/tls.js and
+# lib/_tls_wrap.js)
 EXTRA_PATCHES=	${FILESDIR}/suse/CVE-2026-21637.patch:-p1 \
 		${FILESDIR}/suse/CVE-2025-59465.patch:-p1 \
 		${FILESDIR}/suse/cves.patch:-p1 \
@@ -149,7 +179,20 @@ EXTRA_PATCHES=	${FILESDIR}/suse/CVE-2026-21637.patch:-p1 \
 		${FILESDIR}/upstream/CVE-2026-123872.patch:-p1 \
 		${FILESDIR}/upstream/CVE-2026-123868.patch:-p1 \
 		${FILESDIR}/upstream/CVE-2026-123828.patch:-p1 \
-		${FILESDIR}/upstream/CVE-2026-123874.patch:-p1
+		${FILESDIR}/upstream/CVE-2026-123874.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143937.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143938.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143941.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143942.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143943.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-144276.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143948.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143947.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-144277.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143940.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-144283.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143884.patch:-p1 \
+		${FILESDIR}/upstream/CVE-2026-143936.patch:-p1
 
 # undici: deps/undici/undici.js of this release of Node.js 22 (see the top), a
 # distfile of its own; the framework puts the name of the distfile after the site,
@@ -159,8 +202,7 @@ UNDICI_NODE=	22.23.4
 # llhttp: Node 18 links -lhttp_parser without --shared-http-parser-libname and has
 # no pkg-config name for it, so no -L either: the -L${LOCALBASE}/lib of
 # USES=localbase is in LIBS, which the makefiles of gyp set for each target
-# ("unable to find library -lllhttp": run 43053513194); it comes after the -L of azsupport
-# of LDFLAGS on the command line of the linker. llhttp.h comes from
+# ("unable to find library -lllhttp": run 43053513194). llhttp.h comes from
 # ${LOCALBASE}/include (USES=localbase).
 CONFIGURE_ARGS=	--prefix=${PREFIX:S|^${DESTDIR}||} \
 		--shared-brotli \
@@ -175,12 +217,10 @@ CONFIGURE_ARGS=	--prefix=${PREFIX:S|^${DESTDIR}||} \
 		--without-corepack \
 		--without-npm
 # The configure of node takes the include directories and the -L of the shared
-# libraries from pkg-config: those of azsupport first (brotli, c-ares, ICU, nghttp2,
-# libuv), then libssl and zlib of the base system. The -L of azsupport goes before the
-# -L${LOCALBASE}/lib of USES=localbase, so that a library of the same name in
-# ${LOCALBASE}/lib (an official package of the build machine) is not taken instead.
-CONFIGURE_ENV=	PKG_CONFIG_LIBDIR=${AZSUPPORT_PREFIX}/lib/pkgconfig:${LOCALBASE}/libdata/pkgconfig:/usr/libdata/pkgconfig
-LDFLAGS+=	-L${AZSUPPORT_PREFIX}/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib
+# libraries from pkg-config: those of azbsd and of the ports of this tree (c-ares, ICU,
+# nghttp2, libuv; brotli, the OpenSSL of security/openssl), all of /usr/local, then zlib
+# of the base system.
+CONFIGURE_ENV=	PKG_CONFIG_LIBDIR=${LOCALBASE}/libdata/pkgconfig:/usr/libdata/pkgconfig
 HAS_CONFIGURE=	yes
 MAKE_ENV=	CC.host="${CCACHE_BIN} ${CC}" \
 		CFLAGS.host="${CFLAGS}" \
@@ -242,9 +282,9 @@ post-configure:
 	# USES+=localbase # above will ensure that we pick up includes for real
 	# external dependencies.
 	@${FIND} ${WRKSRC}/out -type f -print0 | ${XARGS} -0 ${REINPLACE_CMD} -e "s|-I${LOCALBASE}/include||g"
-# the include directory of azsupport, as pkg-config gave it
-	@${GREP} -q -- '${AZSUPPORT_PREFIX}/include' ${WRKSRC}/config.gypi || \
-		{ ${ECHO_MSG} "config.gypi: no include directory ${AZSUPPORT_PREFIX}/include (pkg-config of azsupport)"; ${FALSE}; }
+# no include directory of /usr/local/azbsd (the libraries of azbsd until 14.12.2026)
+	@if ${GREP} -q -- '/usr/local/azbsd' ${WRKSRC}/config.gypi; then \
+		${ECHO_MSG} "config.gypi: an include directory of /usr/local/azbsd"; ${FALSE}; fi
 
 # The recipe of the target install of the Makefile of Node 18 without its
 # prerequisite all: all runs make -C out again, and in run 45702768445 that make
@@ -256,10 +296,10 @@ do-install:
 
 post-install:
 	${STRIP_CMD} ${STAGEDIR}${PREFIX}/bin/node
-# bin/node: the libraries of azsupport by its run path, llhttp of www/llhttp, the base
-# system's OpenSSL and zlib
-	@${READELF} -d ${STAGEDIR}${PREFIX}/bin/node | ${GREP} -E -q '(RUNPATH|RPATH).*${AZSUPPORT_PREFIX}/lib' || \
-		{ ${ECHO_MSG} "bin/node has no run path ${AZSUPPORT_PREFIX}/lib"; ${FALSE}; }
+# bin/node: the libraries of azbsd, llhttp of www/llhttp, brotli and the
+# OpenSSL of the ports of this tree, the zlib of the base system
+	@rp="$$(${READELF} -d ${STAGEDIR}${PREFIX}/bin/node | ${SED} -n 's/.*[Ll]ibrary r[a-z]*path: \[\(.*\)\].*/\1/p')"; \
+	case "$$rp" in "" | "${LOCALBASE}/lib") ;; *) ${ECHO_MSG} "bin/node: the run path $$rp (none but ${LOCALBASE}/lib)"; ${FALSE} ;; esac
 .for l in libbrotlidec libcares libicui18n libnghttp2 libuv libllhttp libssl libcrypto libz
 	@${READELF} -d ${STAGEDIR}${PREFIX}/bin/node | ${GREP} -q 'Shared library: \[${l}\.so' || \
 		{ ${ECHO_MSG} "bin/node does not link ${l}"; ${FALSE}; }

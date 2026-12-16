@@ -30,13 +30,14 @@
     write-only INFO and JSON would not be there at all; XC, LABEL, CAPTION have
     no writer and INFO, JSON no reader anyway;
   - no delegate programs (Ghostscript, ffmpeg and the like), no filter modules;
-  - no reading through a file descriptor, from /etc or above a directory (../),
-    no @file (a file read as a list of names or as the text of label:), no
-    standard input and output ("-");
+  - no reading through a file descriptor (fd:N in any case: ImageMagick opens it
+    by any case of fd: and matches a path rule case by case), from /etc or above a
+    directory (../), no @file (a file read as a list of names or as the text of
+    label:), no standard input and output ("-");
   - limits: images up to 20000 pixels wide and high (a 200 MP photo is 16320
     wide), up to 128 MP of pixels in memory (more goes to disk), 1 GiB of memory,
     2 GiB of mapped files, 4 GiB of disk, 512 frames, 2 threads, 120 seconds.
-    Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+    Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 -->
 <policymap>
   <policy domain="resource" name="thread" value="2"/>
@@ -55,7 +56,7 @@
   <policy domain="delegate" rights="none" pattern="*"/>
   <policy domain="filter" rights="none" pattern="*"/>
   <policy domain="path" rights="none" pattern="-"/>
-  <policy domain="path" rights="none" pattern="fd:*"/>
+  <policy domain="path" rights="none" pattern="[Ff][Dd]:*"/>
   <policy domain="path" rights="none" pattern="/etc/*"/>
   <policy domain="path" rights="none" pattern="*../*"/>
   <policy domain="path" rights="none" pattern="@*"/>

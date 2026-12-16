@@ -1,0 +1,5 @@
+OpenSSL 3.5, the long-term support branch: the TLS and crypto libraries and the
+openssl command, for the packages of azsupport/ports in the place of the OpenSSL
+of the base system. Certificate compression (RFC 8879) with brotli, zlib and
+zstd; kernel TLS; the legacy provider; the configuration and the certificates of
+the base system (/etc/ssl).

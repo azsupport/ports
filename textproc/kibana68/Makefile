@@ -63,11 +63,21 @@
 # service kibana, its user and group, the paths of its configuration, data, plugins,
 # log and pid are those of before (MOVED; a server renames its package in the
 # database of pkg: README.md, "A server with elasticsearch6 or kibana6").
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# The configuration is root's, read by the group of Kibana, www (aZ,
+# 08.12.2026 15:41: «почему бы не делать рута владельцем, а группой юзера
+# программы давать только чтение?», as textproc/manticore): ETCDIR root:www
+# 0750, the samples of kibana.yml, and so the configuration pkg makes of
+# them, root:www 0640 (root:wheel 0755 and 0644 until then). Kibana
+# reads its configuration as www at its start and again at a reload (SIGHUP
+# of the rc script, after newsyslog: bootstrap.ts of its core), and stops when
+# it cannot. pkg changes neither a configuration installed before nor its
+# directory: the rc script warns when www can change any of it, with the
+# commands that make it root's, and pkg-message has them.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	kibana
 PORTVERSION=	6.8.23
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 DISTVERSIONSUFFIX=	-darwin-x86_64
 CATEGORIES=	textproc www
 MASTER_SITES=	https://artifacts.elastic.co/downloads/kibana/ \
@@ -112,10 +122,10 @@ LICENSE_NAME_ELASTIC10=	Elastic License 1.0 (the default distribution: X-Pack)
 LICENSE_FILE_ELASTIC10=	${WRKSRC}/LICENSE.txt
 LICENSE_PERMS_ELASTIC10=	none
 
-# uv.h, which nan includes: of the libuv of azsupport, which our node24 links (the
+# uv.h, which nan includes: of the libuv of azbsd, which our node24 links (the
 # official kibana8 has devel/libuv for it)
 BUILD_DEPENDS=	node24-npm>0:www/npm-node24 \
-		${AZSUPPORT_PREFIX}/include/uv.h:azsupport/azsupport
+		${LOCALBASE}/include/uv.h:devel/libuv
 
 USES=		compiler:c++20-lang cpe dos2unix gmake nodejs:24,build,run python:build
 CPE_VENDOR=	elastic
@@ -145,16 +155,19 @@ RE2_VENDOR_ABSEIL=	20260817.0
 RE2_WRKSRC=	${WRKDIR}/re2
 NODE_GYP=	${LOCALBASE}/bin/node ${LOCALBASE}/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js
 
-# node-gyp: the headers of node in ${LOCALBASE}/include/node, uv.h of azsupport; abseil
-# takes backtrace() of libexecinfo on FreeBSD
-CPPFLAGS+=	-I${AZSUPPORT_PREFIX}/include
+# node-gyp: the headers of node in ${LOCALBASE}/include/node, uv.h of azbsd (devel/libuv);
+# abseil takes backtrace() of libexecinfo on FreeBSD
+CPPFLAGS+=	-I${LOCALBASE}/include
 LDFLAGS+=	-lexecinfo
-# no BIND_NOW of the framework (WITH_BIND_NOW of tools/make.conf.in): re2.node, the
-# addon of node-re2 with the RE2 and abseil it vendors, has the undefined symbol
-# absl::synchronization_internal::PthreadWaiter::Poke(), which neither it nor a
-# library it links defines; with -z now its dlopen failed ("Undefined symbol", run
-# 45740597411), with lazy binding the check of re2.node below passed
-BIND_NOW_UNSAFE=	re2.node has an undefined symbol of abseil
+# BIND_NOW of the framework (WITH_BIND_NOW of tools/make.conf.in), as every port (13.12.2026;
+# BIND_NOW_UNSAFE until then): the waiter of abseil on FreeBSD is PthreadWaiter (no futex
+# of Linux: absl/synchronization/internal/waiter.h), whose pthread_waiter.cc the binding.gyp
+# of node-re2 does not compile (futex_waiter.cc and, on Windows, win32_waiter.cc only), so
+# re2.node had PthreadWaiter::PthreadWaiter(), Poke(), Post() and Wait() undefined (nm -D of
+# kibana68-6.8.23_26121216): with -z now its dlopen failed ("Undefined symbol", run
+# 45740597411), with lazy binding a Mutex of abseil that waits or wakes would have ended
+# Node.js there. post-extract adds pthread_waiter.cc to the sources of binding.gyp;
+# tools/hardening-check.sh lists in the log what lacks a protection after the install
 
 # the two files of hapi the patches change (CRLF in the tarball)
 DOS2UNIX_FILES=	node_modules/@commercial/hapi/lib/request.js \
@@ -185,6 +198,16 @@ post-extract:
 	p="$$(${SED} -n 's/^#define ABSL_LTS_RELEASE_PATCH_LEVEL //p' ${RE2_WRKSRC}/vendor/abseil-cpp/absl/base/config.h)"; \
 	[ "$$n.$$p" = "lts_${RE2_VENDOR_ABSEIL}" ] || \
 		{ ${ECHO_MSG} "node-re2 ${RE2_VERSION} vendors abseil $${n:-of no namespace}, patch level $${p:-none} (vendor/abseil-cpp/absl/base/options.h, config.h), not ${RE2_VENDOR_ABSEIL}: write it into RE2_VENDOR_ABSEIL"; ${FALSE}; }
+# the PthreadWaiter of abseil, the waiter of FreeBSD, in re2.node (BIND_NOW above): its
+# pthread_waiter.cc after the futex_waiter.cc of binding.gyp, unless it is there already
+	@${TEST} -f ${RE2_WRKSRC}/vendor/abseil-cpp/absl/synchronization/internal/pthread_waiter.cc || \
+		{ ${ECHO_MSG} "vendor/abseil-cpp: no absl/synchronization/internal/pthread_waiter.cc"; ${FALSE}; }
+	@if ! ${GREP} -q '/synchronization/internal/pthread_waiter\.cc"' ${RE2_WRKSRC}/binding.gyp; then \
+		${REINPLACE_CMD} -e '/"vendor\/abseil-cpp\/absl\/synchronization\/internal\/futex_waiter\.cc",$$/p' \
+			-e 's|/futex_waiter\.cc",$$|/pthread_waiter.cc",|' ${RE2_WRKSRC}/binding.gyp; \
+	fi
+	@[ "$$(${GREP} -c -e '/synchronization/internal/pthread_waiter\.cc"' -e '/synchronization/internal/futex_waiter\.cc"' ${RE2_WRKSRC}/binding.gyp)" = 2 ] || \
+		{ ${ECHO_MSG} "binding.gyp of node-re2: not one futex_waiter.cc and one pthread_waiter.cc among its sources"; ${FALSE}; }
 # the tarball is what this port was made for: one native module, that of re2
 	@[ "$$(cd ${WRKSRC} && ${FIND} . -name '*.node' -not -path './node/*')" = ./node_modules/re2/build/Release/re2.node ] || \
 		{ ${ECHO_MSG} "the tarball has other native modules than that of re2:"; \
@@ -251,13 +274,16 @@ post-install:
 		if ("x aaa".replace(new RE2("(a+)"), "<$$1>") !== "x <aaa>") { process.exit(1); }' \
 		${STAGEDIR}${WWWDIR}/node_modules/re2 || \
 		{ ${ECHO_MSG} "node_modules/re2 does not work in ${LOCALBASE}/bin/node"; ${FALSE}; }
+	@${SETENV} HARDENING_CHECK_WARN=yes ${SH} ${.CURDIR:H:H}/tools/hardening-check.sh \
+		${STAGEDIR}${WWWDIR}/node_modules/re2/build/Release
 	@[ "$$(${SETENV} ${KIBANA_ENV} ${STAGEDIR}${WWWDIR}/bin/kibana --version)" = "${PORTVERSION}" ] || \
 		{ ${ECHO_MSG} "bin/kibana --version does not say ${PORTVERSION}"; ${FALSE}; }
 	@if ${FIND} ${STAGEDIR}${WWWDIR} \( -name '*.orig' -o -name '*.rej' -o -path '*/node/bin/node' \) | \
 		${GREP} .; then ${ECHO_MSG} "these files must not be in the package"; ${FALSE}; fi
 	@[ "$$(cd ${STAGEDIR}${WWWDIR} && ${FIND} . -name '*.node')" = ./node_modules/re2/build/Release/re2.node ] || \
 		{ ${ECHO_MSG} "native modules other than ours of re2 in the package"; ${FALSE}; }
-	${ECHO} "@sample ${ETCDIR}/kibana.yml.sample" >> ${TMPPLIST}
+	${ECHO} "@sample(root,${WWWGRP},640) ${ETCDIR}/kibana.yml.sample" >> ${TMPPLIST}
+	${ECHO} "@dir(root,${WWWGRP},0750) ${ETCDIR}" >> ${TMPPLIST}
 	${FIND} -s ${STAGEDIR}${WWWDIR} -not -type d | ${SORT} | \
 		${SED} -e 's#^${STAGEDIR}${PREFIX}/##' >> ${TMPPLIST}
 	${ECHO} "@dir(www,www) ${WWWDIR}/data" >> ${TMPPLIST}

@@ -8,9 +8,9 @@
 # good, and 3.x needs 21 at least). The package name, version and directory
 # (/usr/local/openjdk21) of the official port. Taken from the official port of
 # the pinned tree as they are, so that a new version of it comes by the pin by
-# itself: its version (the variables of AZSUPPORT_OFFICIAL_VARS, read in its Makefile),
+# itself: its version (the variables of AZBSD_OFFICIAL_VARS, read in its Makefile),
 # its distinfo (the source of battleblow/jdk21u and the bootstrap JDK of
-# LOCAL/openjdk) and its patches but two (AZSUPPORT_PATCHES_OUT). The rest is its
+# LOCAL/openjdk) and its patches but two (AZBSD_PATCHES_OUT). The rest is its
 # Makefile with these changes:
 # - --enable-headless-only: libawt_headless and no libawt_xawt; no
 #   libsplashscreen, the only user of giflib and libpng
@@ -30,42 +30,44 @@
 #   (files/patch-make_autoconf_libraries.m4-alsa,
 #   files/patch-make_modules_java.desktop_Lib.gmk); javax.sound finds no native
 #   library (com.sun.media.sound.Platform: no devices, no message);
-# - libjpeg (mozjpeg), FreeType and Little CMS of azsupport, by their .pc files with the
-#   run path /usr/local/azsupport/lib, which lands after the $ORIGIN of the JDK in the
-#   three libraries that link them (libjavajpeg, libfontmanager, liblcms) and in
-#   no other file; zlib of the base system; HarfBuzz bundled (no port of ours has
-#   it);
-# - fontconfig: its headers (those of azsupport) to build, as libraries.m4 wants them
+# - libjpeg (mozjpeg), FreeType and Little CMS of azbsd (their library ports, in
+#   /usr/local/lib by the hints of ldconfig; until 14.12.2026 with the run path
+#   /usr/local/azbsd/lib), by their .pc files, linked by the three libraries libjavajpeg,
+#   libfontmanager and liblcms and by no other file; zlib of the base system; HarfBuzz
+#   bundled (no port of ours has it);
+# - fontconfig: its headers to build only, those of x11-fonts/fontconfig of this tree in
+#   /usr/local (fontconfig a port of its own, aZ 26.11.2026), as libraries.m4 wants them
 #   headless too; not linked: the two patches of the official port that link
 #   libfontmanager with it (the hinting of FreeType from the settings of
 #   fontconfig) are left out. OpenJDK loads libfontconfig.so.1 with dlopen(3) by
 #   its name when it needs the fonts of the system; the rtld of FreeBSD looks for
 #   it in LD_LIBRARY_PATH, the run path of bin/java (the lib of the JDK), the
-#   ldconfig hints and /lib and /usr/lib, not in /usr/local/azsupport/lib (no hints, and
-#   the run path of the library that calls dlopen does not count). So with our
-#   packages only Java has no fontconfig and no fonts of the system (text with
-#   the logical fonts fails: tools/java-test.sh says how; Elasticsearch and
-#   OpenSearch need none); with the official fontconfig and fonts installed it
-#   takes those;
+#   ldconfig hints and /lib and /usr/lib: that of /usr/local/lib by the hints, when
+#   another package installed it. No dependency to run on it (aZ, 26.11.2026: the JDK
+#   stays headless, without fonts of its own): with our packages only Java has no
+#   fontconfig and no fonts of the system (text with the logical fonts fails:
+#   tests/ports/java-test.sh of azsupport/azsupport says how; Elasticsearch and
+#   OpenSearch need none); with fontconfig and fonts installed it takes those;
 # - no fonts (xorg-fonts-truetype) and no javavmwrapper (no @javavm: no
 #   /usr/local/bin/java; Elasticsearch and OpenSearch take JAVA_HOME); CUPS: its
 #   headers to build, as the official port, nothing at run time (libawt loads
 #   libcups with dlopen to print);
 # - without DTrace (aZ: every build here; configure enables it when it finds
 #   dtrace(1));
-# - checked after configure (headless, no ALSA and X11, the libraries of azsupport with
-#   their run path, no DTrace) and after the install: no ELF links a library of
-#   X11, ALSA, giflib, libpng, HarfBuzz or fontconfig; libjpeg, libfreetype and
-#   liblcms2 are those of azsupport by the run path; no libjsound, libawt_xawt and
-#   libsplashscreen, libawt_headless there; the package needs azsupport only.
+# - checked after configure (headless, no ALSA and X11, the libraries of azbsd, no
+#   DTrace) and after the install: no ELF links a library of X11, ALSA, giflib,
+#   libpng, HarfBuzz or fontconfig; libjpeg, libfreetype and liblcms2 are those of
+#   azbsd in /usr/local/lib, with no run path of theirs; no libjsound, libawt_xawt and
+#   libsplashscreen, libawt_headless there; the package needs the libraries of
+#   azbsd only (not fontconfig).
 # The flags of make.conf are not those of the JDK (its configure ignores CFLAGS):
 # its own, and its JIT compiles for the CPU it runs on.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	openjdk
 DISTVERSIONPREFIX=	jdk-
 DISTVERSION=	${JDK_MAJOR_VERSION}.${JDK_MINOR_VERSION}.${JDK_PATCH_VERSION}+${JDK_BUILD_NUMBER}-${BSD_JDK_VERSION}
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	java devel
 PKGNAMESUFFIX?=	${JDK_MAJOR_VERSION}
 MASTER_SITES=	LOCAL/openjdk:boot
@@ -82,41 +84,41 @@ ONLY_FOR_ARCHS=	aarch64 amd64 i386 powerpc64 powerpc64le
 
 # the official port of the pinned tree: its version (these variables of its
 # Makefile), distinfo and patches
-AZSUPPORT_OFFICIAL_PORT=	${PORTSDIR:U/usr/ports}/java/openjdk21
-AZSUPPORT_OFFICIAL_VARS=	JDK_MAJOR_VERSION JDK_MINOR_VERSION JDK_PATCH_VERSION \
+AZBSD_OFFICIAL_PORT=	${PORTSDIR:U/usr/ports}/java/openjdk21
+AZBSD_OFFICIAL_VARS=	JDK_MAJOR_VERSION JDK_MINOR_VERSION JDK_PATCH_VERSION \
 			JDK_BUILD_NUMBER BSD_JDK_VERSION BOOTSTRAPJDKFILE
-.for v in ${AZSUPPORT_OFFICIAL_VARS}
-${v}!=		/usr/bin/sed -n -E 's/^${v}=[[:space:]]*//p' ${AZSUPPORT_OFFICIAL_PORT}/Makefile 2> /dev/null || :
+.for v in ${AZBSD_OFFICIAL_VARS}
+${v}!=		/usr/bin/sed -n -E 's/^${v}=[[:space:]]*//p' ${AZBSD_OFFICIAL_PORT}/Makefile 2> /dev/null || :
 .  if empty(${v})
-IGNORE=		has no ${v} of the official port (${AZSUPPORT_OFFICIAL_PORT}/Makefile)
+IGNORE=		has no ${v} of the official port (${AZBSD_OFFICIAL_PORT}/Makefile)
 .  endif
 .endfor
-DISTINFO_FILE=	${AZSUPPORT_OFFICIAL_PORT}/distinfo
+DISTINFO_FILE=	${AZBSD_OFFICIAL_PORT}/distinfo
 # its patches but the two of fontconfig, each with the SHA-256 of the one left out
 # (a change of either stops the build in pre-patch, to be looked at), before those
 # of files/
-AZSUPPORT_PATCHES_OUT=	patch-make_modules_java.desktop_lib_Awt2dLibraries.gmk:f8bc51df06ee2e9be5200cf38030c9d07b8cb0b753d0e3e807e8f3311ace8c35 \
+AZBSD_PATCHES_OUT=	patch-make_modules_java.desktop_lib_Awt2dLibraries.gmk:f8bc51df06ee2e9be5200cf38030c9d07b8cb0b753d0e3e807e8f3311ace8c35 \
 		patch-src_java.desktop_share_native_libfontmanager_freetypeScaler.c:1c1b147a01cba4d71669ca8cd0b8e748e24acc1e28e1e9fdb421069847af24ba
-_AZ_OFFICIAL_PATCHES!=	cd ${AZSUPPORT_OFFICIAL_PORT}/files 2> /dev/null && ls patch-* 2> /dev/null || :
-.for p in ${AZSUPPORT_PATCHES_OUT:C/:.*//}
+_AZ_OFFICIAL_PATCHES!=	cd ${AZBSD_OFFICIAL_PORT}/files 2> /dev/null && ls patch-* 2> /dev/null || :
+.for p in ${AZBSD_PATCHES_OUT:C/:.*//}
 _AZ_OFFICIAL_PATCHES:=	${_AZ_OFFICIAL_PATCHES:N${p}}
 .endfor
 .if empty(_AZ_OFFICIAL_PATCHES)
-IGNORE=		has no patches of the official port (${AZSUPPORT_OFFICIAL_PORT}/files)
+IGNORE=		has no patches of the official port (${AZBSD_OFFICIAL_PORT}/files)
 .endif
-EXTRA_PATCHES=	${_AZ_OFFICIAL_PATCHES:S|^|${AZSUPPORT_OFFICIAL_PORT}/files/|}
+EXTRA_PATCHES=	${_AZ_OFFICIAL_PATCHES:S|^|${AZBSD_OFFICIAL_PORT}/files/|}
 
-# the libraries of azsupport the JDK links, to build and to run (by a file: no ldconfig
-# hints for /usr/local/azsupport/lib), and fontconfig of azsupport for its headers
-AZSUPPORT_JDK_LIBS=	libfreetype.so libjpeg.so liblcms2.so
+# the libraries of azbsd the JDK links (their library ports: their interfaces in its hash,
+# tools/build.sh), and fontconfig for its headers, to build only
 BUILD_DEPENDS=	zip:archivers/zip \
 		autoconf>0:devel/autoconf \
 		${LOCALBASE}/include/cups/cups.h:print/cups \
 		bash:shells/bash \
 		gsed:textproc/gsed \
-		${AZSUPPORT_JDK_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsupport@} \
-		${AZSUPPORT_PREFIX}/lib/libfontconfig.so:azsupport/azsupport
-RUN_DEPENDS=	${AZSUPPORT_JDK_LIBS:@l@${AZSUPPORT_PREFIX}/lib/${l}:azsupport/azsupport@}
+		${LOCALBASE}/lib/libfontconfig.so:x11-fonts/fontconfig
+LIB_DEPENDS=	libfreetype.so:print/freetype2 \
+		libjpeg.so:graphics/mozjpeg \
+		liblcms2.so:graphics/lcms2
 
 USES=		compiler:features cpe gmake iconv pkgconfig
 
@@ -155,13 +157,10 @@ NOPRECIOUSMAKEVARS=	yes
 
 JDK_BUG_URL=	https://bugs.freebsd.org/bugzilla/enter_bug.cgi?product=Ports%20%26%20Packages&component=Individual%20Port(s)&short_desc=java/${PORTNAME}${JDK_MAJOR_VERSION}%3A%20
 
-# pkg-config: the .pc files of azsupport of the three libraries with the run path of azsupport
-# (pre-configure), then those of azsupport and of the base system
 GNU_CONFIGURE=	yes
 CONFIGURE_ENV=	CC=${CC} \
 		CXX=${CXX} \
 		CPP=${CPP} \
-		PKG_CONFIG_LIBDIR=${WRKDIR}/azsupport-pc:${AZSUPPORT_PREFIX}/lib/pkgconfig:/usr/libdata/pkgconfig \
 		ac_cv_path_SED=${LOCALBASE}/bin/gsed
 CONFIGURE_ARGS=	--with-boot-jdk=${BOOTSTRAPJDKDIR} \
 		--disable-ccache \
@@ -169,7 +168,7 @@ CONFIGURE_ARGS=	--with-boot-jdk=${BOOTSTRAPJDKDIR} \
 		--disable-javac-server \
 		--enable-headless-only \
 		--with-cups=${LOCALBASE} \
-		--with-fontconfig=${AZSUPPORT_PREFIX} \
+		--with-fontconfig=${LOCALBASE} \
 		--with-freetype=system \
 		--with-libjpeg=system \
 		--with-giflib=bundled \
@@ -185,8 +184,6 @@ CONFIGURE_ARGS=	--with-boot-jdk=${BOOTSTRAPJDKDIR} \
 		--with-vendor-url="https://github.com/${GH_ACCOUNT}/${GH_PROJECT}/" \
 		--with-vendor-bug-url="${JDK_BUG_URL}" \
 		--with-vendor-vm-bug-url="${JDK_BUG_URL}"
-# the .pc files of azsupport whose Libs get the run path of azsupport
-AZSUPPORT_JDK_PC=	freetype2 lcms2 libjpeg
 
 .if defined(BUILD_JRE)
 ALL_TARGET=		legacy-images
@@ -215,6 +212,14 @@ EXTRA_CFLAGS+=		-Wno-bitwise-instead-of-logical
 EXTRA_CFLAGS+=		-Wno-error=deprecated-non-prototype
 CONFIGURE_ARGS+=	--with-extra-cflags="${EXTRA_CFLAGS}"
 CONFIGURE_ARGS+=	--with-extra-cxxflags="${EXTRA_CFLAGS}"
+# RELRO and BIND_NOW of the framework (WITH_RELRO, WITH_BIND_NOW of tools/make.conf.in;
+# configure ignores LDFLAGS): the toolchain gcc of OpenJDK links with -Wl,-z,relro -Wl,-z,now
+# (BASIC_LDFLAGS of make/autoconf/flags-ldflags.m4), clang with neither, so every file of the
+# JDK had RELRO (the default of ld.lld) and no BIND_NOW (tests/ports/hardening of
+# azsupport/azsupport, 12.12.2026: 63 files); EXTRA_LDFLAGS goes into LDFLAGS_JDKLIB,
+# LDFLAGS_JDKEXE and JVM_LDFLAGS, which post-configure checks
+CONFIGURE_ARGS+=	--with-extra-ldflags="${LDFLAGS:M-Wl,-z*}"
+AZBSD_JDK_LDFLAGS=	LDFLAGS_JDKLIB LDFLAGS_JDKEXE JVM_LDFLAGS
 .endif
 
 .if ${ARCH} == aarch64
@@ -230,11 +235,11 @@ ICONV_LDFLAGS=	-L${LOCALBASE}/lib
 ICONV_LIBS=	${ICONV_LIB}
 .endif
 
-# the patches of the official port left out are those of AZSUPPORT_PATCHES_OUT
+# the patches of the official port left out are those of AZBSD_PATCHES_OUT
 pre-patch:
-.for p in ${AZSUPPORT_PATCHES_OUT}
-	@[ "$$(${SHA256} -q ${AZSUPPORT_OFFICIAL_PORT}/files/${p:C/:.*//} 2> /dev/null)" = "${p:C/^[^:]*://}" ] || \
-		{ ${ECHO_MSG} "${AZSUPPORT_OFFICIAL_PORT}/files/${p:C/:.*//}: changed or gone (not the patch this port leaves out, SHA-256 ${p:C/^[^:]*://}): look at it and at AZSUPPORT_PATCHES_OUT"; ${FALSE}; }
+.for p in ${AZBSD_PATCHES_OUT}
+	@[ "$$(${SHA256} -q ${AZBSD_OFFICIAL_PORT}/files/${p:C/:.*//} 2> /dev/null)" = "${p:C/^[^:]*://}" ] || \
+		{ ${ECHO_MSG} "${AZBSD_OFFICIAL_PORT}/files/${p:C/:.*//}: changed or gone (not the patch this port leaves out, SHA-256 ${p:C/^[^:]*://}): look at it and at AZBSD_PATCHES_OUT"; ${FALSE}; }
 .endfor
 
 pre-configure:
@@ -251,34 +256,34 @@ pre-configure:
 		-e 's|%%ICONV_LDFLAGS%%|${ICONV_LDFLAGS}|' \
 		-e 's|%%ICONV_LIBS%%|${ICONV_LIBS}|' \
 		${WRKSRC}/make/autoconf/libraries.m4
-	@${MKDIR} ${WRKDIR}/azsupport-pc
-.for p in ${AZSUPPORT_JDK_PC}
-	@${SED} -e 's|^Libs:|Libs: -Wl,-rpath,${AZSUPPORT_PREFIX}/lib|' ${AZSUPPORT_PREFIX}/lib/pkgconfig/${p}.pc > ${WRKDIR}/azsupport-pc/${p}.pc
-	@${GREP} -q '^Libs: -Wl,-rpath,${AZSUPPORT_PREFIX}/lib .*-L' ${WRKDIR}/azsupport-pc/${p}.pc || \
-		{ ${ECHO_MSG} "${AZSUPPORT_PREFIX}/lib/pkgconfig/${p}.pc: no Libs with -L"; ${FALSE}; }
-.endfor
 
 # what configure found: headless, no ALSA and X11 (neither its headers), zlib of
-# the base system, the libraries of azsupport by pkg-config with their run path, the
+# the base system, the libraries of azbsd (no run path: the hints of ldconfig), the
 # bundled ones, no DTrace
-AZSUPPORT_JDK_SPEC=	ENABLE_HEADLESS_ONLY=true ALSA_LIBS= X_CFLAGS= X_LIBS= USE_EXTERNAL_LIBZ=true \
+AZBSD_JDK_SPEC=	ENABLE_HEADLESS_ONLY=true ALSA_LIBS= X_CFLAGS= X_LIBS= USE_EXTERNAL_LIBZ=true \
 		USE_EXTERNAL_LIBJPEG=true USE_EXTERNAL_LCMS=true FREETYPE_TO_USE=system \
 		USE_EXTERNAL_HARFBUZZ=false USE_EXTERNAL_LIBGIF=false USE_EXTERNAL_LIBPNG=false
 post-configure:
-	@s=${JDK_BUILDDIR}/spec.gmk; for e in ${AZSUPPORT_JDK_SPEC}; do \
+	@s=${JDK_BUILDDIR}/spec.gmk; for e in ${AZBSD_JDK_SPEC}; do \
 		n="$${e%%=*}"; w="$${e#*=}"; \
 		g="$$(${SED} -n -E "s/^$$n[[:space:]]*:=[[:space:]]*//p" $$s | ${SED} -E 's/[[:space:]]+$$//')"; \
 		[ "$$g" = "$$w" ] || { ${ECHO_MSG} "spec.gmk: $$n is '$$g', not '$$w'"; exit 1; }; \
 	done; \
-	for n in FREETYPE_LIBS JPEG_LIBS LCMS_LIBS; do \
-		g=" $$(${SED} -n -E "s/^$$n[[:space:]]*:=//p" $$s) "; \
-		case "$$g" in *" -Wl,-rpath,${AZSUPPORT_PREFIX}/lib "*) ;; *) g="" ;; esac; \
-		case "$$g" in *" -L${AZSUPPORT_PREFIX}/lib "*) ;; *) g="" ;; esac; \
-		[ -n "$$g" ] || { ${ECHO_MSG} "spec.gmk: $$n is not the library of azsupport with its run path: $$(${GREP} "^$$n" $$s)"; exit 1; }; \
+	for e in FREETYPE_LIBS:-lfreetype JPEG_LIBS:-ljpeg LCMS_LIBS:-llcms2; do \
+		n="$${e%%:*}"; g=" $$(${SED} -n -E "s/^$$n[[:space:]]*:=//p" $$s) "; \
+		case "$$g" in *" $${e#*:} "*) ;; *) g="" ;; esac; \
+		case "$$g" in *rpath*|*/azbsd*) g="" ;; esac; \
+		[ -n "$$g" ] || { ${ECHO_MSG} "spec.gmk: $$n is not the library of azbsd ($${e#*:}, no run path): $$(${GREP} "^$$n" $$s)"; exit 1; }; \
 	done; \
 	if ${GREP} -E '^JVM_FEATURES_server[[:space:]]*:=' $$s | ${GREP} -q -w dtrace; then \
 		${ECHO_MSG} "spec.gmk: DTrace among the features of the JVM: $$(${GREP} '^JVM_FEATURES_server' $$s)"; exit 1; \
-	fi
+	fi; \
+	for n in ${AZBSD_JDK_LDFLAGS}; do \
+		for z in ${LDFLAGS:M-Wl,-z*}; do \
+			${GREP} -E "^$$n[[:space:]]*:=" $$s | ${GREP} -q -- "$$z" || \
+				{ ${ECHO_MSG} "spec.gmk: $$n without $$z: $$(${GREP} -E "^$$n[[:space:]]*:=" $$s)"; exit 1; }; \
+		done; \
+	done
 
 post-build:
 .if defined(OPENJDK_SYMLINK_CACERTS)
@@ -301,27 +306,26 @@ do-install:
 		${SED} -e 's|^${STAGEDIR}${PREFIX}/||' >> ${TMPPLIST}
 
 # the libraries a desktop needs (NEEDED of an ELF), and the JDK libraries that
-# link those of azsupport: library:the library of azsupport
-AZSUPPORT_JDK_NOT_NEEDED=	lib(X[A-Za-z0-9_-]*|xcb[A-Za-z0-9_-]*|asound|gif|png[0-9]*|harfbuzz[A-Za-z0-9_-]*|fontconfig)\.so
-AZSUPPORT_JDK_AZ_LINKS=	libfontmanager.so:libfreetype libjavajpeg.so:libjpeg liblcms.so:liblcms2
+# link those of azbsd: library:the library of azbsd (in ${LOCALBASE}/lib)
+AZBSD_JDK_NOT_NEEDED=	lib(X[A-Za-z0-9_-]*|xcb[A-Za-z0-9_-]*|asound|gif|png[0-9]*|harfbuzz[A-Za-z0-9_-]*|fontconfig)\.so
+AZBSD_JDK_AZ_LINKS=	libfontmanager.so:libfreetype libjavajpeg.so:libjpeg liblcms.so:liblcms2
 post-install:
-	@[ -z "${LIB_DEPENDS}${RUN_DEPENDS:N*\:azsupport/azsupport}" ] || \
-		{ ${ECHO_MSG} "the package needs more than azsupport: ${LIB_DEPENDS} ${RUN_DEPENDS:N*\:azsupport/azsupport}"; ${FALSE}; }
+	@[ -z "${RUN_DEPENDS}${LIB_DEPENDS:Nlibfreetype.so\:print/freetype2:Nlibjpeg.so\:graphics/mozjpeg:Nliblcms2.so\:graphics/lcms2}" ] || \
+		{ ${ECHO_MSG} "the package needs more than the libraries of azbsd: ${LIB_DEPENDS} ${RUN_DEPENDS}"; ${FALSE}; }
 	@cd ${STAGEDIR}${INSTALLDIR} && n=0 && for f in $$(${FIND} . -type f | ${SORT}); do \
 		${FILE} -b "$$f" | ${GREP} -q '^ELF ' || continue; \
 		n=$$((n + 1)); \
-		b="$$(${READELF} -d "$$f" | ${SED} -n 's/.*Shared library: \[\(.*\)\].*/\1/p' | ${GREP} -E -x '${AZSUPPORT_JDK_NOT_NEEDED}[.0-9]*' | ${TR} '\n' ' ')"; \
+		b="$$(${READELF} -d "$$f" | ${SED} -n 's/.*Shared library: \[\(.*\)\].*/\1/p' | ${GREP} -E -x '${AZBSD_JDK_NOT_NEEDED}[.0-9]*' | ${TR} '\n' ' ')"; \
 		[ -z "$$b" ] || { ${ECHO_MSG} "$${f#./} links $$b"; exit 1; }; \
 	done && [ "$$n" -gt 50 ] || { ${ECHO_MSG} "the ELF files of the JDK: $$n, not more than 50"; exit 1; }
-	@cd ${STAGEDIR}${INSTALLDIR}/lib && for e in ${AZSUPPORT_JDK_AZ_LINKS}; do \
+	@cd ${STAGEDIR}${INSTALLDIR}/lib && for e in ${AZBSD_JDK_AZ_LINKS}; do \
 		f="$${e%%:*}"; l="$${e#*:}"; \
 		so="$$(${READELF} -d $$f | ${SED} -n "s/.*Shared library: \[\($$l\.so\.[0-9.]*\)\].*/\1/p")"; \
 		rp="$$(${READELF} -d $$f | ${SED} -n 's/.*Library r[a-z]*path: \[\(.*\)\].*/\1/p')"; \
 		[ -n "$$so" ] || { ${ECHO_MSG} "lib/$$f does not link $$l"; exit 1; }; \
-		[ -f ${AZSUPPORT_PREFIX}/lib/$$so ] && [ ! -e "$$so" ] || \
-			{ ${ECHO_MSG} "lib/$$f: $$so is not ${AZSUPPORT_PREFIX}/lib/$$so alone"; exit 1; }; \
-		case "$$rp" in '$$ORIGIN:'*'${AZSUPPORT_PREFIX}/lib'*) ;; \
-		*) ${ECHO_MSG} "lib/$$f: the run path is '$$rp', not \$$ORIGIN, then ${AZSUPPORT_PREFIX}/lib"; exit 1 ;; esac; \
+		[ -f ${LOCALBASE}/lib/$$so ] && [ ! -e "$$so" ] || \
+			{ ${ECHO_MSG} "lib/$$f: $$so is not ${LOCALBASE}/lib/$$so alone"; exit 1; }; \
+		case "$$rp" in *azbsd*|*${LOCALBASE}/lib*) ${ECHO_MSG} "lib/$$f: the run path is '$$rp' (\$$ORIGIN only: the libraries of azbsd by the hints of ldconfig)"; exit 1 ;; esac; \
 	done
 	@cd ${STAGEDIR}${INSTALLDIR}/lib && for f in libjsound.so libawt_xawt.so libsplashscreen.so; do \
 		[ ! -e $$f ] || { ${ECHO_MSG} "lib/$$f is there: not a JDK without sound and X11"; exit 1; }; \

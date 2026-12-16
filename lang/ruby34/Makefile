@@ -10,15 +10,17 @@
 #   EXAMPLES off, YJIT on (aZ, 20.11.2026: «включай. У нас же правило - скорость.»: the
 #   JIT of Ruby, which Rails 7.2 and later turn on themselves: faster, more memory;
 #   Rust only to build it, the rustc of the official lang/rust);
-# - libffi (fiddle), GMP and libyaml (psych) of azsupport, with the run path /usr/local/azsupport/lib
-#   (Mk/azsupport-libs.mk: each with its own headers and .pc files), instead of devel/libffi,
-#   math/gmp and textproc/libyaml: the package takes no package but azsupport; OpenSSL, zlib
-#   and libexecinfo of the base system;
+# - libffi (fiddle), GMP and libyaml (psych) of azbsd: devel/libffi, math/gmp and
+#   textproc/libyaml, the library ports of this tree under the official names of their
+#   packages, by the hints of ldconfig (until 14.12.2026 the packages azbsd-<name> with the
+#   run path /usr/local/azbsd/lib, by Mk/azbsd-libs.mk): the package takes no package but
+#   those of this tree; OpenSSL of security/openssl of this tree, zlib and libexecinfo of
+#   the base system;
 # - no libunwind (devel/libunwind, which the official port takes on amd64 for the C
 #   level backtrace of a crash report; the backtrace of the base libexecinfo stays):
 #   the configure test of libunwind.h answered no, so no build machine decides it.
 # The flags of the build go into rbconfig.rb as there: a native extension of a gem built
-# with this Ruby (mkmf) links with the -L and the run path of azsupport too.
+# with this Ruby (mkmf) links with the -L of /usr/local too.
 # The C compiled by GCC 16 of the ports (USES=azgcc, Mk/Uses/azgcc.mk; a build dependency
 # only), aZ 27.11.2026 08:43 («окей, следуем инфе с тестов»): prog-bench (bignum, calls,
 # hash, json, objects, regex, sort, string, each with and without YJIT) against the base
@@ -30,16 +32,16 @@
 # and would link libruby34.so and the extensions as programs (Scrt1.o: undefined reference
 # to main; clang leaves -pie out with -shared), as lang/python312 had it with GCC 16;
 # ruby34 is a small program over libruby34.so (--enable-shared), which is position
-# independent anyway. rbconfig.rb names cc, c++ and cpp (Mk/azsupport-cc-names.sh), so
+# independent anyway. rbconfig.rb names cc, c++ and cpp (Mk/azbsd-cc-names.sh), so
 # that mkmf builds an extension with the cc of a server. files/patch-ext_socket-union_sockaddr:
 # getsockname(), getpeername(), recvfrom() and recvmsg() of ext/socket given the whole
 # union_sockaddr, which _FORTIFY_SOURCE=2 of the base system checks, with GCC, by the 16 bytes
 # of its member struct sockaddr: each of these calls would end in __chk_fail() (27.11.2026).
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	ruby
 PORTVERSION=	${RUBY_DISTVERSION}
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 PORTEPOCH=	${RUBY_PORTEPOCH}
 CATEGORIES=	lang ruby
 MASTER_SITES=	RUBY/${MASTER_SITE_SUBDIR_RUBY}
@@ -56,8 +58,13 @@ LICENSE_COMB=	dual
 LICENSE_FILE_BSD2CLAUSE=${WRKSRC}/BSDL
 LICENSE_FILE_RUBY=	${WRKSRC}/COPYING
 
-# libffi, GMP and libyaml of azsupport (Mk/azsupport-libs.mk below), not the ports
-AZSUPPORT_LIBS=	libffi:libffi.so gmp:libgmp.so libyaml:libyaml.so
+# libffi, GMP and libyaml of azbsd (their library ports: their interfaces in its hash,
+# tools/build.sh), with their headers in /usr/local/include
+LIB_DEPENDS=	libffi.so:devel/libffi \
+		libgmp.so:math/gmp \
+		libyaml.so:textproc/libyaml
+CPPFLAGS+=	-I${LOCALBASE}/include
+LDFLAGS+=	-L${LOCALBASE}/lib
 
 USES=		autoreconf cpe ruby:none ssl tar:xz
 # GCC of the ports for the C, at build time only (Mk/Uses/azgcc.mk)
@@ -67,7 +74,10 @@ PIE_UNSAFE=	GCC links libruby and the extensions as programs with -shared -pie
 CPE_VENDOR=	ruby-lang
 CPE_UPDATE=	p0
 
+# --with-openssl-dir: the OpenSSL of security/openssl of this tree for ext/openssl (USES=ssl,
+# DEFAULT_VERSIONS ssl=openssl: aZ, 12.12.2026 18:32; no USES=localbase here)
 CONFIGURE_ARGS=	${RUBY_CONFIGURE_ARGS} \
+		--with-openssl-dir=${OPENSSLBASE} \
 		--disable-rpath \
 		--enable-install-static-library \
 		--enable-pthread \
@@ -118,8 +128,6 @@ GMP_CONFIGURE_WITH=	gmp
 RDOC_CONFIGURE_ENABLE=	install-rdoc
 YJIT_BUILD_DEPENDS=	${RUST_DEFAULT}>=1.58.0:lang/${RUST_DEFAULT}
 YJIT_CONFIGURE_ENABLE=	yjit
-
-.include "${.CURDIR:H:H}/Mk/azsupport-libs.mk"
 
 .include <bsd.port.pre.mk>
 

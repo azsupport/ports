@@ -7,15 +7,15 @@
 # PostScript of cairo-rs (graphics/cairo has no such surfaces), no AVIF (dav1d), no
 # gdk-pixbuf and its loader, rsvg-convert, Vala, documents, introspection, tests; on
 # Cairo and Pango (graphics/cairo, x11-toolkits/pango), HarfBuzz (print/harfbuzz),
-# FreeType, fontconfig and libxml2 (of azsupport), GLib (devel/glib20). The crates: those of
+# FreeType, fontconfig and libxml2 (of azbsd), GLib (devel/glib20). The crates: those of
 # the official port without the four only gif and webp need (color_quant, gif,
 # image-webp, weezl; cargo update of cargo-configure takes them out of Cargo.lock).
 # LTO (aZ, 18.11.2026 12:29): the release profile of the crates with LTO.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	librsvg
 DISTVERSION=	2.63.4
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	graphics gnome
 MASTER_SITES=	GNOME
 PKGNAMESUFFIX=	2-rust
@@ -60,14 +60,12 @@ MESON_ARGS=	-Davif=disabled \
 		-Dtests=false \
 		-Dvala=disabled
 
-# gettext: the libintl.h of azsupport for glib/gi18n.h; png: the .pc cairo-png requires
-# (Mk/azsupport-libs.mk)
-AZSUPPORT_LIBS=	fontconfig:libfontconfig.so \
-		freetype2:libfreetype.so \
-		gettext:libintl.so \
-		libxml2:libxml2.so \
-		png:libpng16.so
-.include "${.CURDIR:H:H}/Mk/azsupport-libs.mk"
+# the libraries of azbsd it links (their interfaces in its hash, tools/build.sh); png: the
+# .pc cairo-png requires
+LIB_DEPENDS+=	libfontconfig.so:x11-fonts/fontconfig \
+		libfreetype.so:print/freetype2 \
+		libpng16.so:graphics/png \
+		libxml2.so:textproc/libxml2
 
 # no GIF and WebP in an SVG, no PDF and PostScript of Cairo (sharp-libvips)
 post-patch:
@@ -91,12 +89,12 @@ post-install:
 
 .include <bsd.port.mk>
 
-# No devel/gettext-runtime (aZ, 26.11.2026 13:09: «Делаем его самодостаточным — лишние
-# зависимости убираем, нужные собираем у нас.»): USE_GNOME=glib20 adds
+# No devel/gettext-runtime among its dependencies (aZ, 26.11.2026 13:09: «Делаем его
+# самодостаточным — лишние зависимости убираем, нужные собираем у нас.»; a library port
+# of this tree since 14.12.2026, which devel/glib20 needs to run): USE_GNOME=glib20 adds
 # libintl.so:devel/gettext-runtime to LIB_DEPENDS with GLib (glib20_LIB_DEPENDS of
 # Mk/Uses/gnome.mk, which bsd.port.mk reads with the USES of the port), and librsvg
-# links no libintl (the -lintl of glib-2.0.pc: libintl.so of azsupport by the -L of
-# Mk/azsupport-libs.mk, dropped by --as-needed; its libintl.h is that of azsupport,
-# above). The targets of bsd.port.mk read LIB_DEPENDS when they run, so it goes out
-# here, after them.
+# links no libintl (the -lintl of glib-2.0.pc: the libintl.so GLib brings, dropped by
+# --as-needed; its libintl.h is that of the package GLib brings). The targets of
+# bsd.port.mk read LIB_DEPENDS when they run, so it goes out here, after them.
 LIB_DEPENDS:=	${LIB_DEPENDS:Nlibintl.so\:devel/gettext-runtime}

@@ -31,7 +31,7 @@
 # that of the repository. The log: results/install-php-<version>.log.
 # Exit status: 0 every package installed from the repository; 1 not; 2 a wrong call;
 # 3 the repository has no php74 (no core of that version).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 top="$(cd "$(dirname "$0")/.." && pwd)"
@@ -56,7 +56,7 @@ case "$t" in [5-8].[0-9]) ;; *) die "not a version of PHP: $t (7.4)" ;; esac
 short="$(echo "$t" | tr -d .)"
 [ "$(uname -s)" = FreeBSD ] || die "FreeBSD only"
 [ "$(id -u)" = 0 ] || die "as root (pkg install, pkg delete)"
-repo="${repo:-${AZSUPPORT_WORK:-$top/work}/repo}"
+repo="${repo:-${AZBSD_WORK:-$top/work}/repo}"
 repo="$(cd "$repo" 2>/dev/null && pwd)"
 [ -n "$repo" ] && [ -f "$repo/meta.conf" ] || die "no repository of pkg (meta.conf) in ${repo:-the directory given}: tools/build.sh first"
 mkdir -p "$top/results" || die "cannot make $top/results"

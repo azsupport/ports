@@ -1,0 +1,38 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+The pid file of mrtg --daemon, by which its rc script (files/mrtg_daemon.in) finds it:
+- Forks (2 or more, with two targets or more): the children that poll the targets ran the
+  END block of bin/mrtg on their exit, which removes the lock files and the pid file of
+  the daemon (Cleanfile, Cleanfile2, Cleanfile3): the pid file was gone after the first
+  poll, and status, stop and restart did not see the daemon (oetiker/mrtg issue 113, open,
+  no fix at master 30e1921). A child forgets these files.
+- after an error the daemon runs itself again (exec @STARTARGS of its $SIG{__DIE__}: the
+  same pid), and demonize_me took the pid in the pid file, its own, for another copy of
+  mrtg ("I Quit! Another copy of mrtg seems to be running"): the daemon gone, its pid file
+  left. Its own pid is not another copy.
+Ours (azsupport/ports, 15.12.2026), not upstream's.
+
+--- bin/mrtg.orig
++++ bin/mrtg
+@@ -2632,6 +2632,9 @@
+ 		debug ('fork',"Parent $$ after fork of child $i");
+ 	    } else {  # child
+ 		debug ('fork',"Child $i ($$) after fork");
++		# the lock files and the pid file are the daemon's: not removed by
++		# the exit of this child (END) or a signal to it
++		undef $main::Cleanfile; undef $main::Cleanfile2; undef $main::Cleanfile3;
+ 		my $res = "";
+                 my %deadhost;
+                 my %populated;
+--- lib/mrtg2/MRTG_lib.pm.orig
++++ lib/mrtg2/MRTG_lib.pm
+@@ -1291,7 +1291,9 @@
+                if (not eof READPID) {
+                    chomp(my $input = <READPID>);    # read process id in pidfile
+                    my ($pid) = $input =~ /^(\d+)$/; # to improve taint-safe code
+-                   if ($pid && kill 0 => $pid) {# oops - the pid actually exists
++                   # not our own pid: after an error the daemon runs itself again
++                   # (exec in its $SIG{__DIE__}, bin/mrtg), and the pid stays the same
++                   if ($pid && $pid != $$ && kill 0 => $pid) {# oops - the pid actually exists
+                         die "ERROR: I Quit! Another copy of mrtg seems to be running. Check $pidfile\n";
+                    }
+                }

@@ -23,7 +23,7 @@
 # left running). A
 # failure here never touches the build: what it could not do goes into the progress
 # report itself, or into its log on the runner.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 part="${1:?usage: sh tools/runs-progress.sh <part> [<minutes>]}"
@@ -83,7 +83,7 @@ while [ "$(date +%s)" -lt "$end" ]; do
             echo "- memory of the runner: $(free -m 2>/dev/null | awk '/^Mem:/ { printf "%sM used, %sM available of %sM", $3, $7, $2 } /^Swap:/ { printf "; swap %sM used of %sM", $3, $2 }')$(ps -C qemu-system-x86_64 -o rss= 2>/dev/null | awk '{ s += $1 } END { if (s) printf "; QEMU %dM", s / 1024 }')"
         fi
         # the memory of the VM, or of this machine (RUNS_LOCAL; top: the lines Mem and
-        # Swap), and the tests of azsupport (results/tests, tools/test-programs.sh): the
+        # Swap), and the tests of azbsd (results/tests, tools/test-programs.sh): the
         # files written last, their names and times only, so that a test that stops the
         # VM is named (run 44926907394: the VM stopped answering ssh in the tests, which
         # say nothing until their end)
@@ -95,7 +95,7 @@ while [ "$(date +%s)" -lt "$end" ]; do
             [ -z "$tl" ] || echo "- the tests, the files of results/tests written last (UTC): $tl"
         fi
         # tools/runs-save.sh: the packages built, saved while the VM builds
-        st="${AZSUPPORT_RUNS_STATE:-/tmp/azsupport-runs}"
+        st="${AZBSD_RUNS_STATE:-/tmp/azbsd-runs}"
         if [ -d "$st/runs-save/saved" ]; then
             echo "- saved as they were built (tools/runs-save.sh, the draft release $(cat "$st/runs-save.tag" 2>/dev/null)): $(ls "$st/runs-save/saved" | wc -l | tr -d ' ') packages"
         fi
@@ -119,7 +119,7 @@ while [ "$(date +%s)" -lt "$end" ]; do
                 st="$(grep -E '^\[build [0-9:]+\] stage [0-9]+ of [0-9]+:' "$w/log" | tail -n 1 | sed 's/^\[build [0-9:]*\] //')"
                 [ -z "$st" ] || echo "- now: $st (results/stages.txt)"
                 # building now: started ("<origin>: make package (logs/...)", whatever
-                # AZSUPPORT_JOBS: its chroot, its dependencies there, its build) and with no
+                # AZBSD_JOBS: its chroot, its dependencies there, its build) and with no
                 # result line yet
                 grep -E '^\[build [0-9:]+\] [^ ]+: make package \(logs/' "$w/log" | awk '{ sub(":$", "", $3); print $3, substr($2, 1, 5) }' > "$w/run" || :
                 now=""; nowo=""
@@ -136,7 +136,7 @@ while [ "$(date +%s)" -lt "$end" ]; do
                 echo
                 tail -n 15 "$w/log" | cut -c 1-300 | sed 's/^/    /'
                 # the log of each port building now, its length and last line (the
-                # key of tools/build.sh: / and @ as _): a long build (azsupport, node24) adds
+                # key of tools/build.sh: / and @ as _): a long build (azbsd, node24) adds
                 # no line to progress.log for an hour, this shows how it goes, and
                 # the report changes with it, so it is committed every time
                 if [ -n "$nowo" ]; then

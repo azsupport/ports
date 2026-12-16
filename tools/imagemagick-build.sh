@@ -4,64 +4,61 @@
 # and ImageMagick7 of the ports graphics/ImageMagick6 and graphics/ImageMagick7, in
 # the place of the official ones, and ImageMagick67 of graphics/ImageMagick67 with
 # both, which conflict with each other): programs in /usr/local/bin, those of
-# ImageMagick 6 with the suffix AZSUPPORT_IM6_SUFFIX (none in ImageMagick6, 6 in
+# ImageMagick 6 with the suffix AZBSD_IM6_SUFFIX (none in ImageMagick6, 6 in
 # ImageMagick67, next to ImageMagick 7: convert6, identify6...),
 # with only the formats listed there (see the head of that file for which and why),
-# linking their own shared libraries and those of the package azsupport, /usr/local/azsupport/lib
-# (installed: the port azsupport/azsupport first), with that run path: our ports link each
-# other's shared libraries (aZ, 10.11.2026).
+# linking their own shared libraries and those of azbsd and fontconfig in /usr/local/lib
+# (installed first: the packages of their library ports, x11-fonts/fontconfig among them),
+# by the hints of ldconfig: our ports link each other's shared libraries (aZ, 10.11.2026).
 #
 # Moved from tools/build-imagemagick.sh of https://github.com/azsupport/php-src
 # (08.11.2026); here each ImageMagick is built by its own port.
 #
 # Usage (FreeBSD; the ports graphics/ImageMagick6 and graphics/ImageMagick7 run
 # it in their post-fetch and do-build, each with its name, graphics/ImageMagick67
-# with each name, AZSUPPORT_IM6_SUFFIX=6 and a stage of each, AZSUPPORT_STAGEDIR):
+# with each name, AZBSD_IM6_SUFFIX=6 and a stage of each, AZBSD_STAGEDIR):
 #   sh tools/imagemagick-build.sh --tools             install the build tools (pkg)
 #   sh tools/imagemagick-build.sh --fetch [<name>]    fetch the distfiles of the
-#                                                     official port into AZSUPPORT_DISTDIR
+#                                                     official port into AZBSD_DISTDIR
 #   sh tools/imagemagick-build.sh [<name>]            build one ImageMagick
 #                                                     (imagemagick6, imagemagick7),
 #                                                     without a name both
 #
-# The conf and the policy: AZSUPPORT_IM_CONF (default graphics/ImageMagick7/files/
+# The conf and the policy: AZBSD_IM_CONF (default graphics/ImageMagick7/files/
 # imagemagick.conf, the policy.xml next to it, one copy for both); the patches of
 # an ImageMagick: graphics/ImageMagick<6|7>/files/<name>-*.patch; the ports commit:
-# AZSUPPORT_DEPS_CONF (deps.conf of azsupport/azsupport). AZSUPPORT_STAGEDIR: the stage of the one built
-# (default AZSUPPORT_WORK/stage/ImageMagick<6|7>).
+# AZBSD_DEPS_CONF (deps.conf of azbsd/azbsd). AZBSD_STAGEDIR: the stage of the one built
+# (default AZBSD_WORK/stage/ImageMagick<6|7>).
 #
-# As tools/azsupport-build.sh: for every im line the ports framework fetches the
-# distfiles of the port at the ports commit of azsupport/azsupport/files/deps.conf, checks them
+# As azbsd-build.sh: for every im line the ports framework fetches the
+# distfiles of the port at the ports commit of azbsd/azbsd/files/deps.conf, checks them
 # against its distinfo, extracts them and applies the port's patches (make
 # patch); this script then builds the source tree with its own options. A take
 # line gives a new upstream release instead (with the port's patches, or those of
 # graphics/ImageMagick<6|7>/files/deps/<name>-<version>/). Each ImageMagick is
 # built with --enable-shared --disable-static, coders built in, against the shared
-# libraries of AZSUPPORT_PREFIX (default /usr/local/azsupport; run path AZSUPPORT_PREFIX/lib) and the
-# base system, nothing of the static tree, with the prefix /usr/local and the
-# libdir AZSUPPORT_PREFIX/lib, and installed into a stage directory first; what it keeps
-# then goes to the stage of its package, AZSUPPORT_STAGE/ImageMagick<6|7> (default
-# AZSUPPORT_WORK/stage/...): its programs (PIE) in /usr/local/bin (ImageMagick 7: magick
-# and the usual names linked to it; ImageMagick 6: the usual names with
-# AZSUPPORT_IM6_SUFFIX at the end, convert6, identify6... in ImageMagick67), etc/ImageMagick-<6|7>/ (its configuration, with the
-# policy graphics/ImageMagick7/files/policy.xml), share/ImageMagick-<6|7>/ and
-# share/licenses/ImageMagick<6|7>/ of /usr/local, and its libraries
-# (libMagickCore, libMagickWand) with lib/ImageMagick-<version>/ (configure.xml) in
-# /usr/local/azsupport/lib; the prefix stays /usr/local, so the libraries read the
-# configuration, the policy and the share files of the package
-# (/usr/local/etc/ImageMagick-<6|7>). ImageMagick 7 also keeps its headers, .pc
-# files and bin/MagickWand-config, bin/MagickCore-config (the link line with the
-# run path) in /usr/local/azsupport, for imagick of the PHP packages (pkg mode, phpize
-# against /usr/local/azsupport), which links the same libraries; no Magick++. And it is
-# built static first, from a copy of the same patched source, for the static
-# imagick of PHP built on a server: its static libraries, headers and .pc files in
-# the static tree, /usr/local/azsupport/static (lib, include/ImageMagick-7,
-# lib/pkgconfig), with bin/MagickWand-config and bin/MagickCore-config there
-# printing the static link line (the ports links a test program with them as
-# imagick does, once installed). fontconfig takes its configuration and fonts from
-# the system (/usr/local/etc/fonts, /usr/local/share/fonts; its cache
-# /var/db/fontconfig), as the port does. The work directory is AZSUPPORT_WORK/imagemagick
-# (default /var/tmp/azsupport-work/imagemagick). Results go to imagemagick-results/
+# libraries of azbsd in AZBSD_PREFIX (default /usr/local: those of its library ports, with
+# fontconfig of x11-fonts/fontconfig, found by the ldconfig hints, no run path) and the
+# base system, with the prefix /usr/local, and installed into a stage directory first;
+# what it keeps then goes to the stage of its package, AZBSD_STAGE/ImageMagick<6|7>
+# (default AZBSD_WORK/stage/...): its programs (PIE) in /usr/local/bin (ImageMagick 7:
+# magick and the usual names linked to it; ImageMagick 6: the usual names with
+# AZBSD_IM6_SUFFIX at the end, convert6, identify6... in ImageMagick67),
+# etc/ImageMagick-<6|7>/ (its configuration, with the policy
+# graphics/ImageMagick7/files/policy.xml), share/ImageMagick-<6|7>/,
+# share/licenses/ImageMagick<6|7>/, and its libraries (libMagickCore, libMagickWand) with
+# lib/ImageMagick-<version>/ (configure.xml), so the libraries read the configuration,
+# the policy and the share files of the package (/usr/local/etc/ImageMagick-<6|7>), with
+# their headers (include/ImageMagick-<6|7>), .pc files (libdata/pkgconfig) and
+# MagickWand-config, MagickCore-config (the link line; ImageMagick 7 in bin, ImageMagick 6
+# in libexec/ImageMagick-6/bin), for imagick of the PHP packages (pkg mode, phpize), which
+# links the same libraries; no Magick++. Until 14.12.2026 the libraries, headers, .pc
+# files and config scripts were in /usr/local/azbsd (with its run path), and ImageMagick
+# 7 was built static too, for the static imagick of PHP built on a server
+# (/usr/local/azbsd/static of azbsd/azbsd, frozen: aZ, 14.12.2026 12:42). fontconfig
+# takes its configuration and fonts from the system (/usr/local/etc/fonts, /usr/local/share/fonts; its cache
+# /var/db/fontconfig), as the port does. The work directory is AZBSD_WORK/imagemagick
+# (default /var/tmp/azbsd-work/imagemagick). Results go to imagemagick-results/
 # (summary.txt with a line for the shared libraries, imagemagick<6|7>-so; one log
 # per ImageMagick, <name>.VERSIONS, shared.txt: the SONAME, run path and libraries
 # of each shared library).
@@ -70,14 +67,14 @@
 # Compiler flags as for PHP, the libraries and FFmpeg: CPUTYPE and CFLAGS of
 # /etc/make.conf with the protections of tools/make.conf.in (-fstack-protector-strong,
 # -fstack-clash-protection, -D_FORTIFY_SOURCE=2) and -fno-strict-aliasing (and
-# -fPIC: the libraries of ImageMagick 7 go into libphp.so and imagick.so); AZSUPPORT_CPUTYPE and
-# AZSUPPORT_CFLAGS (the inputs of the workflow azsupport.yml) win over make.conf (MAKE_CONF,
+# -fPIC: the libraries of ImageMagick 7 go into libphp.so and imagick.so); AZBSD_CPUTYPE and
+# AZBSD_CFLAGS (the inputs of the workflow azbsd.yml) win over make.conf (MAKE_CONF,
 # default /etc/make.conf); without either: x86-64-v3 and -O3 -pipe. The
 # programs: PIE, RELRO and BIND_NOW; the shared libraries: RELRO and BIND_NOW.
 #
 # Exit status: 0 everything built, 1 an ImageMagick failed, the libraries are not
 # there, or this CPU cannot run the level, 2 usage.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 # A build as from a shell. The make of the port that runs this script leaves its
@@ -88,36 +85,35 @@ set -u
 # was built (ld: undefined symbol ff_bwdif_init_x86 ..., 08.11.2026).
 unset MAKEFLAGS MFLAGS MAKELEVEL __MKLVL__
 tools="$(cd "$(dirname "$0")" && pwd)"
-conf="${AZSUPPORT_IM_CONF:-$tools/../graphics/ImageMagick7/files/imagemagick.conf}"
+conf="${AZBSD_IM_CONF:-$tools/../graphics/ImageMagick7/files/imagemagick.conf}"
 policy="$(dirname "$conf")/policy.xml"
-deps_conf="${AZSUPPORT_DEPS_CONF:-$tools/../azsupport/azsupport/files/deps.conf}"
-A="${AZSUPPORT_PREFIX:-/usr/local/azsupport}"
-# the static tree of azsupport (the static imagick of PHP built on a server); the shared
-# libraries are those of $A itself (lib, include, lib/pkgconfig, bin)
-S="$A/static"
+deps_conf="${AZBSD_DEPS_CONF:-$tools/../azbsd/azbsd/files/deps.conf}"
+# the shared libraries of azbsd, fontconfig among them: those of $A (lib, include,
+# libdata/pkgconfig: the packages of their library ports); the prefix of ImageMagick: I
+A="${AZBSD_PREFIX:-/usr/local}"
 I=/usr/local
-work="${AZSUPPORT_WORK:-/var/tmp/azsupport-work}/imagemagick"
-stage="${AZSUPPORT_STAGE:-${AZSUPPORT_WORK:-/var/tmp/azsupport-work}/stage}"
-res="${AZSUPPORT_RESULTS:-$(pwd)/imagemagick-results}"
+work="${AZBSD_WORK:-/var/tmp/azbsd-work}/imagemagick"
+stage="${AZBSD_STAGE:-${AZBSD_WORK:-/var/tmp/azbsd-work}/stage}"
+res="${AZBSD_RESULTS:-$(pwd)/imagemagick-results}"
 ports="${PORTSDIR:-/usr/ports}"
-distdir="${AZSUPPORT_DISTDIR:-$work/distfiles}"
-takedist="${AZSUPPORT_TAKE_DISTFILES:-$(pwd)/distfiles}"
+distdir="${AZBSD_DISTDIR:-$work/distfiles}"
+takedist="${AZBSD_TAKE_DISTFILES:-$(pwd)/distfiles}"
 # root_of <6|7>: the stage of that ImageMagick (its files at their paths)
-root_of() { if [ -n "${AZSUPPORT_STAGEDIR:-}" ]; then echo "$AZSUPPORT_STAGEDIR"; else echo "$stage/ImageMagick$1"; fi; }
+root_of() { if [ -n "${AZBSD_STAGEDIR:-}" ]; then echo "$AZBSD_STAGEDIR"; else echo "$stage/ImageMagick$1"; fi; }
 # the suffix of the programs of ImageMagick 6 (--program-suffix): none for the
 # package ImageMagick6 (convert, identify...), 6 for ImageMagick67, where they are
 # next to those of ImageMagick 7 (convert6, identify6...; aZ, 14.11.2026)
-s6="${AZSUPPORT_IM6_SUFFIX:-}"
-case "$s6" in *[!0-9A-Za-z_-]*) echo "imagemagick-build: AZSUPPORT_IM6_SUFFIX=$s6: letters, digits, - and _ only" >&2; exit 2 ;; esac
-# AZSUPPORT_IM_PART: what of the build goes into the stage (aZ, 14.11.2026: the libraries in
+s6="${AZBSD_IM6_SUFFIX:-}"
+case "$s6" in *[!0-9A-Za-z_-]*) echo "imagemagick-build: AZBSD_IM6_SUFFIX=$s6: letters, digits, - and _ only" >&2; exit 2 ;; esac
+# AZBSD_IM_PART: what of the build goes into the stage (aZ, 14.11.2026: the libraries in
 # packages of their own, which the programs and imagick of PHP depend on): lib, the
 # libraries with their headers, .pc files, config scripts, configuration (the policy),
-# share files, licences and VERSIONS, ImageMagick 7 also its static build (the ports
-# graphics/libimagemagick6 and graphics/libimagemagick7); bin, the programs only (the
+# share files, licences and VERSIONS (the ports graphics/libimagemagick6 and
+# graphics/libimagemagick7); bin, the programs only (the
 # ports graphics/ImageMagick6, ImageMagick7 and ImageMagick67, which depend on those);
 # all (default), both
-part="${AZSUPPORT_IM_PART:-all}"
-case "$part" in lib|bin|all) ;; *) echo "imagemagick-build: AZSUPPORT_IM_PART=$part: lib, bin or all" >&2; exit 2 ;; esac
+part="${AZBSD_IM_PART:-all}"
+case "$part" in lib|bin|all) ;; *) echo "imagemagick-build: AZBSD_IM_PART=$part: lib, bin or all" >&2; exit 2 ;; esac
 ncpu="$(sysctl -n hw.ncpu 2>/dev/null || echo 2)"
 major="$(uname -r | cut -d. -f1)"
 
@@ -129,8 +125,8 @@ if [ "${1:-}" = "--tools" ]; then
     for t in $pkgs; do pkg info -e "$t" || echo "imagemagick-build: package $t is not installed"; done
     exit $rc
 fi
-[ -f "$conf" ] || { echo "imagemagick-build: no $conf (AZSUPPORT_IM_CONF: imagemagick.conf of graphics/ImageMagick7/files)" >&2; exit 2; }
-[ -f "$deps_conf" ] || { echo "imagemagick-build: no $deps_conf (AZSUPPORT_DEPS_CONF: deps.conf of the port azsupport/azsupport)" >&2; exit 2; }
+[ -f "$conf" ] || { echo "imagemagick-build: no $conf (AZBSD_IM_CONF: imagemagick.conf of graphics/ImageMagick7/files)" >&2; exit 2; }
+[ -f "$deps_conf" ] || { echo "imagemagick-build: no $deps_conf (AZBSD_DEPS_CONF: deps.conf of the port azbsd/azbsd)" >&2; exit 2; }
 
 say() { printf '[imagemagick-build %s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
 
@@ -145,27 +141,22 @@ mc_get() {
     ' "$mk_conf"
 }
 
-cputype="${AZSUPPORT_CPUTYPE:-$(mc_get CPUTYPE)}"
+cputype="${AZBSD_CPUTYPE:-$(mc_get CPUTYPE)}"
 cputype="${cputype:-x86-64-v3}"
-opt="${AZSUPPORT_CFLAGS:-$(mc_get CFLAGS)}"
+opt="${AZBSD_CFLAGS:-$(mc_get CFLAGS)}"
 # shellcheck disable=SC2086
 opt="$(printf '%s\n' ${opt:--O3 -pipe} | grep -v -e '^-march=' -e '^-fPIC$' | tr '\n' ' ' | sed 's/ *$//')"
-# the compiler of the port (Mk/bsd.overlay.mk: clang of devel/llvm<N>, AZSUPPORT_TOOLCHAIN_ENV),
+# the compiler of the port (Mk/bsd.overlay.mk: clang of devel/llvm<N>, AZBSD_TOOLCHAIN_ENV),
 # the cc of the base system without it
-export CC="${AZSUPPORT_CC:-cc}" CXX="${AZSUPPORT_CXX:-c++}"
+export CC="${AZBSD_CC:-cc}" CXX="${AZBSD_CXX:-c++}"
 export CFLAGS="$opt -march=$cputype -fstack-protector-strong -fstack-clash-protection -fno-delete-null-pointer-checks -Wformat -Wformat-security -D_FORTIFY_SOURCE=2 -fno-strict-aliasing -fPIC"
 export CXXFLAGS="$CFLAGS"
-export CPPFLAGS="-I$S/include"
-export LDFLAGS="-L$S/lib"
-# pkg-config with --static (only static libraries): the libraries of the static tree,
-# then the base system
-mkdir -p "$work/bin"
-printf '%s\n' '#!/bin/sh' 'exec pkgconf --static "$@"' > "$work/bin/pkg-config"
-chmod +x "$work/bin/pkg-config"
-export PKG_CONFIG="$work/bin/pkg-config"
-export PKG_CONFIG_LIBDIR="$S/lib/pkgconfig:/usr/libdata/pkgconfig"
+# the shared libraries of $A and the base system (b_im_shared gives its build its own)
+export CPPFLAGS="-I$A/include"
+export LDFLAGS="-L$A/lib"
+export PKG_CONFIG=pkgconf
+export PKG_CONFIG_LIBDIR="$A/libdata/pkgconfig:/usr/libdata/pkgconfig"
 unset PKG_CONFIG_PATH
-export PATH="$work/bin:$PATH"
 
 ports_commit="$(awk '$1 == "ports" { print $2 }' "$deps_conf")"
 ims_all="$(awk '$1 == "im" { print $2 }' "$conf")"
@@ -175,7 +166,7 @@ take_of() { awk -v n="$1" '$1 == "take" && $2 == n { print $3, $4, $5, $6 }' "$c
 conf_opts() { awk -v k="$1" '$1 == k { for (i = 2; i <= NF; i++) print $i }' "$conf"; }
 
 # The official tree PORTSDIR has to be at the commit of deps.conf (as in
-# tools/azsupport-build.sh); it is only read here, never changed.
+# azbsd-build.sh); it is only read here, never changed.
 ports_check() {
     [ -f "$ports/Mk/bsd.port.mk" ] || { echo "imagemagick-build: no ports tree in $ports (PORTSDIR)" >&2; return 1; }
     h="$(git -C "$ports" rev-parse HEAD 2>/dev/null)"
@@ -204,48 +195,23 @@ fix_guess() {
     done
 }
 
-# pc_add <file.pc> <Libs|Libs.private> <-lname>...: add to that line of a .pc file the
-# libraries it does not name yet (as in tools/azsupport-build.sh)
-pc_add() {
-    pc="$1"; field="$2"; shift 2
-    [ -f "$pc" ] || return 0
-    awk -v field="$field:" -v libs="$*" '
-        function add(line,   n, i, t, have) {
-            n = split(line, t, " "); for (i = 2; i <= n; i++) have[t[i]] = 1
-            n = split(libs, t, " "); for (i = 1; i <= n; i++) if (!(t[i] in have)) line = line " " t[i]
-            return line
-        }
-        $1 == field { $0 = add($0); found = 1 }
-        { print }
-        END { if (!found) print add(field) }
-    ' "$pc" > "$pc.new" && mv "$pc.new" "$pc"
-}
-
-# config_wrap <name> <pc module> <tree> <static|shared> [<bin directory>]:
-# <tree>/bin/<name> (or <bin directory>/<name>) of ImageMagick (in the stage of the
-# package), printing the link line from the .pc files of that tree: static, the
-# static link line; shared, the libraries with their run path <tree>/lib. The scripts
-# of ImageMagick give neither (they read the .pc files where make install put them,
-# and print no run path); imagick of PHP runs MagickWand-config.
+# config_wrap <name> <pc module> <tree> [<bin directory>]: <tree>/bin/<name> (or <bin
+# directory>/<name>) of ImageMagick (in the stage of the package), printing the link line
+# of its shared libraries from the .pc files of that tree (libdata/pkgconfig), whatever
+# the PKG_CONFIG_PATH of the caller; imagick of PHP runs MagickWand-config (that of
+# ImageMagick 6 is not in bin, where that of ImageMagick 7 is).
 config_wrap() {
-    if [ "$4" = static ]; then
-        what='static libraries, so --libs gives the static link line'
-        libs="exec /usr/local/bin/pkgconf --static --libs $2"
-    else
-        what="shared libraries, so --libs gives them with the run path $3/lib"
-        libs="l=\"\$(/usr/local/bin/pkgconf --libs $2)\" || exit 1; echo \"\$l -Wl,-rpath,$3/lib\""
-    fi
-    cb_="${5:-$3/bin}"
+    cb_="${4:-$3/bin}"
     cat > "$root$cb_/$1" <<EOF
 #!/bin/sh
 # $1 of ImageMagick ($2) in $3 (tools/imagemagick-build.sh of
-# https://github.com/azsupport/ports): $what, from the .pc files of $3.
-PKG_CONFIG_LIBDIR='$3/lib/pkgconfig:/usr/libdata/pkgconfig'
+# https://github.com/azsupport/ports): its shared libraries, from the .pc files of $3.
+PKG_CONFIG_LIBDIR='$3/libdata/pkgconfig:/usr/libdata/pkgconfig'
 export PKG_CONFIG_LIBDIR
 unset PKG_CONFIG_PATH
 case "\${1:-}" in
     --cflags|--cppflags) exec /usr/local/bin/pkgconf --cflags $2 ;;
-    --libs|--ldflags) $libs ;;
+    --libs|--ldflags) exec /usr/local/bin/pkgconf --libs $2 ;;
     --prefix|--exec-prefix) echo '$3' ;;
     --version) exec /usr/local/bin/pkgconf --modversion $2 ;;
     *) echo "Usage: $1 [--cflags] [--cppflags] [--exec-prefix] [--ldflags] [--libs] [--prefix] [--version]" >&2; exit 1 ;;
@@ -255,34 +221,36 @@ EOF
 }
 
 # b_im_shared <name> <source> <6|7>: ImageMagick with shared libraries, the build of
-# the package: its libraries against the shared libraries of azsupport, with the run path
-# $A/lib, in a subshell with an environment of its own (nothing of the static tree
-# $S), and its programs (PIE, RELRO, BIND_NOW; stripped) linking them (our ports link
+# the package: its libraries against the shared libraries of azbsd ($A/lib, by the hints
+# of ldconfig: no run path), in a subshell with an environment of its own, and its
+# programs (PIE, RELRO, BIND_NOW; stripped) linking them (our ports link
 # each other's shared libraries: aZ, 10.11.2026; the compiler leaves -pie out of the
 # link of a library, as with the PIE of the ports). Installed into a stage directory
 # of its own; into the stage of the package: the programs (ImageMagick 7: magick and
-# the usual names linked to it; ImageMagick 6: the usual names, with AZSUPPORT_IM6_SUFFIX at the end),
+# the usual names linked to it; ImageMagick 6: the usual names, with AZBSD_IM6_SUFFIX at the end),
 # etc/ImageMagick-<6|7>/ with our policy, share/ImageMagick-<6|7>/ in /usr/local, and
-# the libraries with lib/ImageMagick-<version>/ (configure.xml) in $A/lib;
-# ImageMagick 7 also its headers, .pc files and config scripts there, for imagick
-# of the PHP packages (pkg mode). Not conjure: it runs MSL scripts, which need libxml2.
+# the libraries with lib/ImageMagick-<version>/ (configure.xml) in $A/lib, with their
+# headers, .pc files and config scripts, for imagick of the PHP packages (pkg mode).
+# Not conjure: it runs MSL scripts, which need libxml2.
 b_im_shared() {
     n="$1"; v="$3"
     sst="$work/stage-$n-shared"
     rm -rf "$sst"
-    for pc in libpng16 libjpeg libwebp freetype2 fontconfig lcms2 libheif; do
-        [ -f "$A/lib/pkgconfig/$pc.pc" ] ||
-            { echo "== shared: no $A/lib/pkgconfig/$pc.pc of the shared libraries (tools/azsupport-build.sh)"; return 1; }
+    # the .pc files of the shared libraries, <origin of the port>:<file>
+    for e in graphics/png:libpng16.pc graphics/mozjpeg:libjpeg.pc graphics/webp:libwebp.pc \
+        print/freetype2:freetype2.pc x11-fonts/fontconfig:fontconfig.pc graphics/lcms2:lcms2.pc \
+        graphics/libheif:libheif.pc; do
+        [ -f "$A/libdata/pkgconfig/${e#*:}" ] ||
+            { echo "== shared: no $A/libdata/pkgconfig/${e#*:} of the shared libraries: install the package of ${e%%:*} first"; return 1; }
     done
     echo "== shared libraries and programs: configure, gmake and gmake install-strip in $2"
     (
         cd "$2" || exit 1
-        PATH="${PATH#"$work/bin:"}"
         PKG_CONFIG=pkgconf
-        PKG_CONFIG_LIBDIR="$A/lib/pkgconfig:/usr/libdata/pkgconfig"
+        PKG_CONFIG_LIBDIR="$A/libdata/pkgconfig:/usr/libdata/pkgconfig"
         CPPFLAGS="-I$A/include"
-        LDFLAGS="-L$A/lib -Wl,-rpath,$A/lib -pie -Wl,-z,relro,-z,now"
-        export PATH PKG_CONFIG PKG_CONFIG_LIBDIR CPPFLAGS LDFLAGS
+        LDFLAGS="-L$A/lib -pie -Wl,-z,relro,-z,now"
+        export PKG_CONFIG PKG_CONFIG_LIBDIR CPPFLAGS LDFLAGS
         unset PKG_CONFIG_PATH
         # shellcheck disable=SC2046
         ./configure --prefix="$I" --libdir="$A/lib" --includedir="$A/include" LIBS="-lc++ -lpthread -lm" \
@@ -303,7 +271,7 @@ b_im_shared() {
         progs="$(cd "$s/bin" && ls | grep -v -e '-config$' -e '^conjure$')"
     fi
     [ -n "$progs" ] || { echo "== no programs in $s/bin"; return 1; }
-    # AZSUPPORT_IM_PART bin or all: the programs
+    # AZBSD_IM_PART bin or all: the programs
     if [ "$part" != lib ]; then
         keep="$(for p in $progs; do echo "bin/$p"; done)"
         echo "== into $root$I:" $keep
@@ -311,7 +279,7 @@ b_im_shared() {
         # shellcheck disable=SC2086
         (cd "$s" && tar -cf - $keep) | (cd "$root$I" && tar -xpf -) || return 1
     fi
-    # AZSUPPORT_IM_PART lib or all: the rest
+    # AZBSD_IM_PART lib or all: the rest
     if [ "$part" != bin ]; then
         keep="$(cd "$s" && ls -d "etc/ImageMagick-$v" "share/ImageMagick-$v" 2>/dev/null)"
         echo "== into $root$I:" $keep
@@ -331,82 +299,35 @@ b_im_shared() {
             if ls "$d"/MagickWand-"$v"*.pc > /dev/null 2>&1; then pcd="$d"; break; fi
         done
         [ -n "$pcd" ] || { echo "== shared: no MagickWand-$v .pc in $sst$I/libdata/pkgconfig, $l/pkgconfig or $sst$I/lib/pkgconfig"; return 1; }
-        mkdir -p "$root$A/lib/pkgconfig" "$root$A/include" || return 1
+        mkdir -p "$root$A/libdata/pkgconfig" "$root$A/include" || return 1
         cp -R "$sst$A/include/ImageMagick-$v" "$root$A/include/" || return 1
         # libdir and includedir are those of $A already (configure was given them);
         # of ImageMagick 6 only those with its version in the name (MagickWand-6.pc):
         # those without it (MagickWand.pc, ImageMagick.pc) are those of ImageMagick 7
         for pc in "$pcd"/*.pc; do
             if [ "$v" = 6 ]; then case "${pc##*/}" in *-6.*) ;; *) continue ;; esac; fi
-            cp "$pc" "$root$A/lib/pkgconfig/${pc##*/}" || return 1
+            cp "$pc" "$root$A/libdata/pkgconfig/${pc##*/}" || return 1
         done
-        echo "== .pc files into $root$A/lib/pkgconfig: $(cd "$root$A/lib/pkgconfig" && ls | tr '\n' ' ')"
-        mc="$(cd "$root$A/lib/pkgconfig" && ls MagickCore-"$v"*.pc 2>/dev/null | head -n 1)"
-        mw="$(cd "$root$A/lib/pkgconfig" && ls MagickWand-"$v"*.pc 2>/dev/null | head -n 1)"
+        echo "== .pc files into $root$A/libdata/pkgconfig: $(cd "$root$A/libdata/pkgconfig" && ls | tr '\n' ' ')"
+        mc="$(cd "$root$A/libdata/pkgconfig" && ls MagickCore-"$v"*.pc 2>/dev/null | head -n 1)"
+        mw="$(cd "$root$A/libdata/pkgconfig" && ls MagickWand-"$v"*.pc 2>/dev/null | head -n 1)"
         [ -n "$mc" ] && [ -n "$mw" ] ||
-            { echo "== shared: no MagickCore-$v or MagickWand-$v .pc: $(ls "$root$A/lib/pkgconfig" | tr '\n' ' ')"; return 1; }
+            { echo "== shared: no MagickCore-$v or MagickWand-$v .pc: $(ls "$root$A/libdata/pkgconfig" | tr '\n' ' ')"; return 1; }
         # the config scripts imagick of PHP runs, of the same names: ImageMagick 7 in
         # $A/bin (imagick7: --with-imagick=$A), ImageMagick 6 in
         # $A/libexec/ImageMagick-6/bin (imagick6: --with-imagick=$A/libexec/ImageMagick-6)
         if [ "$v" = 7 ]; then cb="$A/bin"; else cb="$A/libexec/ImageMagick-6/bin"; fi
         mkdir -p "$root$cb" || return 1
-        config_wrap MagickCore-config "${mc%.pc}" "$A" shared "$cb"
-        config_wrap MagickWand-config "${mw%.pc}" "$A" shared "$cb"
+        config_wrap MagickCore-config "${mc%.pc}" "$A" "$cb"
+        config_wrap MagickWand-config "${mw%.pc}" "$A" "$cb"
     fi
     rm -rf "$sst"
     return 0
 }
 
-# b_im7_static <name> <source>: ImageMagick 7 static, only for the static imagick of
-# PHP built on a server (tools/azsupport-menu.sh of azsupport/php-src): its static libraries,
-# headers and .pc files in the static tree $S (the configuration they read stays that
-# of /usr/local/etc/ImageMagick-7), with bin/MagickWand-config and
-# bin/MagickCore-config there printing the static link line; its programs are not
-# kept (those of the package are of b_im_shared).
-b_im7_static() {
-    n="$1"; src="$2"
-    st="$work/stage-$n"
-    rm -rf "$st"
-    (
-        cd "$src" || exit 1
-        # shellcheck disable=SC2046
-        ./configure --prefix="$I" LIBS="-lc++ -lpthread -lm" \
-            PTHREAD_LIBS=-lpthread $(conf_opts configure) $(conf_opts configure7) &&
-            gmake -j"$ncpu" && gmake install-strip DESTDIR="$st"
-    ) || { echo "== static: configure, gmake or gmake install-strip failed ($(df -h "$work" | awk 'NR == 2 { print $4 " free" }'))"; return 1; }
-    echo "== static: installed into $st"
-    cp "$src/config.log" "$res/$n-config.log" 2>/dev/null
-    s="$st$I"
-    mkdir -p "$root$S/lib/pkgconfig" "$root$S/include" "$root$S/bin" || return 1
-    # the names of the port (its post-patch strips the Q16HDRI of the names):
-    # libMagickCore-7.a, libMagickWand-7.a, MagickCore-7.pc, MagickWand-7.pc
-    cp "$s"/lib/libMagick*-7*.a "$root$S/lib/" && cp -R "$s/include/ImageMagick-7" "$root$S/include/" ||
-        { echo "== no static libraries or headers of ImageMagick 7 in $s: $(ls "$s/lib" | tr '\n' ' ')"; return 1; }
-    # the .pc files: in libdata/pkgconfig, as the port puts them (lib/pkgconfig without it)
-    pcd="$s/libdata/pkgconfig"; [ -d "$pcd" ] || pcd="$s/lib/pkgconfig"
-    ls "$pcd"/*.pc > /dev/null 2>&1 || { echo "== no .pc files of ImageMagick 7 in $s/libdata/pkgconfig or $s/lib/pkgconfig"; return 1; }
-    for pc in "$pcd"/*.pc; do
-        sed -e "s|^prefix=$I\$|prefix=$S|" -e "s|=$I/include/|=$S/include/|g" -e "s|=$I/lib\$|=$S/lib|" \
-            "$pc" > "$root$S/lib/pkgconfig/${pc##*/}" || return 1
-    done
-    # the C++ runtime and the threads of libheif and libde265, for a static link line
-    for pc in "$root$S"/lib/pkgconfig/MagickCore*.pc "$root$S"/lib/pkgconfig/ImageMagick*.pc; do
-        pc_add "$pc" Libs.private -lc++ -lpthread -lm
-    done
-    mc="$(cd "$root$S/lib/pkgconfig" && ls MagickCore-7*.pc 2>/dev/null | head -n 1)"
-    mw="$(cd "$root$S/lib/pkgconfig" && ls MagickWand-7*.pc 2>/dev/null | head -n 1)"
-    [ -n "$mc" ] && [ -n "$mw" ] ||
-        { echo "== no MagickCore-7 or MagickWand-7 .pc: $(ls "$root$S/lib/pkgconfig" | tr '\n' ' ')"; return 1; }
-    config_wrap MagickCore-config "${mc%.pc}" "$S" static
-    config_wrap MagickWand-config "${mw%.pc}" "$S" static
-    rm -rf "$st"
-    return 0
-}
-
 # One ImageMagick: after the port's patches those of graphics/ImageMagick<6|7>/files/<name>-*.patch,
 # configure with the lines of the conf (configure, configure6 or configure7); the
-# package of b_im_shared; ImageMagick 7 also static (b_im7_static) first, from a copy
-# of the patched source.
+# package of b_im_shared.
 b_im() {
     n="$1"; src="$2"; v="${n#imagemagick}"
     root="$(root_of "$v")"
@@ -417,20 +338,7 @@ b_im() {
         patch -p1 -N -s -d "$src" < "$p" || { echo "== ${p##*/} does not apply"; return 1; }
     done
     fix_guess "$src"
-    if [ "$v" = 7 ]; then
-        # a copy of the patched source for the shared build: each configure starts from
-        # the tree of make patch, without fetching and patching it again; in the work
-        # directory of the ports, removed with it
-        shsrc="$work/wrk/$n-shared"
-        rm -rf "$shsrc"
-        cp -Rp "$src" "$shsrc" ||
-            { echo "== cannot copy $src to $shsrc ($(df -h "$work" | awk 'NR == 2 { print $4 " free" }'))"; return 1; }
-        # the static libraries go with the shared ones (AZSUPPORT_IM_PART lib or all)
-        if [ "$part" != bin ]; then b_im7_static "$n" "$src" || return 1; fi
-        b_im_shared "$n" "$shsrc" 7 || return 1
-    else
-        b_im_shared "$n" "$src" 6 || return 1
-    fi
+    b_im_shared "$n" "$src" "$v" || return 1
     [ "$part" != bin ] || return 0
     mkdir -p "$root$I/share/licenses/ImageMagick$v"
     for f in LICENSE NOTICE; do [ -f "$src/$f" ] && cp "$src/$f" "$root$I/share/licenses/ImageMagick$v/$f"; done
@@ -474,7 +382,7 @@ take_args() {
         "$(stat -f %z "$work/distfiles/$tf")" > "$work/distinfo-take-$n"
     wd="$(pmake "$5" -V WRKDIR)"
     pd="$tools/../graphics/ImageMagick${n#imagemagick}/files/deps/$n-$take_ver"
-    # its own DISTDIR: the ports' one (AZSUPPORT_DISTDIR) may not be writable
+    # its own DISTDIR: the ports' one (AZBSD_DISTDIR) may not be writable
     printf '%s\n' "DISTDIR=$work/distfiles" "DISTFILES=$tf" "PATCHFILES=" "DISTINFO_FILE=$work/distinfo-take-$n" "WRKSRC=$wd/$4"
     if [ -d "$pd" ]; then printf '%s\n' "PATCHDIR=$pd"; fi
 }
@@ -545,7 +453,7 @@ manifest() {
     {
         echo "ImageMagick $v for FreeBSD $major (amd64, $cputype), built $(date '+%Y-%m-%d %H:%M %Z') on $(uname -sr)"
         echo "freebsd-ports $ports_commit; CFLAGS: $CFLAGS"
-        echo "libraries: the shared ones of $A/lib (the package azsupport, with that run path): libpng, mozjpeg, libwebp, FreeType, fontconfig, expat, lcms2, libheif, libde265, dav1d"
+        echo "libraries: the shared ones of azbsd in $A/lib (their library ports, by the hints of ldconfig): libpng, mozjpeg, libwebp, FreeType, expat, lcms2, libheif, libde265, dav1d, SVT-AV1, fontconfig"
         echo
         while read -r n pkgname port; do
             [ "$n" = "$im" ] || continue
@@ -576,15 +484,15 @@ manifest() {
         if [ "$v" = 6 ]; then
             echo "Programs: $I/bin/*$s6 (convert$s6, identify$s6, mogrify$s6, composite$s6, ...), linking the shared libraries"
             echo "$(sonames "$(root_of 6)$A/lib" 6 | tr "\n" " " | sed "s/ *$//") in $A/lib (the options above with --enable-shared"
-            echo "--disable-static, against the shared libraries of $A, run path $A/lib)."
+            echo "--disable-static, against the shared libraries of azbsd in $A/lib), which imagick6 of the PHP packages"
+            echo "links too: $A/include/ImageMagick-6, $A/libdata/pkgconfig/MagickWand-6*.pc,"
+            echo "$A/libexec/ImageMagick-6/bin/MagickWand-config."
         else
             echo "Programs: $I/bin/magick and the names linked to it (convert, identify, mogrify, composite, ...),"
             echo "linking the shared libraries $(sonames "$(root_of 7)$A/lib" 7 | tr "\n" " " | sed "s/ *$//") in $A/lib (the options above"
-            echo "with --enable-shared --disable-static, against the shared libraries of $A, run path $A/lib), which"
+            echo "with --enable-shared --disable-static, against the shared libraries of azbsd in $A/lib), which"
             echo "imagick of the PHP packages (pkg mode) links too: $A/include/ImageMagick-7,"
-            echo "$A/lib/pkgconfig/MagickWand-7.pc, $A/bin/MagickWand-config. For the static imagick of PHP built on a"
-            echo "server: $S/lib/libMagickCore-7.a, libMagickWand-7.a, $S/include/ImageMagick-7, $S/bin/MagickWand-config"
-            echo "(the static link line), built with the options above (static)."
+            echo "$A/libdata/pkgconfig/MagickWand-7.pc, $A/bin/MagickWand-config."
         fi
         echo "Policy: $I/etc/ImageMagick-$v/policy.xml (graphics/ImageMagick7/files/policy.xml)."
         echo "Licences: $I/share/licenses/ImageMagick$v/. Sources: the distfiles above (their SHA-256), the patches of the"
@@ -601,10 +509,19 @@ sonames() {
     done
 }
 
-# check_shared <6|7>: the shared libraries of that ImageMagick: a SONAME, the run path
-# $A/lib (RUNPATH, or RPATH), RELRO and BIND_NOW, only libraries of $A/lib and of the
-# base system (ldd, with those of the stage first); the line imagemagick<6|7>-so of
-# summary.txt, the details in shared.txt.
+# azbsd_so <path>: a library of $A/lib that is one of azbsd (its SONAME in a manifest of
+# a library port installed, $A/share/azbsd/interface: x11-fonts/fontconfig among them),
+# or one of ImageMagick <6|7> ($2: its own, of the stage or, for the programs alone,
+# AZBSD_IM_PART=bin, of its package libimagemagick<6|7>)
+azbsd_so() {
+    case "${1##*/}" in libMagickCore-"$2"*.so.* | libMagickWand-"$2"*.so.*) return 0 ;; esac
+    grep -qxF "${1##*/}" "$work/azbsd-sonames"
+}
+
+# check_shared <6|7>: the shared libraries of that ImageMagick: a SONAME, no run path but
+# $A/lib (none: the hints of ldconfig), RELRO and BIND_NOW, only libraries of azbsd
+# (azbsd_so) and of the base system (ldd, with those of the stage first); the line
+# imagemagick<6|7>-so of summary.txt, the details in shared.txt.
 check_shared() {
     v="$1"
     l="$(root_of "$v")$A/lib"
@@ -621,31 +538,31 @@ check_shared() {
             "$b" "${so:-none}" "${rp:-none}" "$relro" "$now" "$libs" >> "$res/shared.txt"
         names="$names ${so:-?}"
         [ -n "$so" ] || bad="$bad $b: no SONAME;"
-        # libtool may name the directory twice (its own -rpath for the library it links
-        # with, and LDFLAGS): every part of the run path has to be $A/lib
-        case ":$rp:" in *":$A/lib:"*) ;; *) bad="$bad $b: run path ${rp:-none}, not $A/lib;" ;; esac
-        other="$(printf '%s\n' "$rp" | tr ':' '\n' | grep -v -x -F "$A/lib" | tr '\n' ' ')"
-        [ -z "$other" ] || bad="$bad $b: run path $rp has more than $A/lib;"
+        # libtool may name the libdir (its own -rpath for the library it links with):
+        # every part of the run path, if any, has to be $A/lib
+        other="$(printf '%s\n' "$rp" | tr ':' '\n' | grep . | grep -v -x -F "$A/lib" | tr '\n' ' ')"
+        [ -z "$other" ] || bad="$bad $b: run path $rp (none but $A/lib);"
         [ "$relro" -gt 0 ] || bad="$bad $b: no RELRO;"
         [ "$now" -gt 0 ] || bad="$bad $b: no BIND_NOW;"
         for p in $libs; do
             case "$p" in
-                "$A"/lib/*|"$l"/*|/lib/*|/usr/lib/*) ;;
-                *) bad="$bad $b: links $p, not of $A/lib or the base system;" ;;
+                "$l"/*|/lib/*|/usr/lib/*) ;;
+                "$A"/lib/*) azbsd_so "$p" "$v" || bad="$bad $b: links $p, not of azbsd or the base system;" ;;
+                *) bad="$bad $b: links $p, not of azbsd or the base system;" ;;
             esac
         done
     done
     [ -n "$names" ] || bad=" no libMagickCore-$v or libMagickWand-$v .so in $l;"
     if [ -z "$bad" ]; then
-        printf '%-13s OK    sonames:%s; run path %s\n' "imagemagick$v-so" "$names" "$A/lib" >> "$res/summary.txt"
+        printf '%-13s OK    sonames:%s; the libraries of azbsd in %s\n' "imagemagick$v-so" "$names" "$A/lib" >> "$res/summary.txt"
     else
         printf '%-13s FAIL  sonames:%s;%s (shared.txt)\n' "imagemagick$v-so" "${names:- none}" "$bad" >> "$res/summary.txt"
         echo "imagemagick$v shared libraries:$bad" >> "$res/bins-bad.txt"
     fi
 }
 
-# The programs: PIE, RELRO, BIND_NOW, the run path $A/lib, libraries of $A/lib (their
-# own in the stage, those of azsupport) and of the base system only.
+# The programs: PIE, RELRO, BIND_NOW, no run path but $A/lib, libraries of azbsd
+# (azbsd_so: their own in the stage or of their package) and of the base system only.
 check_bins() {
     im="$1"; r="$(root_of "${im#imagemagick}")$I"; sl="$(root_of "${im#imagemagick}")$A/lib"
     case "$im" in imagemagick6) progs="convert$s6 identify$s6 mogrify$s6 composite$s6" ;; *) progs="magick" ;; esac
@@ -659,11 +576,12 @@ check_bins() {
         rp="$(readelf -d "$f" | sed -n 's/.*[Ll]ibrary r[a-z]*path: \[\(.*\)\].*/\1/p')"
         printf '%s %s: %s KB, ELF type %s, RELRO %s, BIND_NOW %s, run path %s; libraries: %s\n' "$im" "$b" \
             "$(du -Ak "$f" | cut -f1)" "$type" "$relro" "$now" "${rp:-none}" "$libs" >> "$res/bins.txt"
-        case ":$rp:" in *":$A/lib:"*) ;; *) echo "$im $b: run path ${rp:-none}, not $A/lib" >> "$res/bins-bad.txt" ;; esac
+        case "$rp" in "" | "$A/lib") ;; *) echo "$im $b: run path $rp (none but $A/lib)" >> "$res/bins-bad.txt" ;; esac
         for l in $libs; do
             case "$l" in
-                /lib/* | /usr/lib/* | "$sl"/* | "$A"/lib/*) ;;
-                *) echo "$im $b: links $l, not of $A/lib or the base system" ;;
+                /lib/* | /usr/lib/* | "$sl"/*) ;;
+                "$A"/lib/*) azbsd_so "$l" "${im#imagemagick}" || echo "$im $b: links $l, not of azbsd or the base system" ;;
+                *) echo "$im $b: links $l, not of azbsd or the base system" ;;
             esac
         done >> "$res/bins-bad.txt"
         [ "$type" = DYN ] || echo "$im $b: not a PIE (ELF type $type)" >> "$res/bins-bad.txt"
@@ -681,7 +599,7 @@ ims="${1:-$ims_all}"
 for im in $ims; do
     [ -n "$(port_of "$im")" ] || { echo "imagemagick-build: $im is not an im line of $conf" >&2; exit 2; }
 done
-# --fetch: the distfiles of the official port, by its own make fetch into AZSUPPORT_DISTDIR
+# --fetch: the distfiles of the official port, by its own make fetch into AZBSD_DISTDIR
 # (the post-fetch of our port), so that the build needs no network; not for one
 # with a take line (its release file is a distfile of our port)
 if [ -n "$fetch_only" ]; then
@@ -722,13 +640,14 @@ if [ ! -s "$work/cpu-need" ] || [ -n "$lacks" ]; then
     echo "imagemagick-build: this CPU ${why:-cannot tell the features of} -march=$cputype" >&2
     exit 1
 fi
-for pc in libpng16 libjpeg libwebp freetype2 fontconfig lcms2 libheif; do
-    if [ ! -f "$S/lib/pkgconfig/$pc.pc" ]; then
-        printf '%-13s FAIL  no %s of the static libraries in %s/lib/pkgconfig: install the package azsupport first (azsupport/azsupport)\n' libs "$pc" "$S" >> "$res/summary.txt"
-        echo "imagemagick-build: no $S/lib/pkgconfig/$pc.pc; install the package azsupport first (the port azsupport/azsupport)" >&2
-        exit 1
-    fi
-done
+# the SONAMEs of the libraries of azbsd installed (the manifests of their library ports):
+# those of $A/lib an ImageMagick may link (azbsd_so)
+awk '$1 == "soname" && $3 != "-" { print $3 }' "$A"/share/azbsd/interface/*.txt 2> /dev/null | LC_ALL=C sort -u > "$work/azbsd-sonames"
+if [ ! -s "$work/azbsd-sonames" ]; then
+    printf '%-13s FAIL  no manifest of a library of azbsd in %s/share/azbsd/interface: install the packages of their library ports first\n' libs "$A" >> "$res/summary.txt"
+    echo "imagemagick-build: no manifest in $A/share/azbsd/interface; install the packages of the library ports first" >&2
+    exit 1
+fi
 ports_check || { echo "ports         FAIL  $ports is not freebsd-ports $ports_commit of deps.conf" >> "$res/summary.txt"; report; exit 1; }
 rc=0
 for im in $ims; do
@@ -736,7 +655,7 @@ for im in $ims; do
     if build_one "$im"; then
         manifest "$im"
         : > "$res/shared.txt"
-        # the programs of AZSUPPORT_IM_PART bin (they run with the libraries of the package
+        # the programs of AZBSD_IM_PART bin (they run with the libraries of the package
         # libimagemagick<6|7> the port builds with) or all, the libraries of lib or all
         [ "$part" = lib ] || check_bins "$im"
         [ "$part" = bin ] || check_shared "${im#imagemagick}"

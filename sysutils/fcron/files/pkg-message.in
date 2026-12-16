@@ -1,5 +1,5 @@
 [
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 { type: install
   message: <<EOM
 To enable fcron, and disable the default system cron, add the following lines
@@ -14,6 +14,18 @@ and move any jobs in /etc/crontab to the root fcrontab(5) file. See:
 
 for a translation of the default FreeBSD /etc/crontab, and for sample PAM
 configuration files.
+EOM
+}
+{ type: upgrade
+  maximum_version: "3.4.1_26120707"
+  message: <<EOM
+fcron.allow and fcron.deny are root's now, read by the group fcron, as
+fcron's own install makes them (they were fcron's); pkg does not change
+the owners of a configuration installed before. A start warns while fcron
+can change it; these commands make them root's:
+
+chown root:fcron /usr/local/etc/fcron.allow /usr/local/etc/fcron.deny
+chmod 640 /usr/local/etc/fcron.allow /usr/local/etc/fcron.deny
 EOM
 }
 ]

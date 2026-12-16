@@ -1,10 +1,12 @@
 # databases/postgresql18-client: the client of PostgreSQL 18 of azsupport/ports (libpq,
 # psql, pg_dump and the tools; databases/postgresql18-server: the design), without
 # OpenSSL; postgresql18-client-openssl with it, one of the two. The line editing of
-# psql by the libedit of the base system (its readline headers in /usr/include/edit),
-# not the official devel/libedit or devel/readline; the man pages only with MANPAGES
-# (off, as everywhere: no docbook to build them).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# psql by the GNU readline of azbsd (aZ 20.11.2026 19:58: «переводи»; 12.12.2026 23:54:
+# «делаем»: bracketed paste, UTF-8, the ~/.inputrc of bash), devel/readline of this tree
+# under the official name of its package (azbsd/readline until 14.12.2026), not the
+# libedit of the base system or the official devel/libedit or devel/readline; the
+# man pages only with MANPAGES (off, as everywhere: no docbook to build them).
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	postgresql
 
@@ -22,8 +24,10 @@ COMPONENT=	-client
 USE_LDCONFIG=	yes
 USES=		pkgconfig
 
-CONFIGURE_ARGS+=--with-libedit-preferred
-INCLUDES+=	-I/usr/include/edit
+# libreadline.so and libhistory.so of azbsd, their headers alone in ${WRKDIR}/azbsd
+# (AZBSD_PG_LIBS of postgresql18-server), no run path
+AZBSD_PG_LIBS=	readline
+LIB_DEPENDS+=	libreadline.so:devel/readline
 
 OPTIONS_DEFINE+=MANPAGES DOCS
 MANPAGES_BUILD_DEPENDS=	docbook-xml>0:textproc/docbook-xml \

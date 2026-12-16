@@ -18,11 +18,11 @@
 #   "provided that this license is also included"), in share/licenses/<package>/.
 # The tarball of the version (ionCube keeps one per release, as Remi takes it) over
 # the one of the latest release, whose name stays and whose content changes.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	ioncube
 DISTVERSION=	15.5.1
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	devel
 MASTER_SITES=	https://downloads2.ioncube.com/loader_downloads/ \
 		https://downloads.ioncube.com/loader_downloads/

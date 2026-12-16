@@ -6,12 +6,12 @@
 #
 # What builds again after a change of a part (comments and empty lines are no part of it):
 # part 1, the world of the jails and every port; part 2, the world of the jails only; part
-# 3, every port only (the stamp .az-world of build-jail.yml, the base of the azsupport_hash
+# 3, every port only (the stamp .az-world of build-jail.yml, the base of the azbsd_hash
 # of tools/build.sh; tools/make-conf.sh part).
 # The style is that of style.Makefile(5): VAR= with no space before the =, then one tab
 # (the value in column 9) or, after a longer name, one space; the values sorted; a long
 # list one value a line, each with a trailing backslash, and an empty line after it.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 # == 1. The world, the kernel and the ports ==
 # This file has three parts: 1 for the world, the kernel and the ports, 2 for the world
@@ -86,14 +86,23 @@ WITH_RELRO= yes
 JPEG_PORT= graphics/mozjpeg
 # The versions fixed, so that neither a move of a default of the pinned tree nor what
 # is installed on a machine changes a port of ours: mysql, the client of our MariaDB
-# 10.11 (databases/mariadb1011-client; the default of the ports is MySQL 8.4); perl5 and
-# ssl, else bsd.default-versions.mk takes the installed perl and an installed OpenSSL of
-# the ports; php, the version of a port with USES=php and no PHP_VER of its own
-# (Mk/Uses/php.mk); python and ruby. It builds every port again, so it goes in with the
-# build runners.
+# 10.11 (databases/mariadb1011-client; the default of the ports is MySQL 8.4); perl5,
+# else bsd.default-versions.mk takes the installed perl; php, the version of a port with
+# USES=php and no PHP_VER of its own (Mk/Uses/php.mk); python and ruby. It builds every
+# port again, so it goes in with the build runners.
 # llvm: the LLVM of USES=llvm (the JIT of PostgreSQL), of USES=compiler and the compiler
-# of the ports GCC does not build (Mk/bsd.overlay.mk: AZSUPPORT_CLANG), the latest release
-DEFAULT_VERSIONS+= llvm=23 mysql=10.11m perl5=5.42 php=8.3 python=3.12 ruby=3.4 ssl=base
+# of the ports GCC does not build (Mk/bsd.overlay.mk: AZBSD_CLANG), the latest release
+# ssl: the OpenSSL of every port with USES=ssl, openssl, the port security/openssl of this
+# tree (OpenSSL 3.5 with the certificate compression of brotli, zlib and zstd), in the
+# place of the OpenSSL of the base system, which the world and the kernel keep (aZ,
+# 12.12.2026 18:32: «линукуем на порт все что требуюет у нас ссл вместо базы»): Mk/Uses/ssl.mk
+# takes OPENSSL_SHLIBVER of the version.mk of the official security/openssl and depends on
+# ${LOCALBASE}/lib/libcrypto.so.<N> of that origin, which is the port of this tree
+DEFAULT_VERSIONS+= llvm=23 mysql=10.11m perl5=5.42 php=8.3 python=3.12 ruby=3.4 ssl=openssl
+# the directory of openssl.cnf and of the certificates for the ports with USES=ssl, the one
+# security/openssl of this tree is built with: /etc/ssl of the base system (its openssl.cnf
+# and the certificates of certctl(8)), not the ${LOCALBASE}/openssl of Mk/Uses/ssl.mk
+OPENSSLDIR= /etc/ssl
 
 BATCH=	yes
 DISABLE_LICENSES= yes

@@ -21,7 +21,7 @@
 # youtrack_dbdir (path):    its conf, data, backups, temp and cache (default
 #                           /var/db/youtrack)
 # youtrack_logdir (path):   its logs (default /var/log/youtrack)
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 . /etc/rc.subr
 

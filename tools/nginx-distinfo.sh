@@ -12,7 +12,7 @@
 #   sh tools/nginx-distinfo.sh           write them, each distinfo it changes said
 #   sh tools/nginx-distinfo.sh --check   say each distinfo that is not so, exit 1 when one is not
 # Exit status: 0 done (or all as they should be), 1 --check found one to write, 2 usage or setup.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -eu
 top="$(cd "$(dirname "$0")/.." && pwd)"

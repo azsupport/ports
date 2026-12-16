@@ -1,4 +1,4 @@
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 --- bin/elasticsearch.orig
 +++ bin/elasticsearch
 @@ -29,6 +29,32 @@
@@ -22,7 +22,7 @@
 +  echo "the temporary directory $ES_TMPDIR is not a directory of the user `id -un` (that of the server, if it runs: `ls -ld "$ES_TMPDIR" 2> /dev/null`): set ES_TMPDIR to a directory of yours" >&2
 +  exit 1
 +fi
-+# azsupport/ports: JNA of devel/jna of azsupport, the dependency of this
++# azsupport/ports: JNA of devel/jna of azbsd, the dependency of this
 +# package: its native library from the file of that package,
 +# lib/jna/libjnidispatch.so (nothing unpacked or listed in ES_TMPDIR, no
 +# fallback to the jar), set after the options of jvm.options and ES_JAVA_OPTS,

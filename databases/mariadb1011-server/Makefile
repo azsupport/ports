@@ -6,14 +6,21 @@
 # Snappy, ColumnStore, Mroonga, OQGraph, RocksDB, S3, SphinxSE, Spider, ZeroMQ,
 # MsgPack and the docs; the client without GSSAPI. The libraries of our ports, as
 # shared ones (aZ, 10.11.2026: our ports link each other's shared libraries): PCRE2
-# of devel/pcre2, lz4 (the compression provider provider_lz4) and zstd (that of the
-# client library) of azsupport with the run path /usr/local/azsupport/lib, fmt of azsupport
-# (header-only); of the base system: OpenSSL, zlib (MariaDB would take its own
-# copy: WITH_ZLIB=system), libedit (the line editing of the client), ncurses,
+# of devel/pcre2, lz4 (the compression provider provider_lz4) of archivers/liblz4, zstd (that
+# of the client library) of archivers/zstd (aZ, 12.12.2026 20:04 and 23:10) and the
+# OpenSSL of security/openssl (USES=ssl, DEFAULT_VERSIONS ssl=openssl; aZ, 12.12.2026: ports
+# of their own, everything of ours that needs SSL on it), fmt of azbsd (devel/libfmt of
+# this tree, header-only); of the base system: zlib (MariaDB would take its own
+# copy: WITH_ZLIB=system), libedit (the line editing of the client: not the GNU readline of
+# azbsd (devel/readline of this tree), which bash, psql and the tools of BIND take since
+# 12.12.2026, aZ 23:54:
+# MariaDB is GPLv2 only and GNU readline 6 and later GPLv3, so cmake/readline.cmake of
+# MariaDB takes such a readline only when the build is marked not for distribution
+# (NOT_FOR_DISTRIBUTION), and a package built so may not be published), ncurses,
 # libwrap, PAM, bzip2 and lzma (their providers). The official one takes libfmt,
 # liblz4, pcre2, zstd, libedit, libiconv and readline (the client) of the ports. Their
 # headers alone in a directory of the work (pre-configure: no other header of
-# /usr/local or of azsupport is seen), pkg-config only that and the base system. The
+# /usr/local is seen), pkg-config only that and the base system. The
 # socket /tmp/mysql.sock (MARIADB_SOCKET) compiled into the server and the client
 # library and in the sample configurations (aZ: /tmp is a memory disk on his
 # servers, tmpmfs), instead of /var/run/mysql/mysql.sock of the official one; the
@@ -27,11 +34,22 @@
 # test suite (lib/mysql/plugin/test_pam_modules/pam_mariadb_mtr.so) is installed only
 # with INSTALL_MYSQLTESTDIR since 10.11.20 (plugin/auth_pam/testing/CMakeLists.txt),
 # which this port leaves empty, so it is out of the plist.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# The configuration root's (aZ, 08.12.2026 15:41: «почему бы не делать рута
+# владельцем, а группой юзера программы давать только чтение?», as
+# textproc/manticore): the rc script runs mariadbd-safe, and so mariadbd, as
+# mysql_user (rc.subr), which reads the configuration; the files of the server
+# alone in conf.d, server.cnf.sample and spider.cnf.sample, and so the configuration
+# pkg makes of them, s3.cnf, hashicorp_key_management.cnf, wsrep.cnf.sample, the
+# provider_*.cnf and enable_encryption.preset, root:mysql 0640 (root:wheel 0644 until
+# then; aZ, 08.12.2026 17:27); my.cnf, conf.d/client.cnf and conf.d/mysql-clients.cnf,
+# which every user's client reads, stay root:wheel 0644 (a client passes over a file of
+# !includedir it cannot read: mysys/my_default.c of 10.11). pkg changes no configuration installed before: the rc
+# script warns when mysql can change any of it, with the commands.
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME?=	mariadb
 PORTVERSION=	10.11.20
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	databases
 MASTER_SITES=	\
 		https://ftp.nluug.nl/db/${SITESDIR}/ \
@@ -57,18 +75,15 @@ LICENSE_FILE=	${WRKSRC}/COPYING
 
 #EXPIRATION_DATE=	2028-02-01
 
-# fmt (its headers), lz4 and zstd of azsupport, to build and to run (no ldconfig hints for
-# /usr/local/azsupport/lib: by a file); PCRE2 of devel/pcre2
-BUILD_DEPENDS+=	${AZSUPPORT_PREFIX}/lib/libfmt.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/liblz4.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libzstd.so:azsupport/azsupport
-RUN_DEPENDS+=	${AZSUPPORT_PREFIX}/lib/liblz4.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libzstd.so:azsupport/azsupport
-LIB_DEPENDS+=	libpcre2-8.so:devel/pcre2
+# fmt of azbsd (its headers: devel/libfmt of this tree), to build; PCRE2 of devel/pcre2,
+# lz4 of archivers/liblz4, zstd of archivers/zstd
+BUILD_DEPENDS+=	${LOCALBASE}/lib/libfmt.so:devel/libfmt
+LIB_DEPENDS+=	liblz4.so:archivers/liblz4 \
+		libpcre2-8.so:devel/pcre2 \
+		libzstd.so:archivers/zstd
 
-# the run path of the libraries of azsupport (cmake takes LDFLAGS for every link); no
-# -L/usr/local/lib of the official port: cmake/os/FreeBSD.cmake of MariaDB has it
-LDFLAGS+=	-Wl,-rpath,${AZSUPPORT_PREFIX}/lib
+# no -L/usr/local/lib of the official port: cmake/os/FreeBSD.cmake of MariaDB has it; no
+# run path (until 14.12.2026 that of the libraries of azbsd, /usr/local/azbsd/lib)
 # PIE (26.11.2026, readelf: 24 programs of the server, 15 of the client EXEC):
 # Mk/Features/pie.mk gives a cmake port -DCMAKE_POSITION_INDEPENDENT_CODE alone, and
 # CMake links a program with -pie only after check_pie_supported() under the policy
@@ -161,14 +176,14 @@ CMAKE_ARGS+=	-DCMAKE_PREFIX_PATH=${PREFIX} \
 		-DINSTALL_SYSCONF2DIR="${ETCDIR}/conf.d" \
 		-DINSTALL_UNIX_ADDRDIR="${MARIADB_SOCKET}" \
 		-DWITH_PCRE=system \
-		-DPCRE_LIBRARY_DIRS=${WRKDIR}/azsupport/lib \
+		-DPCRE_LIBRARY_DIRS=${WRKDIR}/azbsd/lib \
 		-DWITH_LIBFMT=system \
-		-DLIBFMT_INCLUDE_DIR=${WRKDIR}/azsupport/include \
+		-DLIBFMT_INCLUDE_DIR=${WRKDIR}/azbsd/include \
 		-DHAVE_SYSTEM_LIBFMT=yes \
-		-DLZ4_INCLUDE_DIRS=${WRKDIR}/azsupport/include \
-		-DLZ4_LIBRARIES=${AZSUPPORT_PREFIX}/lib/liblz4.so \
-		-DZSTD_INCLUDE_DIRS=${WRKDIR}/azsupport/include \
-		-DZSTD_LIBRARIES=${AZSUPPORT_PREFIX}/lib/libzstd.so \
+		-DLZ4_INCLUDE_DIRS=${WRKDIR}/azbsd/include \
+		-DLZ4_LIBRARIES=${LOCALBASE}/lib/liblz4.so \
+		-DZSTD_INCLUDE_DIRS=${WRKDIR}/azbsd/include \
+		-DZSTD_LIBRARIES=${LOCALBASE}/lib/libzstd.so \
 		-DWITH_ZLIB=system \
 		-DLIBEDIT_INCLUDE_DIR=/usr/include/edit/readline \
 		-DLIBEDIT_LIBRARY=/usr/lib/libedit.so \
@@ -206,7 +221,7 @@ SUB_LIST+=	MARIADB_RUNDIR="${MARIADB_RUNDIR}" \
 		MARIADB_SOCK="${MARIADB_SOCK}" \
 		MARIADB_SOCKET="${MARIADB_SOCKET}"
 # pkg-config: the directory of the work and the base system only
-CONFIGURE_ENV+=	PKG_CONFIG_LIBDIR=${WRKDIR}/azsupport/pkgconfig:/usr/libdata/pkgconfig
+CONFIGURE_ENV+=	PKG_CONFIG_LIBDIR=${WRKDIR}/azbsd/pkgconfig:/usr/libdata/pkgconfig
 
 .if ${PKGNAMESUFFIX:M*-client}
 # MySQL-Client part
@@ -300,23 +315,23 @@ post-patch:
 		${WRKSRC}/cmake/os/DragonFly.cmake
 .endif
 
-# the headers of azsupport and of devel/pcre2 MariaDB takes, alone in a directory of the
+# the headers of fmt, lz4, zstd and devel/pcre2 MariaDB takes, alone in a directory of the
 # work (LIBFMT_INCLUDE_DIR, LZ4_INCLUDE_DIRS, ZSTD_INCLUDE_DIRS above), PCRE2 with
 # its libraries and a .pc of its own there (cmake/pcre.cmake takes the include
 # directory pkg-config gives; MariaDB links -lpcre2-8 with -L/usr/local/lib)
 pre-configure:
-	@${MKDIR} ${WRKDIR}/azsupport/include ${WRKDIR}/azsupport/lib ${WRKDIR}/azsupport/pkgconfig
-	@${LN} -sf ${AZSUPPORT_PREFIX}/include/fmt ${AZSUPPORT_PREFIX}/include/lz4.h \
-		${AZSUPPORT_PREFIX}/include/zstd.h ${AZSUPPORT_PREFIX}/include/zstd_errors.h \
+	@${MKDIR} ${WRKDIR}/azbsd/include ${WRKDIR}/azbsd/lib ${WRKDIR}/azbsd/pkgconfig
+	@${LN} -sf ${LOCALBASE}/include/fmt ${LOCALBASE}/include/lz4.h \
+		${LOCALBASE}/include/zstd.h ${LOCALBASE}/include/zstd_errors.h \
 		${LOCALBASE}/include/pcre2.h ${LOCALBASE}/include/pcre2posix.h \
-		${WRKDIR}/azsupport/include/
+		${WRKDIR}/azbsd/include/
 	@${LN} -sf ${LOCALBASE}/lib/libpcre2-8.so ${LOCALBASE}/lib/libpcre2-posix.so \
-		${WRKDIR}/azsupport/lib/
-	@${PRINTF} '%s\n' 'prefix=${WRKDIR}/azsupport' 'Name: libpcre2-8' \
+		${WRKDIR}/azbsd/lib/
+	@${PRINTF} '%s\n' 'prefix=${WRKDIR}/azbsd' 'Name: libpcre2-8' \
 		'Description: PCRE2 of devel/pcre2' \
 		"Version: $$(pkgconf --modversion ${LOCALBASE}/libdata/pkgconfig/libpcre2-8.pc)" \
 		'Libs: -L$${prefix}/lib -lpcre2-8' 'Cflags: -I$${prefix}/include' \
-		> ${WRKDIR}/azsupport/pkgconfig/libpcre2-8.pc
+		> ${WRKDIR}/azbsd/pkgconfig/libpcre2-8.pc
 
 post-configure:
 	${REINPLACE_CMD} -Ee 's|(#define INCLUDE.*)"$$|\1 -I${PREFIX}/include"|' \

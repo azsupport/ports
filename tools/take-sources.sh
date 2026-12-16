@@ -6,9 +6,10 @@
 # of this tree (from azsupport/php-src, 09.11.2026); needs curl, git, tar, xz, sha256sum, diff; gh (GH_TOKEN) for the
 # GitHub release, gpg for a signature (both optional).
 #
-# A release taken before its port (a "take" line of the conf files of azsupport, ffmpeg and
-# ImageMagick: azsupport/azsupport/files/deps.conf, multimedia/ffmpeg/files/ffmpeg.conf,
-# graphics/ImageMagick7/files/imagemagick.conf) must be the
+# A release taken before its port (a "take" line of the conf files of azbsd, ffmpeg,
+# ImageMagick and GraphicsMagick: azbsd/azbsd/files/deps.conf, multimedia/ffmpeg/files/ffmpeg.conf,
+# graphics/ImageMagick7/files/imagemagick.conf, graphics/GraphicsMagick/files/graphicsmagick.conf)
+# must be the
 # same file from the port's MASTER_SITES (the addresses of the line) and from the
 # release of GitHub. For each name: fetches the file from every address of the
 # line, not only the first that works, and the asset of the same name of the
@@ -24,16 +25,17 @@
 #
 # The report goes to report.md for tools/runs-report.sh. Exit status 0: every
 # source gave the file of the take line; 1 otherwise; 2 usage.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 top="$(pwd)"
 work="${TAKE_SOURCES_WORK:-${TMPDIR:-/tmp}/take-sources.$$}"
 rep="$top/report.md"
 [ "$#" -gt 0 ] || { echo "usage: sh tools/take-sources.sh <name>..." >&2; exit 2; }
-confs="$top/azsupport/azsupport/files/deps.conf $top/multimedia/ffmpeg/files/ffmpeg.conf $top/graphics/ImageMagick7/files/imagemagick.conf"
+confs="$top/azbsd/azbsd/files/deps.conf $top/multimedia/ffmpeg/files/ffmpeg.conf $top/graphics/ImageMagick7/files/imagemagick.conf
+    $top/graphics/GraphicsMagick/files/graphicsmagick.conf"
 # shellcheck disable=SC2086
-ls $confs >/dev/null 2>&1 || { echo "take-sources: no conf files of azsupport, ffmpeg and ImageMagick (run from the top of a checkout of azsupport/ports)" >&2; exit 2; }
+ls $confs >/dev/null 2>&1 || { echo "take-sources: no conf files of azbsd, ffmpeg, ImageMagick and GraphicsMagick (run from the top of a checkout of azsupport/ports)" >&2; exit 2; }
 for n in "$@"; do
     case "$n" in *[!a-z0-9_.+-]*|'') echo "take-sources: bad name: $n" >&2; exit 2 ;; esac
 done
@@ -68,7 +70,7 @@ for n in "$@"; do
     pre="$(awk -v n="$n" '$1 == "upstream" && $2 == n { print $5; exit }' $confs)"
     pre="${pre%%(*}"
     case "$pre" in *[!A-Za-z0-9._-]*) pre="" ;; esac
-    [ -n "$t" ] || { out "## $n"; out ""; out "FAIL: no take line of $n in the conf files of azsupport, ffmpeg and ImageMagick"; out ""; rc=1; continue; }
+    [ -n "$t" ] || { out "## $n"; out ""; out "FAIL: no take line of $n in the conf files of azbsd, ffmpeg, ImageMagick and GraphicsMagick"; out ""; rc=1; continue; }
     # shellcheck disable=SC2086
     set -- $t
     ver="$1"; urls="$2"; sha="$3"; srcdir="$4"

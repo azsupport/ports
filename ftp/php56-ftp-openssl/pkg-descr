@@ -1,5 +1,5 @@
 FTP with OpenSSL: the module ftp of php56-ftp built with FTP over SSL
-(ftp_ssl_connect()) on the OpenSSL of the base system. The same files as
+(ftp_ssl_connect()) on the OpenSSL of security/openssl of this tree. The same files as
 php56-ftp: install one of the two.
 
 The module ftp of PHP 5.6 for php56 of azsupport/ports,

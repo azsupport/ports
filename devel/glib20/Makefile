@@ -6,8 +6,10 @@
 # gobject-introspection to build it), translations (NLS), the documents and the
 # manual pages (USES=meson gives --auto-features=enabled: each feature of GLib named
 # below; libelf on, of the base system). libffi, libintl and libiconv (GNU, as the official one takes it:
-# USES=iconv:wchar_t) of azsupport, with the run path /usr/local/azsupport/lib, as the GLib of
-# tools/mc-build.sh had them; PCRE2 of devel/pcre2, zlib and libelf of the base
+# USES=iconv:wchar_t) of azbsd, devel/libffi, devel/gettext-runtime and converters/libiconv
+# of this tree under the official names of their packages (until 14.12.2026 in
+# /usr/local/azbsd with its run path), as the GLib of tools/mc-build.sh had them; PCRE2
+# of devel/pcre2, zlib and libelf of the base
 # system; the file monitor of GIO the inotify of the base system (FreeBSD 15).
 # Python only to build: the scripts of GLib (glib-mkenums, gdbus-codegen ...) need
 # it to run, the libraries do not.
@@ -30,11 +32,11 @@
 # the gcc16 of Mk/Uses/azgcc.mk leaves it out there. files/patch-gio_gsocket.c: getsockname() and
 # getpeername() of GSocket given the whole union of the address, which _FORTIFY_SOURCE=2
 # of the base system checks, with GCC, by the 16 bytes of its member struct sockaddr.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	glib
 DISTVERSION=	2.90.2
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 PORTEPOCH=	2
 CATEGORIES=	devel
 MASTER_SITES=	GNOME
@@ -47,16 +49,12 @@ WWW=		https://www.gtk.org/ \
 
 LICENSE=	LGPL20
 
-# the libraries of azsupport, to build and to run (no ldconfig hints for /usr/local/azsupport/lib:
-# by a file)
-BUILD_DEPENDS=	${PYTHON_PKGNAMEPREFIX}packaging>0:devel/py-packaging@${PY_FLAVOR} \
-		${AZSUPPORT_PREFIX}/lib/libffi.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libiconv.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libintl.so:azsupport/azsupport
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libffi.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libiconv.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libintl.so:azsupport/azsupport
-LIB_DEPENDS=	libpcre2-8.so:devel/pcre2
+# the libraries of azbsd, to build and to run
+BUILD_DEPENDS=	${PYTHON_PKGNAMEPREFIX}packaging>0:devel/py-packaging@${PY_FLAVOR}
+LIB_DEPENDS=	libffi.so:devel/libffi \
+		libiconv.so:converters/libiconv \
+		libintl.so:devel/gettext-runtime \
+		libpcre2-8.so:devel/pcre2
 
 USES=		azgcc compiler:c11 cpe meson perl5 pkgconfig python:build tar:xz trigger
 USE_LDCONFIG=	yes
@@ -83,14 +81,14 @@ CPE_VENDOR=	gnome
 
 CONFLICTS_INSTALL=	p5-Giovanni
 
-# libffi, libintl and libiconv of azsupport: its include directory and its libraries (as
-# for the GLib of tools/mc-build.sh: GNU iconv.h and libintl.h are those GLib is to
-# take there), its .pc files; PCRE2 of devel/pcre2 by pcre2.h, libpcre2-8.so and a
-# .pc of its own alone in a directory of the work (pre-configure): nothing else of
-# /usr/local is seen
-CONFIGURE_ENV=	PKG_CONFIG_LIBDIR=${WRKDIR}/pcre2/pc:${AZSUPPORT_PREFIX}/lib/pkgconfig:/usr/libdata/pkgconfig
-CPPFLAGS+=	-I${WRKDIR}/pcre2 -I${AZSUPPORT_PREFIX}/include
-LDFLAGS+=	-L${WRKDIR}/pcre2 -L${AZSUPPORT_PREFIX}/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib
+# libffi, libintl and libiconv of azbsd: the include directory and the libraries of
+# ${LOCALBASE}, as the official port (USES=localbase; as for the GLib of tools/mc-build.sh:
+# GNU iconv.h and libintl.h are those GLib is to take there), their .pc files; PCRE2 of
+# devel/pcre2 by pcre2.h, libpcre2-8.so and a .pc of its own alone in a directory of the
+# work (pre-configure), first (since 11.11.2026, when nothing else of /usr/local was seen)
+CONFIGURE_ENV=	PKG_CONFIG_LIBDIR=${WRKDIR}/pcre2/pc:${LOCALBASE}/libdata/pkgconfig:/usr/libdata/pkgconfig
+CPPFLAGS+=	-I${WRKDIR}/pcre2 -I${LOCALBASE}/include
+LDFLAGS+=	-L${WRKDIR}/pcre2 -L${LOCALBASE}/lib
 
 _LIBVERSION=	0.${DISTVERSION:R:E}00.${DISTVERSION:E}
 PLIST_SUB=	LIBVERSION=${_LIBVERSION}

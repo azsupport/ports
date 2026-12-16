@@ -1,0 +1,5 @@
+libarchive 3.8 of the ports, for ports-mgmt/pkg: the library that reads and writes
+the streaming archive formats (tar, pax, cpio, zip, 7z, ISO 9660 and others) with
+the compressions gzip, bzip2, xz and zstd, on the OpenSSL, zstd and iconv of the
+ports. The shared libarchive.so.13 and the static libarchive.a, which pkg links
+in; no programs (tar, cpio and unzip of the base system).

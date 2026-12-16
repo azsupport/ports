@@ -1,13 +1,13 @@
 # PECL excimer 1.2.8 for PHP 7.4: the archive of the tag 1.2.8 of
 # https://github.com/wikimedia/php-excimer on GitHub (commit 563e37489270), its patches (files/)
 # and the rules of the module, which lang/php74/Makefile.ext had, for devel/php74-excimer:
-# their Makefiles name this directory (AZSUPPORT_PECL), and lang/php74/Makefile.ext includes
+# their Makefiles name this directory (AZBSD_PECL), and lang/php74/Makefile.ext includes
 # this file. Until 07.12.2026 the source was ext/excimer of the tarball of PHP of
 # azsupport/php-src (the same commit, freebsd/pecl.conf there). A new release changes this
 # directory alone: DISTVERSION and GH_TAGNAME here, distinfo, files/.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_PECL_NAME=	excimer
+AZBSD_PECL_NAME=	excimer
 DISTVERSION=	1.2.8
 USE_GITHUB=	yes
 GH_ACCOUNT=	wikimedia

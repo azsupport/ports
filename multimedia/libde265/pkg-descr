@@ -1,0 +1,8 @@
+libde265 of azbsd under the name of the official package libde265: its shared library,
+headers, pkg-config files and *-config scripts in /usr/local, built from the FreeBSD
+port multimedia/libde265 (its version, distfiles and patches at the commit of deps.conf, or the
+release of its take line) with the options of the static one,
+no run path, for the packages of azsupport/ports in the place of the
+official package; its licences in share/licenses/libde265 and its manifest
+share/azbsd/interface/libde265.txt (the interface the ports that link it take into their
+hash).

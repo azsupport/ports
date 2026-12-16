@@ -1,5 +1,5 @@
 [
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 { type: install
   message: <<EOM
       To setup "%%PORTNAME%%" you need to edit the configuration file:
@@ -12,6 +12,20 @@
       %%PORTNAME%%_profiles="redis session" in /etc/rc.conf,
       %%PREFIX%%/etc/redis-redis.conf (a copy of %%PREFIX%%/etc/redis.conf)
       and %%PREFIX%%/etc/redis-session.conf.
+EOM
+}
+{ type: upgrade
+  maximum_version: "8.2.13_26121206"
+  message: <<EOM
+The configuration of Redis is root's now, read by the group redis:
+redis.conf and redis-session.conf of the package root:redis 640 (they were
+root:wheel 644); pkg does not change the owners of a configuration
+installed before. A start warns while redis can change it; these commands
+make it root's (the same for redis-session.conf and each
+redis-<profile>.conf):
+
+chown root:redis /usr/local/etc/redis.conf
+chmod 640 /usr/local/etc/redis.conf
 EOM
 }
 ]

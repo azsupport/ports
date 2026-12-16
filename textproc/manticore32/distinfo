@@ -1,10 +1,10 @@
-TIMESTAMP = 1796664064
-SHA256 (manticore/manticoresoftware-manticoresearch-32.2.5_GH0.tar.gz) = 17153a63de41bcdb2a98d08f9e662f901eaaa4033e005cfee527519cf7a633c2
-SIZE (manticore/manticoresoftware-manticoresearch-32.2.5_GH0.tar.gz) = 18275496
+TIMESTAMP = 1797375112
+SHA256 (manticore/manticoresoftware-manticoresearch-32.2.19_GH0.tar.gz) = 51aa75ec6582948eaa4437d8518aac9bfa276c55a3731b57186f51d7e04cf5ae
+SIZE (manticore/manticoresoftware-manticoresearch-32.2.19_GH0.tar.gz) = 18285147
 SHA256 (manticore/manticoresoftware-cctz-8ca8e325cb3d8a0b768f7530d0e31a907982c6d4_GH0.tar.gz) = 7f8b4ab66f5478345357b940b537135970bc8368e95eae762427f7ee78af57cf
 SIZE (manticore/manticoresoftware-cctz-8ca8e325cb3d8a0b768f7530d0e31a907982c6d4_GH0.tar.gz) = 220816
-SHA256 (manticore/manticoresoftware-columnar-28b95bcd4fcf1aec15a8eae237c3c9d702bbac05_GH0.tar.gz) = 47506d0227b4185baa4347428cd9d1036305a4b5c77d8c9fb19ec7f1221425b4
-SIZE (manticore/manticoresoftware-columnar-28b95bcd4fcf1aec15a8eae237c3c9d702bbac05_GH0.tar.gz) = 5828124
+SHA256 (manticore/manticoresoftware-columnar-2cb6761d62f8825f4ad1285ee52784a59ff24176_GH0.tar.gz) = cec4a025bb029ee04b05ecbdd7c8ba360172482d704274ed633fdf62687b7016
+SIZE (manticore/manticoresoftware-columnar-2cb6761d62f8825f4ad1285ee52784a59ff24176_GH0.tar.gz) = 5828113
 SHA256 (manticore/manticoresoftware-galera-dfce76623c63da32fe3154dc010bf22a399035e8_GH0.tar.gz) = 6bd23c8cc956348bb7b01c47b18b6039780de2ada70074f1bd3bca3c45d9d3d3
 SIZE (manticore/manticoresoftware-galera-dfce76623c63da32fe3154dc010bf22a399035e8_GH0.tar.gz) = 3318595
 SHA256 (manticore/percona-wsrep-API-2c211e1aad315e3118969beada4d4767118be88f_GH0.tar.gz) = 30ae3908e421e11c584d0537f0886a9074c3b899a83f7bf8ccc19dbaa1d8c927

@@ -1,16 +1,16 @@
-# net/py-urllib3 of azsupport/ports: the official port as it is (Mk/azsupport-official.mk),
+# net/py-urllib3 of azsupport/ports: the official port as it is (Mk/azbsd-official.mk),
 # urllib3 2.8.0, the package py312-urllib3 of our lang/python312, which www/yt-dlp and
 # www/py-requests run with (aZ, 26.11.2026 13:09: «Делаем его самодостаточным — лишние
 # зависимости убираем, нужные собираем у нас.»): SOCKS on (the default: PySocks of
 # net/py-pysocks); BROTLI, H2 and ZSTD off (the defaults: yt-dlp decodes brotli with
 # archivers/py-brotli itself).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	net/py-urllib3
+AZBSD_OFFICIAL=	net/py-urllib3
 # the message of the official port, with the line of aZsupport.com: files/ here
 # (identical but for that line); a file of run time only, not in the hash of the ports
 # that need this one to build (www/yt-dlp; tools/build.sh)
 FILESDIR=	${.CURDIR}/files
-AZSUPPORT_HASH_NOT_FOR_DEPENDENTS=	${.CURDIR}/files/pkg-message.in
+AZBSD_HASH_NOT_FOR_DEPENDENTS=	${.CURDIR}/files/pkg-message.in
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

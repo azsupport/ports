@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- clang/tools/clang-format/clang-format.py.orig
 +++ clang/tools/clang-format/clang-format.py
 @@ -49,7 +49,7 @@

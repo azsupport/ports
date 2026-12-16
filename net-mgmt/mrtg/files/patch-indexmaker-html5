@@ -1,0 +1,427 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+indexmaker writes its index page in HTML5, as mrtg has written its pages since 2.17.7
+(the HTML 5 template of oetiker/mrtg pull request 12): indexmaker of 2.17.10 and of
+master 30e1921 writes HTML 4.01 Transitional, 20 to 44 errors of the HTML Living Standard
+in each of 18 variants of its options (html5lib and the rules of the standard: the
+DOCTYPE, iso-8859-15, <meta> of Command-Line, Cache-Control, Pragma and Expires, <font>,
+the attributes of <table>, <td>, <tr>, <body> and <img>, <a NAME> between the rows of a
+table, <b><a></b></a>, a row of one empty cell at its end). No patch of indexmaker to
+HTML5 upstream, in its forks, in the trees of distributions or on the web (15.12.2026).
+Now: <!DOCTYPE html>, UTF-8, lang, the layout of those attributes in CSS (the colours of
+<body> when --bodyopt names none, CELLSPACING, CELLPADDING, the borders of the graphs; the
+footer as that of the pages of mrtg), a host of --perhost on a row over all the columns
+with its id, rows opened only for an item, the tags nested: 0 errors in the same 18
+variants (with --bodyopt, the attributes it names). The page looks as before. The text of
+--bodyopt in the help and in doc/indexmaker.1 with it.
+The favicon of MRTG in the page, not a link to favicon.ico of IconDir: images/favicon.ico of
+MRTG 2.17.10 (16x16, 4 bits, 5 colours; Copyright (c) 1996-2001 Tobias Oetiker and the
+contributors to MRTG, GNU GPL v2 or later, as MRTG) in data URIs, so no file of it is needed
+beside the page: a PNG of its pixels (151 bytes, a palette of 4 bits) and, for the browsers
+that take SVG icons, an SVG of the same pixels (MRTG has none: the rectangles of its 5
+colours, shape-rendering crispEdges); both the same as the ICO pixel for pixel in
+rsvg-convert and Chrome at 16, 32 and 256 px.
+The footer one line in one style (one size, one colour, the links in it), wrapping between
+its parts on a narrow screen: "MRTG 2.17.10 &middot; Tobias Oetiker <tobi@oetiker.ch> and
+Dave Rand <dlr@bungi.com> &middot; (c) aZBSD.com, aZsupport.com", each name with its link as
+before; the copyright of the package alone with --nolegend. No logo of MRTG in it (mrtg-l,
+mrtg-m and mrtg-r, three images the page loaded from IconDir), nor what was there only for
+it, so the page loads no file but its graphs. --icondir is accepted and not used (the help
+and doc/indexmaker.1 say so).
+Ours (azsupport/ports, 15.12.2026), not upstream's.
+
+--- bin/indexmaker.orig
++++ bin/indexmaker
+@@ -86,8 +86,6 @@
+ 	       section => 'h1',
+ 	       columns => 2,
+ 	       addhead => '',
+-	       bodyopt => 'bgcolor="#ffffff" text="#000000" '.
+-	                  'link="#000000" vlink="#000000" alink="#000000"',
+ 	       title => 'MRTG Index Page',
+ 	       headlevel => 1,
+ 	       pagetopend => '',
+@@ -97,15 +95,15 @@
+ 	       rrdviewer => '/cgi-bin/14all.cgi',
+ 	       optlog => 1,
+ 	       bold => 1,
+-	       boldon => '<B>',
+-	       boldoff => '</B>',
+-	       div => 'DIV',
++	       boldon => '<b>',
++	       boldoff => '</b>',
++	       div => 'div',
+ 	       imgborder => 1,
+ 	       cellspacing => 10,
+ 	       nolegend => 0,
+ 	      );
+-    $opt{headon} = "<H$opt{headlevel}>";
+-    $opt{headoff} = "</H$opt{headlevel}>";
++    $opt{headon} = "<h$opt{headlevel}>";
++    $opt{headoff} = "</h$opt{headlevel}>";
+     # load real options
+     options(\%opt);
+ 
+@@ -210,7 +208,6 @@
+     my $opt = shift;
+     my $cfgfile = shift;
+     my $index;
+-    my $metaCmdLine;
+     # -----------------------------------------------------------
+     # keep only the items our users want (--filter)
+     # -----------------------------------------------------------
+@@ -278,7 +275,6 @@
+     # issue page top
+     # -----------------------------------------------------------
+     my $interval =$$cfg{'interval'} ? $$cfg{'interval'} : 5;
+-    my $expiration = &expistr($interval);
+     my $refresh =  $$cfg{'refresh'} ? $$cfg{'refresh'} : 300;
+     for ($$opt{show}) {
+        $refresh = /^week$/     && 1800
+@@ -287,49 +283,40 @@
+                || $refresh ;
+     }
+ 
+-    my $gifPath = '';
+ 
+-    if ($$cfg{icondir} || $$opt{icondir}) {
+-       $gifPath = $$opt{icondir} || $$cfg{icondir};
+-       #lets make sure there is a trailing path separator
+-     $gifPath =~ s|/*$|/|;
+-   } else {
+-       $gifPath = "$$cfg{imagehtml}";
+-   }
+-
+-
+-if ($$opt{optlog}) {
+-    $metaCmdLine = $argz;
+-} else {
+-    $metaCmdLine = "<suppressed>";
+-}
+-
+-$metaCmdLine =~ s/&/&amp;/g;   # Must be first, otherwise it will affect the following changes
+-$metaCmdLine =~ s/"/&quot;/g;
+-$metaCmdLine =~ s/</&lt;/g;
+-$metaCmdLine =~ s/>/&gt;/g;
+     my $headeradd = $$opt{headeradd} || "";
++    # HTML5: no <meta> of Command-Line, Cache-Control, Pragma or Expires (not
++    # pragmas of HTML5; the server sends such headers), UTF-8, lang, the layout of the
++    # attributes of HTML 4 in CSS (the colours of <body> when --bodyopt names none,
++    # CELLSPACING, CELLPADDING and the BORDER of the graphs, the footer as that of the
++    # pages of mrtg)
++    my $cmdline = $argz;
++    $cmdline =~ s{\*/}{*\\/}g;   # not the end of the comment of CSS
++    $cmdline =~ s{</}{<\\/}g;     # nor of <style>
+     $index = <<ECHO;
+-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+-<HTML>
+-<HEAD>
+-    <TITLE>$$opt{title}</TITLE>
+-    <!-- Command line is easier to read using "View Page Properties" of your browser -->
+-    <!-- But not all browsers show that information. :-(                             -->
+-    <meta http-equiv="content-type" content="text/html; charset=iso-8859-15" >
+-    <META NAME="Command-Line" CONTENT="$metaCmdLine" >
+-    <META HTTP-EQUIV="Refresh" CONTENT="$refresh" >
+-    <META HTTP-EQUIV="Cache-Control" content="no-cache" >
+-    <META HTTP-EQUIV="Pragma" CONTENT="no-cache" >
+-    <META HTTP-EQUIV="Expires" CONTENT="$expiration" >
+-    <LINK HREF="${gifPath}favicon.ico" rel="shortcut icon" >
++<!DOCTYPE html>
++<html lang="en">
++<head>
++    <meta charset="utf-8">
++    <title>$$opt{title}</title>
++    <meta http-equiv="refresh" content="$refresh">
++    <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEX///85xjnOzs4hMd7/ABCzX+0rAAAAQ0lEQVR42n3KsQ2AQAwEwZVNAydcwUEDxvRfGwnZC7IJBoKNAFbYPm2bn/MisX3bR0NMTaQgu3S1mFFpl2ipJAl94gF3pAb8+hZQuQAAAABJRU5ErkJggg==" sizes="16x16" type="image/png">
++    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0,0,16,16'%20shape-rendering='crispEdges'%3E%3Cpath%20fill='%2339c639'%20d='M0,0h16v16H0z'/%3E%3Cpath%20fill='%23fff'%20d='M0,0h16v8h-16zM0,9h3v2h-3zM10,9h3v1h-3z'/%3E%3Cpath%20fill='%232131de'%20d='M0,11h4v1h-4zM6,8h9v1h-9zM4,9h2v1h-2zM8,9h2v1h-2zM3,10h2v1h-2zM10,10h3v1h-3zM15,7h1v1h-1zM13,9h1v1h-1zM11,11h1v1h-1zM0,12h1v1h-1z'/%3E%3Cpath%20fill='%23cecece'%20d='M0,3h16v1h-16zM11,0h1v11h-1zM3,0h1v10h-1zM0,8h6v1h-6zM8,8h5v1h-5z'/%3E%3Cpath%20fill='%23ff0010'%20d='M7,0h1v16h-1z'/%3E%3C/svg%3E" type="image/svg+xml">
+     $headeradd
++<style>
+ ECHO
+-
+-    $index .= <<ECHO if ($$opt{optlog});
+-<style type="text/css">
+-/* commandline was: $argz */
+-/* sorry, no style, just abusing this to place the commandline and pass validation */
++    $index .= "/* commandline was: $cmdline */\n" if ($$opt{optlog});
++    $index .= <<ECHO if (!defined $$opt{bodyopt});
++body { background-color: #ffffff; color: #000000; }
++a:link, a:visited, a:active { color: #000000; }
++ECHO
++    $index .= <<ECHO;
++table.mrtgindex { border-spacing: $$opt{cellspacing}px; }
++table.mrtgindex td { padding: 0; }
++table.mrtgindex img { border: $$opt{imgborder}px solid; }
++footer#footer { font: .8em Arial, Helvetica, sans-serif; color: #888; }
++footer#footer a { color: inherit; text-decoration: none; }
++footer#footer a:hover { text-decoration: underline; }
+ </style>
+ ECHO
+ 
+@@ -337,11 +324,7 @@
+     $$opt{addhead}
+ ECHO
+ 
+-    $index .= <<ECHO;
+-</HEAD>
+-
+-<BODY $$opt{bodyopt}>
+-ECHO
++    $index .= "</head>\n\n" . (defined $$opt{bodyopt} ? "<body $$opt{bodyopt}>\n" : "<body>\n");
+     $index .= <<ECHO;
+ 
+ $$opt{pagetop}
+@@ -354,38 +337,45 @@
+     
+     $index .= <<ECHO;
+ 
+-<TABLE BORDER=0 CELLPADDING=0 CELLSPACING=$$opt{cellspacing}>
+-<tr>
++<table class="mrtgindex">
+ ECHO
+ 
+     # -----------------------------------------------------------
+     # print the graph items
+     # -----------------------------------------------------------
++    # a row opened only for an item and closed after the last one (HTML5: no empty
++    # row, no row wider than the others); a host of --perhost on a row of its own over
++    # all the columns, its id (once) in the place of <a NAME> between the rows
+     my $itemnr = 0;
+-    my $first = $order[0];
+-    my $host = $$rcfg{host}{$first};
+-    if ($host){    
+-       $index .= "<a NAME=\"$host\"></a><tr><td>$$opt{headon}Interfaces of $host $$opt{headoff}</td></tr>" if $$opt{perhost};
+-    } else {
+-       $index .= "<a NAME=\"$host\"></a><tr><td>$$opt{headon}Special Items$$opt{headoff}</td></tr>" if $$opt{perhost};
+-    }
++    my $rowopen = 0;
++    my $span = $$opt{columns} * ($$opt{sidebyside} ? 2 : 1);
++    my $host;
++    my %hostid;
+     foreach my $item (@order) {
+ 
+ 	if ($$opt{perhost}) {
+ 		my $newhost = $$rcfg{host}{$item} || 'unspecified host';
+-		if (!($host eq $newhost)) {
++		if (!defined $host or $host ne $newhost) {
+ 			$host = $newhost;
+-			if ($host){
+-   		          $index .= "<tr><td>$$opt{headon}Interfaces of $host $$opt{headoff}</td></tr>\n";
++			if ($rowopen) {
++			    $index .= "</tr>\n";
++			    $rowopen = 0;
++			}
++			my $id = (!$hostid{$host}++ and $host !~ /\s/) ? " id=\"$host\"" : "";
++			if ($$rcfg{host}{$item}){
++   		          $index .= "<tr$id><td colspan=\"$span\">$$opt{headon}Interfaces of $host $$opt{headoff}</td></tr>\n";
+                         } else {
+-   		          $index .= "<tr><td>$$opt{headon}Special Items$$opt{headoff}</td></tr>\n";
++   		          $index .= "<tr$id><td colspan=\"$span\">$$opt{headon}Special Items$$opt{headoff}</td></tr>\n";
+ 			}
+- 		        $index .= "<tr>\n";
+ 			$itemnr=0;
+ 		}
+ 	}
+     $$opt{prefix} = $$rcfg{prefixes}->{$item} if ($$opt{autoprefix});
+ 	$itemnr++;
++	if (!$rowopen) {
++	    $index .= "<tr>\n";
++	    $rowopen = 1;
++	}
+ 	$index .= "<td>";
+         my $dirrel = "../" x ($$rcfg{'directory_web'}{$item} =~ tr|/|/|);
+ 
+@@ -453,15 +443,15 @@
+            if ($$cfg{logformat} eq 'rrdtool') {
+                 my $sep = $$opt{rrdviewer} =~ /\?/ ? '&amp;' : '?'; 
+                 $index .= 
+-               "<A HREF=\"$$opt{rrdviewer}".$sep."log=$item&amp;cfg=$$cfgfile{$item}\">".
++               "<a href=\"$$opt{rrdviewer}".$sep."log=$item&amp;cfg=$$cfgfile{$item}\">".
+                        "$$opt{boldon}".
+-                     "$section$$opt{boldoff}</A>";
++                     "$section$$opt{boldoff}</a>";
+             } else {
+     	          $index .= "$$opt{boldon}".
+-	             "<A HREF=\"".cleanurl($$opt{prefix}.
++	             "<a href=\"".cleanurl($$opt{prefix}.
+ 		        $$rcfg{directory_web}{$item}).$item.
+ 		        ".$$rcfg{extension}{$item}\">".
+-		        "$section$$opt{boldoff}</A></$$opt{div}>\n<$$opt{div}>";
++		        "$section</a>$$opt{boldoff}</$$opt{div}>\n<$$opt{div}>";
+ 	    }
+ 	} else {
+ 		#loop used for reversing (text,images) to (images,text) if req.
+@@ -470,11 +460,11 @@
+ 				$index .= "$$opt{boldon}$itemnr. $$opt{boldoff}"
+ 	  			  if $$opt{enumerate};
+ 			    if ($$opt{clicktext}) {
+-			        $index .= "$$opt{boldon}<A HREF=\"".cleanurl($$opt{prefix}.
++			        $index .= "$$opt{boldon}<a href=\"".cleanurl($$opt{prefix}.
+ 					  $$rcfg{directory_web}{$item}).$item.
+ 					  ".$$rcfg{extension}{$item}\">";
+ 				$index .= $section;
+-				$index .= "</A>$$opt{boldoff}";
++				$index .= "</a>$$opt{boldoff}";
+ 			    } else {
+ 			    	$index .= "$$opt{boldon}$section$$opt{boldoff}";
+ 			    }
+@@ -485,29 +475,29 @@
+ 		    	# figure show name for rrd viewer
+ 			    if ($$cfg{logformat} eq 'rrdtool') {
+                my $sep = $$opt{rrdviewer} =~ /\?/ ? '&amp;' : '?'; 
+-               $index .= "<A HREF=\"$$opt{rrdviewer}".$sep."log=$item&amp;cfg=$$cfgfile{$item}\">".
+-		                          "<IMG BORDER=$$opt{imgborder} ALT=\"$item Traffic Graph\" ".
+- "SRC=\"$$opt{rrdviewer}".$sep."log=$item&amp;cfg=$$cfgfile{$item}&amp;png=$$opt{show}.".
+-					  "s&amp;small=1\"></A>"
++               $index .= "<a href=\"$$opt{rrdviewer}".$sep."log=$item&amp;cfg=$$cfgfile{$item}\">".
++		                          "<img alt=\"$item Traffic Graph\" ".
++ "src=\"$$opt{rrdviewer}".$sep."log=$item&amp;cfg=$$cfgfile{$item}&amp;png=$$opt{show}.".
++					  "s&amp;small=1\"></a>"
+ 			    } else {
+-				$index .= "<A HREF=\"".cleanurl($$opt{prefix}.
++				$index .= "<a href=\"".cleanurl($$opt{prefix}.
+ 					  $$rcfg{directory_web}{$item}).$item.
+ 					  ".$$rcfg{extension}{$item}\">";
+-		        	$index .= "<IMG BORDER=$$opt{imgborder} ALT=\"$item Traffic Graph\" ".
+-					  "SRC=\"".cleanurl($$opt{prefix}.
++		        	$index .= "<img alt=\"$item Traffic Graph\" ".
++					  "src=\"".cleanurl($$opt{prefix}.
+ 					  $$rcfg{directory_web}{$item}.$dirrel.
+ 					  $$cfg{imagehtml}.$$rcfg{directory_web}{$item}).
+ 					  "$image\"";
+-				$index .= ' WIDTH="'.$$opt{width}.'"' 
++				$index .= ' width="'.$$opt{width}.'"' 
+ 		                      if defined $$opt{width};
+-				$index .= ' HEIGHT="'.$$opt{height}.'"'
++				$index .= ' height="'.$$opt{height}.'"'
+ 				      if defined $$opt{height};
+-				$index .= "></A>";
+-				$index .= "<BR>"
++				$index .= "></a>";
++				$index .= "<br>"
+ 				      if ( ! defined $$opt{compact} );
+-				$index .= "\n<SMALL><!--#flastmod file=\"".
++				$index .= "\n<small><!--#flastmod file=\"".
+ 					  cleanurl($$opt{prefix}.$$rcfg{directory_web}{$item}).$item.
+-					  ".$$rcfg{extension}{$item}\" --></SMALL>";
++					  ".$$rcfg{extension}{$item}\" --></small>";
+ 			    }
+ 			    $index .= "</$$opt{div}>\n<$$opt{div}>" if $picfirstloop;
+ 			}
+@@ -519,9 +509,11 @@
+ 
+ 	# --- new table column if necessary ----
+ 	if (($itemnr) % $$opt{columns} == 0) {
+-	    $index .= "</tr>\n<tr>\n";
++	    $index .= "\n</tr>\n";
++	    $rowopen = 0;
+ 	}
+     }
++    $index .= "\n</tr>\n" if $rowopen;
+     # -----------------------------------------------------------
+     # print page end
+     # -----------------------------------------------------------
+@@ -529,46 +521,28 @@
+ 
+     my $VERSION = "2.17.10";
+     $index .= <<ECHO;
+-<td></td>
+-</tr>
+-</TABLE>
++</table>
+ ECHO
+ 
+    $index .= <<ECHO if (defined $$opt{pageend});
+ $$opt{pageend}
+ ECHO
+ 
++   # the footer, one line in one style: MRTG, its version and its authors, and the copyright
++   # of the package; with --nolegend the copyright alone. No logo: no file to load
++   my $copyright = '&copy;&nbsp;<a href="https://azbsd.com">aZBSD.com</a>, <a href="https://azsupport.com">aZsupport.com</a>';
+    $index .= <<ECHO if (!$$opt{nolegend});
+-<BR>
+-<TABLE BORDER=0 CELLSPACING=0 CELLPADDING=0>
+-  <TR>
+-    <TD WIDTH=63><A
+-    HREF="http://oss.oetiker.ch/mrtg/"><IMG
+-    BORDER=0 SRC="${gifPath}mrtg-l.${main::GRAPHFMT}" WIDTH=63 HEIGHT=25 ALT="MRTG"></A></TD>
+-    <TD WIDTH=25><A
+-    HREF="http://oss.oetiker.ch/mrtg/"><IMG
+-    BORDER=0 SRC="${gifPath}mrtg-m.${main::GRAPHFMT}" WIDTH=25 HEIGHT=25 ALT=""></A></TD>
+-    <TD WIDTH=388><A
+-    HREF="http://oss.oetiker.ch/mrtg/"><IMG
+-    BORDER=0 SRC="${gifPath}mrtg-r.${main::GRAPHFMT}" WIDTH=388 HEIGHT=25
+-    ALT="Multi Router Traffic Grapher"></A></TD>
+-  </TR>
+-</TABLE>
+-<TABLE BORDER=0 CELLSPACING=0 CELLPADDING=0>
+-  <TR VALIGN=top>
+-  <TD WIDTH=88 ALIGN=RIGHT><FONT FACE="Arial,Helvetica" SIZE=2>
+-  version $VERSION</FONT></TD>
+-  <TD WIDTH=388 ALIGN=RIGHT><FONT FACE="Arial,Helvetica" SIZE=2>
+-  <A HREF="http://tobi.oetiker.ch/">Tobias Oetiker</A>
+-  <A HREF="mailto:tobi+mrtglink\@oetiker.ch">&lt;tobi\@oetiker.ch&gt;</A>
+-  and&nbsp;<A HREF="http://www.bungi.com/">Dave&nbsp;Rand</A>&nbsp;<A HREF="mailto:dlr\@bungi.com">&lt;dlr\@bungi.com&gt;</A></FONT>
+-  </TD>
+-</TR>
+-</TABLE>
++<footer id="footer">
++<a href="http://oss.oetiker.ch/mrtg/">MRTG</a>&nbsp;$VERSION&nbsp;&middot;
++<a href="http://tobi.oetiker.ch/">Tobias&nbsp;Oetiker</a>&nbsp;<a href="mailto:tobi+mrtglink\@oetiker.ch">&lt;tobi\@oetiker.ch&gt;</a>
++and <a href="http://www.bungi.com/">Dave&nbsp;Rand</a>&nbsp;<a href="mailto:dlr\@bungi.com">&lt;dlr\@bungi.com&gt;</a>&nbsp;&middot;
++$copyright
++</footer>
+ ECHO
++   $index .= "<footer id=\"footer\">$copyright</footer>\n" if ($$opt{nolegend});
+    $index .= <<ECHO;
+-</BODY>
+-</HTML>
++</body>
++</html>
+ ECHO
+ 
+     # -----------------------------------------------------------
+@@ -724,7 +698,7 @@
+  --sectionhost       Try to prepend the host to the section heading if missing
+ 
+  --rrdviewer=path    path to rrdviewer (default: /cgi-bin/14all.cgi)
+- --icondir=path      path to icondir
++ --icondir=path      not used: the page loads no icons
+  --prefix=path       path from the location of the index.html to the graphs
+  --headeradd=string  add string to the html page header
+  --autoprefix        try to set prefix automatically
+@@ -762,9 +736,8 @@
+ 
+ The value of this argument gets appended to
+ the E<lt>BODYE<gt> tag. This allows you to set document colors.
+-By default this option is set to
+-
+- bgcolor="#ffffff" text="#000000" link="#000000" vlink="#000000" alink="#000000"
++By default the page sets them in CSS (white background, black text and
++links), and the E<lt>BODYE<gt> tag has no attributes.
+ 
+ =item  B<--columns> I<number>
+ 
+--- doc/indexmaker.1.orig
++++ doc/indexmaker.1
+@@ -196,7 +196,7 @@
+ \& \-\-sectionhost       Try to prepend the host to the section heading if missing
+ \&
+ \& \-\-rrdviewer=path    path to rrdviewer (default: /cgi\-bin/14all.cgi)
+-\& \-\-icondir=path      path to icondir
++\& \-\-icondir=path      not used: the page loads no icons
+ \& \-\-prefix=path       path from the location of the index.html to the graphs
+ \& \-\-headeradd=string  add string to the html page header
+ \& \-\-autoprefix        try to set prefix automatically
+@@ -228,11 +228,8 @@
+ .IX Item "--bodyopt text"
+ The value of this argument gets appended to
+ the <\s-1BODY\s0> tag. This allows you to set document colors.
+-By default this option is set to
+-.Sp
+-.Vb 1
+-\& bgcolor="#ffffff" text="#000000" link="#000000" vlink="#000000" alink="#000000"
+-.Ve
++By default the page sets them in \s-1CSS\s0 (white background, black text and
++links), and the <\s-1BODY\s0> tag has no attributes.
+ .IP "\fB\-\-columns\fR \fInumber\fR" 4
+ .IX Item "--columns number"
+ Display graphs in a table with \fInumber\fR columns (default: 2)

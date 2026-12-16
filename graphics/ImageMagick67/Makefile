@@ -2,19 +2,19 @@
 # one package (aZ, 14.11.2026), as ImageMagick6 and ImageMagick7 were side by side
 # before: ImageMagick 7 as in graphics/ImageMagick7 (bin/magick and the usual names
 # linked to it), ImageMagick 6 as in graphics/ImageMagick6 with a 6 at the end of the
-# name of every program (convert6, identify6, mogrify6, composite6...: AZSUPPORT_IM6_SUFFIX=6
+# name of every program (convert6, identify6, mogrify6, composite6...: AZBSD_IM6_SUFFIX=6
 # of tools/imagemagick-build.sh). Their libraries, headers, configuration and
 # policy are the packages libimagemagick6 and libimagemagick7, which it depends on;
 # the conf and the policy of graphics/ImageMagick7/files, the patches of
 # graphics/ImageMagick6/files. It conflicts with ImageMagick6 and ImageMagick7 (their
 # programs). The script builds each ImageMagick into a stage of its own (it starts
 # the stage of the one it builds anew); the package has the programs of both
-# (AZSUPPORT_IM_PART=bin).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# (AZBSD_IM_PART=bin).
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	ImageMagick
-IM6_VERSION=	6.9.13-62
-IM7_VERSION=	7.1.2-37
+IM6_VERSION=	6.9.13-63
+IM7_VERSION=	7.1.2-38
 # both releases (the take lines of imagemagick.conf), ImageMagick 7 first: a new
 # release of either gives a higher version
 PORTVERSION=	${IM7_VERSION:S/-/./}.${IM6_VERSION:S/-/./}
@@ -37,14 +37,17 @@ LICENSE_TEXT=	The licences are in share/licenses/ImageMagick6/ of libimagemagick
 LICENSE_PERMS=	dist-mirror dist-sell pkg-mirror pkg-sell auto-accept
 
 # the programs run with the libraries of libimagemagick6 and libimagemagick7 (also
-# when the build checks them)
-BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libheif.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libMagickWand-6.so:graphics/libimagemagick6 \
-		${AZSUPPORT_PREFIX}/lib/libMagickWand-7.so:graphics/libimagemagick7
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libheif.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libMagickWand-6.so:graphics/libimagemagick6 \
-		${AZSUPPORT_PREFIX}/lib/libMagickWand-7.so:graphics/libimagemagick7
-AZSUPPORT_HASH_LIBS=	fontconfig freetype2 lcms2 mozjpeg png webp
+# when the build checks them); the libraries of azbsd they link (their NEEDED), those of
+# the library ports (their interfaces in its hash, tools/build.sh), fontconfig among them
+LIB_DEPENDS=	libfontconfig.so:x11-fonts/fontconfig \
+		libfreetype.so:print/freetype2 \
+		libheif.so:graphics/libheif \
+		libjpeg.so:graphics/mozjpeg \
+		liblcms2.so:graphics/lcms2 \
+		libpng16.so:graphics/png \
+		libwebp.so:graphics/webp \
+		libMagickWand-6.so:graphics/libimagemagick6 \
+		libMagickWand-7.so:graphics/libimagemagick7
 
 USES=		gmake perl5 pkgconfig
 USE_PERL5=	build
@@ -57,33 +60,33 @@ CONFLICTS_INSTALL=	ImageMagick6 ImageMagick6-nox11 ImageMagick7 \
 NO_WRKSUBDIR=	yes
 EXTRACT_ONLY=
 
-.include "${.CURDIR:H:H}/azsupport/azsupport/Makefile.common"
+.include "${.CURDIR:H:H}/azbsd/azbsd/Makefile.common"
 
-AZSUPPORT_IM_ENV=	AZSUPPORT_IM_CONF=${.CURDIR:H}/ImageMagick7/files/imagemagick.conf AZSUPPORT_IM_PART=bin
+AZBSD_IM_ENV=	AZBSD_IM_CONF=${.CURDIR:H}/ImageMagick7/files/imagemagick.conf AZBSD_IM_PART=bin
 # what tools/imagemagick-build.sh reads of the other ports: the conf and the policy
-# of graphics/ImageMagick7, the patches of graphics/ImageMagick6 (in its azsupport_hash,
+# of graphics/ImageMagick7, the patches of graphics/ImageMagick6 (in its azbsd_hash,
 # tools/build.sh, so that a change of them builds it again)
-AZSUPPORT_HASH_FILES=	${.CURDIR:H}/ImageMagick6/files \
+AZBSD_HASH_FILES=	${.CURDIR:H}/ImageMagick6/files \
 		${.CURDIR:H}/ImageMagick7/files
 
 post-fetch:
 .for im in imagemagick6 imagemagick7
-	@${SETENV} ${AZSUPPORT_ENV} ${AZSUPPORT_IM_ENV} ${SH} ${AZSUPPORT_TOOLS}/imagemagick-build.sh --fetch ${im}
+	@${SETENV} ${AZBSD_ENV} ${AZBSD_IM_ENV} ${SH} ${AZBSD_TOOLS}/imagemagick-build.sh --fetch ${im}
 .endfor
 
 do-build:
-	@cd ${WRKDIR} && ${SETENV} ${AZSUPPORT_ENV} ${AZSUPPORT_IM_ENV} AZSUPPORT_STAGEDIR=${AZSUPPORT_STAGEDIR}6 \
-		AZSUPPORT_IM6_SUFFIX=6 ${SH} ${AZSUPPORT_TOOLS}/imagemagick-build.sh imagemagick6
-	@cd ${WRKDIR} && ${SETENV} ${AZSUPPORT_ENV} ${AZSUPPORT_IM_ENV} AZSUPPORT_STAGEDIR=${AZSUPPORT_STAGEDIR}7 \
-		${SH} ${AZSUPPORT_TOOLS}/imagemagick-build.sh imagemagick7
+	@cd ${WRKDIR} && ${SETENV} ${AZBSD_ENV} ${AZBSD_IM_ENV} AZBSD_STAGEDIR=${AZBSD_STAGEDIR}6 \
+		AZBSD_IM6_SUFFIX=6 ${SH} ${AZBSD_TOOLS}/imagemagick-build.sh imagemagick6
+	@cd ${WRKDIR} && ${SETENV} ${AZBSD_ENV} ${AZBSD_IM_ENV} AZBSD_STAGEDIR=${AZBSD_STAGEDIR}7 \
+		${SH} ${AZBSD_TOOLS}/imagemagick-build.sh imagemagick7
 
 do-install:
 	@${MKDIR} ${STAGEDIR}
 .for v in 6 7
-	@(cd ${AZSUPPORT_STAGEDIR}${v} && ${TAR} -cf - .) | (cd ${STAGEDIR} && ${TAR} -xpf -)
+	@(cd ${AZBSD_STAGEDIR}${v} && ${TAR} -cf - .) | (cd ${STAGEDIR} && ${TAR} -xpf -)
 .endfor
 
 post-install:
-	@${AZSUPPORT_PLIST}
+	@${AZBSD_PLIST}
 
 .include <bsd.port.mk>

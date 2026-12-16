@@ -1,4 +1,4 @@
-# www/rubygem-passenger of azsupport/ports: Phusion Passenger 6.2.2 for nginx, the package
+# www/rubygem-passenger of azsupport/ports: Phusion Passenger 6.3.0 for nginx, the package
 # ruby34-passenger-nginx (PassengerAgent, passenger-config, its Ruby part), which the
 # module package www/nginx-passenger needs (aZ, 20.11.2026: «nginx-devel-passenger
 # нужен обязательно. www/rubygem-passenger добавляй если у него к нему зависимость»).
@@ -7,15 +7,23 @@
 #   Apache of aZ runs PHP), the package ruby34-passenger-nginx (aZ, 21.11.2026: the
 #   name with the version first, as php84), not rubygem-passenger-nginx;
 # - no APR (devel/apr1): only the Apache module links it, not the agent; libcurl of
-#   ftp/curl of this tree (the agent), OpenSSL of the base system;
+#   ftp/curl of this tree (the agent), OpenSSL of security/openssl of this tree;
 # - our gems: ruby34-etc, -logger, -rack, -rackup and -rake of this tree, on lang/ruby34;
 # - CFLAGS and LDFLAGS of the framework to rake too, not CXXFLAGS alone: PassengerAgent a
-#   PIE with BIND_NOW (26.11.2026), checked by tools/hardening-check.sh.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+#   PIE with BIND_NOW (26.11.2026), checked by tools/hardening-check.sh;
+# - the anonymous telemetry of the agent off unless the configuration turns it on
+#   (14.12.2026, files/patch-src-agent-Core-TelemetryCollector.h): the default of the
+#   agent itself; patch-disable-anonymous-telemetry-nginx of the official port changes
+#   only the default the configuration manifest reports;
+# - the daily check of the agent for security updates, which sends Phusion the versions
+#   of Passenger and of nginx, off unless the configuration turns it on (aZ, 14.12.2026;
+#   files/patch-src-agent-Core-SecurityUpdateChecker.h): the default of the agent
+#   itself, as for the telemetry; the official port leaves the check on.
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	passenger
-PORTVERSION=	6.2.2
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTVERSION=	6.3.0
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	www rubygems
 PKGNAMEPREFIX=	${RUBY_PKGNAMEPREFIX}
 MASTER_SITES=	RG \
@@ -45,6 +53,12 @@ USES=		compiler:c++14-lang cpe gem libtool python:env ssl
 
 CXXFLAGS+=	-I${LOCALBASE}/include/utf8cpp
 USE_CXXSTD=	c++14
+# the OpenSSL of security/openssl of this tree (USES=ssl, DEFAULT_VERSIONS ssl=openssl: aZ,
+# 12.12.2026 18:32): its headers before those of /usr/include and its libraries, by the flags
+# the rake of post-build takes (EXTRA_CFLAGS, EXTRA_CXXFLAGS, EXTRA_LDFLAGS)
+CFLAGS+=	-I${OPENSSLINC}
+CXXFLAGS+=	-I${OPENSSLINC}
+LDFLAGS+=	-L${OPENSSLLIB}
 
 PLIST_FILES=	bin/passenger \
 		bin/passenger-config \

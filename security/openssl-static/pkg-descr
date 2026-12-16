@@ -1,0 +1,5 @@
+The static libraries libssl.a and libcrypto.a of OpenSSL 3.5 of security/openssl
+(the same version, options and patch) and their headers, in lib/openssl-static
+and include/openssl-static, for ports-mgmt/pkg, which links them into pkg,
+pkg-static and libpkg.so.4 with their symbols hidden, so that the package pkg
+depends on no package. A package to build with, not for the servers.

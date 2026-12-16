@@ -1,13 +1,13 @@
 # PECL gearman 2.2.1 for PHP 8.1: the archive of the tag gearman-2.2.1 of
 # https://github.com/php/pecl-networking-gearman on GitHub (commit 554a7c93b028), its
 # patches (files/) and the rules of the module, which lang/php81/Makefile.ext had, for
-# devel/php81-gearman: their Makefiles name this directory (AZSUPPORT_PECL), and
+# devel/php81-gearman: their Makefiles name this directory (AZBSD_PECL), and
 # lang/php81/Makefile.ext includes this file. Until 07.12.2026 the source was ext/gearman of
 # the tarball of PHP of azsupport/php-src (the same commit, freebsd/pecl.conf there). A new
 # release changes this directory alone: DISTVERSION and GH_TAGNAME here, distinfo, files/.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_PECL_NAME=	gearman
+AZBSD_PECL_NAME=	gearman
 DISTVERSIONPREFIX=	gearman-
 DISTVERSION=	2.2.1
 USE_GITHUB=	yes

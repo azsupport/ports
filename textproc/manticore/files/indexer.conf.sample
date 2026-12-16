@@ -1,0 +1,10 @@
+# Manticore Search: the section indexer of the config (indexer, indextool), a file of
+# /usr/local/etc/manticore.d that manticore.conf prints after searchd. At install
+# indexer.conf is made from this file when it is not there and no section indexer is in
+# manticore.conf or in another file of manticore.d (a manticore.conf made from the sample of
+# before has its own): searchd and indexer refuse a section twice.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+indexer {
+    mem_limit = 1024M
+}

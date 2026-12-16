@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- mysqli_api.c.orig	2019-12-17 10:29:23 UTC
 +++ mysqli_api.c
 @@ -31,8 +31,9 @@

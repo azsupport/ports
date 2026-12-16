@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- config.h.orig	Tue Sep 11 08:53:50 2001
 +++ config.h	Sun Mar 30 20:23:47 2003
 @@ -52,7 +52,7 @@

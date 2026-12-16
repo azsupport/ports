@@ -12,12 +12,12 @@
 # lang/gcc14 the official port takes (USE_GCC: the compiler, gmp, mpfr, mpc and the
 # binutils on a server); libgcc_s.so.1, libtinfow, libcam, libthr and libm of the base
 # system.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	arcconf
 DISTVERSION=	5.12.00.${BUILD}
 PORTEPOCH=	1
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	sysutils
 MASTER_SITES=	https://www.microchip.com/en-us/adaptec/
 DISTNAME=	arcconf_B${BUILD}

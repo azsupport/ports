@@ -1,14 +1,14 @@
 # PECL memcached 3.4.0 for PHP 8.3: the archive of the tag v3.4.0 of
 # https://github.com/php-memcached-dev/php-memcached on GitHub (commit ce37962769fc), its
 # patches (files/) and the rules of the module, which lang/php83/Makefile.ext had, for
-# databases/php83-memcached: their Makefiles name this directory (AZSUPPORT_PECL), and
+# databases/php83-memcached: their Makefiles name this directory (AZBSD_PECL), and
 # lang/php83/Makefile.ext includes this file. Until 07.12.2026 the source was ext/memcached
 # of the tarball of PHP of azsupport/php-src (the same commit, freebsd/pecl.conf there). A
 # new release changes this directory alone: DISTVERSION and GH_TAGNAME here, distinfo,
 # files/.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_PECL_NAME=	memcached
+AZBSD_PECL_NAME=	memcached
 DISTVERSIONPREFIX=	v
 DISTVERSION=	3.4.0
 USE_GITHUB=	yes
@@ -16,7 +16,7 @@ GH_ACCOUNT=	php-memcached-dev
 GH_PROJECT=	php-memcached
 GH_TAGNAME=	v3.4.0
 
-# libmemcached of azsupport; the json serializer as the port (json is in the core);
+# libmemcached of azbsd; the json serializer as the port (json is in the core);
 # not the protocol and SASL of the port (ext.conf: libmemcachedprotocol needs
 # libevent, SASL cyrus-sasl2)
 COMMENT=	PHP extension for interfacing with memcached via libmemcached library
@@ -31,14 +31,14 @@ LICENSE_FILE=	${WRKSRC}/LICENSE
 CPE_VENDOR=	php
 CPE_PRODUCT=	memcached
 
-AZSUPPORT_LIBS=	libmemcached.so
+LIB_DEPENDS+=	libmemcached.so:databases/libmemcached
 
 USE_PHP=	session:build
 
 CONFIGURE_ARGS+=--enable-memcached \
 		--enable-memcached-json \
 		--enable-memcached-session \
-		--with-libmemcached-dir=${AZSUPPORT_PREFIX} \
+		--with-libmemcached-dir=${LOCALBASE} \
 		--with-zlib-dir=/usr
 
 OPTIONS_DEFINE=	IGBINARY MSGPACK SASL

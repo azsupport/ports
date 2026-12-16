@@ -8,16 +8,22 @@
 # line), MC_TUPLES (cctz, nlohmann/json and the API of columnar of the line),
 # MC_COLUMNAR_ENV and MC_COLUMNAR_ARGS (where Manticore takes that API from),
 # CONFLICTS_INSTALL; its distinfo and pkg-descr are its own. The files here: files/ (the
-# patches, the rc.d script, the sample, newsyslog, UIDs and GIDs, pkg-message.in,
-# galera-local.cmake.in), pkg-plist and pkg-pre-install. The FreeBSD tree has no port of
+# patches, the rc.d script, the samples manticore.conf and indexer.conf, newsyslog, UIDs and
+# GIDs, pkg-message.in, galera-local.cmake.in), pkg-plist, pkg-pre-install, pkg-post-install
+# and pkg-pre-deinstall. The FreeBSD tree has no port of
 # Manticore (textproc/sphinxsearch only): written for this tree.
 # - searchd, indexer, indextool, spelldump, wordbreaker; the rc.d script manticore with
 #   profiles (manticore_profiles: a config, pid file and data of its own each, as the
 #   profiles of redis); the config /usr/local/etc/manticore.conf (aZ, 16.11.2026; the
 #   default path of the programs), its sample manticore.conf.sample: a script (#!/bin/sh)
-#   printing searchd, indexer and the tables of etc/manticore.d/*.conf (plain mode; RT mode
-#   set only in it, as its comment says; root:manticore, the directory 750, the files 640;
-#   aZ, 05.12.2026); the logs every day at 00:00, 14 kept, USR1 to searchd
+#   printing searchd and etc/manticore.d/*.conf (root:manticore, the directory 750, the files
+#   640; aZ, 05.12.2026): the sections common and indexer in any mode, the tables in plain mode
+#   (RT mode set only in the sample, as its comment says); the section indexer
+#   etc/manticore.d/indexer.conf (aZ, 15.12.2026 23:58: «вынести в indexer.conf настройку indexer
+#   { mem_limit = 1024M }»), made from indexer.conf.sample by pkg-post-install only when no
+#   section indexer is in manticore.conf or manticore.d (a manticore.conf of the sample of before
+#   has its own; searchd and indexer refuse a section twice: jail.yml 49669683130), and gone with
+#   the package unchanged (pkg-pre-deinstall); the logs every day at 00:00, 14 kept, USR1 to searchd
 #   (etc/newsyslog.conf.d/manticore.conf; aZ, 05.12.2026), on 127.0.0.1 only (9312 binary
 #   API, 9306 MySQL, 9308 HTTP), binlog /var/db/manticore,
 #   logs /var/log/manticore, pid /var/run/manticore; the user and group manticore, uid
@@ -30,16 +36,19 @@
 # - Galera (replication: CREATE CLUSTER; aZ, 16.11.2026): the module
 #   share/manticore/modules/libgalera_manticore.so of the galera and wsrep-API of
 #   Manticore (it needs OpenSSL: that of the base system), Boost 1.89+ fixed;
-# - the libraries of azsupport wherever azsupport has them (aZ, 16.11.2026): ICU linked (with the run
-#   path /usr/local/azsupport/lib), xxHash 0.8.4 (its header, inline), and loaded when used
+# - the libraries of azbsd wherever azbsd has them (aZ, 16.11.2026; their library ports, by
+#   the hints of ldconfig; until 14.12.2026 in /usr/local/azbsd/lib, with that run path): ICU
+#   linked, xxHash 0.8.4 (its header, inline), and loaded when used
 #   (dlopen, as upstream builds it): zstd, expat (xmlpipe2 of indexer); libcurl (Buddy)
-#   that of our ftp/curl, the libcurl of every package (azsupport has it static only, for PHP);
+#   that of our ftp/curl, the libcurl of every package (azbsd has it static only, for PHP);
 #   the client of MariaDB (MySQL sources of indexer) of databases/mariadb1011-client,
-#   loaded the same way; OpenSSL of the base system, shared (HTTPS and SSL of the MySQL
+#   loaded the same way; OpenSSL of security/openssl of this tree, shared (HTTPS and SSL of the MySQL
 #   listener; upstream links the static one); Boost.Context and Boost.Filesystem the
-#   archives of the official devel/boost-libs, at build time, alone in a directory of the
-#   work (as devel/gearmand);
-# - what azsupport has not, in the build only, static, from distfiles (cmake downloads nothing:
+#   shared libraries of devel/boost-libs of this tree, LIB_DEPENDS (aZ, 13.12.2026 11:37:
+#   the ports of this tree link the shared libraries of each other; the archives only
+#   while Boost was the official package), alone in a directory of the work (as
+#   devel/gearmand);
+# - what azbsd has not, in the build only, static, from distfiles (cmake downloads nothing:
 #   FETCHCONTENT_SOURCE_DIR_*, GALERA_SOURCE_DIR, COLUMNAR_LOCATOR): RE2 2015-06-01
 #   patched by Manticore (aZ's recipe: WITH_RE2_FORCE_STATIC), libstemmer (Snowball 3.0.3
 #   of Manticore, that of Manticore 31 and 32: the libstemmer_c.tgz of snowballstem.org 14.7.6
@@ -53,8 +62,12 @@
 # - not built: ODBC and PostgreSQL sources of indexer, the tests; the libraries
 #   columnar, secondary and knn (with embeddings): textproc/manticore14-columnar and
 #   textproc/manticore32-columnar (textproc/manticore-columnar/Makefile.common);
-#   Buddy (aZ, 16.11.2026: after his check).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+#   Buddy (aZ, 16.11.2026: after his check); the dictionaries of the lemmatizers
+#   (share/manticore/<language>.pak, the same for both lines): textproc/manticore-lemmatizer,
+#   a package of its own, as the columnar libraries (aZ, 15.12.2026 23:43, 23:44);
+# - the patches of files/ are of both lines; what one line alone needs is an EXTRA_PATCHES
+#   of its port (textproc/manticore14/files/extra-patch-CMakeLists.txt: 32.2.18 has it).
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 # the line of the port: what this file takes of it
 .for v in DISTVERSION PKGNAMESUFFIX MC_TUPLES CONFLICTS_INSTALL
@@ -72,7 +85,7 @@ PKGDIR=		${MC_COMMON}
 DESCR=		${.CURDIR}/pkg-descr
 
 PORTNAME=	manticore
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	textproc
 DIST_SUBDIR=	manticore
 
@@ -85,16 +98,14 @@ WWW=		https://manticoresearch.com/ \
 LICENSE=	GPLv3+
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
-BUILD_DEPENDS=	${LOCALBASE}/lib/libboost_context.a:devel/boost-libs \
-		bison:devel/bison \
-		${AZSUPPORT_PREFIX}/lib/libexpat.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libicuuc.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libxxhash.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libzstd.so:azsupport/azsupport
-LIB_DEPENDS=	libcurl.so:ftp/curl
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libexpat.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libicuuc.so:azsupport/azsupport \
-		${AZSUPPORT_PREFIX}/lib/libzstd.so:azsupport/azsupport
+BUILD_DEPENDS=	bison:devel/bison \
+		${LOCALBASE}/lib/libxxhash.so:devel/xxhash
+LIB_DEPENDS=	libboost_context.so:devel/boost-libs \
+		libboost_filesystem.so:devel/boost-libs \
+		libcurl.so:ftp/curl \
+		libexpat.so:textproc/expat2 \
+		libicuuc.so:devel/icu \
+		libzstd.so:archivers/zstd
 
 USES=		cmake compiler:c++17-lang mysql ssl
 USE_GITHUB=	yes
@@ -120,7 +131,7 @@ CMAKE_ARGS=	-DBUILD_TESTING=OFF \
 		-DWSREP_SOURCE_DIR=${MC_DEPS}/wsrep \
 		-DWITH_RE2=ON -DWITH_RE2_FORCE_STATIC=ON \
 		-DWITH_STEMMER=ON -DWITH_STEMMER_FORCE_STATIC=ON \
-		-DWITH_ICU=ON -DWITH_ICU_FORCE_STATIC=OFF -DICU_ROOT=${WRKDIR}/azsupport \
+		-DWITH_ICU=ON -DWITH_ICU_FORCE_STATIC=OFF -DICU_ROOT=${WRKDIR}/azbsd \
 		-DWITH_JIEBA=ON \
 		-DWITH_SSL=ON -DOPENSSL_USE_STATIC_LIBS=OFF \
 		-DOPENSSL_ROOT_DIR=${OPENSSLBASE} \
@@ -128,7 +139,7 @@ CMAKE_ARGS=	-DBUILD_TESTING=OFF \
 		-DWITH_EXPAT=ON \
 		-DWITH_ICONV=ON -DWITH_MYSQL=ON \
 		-DWITH_ODBC=OFF -DWITH_POSTGRESQL=OFF \
-		-DCMAKE_PREFIX_PATH=${WRKDIR}/azsupport \
+		-DCMAKE_PREFIX_PATH=${WRKDIR}/azbsd \
 		-DBoost_NO_BOOST_CMAKE=ON -DBOOST_ROOT=${WRKDIR}/deps \
 		-DBoost_NO_SYSTEM_PATHS=ON \
 		-DFETCHCONTENT_FULLY_DISCONNECTED=ON \
@@ -142,20 +153,27 @@ CMAKE_ARGS=	-DBUILD_TESTING=OFF \
 # the dependencies (cctz, RE2...) and galera are configured and built by cmake at
 # configure time in builds of their own: the minimum of CMake 4 and the flags of the
 # make.conf of the build (-O3, the -march of the level; else they have the flags of
-# CMake alone) through the environment; the API of columnar as the port says
+# CMake alone) through the environment, and its LDFLAGS (13.12.2026: the module of galera,
+# share/manticore/modules/libgalera_manticore.so, had the RELRO of ld.lld and no BIND_NOW,
+# tests/ports/hardening of azsupport/azsupport: the CMake of galera takes the LDFLAGS of the
+# environment for its links); the API of columnar as the port says
 # (MC_COLUMNAR_ENV, MC_COLUMNAR_ARGS: the line 14 of its sources, COLUMNAR_LOCATOR; the
 # line 32 of its submodule mcl, MCL_LOCAL_RUNTIME=OFF)
-CONFIGURE_ENV=	CMAKE_POLICY_VERSION_MINIMUM=3.5 CFLAGS="${CFLAGS}" CXXFLAGS="${CXXFLAGS}"
+CONFIGURE_ENV=	CMAKE_POLICY_VERSION_MINIMUM=3.5 CFLAGS="${CFLAGS}" CXXFLAGS="${CXXFLAGS}" LDFLAGS="${LDFLAGS}"
 CONFIGURE_ENV+=	${MC_COLUMNAR_ENV}
 CMAKE_ARGS+=	${MC_COLUMNAR_ARGS}
 MAKE_ENV=	CMAKE_POLICY_VERSION_MINIMUM=3.5
-# ICU of azsupport (and the libraries of azsupport loaded at run time) by the run path of azsupport
-LDFLAGS+=	-Wl,-rpath,${AZSUPPORT_PREFIX}/lib
-# No PIE (26.11.2026): with -pie the link of searchd and the others fails, the static
-# archives of boost of devel/boost-libs (boost::system, boost::context) are not PIC: "ld:
-# error: relocation R_X86_64_32 cannot be used against symbol boost::system::detail…"
-# (build-jail.yml 45811350382), as devel/gearmand (PIE_UNSAFE); the programs stay EXEC,
-# with BIND_NOW and RELRO; tools/hardening-check.sh lists them in the log
+# PIE (aZ, 13.12.2026; none from 26.11.2026 until then: the static archives of Boost of the
+# official devel/boost-libs, boost::system and boost::context, were not PIC, "ld: error:
+# relocation R_X86_64_32 cannot be used against symbol boost::system::detail…", build-jail.yml
+# 45811350382): the shared libraries of devel/boost-libs of this tree now. As devel/yajl, -fPIE -fPIC and
+# -pie (Mk/Features/pie.mk gives a cmake port -DCMAKE_POSITION_INDEPENDENT_CODE alone, and CMake
+# links a program with -pie only after check_pie_supported() under CMP0083), here and in the
+# environment of the dependencies built at configure time; the driver of clang leaves -pie out
+# of the links with -shared (the module of galera); tools/hardening-check.sh lists in the log
+# what lacks a protection
+CFLAGS+=	-fPIE -fPIC
+LDFLAGS+=	-pie
 
 USERS=		manticore
 GROUPS=		manticore
@@ -176,41 +194,54 @@ PORTDOCS=	*
 # without a word in 14 (RE2 left unpatched) and fatally in 31), is_patched.txt marking
 # it done; the version of the release in src/sphinxversion.h.in (the source has
 # "0.0.0", which upstream changes when it packs a release: searchd --version said
-# "Manticore 0.0.0 b83863e29c@251129")
+# "Manticore 0.0.0 b83863e29c@251129"); the shared libraries of Boost (LIB_DEPENDS):
+# src/CMakeLists.txt sets Boost_USE_STATIC_LIBS ON, a variable of its own over one of the
+# command line, so FindBoost would look for the archives alone
 post-patch:
 	@${REINPLACE_CMD} -e 's|^#define VERNUMBERS "0\.0\.0"$$|#define VERNUMBERS "${DISTVERSION}"|' \
 		${WRKSRC}/src/sphinxversion.h.in
 	@${GREP} -q '^#define VERNUMBERS "${DISTVERSION}"$$' ${WRKSRC}/src/sphinxversion.h.in || \
 		{ ${ECHO_MSG} "src/sphinxversion.h.in: no VERNUMBERS ${DISTVERSION}"; ${FALSE}; }
+	@${REINPLACE_CMD} -e 's|^set ( Boost_USE_STATIC_LIBS ON )$$|set ( Boost_USE_STATIC_LIBS OFF )|' \
+		${WRKSRC}/src/CMakeLists.txt
+	@${GREP} -q '^set ( Boost_USE_STATIC_LIBS OFF )$$' ${WRKSRC}/src/CMakeLists.txt || \
+		{ ${ECHO_MSG} "src/CMakeLists.txt: no Boost_USE_STATIC_LIBS OFF"; ${FALSE}; }
 	@${CP} ${FILESDIR}/galera-local.cmake.in ${WRKSRC}/cmake/
 	@${PATCH} -s -d ${MC_DEPS}/re2 -p1 < ${WRKSRC}/libre2/libre2.patch
 	@${CP} ${WRKSRC}/libre2/CMakeLists.txt ${MC_DEPS}/re2/CMakeLists.txt
 	@${ECHO_CMD} ok > ${MC_DEPS}/re2/is_patched.txt
 
-# Boost: its headers and the two archives alone in ${WRKDIR}/deps (the include
-# directory of devel/boost-libs is /usr/local/include, with the official ICU of its
-# dependencies); the libraries of azsupport alone in ${WRKDIR}/azsupport (nothing else of
-# /usr/local/azsupport is seen), with the libcurl of ftp/curl
+# Boost: its headers and its two shared libraries alone in ${WRKDIR}/deps (the include
+# directory of devel/boost-libs is /usr/local/include, with what else is installed there;
+# FindBoost takes what it finds there by its path);
+# the libraries of azbsd alone in ${WRKDIR}/azbsd (nothing else of /usr/local is seen),
+# with the libcurl of ftp/curl
 pre-configure:
-	@${MKDIR} ${WRKDIR}/deps/include ${WRKDIR}/deps/lib ${WRKDIR}/azsupport/include ${WRKDIR}/azsupport/lib
+	@${MKDIR} ${WRKDIR}/deps/include ${WRKDIR}/deps/lib ${WRKDIR}/azbsd/include ${WRKDIR}/azbsd/lib
 	@${LN} -sf ${LOCALBASE}/include/boost ${WRKDIR}/deps/include/boost
-	@${LN} -sf ${LOCALBASE}/lib/libboost_context.a ${LOCALBASE}/lib/libboost_filesystem.a \
+	@${LN} -sf ${LOCALBASE}/lib/libboost_context.so ${LOCALBASE}/lib/libboost_filesystem.so \
 		${WRKDIR}/deps/lib/
-.for i in unicode expat.h expat_external.h expat_config.h xxhash.h xxh3.h zstd.h zdict.h zstd_errors.h
-	@if [ -e ${AZSUPPORT_PREFIX}/include/${i} ]; then ${LN} -sf ${AZSUPPORT_PREFIX}/include/${i} ${WRKDIR}/azsupport/include/${i}; fi
+.for i in unicode expat.h expat_external.h expat_config.h xxhash.h xxh3.h
+	@if [ -e ${LOCALBASE}/include/${i} ]; then ${LN} -sf ${LOCALBASE}/include/${i} ${WRKDIR}/azbsd/include/${i}; fi
 .endfor
-.for l in libicuuc libicudata libicui18n libexpat libzstd
-	@${LN} -sf ${AZSUPPORT_PREFIX}/lib/${l}.so ${WRKDIR}/azsupport/lib/${l}.so
+.for l in libicuuc libicudata libicui18n libexpat
+	@${LN} -sf ${LOCALBASE}/lib/${l}.so ${WRKDIR}/azbsd/lib/${l}.so
 .endfor
-	@${LN} -sf ${LOCALBASE}/include/curl ${WRKDIR}/azsupport/include/curl
-	@${LN} -sf ${LOCALBASE}/lib/libcurl.so ${WRKDIR}/azsupport/lib/libcurl.so
-# xxHash of azsupport for cmake/GetxxHash.cmake (find_package CONFIG): its header only,
+# zstd of archivers/zstd of this tree (aZ, 12.12.2026 20:04: a port of its own), loaded by its
+# SONAME (dlopen), found by the hints of ldconfig
+.for i in zstd.h zdict.h zstd_errors.h
+	@${LN} -sf ${LOCALBASE}/include/${i} ${WRKDIR}/azbsd/include/${i}
+.endfor
+	@${LN} -sf ${LOCALBASE}/lib/libzstd.so ${WRKDIR}/azbsd/lib/libzstd.so
+	@${LN} -sf ${LOCALBASE}/include/curl ${WRKDIR}/azbsd/include/curl
+	@${LN} -sf ${LOCALBASE}/lib/libcurl.so ${WRKDIR}/azbsd/lib/libcurl.so
+# xxHash of azbsd for cmake/GetxxHash.cmake (find_package CONFIG): its header only,
 # Manticore includes it with XXH_INLINE_ALL (nothing to link)
-	@${MKDIR} ${WRKDIR}/azsupport/lib/cmake/xxHash
+	@${MKDIR} ${WRKDIR}/azbsd/lib/cmake/xxHash
 	@${PRINTF} '%s\n' 'if (NOT TARGET xxHash::xxhash)' \
 		'	add_library ( xxHash::xxhash INTERFACE IMPORTED )' \
-		'	set_target_properties ( xxHash::xxhash PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${WRKDIR}/azsupport/include" )' \
-		'endif ()' > ${WRKDIR}/azsupport/lib/cmake/xxHash/xxHashConfig.cmake
+		'	set_target_properties ( xxHash::xxhash PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${WRKDIR}/azbsd/include" )' \
+		'endif ()' > ${WRKDIR}/azbsd/lib/cmake/xxHash/xxHashConfig.cmake
 
 # what upstream installs for Debian and RPM only (no distr for FreeBSD): the module of
 # galera, the dictionaries of cppjieba, the manual pages; the config as the sample;
@@ -221,12 +252,14 @@ post-install:
 	@${MKDIR} ${STAGEDIR}${PREFIX}/etc/newsyslog.conf.d
 	${INSTALL_DATA} ${FILESDIR}/newsyslog.conf ${STAGEDIR}${PREFIX}/etc/newsyslog.conf.d/manticore.conf.sample
 	@${MKDIR} ${STAGEDIR}${PREFIX}/etc/manticore.d
+	${INSTALL_DATA} ${FILESDIR}/indexer.conf.sample ${STAGEDIR}${PREFIX}/etc/manticore.d/indexer.conf.sample
 	@${MKDIR} ${STAGEDIR}${DATADIR}/modules ${STAGEDIR}${DATADIR}/jieba
 	${INSTALL_LIB} ${WRKDIR}/manticore-cache/freebsd-amd64/galera/lib/libgalera_manticore.so* \
 		${STAGEDIR}${DATADIR}/modules/
 	${INSTALL_DATA} ${WRKDIR}/manticore-cache/freebsd-amd64/jieba/dict/*.utf8 ${STAGEDIR}${DATADIR}/jieba/
 	${LN} -s /usr/share/zoneinfo ${STAGEDIR}${DATADIR}/tzdata
-	@${SETENV} HARDENING_CHECK_WARN=yes ${SH} ${.CURDIR:H:H}/tools/hardening-check.sh ${STAGEDIR}${PREFIX}/bin
+	@${SETENV} HARDENING_CHECK_WARN=yes ${SH} ${.CURDIR:H:H}/tools/hardening-check.sh ${STAGEDIR}${PREFIX}/bin \
+		${STAGEDIR}${DATADIR}/modules
 
 post-install-MANPAGES-on:
 	${INSTALL_MAN} ${WRKSRC}/doc/searchd.1 ${WRKSRC}/doc/indexer.1 ${WRKSRC}/doc/indextool.1 \

@@ -1,5 +1,5 @@
 [
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 { type: install
   message: <<EOM
 OpenSearch 2.19.8 was installed (of azsupport/ports).
@@ -95,11 +95,42 @@ service opensearch console
 
 runs it on the terminal.
 
+The configuration is root's, read by the group opensearch: %%ETCDIR%%
+and the directories in it root:opensearch 750, its files root:opensearch
+640, so that OpenSearch reads it and cannot change it. Its keystore
+(opensearch.keystore) is made and upgraded by the rc script as root before
+each start, root:opensearch 640. pkg changes neither a configuration
+installed before nor its directory (opensearch:opensearch in the packages
+before this one): a start warns when OpenSearch can change any of it, and
+these commands make it root's (the same for the directory of each profile):
+
+chown -R root:opensearch %%ETCDIR%%
+chmod -R u=rwX,g=rX,o= %%ETCDIR%%
+
+The configuration of a plugin installed later (opensearch-plugin install)
+takes the owner and group of %%ETCDIR%% and is writable by the group
+(rw-rw----): the chmod above makes it read only for the group.
+
 When running within a jail, it's highly advisable to set:
 
 enforce_statfs = 1
 
 for the jail running opensearch instance.
+EOM
+}
+{ type: upgrade
+  maximum_version: "2.19.8_26120815"
+  message: <<EOM
+The configuration of OpenSearch is root's now, read by the group
+opensearch (it was opensearch:opensearch); pkg does not change the owners
+of a configuration installed before. A start warns while OpenSearch can
+change any of it; these commands make it root's (the same for the
+directory of each profile):
+
+chown -R root:opensearch %%ETCDIR%%
+chmod -R u=rwX,g=rX,o= %%ETCDIR%%
+
+The rc script makes and upgrades the keystore as root before each start.
 EOM
 }
 ]

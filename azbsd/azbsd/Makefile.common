@@ -1,0 +1,49 @@
+# What the ports of the shared libraries of azbsd (Makefile.lib), azbsd/services, ftp/curl,
+# multimedia/ffmpeg, graphics/ImageMagick6, graphics/ImageMagick7, graphics/GraphicsMagick,
+# graphics/libimagemagick6, graphics/libimagemagick7 and misc/mc share, and the frozen
+# azbsd/azbsd (the design: the head of azbsd/azbsd/Makefile.frozen). Each of them includes
+# this file before bsd.port.mk; AZBSD_PREFIX (/usr/local, the prefix of the shared libraries
+# of azbsd: LOCALBASE), AZBSD_STATIC (/usr/local/azbsd/static, the static tree of the frozen
+# azbsd/azbsd) and AZBSD_STAMP come from Mk/bsd.overlay.mk.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+MAINTAINER=	github@azsupport.com
+
+# The revision of the build: AZBSD_STAMP, the yymmddhh of the run, given by the
+# builder (0 without it: bsd.port.mk reads PORTREVISION before
+# Mk/bsd.overlay.mk, which sets it); above the PORTREVISION of the
+# official port, so that a new build is an upgrade of the official package.
+PORTREVISION=	${AZBSD_STAMP:U0}
+
+# our release files (the take lines, the bundled curl) in one place of DISTDIR
+DIST_SUBDIR=	azbsd
+
+# The scripts of this tree; the commit of the official tree (deps.conf of azbsd/azbsd)
+AZBSD_TOOLS=	${.CURDIR:H:H}/tools
+AZBSD_DEPS_CONF=	${.CURDIR:H:H}/azbsd/azbsd/files/deps.conf
+AZBSD_PORTS_COMMIT!=	/usr/bin/awk '$$1 == "ports" { print $$2 }' ${AZBSD_DEPS_CONF}
+
+# The environment of a script: its stage in WRKDIR (do-install copies it into
+# STAGEDIR), its results (AZBSD_RESULTS: the builder may give a place that stays
+# after make clean), the work directories of the official ports it makes, the
+# distfiles (those of the official ports in DISTDIR, ours in DISTDIR/azbsd).
+AZBSD_STAGEDIR=	${WRKDIR}/azbsd-stage
+AZBSD_RESULTS?=	${WRKDIR}/azbsd-results
+AZBSD_ENV=		AZBSD_PREFIX=${AZBSD_PREFIX} AZBSD_STATIC=${AZBSD_STATIC} AZBSD_WORK=${WRKDIR}/azbsd-work \
+		AZBSD_STAGEDIR=${AZBSD_STAGEDIR} AZBSD_RESULTS=${AZBSD_RESULTS} \
+		AZBSD_DEPS_CONF=${AZBSD_DEPS_CONF} AZBSD_DISTDIR=${DISTDIR} \
+		AZBSD_TAKE_DISTFILES=${DISTDIR}/${DIST_SUBDIR} PORTSDIR=${PORTSDIR} \
+		${AZBSD_TOOLCHAIN_ENV}
+
+# The annotations of the packages of tools/build-az.sh of azsupport/php-src
+PKG_NOTES+=	cputype freebsd_ports built_by
+PKG_NOTE_cputype=	${CPUTYPE:Ux86-64-v3}
+PKG_NOTE_freebsd_ports=	${AZBSD_PORTS_COMMIT}
+PKG_NOTE_built_by=	the port ${PKGORIGIN} of https://github.com/azsupport/ports
+
+# The plist: every file of the stage (tools/azbsd-plist.sh)
+AZBSD_PLIST=	${SH} ${AZBSD_TOOLS}/azbsd-plist.sh ${STAGEDIR} ${PREFIX} >> ${TMPPLIST}
+
+# The stage of the script into STAGEDIR, as it is (modes, links)
+AZBSD_COPY_STAGE=	${MKDIR} ${STAGEDIR} && (cd ${AZBSD_STAGEDIR} && ${TAR} -cf - .) | \
+		(cd ${STAGEDIR} && ${TAR} -xpf -)

@@ -3,11 +3,19 @@
 # its packages (aZ, 26.11.2026 13:09: «Делаем его самодостаточным — лишние зависимости
 # убираем, нужные собираем у нас.»): each dependency of each package of its catalog (the
 # deps of packagesite.yaml: a name and an origin) is to be a package of the repository
-# (the same name and origin), but pkg of ports-mgmt/pkg, the one exception (aZ, 26.11.2026
-# 13:40: net-snmp links libpkg.so of the pkg of FreeBSD): of a package that depends on it,
-# each SONAME libpkg.so.* it needs (its shlibs_required) is to be one the pkg of the build
-# provides (pkg query %b pkg: the build took the official pkg of the same repositories). A
-# warning only, for now (aZ, 26.11.2026): the list, and exit 0.
+# (the same name and origin), pkg too: ports-mgmt/pkg is a port of this tree (aZ, 12.12.2026
+# 23:32), so a package that links libpkg.so has the pkg of the repository (until then pkg
+# was the one exception, aZ 26.11.2026 13:40: the libpkg.so of the pkg of FreeBSD, checked
+# against the pkg of the build). A warning only, for now (aZ, 26.11.2026): the list.
+# And OpenSSL (DEFAULT_VERSIONS ssl=openssl of tools/make.conf.in since 12.12.2026, aZ 18:32:
+# «линукуем на порт все что требуюет у нас ссл вместо базы»; 23:23: «линкуй весь ссл на наш порт
+# openssl»): a package that needs a libssl.so.N or libcrypto.so.N no package of the repository
+# provides (its shlibs_required against the shlibs_provided of all) links the OpenSSL of the base
+# system, not that of security/openssl: a FAIL since 14.12.2026 (a warning before), with the
+# packages, and the summary FAIL, which tools/report.sh counts as a failed check (no publish).
+# The exceptions are the list ssl_base below, each name with its reason; it is empty: pkg, the
+# exception from 13.12.2026, links the static OpenSSL of security/openssl-static into pkg,
+# pkg-static and libpkg.so (ports-mgmt/pkg/Makefile), and needs no libssl or libcrypto.
 #
 # Usage: sh tools/repo-deps-check.sh <repository>
 #   <repository>: the directory of the repository (its catalog packagesite.pkg, or .txz
@@ -17,17 +25,21 @@
 # into results/checks.txt and the others into results/repo-deps.txt):
 #   WARN <name> (<origin>): no package of the repository; needed by <packages>
 #   WARN <name> (<origin>): the repository has <name> of <other origin>; needed by <packages>
-#   OK pkg: <package> needs <SONAMEs>, which pkg <version> of the build provides
-#   WARN pkg: <package> needs <SONAME>, the pkg <version> of the build provides <SONAMEs>
-#   SKIP pkg: <why> (no pkg on this machine)
+#   FAIL ssl: <package> needs <SONAMEs>, an OpenSSL no package of the repository provides
+#     (that of the base system)
+#   EXCEPT ssl: <package> needs <SONAMEs>, the OpenSSL of the base system: <the reason>
 #   repo-deps: OK (<n> packages, ... every run dependency is a package of the repository)
 #   repo-deps: WARN (<k> run dependencies are no packages of the repository: <names>; ...)
+#   repo-deps: FAIL (<k> packages on the OpenSSL of the base system: <names>; ...)
 # FreeBSD /bin/sh and its base utilities (tar of libarchive reads the zstd of the catalog;
 # GNU tar with zstd does too); the catalog is read with awk (one JSON object a line).
-# Exit status: 0 (also with a WARN), 2 when the catalog cannot be read or a wrong call.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Exit status: 0 (also with a WARN), 1 with a FAIL, 2 when the catalog cannot be read or a
+# wrong call.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
+# the packages that may take the OpenSSL of the base system: <name>|<the reason>, one a line
+ssl_base=''
 [ $# -eq 1 ] || { echo "usage: sh tools/repo-deps-check.sh <repository directory | packagesite.yaml>" >&2; exit 2; }
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/repo-deps-check.XXXXXX")" || { echo "repo-deps-check: no temporary directory" >&2; exit 2; }
 trap 'rm -rf "$tmp"' EXIT
@@ -48,12 +60,13 @@ else
 fi
 [ -s "$tmp/site" ] || { echo "repo-deps: SKIP (an empty catalog: $1)"; exit 2; }
 
-# the catalog into three lists: the packages (<name> <origin>), their dependencies
-# (<package> <name> <origin>), the SONAMEs libpkg.so.* they need (<package> <SONAME>).
+# the catalog into four lists: the packages (<name> <origin>), their dependencies
+# (<package> <name> <origin>), the SONAMEs libssl.so.N and libcrypto.so.N they need (<package>
+# <SONAME>) and those they provide (<SONAME>).
 # A string of JSON holds no unescaped quote, so "name":" and "origin":" first match the
 # fields of the package (they come before deps), and a dependency is
 # "<name>":{"origin":"<origin>","version":"<version>"} in "deps":{...}
-awk -v P="$tmp/pkgs" -v D="$tmp/deps" -v S="$tmp/shlibs" '
+awk -v P="$tmp/pkgs" -v D="$tmp/deps" -v R="$tmp/sslreq" -v V="$tmp/sslprov" '
 function field(k,    re) {
     re = "\"" k "\":\"[^\"]*\""
     if (!match($0, re)) return ""
@@ -80,19 +93,26 @@ function field(k,    re) {
         c = split(s, lib, /,/)
         for (i = 1; i <= c; i++) {
             l = lib[i]; gsub(/"/, "", l)
-            if (l ~ /^libpkg\.so/) print n, l > S
+            if (l ~ /^lib(ssl|crypto)\.so\.[0-9]+$/) print n, l > R
+        }
+    }
+    if (match($0, /"shlibs_provided":\[[^]]*\]/)) {
+        s = substr($0, RSTART + 19, RLENGTH - 20)
+        c = split(s, lib, /,/)
+        for (i = 1; i <= c; i++) {
+            l = lib[i]; gsub(/"/, "", l)
+            if (l ~ /^lib(ssl|crypto)\.so\.[0-9]+$/) print l > V
         }
     }
 }' "$tmp/site"
 [ -s "$tmp/pkgs" ] || { echo "repo-deps: SKIP (no package in the catalog of $1)"; exit 2; }
-touch "$tmp/deps" "$tmp/shlibs"
+touch "$tmp/deps" "$tmp/sslreq" "$tmp/sslprov"
 np="$(wc -l < "$tmp/pkgs" | tr -d ' ')"
 nd="$(awk '{ print $1 }' "$tmp/deps" | sort -u | wc -l | tr -d ' ')"
 
-# the dependencies that are no packages of the repository (pkg aside), each with the
-# packages that need it
+# the dependencies that are no packages of the repository, each with the packages that
+# need it
 awk 'NR == FNR { o[$1] = $2; next }
-    $2 == "pkg" && $3 == "ports-mgmt/pkg" { next }
     !($2 in o) { k = $2 " (" $3 "): no package of the repository"; miss[k] = miss[k] " " $1; next }
     o[$2] != $3 { k = $2 " (" $3 "): the repository has " $2 " of " o[$2]; miss[k] = miss[k] " " $1 }
     END { for (k in miss) print k ";" miss[k] }' "$tmp/pkgs" "$tmp/deps" | LC_ALL=C sort |
@@ -100,40 +120,33 @@ awk 'NR == FNR { o[$1] = $2; next }
         echo "WARN $what; needed by$(printf '%s\n' $who | LC_ALL=C sort -u | tr '\n' ' ' | sed 's/ $//; s/^/ /')"
     done > "$tmp/warn"
 
-# pkg, the exception: the SONAMEs of libpkg the packages that depend on it need, against
-# those the pkg of this machine provides
-awk '$2 == "pkg" && $3 == "ports-mgmt/pkg" { print $1 }' "$tmp/deps" | LC_ALL=C sort -u > "$tmp/onpkg"
-: > "$tmp/pkgline"
-if [ -s "$tmp/onpkg" ]; then
-    if command -v pkg > /dev/null 2>&1 && pv="$(pkg query '%v' pkg 2> /dev/null)" && [ -n "$pv" ]; then
-        pkg query '%b' pkg 2> /dev/null | LC_ALL=C sort -u > "$tmp/provided"
-        while read -r p; do
-            need="$(awk -v p="$p" '$1 == p { print $2 }' "$tmp/shlibs" | LC_ALL=C sort -u)"
-            if [ -z "$need" ]; then
-                echo "OK pkg: $p links no libpkg (its shlibs_required); pkg $pv of the build"
-                continue
-            fi
-            bad=""
-            for l in $need; do grep -qxF "$l" "$tmp/provided" || bad="$bad $l"; done
-            if [ -z "$bad" ]; then
-                echo "OK pkg: $p needs $(echo $need), which pkg $pv of the build provides"
-            else
-                echo "WARN pkg: $p needs$bad, the pkg $pv of the build provides $(grep '^libpkg' "$tmp/provided" | tr '\n' ' ' | sed 's/ $//')"
-            fi
-        done < "$tmp/onpkg" > "$tmp/pkgline"
-    else
-        echo "SKIP pkg: no pkg on this machine to compare the libpkg of $(tr '\n' ' ' < "$tmp/onpkg" | sed 's/ $//') with" > "$tmp/pkgline"
-    fi
-fi
+# OpenSSL: the SONAMEs of libssl and libcrypto no package of the repository provides, a FAIL
+# but for the packages of ssl_base (FILENAME, not NR == FNR: the list of the provided ones is
+# empty before the switch; the exceptions, <name>|<reason>, come as a third file)
+printf '%s\n' "$ssl_base" | grep . > "$tmp/sslbase" || :
+awk 'FILENAME == ARGV[1] { p[$1] = 1; next }
+    FILENAME == ARGV[2] { i = index($0, "|"); if (i > 1) why[substr($0, 1, i - 1)] = substr($0, i + 1); next }
+    !($2 in p) { need[$1] = need[$1] " " $2 }
+    END { for (k in need)
+              if (k in why) print "EXCEPT ssl: " k " needs" need[k] ", the OpenSSL of the base system: " why[k]
+              else print "FAIL ssl: " k " needs" need[k] ", an OpenSSL no package of the repository provides (that of the base system)" }' \
+    "$tmp/sslprov" "$tmp/sslbase" "$tmp/sslreq" | LC_ALL=C sort > "$tmp/sslline"
 
-cat "$tmp/warn" "$tmp/pkgline"
+cat "$tmp/warn" "$tmp/sslline"
 nw="$(grep -c . "$tmp/warn")"
-pw="$(grep -c '^WARN' "$tmp/pkgline")"
-pinfo="$(sed -n -E -e 's/^(OK|WARN) pkg: ([^ ]*).*/\1 \2/p' -e 's/^SKIP pkg: .*/not checked (no pkg here)/p' "$tmp/pkgline" | tr '\n' ',' | sed 's/,$//; s/,/, /g')"
-if [ "$nw" = 0 ] && [ "$pw" = 0 ]; then
-    echo "repo-deps: OK ($np packages, $nd with run dependencies: every one is a package of the repository but pkg${pinfo:+; pkg: $pinfo})"
+sf="$(grep -c '^FAIL ssl: ' "$tmp/sslline")"
+se="$(sed -n 's/^EXCEPT ssl: \([^ ]*\) .*/\1/p' "$tmp/sslline" | tr '\n' ' ' | sed 's/ $//')"
+sinfo=""
+[ "$sf" = 0 ] || sinfo="; $sf packages on the OpenSSL of the base system: $(sed -n 's/^FAIL ssl: \([^ ]*\) .*/\1/p' "$tmp/sslline" | tr '\n' ' ' | sed 's/ $//')"
+einfo=""
+[ -z "$se" ] || einfo="; on the OpenSSL of the base system as an exception: $se"
+names="$(sed -n 's/^WARN \([^ ]*\) .*/\1/p' "$tmp/warn" | LC_ALL=C sort -u | tr '\n' ' ' | sed 's/ $//')"
+if [ "$sf" != 0 ]; then
+    echo "repo-deps: FAIL ($nw run dependencies of the $np packages are no packages of the repository${names:+: $names}$sinfo$einfo; results/repo-deps.txt)"
+    exit 1
+elif [ "$nw" = 0 ]; then
+    echo "repo-deps: OK ($np packages, $nd with run dependencies: every one is a package of the repository; no OpenSSL of the base system${se:+ but that of $se, the exception}${se:+: results/repo-deps.txt})"
 else
-    names="$(sed -n 's/^WARN \([^ ]*\) .*/\1/p' "$tmp/warn" | LC_ALL=C sort -u | tr '\n' ' ' | sed 's/ $//')"
-    echo "repo-deps: WARN ($nw run dependencies of the $np packages are no packages of the repository${names:+: $names}${pinfo:+; pkg: $pinfo}; results/repo-deps.txt)"
+    echo "repo-deps: WARN ($nw run dependencies of the $np packages are no packages of the repository${names:+: $names}$einfo; results/repo-deps.txt)"
 fi
 exit 0

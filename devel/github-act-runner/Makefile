@@ -1,14 +1,21 @@
 # devel/github-act-runner of azsupport/ports: the official port as it is
-# (Mk/azsupport-official.mk), github-act-runner, the self-hosted runner of GitHub Actions
+# (Mk/azbsd-official.mk), github-act-runner, the self-hosted runner of GitHub Actions
 # in Go (aZ, 20.11.2026: the builds in a jail of FreeBSD; actions/runner of GitHub
-# has no FreeBSD build): a static binary (CGO_ENABLED=0 of the official port).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# has no FreeBSD build), with cgo (the official port: CGO_ENABLED=0, a static binary).
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	devel/github-act-runner
-# with WITH_PIE of tools/make.conf.in USES=go builds with -buildmode=pie, which needs cgo
-# (run 45682330516: "-buildmode=pie requires external (cgo) linking, but cgo is not
-# enabled"), and the port builds with CGO_ENABLED=0
-PIE_UNSAFE=	-buildmode=pie needs cgo, and the port builds with CGO_ENABLED=0
+AZBSD_OFFICIAL=	devel/github-act-runner
+# cgo on, for the protections of the ports (aZ, 12.12.2026 09:34: «не забудь про наши флаги
+# оптимизации и секурити»): with WITH_PIE of tools/make.conf.in USES=go builds with
+# -buildmode=pie, which Go 1.27 links on freebsd/amd64 with the external linker alone
+# (InternalLinkPIESupported of src/internal/platform/supported.go has no freebsd/amd64), so
+# with cgo (run 45682330516: "-buildmode=pie requires external (cgo) linking, but cgo is not
+# enabled"; it was PIE_UNSAFE until 12.12.2026: EXEC, no RELRO, no BIND_NOW). A PIE now,
+# with RELRO and BIND_NOW (Mk/Uses/azgo.mk, AZBSD_USES) and GOAMD64 of the level; it
+# links the libc and libthr of the base system, which every jail has. A variable of the
+# command line: the CGO_ENABLED= 0 of the official Makefile does not replace it.
+.MAKEFLAGS:	CGO_ENABLED=1
+AZBSD_USES=	azgo
 # A job cancelled on GitHub stops on the runner (aZ, 24.11.2026 21:28: «надо бы
 # пофиксить чтобы через гитхаб работало»; run 45475520418 of build-jail.yml, cancelled
 # and force-cancelled, went on with its steps until make was killed on the server):
@@ -31,4 +38,4 @@ EXTRA_PATCHES=	${.CURDIR}/files/patch-actionsrunner_runner.go \
 # (identical but for that line)
 PKGMESSAGE=	${.CURDIR}/pkg-message
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

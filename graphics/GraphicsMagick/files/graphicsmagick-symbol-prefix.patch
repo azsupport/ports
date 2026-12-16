@@ -1,4 +1,4 @@
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 The prefix Gm for the 28 names GraphicsMagick 1.3.50 exports without it when built with the
 option --enable-symbol-prefix (PREFIX_MAGICK_SYMBOLS, graphicsmagick.conf): 22 of
 libGraphicsMagick in magick/symbols.h, 6 of libGraphicsMagickWand in wand/wand_symbols.h.

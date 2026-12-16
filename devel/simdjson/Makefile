@@ -9,12 +9,12 @@
 # before: www/node24 is built again with it); the test data of simdjson-data at the
 # commit 5.4.1 names in dependencies/CMakeLists.txt (that of 5.3.0), the same as
 # for 5.1.1.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	simdjson
 DISTVERSIONPREFIX=	v
 DISTVERSION=	5.4.1
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	devel textproc
 
 MAINTAINER=	github@azsupport.com

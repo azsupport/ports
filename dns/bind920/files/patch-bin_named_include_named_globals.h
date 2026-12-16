@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 We reference the pid file as being run/named/pid everywere else.
 
 --- bin/named/include/named/globals.h.orig	2024-12-03 12:33:15 UTC

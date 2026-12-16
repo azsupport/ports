@@ -7,11 +7,11 @@
 #
 # Usage (FreeBSD; the port misc/mc runs it in its post-fetch and do-build):
 #   sh tools/mc-build.sh --fetch    fetch the distfiles of the official ports of
-#                                   mc.conf into AZSUPPORT_DISTDIR (their make fetch)
+#                                   mc.conf into AZBSD_DISTDIR (their make fetch)
 #   sh tools/mc-build.sh            build mc
 #
 # The ports framework fetches the distfiles of each port of the program lines at the
-# ports commit of azsupport/azsupport/files/deps.conf (the official tree PORTSDIR, at that commit),
+# ports commit of azbsd/azbsd/files/deps.conf (the official tree PORTSDIR, at that commit),
 # checks them against its distinfo, extracts them and applies the port's patches
 # (make patch; those of misc/mc make mcdiff run gdiff), then those of files/ of
 # misc/mc (files/*.patch, in the order of their names), then autoreconf -fi (a patch
@@ -19,57 +19,59 @@
 # build checks in config.h); this script then builds mc
 # (prefix /usr/local) against the shared libraries of our ports (aZ, 10.11.2026: our
 # ports link each other's shared libraries): GLib of devel/glib20 (libglib-2.0.so of
-# /usr/local/lib, itself on libintl, libiconv and libffi of azsupport and PCRE2 of
+# /usr/local/lib, itself on libintl, libiconv and libffi of azbsd and PCRE2 of
 # devel/pcre2; mc had a static GLib of its own before 11.11.2026), seen through a .pc
-# of its own in the work (AZSUPPORT_WORK/mc/deps: glib-2.0 with the include directories of
-# GLib and libglib-2.0.so alone in a directory, nothing else of /usr/local), and
-# libssh2 of azsupport (with the OpenSSL of the base system, which it was built with), with
-# the run path /usr/local/azsupport/lib, into the stage AZSUPPORT_STAGEDIR (default
-# AZSUPPORT_WORK/stage/mc) and runs the unit test of upstream for file cloning
+# of its own in the work (AZBSD_WORK/mc/deps: glib-2.0 with the include directories of
+# GLib and libglib-2.0.so alone in a directory), and libssh2 and S-Lang of azbsd (the
+# library ports security/libssh2 and devel/libslang2; libssh2 with the OpenSSL of
+# security/openssl of this tree, which it was built with), all of /usr/local/lib by the
+# hints of ldconfig (until 14.12.2026 those of azbsd in /usr/local/azbsd/lib, with that run
+# path), into the stage AZBSD_STAGEDIR (default
+# AZBSD_WORK/stage/mc) and runs the unit test of upstream for file cloning
 # (tests/lib/vfs/vfs_clone_file.c, with check of devel/check, in a build of its own),
 # with files/ubsdtar in libexec/mc/extfs.d, its VERSIONS in
-# share/doc/mc and its licence in share/licenses/mc. So mc needs the packages azsupport and
-# glib (with pcre2) and libraries of the base system (libutil, libz, libthr, libc;
-# the termcap of libtinfow through the S-Lang of azsupport, the screen of mc). The work directory is AZSUPPORT_WORK/mc (default
-# /var/tmp/azsupport-work/mc). Results go to AZSUPPORT_RESULTS (default mc-results/ of the current
+# share/doc/mc and its licence in share/licenses/mc. So mc needs the packages libssh2,
+# libslang2 and glib (with pcre2) and libraries of the base system (libutil, libz, libthr, libc;
+# the termcap of libtinfow through the S-Lang of azbsd, the screen of mc). The work directory is AZBSD_WORK/mc (default
+# /var/tmp/azbsd-work/mc). Results go to AZBSD_RESULTS (default mc-results/ of the current
 # directory: summary.txt, a log per port, bins.txt, version.txt, VERSIONS); the
 # summary is printed at the end.
 #
 # Compiler flags as for the other programs: CPUTYPE and CFLAGS of /etc/make.conf with
 # the protections of tools/make.conf.in (-fstack-protector-strong, -fstack-clash-protection,
-# -D_FORTIFY_SOURCE=2) and -fno-strict-aliasing; AZSUPPORT_CPUTYPE and AZSUPPORT_CFLAGS win over
+# -D_FORTIFY_SOURCE=2) and -fno-strict-aliasing; AZBSD_CPUTYPE and AZBSD_CFLAGS win over
 # make.conf (MAKE_CONF, default /etc/make.conf); without either: x86-64-v3 and -O3
-# -pipe. mc: PIE, RELRO and BIND_NOW. AZSUPPORT_MC_VERSION (the port misc/mc gives its
+# -pipe. mc: PIE, RELRO and BIND_NOW. AZBSD_MC_VERSION (the port misc/mc gives its
 # DISTVERSION): the version the official port has to have, so that the package has
 # the version of what it builds.
 #
-# Exit status: 0 built, 1 a port failed, the libraries of azsupport are not there, the
+# Exit status: 0 built, 1 a port failed, the libraries of azbsd are not there, the
 # official port has another version, or this CPU cannot run the level, 2 usage.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 set -u
 # A build as from a shell: the make of the port that runs this script leaves its
 # MAKEFLAGS in the environment, which every gmake here would take as variables of its
-# own command line (as tools/azsupport-build.sh says).
+# own command line (as azbsd-build.sh says).
 unset MAKEFLAGS MFLAGS MAKELEVEL __MKLVL__
 tools="$(cd "$(dirname "$0")" && pwd)"
-files="${AZSUPPORT_FILESDIR:-$tools/../misc/mc/files}"
+files="${AZBSD_FILESDIR:-$tools/../misc/mc/files}"
 conf="$files/mc.conf"
-deps_conf="${AZSUPPORT_DEPS_CONF:-$tools/../azsupport/azsupport/files/deps.conf}"
-A="${AZSUPPORT_PREFIX:-/usr/local/azsupport}"
-work="${AZSUPPORT_WORK:-/var/tmp/azsupport-work}/mc"
+deps_conf="${AZBSD_DEPS_CONF:-$tools/../azbsd/azbsd/files/deps.conf}"
+A="${AZBSD_PREFIX:-/usr/local}"
+work="${AZBSD_WORK:-/var/tmp/azbsd-work}/mc"
 # the .pc of GLib and the link of its library, for the build of mc only
 W="$work/deps"
 F=/usr/local
-stage="${AZSUPPORT_STAGEDIR:-${AZSUPPORT_WORK:-/var/tmp/azsupport-work}/stage/mc}"
-res="${AZSUPPORT_RESULTS:-$(pwd)/mc-results}"
+stage="${AZBSD_STAGEDIR:-${AZBSD_WORK:-/var/tmp/azbsd-work}/stage/mc}"
+res="${AZBSD_RESULTS:-$(pwd)/mc-results}"
 ports="${PORTSDIR:-/usr/ports}"
-distdir="${AZSUPPORT_DISTDIR:-$work/distfiles}"
+distdir="${AZBSD_DISTDIR:-$work/distfiles}"
 ncpu="$(sysctl -n hw.ncpu 2>/dev/null || echo 2)"
 major="$(uname -r | cut -d. -f1)"
 
-[ -f "$conf" ] || { echo "mc-build: no $conf (AZSUPPORT_FILESDIR: files/ of the port misc/mc)" >&2; exit 2; }
-[ -f "$deps_conf" ] || { echo "mc-build: no $deps_conf (AZSUPPORT_DEPS_CONF: deps.conf of the port azsupport/azsupport)" >&2; exit 2; }
+[ -f "$conf" ] || { echo "mc-build: no $conf (AZBSD_FILESDIR: files/ of the port misc/mc)" >&2; exit 2; }
+[ -f "$deps_conf" ] || { echo "mc-build: no $deps_conf (AZBSD_DEPS_CONF: deps.conf of the port azbsd/azbsd)" >&2; exit 2; }
 
 say() { printf '[mc-build %s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
 
@@ -85,23 +87,23 @@ mkconf_get() {
     ' "$mk_conf"
 }
 
-cputype="${AZSUPPORT_CPUTYPE:-$(mkconf_get CPUTYPE)}"
+cputype="${AZBSD_CPUTYPE:-$(mkconf_get CPUTYPE)}"
 cputype="${cputype:-x86-64-v3}"
-opt="${AZSUPPORT_CFLAGS:-$(mkconf_get CFLAGS)}"
+opt="${AZBSD_CFLAGS:-$(mkconf_get CFLAGS)}"
 # shellcheck disable=SC2086
 opt="$(printf '%s\n' ${opt:--O3 -pipe} | grep -v -e '^-march=' -e '^-fPIC$' | tr '\n' ' ' | sed 's/ *$//')"
 cflags="$opt -march=$cputype -fstack-protector-strong -fstack-clash-protection -fno-delete-null-pointer-checks -Wformat -Wformat-security -D_FORTIFY_SOURCE=2 -fno-strict-aliasing"
-# the compiler of the port (Mk/bsd.overlay.mk: clang of devel/llvm<N>, AZSUPPORT_TOOLCHAIN_ENV),
+# the compiler of the port (Mk/bsd.overlay.mk: clang of devel/llvm<N>, AZBSD_TOOLCHAIN_ENV),
 # the cc of the base system without it
-export CC="${AZSUPPORT_CC:-cc}" CXX="${AZSUPPORT_CXX:-c++}"
-# The build sees W (GLib of devel/glib20: glib_dir below) and the shared tree of azsupport,
-# nothing else of /usr/local (the base compiler does not search it; pkg-config only
-# these and the base system)
+export CC="${AZBSD_CC:-cc}" CXX="${AZBSD_CXX:-c++}"
+# The build sees W first (GLib of devel/glib20: glib_dir below), then the shared libraries
+# of azbsd in $A (/usr/local, with what else the chroot of the build has there: its
+# dependencies; the configure lines of mc.conf say what it takes), no run path
 export PKG_CONFIG=pkgconf
-export PKG_CONFIG_LIBDIR="$W/lib/pkgconfig:$A/lib/pkgconfig:/usr/libdata/pkgconfig"
+export PKG_CONFIG_LIBDIR="$W/lib/pkgconfig:$A/libdata/pkgconfig:/usr/libdata/pkgconfig"
 unset PKG_CONFIG_PATH
 export CPPFLAGS="-I$A/include"
-export LDFLAGS="-L$A/lib -Wl,-rpath,$A/lib"
+export LDFLAGS="-L$A/lib"
 unset AR RANLIB NM
 
 ports_commit="$(awk '$1 == "ports" { print $2 }' "$deps_conf")"
@@ -119,7 +121,7 @@ pm() {
 conf_opts() { awk '$1 == "configure" { for (i = 2; i <= NF; i++) print $i }' "$conf"; }
 
 # The official tree PORTSDIR has to be at the commit of deps.conf (as in
-# tools/azsupport-build.sh); it is only read here, never changed.
+# azbsd-build.sh); it is only read here, never changed.
 ports_check() {
     [ -f "$ports/Mk/bsd.port.mk" ] || { echo "mc-build: no ports tree in $ports (PORTSDIR)" >&2; return 1; }
     h="$(git -C "$ports" rev-parse HEAD 2>/dev/null)"
@@ -170,7 +172,7 @@ glib_dir() {
 # configure with the paths of the port and the configure lines of mc.conf; the
 # programs its scripts run at the paths of the servers, not those the build machine
 # happens to have (configure takes them from PATH): Perl and zip of the packages,
-# unzip of the base system, Python and Ruby from PATH; the screen of the S-Lang of azsupport
+# unzip of the base system, Python and Ruby from PATH; the screen of the S-Lang of azbsd
 # (files/mc.conf; slang.pc among those of PKG_CONFIG_LIBDIR); PIE, RELRO, BIND_NOW
 # need_defines <config.h> <macro>...: each macro defined there (by configure)
 need_defines() {
@@ -182,7 +184,7 @@ need_defines() {
 }
 # the unit test of upstream for file cloning (tests/lib/vfs/vfs_clone_file.c of
 # files/copy-clone-1.patch) in a copy of the source of its own, configured with
-# --enable-tests and check of devel/check (its .pc is not among those of PKG_CONFIG_LIBDIR):
+# --enable-tests and check of devel/check (by its flags, not by its .pc):
 # vfs_clone_file() has to call copy_file_range() with COPY_FILE_RANGE_CLONE
 clone_unit_test() {
     (
@@ -248,8 +250,8 @@ b_mc() {
     # OPTIONS_UNSET of the make.conf of the servers); the help of mc (F1) stays
     rm -rf "$stage$F/share/man"
     install -m 755 "$files/ubsdtar" "$stage$F/libexec/mc/extfs.d/ubsdtar" || return 1
-    # the licence of mc (the shared libraries it links are those of the packages azsupport
-    # and glib, with their licences, and of the base system)
+    # the licence of mc (the shared libraries it links are those of the packages
+    # libssh2, libslang2 and glib, with their licences, and of the base system)
     lic="$stage$F/share/licenses/mc"
     mkdir -p "$lic" && cp "$1/COPYING" "$lic/mc-COPYING" || return 1
     return 0
@@ -296,13 +298,13 @@ manifest() {
         echo "Midnight Commander for FreeBSD $major (amd64, $cputype), built $(date '+%Y-%m-%d %H:%M %Z') on $(uname -sr)"
         echo "freebsd-ports $ports_commit; CFLAGS: $cflags"
         echo "GLib: libglib-2.0.so of devel/glib20 ($(pkgconf --modversion /usr/local/libdata/pkgconfig/glib-2.0.pc 2>/dev/null));"
-        echo "libssh2: the shared library of $A/lib (the package azsupport, with that run path), with the"
-        echo "OpenSSL of the base system:"
+        echo "libssh2: the shared library of $A/lib (the package libssh2 of security/libssh2), with the"
+        echo "OpenSSL of security/openssl of this tree:"
         awk '$1 == "libssh2" { print "    " $0 }' \
-            "$A/share/doc/azsupport/VERSIONS" 2>/dev/null
-        echo "S-Lang, the screen of mc: the shared library of $A/lib (the package azsupport):"
+            "$A/share/azbsd/versions/libssh2.txt" 2>/dev/null
+        echo "S-Lang, the screen of mc: the shared library of $A/lib (the package libslang2 of devel/libslang2):"
         awk '$1 == "slang" { print "    " $0 }' \
-            "$A/share/doc/azsupport/VERSIONS" 2>/dev/null
+            "$A/share/azbsd/versions/slang.txt" 2>/dev/null
         echo
         while read -r n pkgname port; do
             printf '%-8s %-24s %s\n' "$n" "$pkgname" "$port"
@@ -345,16 +347,22 @@ check_bins() {
     rp="$(readelf -d "$f" | sed -n 's/.*[Ll]ibrary r[a-z]*path: \[\(.*\)\].*/\1/p')"
     printf 'mc: %s KB, ELF type %s, RELRO %s, BIND_NOW %s, run path %s; libraries: %s\n' \
         "$(du -Ak "$f" | cut -f1)" "$type" "$relro" "$now" "${rp:-none}" "$libs" >> "$res/bins.txt"
-    # the base system, the shared tree of azsupport (by the run path), GLib of devel/glib20
-    # and PCRE2 of devel/pcre2 (which GLib links)
+    # the base system, the libraries of azbsd (their SONAMEs in the manifests of their
+    # library ports: libssh2, S-Lang, and libintl, libiconv and libffi, which GLib links),
+    # GLib of devel/glib20 and PCRE2 of devel/pcre2 (which GLib links), and what the
+    # libraries of azbsd bring: the OpenSSL of security/openssl (libssh2) with the brotli and
+    # zstd of archivers/ it links, as tools/curl-build.sh; an OpenSSL of the base system is
+    # a finding, so is a run path but $A/lib
     for l in $libs; do
         case "$l" in
+            /lib/libcrypto.so.* | /usr/lib/libssl.so.* | /usr/lib/libcrypto.so.*) echo "mc: $l, the OpenSSL of the base system, not that of security/openssl" ;;
             /lib/* | /usr/lib/* | /usr/local/lib/libglib-2.0.so.* | /usr/local/lib/libpcre2-8.so.*) ;;
-            "$A"/static/*) echo "mc: $l of the static tree" ;;
-            "$A"/lib/*) case ":$rp:" in *":$A/lib:"*) ;; *) echo "mc: $l without the run path $A/lib (${rp:-none})" ;; esac ;;
-            *) echo "mc: $l, not of the base system, azsupport, glib or pcre2" ;;
+            /usr/local/lib/libssl.so.* | /usr/local/lib/libcrypto.so.* | /usr/local/lib/libbrotli*.so.* | /usr/local/lib/libzstd.so.*) ;;
+            "$A"/lib/*) grep -qxF "${l##*/}" "$work/azbsd-sonames" || echo "mc: $l, not of the base system, azbsd, glib, pcre2 or the ports openssl, brotli, zstd" ;;
+            *) echo "mc: $l, not of the base system, azbsd, glib, pcre2 or the ports openssl, brotli, zstd" ;;
         esac
     done >> "$res/bins-bad.txt"
+    case "$rp" in "" | "$A/lib") ;; *) echo "mc: run path $rp (none but $A/lib)" >> "$res/bins-bad.txt" ;; esac
     [ "$type" = DYN ] || echo "mc: not a PIE (ELF type $type)" >> "$res/bins-bad.txt"
     [ "$relro" -gt 0 ] || echo "mc: no RELRO" >> "$res/bins-bad.txt"
     [ "$now" -gt 0 ] || echo "mc: no BIND_NOW" >> "$res/bins-bad.txt"
@@ -384,7 +392,7 @@ check_bins() {
 }
 
 mkdir -p "$res" "$work"
-# --fetch: the distfiles of the ports, by their own make fetch into AZSUPPORT_DISTDIR (the
+# --fetch: the distfiles of the ports, by their own make fetch into AZBSD_DISTDIR (the
 # post-fetch of the port misc/mc), so that the build needs no network
 if [ "${1:-}" = "--fetch" ]; then
     ports_check || exit 1
@@ -426,19 +434,29 @@ if [ ! -s "$work/cpu-need" ] || [ -n "$lacks" ]; then
     echo "mc-build: this CPU ${why:-cannot tell the features of} -march=$cputype" >&2
     exit 1
 fi
-for f in lib/libssh2.so lib/pkgconfig/libssh2.pc include/libssh2.h lib/libslang.so lib/pkgconfig/slang.pc include/slang.h; do
+for e in security/libssh2:lib/libssh2.so security/libssh2:libdata/pkgconfig/libssh2.pc security/libssh2:include/libssh2.h \
+    devel/libslang2:lib/libslang.so devel/libslang2:libdata/pkgconfig/slang.pc devel/libslang2:include/slang.h; do
+    o="${e%%:*}"; f="${e#*:}"
     if [ ! -e "$A/$f" ]; then
-        printf '%-8s FAIL  no %s of the shared libraries in %s: install the package azsupport first (azsupport/azsupport)\n' libs "$f" "$A" >> "$res/summary.txt"
-        echo "mc-build: no $A/$f; install the package azsupport first (the port azsupport/azsupport)" >&2
+        printf '%-8s FAIL  no %s of the shared libraries in %s: install the package of %s first\n' libs "$f" "$A" "$o" >> "$res/summary.txt"
+        echo "mc-build: no $A/$f; install the package of $o first" >&2
         exit 1
     fi
 done
+# the SONAMEs of the libraries of azbsd installed (the manifests of their library ports):
+# those of $A/lib mc may link (check_bins)
+awk '$1 == "soname" && $3 != "-" { print $3 }' "$A"/share/azbsd/interface/*.txt 2> /dev/null | LC_ALL=C sort -u > "$work/azbsd-sonames"
+if [ ! -s "$work/azbsd-sonames" ]; then
+    printf '%-8s FAIL  no manifest of a library of azbsd in %s/share/azbsd/interface: install the packages of their library ports first\n' libs "$A" >> "$res/summary.txt"
+    echo "mc-build: no manifest in $A/share/azbsd/interface; install the packages of the library ports first" >&2
+    exit 1
+fi
 ports_check || { echo "ports    FAIL  $ports is not freebsd-ports $ports_commit of deps.conf" >> "$res/summary.txt"; report; exit 1; }
-if [ -n "${AZSUPPORT_MC_VERSION:-}" ]; then
+if [ -n "${AZBSD_MC_VERSION:-}" ]; then
     pv="$(pmake misc/mc -V PORTVERSION 2>/dev/null)"
-    if [ "$pv" != "$AZSUPPORT_MC_VERSION" ]; then
+    if [ "$pv" != "$AZBSD_MC_VERSION" ]; then
         printf 'mc       FAIL  the official misc/mc is %s, the port misc/mc of this tree %s: set its DISTVERSION\n' \
-            "${pv:-?}" "$AZSUPPORT_MC_VERSION" >> "$res/summary.txt"
+            "${pv:-?}" "$AZBSD_MC_VERSION" >> "$res/summary.txt"
         report
         exit 1
     fi

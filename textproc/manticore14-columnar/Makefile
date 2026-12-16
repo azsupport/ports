@@ -7,7 +7,7 @@
 # version of the one builds the other no more). Here what the line 14 has of its own:
 # hnswlib d7bb3bbd, the crates of its embeddings (cargo at configure time), its patches
 # (files/), the distinfo and pkg-descr.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 DISTVERSION=	9.0.0
 PKGNAMESUFFIX=	14-columnar

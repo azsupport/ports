@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- support/apachectl.in.orig	2026-12-06 21:25:29 UTC
 +++ support/apachectl.in
 @@ -43,6 +43,7 @@ HTTPD='@exp_sbindir@/@progname@'

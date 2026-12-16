@@ -1,11 +1,11 @@
 # ftp/vsftpd-ext-openssl of azsupport/ports: the official ftp/vsftpd-ext
-# (Mk/azsupport-official.mk) with VSFTPD_SSL (FTP over TLS, the OpenSSL of the base
-# system) and RC_SCRIPT, as the package vsftpd-ext-openssl (the official port
+# (Mk/azbsd-official.mk) with VSFTPD_SSL (FTP over TLS, the OpenSSL of security/openssl
+# of this tree) and RC_SCRIPT, as the package vsftpd-ext-openssl (the official port
 # names it vsftpd-ext-ssl); the same files as vsftpd-ext (aZ, 10.11.2026), the
 # same fixes (12.11.2026).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	ftp/vsftpd-ext
+AZBSD_OFFICIAL=	ftp/vsftpd-ext
 PKGNAMESUFFIX=	-openssl
 OPTIONS_SLAVE=	RC_SCRIPT VSFTPD_SSL
 CONFLICTS_INSTALL=	vsftpd-ext
@@ -38,4 +38,19 @@ EXTRA_PATCHES=	${.CURDIR}/files/patch-CVE-2021-3618 \
 		${.CURDIR}/files/patch-pam-exec-hang:-p1 \
 		${.CURDIR}/files/patch-no-stderr-on-control-connection
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+# the link of vsftpd on the OpenSSL of security/openssl: the Makefile of vsftpd-ext sets LDFLAGS
+# (-fPIE -pie -Wl,-z,relro -Wl,-z,now) in the place of those of the environment, so -lssl -lcrypto
+# took the OpenSSL of the base system while its headers were those of security/openssl (the full
+# check 49101518949, 13.12.2026: vsftpd-ext-openssl needed libcrypto.so.35 and libssl.so.35);
+# post-configure adds them to those of the environment (the -L of OPENSSLLIB of the official port),
+# post-stage checks the NEEDED of vsftpd
+post-configure:
+	@${REINPLACE_CMD} -e '/^LDFLAGS/s/=/+=/' ${WRKSRC}/Makefile
+
+post-stage:
+	@d="$$(/usr/bin/readelf -d ${STAGEDIR}${PREFIX}/libexec/vsftpd)" || exit 1; \
+	n="$$(printf '%s\n' "$$d" | ${SED} -n -E 's/.*NEEDED.*\[(lib(ssl|crypto)\.so\.[0-9]+)\].*/\1/p' | ${SORT} | ${TR} '\n' ' ')"; \
+	[ "$$n" = "libcrypto.so.${OPENSSL_SHLIBVER} libssl.so.${OPENSSL_SHLIBVER} " ] || \
+		{ ${ECHO_MSG} "===>  libexec/vsftpd links $${n:-no libssl and libcrypto}, not libcrypto.so.${OPENSSL_SHLIBVER} and libssl.so.${OPENSSL_SHLIBVER} of security/openssl"; exit 1; }
+
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

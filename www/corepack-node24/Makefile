@@ -2,15 +2,15 @@
 # tree (aZ, 11.11.2026: ours, so that we update it ourselves; pkg-plist and pkg-descr
 # of the official one), for www/node24, which depends on it: node24-corepack and
 # node18-corepack, one of the two, as npm and yarn (aZ, 11.11.2026: corepack 0.34
-# and later run on Node 20, 22, 24 and later only, 0.35 and 0.36 on 22.22.2,
+# and later run on Node 20, 22, 24 and later only, 0.35 to 0.37 on 22.22.2,
 # 24.15.0 and later, so Node 18 has a corepack of its own). corepack runs the package
 # manager a project names (packageManager of its package.json: yarn 2 and later,
 # pnpm), which it downloads on its first use.
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	corepack
-PORTVERSION=	0.36.0
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTVERSION=	0.37.0
+PORTREVISION=	${AZBSD_STAMP:U0}
 DISTVERSIONPREFIX=	v
 CATEGORIES=	www
 MASTER_SITES=	https://github.com/nodejs/corepack/releases/download/v${PORTVERSION}/

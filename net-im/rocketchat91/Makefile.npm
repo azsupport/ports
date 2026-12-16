@@ -6,7 +6,7 @@
 # for development; underscore 1.13.8 in the place of the 1.13.7 of the shrinkwrap
 # (GHSA-qpx9-hpmf-5gmw, high; the bundle itself has 1.13.8; aZ, 18.11.2026 14:10: a fix
 # of the same major version).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 RC_NPM_SERVER=	@babel/parser:7.25.0 \
 		@meteorjs/reify:0.25.4 \
 		@types/estree:1.0.9 \
@@ -35,8 +35,9 @@ RC_NPM_SERVER=	@babel/parser:7.25.0 \
 # them. The files of a module replaced go, its node_modules stays. The fixes out of range
 # (rocketchat/2026-12-03-npm-audit-9.1.0.md, rows 1 to 18; aZ, 03.12.2026 21:20, on rows 1 to
 # 9 and 12: «так, логично или лучше можно?»): rows 1 to 10 and 12 below, after those in range;
-# row 14, file-type 16.5.4 (17 and newer: ESM alone, another API), by the check of 21.3.1 in
-# files/; not taken: 11 decode-uri-component (only query-string needs it, and only the client
+# row 14, file-type 16.5.4 (17 and newer: ESM alone, another API): the bundle has the guard
+# against its endless loop (the ASF loop of core.js stops when the position does not move on;
+# the check of 21.3.1 in files/ until 15.12.2026); not taken: 11 decode-uri-component (only query-string needs it, and only the client
 # packages livechat and api-client call that; 0.5.1 is ESM alone), 13 tar (only the commands
 # install and package of node-pre-gyp load it, at the build), 15 and 16 glob and minimatch of
 # archiver-utils (the patterns are those of the code of the exports, not of a user), 17 and 18

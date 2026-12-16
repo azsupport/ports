@@ -2,7 +2,8 @@
 # postinst of @PKG@: the group and the user manticore, gid and uid 312 when both are free (as
 # on FreeBSD), else ids of the system, with a warning that names who has 312 (both made or
 # neither), and their directories; the config made from manticore.conf.sample when there is
-# none; vm.max_map_count 262144 where the system has less (below); systemd told of the units.
+# none, and manticore.d/indexer.conf (and lemmatizer.conf) from their samples when no such section is
+# in the config; vm.max_map_count 262144 where the system has less (below); systemd told of the units.
 # The searchd of the units are not enabled or started on install; an upgrade restarts those
 # that run.
 # Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
@@ -90,6 +91,27 @@ case "$1" in
             cp "$c.sample" "$c" && chown root:manticore "$c" && chmod 640 "$c"
             echo "@PKG@: $c made from $c.sample"
         fi
+        # the files of sections of manticore.d, each made from its sample when it is not there and no such
+        # section is in the config or manticore.d (searchd and indexer refuse a section twice): indexer.conf;
+        # lemmatizer.conf of azsupport-manticore-lemmatizer when that is installed before this package
+        mc_section() {
+            in_=""
+            for c_ in "$c" /usr/local/etc/manticore.d/*.conf; do
+                [ -f "$c_" ] || continue
+                if grep -q -E "^[[:space:]]*$3[[:space:]]*(\\{|\$)" "$c_"; then in_="$c_"; break; fi
+            done
+            if [ -e "/usr/local/etc/manticore.d/$1" ]; then
+                echo "@PKG@: /usr/local/etc/manticore.d/$1 is there: kept"
+            elif [ -n "$in_" ]; then
+                echo "@PKG@: $in_ has a section $3: /usr/local/etc/manticore.d/$1 not made (a section twice stops searchd and indexer)"
+            else
+                install -o root -g manticore -m 640 "$2" "/usr/local/etc/manticore.d/$1"
+                echo "@PKG@: /usr/local/etc/manticore.d/$1 made from ${2##*/} (the section $3)"
+            fi
+        }
+        mc_section indexer.conf /usr/local/etc/manticore.d/indexer.conf.sample indexer
+        [ ! -f /usr/local/share/manticore/lemmatizer.conf.sample ] ||
+            mc_section lemmatizer.conf /usr/local/share/manticore/lemmatizer.conf.sample common
         mc_have="$(mc_read || :)"
         mc_b0="$(mc_boot "${mc_f##*/}")"
         mc_v0="${mc_b0%% *}"

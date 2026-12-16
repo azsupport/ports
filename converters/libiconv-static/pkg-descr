@@ -1,0 +1,5 @@
+GNU libiconv of converters/libiconv (the same release and patches) as the static
+libiconv.a and libcharset.a, PIC, with their headers, in lib/libiconv-static and
+include/libiconv-static, for ports-mgmt/pkg: the libarchive.a it links in converts
+the character sets with the iconv of the ports. A package to build with, not for
+the servers.

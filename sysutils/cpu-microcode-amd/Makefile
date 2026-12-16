@@ -17,16 +17,16 @@
 # rows of ucode-amd of openSUSE and of this port of FreeBSD in freebsd/upstream.conf
 # of azsupport/php-src).
 # The version of the package: that date as YYMMDD, 260926 (20260926 until 07.12.2026, when
-# the dates of the versions of azsupport took a year of two digits, aZ: «делаем, причина -
+# the dates of the versions of azbsd took a year of two digits, aZ: «делаем, причина -
 # потому что мы сами порты патчим»: a lower version for pkg, so pkg install -f
-# cpu-microcode-amd once where it is installed); AZSUPPORT_UPSTREAM_VERSION: the date as
+# cpu-microcode-amd once where it is installed); AZBSD_UPSTREAM_VERSION: the date as
 # the official port and linux-firmware write it, for the tools that compare it with theirs.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	microcode
-AZSUPPORT_UPSTREAM_VERSION=	20260926
+AZBSD_UPSTREAM_VERSION=	20260926
 PORTVERSION=	260926
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	sysutils
 MASTER_SITES=	https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/amd-ucode/ \
 		https://gitlab.com/kernel-firmware/linux-firmware/-/raw/${_REV}/amd-ucode/

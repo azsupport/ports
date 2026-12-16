@@ -11,7 +11,7 @@
 #     what make reads of a part: its lines without the comments and the empty lines (a
 #     change of a comment builds nothing again), with CPUTYPE of the level when one is
 #     given; the text of the hashes: the stamp .az-world of the world of a level
-#     (build-jail.yml) has those of parts 1 and 2, the base of the azsupport_hash of every
+#     (build-jail.yml) has those of parts 1 and 2, the base of the azbsd_hash of every
 #     port (tools/build.sh) parts 1 and 3 and the paths, and of the world the hash of part 1
 #   sh tools/make-conf.sh check [<template>]
 #     the four lines "# == ..." once each and in their order, nothing but comments and

@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- src/cares_wrap.h.orig	2023-04-12 04:09:19 UTC
 +++ src/cares_wrap.h
 @@ -23,7 +23,7 @@

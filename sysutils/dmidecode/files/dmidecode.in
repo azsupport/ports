@@ -1,5 +1,5 @@
 #!/bin/sh -
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 #
 # Copyright (c) 2001-2014  The FreeBSD Project
 # Copyright (c) 2014	Dmitry Morozovsky <marck@rinet.ru>

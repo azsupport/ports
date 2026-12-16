@@ -1,11 +1,11 @@
 # www/php56-cgi of azsupport/ports: the CGI of PHP 5.6 of azsupport/php-src, a port of its
 # own (aZ, 21.11.2026: «давай еще разделим php-cgi и php-fpm на отдельные порты и
 # соответственно phpXX-cgi phpXX-fpm и подредактируй название rc.d под новые названия
-# в php-fpm»; «тут тоже php84-»): lang/php56 with the SAPI cgi alone (AZSUPPORT_PHP_SAPI), as www/mod_php56 has
+# в php-fpm»; «тут тоже php84-»): lang/php56 with the SAPI cgi alone (AZBSD_PHP_SAPI), as www/mod_php56 has
 # the Apache module. bin/php56-cgi, for a web server that runs PHP as CGI or FastCGI
 # programs (suexec and mod_fastcgi of Apache); php.ini and the modules are those of
 # php56, which it needs.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 CATEGORIES=	www devel
 
@@ -14,7 +14,7 @@ MAINTAINER=	github@azsupport.com
 PHP_PORT=	lang/php56
 MASTERDIR=	${.CURDIR}/../../${PHP_PORT}
 PKGDIR=		${.CURDIR}
-AZSUPPORT_PHP_SAPI=	cgi
+AZBSD_PHP_SAPI=	cgi
 
 OPTIONS_EXCLUDE=	CLI EMBED FPM PHPDBG
 OPTIONS_SLAVE=	CGI

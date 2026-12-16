@@ -21,7 +21,7 @@
 # versions of our epoch), not ours.
 # Found 07.12.2026 by the origins of our catalog against the catalog of FreeBSD 15 latest
 # (the same origin under another name), and by the ports of ours that split a package of FreeBSD.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 #
 # our name (regex)	names of FreeBSD	why	epoch
 ^apache24-php([0-9]+)$	mod_php\1	the Apache module of PHP: mod_phpXY (www/mod_phpXY) in FreeBSD

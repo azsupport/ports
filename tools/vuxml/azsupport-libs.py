@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 """azsupport-libs.py - the libraries bundled in each published build of the package azsupport
 (the port azsupport/azsupport: libssh2, nghttp2, zstd, libxml2, curl and the rest of its
 files/deps.conf, curl-deps.conf and curl.conf), for tools/vuxml/build.py: an entry of vuxml for

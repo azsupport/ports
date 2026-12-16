@@ -1,4 +1,4 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZsupport.com, https://azsupport.com
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 --- llvm/cmake/modules/AddSphinxTarget.cmake.orig
 +++ llvm/cmake/modules/AddSphinxTarget.cmake
 @@ -39,6 +39,8 @@

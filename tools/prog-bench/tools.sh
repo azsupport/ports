@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 # tools/prog-bench/tools.sh: the group tools of tools/prog-bench.sh (sourced by it).
 #
 # git 2.56.1 (devel/git, its distinfo) as the port (NO_PERL of make; its configure without
@@ -13,7 +13,7 @@
 #
 # rsync 3.5.2 (net/rsync, its distinfo) with the options of the port: the MD5 and the rolling
 # checksum in assembler, the rolling checksum in SIMD (C++), the included popt, no iconv and
-# IDN; xxHash, zstd and lz4 of the packages (ours: of azsupport), the OpenSSL and zlib of the
+# IDN; xxHash, zstd and lz4 of the packages (ours: of azbsd), the OpenSSL and zlib of the
 # base system. Local copies on a tmpfs, sender and receiver on the last CPU: a tree of
 # /usr/include, /usr/share, /usr/bin, /usr/sbin, /usr/libexec and /usr/lib copied into an empty
 # directory, the same again (nothing to do, 5 times), -c (the checksum of every file of the

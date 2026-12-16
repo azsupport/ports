@@ -28,7 +28,7 @@
 # devel/jna of this tree, as the official port: lib/jna.jar a link to its
 # jna.jar, the bundled jna-5.5.0.jar out (aZ linked lib/jna.jar to it by hand
 # after every install of the old package); devel/jna is ours (no X11 and JAWT,
-# the libffi of azsupport), the one jna of a server for elasticsearch68 and
+# the libffi of azbsd), the one jna of a server for elasticsearch68 and
 # opensearch both (aZ, 30.11.2026), and the launcher loads its native library
 # from the file of that package, lib/jna/libjnidispatch.so (aZ, 12.11.2026:
 # -Djna.boot.library.path and -Djna.nounpack, after the options of jvm.options
@@ -79,7 +79,7 @@
 # Three classes of the server built again with our changes (aZ, 27.11.2026 00:39,
 # on the crash of a node by one search request, the review of 12.11.2026): their
 # sources of the tag v6.8.23 of elastic/elasticsearch (files/src, Apache License
-# 2.0, the code outside x-pack) with files/patch-azsupport-src_*, compiled for Java 8
+# 2.0, the code outside x-pack) with files/patch-azbsd-src_*, compiled for Java 8
 # (--release 8, as the jar of the tarball) by the javac of the OpenJDK 21 of USES=java
 # against lib/*.jar, and put into lib/elasticsearch-${PORTVERSION}.jar in the place of
 # those of Elastic: Regex.simpleMatch without recursion (a field name of query_string
@@ -95,11 +95,25 @@
 # service elasticsearch, its user and group, the paths of its configuration, data,
 # logs and pid are those of before (MOVED; a server renames its package in the
 # database of pkg: README.md, "A server with elasticsearch6 or kibana6").
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# The configuration is root's, read by the group of Elasticsearch (aZ,
+# 08.12.2026 15:41: «почему бы не делать рута владельцем, а группой юзера
+# программы давать только чтение?», as textproc/manticore): ETCDIR
+# root:elasticsearch 0750 (elasticsearch:elasticsearch 0755 until then), the
+# samples, and so the configuration pkg makes of them, root:elasticsearch 0640
+# (root:wheel until then). Elasticsearch 6.8 made its keystore in ETCDIR itself
+# at its first start, and writes it again when its format is old (Bootstrap and
+# KeyStoreWrapper of 6.8.23: a new file in the directory, moved over the
+# keystore), which it cannot do in a directory of root: the rc script makes it
+# and upgrades it as root before each start (elasticsearch-keystore create and
+# upgrade), root:elasticsearch 0640. pkg changes neither a configuration
+# installed before nor its directory: the rc script warns when the user of
+# Elasticsearch can change any of it, with the commands that make it root's,
+# and pkg-message has them.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	elasticsearch
 PORTVERSION=	6.8.23
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	textproc java devel
 MASTER_SITES=	https://artifacts.elastic.co/downloads/${PORTNAME}/
 PKGNAMESUFFIX=	68
@@ -149,8 +163,8 @@ CONFLICTS_INSTALL=	elasticsearch elasticsearch[0-9] elasticsearch[0-9][0-9]
 
 NO_ARCH=	yes
 JAVA_VERSION=	21
-# the sources of files/src built again (do-build), under ${WRKSRC}/azsupport-src
-ES_AZSUPPORT_SRC=	org/elasticsearch/common/regex/Regex.java \
+# the sources of files/src built again (do-build), under ${WRKSRC}/azbsd-src
+ES_AZBSD_SRC=	org/elasticsearch/common/regex/Regex.java \
 			org/elasticsearch/index/query/QueryStringQueryBuilder.java \
 			org/elasticsearch/index/query/SimpleQueryStringBuilder.java
 USE_RC_SUBR=	${PORTNAME}
@@ -232,9 +246,9 @@ SUB_LIST=	ETCDIR=${ETCDIR} JAVA_HOME=${JAVA_HOME}
 SUB_FILES=	pkg-install pkg-message
 
 post-extract:
-	# the sources of the classes built again, where files/patch-azsupport-src_* patch them
-	@${MKDIR} ${WRKSRC}/azsupport-src
-	@(cd ${FILESDIR}/src && ${COPYTREE_SHARE} . ${WRKSRC}/azsupport-src)
+	# the sources of the classes built again, where files/patch-azbsd-src_* patch them
+	@${MKDIR} ${WRKSRC}/azbsd-src
+	@(cd ${FILESDIR}/src && ${COPYTREE_SHARE} . ${WRKSRC}/azbsd-src)
 
 post-patch:
 	# the license files of the tarball: LICENSE.txt the Elastic License agreement,
@@ -326,25 +340,25 @@ post-patch:
 
 do-build:
 	# the classes of files/src with our changes, for Java 8 as those of the tarball
-	@${RM} -r ${WRKDIR}/azsupport-classes
-	@${MKDIR} ${WRKDIR}/azsupport-classes
+	@${RM} -r ${WRKDIR}/azbsd-classes
+	@${MKDIR} ${WRKDIR}/azbsd-classes
 	${JAVAC} --release 8 -Xlint:-options -encoding UTF-8 -cp "${WRKSRC}/lib/*" \
-		-d ${WRKDIR}/azsupport-classes ${ES_AZSUPPORT_SRC:S|^|${WRKSRC}/azsupport-src/|}
-	cd ${WRKDIR}/azsupport-classes && ${JAR} uf ${WRKSRC}/lib/elasticsearch-${PORTVERSION}.jar org
+		-d ${WRKDIR}/azbsd-classes ${ES_AZBSD_SRC:S|^|${WRKSRC}/azbsd-src/|}
+	cd ${WRKDIR}/azbsd-classes && ${JAR} uf ${WRKSRC}/lib/elasticsearch-${PORTVERSION}.jar org
 	# each class built is in the jar as it was built, and of Java 8 (major 52); the
 	# jar has each of the classes of the three sources
-	@cd ${WRKDIR}/azsupport-classes && for c in $$(${FIND} org -name '*.class'); do \
+	@cd ${WRKDIR}/azbsd-classes && for c in $$(${FIND} org -name '*.class'); do \
 		unzip -p ${WRKSRC}/lib/elasticsearch-${PORTVERSION}.jar "$$c" | cmp -s - "$$c" && \
 		[ "$$(od -An -j6 -N2 -tx1 "$$c" | ${TR} -d ' \n')" = 0034 ] || \
 		{ ${ECHO_MSG} "lib/elasticsearch-${PORTVERSION}.jar: $$c is not the class built here, or not of Java 8"; exit 1; }; \
 		done
-	@for s in ${ES_AZSUPPORT_SRC}; do \
-		[ -f "${WRKDIR}/azsupport-classes/$${s%.java}.class" ] || \
+	@for s in ${ES_AZBSD_SRC}; do \
+		[ -f "${WRKDIR}/azbsd-classes/$${s%.java}.class" ] || \
 		{ ${ECHO_MSG} "no class of $$s"; exit 1; }; \
 		done
-	@${GREP} -q 'azsupport/ports: a loop instead of the recursion' ${WRKSRC}/azsupport-src/org/elasticsearch/common/regex/Regex.java && \
-		[ "$$(${GREP} -c 'catch (StackOverflowError e)' ${WRKSRC}/azsupport-src/org/elasticsearch/index/query/QueryStringQueryBuilder.java ${WRKSRC}/azsupport-src/org/elasticsearch/index/query/SimpleQueryStringBuilder.java | ${SED} 's/.*://' | ${TR} '\n' ' ')" = "1 1 " ] || \
-		{ ${ECHO_MSG} "azsupport-src: not the sources of files/patch-azsupport-src_*"; exit 1; }
+	@${GREP} -q 'azsupport/ports: a loop instead of the recursion' ${WRKSRC}/azbsd-src/org/elasticsearch/common/regex/Regex.java && \
+		[ "$$(${GREP} -c 'catch (StackOverflowError e)' ${WRKSRC}/azbsd-src/org/elasticsearch/index/query/QueryStringQueryBuilder.java ${WRKSRC}/azbsd-src/org/elasticsearch/index/query/SimpleQueryStringBuilder.java | ${SED} 's/.*://' | ${TR} '\n' ' ')" = "1 1 " ] || \
+		{ ${ECHO_MSG} "azbsd-src: not the sources of files/patch-azbsd-src_*"; exit 1; }
 
 do-install:
 	${MKDIR} ${STAGEDIR}${PREFIX}/etc/elasticsearch
@@ -385,18 +399,19 @@ post-install:
 		${GREP} -q '_facts="$$(elasticsearch_memory_facts "$${elasticsearch_config}/elasticsearch.yml")"' ${WRKDIR}/elasticsearch && \
 		${GREP} -q '^    _heap="$${elasticsearch_heap}"$$' ${WRKDIR}/elasticsearch && \
 		${GREP} -q '^export ES_TMPDIR="$${elasticsearch_tmpdir}"$$' ${WRKDIR}/elasticsearch && \
+		${GREP} -q -x '    elasticsearch_owners' ${WRKDIR}/elasticsearch && \
+		${GREP} -q -x '    elasticsearch_keystore' ${WRKDIR}/elasticsearch && \
+		${GREP} -q -F 'ES_JAVA_OPTS= ${PREFIX}/lib/elasticsearch/bin/elasticsearch-keystore $${_c}' ${WRKDIR}/elasticsearch && \
 		[ "$$(${GREP} -c '^[[:space:]]*command_args="-d --pidfile=\$${pidfile} > \$${_consolelog} 2>&1"$$' ${WRKDIR}/elasticsearch)" = 2 ] && \
 		${SH} -n ${WRKDIR}/elasticsearch || \
-		{ ${ECHO_MSG} "rc.d/elasticsearch: no heap of elasticsearch_heap or of the roles of the node, no ES_TMPDIR, no console log of a start (with profiles too), or not a script of sh"; ${FALSE}; }
-	${ECHO} "@sample ${ETCDIR}/elasticsearch.yml.sample" >> ${TMPPLIST}
-	${ECHO} "@sample ${ETCDIR}/log4j2.properties.sample" >> ${TMPPLIST}
-	${ECHO} "@sample ${ETCDIR}/jvm.options.sample" >> ${TMPPLIST}
-	${ECHO} "@sample ${ETCDIR}/roles.yml.sample" >> ${TMPPLIST}
-	${ECHO} "@sample ${ETCDIR}/role_mapping.yml.sample" >> ${TMPPLIST}
+		{ ${ECHO_MSG} "rc.d/elasticsearch: no heap of elasticsearch_heap or of the roles of the node, no ES_TMPDIR, no warning on the owners of the configuration or no keystore of root, no console log of a start (with profiles too), or not a script of sh"; ${FALSE}; }
+.for f in ${CONFIG_FILES}
+	${ECHO} "@sample(root,${SEARCHGROUP},640) ${ETCDIR}/${f}.sample" >> ${TMPPLIST}
+.endfor
 	${FIND} -s ${STAGEDIR}${PREFIX}/lib/elasticsearch -not -type d | ${SORT} | \
 		${SED} -e 's#^${STAGEDIR}${PREFIX}/##' >> ${TMPPLIST}
 	${ECHO} "@dir lib/elasticsearch/plugins" >> ${TMPPLIST}
 	${ECHO} "@dir libexec/elasticsearch" >> ${TMPPLIST}
-	${ECHO} "@dir(elasticsearch,elasticsearch,0755) ${ETCDIR}" >> ${TMPPLIST}
+	${ECHO} "@dir(root,${SEARCHGROUP},0750) ${ETCDIR}" >> ${TMPPLIST}
 
 .include <bsd.port.mk>

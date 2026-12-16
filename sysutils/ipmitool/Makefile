@@ -3,21 +3,22 @@
 # trafshow, gitup эти добавь»): ipmitool 1.8.19, the official port of the pinned tree
 # with its patches (files/patch-*: buffer overruns of upstream #24, #368, #389 and
 # others; files/status-ipmi.sh.in, the periodic script) and its distinfo, but the
-# readline of "ipmitool shell": that of azsupport (/usr/local/azsupport/lib, our ports link each
-# other's shared libraries: aZ, 10.11.2026), not the package of devel/readline the
-# official USES=readline takes. The open interface of the base system (/dev/ipmi, the
-# ipmi(4) driver), the OpenSSL of the base system; without FREEIPMI (the in-band
+# readline of "ipmitool shell": that of azbsd (devel/readline, the library port of this tree;
+# our ports link each other's shared libraries: aZ, 10.11.2026; until 14.12.2026 the
+# package azbsd-readline in /usr/local/azbsd/lib), by hand rather than by the official
+# USES=readline. The open interface of the base system (/dev/ipmi, the
+# ipmi(4) driver), the OpenSSL of security/openssl of this tree; without FREEIPMI (the in-band
 # driver of GNU FreeIPMI: ipmi(4) does it) and DOCS (the make.conf of the build). With
 # the fixes of the distributions the official port lacks: CVE-2011-4339, the PID file
 # of ipmievd writable by every user, and a stack buffer overflow of "ipmitool tsol"
 # (Debian, as Gentoo has them), options=no-timeout of "chassis bootparam" (Debian,
 # files/patch-chassis-bootparam), and the time of a timestamp of "sel get", which
 # printed its date twice (upstream after 1.8.19, as Ubuntu; files/extra-patch-*).
-# Based on the FreeBSD ports. Changes: Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause)
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	ipmitool
 PORTVERSION=	1.8.19
-PORTREVISION=	${AZSUPPORT_STAMP:U0}
+PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	sysutils
 MASTER_SITES=	https://codeberg.org/IPMITool/${PORTNAME}/archive/:ipmi \
 		LOCAL/zi/:iana
@@ -33,10 +34,9 @@ WWW=		https://codeberg.org/IPMITool/ipmitool \
 LICENSE=	BSD3CLAUSE
 LICENSE_FILE=	${WRKSRC}/COPYING
 
-# libreadline.so of azsupport; configure finds it by AC_SEARCH_LIBS (readline, then edit:
-# the libedit of the base system, which the -L of ${WRKDIR}/azsupport keeps away)
-BUILD_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libreadline.so:azsupport/azsupport
-RUN_DEPENDS=	${AZSUPPORT_PREFIX}/lib/libreadline.so:azsupport/azsupport
+# libreadline.so of azbsd; configure finds it by AC_SEARCH_LIBS (readline, then edit:
+# the libedit of the base system, which the -L of ${WRKDIR}/azbsd keeps away)
+LIB_DEPENDS=	libreadline.so:devel/readline
 
 USES=		autoreconf libtool cpe gmake ssl
 CPE_VENDOR=	sun
@@ -61,11 +61,10 @@ WRKSRC=		${WRKDIR}/${PORTNAME}
 
 CFLAGS+=	-I${OPENSSLINC}
 LDFLAGS+=	-L${OPENSSLLIB}
-# the headers and the library of readline of azsupport alone (links in ${WRKDIR}/azsupport), not
-# the include directory of azsupport with its other headers (iconv.h of GNU libiconv), and
-# its run path
-CPPFLAGS+=	-I${WRKDIR}/azsupport/include
-LDFLAGS+=	-L${WRKDIR}/azsupport/lib -Wl,-rpath,${AZSUPPORT_PREFIX}/lib
+# the headers and the library of readline of azbsd alone (links in ${WRKDIR}/azbsd), first,
+# by the hints of ldconfig
+CPPFLAGS+=	-I${WRKDIR}/azbsd/include
+LDFLAGS+=	-L${WRKDIR}/azbsd/lib
 
 .if exists(/usr/include/sys/ipmi.h)
 CONFIGURE_ARGS+=	--enable-intf-open
@@ -88,9 +87,9 @@ FREEIPMI_CONFIGURE_ENABLE=	intf-free
 .include <bsd.port.options.mk>
 
 pre-configure:
-	@${MKDIR} ${WRKDIR}/azsupport/include ${WRKDIR}/azsupport/lib
-	${LN} -sf ${AZSUPPORT_PREFIX}/include/readline ${WRKDIR}/azsupport/include/readline
-	${LN} -sf ${AZSUPPORT_PREFIX}/lib/libreadline.so ${WRKDIR}/azsupport/lib/libreadline.so
+	@${MKDIR} ${WRKDIR}/azbsd/include ${WRKDIR}/azbsd/lib
+	${LN} -sf ${LOCALBASE}/include/readline ${WRKDIR}/azbsd/include/readline
+	${LN} -sf ${LOCALBASE}/lib/libreadline.so ${WRKDIR}/azbsd/lib/libreadline.so
 
 post-install:
 	@${MKDIR} ${STAGEDIR}${PREFIX}/${PERIODIC_DIR}

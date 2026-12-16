@@ -1,10 +1,10 @@
-# graphics/libimagequant of azsupport/ports: the official port (Mk/azsupport-official.mk),
+# graphics/libimagequant of azsupport/ports: the official port (Mk/azbsd-official.mk),
 # the colour quantisation of graphics/vips (GIF and palette PNG) and of the libgd of
-# azsupport (LIQ: imagegif() and imagetruecolortopalette() of PHP 7.4 to 8.4; aZ,
-# 11.11.2026), linked by azsupport (tools/azsupport-build.sh). GPLv3 or later.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# azbsd (LIQ: imagegif() and imagetruecolortopalette() of PHP 7.4 to 8.4; aZ,
+# 11.11.2026), linked by azbsd (tools/azbsd-build.sh). GPLv3 or later.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	graphics/libimagequant
+AZBSD_OFFICIAL=	graphics/libimagequant
 
 # its library stripped: cargo cinstall of the official port copies it as cargo
 # linked it (no debug in our packages, aZ 17.11.2026); defined before the official
@@ -12,4 +12,4 @@ AZSUPPORT_OFFICIAL=	graphics/libimagequant
 post-stage:
 	@${SETENV} STRIP_CMD="${STRIP_CMD}" ${SH} ${.CURDIR:H:H}/tools/strip-elf.sh ${STAGEDIR}${PREFIX}
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"
