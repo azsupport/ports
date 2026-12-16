@@ -289,6 +289,17 @@ for f in $pextra $cextra; do
     case "$f" in *:*) echo "ubuntu/manticore: an EXTRA_PATCHES with its -p is not taken here: $f" >&2; exit 2 ;; esac
     [ -f "$f" ] || { echo "ubuntu/manticore: no $f (EXTRA_PATCHES)" >&2; exit 2; }
 done
+# the dictionaries of the lemmatizers: textproc/manticore-lemmatizer (its DISTFILES, MASTER_SITES,
+# distinfo, the sample of its section common), the package azsupport-manticore-lemmatizer
+lport="$tree/textproc/manticore-lemmatizer"
+[ -f "$lport/Makefile" ] && [ -f "$lport/distinfo" ] && [ -f "$lport/files/lemmatizer.conf.sample" ] ||
+    { echo "ubuntu/manticore: no $lport (Makefile, distinfo, files/lemmatizer.conf.sample)" >&2; exit 2; }
+lem_ver="$(pv "$lport" PORTVERSION | tr -d ' \t')"
+lem_files="$(pwords "$lport" DISTFILES | tr '\n' ' ' | sed 's/ *$//')"
+lem_site="$(pv "$lport" MASTER_SITES | tr -d ' \t')"
+[ -n "$lem_ver" ] && [ -n "$lem_files" ] && [ -n "$lem_site" ] ||
+    { echo "ubuntu/manticore: no PORTVERSION, DISTFILES or MASTER_SITES in $lport/Makefile" >&2; exit 2; }
+[ -f "$pfiles/indexer.conf.sample" ] || { echo "ubuntu/manticore: no $pfiles/indexer.conf.sample" >&2; exit 2; }
 # the files of this tree they are made of (the common makefiles they include), for the manifest
 mfiles="$(mk_files "$port" | sed "s#^$tree/##" | tr '\n' ' ' | sed 's/ *$//')" &&
     cfiles="$(mk_files "$cport" | sed "s#^$tree/##" | tr '\n' ' ' | sed 's/ *$//')" || exit 2
@@ -629,6 +640,9 @@ b_stage() {
         { echo "== manticore.conf.sample: no line of aZsupport.com"; return 1; }
     grep -q -e '/var/db/' -e '/var/run/' "$stage$F/etc/manticore.conf.sample" &&
         { echo "== manticore.conf.sample: a path of FreeBSD left: $(grep -e '/var/db/' -e '/var/run/' "$stage$F/etc/manticore.conf.sample")"; return 1; }
+    # the section indexer: manticore.d/indexer.conf.sample of the port (postinst makes indexer.conf of it
+    # when no section indexer is in the config, as pkg-post-install of the port)
+    mkdir -p "$stage$F/etc/manticore.d" && install -m 644 "$pfiles/indexer.conf.sample" "$stage$F/etc/manticore.d/indexer.conf.sample" || return 1
     c="$work/manticore-cache/$(uname -s | tr 'A-Z' 'a-z')-$(uname -m)"
     g="$(ls "$c"/galera/lib/libgalera_manticore.so* 2>/dev/null | head -n 1)"
     [ -n "$g" ] || { echo "== no $c/galera/lib/libgalera_manticore.so"; return 1; }
@@ -661,6 +675,23 @@ b_stage() {
     b="$(ls -d /usr/share/doc/libboost-context1.*-dev 2>/dev/null | head -n 1)"
     [ -n "$b" ] && [ -f "$b/copyright" ] || { echo "== no /usr/share/doc/libboost-context1.*-dev/copyright"; return 1; }
     mkdir -p "$stage$F/share/licenses/azsupport-$rel/boost" && cp "$b/copyright" "$stage$F/share/licenses/azsupport-$rel/boost/copyright"
+}
+# the dictionaries of the lemmatizers (textproc/manticore-lemmatizer): its archives by the distinfo of the
+# port, their .pak into share/manticore, the sample of the section common beside them (postinst of the
+# package makes etc/manticore.d/lemmatizer.conf of it, as pkg-post-install of the port)
+b_lemmatizer() {
+    d_="$stage$F/share/manticore"
+    rm -rf "$work/lemmatizer" && mkdir -p "$work/lemmatizer" "$d_" || return 1
+    for f_ in $lem_files; do
+        sh_="$(awk -v f="$f_" '/^SHA256 \(/ { n = $2; sub(/^\(/, "", n); sub(/\)$/, "", n); sub(/.*\//, "", n); if (n == f) { print $4; exit } }' "$lport/distinfo")"
+        [ -n "$sh_" ] || { echo "== $f_: not in the distinfo of textproc/manticore-lemmatizer"; return 1; }
+        fetch_file "$f_" "$sh_" "$lem_site$f_" && tar -xzf "$dist/$f_" -C "$work/lemmatizer" --no-same-owner || return 1
+    done
+    for l_ in $(echo "$lem_files" | tr ' ' '\n' | sed 's/\..*//'); do
+        [ -f "$work/lemmatizer/$l_.pak" ] || { echo "== no $l_.pak in $l_ of $lem_files"; return 1; }
+        install -m 644 "$work/lemmatizer/$l_.pak" "$d_/$l_.pak" && echo "== $l_.pak: $(sha256sum "$d_/$l_.pak" | cut -d ' ' -f 1)" || return 1
+    done
+    install -m 644 "$lport/files/lemmatizer.conf.sample" "$d_/lemmatizer.conf.sample"
 }
 # lic <library> <source tree>: its licence files into share/licenses/azsupport-<rel>/<library>
 # (tools/ubuntu/manticore-deb.sh puts them into the doc of the package that has it)
@@ -788,6 +819,9 @@ manifest() {
         echo "Of the system: $ok_libs; Boost $(sed -n 's/^Boost_DIR:PATH=.*Boost-\([0-9.]*\).*/\1/p' "$mb/CMakeCache.txt") (static, in the build);"
         echo "loaded when used: $(sed -n 's/^CURL_LIB:FILEPATH=//p' "$mb/CMakeCache.txt") (Buddy), $(sed -n 's/^MYSQL_LIB:FILEPATH=//p' "$mb/CMakeCache.txt") (the MySQL sources of indexer)"
         echo
+        echo "The dictionaries of the lemmatizers (azsupport-manticore-lemmatizer): textproc/manticore-lemmatizer $lem_ver,"
+        echo "$lem_files of $lem_site (the SHA-256 of its distinfo): AOT de, en, ru LGPL-2.1, uk LGPL-2.1-or-later"
+        echo
         echo "Licences: Manticore Search GPL-3.0-or-later (share/licenses/manticore$line), Manticore Columnar"
         echo "Apache-2.0 (share/licenses/manticore$line-columnar), galera GPL-2.0 and the other libraries in"
         echo "/usr/local/share/doc/<package>/licenses/."
@@ -797,7 +831,7 @@ manifest() {
 rm -rf "$stage" "$P"
 mkdir -p "$stage" "$P" || exit 1
 rc=0
-for p in rust zstd expat icu xxhash oniguruma manticore_src manticore columnar_src columnar stage; do
+for p in rust zstd expat icu xxhash oniguruma manticore_src manticore columnar_src columnar stage lemmatizer; do
     if ! part "$p" "b_$p"; then rc=1; break; fi
 done
 [ ! -s "$res/manticore-cmake.txt" ] || sed 's/^/cmake:    /' "$res/manticore-cmake.txt" >> "$res/summary.txt"
@@ -807,7 +841,7 @@ if [ "$rc" = 0 ]; then
     manifest
     if [ -s "$res/bins-bad.txt" ]; then
         rc=1
-    elif AZSUPPORT_COLUMNAR_CMAKE_ARGS="$col_cmake_args" sh "$here/manticore-deb.sh" "$stage" "$cputype" "$out" "$res" \
+    elif AZSUPPORT_COLUMNAR_CMAKE_ARGS="$col_cmake_args" AZSUPPORT_LEMMATIZER_VERSION="$lem_ver" sh "$here/manticore-deb.sh" "$stage" "$cputype" "$out" "$res" \
             "$sys" "$line" "$mc_ver" "$col_ver" "$mb/CMakeCache.txt" > "$res/deb.log" 2>&1; then
         sed -n -e 's/^== /deb: /p' -e 's/^ Depends: /     Depends: /p' -e 's/^ Recommends: /     Recommends: /p' "$res/debs.txt" >> "$res/summary.txt"
     else
