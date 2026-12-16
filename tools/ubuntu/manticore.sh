@@ -41,7 +41,9 @@
 #     what GCC needs and the clang of the port does not: 14-columnar-knn-quantizer.patch (the
 #     fix of upstream 4277f4a, in the columnar of the line 32: an __m256i kept in an __m256);
 #     the line 32 has none;
-#   - the embeddings with the Rust of lang/rust (1.99.1, from static.rust-lang.org), the
+#   - the embeddings with the Rust of lang/rust (1.99.1): our build of its source for Linux
+#     (tools/ubuntu/rust.sh, the release rust-<version>-x86_64-unknown-linux-gnu of this
+#     repository; the port builds rustc on FreeBSD itself), the
 #     crates of their Cargo.lock from crates.io and git (cargo checks their sums), with
 #     -C target-cpu of the level; without the MKL of Intel (the columnar of the line 32 takes
 #     it where it finds it; the port has none);
