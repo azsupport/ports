@@ -161,7 +161,7 @@
 # - a port that names no file of the static tree of azbsd in its dependencies builds
 #   without its archives (they go from its chroot): only a port that says AZBSD_STATIC_LIBS
 #   (tools/check-tree.sh) can link them;
-# - the build tools of AZBSD_TOOLS_OFFICIAL (below: Python, Perl, meson, GNU
+# - the build tools of AZBSD_TOOLS_OFFICIAL (below: Python, Perl, meson, ninja, GNU
 #   make, pkgconf, Rust, autoconf, m4, the binutils, py-requests, pkg) come from the official
 #   packages of FreeBSD also when this tree
 #   has the origin (aZ, 11.11.2026:
@@ -296,6 +296,10 @@ ports_url="https://github.com/freebsd/freebsd-ports"
 # extensions of gems build with them (aZ, 20.11.2026); the builds of this tree keep the
 # official packages, so that adding them builds again only the ports that run with
 # them (www/npm-node18 and www/npm-node24: gmake for node-gyp)
+# devel/meson, devel/ninja: ours for the servers and Python (aZ, 16.12.2026 08:14), ninja
+# what meson runs with; the builds of this tree keep the official packages (USES=meson and
+# USES=ninja, the cmake of the ports: only to build, 56 and 80 ports of 16.12.2026), so that
+# adding them builds again nothing but themselves
 # devel/autoconf, devel/autoconf-switch, devel/m4, devel/binutils, www/py-requests: ours for
 # the packages of the repository that run with them (aZ, 26.11.2026 13:09: «Делаем его
 # самодостаточным — лишние зависимости убираем, нужные собираем у нас.»: devel/automake
@@ -323,7 +327,7 @@ ports_url="https://github.com/freebsd/freebsd-ports"
 # a cycle (tools/dep-cycles.sh); binutils, which needs it only to build (the only port of
 # this tree that does), takes the official package, as it took it until then; the ports
 # that link it (lang/ruby34, the phpXY-gmp) take ours
-AZBSD_TOOLS_OFFICIAL="lang/python3 lang/python312 lang/perl5.42 devel/meson devel/gmake devel/pkgconf lang/rust devel/autoconf devel/autoconf-switch devel/m4 devel/binutils www/py-requests ports-mgmt/pkg textproc/libxslt math/gmp"
+AZBSD_TOOLS_OFFICIAL="lang/python3 lang/python312 lang/perl5.42 devel/meson devel/ninja devel/gmake devel/pkgconf lang/rust devel/autoconf devel/autoconf-switch devel/m4 devel/binutils www/py-requests ports-mgmt/pkg textproc/libxslt math/gmp"
 # the ports that build against the sources of the kernel without being kernel modules
 # (no USES=kmod, no IGNORE without them): they get them as a kernel module does
 # (ksrc_get). VirtualBox generates headers of the kernel out of them (VBOX_FREEBSD_SRC=

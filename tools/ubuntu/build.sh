@@ -7,7 +7,8 @@
 # files/imagemagick7-*.patch; tools/imagemagick-build.sh) of this tree, with the
 # libraries of the package azbsd they link built with the options of tools/azbsd-build.sh
 # (and files/deps/<name>-<version>.patch of azbsd/azbsd), from the release files of
-# tools/ubuntu/sources.conf, their SHA-256 checked. FFmpeg also with the NVIDIA codecs
+# tools/ubuntu/sources.conf, their SHA-256 checked (meson, the build tool, the distfile of
+# devel/meson of this tree, checked against its distinfo). FFmpeg also with the NVIDIA codecs
 # and the CUDA filters (tools/ubuntu/ffmpeg-nvidia.conf; aZ, 25.11.2026). Built on the
 # release it is for (the glibc and libstdc++ of 24.04 are newer than those of 22.04, those
 # of Debian 13 than those of Debian 12): the archive and the packages are named by it,
@@ -184,6 +185,21 @@ tree_ver() {
     esac
     awk -v n="$n" '$1 == "upstream" && $2 == n { print $3 }' "$c"
 }
+# meson_port: the line meson is the distfile of devel/meson of this tree, the official port
+# (Mk/azbsd-official.mk) at the commit of deps.conf: the file and the SHA-256 of its distinfo
+# there (raw.githubusercontent.com: the official tree is not here); else why
+meson_port() {
+    grep -q '^AZBSD_OFFICIAL=[[:space:]]*devel/meson$' "$tree/devel/meson/Makefile" 2>/dev/null ||
+        { echo "meson (no port devel/meson of the official one in this tree)"; return 1; }
+    c_="$(awk '$1 == "ports" { print $2; exit }' "$deps_conf")"
+    [ -n "$c_" ] || { echo "meson (no line ports in ${deps_conf#"$tree/"})"; return 1; }
+    d_="$(curl -fsSL --connect-timeout 30 --max-time 120 --retry 3 \
+        "https://raw.githubusercontent.com/freebsd/freebsd-ports/$c_/devel/meson/distinfo")" ||
+        { echo "meson (no distinfo of devel/meson at $c_ from raw.githubusercontent.com)"; return 1; }
+    l_="$(printf '%s\n' "$d_" | sed -n 's/^SHA256 (\(.*\)) = \([0-9a-f]*\)$/\1 \2/p')"
+    [ "$l_" = "$(src_file meson) $(src_sha meson)" ] ||
+        { echo "meson (sources.conf $(src_file meson) $(src_sha meson), devel/meson at $c_ ${l_:-none})"; return 1; }
+}
 
 rm -f "$res"/*.tail "$res/bins-bad.txt"
 : > "$res/summary.txt"
@@ -196,6 +212,7 @@ for n in $names; do
     [ -n "$tv" ] || continue
     [ "$tv" = "$(src_ver "$n")" ] || bad="$bad $n (sources.conf $(src_ver "$n"), this tree $tv)"
 done
+mp_="$(meson_port)" || bad="$bad $mp_"
 if [ -n "$bad" ]; then
     echo "versions FAIL  sources.conf is not at the versions of this tree:$bad" >> "$res/summary.txt"
     cat "$res/summary.txt"
@@ -236,7 +253,7 @@ fetch_file() {
     rm -f "$f"
     for try in 1 2 3; do
         for u in $(echo "$3" | tr ',' ' '); do
-            if curl -fsSL --connect-timeout 30 --max-time 900 -o "$f.part" "$u"; then mv "$f.part" "$f"; break 2; fi
+            if curl -fsSL --connect-timeout 30 --max-time 900 -o "$f.part" "$u"; then mv "$f.part" "$f"; got="$u"; break 2; fi
             echo "== ${f##*/}: $u failed (try $try of 3)"
             rm -f "$f.part"
         done
@@ -245,7 +262,7 @@ fetch_file() {
     [ -f "$f" ] || { echo "== ${f##*/}: no address gave it"; return 1; }
     h="$(sha256sum "$f" | cut -d ' ' -f 1)"
     [ "$h" = "$want" ] || { echo "== ${f##*/}: SHA-256 $h, not $want of sources.conf"; return 1; }
-    echo "== ${f##*/}: $h"
+    echo "== ${f##*/}: $h, from $got"
 }
 # fetch_one <name>: its release file
 fetch_one() { fetch_file "$(src_file "$1")" "$(src_sha "$1")" "$(src_urls "$1")"; }
