@@ -63,17 +63,18 @@
 # - No DEPRECATED/EXPIRATION_DATE: the fork carries the security fixes.
 # - The Apache module (PKGNAMEPREFIX mod_) with the idioms of the framework of
 #   f16b6dd (USES=apache before bsd.port.pre.mk, as lang/php84 there).
-# - opcache.huge_code_pages = 1 of our php.ini works on FreeBSD (aZ, 15.12.2026: «сделай
-#   чтобы худжепейджес заработали на фрибсд и чтобы не было ошибок»): since the release
-#   261215 the fork has compat-opcache-huge-code-pages.patch (php-src
-#   freebsd/patches/7.4). The code of bin/php74, bin/php74-cgi and sbin/php74-fpm goes
-#   onto 2 MB pages of physical memory: a largepage shm object mapped over it in one
-#   step, read and execute only, never writable, also with kern.elf64.allow_wx=0;
-#   php74-fpm lets the kernel make such pages free, the CLI and the CGI take them when
-#   they are free; with none PHP runs as without the option and says nothing. Before,
-#   the option did nothing here. The code of the move is in opcache.so
-#   (www/php74-opcache); the configure of the fork links the programs with
-#   -z max-page-size=2097152, so that they load at a 2 MB boundary.
+# - opcache.huge_code_pages = 0 in our php.ini (aZ, 16.12.2026 12:36: «да» to «Huge
+#   pages: 8.x оставить включёнными, 7.4 выключить?»): the code on 2 MB pages gave
+#   7.4 no measurable gain (php-fpm and the CLI within the spread of the rounds), and
+#   its programs keep the alignment of 4 KB and the whole randomness of their load
+#   address. The fork's compat-opcache-huge-code-pages.patch (php-src
+#   freebsd/patches/7.4: since the release 261215; without the 2 MB alignment of the
+#   programs since the release 261216) still makes the option work where someone
+#   turns it on (aZ, 15.12.2026: «сделай чтобы худжепейджес заработали на фрибсд и
+#   чтобы не было ошибок»): no warning and no error, the code read and execute only,
+#   never writable, also with kern.elf64.allow_wx=0, and with no 2 MB pages PHP runs
+#   as without it; the whole 2 MB blocks of the code it moves are random ones then,
+#   others at every start. The code of the move is in opcache.so (www/php74-opcache).
 #
 # The slave ports, the modules php74-<module>: a slave's Makefile sets
 #	CATEGORIES=	<category>
@@ -116,7 +117,7 @@ NO_OPTIONS_SORT=yes
 
 # the dated release of the fork: its tag freebsd-7.4-<date>-<commit>; DISTNAME
 # without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
-AZBSD_PHP_RELEASE=	261215-c9410b00
+AZBSD_PHP_RELEASE=	261216-c9410b00
 
 # the files of this port that the ports needing it need not see (tools/build.sh):
 # they are installed and used at run time only (post-install, USE_RC_SUBR,

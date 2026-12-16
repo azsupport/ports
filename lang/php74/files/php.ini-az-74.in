@@ -12,7 +12,11 @@
 @comment mysql.default_socket (opcache.max_accelerated_files = 300000 holds
 @comment there too: the limit of 5.6 is 1000000 since PHP 5.5.6); 8.4 has
 @comment error_reporting = E_ALL & ~E_DEPRECATED and no session.sid_length and
-@comment session.sid_bits_per_character.
+@comment session.sid_bits_per_character. opcache.huge_code_pages is 0 here and 1
+@comment in 8.1 to 8.5 (aZ, 16.12.2026 12:36: «да» to «Huge pages: 8.x оставить
+@comment включёнными, 7.4 выключить?»): the code on 2 MB pages gave 7.4 no
+@comment measurable gain, and its programs keep the whole randomness of their
+@comment load address (lang/php74/Makefile).
 
 ; --- azbsd: defaults of PHP 7.4, on top of php.ini-production above ---
 ; Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
@@ -73,4 +77,4 @@ opcache.revalidate_freq = 2
 opcache.enable_file_override = 1
 opcache.validate_permission = 1
 opcache.validate_root = 1
-opcache.huge_code_pages = 1
+opcache.huge_code_pages = 0
