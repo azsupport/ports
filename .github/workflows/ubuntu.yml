@@ -21,7 +21,8 @@ name: ubuntu
 # Manticore Search 14 and 32 too (input targets; aZ, 04.12.2026: «и мантикоры14 сделай билд на
 # дебияна и убунты»): the packages azsupport-manticore<line> and azsupport-manticore<line>-columnar
 # of tools/ubuntu/manticore.sh (the ports textproc/manticore<line> and -columnar of this tree),
-# the job manticore, tested with tests/ports/manticore-deb-test.sh of azsupport/azsupport
+# with azsupport-manticore-lemmatizer (textproc/manticore-lemmatizer, the dictionaries of the
+# lemmatizers of both lines; aZ, 15.12.2026: «пакуй в отдельный порт»), the job manticore, tested with tests/ports/manticore-deb-test.sh of azsupport/azsupport
 # (systemd on the runners of Ubuntu; searchd as its unit starts it in the containers of
 # Debian) and published into the same releases, its part of their notes
 # (tools/ubuntu/release-notes.sh). By default FFmpeg and ImageMagick 7 alone: a package
@@ -399,7 +400,9 @@ jobs:
 
   # Manticore Search 14 and 32 (targets manticore14, manticore32 or all): tools/ubuntu/manticore.sh
   # for each line on each system and level, the packages azsupport-manticore<line> and
-  # azsupport-manticore<line>-columnar, installed by apt here and tested with
+  # azsupport-manticore<line>-columnar, and azsupport-manticore-lemmatizer (the dictionaries of the
+  # lemmatizers, textproc/manticore-lemmatizer: the same files for both lines, Architecture all),
+  # installed by apt here and tested with
   # tests/ports/manticore-deb-test.sh of the private
   # azsupport/azsupport (secret RUNS_TOKEN; its output only into its branch runs, here only
   # "test manticore<line>: OK|FAIL"), and published (input publish, on main) into the release of
@@ -557,35 +560,46 @@ jobs:
             ubuntu-results/
             azsupport-manticore${{ matrix.line }}*-${{ matrix.system.rel }}-amd64v*.deb
             azsupport-manticore${{ matrix.line }}*-${{ matrix.system.rel }}-amd64v*.deb.sha256
+            azsupport-manticore-lemmatizer-${{ matrix.system.rel }}-amd64v*.deb
+            azsupport-manticore-lemmatizer-${{ matrix.system.rel }}-amd64v*.deb.sha256
 
       # into the release of the system and level (that of FFmpeg and ImageMagick 7): the two
       # packages and their .sha256 in the place of those before, the part manticore<line> of its
-      # notes (tools/ubuntu/release-notes.sh); a new release has its tag on the head of main
+      # notes (tools/ubuntu/release-notes.sh); a new release has its tag on the head of main.
+      # azsupport-manticore-lemmatizer, one file for both lines in a release: only the job of
+      # the newest line of the run uploads it (two jobs would replace the same file at once)
       - name: Publish
         id: publish
         if: ${{ inputs.publish && github.ref == 'refs/heads/main' && steps.tests.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          LINES: ${{ needs.plan.outputs.lines }}
         run: |
           r="$AZSUPPORT_REL"
           l="${AZSUPPORT_CPUTYPE#x86-64-}"
           tag="azsupport-$r-amd64$l"
           dm="azsupport-manticore$AZSUPPORT_LINE-$r-amd64$l.deb"
           dc="azsupport-manticore$AZSUPPORT_LINE-columnar-$r-amd64$l.deb"
+          dl="azsupport-manticore-lemmatizer-$r-amd64$l.deb"
+          up="$dm $dm.sha256 $dc $dc.sha256"
+          newest="$(printf '%s\n' "$LINES" | tr -c '0-9' '\n' | grep -v '^$' | sort -n | tail -n 1)"
+          if [ -f "$dl" ] && [ -f "$dl.sha256" ] && [ "$AZSUPPORT_LINE" = "$newest" ]; then
+            up="$up $dl $dl.sha256"
+          fi
           {
             # a paragraph on one line (a line break of the text is a break on the page)
             echo "Manticore Search $AZSUPPORT_LINE of this repository for $AZSUPPORT_LABEL (amd64, $AZSUPPORT_CPUTYPE): tools/ubuntu/manticore.sh, run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID, commit $GITHUB_SHA."
             echo
-            echo "The packages (apt installs their dependencies):"
+            echo "The packages (apt installs their dependencies; $dl, the dictionaries of the lemmatizers of both lines, de, en, ru and uk, only where they are wanted):"
             echo
             echo '```'
-            for f in "$dm" "$dc"; do
+            for f in "$dm" "$dc" "$dl"; do
               echo "curl -fLO $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/$f"
               echo "curl -fLO $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/$f.sha256"
             done
-            echo "sha256sum -c $dm.sha256 $dc.sha256"
-            echo "sudo apt-get install -y ./$dm ./$dc"
+            echo "sha256sum -c $dm.sha256 $dc.sha256 $dl.sha256"
+            echo "sudo apt-get install -y ./$dm ./$dc ./$dl"
             echo '```'
             echo
             echo "Or, on a server, from the apt repository of them, https://deb.azsupport.dev (azsupport/deb)."
@@ -596,12 +610,13 @@ jobs:
             echo
             echo "© [aZsupport.com](https://azsupport.com)"
           } > notes.md
+          # $up: names without spaces, split into words
           if gh release view "$tag" > /dev/null 2>&1; then
-            gh release upload "$tag" "$dm" "$dm.sha256" "$dc" "$dc.sha256" --clobber
+            gh release upload "$tag" $up --clobber
           else
             head="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
-            gh release create "$tag" "$dm" "$dm.sha256" "$dc" "$dc.sha256" --target "$head" --title "$tag" --notes " " --latest=false ||
-              gh release upload "$tag" "$dm" "$dm.sha256" "$dc" "$dc.sha256" --clobber
+            gh release create "$tag" $up --target "$head" --title "$tag" --notes " " --latest=false ||
+              gh release upload "$tag" $up --clobber
           fi
           sh tools/ubuntu/release-notes.sh "$tag" "manticore$AZSUPPORT_LINE" notes.md
           echo "published: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/$dm" | tee -a "$GITHUB_STEP_SUMMARY"
