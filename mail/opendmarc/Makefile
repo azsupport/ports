@@ -1,17 +1,25 @@
 # mail/opendmarc of azsupport/ports: the official port (Mk/azbsd-official.mk), OpenDMARC
-# 1.4.2, the DMARC milter of Postfix (aZ, 16.12.2026), with the options of the official
-# default: SPF (its own check of SPF, SPFSelfValidate, on libspf2 of mail/libspf2 of this
-# tree: the SPF code built into OpenDMARC writes past a buffer of the stack, see
-# mail/libspf2/Makefile), DOCS off. The libmilter of mail/libmilter (WITH_SENDMAIL_PORT,
-# as mail/opendkim: a base system may be built without sendmail).
+# 1.4.2, the DMARC milter of Postfix (aZ, 16.12.2026), with the options SPF and DOCS off.
+# Without SPF (aZ, 16.12.2026 20:18: «тогда выпиливай спф с опендмарк наверно чтобы было
+# меньше зависимостей и кода, раз всё равно другой демон этим занимается?»): configure
+# without --with-spf, so no WITH_SPF - no check of SPF of its own (SPFSelfValidate), no
+# SPFIgnoreResults, no libspf2. The SPF result of a message is that of the SPF policy
+# server of Postfix, policyd-spf of mail/py-spf-engine: the first Received-SPF field of the
+# message, the one the policy server prepends (opendmarc.c of 1.4.2 reads the first such
+# field only, when no Authentication-Results field of a trusted authserv-id has an SPF pass
+# of the envelope), so the Received-SPF fields a sender writes lie below it, not read; the
+# Authentication-Results fields with the trusted authserv-id that come from outside are
+# removed before by OpenDKIM of mail/opendkim (RemoveARAll). The libmilter of
+# mail/libmilter (WITH_SENDMAIL_PORT, as mail/opendkim: a base system may be built without
+# sendmail).
 # Without the scripts of the aggregate reports (opendmarc-expire, -import, -importstats,
 # -params, -reports: Perl on DBI and DBD::mysql, which read the HistoryFile into MySQL): the
 # milter writes no HistoryFile here and sends no report, so the package needs no Perl, no
 # p5-* and no client of MySQL (aZ, 26.11.2026 13:09: «лишние зависимости убираем»); after the
 # official Makefile RUN_DEPENDS keeps dns/public_suffix_list alone (PublicSuffixList: the
 # DMARC record of the organizational domain, RFC 7489 6.6.3) and LIB_DEPENDS the libmilter
-# and libspf2 (USES=mysql of the official Makefile adds the client library of MySQL, which no
-# file of the package links); Perl only to build (USE_PERL5, the shebangs of those scripts).
+# alone (USES=mysql of the official Makefile adds the client library of MySQL, which no file
+# of the package links); Perl only to build (USE_PERL5, the shebangs of those scripts).
 # The fixes (files/, in this order, each on 1.4.2 without fuzz; 1.4.2 of 2021 is the last
 # release, its fixes are in upstream develop): the crashes of upstream ec1e30e5fe9a
 # (CVE-2024-25768 and others), the parsers of the ARC fields of upstream b9efc7fc5ea4 and
@@ -23,7 +31,7 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZBSD_OFFICIAL=	mail/opendmarc
-OPTIONS_EXCLUDE=	DOCS
+OPTIONS_EXCLUDE=	DOCS SPF
 WITH_SENDMAIL_PORT=	yes
 USE_PERL5=	build
 EXTRA_PATCHES=	${.CURDIR}/files/extra-patch-upstream-ec1e30e \
@@ -60,4 +68,4 @@ post-stage:
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"
 
 RUN_DEPENDS:=	${RUN_DEPENDS:M*\:dns/public_suffix_list}
-LIB_DEPENDS:=	${LIB_DEPENDS:Mlibmilter.so*} ${LIB_DEPENDS:Mlibspf2.so*}
+LIB_DEPENDS:=	${LIB_DEPENDS:Mlibmilter.so*}
