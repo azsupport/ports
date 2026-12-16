@@ -8,8 +8,11 @@
 # message, the one the policy server prepends (opendmarc.c of 1.4.2 reads the first such
 # field only, when no Authentication-Results field of a trusted authserv-id has an SPF pass
 # of the envelope), so the Received-SPF fields a sender writes lie below it, not read; the
-# Authentication-Results fields with the trusted authserv-id that come from outside are
-# removed before by OpenDKIM of mail/opendkim (RemoveARAll). The libmilter of
+# Authentication-Results fields that come from outside are removed before it by Postfix
+# (header_checks "/^Authentication-Results:/ IGNORE", RFC 8601 section 5) and those with
+# the trusted authserv-id by OpenDKIM of mail/opendkim too (RemoveARAll: it keeps a field
+# it cannot parse, such as one with "=" inside a value, which opendmarc 1.4.2 parses and
+# trusts, so RemoveARAll alone is not enough). The libmilter of
 # mail/libmilter (WITH_SENDMAIL_PORT, as mail/opendkim: a base system may be built without
 # sendmail).
 # Without the scripts of the aggregate reports (opendmarc-expire, -import, -importstats,
