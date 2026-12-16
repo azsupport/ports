@@ -19,7 +19,7 @@
 # characters or more crashed it), the bounds of the parser of the Authentication-Results
 # fields (ours: 17 or more methods or properties wrote past the struct on the stack), and
 # upstream 2c4c094b1ec8, 5d7fccfd17e7, ecd88ba65413 (a DMARC record, the From field, strict
-# alignment); ports/research/261216-opendmarc.md of azsupport/azsupport.
+# alignment); mail/research/261216-opendmarc.md of azsupport/azsupport.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 AZBSD_OFFICIAL=	mail/opendmarc

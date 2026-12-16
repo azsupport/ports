@@ -6,7 +6,7 @@
 # buffer (opendmarc_spf_macro_expand, no bound on the output; ASan, 16.12.2026: an SPF
 # record "a:%{d}%{d}..." of the domain of the envelope, which the sender controls), and
 # upstream calls it a fallback, libspf2 the path of production
-# (ports/research/261216-opendmarc.md of azsupport/azsupport).
+# (mail/research/261216-opendmarc.md of azsupport/azsupport).
 # Without the static programs spf_example_static, spfd_static, spfquery_static and
 # spftest_static of the official package: our ports link the shared libraries (aZ,
 # 13.12.2026 11:37); spfquery, spftest, spfd and spf_example stay, on libspf2.so.2.
