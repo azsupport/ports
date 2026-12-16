@@ -176,8 +176,9 @@ download-rustc = false
 lto = "thin"
 # the lld of the system links rustc and its crates (-fuse-ld=lld): the rlibs of lto = "thin" carry
 # LLVM bitcode, which the GNU ld of Linux does not read («file format not recognized», run
-# 49766767307); on FreeBSD the default linker is lld already
-use-lld = "external"
+# 49766767307); on FreeBSD the default linker is lld already. bootstrap-override-lld: the name of
+# use-lld in the bootstrap of this version (run 49814370037: «unknown field `use-lld`»)
+bootstrap-override-lld = "external"
 remap-debuginfo = true
 [llvm]
 download-ci-llvm = false
