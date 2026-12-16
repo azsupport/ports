@@ -1,7 +1,7 @@
 # dns/public_suffix_list of azsupport/ports: the official port (Mk/azbsd-official.mk), the
 # Public Suffix List of Mozilla, the organizational domains of mail/opendmarc (its
 # PublicSuffixList: the DMARC record of the organizational domain for a subdomain
-# without one, RFC 7489 6.6.3; aZ, 16.12.2026 17:05: OpenDMARC on as6). Data only, no
+# without one, RFC 7489 6.6.3; aZ, 16.12.2026 17:05). Data only, no
 # ELF file. Our dns/libpsl builds its own copy of the list into the library and does
 # not need this port.
 # The version of the package: the official one with its date as YYMMDD, 20261031 is 261031

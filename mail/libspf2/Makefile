@@ -1,7 +1,7 @@
 # mail/libspf2 of azsupport/ports: the official port (Mk/azbsd-official.mk), libspf2
 # 1.2.11 (shevek/libspf2 d14abff, with the fixes of CVE-2021-20314, CVE-2021-33912,
 # CVE-2021-33913 and CVE-2023-42118), the SPF check of mail/opendmarc (SPFSelfValidate;
-# aZ, 16.12.2026 17:05: OpenDMARC on as6). The SPF code built into OpenDMARC 1.4.2 (configure
+# aZ, 16.12.2026 17:05). The SPF code built into OpenDMARC 1.4.2 (configure
 # --with-spf without libspf2) is not used: its macro expansion writes past its stack
 # buffer (opendmarc_spf_macro_expand, no bound on the output; ASan, 16.12.2026: an SPF
 # record "a:%{d}%{d}..." of the domain of the envelope, which the sender controls), and
