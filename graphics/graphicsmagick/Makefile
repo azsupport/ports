@@ -1,5 +1,7 @@
-# graphics/GraphicsMagick: the GraphicsMagick of azsupport/ports in the place of
-# the official graphics/GraphicsMagick (azbsd/azbsd/Makefile.common),
+# graphics/graphicsmagick: the GraphicsMagick of azsupport/ports in the place of
+# the official graphics/GraphicsMagick (azbsd/azbsd/Makefile.common), the package
+# graphicsmagick (graphics/GraphicsMagick and the package GraphicsMagick until 17.12.2026,
+# when the ports of this tree were named in lower case (aZ, 08.12.2026 17:56, 18:05)),
 # built as our ImageMagick 7: bin/gm with only the formats of our ImageMagick
 # (files/graphicsmagick.conf: which, and how the coders not registered take the
 # place of a policy, which GraphicsMagick does not have), linking its shared
@@ -18,7 +20,7 @@
 # 14.12.2026 12:42), for the static gmagick of PHP built on a server.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-PORTNAME=	GraphicsMagick
+PORTNAME=	graphicsmagick
 PORTVERSION=	1.3.50
 PORTEPOCH=	1
 CATEGORIES=	graphics
@@ -30,7 +32,8 @@ CATEGORIES=	graphics
 # extracted (EXTRACT_ONLY). Without a take line: the distfiles of the official port (its make
 # fetch in post-fetch)
 MASTER_SITES=	https://downloads.sourceforge.net/project/graphicsmagick/graphicsmagick/${PORTVERSION}/
-DISTFILES=	${PORTNAME}-${PORTVERSION}.tar.xz
+# the name of the release of GraphicsMagick, not that of the package
+DISTFILES=	GraphicsMagick-${PORTVERSION}.tar.xz
 
 COMMENT=	GraphicsMagick for the video sites (gm), and its libraries for gmagick
 WWW=		https://graphicsmagick.sourceforge.io/ \
@@ -50,8 +53,15 @@ LIB_DEPENDS=	libfreetype.so:print/freetype2 \
 
 USES=		gmake pkgconfig
 
-# the official package in its other flavor has the same files
-CONFLICTS_INSTALL=	GraphicsMagick-nox11
+# the official packages in both flavors have the same files (GraphicsMagick the name of
+# this one until 17.12.2026 too)
+CONFLICTS_INSTALL=	GraphicsMagick GraphicsMagick-nox11
+
+# the official port of the same software, in the directory of its name in capitals (this
+# one graphics/graphicsmagick since 17.12.2026), against which this one is compared and whose
+# commits and vulnerability entries are reviewed for it (the tools of azsupport/azsupport:
+# tools/ports-fresh.py, tools/db); nothing of the build reads it
+AZBSD_TWIN=	graphics/GraphicsMagick
 
 NO_WRKSUBDIR=	yes
 EXTRACT_ONLY=

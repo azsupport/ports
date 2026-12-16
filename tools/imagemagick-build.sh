@@ -1,11 +1,11 @@
 #!/bin/sh
 # imagemagick-build.sh - build ImageMagick 6 and 7 for the video sites (the "im"
-# lines of graphics/ImageMagick7/files/imagemagick.conf; the packages ImageMagick6
-# and ImageMagick7 of the ports graphics/ImageMagick6 and graphics/ImageMagick7, in
-# the place of the official ones, and ImageMagick67 of graphics/ImageMagick67 with
+# lines of graphics/imagemagick7/files/imagemagick.conf; the packages imagemagick6
+# and imagemagick7 of the ports graphics/imagemagick6 and graphics/imagemagick7, in
+# the place of the official ones, and imagemagick67 of graphics/imagemagick67 with
 # both, which conflict with each other): programs in /usr/local/bin, those of
-# ImageMagick 6 with the suffix AZBSD_IM6_SUFFIX (none in ImageMagick6, 6 in
-# ImageMagick67, next to ImageMagick 7: convert6, identify6...),
+# ImageMagick 6 with the suffix AZBSD_IM6_SUFFIX (none in imagemagick6, 6 in
+# imagemagick67, next to ImageMagick 7: convert6, identify6...),
 # with only the formats listed there (see the head of that file for which and why),
 # linking their own shared libraries and those of azbsd and fontconfig in /usr/local/lib
 # (installed first: the packages of their library ports, x11-fonts/fontconfig among them),
@@ -14,8 +14,8 @@
 # Moved from tools/build-imagemagick.sh of https://github.com/azsupport/php-src
 # (08.11.2026); here each ImageMagick is built by its own port.
 #
-# Usage (FreeBSD; the ports graphics/ImageMagick6 and graphics/ImageMagick7 run
-# it in their post-fetch and do-build, each with its name, graphics/ImageMagick67
+# Usage (FreeBSD; the ports graphics/imagemagick6 and graphics/imagemagick7 run
+# it in their post-fetch and do-build, each with its name, graphics/imagemagick67
 # with each name, AZBSD_IM6_SUFFIX=6 and a stage of each, AZBSD_STAGEDIR):
 #   sh tools/imagemagick-build.sh --tools             install the build tools (pkg)
 #   sh tools/imagemagick-build.sh --fetch [<name>]    fetch the distfiles of the
@@ -24,9 +24,9 @@
 #                                                     (imagemagick6, imagemagick7),
 #                                                     without a name both
 #
-# The conf and the policy: AZBSD_IM_CONF (default graphics/ImageMagick7/files/
+# The conf and the policy: AZBSD_IM_CONF (default graphics/imagemagick7/files/
 # imagemagick.conf, the policy.xml next to it, one copy for both); the patches of
-# an ImageMagick: graphics/ImageMagick<6|7>/files/<name>-*.patch; the ports commit:
+# an ImageMagick: graphics/imagemagick<6|7>/files/<name>-*.patch; the ports commit:
 # AZBSD_DEPS_CONF (deps.conf of azbsd/azbsd). AZBSD_STAGEDIR: the stage of the one built
 # (default AZBSD_WORK/stage/ImageMagick<6|7>).
 #
@@ -35,7 +35,7 @@
 # against its distinfo, extracts them and applies the port's patches (make
 # patch); this script then builds the source tree with its own options. A take
 # line gives a new upstream release instead (with the port's patches, or those of
-# graphics/ImageMagick<6|7>/files/deps/<name>-<version>/). Each ImageMagick is
+# graphics/imagemagick<6|7>/files/deps/<name>-<version>/). Each ImageMagick is
 # built with --enable-shared --disable-static, coders built in, against the shared
 # libraries of azbsd in AZBSD_PREFIX (default /usr/local: those of its library ports, with
 # fontconfig of x11-fonts/fontconfig, found by the ldconfig hints, no run path) and the
@@ -43,9 +43,9 @@
 # what it keeps then goes to the stage of its package, AZBSD_STAGE/ImageMagick<6|7>
 # (default AZBSD_WORK/stage/...): its programs (PIE) in /usr/local/bin (ImageMagick 7:
 # magick and the usual names linked to it; ImageMagick 6: the usual names with
-# AZBSD_IM6_SUFFIX at the end, convert6, identify6... in ImageMagick67),
+# AZBSD_IM6_SUFFIX at the end, convert6, identify6... in imagemagick67),
 # etc/ImageMagick-<6|7>/ (its configuration, with the policy
-# graphics/ImageMagick7/files/policy.xml), share/ImageMagick-<6|7>/,
+# graphics/imagemagick7/files/policy.xml), share/ImageMagick-<6|7>/,
 # share/licenses/ImageMagick<6|7>/, and its libraries (libMagickCore, libMagickWand) with
 # lib/ImageMagick-<version>/ (configure.xml), so the libraries read the configuration,
 # the policy and the share files of the package (/usr/local/etc/ImageMagick-<6|7>), with
@@ -85,7 +85,7 @@ set -u
 # was built (ld: undefined symbol ff_bwdif_init_x86 ..., 08.11.2026).
 unset MAKEFLAGS MFLAGS MAKELEVEL __MKLVL__
 tools="$(cd "$(dirname "$0")" && pwd)"
-conf="${AZBSD_IM_CONF:-$tools/../graphics/ImageMagick7/files/imagemagick.conf}"
+conf="${AZBSD_IM_CONF:-$tools/../graphics/imagemagick7/files/imagemagick.conf}"
 policy="$(dirname "$conf")/policy.xml"
 deps_conf="${AZBSD_DEPS_CONF:-$tools/../azbsd/azbsd/files/deps.conf}"
 # the shared libraries of azbsd, fontconfig among them: those of $A (lib, include,
@@ -101,7 +101,7 @@ takedist="${AZBSD_TAKE_DISTFILES:-$(pwd)/distfiles}"
 # root_of <6|7>: the stage of that ImageMagick (its files at their paths)
 root_of() { if [ -n "${AZBSD_STAGEDIR:-}" ]; then echo "$AZBSD_STAGEDIR"; else echo "$stage/ImageMagick$1"; fi; }
 # the suffix of the programs of ImageMagick 6 (--program-suffix): none for the
-# package ImageMagick6 (convert, identify...), 6 for ImageMagick67, where they are
+# package imagemagick6 (convert, identify...), 6 for imagemagick67, where they are
 # next to those of ImageMagick 7 (convert6, identify6...; aZ, 14.11.2026)
 s6="${AZBSD_IM6_SUFFIX:-}"
 case "$s6" in *[!0-9A-Za-z_-]*) echo "imagemagick-build: AZBSD_IM6_SUFFIX=$s6: letters, digits, - and _ only" >&2; exit 2 ;; esac
@@ -110,7 +110,7 @@ case "$s6" in *[!0-9A-Za-z_-]*) echo "imagemagick-build: AZBSD_IM6_SUFFIX=$s6: l
 # libraries with their headers, .pc files, config scripts, configuration (the policy),
 # share files, licences and VERSIONS (the ports graphics/libimagemagick6 and
 # graphics/libimagemagick7); bin, the programs only (the
-# ports graphics/ImageMagick6, ImageMagick7 and ImageMagick67, which depend on those);
+# ports graphics/imagemagick6, imagemagick7 and imagemagick67, which depend on those);
 # all (default), both
 part="${AZBSD_IM_PART:-all}"
 case "$part" in lib|bin|all) ;; *) echo "imagemagick-build: AZBSD_IM_PART=$part: lib, bin or all" >&2; exit 2 ;; esac
@@ -125,7 +125,7 @@ if [ "${1:-}" = "--tools" ]; then
     for t in $pkgs; do pkg info -e "$t" || echo "imagemagick-build: package $t is not installed"; done
     exit $rc
 fi
-[ -f "$conf" ] || { echo "imagemagick-build: no $conf (AZBSD_IM_CONF: imagemagick.conf of graphics/ImageMagick7/files)" >&2; exit 2; }
+[ -f "$conf" ] || { echo "imagemagick-build: no $conf (AZBSD_IM_CONF: imagemagick.conf of graphics/imagemagick7/files)" >&2; exit 2; }
 [ -f "$deps_conf" ] || { echo "imagemagick-build: no $deps_conf (AZBSD_DEPS_CONF: deps.conf of the port azbsd/azbsd)" >&2; exit 2; }
 
 say() { printf '[imagemagick-build %s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
@@ -325,16 +325,16 @@ b_im_shared() {
     return 0
 }
 
-# One ImageMagick: after the port's patches those of graphics/ImageMagick<6|7>/files/<name>-*.patch,
+# One ImageMagick: after the port's patches those of graphics/imagemagick<6|7>/files/<name>-*.patch,
 # configure with the lines of the conf (configure, configure6 or configure7); the
 # package of b_im_shared.
 b_im() {
     n="$1"; src="$2"; v="${n#imagemagick}"
     root="$(root_of "$v")"
     rm -rf "$root"
-    for p in "$tools/../graphics/ImageMagick$v/files/$n"-*.patch; do
+    for p in "$tools/../graphics/imagemagick$v/files/$n"-*.patch; do
         [ -f "$p" ] || continue
-        echo "== graphics/ImageMagick$v/files/${p##*/}"
+        echo "== graphics/imagemagick$v/files/${p##*/}"
         patch -p1 -N -s -d "$src" < "$p" || { echo "== ${p##*/} does not apply"; return 1; }
     done
     fix_guess "$src"
@@ -381,7 +381,7 @@ take_args() {
     printf 'TIMESTAMP = %s\nSHA256 (%s) = %s\nSIZE (%s) = %s\n' "$(date +%s)" "$tf" "$3" "$tf" \
         "$(stat -f %z "$work/distfiles/$tf")" > "$work/distinfo-take-$n"
     wd="$(pmake "$5" -V WRKDIR)"
-    pd="$tools/../graphics/ImageMagick${n#imagemagick}/files/deps/$n-$take_ver"
+    pd="$tools/../graphics/imagemagick${n#imagemagick}/files/deps/$n-$take_ver"
     # its own DISTDIR: the ports' one (AZBSD_DISTDIR) may not be writable
     printf '%s\n' "DISTDIR=$work/distfiles" "DISTFILES=$tf" "PATCHFILES=" "DISTINFO_FILE=$work/distinfo-take-$n" "WRKSRC=$wd/$4"
     if [ -d "$pd" ]; then printf '%s\n' "PATCHDIR=$pd"; fi
@@ -473,8 +473,8 @@ manifest() {
             fi
             np="$(port_patches "$port")"
             [ "$np" -gt 0 ] && echo "    $np patches of the port"
-            for p in "$tools/../graphics/ImageMagick$v/files/$n"-*.patch; do
-                [ -f "$p" ] && echo "    graphics/ImageMagick$v/files/${p##*/}: $(head -n 1 "$p")"
+            for p in "$tools/../graphics/imagemagick$v/files/$n"-*.patch; do
+                [ -f "$p" ] && echo "    graphics/imagemagick$v/files/${p##*/}: $(head -n 1 "$p")"
             done
         done < "$res/built.txt"
         echo
@@ -494,10 +494,10 @@ manifest() {
             echo "imagick of the PHP packages (pkg mode) links too: $A/include/ImageMagick-7,"
             echo "$A/libdata/pkgconfig/MagickWand-7.pc, $A/bin/MagickWand-config."
         fi
-        echo "Policy: $I/etc/ImageMagick-$v/policy.xml (graphics/ImageMagick7/files/policy.xml)."
+        echo "Policy: $I/etc/ImageMagick-$v/policy.xml (graphics/imagemagick7/files/policy.xml)."
         echo "Licences: $I/share/licenses/ImageMagick$v/. Sources: the distfiles above (their SHA-256), the patches of the"
         echo "port at the commit above and tools/imagemagick-build.sh of https://github.com/azsupport/ports"
-        echo "(graphics/ImageMagick7/files/imagemagick.conf)."
+        echo "(graphics/imagemagick7/files/imagemagick.conf)."
     } > "$res/$im.VERSIONS"
 }
 

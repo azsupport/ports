@@ -9,7 +9,7 @@
 # rateup, which draws the graphs, on the libgd and libpng of azbsd (graphics/gd and
 # graphics/png, the library ports of this tree under the official names of their packages:
 # our ports link each other's shared libraries, aZ 10.11.2026; until 14.12.2026 the
-# packages azbsd-gd and azbsd-png in /usr/local/azbsd/lib); SNMP_Session of net-mgmt/p5-SNMP_Session of this tree
+# packages azbsd-gd and azbsd-png in /usr/local/azbsd/lib); SNMP_Session of net-mgmt/p5-snmp_session of this tree
 # (aZ, 20.11.2026: «давай в наши порты»), not Pod::Parser and Module::CoreList, which
 # the official port takes: the scripts of MRTG use Pod::Usage, which the perl 5.42 of
 # this tree has without Pod::Parser, and Module::CoreList is in its core. With two
@@ -44,7 +44,7 @@
 # 15:41, as textproc/manticore): the package installs none, read by mrtg, which reads it again when it changes;
 # the rc script warns when that user can change it, with the commands.
 # MRTG polls the agents itself, with SNMP_Session, BER and SNMP_util of
-# net-mgmt/p5-SNMP_Session (Perl on a UDP socket: no libnetsnmp loaded, no snmpget or
+# net-mgmt/p5-snmp_session (Perl on a UDP socket: no libnetsnmp loaded, no snmpget or
 # snmpwalk run), and needs nothing of net-snmp (aZ, 14.12.2026 21:51: «отвязать его
 # полностью от net-snmpd»): its agent is bsnmpd(1) of the base system with
 # net-mgmt/bsnmp-ucd (its share/snmp/mibs/UCD-SNMP-MIB.txt for LoadMIBs); Nagios moves to
@@ -95,7 +95,7 @@ LICENSE=	GPLv2
 # libgd.so and libpng.so of azbsd (rateup links -lgd -lpng -lz: its configure)
 LIB_DEPENDS=	libgd.so:graphics/gd \
 		libpng16.so:graphics/png
-RUN_DEPENDS=	p5-SNMP_Session>=0:net-mgmt/p5-SNMP_Session
+RUN_DEPENDS=	p5-snmp_session>=0:net-mgmt/p5-snmp_session
 
 USES=		perl5 shebangfix
 

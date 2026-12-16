@@ -1,10 +1,10 @@
 # graphics/libimagemagick7: the libraries of the ImageMagick 7 of azsupport/ports in
-# a package of their own (aZ, 14.11.2026), which the programs (ImageMagick7,
-# ImageMagick67) and imagick7 of PHP depend on, so that PHP needs no programs: its
+# a package of their own (aZ, 14.11.2026), which the programs (imagemagick7,
+# imagemagick67) and imagick7 of PHP depend on, so that PHP needs no programs: its
 # shared libMagickCore-7.so and libMagickWand-7.so with lib/ImageMagick-7.*, its headers
 # (include/ImageMagick-7), .pc files (libdata/pkgconfig) and bin/MagickWand-config,
 # bin/MagickCore-config (the link line), which imagick7 runs; etc/ImageMagick-7 (its
-# configuration, with the policy graphics/ImageMagick7/files/policy.xml, which the
+# configuration, with the policy graphics/imagemagick7/files/policy.xml, which the
 # libraries read) and share/ImageMagick-7, the licences and
 # share/doc/ImageMagick7/VERSIONS, all in /usr/local, where the official port has them.
 # tools/imagemagick-build.sh makes the official port of the pinned commit with the
@@ -19,7 +19,7 @@
 PORTNAME=	libimagemagick
 DISTVERSION=	7.1.2-38
 CATEGORIES=	graphics
-# the take line of graphics/ImageMagick7/files/imagemagick.conf
+# the take line of graphics/imagemagick7/files/imagemagick.conf
 MASTER_SITES=	https://download.imagemagick.org/archive/releases/ \
 		https://ftp.acc.umu.se/mirror/imagemagick.org/ftp/releases/ \
 		https://mirror.dogado.de/imagemagick/releases/
@@ -52,17 +52,18 @@ USES=		gmake perl5 pkgconfig
 USE_PERL5=	build
 
 # the official package (both flavors) has its configuration in etc/ImageMagick-7
-CONFLICTS_INSTALL=	ImageMagick7-nox11
+# (ImageMagick7 the name of our programs until 17.12.2026, imagemagick7 since)
+CONFLICTS_INSTALL=	ImageMagick7 ImageMagick7-nox11
 
 NO_WRKSUBDIR=	yes
 EXTRACT_ONLY=
 
 .include "${.CURDIR:H:H}/azbsd/azbsd/Makefile.common"
 
-AZBSD_IM_ENV=	AZBSD_IM_CONF=${.CURDIR:H}/ImageMagick7/files/imagemagick.conf AZBSD_IM_PART=lib
-# the conf and the policy of graphics/ImageMagick7, which tools/imagemagick-build.sh
+AZBSD_IM_ENV=	AZBSD_IM_CONF=${.CURDIR:H}/imagemagick7/files/imagemagick.conf AZBSD_IM_PART=lib
+# the conf and the policy of graphics/imagemagick7, which tools/imagemagick-build.sh
 # reads: in its azbsd_hash (tools/build.sh)
-AZBSD_HASH_FILES=	${.CURDIR:H}/ImageMagick7/files
+AZBSD_HASH_FILES=	${.CURDIR:H}/imagemagick7/files
 
 post-fetch:
 	@${SETENV} ${AZBSD_ENV} ${AZBSD_IM_ENV} ${SH} ${AZBSD_TOOLS}/imagemagick-build.sh --fetch imagemagick7
