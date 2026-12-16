@@ -63,18 +63,15 @@
 # - No DEPRECATED/EXPIRATION_DATE: the fork carries the security fixes.
 # - The Apache module (PKGNAMEPREFIX mod_) with the idioms of the framework of
 #   f16b6dd (USES=apache before bsd.port.pre.mk, as lang/php84 there).
-# - opcache.huge_code_pages = 0 in our php.ini (aZ, 16.12.2026 12:36: «да» to «Huge
-#   pages: 8.x оставить включёнными, 7.4 выключить?»): the code on 2 MB pages gave
-#   7.4 no measurable gain (php-fpm and the CLI within the spread of the rounds), and
-#   its programs keep the alignment of 4 KB and the whole randomness of their load
-#   address. The fork's compat-opcache-huge-code-pages.patch (php-src
-#   freebsd/patches/7.4: since the release 261215; without the 2 MB alignment of the
-#   programs since the release 261216) still makes the option work where someone
-#   turns it on (aZ, 15.12.2026: «сделай чтобы худжепейджес заработали на фрибсд и
-#   чтобы не было ошибок»): no warning and no error, the code read and execute only,
-#   never writable, also with kern.elf64.allow_wx=0, and with no 2 MB pages PHP runs
-#   as without it; the whole 2 MB blocks of the code it moves are random ones then,
-#   others at every start. The code of the move is in opcache.so (www/php74-opcache).
+# - No huge code pages in the OPcache of 7.4 (aZ, 16.12.2026 12:36: «да» to «Huge
+#   pages: 8.x оставить включёнными, 7.4 выключить?»; 15:52: «если хью коде пейджес
+#   на 7.4 бесполезен, то может вообще выжешь этот кусок кода как рудимент?»): the
+#   code on 2 MB pages gave 7.4 no measurable gain, and its programs keep the
+#   alignment of 4 KB and the whole randomness of their load address. The OPcache
+#   is configured with --disable-huge-code-pages (Makefile.ext), the php-src switch
+#   of ext/opcache/config.m4: HAVE_HUGE_CODE_PAGES stays undefined, the code of the
+#   move (ZendAccelerator.c) is not compiled, php.ini has no opcache.huge_code_pages
+#   and the option is not in the extension (php74 -i). 8.1 to 8.5 keep it as 1.
 #
 # The slave ports, the modules php74-<module>: a slave's Makefile sets
 #	CATEGORIES=	<category>
