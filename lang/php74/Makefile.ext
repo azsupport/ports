@@ -361,7 +361,7 @@ CONFLICTS_INSTALL=	php${PHP_VER}-openssl-legacy
 .endif
 
 .if ${PHP_MODNAME} == "opcache"
-CONFIGURE_ARGS+=--enable-opcache
+CONFIGURE_ARGS+=--enable-opcache --disable-huge-code-pages
 .endif
 
 .if ${PHP_MODNAME} == "pcntl"

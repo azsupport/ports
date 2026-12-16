@@ -63,6 +63,15 @@
 # - No DEPRECATED/EXPIRATION_DATE: the fork carries the security fixes.
 # - The Apache module (PKGNAMEPREFIX mod_) with the idioms of the framework of
 #   f16b6dd (USES=apache before bsd.port.pre.mk, as lang/php84 there).
+# - No huge code pages in the OPcache of 7.4 (aZ, 16.12.2026 12:36: «да» to «Huge
+#   pages: 8.x оставить включёнными, 7.4 выключить?»; 15:52: «если хью коде пейджес
+#   на 7.4 бесполезен, то может вообще выжешь этот кусок кода как рудимент?»): the
+#   code on 2 MB pages gave 7.4 no measurable gain, and its programs keep the
+#   alignment of 4 KB and the whole randomness of their load address. The OPcache
+#   is configured with --disable-huge-code-pages (Makefile.ext), the php-src switch
+#   of ext/opcache/config.m4: HAVE_HUGE_CODE_PAGES stays undefined, the code of the
+#   move (ZendAccelerator.c) is not compiled, php.ini has no opcache.huge_code_pages
+#   and the option is not in the extension (php74 -i). 8.1 to 8.5 keep it as 1.
 #
 # The slave ports, the modules php74-<module>: a slave's Makefile sets
 #	CATEGORIES=	<category>
@@ -105,7 +114,7 @@ NO_OPTIONS_SORT=yes
 
 # the dated release of the fork: its tag freebsd-7.4-<date>-<commit>; DISTNAME
 # without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
-AZBSD_PHP_RELEASE=	261213-c9410b00
+AZBSD_PHP_RELEASE=	261216-c9410b00
 
 # the files of this port that the ports needing it need not see (tools/build.sh):
 # they are installed and used at run time only (post-install, USE_RC_SUBR,

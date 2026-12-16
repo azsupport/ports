@@ -33,6 +33,17 @@
 #   lib/php/20250925 (ZEND_MODULE_API_NO of 8.5).
 # - Libraries, options, the compiler (USES=azgcc), the profiles, the FPM and the
 #   CGI (www/php85-fpm, www/php85-cgi) and the modules (Makefile.ext): as for 8.4.
+# - opcache.huge_code_pages = 1 of our php.ini works on FreeBSD (aZ, 15.12.2026: «сделай
+#   чтобы худжепейджес заработали на фрибсд и чтобы не было ошибок»): since the release
+#   261215 the fork has compat-opcache-huge-code-pages.patch (php-src
+#   freebsd/patches/8.5). The code of bin/php85, bin/php85-cgi and sbin/php85-fpm goes
+#   onto 2 MB pages of physical memory: a largepage shm object mapped over it in one
+#   step, read and execute only, never writable, also with kern.elf64.allow_wx=0;
+#   php85-fpm lets the kernel make such pages free, the CLI and the CGI take them when
+#   they are free; with none PHP runs as without the option and says nothing. Before,
+#   8.5 warned twice at every start ("executable base address not found", "program
+#   section not found") and moved nothing. The programs load at a 2 MB boundary by the
+#   section .remap_stub of OPcache, as upstream has it.
 #
 # The slave ports, the modules php85-<module>: a slave's Makefile sets
 #	CATEGORIES=	<category>
@@ -69,7 +80,7 @@ PHP_VER=	85
 
 # the dated release of the fork: its tag freebsd-8.5-<date>-<commit>; DISTNAME
 # without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
-AZBSD_PHP_RELEASE=	261213-46bcb661
+AZBSD_PHP_RELEASE=	261215-46bcb661
 
 # the files of this port that the ports needing it need not see (tools/build.sh),
 # as in lang/php74: run-time files of the core only (post-install, USE_RC_SUBR,
