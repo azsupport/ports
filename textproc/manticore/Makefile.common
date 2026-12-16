@@ -8,16 +8,22 @@
 # line), MC_TUPLES (cctz, nlohmann/json and the API of columnar of the line),
 # MC_COLUMNAR_ENV and MC_COLUMNAR_ARGS (where Manticore takes that API from),
 # CONFLICTS_INSTALL; its distinfo and pkg-descr are its own. The files here: files/ (the
-# patches, the rc.d script, the sample, newsyslog, UIDs and GIDs, pkg-message.in,
-# galera-local.cmake.in), pkg-plist and pkg-pre-install. The FreeBSD tree has no port of
+# patches, the rc.d script, the samples manticore.conf and indexer.conf, newsyslog, UIDs and
+# GIDs, pkg-message.in, galera-local.cmake.in), pkg-plist, pkg-pre-install, pkg-post-install
+# and pkg-pre-deinstall. The FreeBSD tree has no port of
 # Manticore (textproc/sphinxsearch only): written for this tree.
 # - searchd, indexer, indextool, spelldump, wordbreaker; the rc.d script manticore with
 #   profiles (manticore_profiles: a config, pid file and data of its own each, as the
 #   profiles of redis); the config /usr/local/etc/manticore.conf (aZ, 16.11.2026; the
 #   default path of the programs), its sample manticore.conf.sample: a script (#!/bin/sh)
-#   printing searchd, indexer and the tables of etc/manticore.d/*.conf (plain mode; RT mode
-#   set only in it, as its comment says; root:manticore, the directory 750, the files 640;
-#   aZ, 05.12.2026); the logs every day at 00:00, 14 kept, USR1 to searchd
+#   printing searchd and etc/manticore.d/*.conf (root:manticore, the directory 750, the files
+#   640; aZ, 05.12.2026): the sections common and indexer in any mode, the tables in plain mode
+#   (RT mode set only in the sample, as its comment says); the section indexer
+#   etc/manticore.d/indexer.conf (aZ, 15.12.2026 23:58: «вынести в indexer.conf настройку indexer
+#   { mem_limit = 1024M }»), made from indexer.conf.sample by pkg-post-install only when no
+#   section indexer is in manticore.conf or manticore.d (a manticore.conf of the sample of before
+#   has its own; searchd and indexer refuse a section twice: jail.yml 49669683130), and gone with
+#   the package unchanged (pkg-pre-deinstall); the logs every day at 00:00, 14 kept, USR1 to searchd
 #   (etc/newsyslog.conf.d/manticore.conf; aZ, 05.12.2026), on 127.0.0.1 only (9312 binary
 #   API, 9306 MySQL, 9308 HTTP), binlog /var/db/manticore,
 #   logs /var/log/manticore, pid /var/run/manticore; the user and group manticore, uid
@@ -56,7 +62,11 @@
 # - not built: ODBC and PostgreSQL sources of indexer, the tests; the libraries
 #   columnar, secondary and knn (with embeddings): textproc/manticore14-columnar and
 #   textproc/manticore32-columnar (textproc/manticore-columnar/Makefile.common);
-#   Buddy (aZ, 16.11.2026: after his check).
+#   Buddy (aZ, 16.11.2026: after his check); the dictionaries of the lemmatizers
+#   (share/manticore/<language>.pak, the same for both lines): textproc/manticore-lemmatizer,
+#   a package of its own, as the columnar libraries (aZ, 15.12.2026 23:43, 23:44);
+# - the patches of files/ are of both lines; what one line alone needs is an EXTRA_PATCHES
+#   of its port (textproc/manticore14/files/extra-patch-CMakeLists.txt: 32.2.18 has it).
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 # the line of the port: what this file takes of it
@@ -242,6 +252,7 @@ post-install:
 	@${MKDIR} ${STAGEDIR}${PREFIX}/etc/newsyslog.conf.d
 	${INSTALL_DATA} ${FILESDIR}/newsyslog.conf ${STAGEDIR}${PREFIX}/etc/newsyslog.conf.d/manticore.conf.sample
 	@${MKDIR} ${STAGEDIR}${PREFIX}/etc/manticore.d
+	${INSTALL_DATA} ${FILESDIR}/indexer.conf.sample ${STAGEDIR}${PREFIX}/etc/manticore.d/indexer.conf.sample
 	@${MKDIR} ${STAGEDIR}${DATADIR}/modules ${STAGEDIR}${DATADIR}/jieba
 	${INSTALL_LIB} ${WRKDIR}/manticore-cache/freebsd-amd64/galera/lib/libgalera_manticore.so* \
 		${STAGEDIR}${DATADIR}/modules/

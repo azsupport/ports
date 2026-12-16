@@ -1,14 +1,18 @@
 #!/bin/sh
 # Manticore Search: the config of searchd, indexer and indextool (their default config).
-# A config that starts with #! is run, and what it prints is the config: searchd and
-# indexer below, then the tables and sources of /usr/local/etc/manticore.d/*.conf (plain
-# mode). manticore.d and this config: owner root, group manticore; the directory 750, the
-# files 640: only root may write there, as a source with xmlpipe_command, tsvpipe_command
-# or csvpipe_command makes indexer run that command as its user. searchd runs this file
-# with /bin/sh, so it needs no execute bit.
+# A config that starts with #! is run, and what it prints is the config: searchd below, then
+# /usr/local/etc/manticore.d/*.conf. manticore.d and this config: owner root, group manticore;
+# the directory 750, the files 640: only root may write there, as a source with
+# xmlpipe_command, tsvpipe_command or csvpipe_command makes indexer run that command as its
+# user. searchd runs this file with /bin/sh, so it needs no execute bit.
+# manticore.d holds the sections common and indexer in any mode (indexer.conf of this
+# package, lemmatizer.conf of manticore-lemmatizer, each made from its sample at install when
+# no such section is in this file or there), and the tables and sources in plain mode only.
+# A section is once in all of them: searchd and indexer refuse a section twice ("section
+# 'indexer' (type='indexer') already exists").
 # RT mode (tables made with CREATE TABLE, none in the config) is set only here: data_dir
-# instead of binlog_path, and no files in manticore.d (with data_dir searchd refuses
-# tables in the config). https://manual.manticoresearch.com/Server_settings/Searchd
+# instead of binlog_path, and no tables in manticore.d (with data_dir searchd refuses tables in
+# the config). https://manual.manticoresearch.com/Server_settings/Searchd
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 cat <<'EOF'
@@ -20,12 +24,8 @@ searchd {
     query_log = /var/log/manticore/query.log
     pid_file = /var/run/manticore/searchd.pid
     binlog_path = /var/db/manticore
-    # RT mode: this line instead of binlog_path, and manticore.d without files
+    # RT mode: this line instead of binlog_path, and no tables in manticore.d
     # data_dir = /var/db/manticore
-}
-
-indexer {
-    mem_limit = 1024M
 }
 EOF
 

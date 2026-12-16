@@ -18,10 +18,11 @@
 #
 # What is not as on FreeBSD, and why:
 #   - the libraries of azsupport (tools/ubuntu/manticore.conf) are static archives of the
-#     work directory, inside the programs: ICU 76.1 (its data a file of its own,
-#     share/manticore/icu/icudt76l.dat), xxHash (its header, as there), zstd and expat
+#     work directory, inside the programs: ICU 79.1 (its data a file of its own,
+#     share/manticore/icu/icudt79l.dat), xxHash (its header, as there), zstd and expat
 #     (loaded with dlopen() there, linked here), Oniguruma (the tokenizers of the
-#     embeddings); of the system the programs take glibc, libstdc++, libgcc_s, zlib and
+#     embeddings), each with files/deps/<name>-<version>.patch of azbsd/azbsd when there is
+#     one (ICU, expat), as the FreeBSD builds and tools/ubuntu/build.sh; of the system the programs take glibc, libstdc++, libgcc_s, zlib and
 #     OpenSSL (libssl3: as the FreeBSD port takes the OpenSSL of the base system, shared,
 #     so that the fixes of the system reach searchd), and /usr/share/zoneinfo (tzdata);
 #   - loaded when used (dlopen, as upstream and the port build it): the libcurl of the
@@ -279,6 +280,26 @@ pfiles="$(pdir "$port" FILESDIR files)" && ppatches="$(pdir "$port" PATCHDIR fil
 for f in "$pdistinfo" "$cdistinfo" "$pfiles/manticore.conf.sample" "$pfiles/galera-local.cmake.in"; do
     [ -f "$f" ] || { echo "ubuntu/manticore: no $f" >&2; exit 2; }
 done
+# their EXTRA_PATCHES, the paths make gives them (a patch of one line alone: the line 14,
+# textproc/manticore14/files/extra-patch-CMakeLists.txt, which 32.2.18 has upstream); <file>:-p<n>
+# is not taken here
+pextra="$(for w_ in $(pwords "$port" EXTRA_PATCHES); do pexp "$port" "$w_" || exit 1; done)" &&
+    cextra="$(for w_ in $(pwords "$cport" EXTRA_PATCHES); do pexp "$cport" "$w_" || exit 1; done)" || exit 2
+for f in $pextra $cextra; do
+    case "$f" in *:*) echo "ubuntu/manticore: an EXTRA_PATCHES with its -p is not taken here: $f" >&2; exit 2 ;; esac
+    [ -f "$f" ] || { echo "ubuntu/manticore: no $f (EXTRA_PATCHES)" >&2; exit 2; }
+done
+# the dictionaries of the lemmatizers: textproc/manticore-lemmatizer (its DISTFILES, MASTER_SITES,
+# distinfo, the sample of its section common), the package azsupport-manticore-lemmatizer
+lport="$tree/textproc/manticore-lemmatizer"
+[ -f "$lport/Makefile" ] && [ -f "$lport/distinfo" ] && [ -f "$lport/files/lemmatizer.conf.sample" ] ||
+    { echo "ubuntu/manticore: no $lport (Makefile, distinfo, files/lemmatizer.conf.sample)" >&2; exit 2; }
+lem_ver="$(pv "$lport" PORTVERSION | tr -d ' \t')"
+lem_files="$(pwords "$lport" DISTFILES | tr '\n' ' ' | sed 's/ *$//')"
+lem_site="$(pv "$lport" MASTER_SITES | tr -d ' \t')"
+[ -n "$lem_ver" ] && [ -n "$lem_files" ] && [ -n "$lem_site" ] ||
+    { echo "ubuntu/manticore: no PORTVERSION, DISTFILES or MASTER_SITES in $lport/Makefile" >&2; exit 2; }
+[ -f "$pfiles/indexer.conf.sample" ] || { echo "ubuntu/manticore: no $pfiles/indexer.conf.sample" >&2; exit 2; }
 # the files of this tree they are made of (the common makefiles they include), for the manifest
 mfiles="$(mk_files "$port" | sed "s#^$tree/##" | tr '\n' ' ' | sed 's/ *$//')" &&
     cfiles="$(mk_files "$cport" | sed "s#^$tree/##" | tr '\n' ' ' | sed 's/ *$//')" || exit 2
@@ -368,13 +389,15 @@ gh_tuples() {
         gh_fetch "$d_" "$a_" "$p_" "$g_" "$s_/$sub_" || return 1
     done
 }
-# port_patches <patch directory> <source tree> [<patches of Linux>...]: the patch-* of the
-# PATCHDIR of the port (-p0, as the ports framework), then those of
+# port_patches <patch directory> <source tree> <EXTRA_PATCHES of the port> [<patches of Linux>...]:
+# as the ports framework, the EXTRA_PATCHES first (one argument, the paths separated by blanks),
+# then the patch-* of the PATCHDIR of the port (-p0), then those of
 # tools/ubuntu/manticore/<line>-<tree>-*.patch (what the GCC of Linux needs and the clang of
 # the port does not: a fix of upstream after the release, each with its origin on top)
 port_patches() {
-    pp_="$1"; ps_="$2"; shift 2
-    for p_ in "$pp_"/patch-* "$@"; do
+    pp_="$1"; ps_="$2"; px_="$3"; shift 3
+    # shellcheck disable=SC2086
+    for p_ in $px_ "$pp_"/patch-* "$@"; do
         [ -f "$p_" ] || continue
         echo "== ${p_#"$tree/"}"
         patch -p0 -N -s -d "$ps_" < "$p_" || { echo "== ${p_##*/} does not apply"; return 1; }
@@ -405,10 +428,18 @@ part() {
 }
 
 # --- the parts ------------------------------------------------------------------------
-# lib_src <name>: its release file of manticore.conf into $src/<name>
+# lib_src <name> [<dir>]: its release file of manticore.conf into $src/<name>, then
+# files/deps/<name>-<version>.patch of azbsd/azbsd when there is one (-p0 in <dir> of the
+# release: the source tree of its take line in deps.conf, source/ of ICU), as the FreeBSD
+# builds and tools/ubuntu/build.sh apply it (ICU: the time zone data of tz 2026f; expat:
+# CVE-2026-137992)
 lib_src() {
     fetch_file "$(src_file "$1")" "$(src_sha "$1")" "$(src_urls "$1")" || return 1
-    rm -rf "${src:?}/$1" && untar "$(src_file "$1")" "$src/$1"
+    rm -rf "${src:?}/$1" && untar "$(src_file "$1")" "$src/$1" || return 1
+    dp_="$tree/azbsd/azbsd/files/deps/$1-$(src_ver "$1").patch"
+    [ -f "$dp_" ] || return 0
+    echo "== ${dp_#"$tree/"}"
+    patch -p0 -N -s -d "$src/$1/${2:-.}" < "$dp_" || { echo "== ${dp_##*/} does not apply"; return 1; }
 }
 # at <source> <configure arguments>: static and position independent, into $P
 at() {
@@ -438,7 +469,7 @@ b_expat() { lib_src expat && at "$src/expat" --without-docbook --without-example
 # ICU: static, its data the file icudt<N>l.dat (--with-data-packaging=archive: libicudata
 # a stub), which searchd finds in share/manticore/icu (u_setDataDirectory of src/icu.cpp)
 b_icu() {
-    lib_src icu || return 1
+    lib_src icu source || return 1
     (cd "$src/icu/source" && CFLAGS="$cflags -fPIC" CXXFLAGS="$cflags -fPIC" ./configure --prefix="$P" \
         --libdir="$P/lib" --includedir="$P/include" --enable-static --disable-shared --with-data-packaging=archive \
         --disable-samples --disable-tests --disable-extras --disable-icuio --disable-layoutex --disable-dyload &&
@@ -473,7 +504,7 @@ b_manticore_src() {
     gh_fetch "$pdistinfo" "$mc_acc" "$mc_proj" "$mc_ver" "$ms" || return 1
     # shellcheck disable=SC2086
     gh_tuples "$pdistinfo" "$ms" $mc_tuples || return 1
-    port_patches "$ppatches" "$ms" "$here"/manticore/"$line"-manticore-*.patch || return 1
+    port_patches "$ppatches" "$ms" "$pextra" "$here"/manticore/"$line"-manticore-*.patch || return 1
     # the post-patch of the port: the version in src/sphinxversion.h.in, galera from the
     # sources here, RE2 patched by the patch of Manticore (is_patched.txt: done)
     sed -i "s|^#define VERNUMBERS \"0\\.0\\.0\"\$|#define VERNUMBERS \"$mc_ver\"|" "$ms/src/sphinxversion.h.in" &&
@@ -551,7 +582,7 @@ b_columnar_src() {
     gh_fetch "$cdistinfo" "$col_acc" "$col_proj" "$col_tag" "$cs" || return 1
     # shellcheck disable=SC2086
     gh_tuples "$cdistinfo" "$cs" $col_tuples || return 1
-    port_patches "$cpatches" "$cs" "$here"/manticore/"$line"-columnar-*.patch || return 1
+    port_patches "$cpatches" "$cs" "$cextra" "$here"/manticore/"$line"-columnar-*.patch || return 1
     sed -i "s|^project ( columnar VERSION 0\\.0\\.0 )|project ( columnar VERSION ${col_ver%%-*} )|" "$cs/CMakeLists.txt" &&
         grep -q "^project ( columnar VERSION ${col_ver%%-*} )" "$cs/CMakeLists.txt" ||
         { echo "== columnar: no project VERSION ${col_ver%%-*} in CMakeLists.txt"; return 1; }
@@ -609,6 +640,9 @@ b_stage() {
         { echo "== manticore.conf.sample: no line of aZsupport.com"; return 1; }
     grep -q -e '/var/db/' -e '/var/run/' "$stage$F/etc/manticore.conf.sample" &&
         { echo "== manticore.conf.sample: a path of FreeBSD left: $(grep -e '/var/db/' -e '/var/run/' "$stage$F/etc/manticore.conf.sample")"; return 1; }
+    # the section indexer: manticore.d/indexer.conf.sample of the port (postinst makes indexer.conf of it
+    # when no section indexer is in the config, as pkg-post-install of the port)
+    mkdir -p "$stage$F/etc/manticore.d" && install -m 644 "$pfiles/indexer.conf.sample" "$stage$F/etc/manticore.d/indexer.conf.sample" || return 1
     c="$work/manticore-cache/$(uname -s | tr 'A-Z' 'a-z')-$(uname -m)"
     g="$(ls "$c"/galera/lib/libgalera_manticore.so* 2>/dev/null | head -n 1)"
     [ -n "$g" ] || { echo "== no $c/galera/lib/libgalera_manticore.so"; return 1; }
@@ -641,6 +675,34 @@ b_stage() {
     b="$(ls -d /usr/share/doc/libboost-context1.*-dev 2>/dev/null | head -n 1)"
     [ -n "$b" ] && [ -f "$b/copyright" ] || { echo "== no /usr/share/doc/libboost-context1.*-dev/copyright"; return 1; }
     mkdir -p "$stage$F/share/licenses/azsupport-$rel/boost" && cp "$b/copyright" "$stage$F/share/licenses/azsupport-$rel/boost/copyright"
+}
+# the dictionaries of the lemmatizers (textproc/manticore-lemmatizer): its archives by the distinfo of the
+# port, their .pak into share/manticore, the sample of the section common beside them (postinst of the
+# package makes etc/manticore.d/lemmatizer.conf of it, as pkg-post-install of the port); their licences
+# (LICENSE of the port) into share/licenses/manticore-lemmatizer, with the text of LGPL-2.1 of the system
+# (/usr/share/common-licenses of base-files), as the package of the port has them in share/licenses
+b_lemmatizer() {
+    d_="$stage$F/share/manticore"
+    rm -rf "$work/lemmatizer" && mkdir -p "$work/lemmatizer" "$d_" || return 1
+    for f_ in $lem_files; do
+        sh_="$(awk -v f="$f_" '/^SHA256 \(/ { n = $2; sub(/^\(/, "", n); sub(/\)$/, "", n); sub(/.*\//, "", n); if (n == f) { print $4; exit } }' "$lport/distinfo")"
+        [ -n "$sh_" ] || { echo "== $f_: not in the distinfo of textproc/manticore-lemmatizer"; return 1; }
+        fetch_file "$f_" "$sh_" "$lem_site$f_" && tar -xzf "$dist/$f_" -C "$work/lemmatizer" --no-same-owner || return 1
+    done
+    for l_ in $(echo "$lem_files" | tr ' ' '\n' | sed 's/\..*//'); do
+        [ -f "$work/lemmatizer/$l_.pak" ] || { echo "== no $l_.pak in $l_ of $lem_files"; return 1; }
+        install -m 644 "$work/lemmatizer/$l_.pak" "$d_/$l_.pak" && echo "== $l_.pak: $(sha256sum "$d_/$l_.pak" | cut -d ' ' -f 1)" || return 1
+    done
+    install -m 644 "$lport/files/lemmatizer.conf.sample" "$d_/lemmatizer.conf.sample" || return 1
+    ld_="$stage$F/share/licenses/manticore-lemmatizer"
+    [ -f /usr/share/common-licenses/LGPL-2.1 ] || { echo "== no /usr/share/common-licenses/LGPL-2.1"; return 1; }
+    mkdir -p "$ld_" && install -m 644 /usr/share/common-licenses/LGPL-2.1 "$ld_/LGPL-2.1" || return 1
+    {
+        echo "The dictionaries of the lemmatizers of Manticore Search ($lem_site):"
+        echo "de.pak, en.pak, ru.pak - the AOT dictionaries of Alexey Sokirko and others"
+        echo "(https://github.com/sokirko74/aot): LGPL-2.1; uk.pak: LGPL-2.1-or-later."
+        echo "The text of the licence: LGPL-2.1 beside this file."
+    } > "$ld_/LICENSE" && chmod 644 "$ld_/LICENSE"
 }
 # lic <library> <source tree>: its licence files into share/licenses/azsupport-<rel>/<library>
 # (tools/ubuntu/manticore-deb.sh puts them into the doc of the package that has it)
@@ -749,16 +811,27 @@ manifest() {
         awk '!/^#/ && NF >= 5 { printf "  %-12s %-8s %s sha256 %s\n", $1, $2, $3, $4 }' "$conf"
         echo "The crates of the embeddings (Cargo.lock): $(wc -l < "$work/crates.txt"), in share/licenses/manticore$line-columnar/crates.txt"
         echo
-        echo "Patches (those of the ports, then those of Linux, -p0):"
+        echo "Patches (those of the ports, then those of Linux, then those of azbsd/azbsd/files/deps to the libraries of"
+        echo "manticore.conf, -p0):"
         for p in "$ppatches"/patch-* "$cpatches"/patch-* "$here"/manticore/"$line"-*.patch; do
             [ -f "$p" ] && echo "  ${p#"$tree/"}: $(grep -v -m 1 'aZsupport\.com' "$p" | cut -c 1-140)"
         done
+        for n in $(awk '!/^#/ && NF >= 5 { print $1 }' "$conf"); do
+            p="$tree/azbsd/azbsd/files/deps/$n-$(src_ver "$n").patch"
+            [ -f "$p" ] && echo "  ${p#"$tree/"}: $(grep -v -m 1 'aZsupport\.com' "$p" | cut -c 1-140)"
+        done
         echo "  and the post-patch of the ports: VERNUMBERS $mc_ver, columnar VERSION ${col_ver%%-*}, RE2 with libre2.patch of Manticore"
+        for p in $pextra $cextra; do
+            echo "  and EXTRA_PATCHES ${p#"$tree/"}, applied first: $(grep -v -m 1 'aZsupport\.com' "$p" | cut -c 1-140)"
+        done
         echo "The API of columnar in Manticore: ${mc_locator:+the sources of the port (COLUMNAR_LOCATOR, freebsd-deps/$mc_locator)}${mc_col_args:+its submodule mcl ($mc_col_args)};"
         echo "the columnar libraries: the builds $col_builds${col_cmake_args:+, $col_cmake_args}"
         echo
         echo "Of the system: $ok_libs; Boost $(sed -n 's/^Boost_DIR:PATH=.*Boost-\([0-9.]*\).*/\1/p' "$mb/CMakeCache.txt") (static, in the build);"
         echo "loaded when used: $(sed -n 's/^CURL_LIB:FILEPATH=//p' "$mb/CMakeCache.txt") (Buddy), $(sed -n 's/^MYSQL_LIB:FILEPATH=//p' "$mb/CMakeCache.txt") (the MySQL sources of indexer)"
+        echo
+        echo "The dictionaries of the lemmatizers (azsupport-manticore-lemmatizer): textproc/manticore-lemmatizer $lem_ver,"
+        echo "$lem_files of $lem_site (the SHA-256 of its distinfo): AOT de, en, ru LGPL-2.1, uk LGPL-2.1-or-later"
         echo
         echo "Licences: Manticore Search GPL-3.0-or-later (share/licenses/manticore$line), Manticore Columnar"
         echo "Apache-2.0 (share/licenses/manticore$line-columnar), galera GPL-2.0 and the other libraries in"
@@ -769,7 +842,7 @@ manifest() {
 rm -rf "$stage" "$P"
 mkdir -p "$stage" "$P" || exit 1
 rc=0
-for p in rust zstd expat icu xxhash oniguruma manticore_src manticore columnar_src columnar stage; do
+for p in rust zstd expat icu xxhash oniguruma manticore_src manticore columnar_src columnar stage lemmatizer; do
     if ! part "$p" "b_$p"; then rc=1; break; fi
 done
 [ ! -s "$res/manticore-cmake.txt" ] || sed 's/^/cmake:    /' "$res/manticore-cmake.txt" >> "$res/summary.txt"
@@ -779,7 +852,7 @@ if [ "$rc" = 0 ]; then
     manifest
     if [ -s "$res/bins-bad.txt" ]; then
         rc=1
-    elif AZSUPPORT_COLUMNAR_CMAKE_ARGS="$col_cmake_args" sh "$here/manticore-deb.sh" "$stage" "$cputype" "$out" "$res" \
+    elif AZSUPPORT_COLUMNAR_CMAKE_ARGS="$col_cmake_args" AZSUPPORT_LEMMATIZER_VERSION="$lem_ver" sh "$here/manticore-deb.sh" "$stage" "$cputype" "$out" "$res" \
             "$sys" "$line" "$mc_ver" "$col_ver" "$mb/CMakeCache.txt" > "$res/deb.log" 2>&1; then
         sed -n -e 's/^== /deb: /p' -e 's/^ Depends: /     Depends: /p' -e 's/^ Recommends: /     Recommends: /p' "$res/debs.txt" >> "$res/summary.txt"
     else

@@ -1,0 +1,18 @@
+[
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+{ type: install
+  message: <<EOM
+The dictionaries of the lemmatizers of Manticore Search: de.pak, en.pak, ru.pak
+and uk.pak in /usr/local/share/manticore (morphology lemmatize_de, lemmatize_en,
+lemmatize_ru and their _all; lemmatize_de_v2 and lemmatize_uk of manticore32).
+
+/usr/local/etc/manticore.d/lemmatizer.conf names them (common: lemmatizer_base =
+/usr/local/share/manticore), made at install when Manticore is installed and no
+section common is in manticore.conf or manticore.d (the install says so): a
+section twice stops searchd and indexer. A config of Manticore installed
+elsewhere names its own directory in lemmatizer_base: make it
+/usr/local/share/manticore (or remove it: that is the default), then
+service manticore restart.
+EOM
+}
+]

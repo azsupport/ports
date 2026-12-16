@@ -1,0 +1,36 @@
+#!/bin/sh
+# The post-install of manticore-lemmatizer: etc/manticore.d/lemmatizer.conf, the section common with
+# lemmatizer_base, made from share/manticore/lemmatizer.conf.sample (root, the group of manticore.d, 640) when
+# Manticore is installed (etc/manticore.d is there: this package does not make it, its owner and mode are of
+# manticore14 and manticore32), it is not there and no section common is in etc/manticore.conf or
+# etc/manticore.d/*.conf: searchd and indexer refuse a section twice ("section 'common' (type='common') already
+# exists"). What it did, or why not, on the screen.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+_ml_p="${PKG_PREFIX:-/usr/local}"
+_ml_etc="${PKG_ROOTDIR}${_ml_p}/etc"
+_ml_f="${_ml_etc}/manticore.d/lemmatizer.conf"
+_ml_s="${PKG_ROOTDIR}${_ml_p}/share/manticore/lemmatizer.conf.sample"
+_ml_in=""
+for _ml_c in "${_ml_etc}/manticore.conf" "${_ml_etc}"/manticore.d/*.conf; do
+	[ -f "${_ml_c}" ] || continue
+	if /usr/bin/grep -q -E '^[[:space:]]*common[[:space:]]*(\{|$)' "${_ml_c}"; then
+		_ml_in="${_ml_c#"${PKG_ROOTDIR}"}"
+		break
+	fi
+done
+if [ ! -d "${_ml_etc}/manticore.d" ]; then
+	echo "===> manticore-lemmatizer: no etc/manticore.d (Manticore is not installed): lemmatizer.conf not made;"
+	echo "     searchd looks in ${_ml_p}/share/manticore by default. After manticore14 or manticore32:"
+	echo "     pkg install -f manticore-lemmatizer"
+elif [ -e "${_ml_f}" ]; then
+	echo "===> manticore-lemmatizer: etc/manticore.d/lemmatizer.conf is there: kept"
+elif [ -n "${_ml_in}" ]; then
+	echo "===> manticore-lemmatizer: ${_ml_in} has a section common: etc/manticore.d/lemmatizer.conf not made"
+	echo "     (a section twice stops searchd and indexer). Its lemmatizer_base, if any, must be"
+	echo "     ${_ml_p}/share/manticore (or none: the default)."
+elif /bin/cp "${_ml_s}" "${_ml_f}" &&
+    /usr/sbin/chown 0:"$(/usr/bin/stat -f %g "${_ml_etc}/manticore.d")" "${_ml_f}" && /bin/chmod 640 "${_ml_f}"; then
+	echo "===> manticore-lemmatizer: etc/manticore.d/lemmatizer.conf made (common: lemmatizer_base = ${_ml_p}/share/manticore)"
+else
+	echo "===> manticore-lemmatizer: etc/manticore.d/lemmatizer.conf not made: cp, chown or chmod failed"
+fi

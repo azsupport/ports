@@ -86,13 +86,13 @@ pkg() {
     # the files, with their links, as in the stage
     (cd "$stage" && tar -cf - "$@") | (cd "$r" && tar -xpf -) || { echo "== $n: the files of the stage"; return 1; }
     # the line of aZsupport.com in its configuration files (etc/ of the prefix: the XML of
-    # ImageMagick), as Mk/azsupport-copyright.sh puts it into the packages of FreeBSD; with a file
+    # ImageMagick), as Mk/azbsd-copyright.sh puts it into the packages of FreeBSD; with a file
     # of no known syntax the package is not built
     case "$n" in azsupport-imagemagick7) from=ImageMagick ;; azsupport-ffmpeg) from=FFmpeg ;; *) from="$n" ;; esac
     (cd "$r$F" 2> /dev/null && find etc -type f 2> /dev/null) > "$work/$n.configs"
     if [ -s "$work/$n.configs" ]; then
-        sh "$here/../../Mk/azsupport-copyright.sh" stage "$r" "$F" "$work/$n.configs" "$from" > "$res/$n-copyright.txt" ||
-            { echo "== $n: Mk/azsupport-copyright.sh failed"; return 1; }
+        sh "$here/../../Mk/azbsd-copyright.sh" stage "$r" "$F" "$work/$n.configs" "$from" > "$res/$n-copyright.txt" ||
+            { echo "== $n: Mk/azbsd-copyright.sh failed"; return 1; }
         if grep -E '^(unknown|failed) ' "$res/$n-copyright.txt"; then
             echo "== $n: a configuration file without the line of aZsupport.com ($res/$n-copyright.txt)"; return 1
         fi

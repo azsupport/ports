@@ -4,7 +4,7 @@
 
 **Пакеты FreeBSD 15 для боевых серверов: свежие, защищённые, проверенные и собранные под процессор.**
 PHP с 5.6 по 8.5 со всеми расширениями, nginx с Lua и модулями, FFmpeg, ImageMagick, OpenSearch, Elasticsearch,
-Rocket.Chat, Node.js, Python, Ruby, curl и остальное: <!--n:packages-->833 пакета<!--/n--> в подписанном репозитории pkg **azbsd**,
+Rocket.Chat, Node.js, Python, Ruby, curl и остальное: <!--n:packages-->834 пакета<!--/n--> в подписанном репозитории pkg **azbsd**,
 собранные из этого дерева, — на сервере ничего собирать не нужно.
 
 Не связано с проектом FreeBSD. Предоставляется как есть, без гарантий, — [aZBSD.com](https://azbsd.com) и [aZsupport.com](https://azsupport.com).
@@ -42,18 +42,18 @@ Rocket.Chat, Node.js, Python, Ruby, curl и остальное: <!--n:packages--
 
 | Что | Подробно |
 |---|---|
-| **<!--n:packages-->833 пакета<!--/n-->, два уровня процессора** | каждый пакет — для x86-64-v3 (AVX2, BMI2, FMA) и для x86-64-v2; у <!--n:ours_only-->403<!--/n--> нет аналога в официальных портах, <!--n:newer-->48<!--/n--> новее официального порта |
+| **<!--n:packages-->834 пакета<!--/n-->, два уровня процессора** | каждый пакет — для x86-64-v3 (AVX2, BMI2, FMA) и для x86-64-v2; у <!--n:ours_only-->405<!--/n--> нет аналога в официальных портах, <!--n:newer-->50<!--/n--> новее официального порта |
 | **PHP 5.6, 7.4, 8.1, 8.2, 8.3, 8.4 и 8.5 рядом** | пакет на каждое расширение, у каждой версии свои каталоги и свой php-fpm, все на одном сервере ([раскладка](#раскладка-php-на-сервере)); исходники [azsupport/php-src](https://github.com/azsupport/php-src) с исправлениями безопасности каждой версии, для версий после конца поддержки — бэкпорты Remi Collet |
 | **Быстрее PHP** | сборка GCC 16: `Zend/bench.php` и `micro_bench.php` на 33–44% быстрее, чем с clang базовой системы, у PHP 7.4 и на 36–38% у 8.3 без OPcache ([как](#библиотеки-и-программы-с-gcc)) |
-| **Исправления сверх версии** | <!--n:cves_patched-->185 CVE закрыто<!--/n--> патчами поверх выпусков, из которых собраны пакеты; <!--n:foreign_seen-->51 424 патча<!--/n--> <!--n:foreign_systems-->30 других систем<!--/n--> к <!--n:foreign_ports-->299 нашим портам<!--/n--> (Debian, Ubuntu, Fedora и пересборки RHEL, SUSE, Gentoo, Alpine, Arch, Void, OpenBSD, pkgsrc и другие) сверены с нашими |
-| **Защищены** | каждый порт — с PIE, RELRO, BIND_NOW, `_FORTIFY_SOURCE=2`, `-fstack-protector-strong` и `-fstack-clash-protection`: из <!--n:elf_files-->2618 ELF-файлов<!--/n--> репозитория у <!--n:relro_pct-->98%<!--/n--> есть RELRO и у <!--n:bind_now_pct-->96%<!--/n--> BIND_NOW, <!--n:pie_pct-->94%<!--/n--> программ — PIE |
-| **Проверено до публикации** | публикация ставит свои пакеты так, как их поставит сервер, и прогоняет <!--n:test_suites-->37 наборов тестов<!--/n-->; один набор серверов — <!--n:servers_checks-->495 проверок<!--/n--> (nginx с модулями и Lua, PHP, базы данных, почта, поиск, Rocket.Chat); один провал — и ничего не публикуется |
+| **Исправления сверх версии** | <!--n:cves_patched-->184 CVE закрыто<!--/n--> патчами поверх выпусков, из которых собраны пакеты; <!--n:foreign_seen-->51 108 патчей<!--/n--> <!--n:foreign_systems-->30 других систем<!--/n--> к <!--n:foreign_ports-->298 нашим портам<!--/n--> (Debian, Ubuntu, Fedora и пересборки RHEL, SUSE, Gentoo, Alpine, Arch, Void, OpenBSD, pkgsrc и другие) сверены с нашими |
+| **Защищены** | каждый порт — с PIE, RELRO, BIND_NOW, `_FORTIFY_SOURCE=2`, `-fstack-protector-strong` и `-fstack-clash-protection`: из <!--n:elf_files-->2590 ELF-файлов<!--/n--> репозитория у <!--n:relro_pct-->98%<!--/n--> есть RELRO и у <!--n:bind_now_pct-->96%<!--/n--> BIND_NOW, <!--n:pie_pct-->94%<!--/n--> программ — PIE |
+| **Проверено до публикации** | публикация ставит свои пакеты так, как их поставит сервер, и прогоняет <!--n:test_suites-->38 наборов тестов<!--/n-->; один набор серверов — <!--n:servers_checks-->557 проверок<!--/n--> (nginx с модулями и Lua, PHP, базы данных, почта, поиск, Rocket.Chat); один провал — и ничего не публикуется |
 | **Под присмотром каждый день** | выпуски апстримов, трекеры уязвимостей и патчи дистрибутивов — по каждому порту |
 | **Свои библиотеки** | разделяемые библиотеки сборок — порты этого дерева в origin официальных портов, под именами их пакетов, в `/usr/local` (aZ, 14.12.2026): одна копия каждой библиотеки, собранная так, как собираем мы |
 | **Путь назад** | каждая публикация сохраняет снимок всего репозитория (<!--n:snapshots-->31 последний<!--/n-->), и сервер возвращается на него одной строкой своего `azbsd.conf` ([как](#сервер-и-репозиторий-azbsd)) |
 | **Легче картинки, верные цвета** | FFmpeg 9.1 и ImageMagick 7.1.2 на mozjpeg: при том же качестве JPEG на 6,5% меньше, чем с libjpeg-turbo (медиана по 24 фото); точный DCT; превью прямо из кадра видео и в его цветах; строгая политика ImageMagick и только нужные форматы |
 
-Цифры — из <!--n:asof-->нашей базы портов на 15.12.2026, тестов публикации 15.12.2026 и проверки ELF-файлов пакетов на 15.12.2026<!--/n-->; они считаются заново с каждой публикацией и каждым разбором портов.
+Цифры — из <!--n:asof-->нашей базы портов на 16.12.2026, тестов публикации 16.12.2026 и проверки ELF-файлов пакетов на 16.12.2026<!--/n-->; они считаются заново с каждой публикацией и каждым разбором портов.
 
 ## Быстрый старт
 
@@ -154,7 +154,7 @@ pkg install -r azbsd php84 php84-fpm nginx
 | `apache24-suexec`<br>`www/apache24-suexec` | suexec нашего Apache 2.4 отдельным пакетом, для одного сервера, где CGI и FastCGI сайтов работают от их пользователей (aZ, 19.11.2026): `libexec/apache24/mod_suexec.so` и `sbin/suexec` (setuid root, запускать может только `www`) того же Apache, собранного с SUEXEC, к httpd пакета `apache24`; каталог `/var/www`, остальное — умолчания портов |
 | `memcached`, `memcached-openssl`<br>`databases/memcached`, `databases/memcached-openssl` | memcached без TLS, SASL и DTrace, libevent из azbsd; вариант с TLS; ставится один из двух |
 | `gearmand`, `gearmand-openssl`, `libgearman`<br>`devel/gearmand`, `devel/gearmand-openssl`, `devel/libgearman` | Gearman 2.2.0 с исправлениями master после него: сервер очереди задач gearmand (постоянная очередь — в SQLite из azbsd; libevent из azbsd), его вариант с TLS, ставится один из двух; libgearman (клиентская библиотека, с TLS) и утилиты gearman и gearadmin — их берут оба сервера и модули `phpXY-gearman` |
-| `manticore14`, `manticore14-columnar`, `manticore32`, `manticore32-columnar`<br>`textproc/manticore14`, `textproc/manticore14-columnar`, `textproc/manticore32`, `textproc/manticore32-columnar` | Manticore Search 14.7.6 (последний выпуск линии 14) и 32.2.4 (текущая линия), ставится один из двух: searchd с Galera (репликация), indexer и утилиты, скрипт rc.d с профилями; ICU из azbsd; их библиотеки columnar, secondary и векторного поиска (KNN, embeddings) |
+| `manticore14`, `manticore14-columnar`, `manticore32`, `manticore32-columnar`, `manticore-lemmatizer`<br>`textproc/manticore14`, `textproc/manticore14-columnar`, `textproc/manticore32`, `textproc/manticore32-columnar`, `textproc/manticore-lemmatizer` | Manticore Search 14.7.6 (последний выпуск линии 14) и 32.2.19 (текущая линия), ставится один из двух: searchd с Galera (репликация), indexer и утилиты, скрипт rc.d с профилями; ICU из azbsd; их библиотеки columnar, secondary и векторного поиска (KNN, embeddings); словари лемматизаторов обеих линий (de, en, ru, uk) — отдельным пакетом |
 | `mariadb1011-server`, `mariadb1011-client`<br>`databases/mariadb1011-server`, `databases/mariadb1011-client` | MariaDB 10.11.20 (новее официальной 10.11.19): из движков опций только InnoDB, без GSSAPI; сокет `/tmp/mysql.sock` вкомпилирован и прописан в `my.cnf` |
 | `postgresql18-server`, `postgresql18-client`, `postgresql18-contrib` и их `-openssl`<br>`databases/postgresql18-server`, `-server-openssl`, `-client`, `-client-openssl`, `-contrib`, `-contrib-openssl` | PostgreSQL 18.7 двумя цепочками, ставится одна каждого компонента: без OpenSSL и `-openssl` с OpenSSL базовой системы (pgcrypto и sslinfo — только в `contrib-openssl`); JIT на LLVM (`devel/llvm19`), ICU, LZ4, ZSTD, XML, `-O3 -funroll-loops`; без PAM, LDAP, GSSAPI, pl*, NLS, DTrace; часовые пояса базовой системы; ICU, libxml2 и libxslt из azbsd, lz4 из `liblz4`, zstd из `zstd`, readline из azbsd для psql (`readline`, не libedit базовой системы) |
 | `llvm23`<br>`devel/llvm23` | LLVM 23.1.6 — компилятор портов, которые не собирает GCC (clang и lld вместо clang 19 базовой системы), и LLVM для JIT PostgreSQL: только бэкенд X86, clang и lld (без lldb, MLIR, OpenMP, Polly, Flang, compiler-rt, доп. утилит), libLLVM целиком со всей оптимизацией, Release; без zstd |
@@ -188,6 +188,7 @@ pkg install -r azbsd php84 php84-fpm nginx
 | `python312`, `py312-sqlite3`, `mpdecimal`, `python3`<br>`lang/python312`, `databases/py-sqlite3`, `math/mpdecimal`, `lang/python3` | Python 3.12 — версия Python по умолчанию дерева портов — под именами официальных пакетов (aZ, 11.11.2026), чтобы пакеты `py312-*` репозитория FreeBSD ставились поверх него и работали с ним: опции официального пакета (LTO, PYMALLOC, IPV6), кроме NLS (выключен, как везде: 16.11.2026), libffi, expat и readline из azbsd, OpenSSL из `openssl`, ncurses, zlib, bzip2 и liblzma базы, libmpdec из `mpdecimal` (официальный порт как есть); его модуль sqlite3 — `py312-sqlite3` — на SQLite из azbsd; без gdbm и tkinter; `python3` — официальный метапорт как есть (`bin/python3` и другие ссылки на Python 3.12) |
 | `ruby34`, `ruby34-gems`, `ruby34-bundler`, `ruby34-rake`, `ruby34-etc`, `ruby34-logger`, `ruby34-rack`, `ruby34-rackup`, `ruby34-passenger-nginx`<br>`lang/ruby34`, `devel/ruby-gems`, `sysutils/rubygem-bundler`, `devel/rubygem-rake`, `devel/rubygem-etc`, `devel/rubygem-logger`, `www/rubygem-rack`, `www/rubygem-rackup`, `www/rubygem-passenger` | Ruby 3.4.13 (исправления Regexp и String от 18.11.2026, раньше дерева портов) — версия Ruby по умолчанию дерева портов, под именами официальных пакетов (aZ, 20.11.2026), наш: GMP и YJIT вкл., RDOC выкл., libffi, GMP и libyaml из azbsd, без libunwind; RubyGems 4.0.24, Bundler 4.0.24 (`bundle`; порт Ruby его не ставит) и гемы, нужные Passenger, — официальные порты как есть; Phusion Passenger 6.3.0 для nginx (агент `nginx-passenger`), наш: только вкус nginx, без APR, на libcurl нашего `curl`, анонимная телеметрия его агента выключена, пока её не включит конфигурация (`passenger_disable_anonymous_telemetry off;` в nginx.conf; патч официального порта меняет лишь значение по умолчанию, которое показывает конфигурация), так же — его ежедневная проверка обновлений безопасности, которая шлёт Phusion версии Passenger и nginx (`passenger_disable_security_update_check off;`; официальный порт её не выключает) |
 | `gmake`, `pkgconf`, `rust`<br>`devel/gmake`, `devel/pkgconf`, `lang/rust` | GNU make 4.4.1, pkgconf 3.0.9 и Rust 1.99.1 для серверов — ими там собираются расширения гемов (aZ, 20.11.2026): официальные порты как есть ([`Mk/azbsd-official.mk`](Mk/azbsd-official.mk)), gmake без NLS, pkgconf без документации, Rust с LTO (ThinLTO rustc и его LLVM), без SOURCES, WASM, документации, GDB и PORT_LLVM; сборки дерева берут официальные пакеты этих трёх как инструменты сборки (`AZBSD_TOOLS_OFFICIAL` в [`tools/build.sh`](tools/build.sh)) |
+| `meson`, `ninja`<br>`devel/meson`, `devel/ninja` | Meson 1.12.1 и Ninja 1.13.2 для серверов и Python (aZ, 16.12.2026): официальные порты как есть ([`Mk/azbsd-official.mk`](Mk/azbsd-official.mk)), meson на нашем `python312`, ninja — то, что он запускает (с дополнениями bash и zsh, без документации); distfile meson — тот же, что берут сборки [`tools/ubuntu`](tools/ubuntu), с `https://src.azbsd.com`; сборки дерева берут официальные пакеты этих двух как инструменты сборки (`AZBSD_TOOLS_OFFICIAL` в [`tools/build.sh`](tools/build.sh): `USES=meson`, `USES=ninja`) |
 | `automake`, `autoconf`, `autoconf-switch`, `m4`<br>`devel/automake`, `devel/autoconf`, `devel/autoconf-switch`, `devel/m4` | GNU automake 1.20, autoconf 2.73 (со скриптами autoconf-switch) и m4 1.4.21: официальные порты как есть ([`Mk/azbsd-official.mk`](Mk/azbsd-official.mk)), без INFO и NLS; automake наш с тех пор, как `Mk/Uses/autoreconf.mk` пина потребовал automake, которого в официальных пакетах ещё не было (19.11.2026), autoconf, autoconf-switch и m4 — то, с чем он работает (aZ, 26.11.2026: «Делаем его самодостаточным — лишние зависимости убираем, нужные собираем у нас.»); сборки дерева берут официальные пакеты этих трёх как инструменты сборки (`AZBSD_TOOLS_OFFICIAL` в [`tools/build.sh`](tools/build.sh): phpize каждого модуля PHP, `USES=autoreconf`), automake — наш |
 | `binutils`<br>`devel/binutils` | GNU binutils 2.44 (с gold) — `as` и `ld` для `gcc16` (aZ, 26.11.2026): официальный порт ([`Mk/azbsd-official.mk`](Mk/azbsd-official.mk)) во флейворе native, без INFO, ELFU и RELRO, без zstd (сжатие отладочных секций, которых в наших сборках нет), zlib базы; сборки дерева берут официальный пакет как инструмент сборки (`AZBSD_TOOLS_OFFICIAL`: `USE_BINUTILS` из `USES=azgcc`) |
 | `erlang-runtime28`, `rabbitmq`<br>`lang/erlang-runtime28`, `net/rabbitmq` | RabbitMQ 4.4.1 на Erlang/OTP 28.5 (aZ, 20.11.2026): официальные порты как есть ([`Mk/azbsd-official.mk`](Mk/azbsd-official.mk)), Erlang 28.5.0.10 раньше пина (порт этого дерева с официальным Makefile e700b9a6ca, ради его исправлений безопасности) с KQUEUE, OPENSSL (crypto из `openssl`) и SHARING, без CHUNKS, CORBA, SCTP, DTrace, Java, ODBC и WX |
@@ -473,8 +474,8 @@ pkg install -r azbsd php84 php84-fpm nginx
   двух. Скрипт rc.d: на 127.0.0.1:4730, очередь в `/var/db/gearmand/gearmand.sqlite`
   (`gearmand_listen`, `gearmand_port`, `gearmand_queue`; TLS — через `gearmand_flags`).
 - **`textproc/manticore14`** и **`textproc/manticore32`** (aZ, 16.11.2026; линия 32 вместо 31 с
-  20.11.2026): Manticore Search 14.7.6 от 29.11.2025 (последний выпуск линии 14) и 32.2.16 от
-  11.12.2026 (старые линии апстрим не исправляет), ставится один из двух; в дереве FreeBSD порта нет (только `textproc/sphinxsearch`). searchd, indexer,
+  20.11.2026): Manticore Search 14.7.6 от 29.11.2025 (последний выпуск линии 14) и 32.2.19 от
+  14.12.2026 (старые линии апстрим не исправляет), ставится один из двух; в дереве FreeBSD порта нет (только `textproc/sphinxsearch`). searchd, indexer,
   indextool, spelldump, wordbreaker, index_converter; Galera (репликация: `CREATE CLUSTER`),
   её модуль в `share/manticore/modules` (исправлена под Boost 1.89+); ICU из azbsd; OpenSSL из `openssl`
   (разделяемый, а не статический, как у апстрима); Boost.Context и Boost.Filesystem
@@ -492,7 +493,13 @@ pkg install -r azbsd php84 php84-fpm nginx
   searchd загружает из `share/manticore/modules`, — колоночное хранение, вторичные индексы,
   KNN и автоматические embeddings (Rust: модели HuggingFace через candle, OpenAI, Voyage и
   Jina по HTTPS с rustls; Oniguruma из azbsd), — и их сборки `_avx2` (у 32 и `_avx512`), как у
-  апстрима; Manticore Columnar 9.0.0 для 14.7.6, 14.5.10 (`2cb6761d`) для 32.2.16.
+  апстрима; Manticore Columnar 9.0.0 для 14.7.6, 14.5.10 (`2cb6761d`) для 32.2.19.
+- **`textproc/manticore-lemmatizer`**: словари лемматизаторов Manticore Search, одни файлы для обеих
+  линий, все, что даёт Manticore (`de.pak`, `en.pak`, `ru.pak`: AOT, `lemmatize_de`, `lemmatize_en`,
+  `lemmatize_ru` и их `_all`; `uk.pak`: `lemmatize_uk` у 32), в `/usr/local/share/manticore`, где
+  searchd ищет их по умолчанию; отдельный пакет (ни один пакет Manticore его не тянет);
+  `/usr/local/etc/manticore.d/lemmatizer.conf` (раздел `common` с `lemmatizer_base`) создаётся при
+  установке, когда раздела `common` в конфиге нет.
 - **`databases/mariadb1011-server`** и **`databases/mariadb1011-client`**: MariaDB 10.11 с
   опциями aZ (из движков опций только InnoDB; без GSSAPI, wsrep, RocksDB, Spider,
   Mroonga, S3, CONNECT с ODBC и XML, HashiCorp Vault, AWS key management), сокет
@@ -1426,7 +1433,7 @@ env AZBSD_CONFIGURE_CHECK=1 sh tools/build.sh --force
   (строка `chroots:` в сводке). Ни одна сборка не трогает `/usr/local` машины: проверки
   после прогона видят только то, что ставят сами;
 - инструменты сборки из `AZBSD_TOOLS_OFFICIAL` в `tools/build.sh` (`lang/python3`,
-  `lang/python312`, `lang/perl5.42`, `devel/meson`, `devel/gmake`, `devel/pkgconf`,
+  `lang/python312`, `lang/perl5.42`, `devel/meson`, `devel/ninja`, `devel/gmake`, `devel/pkgconf`,
   `lang/rust`, `devel/autoconf`, `devel/autoconf-switch`, `devel/m4`, `devel/binutils`,
   `www/py-requests`) берутся из официальных пакетов
   FreeBSD, даже когда origin есть в этом дереве (aZ, 11.11.2026: наши Python и Perl

@@ -1,0 +1,9 @@
+#!/bin/sh
+# The pre-deinstall of manticore-lemmatizer: etc/manticore.d/lemmatizer.conf goes with the package when it is
+# share/manticore/lemmatizer.conf.sample as it was installed (as @sample does with a config); a changed one stays.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+_ml_f="${PKG_ROOTDIR}${PKG_PREFIX:-/usr/local}/etc/manticore.d/lemmatizer.conf"
+_ml_s="${PKG_ROOTDIR}${PKG_PREFIX:-/usr/local}/share/manticore/lemmatizer.conf.sample"
+if [ -f "${_ml_f}" ] && [ -f "${_ml_s}" ] && /usr/bin/cmp -s "${_ml_f}" "${_ml_s}"; then
+	/bin/rm -f "${_ml_f}"
+fi
