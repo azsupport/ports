@@ -2,7 +2,9 @@
 # MRTG 2.17.10 of Tobias Oetiker, the official port of the pinned tree
 # (its patches, files/mrtg_daemon.in, pkg-install, pkg-deinstall and pkg-message,
 # distinfo, pkg-plist) with its options DOCS and EXAMPLES off (the OPTIONS_UNSET of
-# tools/make.conf.in) and SNMPV3 off, as in the official package, and without its option
+# tools/make.conf.in) and SNMPV3 on (off in the official package; aZ, 16.12.2026 21:55:
+# «включаем»: SNMPv3 to the bsnmpd of the servers, 23:45: «оно должно и v2 и v3 поддерживать, а
+# не только v2»), and without its option
 # IPV6 (on in the official package by the default of the ports framework,
 # Mk/bsd.options.mk: IO::Socket::INET6 and Socket6 for SNMP over IPv6, which MRTG does
 # not do on aZ's servers; aZ, 20.11.2026: «выключай и удаляй зависимости p5 эти»); but
@@ -64,6 +66,12 @@
 # that lost it before it starts one; and files/patch-daemon-pidfile of ours: the children of
 # Forks removed the pid file of the daemon on their exit (oetiker/mrtg issue 113), and the
 # daemon that ran itself again after an error took its own pid for another copy and quit.
+# SNMPV3: EnableSnmpV3 of mrtg.cfg polls by Net::SNMP (lib/mrtg2/Net_SNMP_util.pm), with
+# SnmpOptions[] per target, the SNMPv3 of USM: net-mgmt/p5-Net-SNMP of this tree and
+# security/p5-Crypt-Rijndael, the AES Net::SNMP loads when a target asks for it and its port does
+# not name (AES-128 and HMAC-SHA1 are what bsnmpd of the base system and Net::SNMP share: bsnmpd has
+# no SHA-2 and no AES-192 or 256, and its DES does not work with the OpenSSL 3 of the base system,
+# which keeps DES in its legacy provider; mrtg/research/261216-snmpv3.md of azsupport/azsupport).
 # And bin/mrtg-hostcfg of ours (files/mrtg-hostcfg.in; aZ, 15.12.2026 11:35: «Нужен генератор
 # mrtg шаблонов по примеру как я сейчас делаю», «Все значения берём через словарь букавенных
 # названий. Удаляем рудименты из моего примера»): the file of MRTG of a host, mrtg.<name>.cfg,
@@ -73,8 +81,10 @@
 # the load average, each disk of diskIOTable, each processor, the TCP connections, the
 # processes, the memory and the swap. By default a dry run with the diff against the file there;
 # --write writes it and adds to mrtg.cfg its Include and the one LoadMIBs line of the names
-# (UCD-SNMP-MIB.txt, UCD-DISKIO-MIB.txt and HOST-RESOURCES-MIB.txt of net-mgmt/bsnmp-ucd). Not
-# cfgmaker with templates: why, in its header.
+# (UCD-SNMP-MIB.txt, UCD-DISKIO-MIB.txt and HOST-RESOURCES-MIB.txt of net-mgmt/bsnmp-ucd); a host
+# by SNMPv2c or, with --v3, by SNMPv3 (a user of USM, authPriv, AES-128: the keys of its passwords
+# localized to the engine of the agent in SnmpOptions, EnableSnmpV3 in mrtg.cfg), each host as it is
+# given. Not cfgmaker with templates: why, in its header.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	mrtg
@@ -146,9 +156,11 @@ IMAGES=		favicon.ico mrtg-l.gif mrtg-l.png mrtg-m.gif mrtg-m.png \
 SCRIPTS=	cfgmaker indexmaker mrtg mrtg-traffic-sum
 
 OPTIONS_DEFINE=	DOCS EXAMPLES SNMPV3
+OPTIONS_DEFAULT=	SNMPV3
 SNMPV3_DESC=	Build with support for SNMPv3
 
-SNMPV3_RUN_DEPENDS=	p5-Net-SNMP>=0:net-mgmt/p5-Net-SNMP
+SNMPV3_RUN_DEPENDS=	p5-Net-SNMP>=0:net-mgmt/p5-Net-SNMP \
+			p5-Crypt-Rijndael>=0:security/p5-Crypt-Rijndael
 
 PORTDOCS=	*
 PORTEXAMPLES=	*

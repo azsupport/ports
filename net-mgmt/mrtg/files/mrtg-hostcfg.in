@@ -5,7 +5,8 @@
 # the load average, each disk, each processor, the TCP connections, the processes, the memory
 # and the swap, every value by its name. No net-snmp: the queries are those of bsnmpget(1) and
 # bsnmpwalk(1) of the base system, by name, with the def files of bsnmpd as the dictionary of the
-# names; awk(1) and diff(1) of the base system do the rest.
+# names; awk(1) and diff(1) of the base system do the rest. A host by SNMPv2c (a community) or by
+# SNMPv3 (a user of USM), each host as it is given: the hosts move to SNMPv3 one by one.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 #
 # Not cfgmaker(1) of MRTG with its templates (--ifref=ip, --if-filter, --if-template,
@@ -18,11 +19,18 @@
 # cfgmaker. This script does it all with the tools of the base system.
 #
 # Usage: mrtg-hostcfg [options] <name> <community>@<host>[:<port>]
+#        mrtg-hostcfg [options] --v3 <name> <user>@<host>[:<port>]
 #        mrtg-hostcfg [options] --all
 #   <name>            the host in the names of its targets (traffic.<name>, cpu0.<name>) and of
 #                     its file, <dir>/mrtg.<name>.cfg
+#   --v3              the host by SNMPv3: <user> a user of USM of its bsnmpd, authPriv, AES-128;
+#                     its passwords from the environment, MRTG_HOSTCFG_AUTHPASS and
+#                     MRTG_HOSTCFG_PRIVPASS (the first for both when the second is unset), at least
+#                     8 characters (RFC 3414, 11.2), never written: the targets take its keys
 #   --all             each host of an Include line mrtg.<name>.cfg of <dir>/mrtg.cfg, with the
-#                     community and the host of the first target of its file
+#                     community or the user, the host and the version of the first target of its
+#                     file (a host of SNMPv3: its authentication protocol from its SnmpOptions, the
+#                     passwords from the environment, as for --v3)
 # Options:
 #   --write           write the file and add to mrtg.cfg its Include line and the LoadMIBs line
 #                     of the names when they are missing (nothing else there); a file there that
@@ -35,6 +43,8 @@
 #   --speed <Mbit/s>, --speed <ifName>=<Mbit/s>
 #                     the speed of an interface whose ifHighSpeed is 0 or not answered
 #   --timeout <s>     of a query, 3 by default
+#   --auth sha|md5    the authentication of the user of --v3: HMAC-SHA1 (sha, by default) or
+#                     HMAC-MD5 (md5), what bsnmpd has (no SHA-2, RFC 7860)
 # The targets, as in the files made by hand before (their names, the units of MaxBytes, their
 # titles but for the disks, which go by their devices alone, without a label):
 #   traffic.<name>    the first interface with a public IPv4 address (or the one the
@@ -70,8 +80,27 @@
 # itself. MRTG keeps the last LoadMIBs line it reads, of mrtg.cfg or of a file it includes
 # (readcfg of MRTG_lib.pm), so that line is one, at the end of mrtg.cfg, and none in the files
 # of the hosts.
+# SNMPv3 (--v3): the targets <user>@<host>:<port>::::3 - the user in the place of the community,
+# which SNMPv3 does not send (snmpopen of Net_SNMP_util of MRTG drops it for version 3), so that a
+# target names its user and Net_SNMP_util keeps a session per user (its sessions go by
+# <community>@<host>:<port> and the version) - each with SnmpOptions[<target>]: username,
+# authprotocol, authkey, privprotocol aes and privkey, which MRTG gives Net::SNMP; and
+# EnableSnmpV3: yes in mrtg.cfg (a global key: MRTG then polls every target by Net::SNMP,
+# those of SNMPv2c too). The keys, not the passwords: the keys localized to the engine id of the
+# agent (RFC 3414, 2.6), the same values its snmpd.config holds (bsnmpd takes no password), made
+# here from the passwords by bsnmpget -K; a key opens that agent alone, and it does not give the
+# password (1 MiB of a hash, one way); MRTG does not hash 1 MiB per session for each of them
+# (Net::SNMP, _password_localize). When the engine id of the agent changes (its snmpEngineID,
+# else kern.hostid), the keys change: run this again. Privacy AES-128 alone: privprotocol aes
+# (Net::SNMP 6.0.1 does not know the name aescfb128 of the documents of MRTG), and not DES, which
+# bsnmpd takes from the libcrypto of the base system, where OpenSSL 3 keeps it in its legacy
+# provider, not loaded: bsnmpd cannot decrypt it. The queries here: bsnmpget -D for the engine id,
+# boots and time (authNoPriv, by the authentication password), then each by the keys with
+# -U engine=,engine-boots=,engine-time=,name= -A -P: one SNMPPASSWD of bsnmpget cannot hold two
+# passwords. The output shows the keys by their first 6 hex digits alone.
 # Environment: MRTG_HOSTCFG_DEFS, the def files (the three above by default), and
-# MRTG_HOSTCFG_BIN, the directory of bsnmpget and bsnmpwalk (/usr/bin), for its tests.
+# MRTG_HOSTCFG_BIN, the directory of bsnmpget and bsnmpwalk (/usr/bin), for its tests;
+# MRTG_HOSTCFG_AUTHPASS and MRTG_HOSTCFG_PRIVPASS for --v3.
 # Exit status: 0 done, 1 a host not done (no answer, a speed missing, a MIB file missing), 2 a
 # wrong call.
 
@@ -82,6 +111,8 @@ defs="${MRTG_HOSTCFG_DEFS:-/usr/share/snmp/defs/mibII_tree.def /usr/share/snmp/d
 bin="${MRTG_HOSTCFG_BIN:-/usr/bin}"
 write=0
 all=0
+v3=0
+v3auth=sha
 timeout=3
 ips=""
 speeds=""
@@ -107,6 +138,8 @@ while [ "$#" -gt 0 ]; do
         --ip) need "$#" "$1"; ips="$ips $2"; shift ;;
         --speed) need "$#" "$1"; speeds="$speeds $2"; shift ;;
         --timeout) need "$#" "$1"; timeout="$2"; shift ;;
+        --v3) v3=1 ;;
+        --auth) need "$#" "$1"; v3auth="$2"; shift ;;
         -h|--help) sed -n '2,/^# Exit status/p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         --) shift; break ;;
         -*) echo "mrtg-hostcfg: unknown option $1" >&2; usage >&2; exit 2 ;;
@@ -125,7 +158,16 @@ else
         ?*@?*) ;;
         *) echo "mrtg-hostcfg: $2: not <community>@<host>[:<port>]" >&2; exit 2 ;;
     esac
+    if [ "$v3" = 1 ]; then
+        case "${2%@*}" in
+            *[!A-Za-z0-9._-]*) echo "mrtg-hostcfg: ${2%@*}: a user of letters, digits, dots, - and _" >&2; exit 2 ;;
+        esac
+    fi
 fi
+case "$v3auth" in
+    sha|md5) ;;
+    *) echo "mrtg-hostcfg: --auth $v3auth: sha or md5 (HMAC-SHA1, HMAC-MD5: what bsnmpd has)" >&2; exit 2 ;;
+esac
 for f in $defs; do
     [ -r "$f" ] || { echo "mrtg-hostcfg: no $f: the names of the queries (bsnmpd of the base system, net-mgmt/bsnmp-ucd)" >&2; exit 2; }
 done
@@ -137,15 +179,47 @@ trap 'exit 2' HUP INT TERM
 
 # q get|walk <agent> <name>: the lines "<name>[<index>] = <value>" of the agent, by bsnmpget or
 # bsnmpwalk of the base system with the def files of bsnmpd (a column is walked by its table:
-# bsnmpwalk takes a column for one instance of it)
+# bsnmpwalk takes a column for one instance of it); of a host of SNMPv3 by the keys of its user,
+# with the engine id, boots and time of v3init (the time moved on by the seconds since)
 q() {
     _c="$1"
     _a="$2"
     shift 2
     set -- -s "$_a" -t "$timeout" -r 1 "$@"
+    if [ -n "$v3user" ]; then
+        set -- -v 3 -U "engine=$v3e,engine-boots=$v3b,engine-time=$((v3t + $(date +%s) - v3t0)),name=$v3user" \
+            -A "proto=$v3auth,key=$v3ak" -P "proto=aes,key=$v3pk" "$@"
+    fi
     for _d in $defs; do set -- -i "$_d" "$@"; done
-    "$bin/bsnmp$_c" "$@" 2> "$tmp/err"
+    env -u SNMPUSER -u SNMPPASSWD -u SNMPAUTH -u SNMPPRIV "$bin/bsnmp$_c" "$@" 2> "$tmp/err"
 }
+# v3key <password>: its key (0x, hex) localized to the engine id v3e by bsnmpget -K, nothing sent
+v3key() {
+    env -u SNMPUSER SNMPAUTH="$v3auth" SNMPPRIV=aes SNMPPASSWD="$1" "$bin/bsnmpget" -v 3 -K -o verbose -U "engine=$v3e" \
+        -s "$sa" 2>&1 | sed -n -E 's/^(MD5|SHA) : (0x[0-9a-f]+)$/\2/p' | head -n 1
+}
+# v3init <agent>: the engine id, boots and time of the agent by discovery (bsnmpget -D, authNoPriv by the
+# authentication password: a message authPriv would carry the privacy key of that password), and the keys of
+# the two passwords localized to that engine id, the privacy key the first 16 octets of its own (AES-128)
+v3init() {
+    _o="$(env -u SNMPPRIV SNMPUSER="$v3user" SNMPAUTH="$v3auth" SNMPPASSWD="$v3pa" "$bin/bsnmpget" -v 3 -D -o verbose \
+        -s "$1" -t "$timeout" -r 1 2>&1)"
+    v3t0="$(date +%s)"
+    v3e="$(printf '%s\n' "$_o" | sed -n 's/^Engine ID \(0x[0-9a-f]*\)$/\1/p' | head -n 1)"
+    _b="$(printf '%s\n' "$_o" | sed -n -E 's/^Boots : ([0-9]+)[[:space:]]+Time : ([0-9]+)$/\1 \2/p' | head -n 1)"
+    v3b="${_b% *}"; v3t="${_b#* }"
+    case "$v3e $_b" in
+        0x?*" "[0-9]*" "[0-9]*) ;;
+        *) echo "  not done: no discovery of the engine of $1 as $v3user ($(printf '%s' "$_o" | tr '\n' ' ' | cut -c1-160)): the user, its authentication (--auth $v3auth) or MRTG_HOSTCFG_AUTHPASS"; return 1 ;;
+    esac
+    v3ak="$(v3key "$v3pa")"
+    v3pk="$(v3key "$v3pp")"
+    v3pk="0x$(printf '%s' "${v3pk#0x}" | cut -c1-32)"
+    case "$v3ak" in 0x????????????????????????????????*) ;; *) echo "  not done: no key of $v3user by bsnmpget -K"; return 1 ;; esac
+    return 0
+}
+# hide: the keys of SnmpOptions in what is printed, by their first 6 hex digits
+hide() { sed -E "s/(authkey|privkey)=>'0x([0-9a-f]{6})[0-9a-f]*'/\1=>'0x\2...'/g"; }
 # val <agent> <name>.<index>: its value; empty when the agent has not that instance (bsnmpget then
 # prints the name, " = " and no value, and No Such Instance on the error output) or no answer
 val() { q get "$1" "$2" | sed -n 's/^[^ ]* = //p' | head -n 1; }
@@ -192,7 +266,9 @@ cfgdirs() {
 
 rc=0
 dosed=""
-# gen <name> <community>@<host>[:<port>]
+v3user=""
+# gen <name> <community or user>@<host>[:<port>] [3]: a host by SNMPv2c, or by SNMPv3 with a third
+# argument 3 (its user, --auth in v3auth)
 gen() {
     name="$1"
     agent="$2"
@@ -203,9 +279,27 @@ gen() {
     host="${hp%%:*}"
     port=""
     case "$hp" in *:*) port="${hp#*:}" ;; esac
-    sa="$comm@$host${port:+:$port}"
-    mt="$comm@$host:$port::::2"
-    echo "== $name: the agent $host${port:+, port $port}"
+    v3user=""
+    if [ "${3:-2}" = 3 ]; then
+        v3user="$comm"
+        sa="$host${port:+:$port}"
+        mt="$comm@$host:$port::::3"
+        echo "== $name: the agent $host${port:+, port $port}, SNMPv3: the user $v3user, $v3auth and aes"
+        v3pa="${MRTG_HOSTCFG_AUTHPASS:-}"
+        v3pp="${MRTG_HOSTCFG_PRIVPASS:-$v3pa}"
+        if [ "${#v3pa}" -lt 8 ] || [ "${#v3pp}" -lt 8 ]; then
+            echo "  not done: SNMPv3 needs MRTG_HOSTCFG_AUTHPASS (and MRTG_HOSTCFG_PRIVPASS, else the same) of 8 characters or more in the environment"
+            v3user=""
+            return 1
+        fi
+        v3init "$sa" || { v3user=""; return 1; }
+        v3opts="username=>'$v3user',authprotocol=>'$v3auth',authkey=>'$v3ak',privprotocol=>'aes',privkey=>'$v3pk'"
+        echo "  the engine $v3e (boots $v3b), the keys $(echo "authkey=>'$v3ak',privkey=>'$v3pk'" | hide)"
+    else
+        sa="$comm@$host${port:+:$port}"
+        mt="$comm@$host:$port::::2"
+        echo "== $name: the agent $host${port:+, port $port}"
+    fi
     : > "$tmp/notes"
     : > "$tmp/ifs2"
     : > "$tmp/renamed"
@@ -296,6 +390,7 @@ gen() {
             _o="$5"
             shift 5
             for _l in "$@"; do echo "$_l" | sed "s/^\([A-Za-z0-9]*\):/\1[$_t]:/"; done
+            [ -z "$v3user" ] || echo "SnmpOptions[$_t]: $v3opts"
             echo "Options[$_t]: $_o"
         } >> "$new"
         echo "$_t" >> "$tmp/newt"
@@ -382,10 +477,10 @@ gen() {
     if [ -n "$old" ] && cmp -s "$old" "$new"; then
         echo "  $file: as it is"
     elif [ -n "$old" ]; then
-        diff -u -L "$file" -L "$file (made now)" "$old" "$new"
+        diff -u -L "$file" -L "$file (made now)" "$old" "$new" | hide
     else
         echo "  $file: new"
-        sed 's/^/  + /' "$new"
+        sed 's/^/  + /' "$new" | hide
     fi
 
     # the history of the renamed targets: the commands that move it, not run
@@ -408,7 +503,7 @@ gen() {
     fi
 
     # mrtg.cfg: the Include of the file, the LoadMIBs line of the names
-    awk -v inc="$base" -v mibs="$mibs" -v cfgdir="$dir" '
+    awk -v inc="$base" -v mibs="$mibs" -v cfgdir="$dir" -v v3="${v3user:+1}" '
     function follow(p,   q, line) {
         if (p == inc || p == cfgdir "/" inc) return
         q = p
@@ -421,6 +516,7 @@ gen() {
         t = s; gsub(/\t/, " ", t); sub(/\r$/, "", t)
         if (tolower(t) ~ /^include:/) { v = substr(t, 9); gsub(/^ +| +$/, "", v); if (index(v, "*") == 0) follow(v); return }
         if (tolower(t) ~ /^loadmibs:/) { v = substr(t, 10); gsub(/^ +| +$/, "", v); eff = v; key = 1; return }
+        if (tolower(t) ~ /^enablesnmpv3:/) { v = substr(t, 14); gsub(/^ +| +$/, "", v); ev3 = tolower(v); key = 0; return }
         if (t ~ /^ +[^ ]/ && t !~ /^ *#/) { if (key) { v = t; gsub(/^ +| +$/, "", v); eff = eff " " v }; return }
         if (t ~ /^ *#/ || t ~ /^ *$/) return
         key = 0
@@ -437,13 +533,21 @@ gen() {
         }
         if (lastinc == 0 && have == 0) { print "Include: " inc; added = added " include" }
         if (good == 0) { print "LoadMIBs: " mibs "/UCD-SNMP-MIB.txt," mibs "/UCD-DISKIO-MIB.txt," mibs "/HOST-RESOURCES-MIB.txt"; added = added " loadmibs" }
+        if (v3 == 1 && ev3 == "") print "EnableSnmpV3: yes"
         print (eff == "" ? "none" : eff) > "/dev/stderr"
+        print "ev3 " ev3 > "/dev/stderr"
     }' "$cfg" > "$tmp/cfg.new" 2> "$tmp/eff"
+    effv="$(sed -n 1p "$tmp/eff")"
+    ev3v="$(sed -n 's/^ev3 //p' "$tmp/eff")"
     if cmp -s "$cfg" "$tmp/cfg.new"; then
-        echo "  $cfg: its Include of $base and LoadMIBs as they should be (the last LoadMIBs MRTG reads, $base aside: $(cat "$tmp/eff"))"
+        echo "  $cfg: its Include of $base and LoadMIBs as they should be (the last LoadMIBs MRTG reads, $base aside: $effv)${v3user:+; EnableSnmpV3: $ev3v}"
     else
-        echo "  $cfg: the last LoadMIBs MRTG reads, $base aside: $(cat "$tmp/eff")"
+        echo "  $cfg: the last LoadMIBs MRTG reads, $base aside: $effv${v3user:+; EnableSnmpV3: ${ev3v:-none}}"
         diff -u -L "$cfg" -L "$cfg (with $base)" "$cfg" "$tmp/cfg.new"
+    fi
+    if [ -n "$v3user" ] && [ -n "$ev3v" ] && [ "$ev3v" != yes ]; then
+        echo "  not done: $cfg says EnableSnmpV3: $ev3v (the last such line MRTG reads): a host of SNMPv3 needs yes"
+        ok=0
     fi
     for m in UCD-SNMP-MIB.txt UCD-DISKIO-MIB.txt HOST-RESOURCES-MIB.txt; do
         if [ ! -r "$mibs/$m" ]; then
@@ -479,13 +583,27 @@ if [ "$all" = 1 ]; then
         n="${b#mrtg.}"
         n="${n%.cfg}"
         f="$dir/$b"
-        a="$(awk 'tolower($0) ~ /^target\[/ { v = $0; sub(/^[^:]*:[ \t]*/, "", v)
+        # the agent of the first target, its version (the fifth field after the host) and, of SNMPv3, the
+        # authprotocol of its SnmpOptions
+        a="$(awk 'tolower($0) ~ /^target\[/ && t == "" { v = $0; sub(/^[^:]*:[ \t]*/, "", v)
             if (match(v, /:[^ :@]+@[^ :]+/)) { a = substr(v, RSTART + 1, RLENGTH - 1); r = substr(v, RSTART + RLENGTH)
                 if (match(r, /^:[0-9]+/)) a = a substr(r, 1, RLENGTH)
-                print a; exit } }' "$f" 2>/dev/null)"
+                k = split(r, F, ":"); ver = 2; if (k >= 6 && match(F[6], /^[0-9]+/)) ver = substr(F[6], 1, RLENGTH)
+                t = $0; sub(/^[^[]*\[/, "", t); sub(/\].*$/, "", t); t = tolower(t) } }
+            tolower($0) ~ /^snmpoptions\[/ { o = $0; sub(/^[^[]*\[/, "", o); sub(/\].*$/, "", o)
+                if (tolower(o) == t && match($0, /authprotocol=>.[a-z0-9]+/)) au = substr($0, RSTART + 15, RLENGTH - 15) }
+            END { if (a != "") print a, ver, (au == "" ? "sha" : au) }' "$f" 2>/dev/null)"
         if [ -z "$a" ]; then echo "== $n: skipped: no target with <community>@<host> in $f"; rc=1; continue; fi
-        gen "$n" "$a" || rc=1
+        set -- $a
+        if [ "$2" = 3 ]; then
+            v3auth="$3"
+            gen "$n" "$1" 3 || rc=1
+        else
+            gen "$n" "$1" || rc=1
+        fi
     done
+elif [ "$v3" = 1 ]; then
+    gen "$1" "$2" 3 || rc=1
 else
     gen "$1" "$2" || rc=1
 fi
