@@ -180,11 +180,11 @@ thin-lto = true
 ninja = true
 use-linker = "lld"
 [target.$triple]
-cc = "clang"
-cxx = "clang++"
-ar = "llvm-ar"
-ranlib = "llvm-ranlib"
-linker = "clang"
+cc = "$(command -v clang)"
+cxx = "$(command -v clang++)"
+ar = "$(command -v llvm-ar)"
+ranlib = "$(command -v llvm-ranlib)"
+linker = "$(command -v clang)"
 [dist]
 compression-formats = ["xz"]
 src-tarball = false
@@ -195,7 +195,7 @@ set -- env CFLAGS= CXXFLAGS= "CFLAGS_$tv=$cf" "CXXFLAGS_$tv=$cf" "LDFLAGS=$lf" R
     LIBGIT2_NO_PKG_CONFIG=1 LIBCURL_NO_PKG_CONFIG=1 python3 x.py
 cpu_model="$(sed -n 's/^model name[[:space:]]*: //p' /proc/cpuinfo | head -n 1)"
 {
-    printf 'system   %s, %s; %s (%s cores), %s\n' "$(. /etc/os-release && echo "$PRETTY_NAME")" "$(ldd --version | head -n 1)" \
+    printf 'system   %s, %s; %s (%s cores), %s\n' "$(. /etc/os-release && echo "$PRETTY_NAME")" "$(ldd --version 2>/dev/null | sed -n 1p)" \
         "${cpu_model:-?}" "$ncpu" "$(free -g | awk '/^Mem:/ { print $2 " GB" }')"
     printf 'tools    %s; %s; %s; cmake %s; ninja %s; %s\n' "$(clang --version | head -n 1)" "$(ld.lld --version | head -n 1)" \
         "$(gcc --version | head -n 1)" "$(cmake --version | head -n 1 | awk '{ print $3 }')" "$(ninja --version)" "$(python3 -V)"
@@ -212,13 +212,21 @@ fi
 printf 'dry-run  OK    %5ss\n' "$(( $(date +%s) - t0 ))" >> "$res/summary.txt"
 say "x.py dist rustc rust-std cargo --jobs $ncpu"
 t0=$(date +%s)
+# the log of the job: the steps of x.py, the links of LLVM, an error with the lines after it
 (cd "$S" && "$@" dist rustc rust-std cargo --jobs "$ncpu") 2>&1 | tee "$res/rust.log" |
-    grep --line-buffered -E '^(Building|Assembling|Dist|Copying|Uplifting|Compiling|Build completed|Finished|error|\[[0-9]+/[0-9]+\] Linking)' || :
+    awk '/CMake Error|panicked at|^error/ { n = 25 } n > 0 { print; n--; fflush(); next }
+        /^(Building|Assembling|Dist|Copying|Uplifting|Build completed|Finished)|\[[0-9]+\/[0-9]+\] Linking/ { print; fflush() }' || :
 d="$work/_build/dist"
 for c in rustc rust-std cargo; do
     [ -f "$d/$c-$ver-$triple.tar.xz" ] || {
-        grep -n -E 'error(\[E[0-9]+\])?:|FAILED:|Error [0-9]+|No space|Killed' "$res/rust.log" | tail -n 25 > "$res/rust.tail"
-        tail -n 40 "$res/rust.log" >> "$res/rust.tail"
+        {
+            echo "== the errors of rust.log"
+            grep -n -E "error(\[E[0-9]+\])?:|FAILED:|Error [0-9]+|CMake Error|panicked at|No space|Killed|not found|does not support" "$res/rust.log" | head -n 40
+            echo "== after the first error of CMake or the panic"
+            sed -n "/CMake Error\|panicked at/,+25p" "$res/rust.log" | head -n 60
+            echo "== the end of rust.log"
+            tail -n 30 "$res/rust.log"
+        } > "$res/rust.tail"
         cat "$res/rust.tail"
         fail "build    FAIL  $(( $(date +%s) - t0 ))s: no $c-$ver-$triple.tar.xz (rust.log, rust.tail)"
     }
