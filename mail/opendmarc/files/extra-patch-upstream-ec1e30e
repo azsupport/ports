@@ -1,0 +1,65 @@
+# From upstream OpenDMARC ec1e30e5fe9a (develop, 11.05.2026; not in a release). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+The C part of upstream trusteddomainproject/OpenDMARC ec1e30e5fe9a "Fix four crash and
+memory-safety bugs" (issues #18, #140, #152, #256), which lies on 1.4.2 as it is:
+- CVE-2024-25768 (#256): opendmarc_policy_fetch_ruf() guarded its memset() with || in the
+  place of &&, a NULL buffer with a size was written to;
+- #140: mlfi_envfrom() copied the domain of the envelope with strncpy(), which leaves no
+  NUL when the domain fills the buffer: strlcpy();
+- #18: dmarcf_config_free() asserted a reference count of 0, which a reload (SIGUSR1)
+  and the shutdown do not ensure: the milter aborted;
+- #152: MAXHEADER 1024 -> 4096, the buffers of the Authentication-Results field the
+  milter writes (cut short before) and of the parser of those it reads.
+
+--- libopendmarc/opendmarc_policy.c
++++ libopendmarc/opendmarc_policy.c
+@@ -1475,7 +1475,7 @@ opendmarc_policy_fetch_ruf(DMARC_POLICY_T *pctx, u_char *list_buf, size_t size_o
+ 	{
+ 		return NULL;
+ 	}
+-	if (list_buf != NULL || size_of_buf > 0)
++	if (list_buf != NULL && size_of_buf > 0)
+ 	{
+ 		(void) memset(list_buf, '\0', size_of_buf);
+ 		sp = list_buf;
+--- opendmarc/opendmarc-ar.c
++++ opendmarc/opendmarc-ar.c
+@@ -366,7 +366,7 @@ ares_parse(u_char *hdr, struct authres *ar)
+ 	int r = 0;
+ 	int state;
+ 	int prevstate;
+-	u_char tmp[MAXHEADER + 2];
++	u_char tmp[MAXHEADER + 1];
+ 	u_char *tokens[ARES_MAXTOKENS];
+ 
+ 	assert(hdr != NULL);
+--- opendmarc/opendmarc.c
++++ opendmarc/opendmarc.c
+@@ -2213,7 +2213,7 @@ mlfi_envfrom(SMFICTX *ctx, char **envfrom)
+ 
+ 		p = strchr(dfc->mctx_envfrom, '@');
+ 		if (p != NULL)
+-			strncpy(dfc->mctx_envdomain, p + 1, BUFRSZ);
++			strlcpy(dfc->mctx_envdomain, p + 1, sizeof dfc->mctx_envdomain);
+ 	}
+ 
+ 	return SMFIS_CONTINUE;
+@@ -4159,8 +4159,6 @@ static void
+ dmarcf_config_free(struct dmarcf_config *conf)
+ {
+ 	assert(conf != NULL);
+-	assert(conf->conf_refcnt == 0);
+-
+ 	if (conf->conf_data != NULL)
+ 		config_free(conf->conf_data);
+ 
+--- opendmarc/opendmarc.h
++++ opendmarc/opendmarc.h
+@@ -36,7 +36,7 @@
+ #define	DEFREPORTCMD	"/usr/sbin/sendmail -t -odq"
+ #define	JOBIDUNKNOWN	"(unknown-jobid)"
+ #define	MAXARGV		65536
+-#define	MAXHEADER	1024
++#define	MAXHEADER	4096
+ #define	TEMPFILE	"/var/tmp/dmarcXXXXXX"
+ 
+ #define AUTHRESULTSHDR	"Authentication-Results"
