@@ -26,7 +26,8 @@
 #                                       the same for both lines: Architecture all, no Depends);
 #                                       its postinst makes /usr/local/etc/manticore.d/lemmatizer.conf
 #                                       (the section common, lemmatizer_base) as pkg-post-install
-#                                       of the port, its prerm removes it unchanged
+#                                       of the port, its prerm removes it unchanged;
+#                                       /usr/local/share/licenses/manticore-lemmatizer/
 #
 # each with /usr/local/share/doc/<package>/ (VERSIONS of the build, copyright, and the
 # licences of the libraries inside its files). Every file of the stage goes into one of them
@@ -293,7 +294,7 @@ default; $F/etc/manticore.d/lemmatizer.conf (the section common with
 lemmatizer_base) made on install when Manticore is installed and no section
 common is in its config: textproc/manticore-lemmatizer of azsupport/ports.
 EOF
-lfiles="$(cd "$stage" && ls usr/local/share/manticore/*.pak usr/local/share/manticore/lemmatizer.conf.sample 2> /dev/null | tr '\n' ' ')"
+lfiles="$(cd "$stage" && ls -d usr/local/share/manticore/*.pak usr/local/share/manticore/lemmatizer.conf.sample usr/local/share/licenses/manticore-lemmatizer 2> /dev/null | tr '\n' ' ')"
 if [ "$rc" = 0 ]; then
     if [ -n "$lfiles" ] && [ -n "${AZSUPPORT_LEMMATIZER_VERSION:-}" ]; then
         # shellcheck disable=SC2086

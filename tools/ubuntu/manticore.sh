@@ -678,7 +678,9 @@ b_stage() {
 }
 # the dictionaries of the lemmatizers (textproc/manticore-lemmatizer): its archives by the distinfo of the
 # port, their .pak into share/manticore, the sample of the section common beside them (postinst of the
-# package makes etc/manticore.d/lemmatizer.conf of it, as pkg-post-install of the port)
+# package makes etc/manticore.d/lemmatizer.conf of it, as pkg-post-install of the port); their licences
+# (LICENSE of the port) into share/licenses/manticore-lemmatizer, with the text of LGPL-2.1 of the system
+# (/usr/share/common-licenses of base-files), as the package of the port has them in share/licenses
 b_lemmatizer() {
     d_="$stage$F/share/manticore"
     rm -rf "$work/lemmatizer" && mkdir -p "$work/lemmatizer" "$d_" || return 1
@@ -691,7 +693,16 @@ b_lemmatizer() {
         [ -f "$work/lemmatizer/$l_.pak" ] || { echo "== no $l_.pak in $l_ of $lem_files"; return 1; }
         install -m 644 "$work/lemmatizer/$l_.pak" "$d_/$l_.pak" && echo "== $l_.pak: $(sha256sum "$d_/$l_.pak" | cut -d ' ' -f 1)" || return 1
     done
-    install -m 644 "$lport/files/lemmatizer.conf.sample" "$d_/lemmatizer.conf.sample"
+    install -m 644 "$lport/files/lemmatizer.conf.sample" "$d_/lemmatizer.conf.sample" || return 1
+    ld_="$stage$F/share/licenses/manticore-lemmatizer"
+    [ -f /usr/share/common-licenses/LGPL-2.1 ] || { echo "== no /usr/share/common-licenses/LGPL-2.1"; return 1; }
+    mkdir -p "$ld_" && install -m 644 /usr/share/common-licenses/LGPL-2.1 "$ld_/LGPL-2.1" || return 1
+    {
+        echo "The dictionaries of the lemmatizers of Manticore Search ($lem_site):"
+        echo "de.pak, en.pak, ru.pak - the AOT dictionaries of Alexey Sokirko and others"
+        echo "(https://github.com/sokirko74/aot): LGPL-2.1; uk.pak: LGPL-2.1-or-later."
+        echo "The text of the licence: LGPL-2.1 beside this file."
+    } > "$ld_/LICENSE" && chmod 644 "$ld_/LICENSE"
 }
 # lic <library> <source tree>: its licence files into share/licenses/azsupport-<rel>/<library>
 # (tools/ubuntu/manticore-deb.sh puts them into the doc of the package that has it)
