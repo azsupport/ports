@@ -294,6 +294,10 @@ jobs:
             echo
             echo '```'
             cat ubuntu-results/summary.txt ubuntu-results/bins.txt 2> /dev/null || :
+            # where each release file came from: the first of its addresses in sources.conf that
+            # gave it (fetch_file of tools/ubuntu/build.sh; https://src.azbsd.com first for meson)
+            grep -h -E '^== [^ ]+: [0-9a-f]{64}, from ' ubuntu-results/*.log 2> /dev/null |
+              sed -E 's/^== ([^ ]+): [0-9a-f]{64}, from (.*)$/source: \1 from \2/' || :
             cat results/checks.txt 2> /dev/null || :
             for f in ubuntu-results/*.tail ubuntu-results/bins-bad.txt; do
               [ -s "$f" ] || continue
