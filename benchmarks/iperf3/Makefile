@@ -2,8 +2,9 @@
 # 3.22.1 (aZ, 08.12.2026 18:14: «добавь ещё нам порты acme.sh и iperf3»), the tool that
 # measures the throughput of TCP, UDP and SCTP between two hosts, with the options of the
 # official default (no STATIC: libiperf.so alone; DOCS off in the make.conf of the builds) and
-# the OpenSSL of the base system (USES=ssl: the authentication of the users of a server,
-# --rsa-private-key-path and --authorized-users-path); built by clang23, the default
+# the OpenSSL of security/openssl of this tree (USES=ssl, ssl=openssl of the make.conf of the
+# builds: the authentication of the users of a server, --rsa-private-key-path and
+# --authorized-users-path); built by clang23, the default
 # (tests/ports/compiler/ports.tsv of azsupport/azsupport: not measured, its time is that of
 # the network stack of the kernel). files/patch-cjson-1.7.19: the cJSON iperf3 bundles (1.7.15
 # with its 64-bit valueint, which a libcjson of a system has not, and no option of configure
@@ -35,5 +36,12 @@ UID_FILES=	${PORTSDIR}/UIDs ${FILESDIR}/UIDs
 GID_FILES=	${PORTSDIR}/GIDs ${FILESDIR}/GIDs
 SUB_FILES=	pkg-message
 PKGPREINSTALL=	${.CURDIR}/pkg-pre-install
+
+# its libiperf.so stripped: libtool installs it as it was linked, INSTALL_PROGRAM strips
+# bin/iperf3 alone (no debug in our packages, aZ 17.11.2026: the debug check of build-jail.yml
+# 49011424802 failed the package, lib/libiperf.so.0.0.0 not stripped); defined before the
+# official Makefile, which has no post-stage
+post-stage:
+	@${SETENV} STRIP_CMD="${STRIP_CMD}" ${SH} ${.CURDIR:H:H}/tools/strip-elf.sh ${STAGEDIR}${PREFIX}/bin ${STAGEDIR}${PREFIX}/lib
 
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

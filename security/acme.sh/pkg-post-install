@@ -7,3 +7,8 @@ then
 	chroot "${PKG_ROOTDIR}" \
 		/usr/bin/install -C -m 640 -o acme -g acme /dev/null /var/log/acme.sh.log
 fi
+
+# the home of acme, /var/db/acme, 0750 as its @dir line in the plist: the pre-install of
+# USERS makes it with install -d (0755) at each installation and upgrade, before pkg
+# extracts the package, and pkg keeps the mode of a directory that is there already
+chmod 0750 "${PKG_ROOTDIR}/var/db/acme"

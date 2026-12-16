@@ -36,9 +36,13 @@
 # SAVED_..., at each issue and renewal of dnsapi/; the e-mail of the account, NOTIFY_...), and
 # so are the files of each domain and ca/; it runs as acme, never as root, which would run the
 # shell code of account.conf (acme.sh sources it). The samples of newsyslog and cron: root's.
-# files/ here: those of the official port with the line of aZsupport.com (the message: with
-# the notes of this package, the line ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1 for
-# nginx, aZ 12.12.2026 13:27), and the patches; pkg-post-install too (the log of acme.sh).
+# files/ here: those of the official port with the line of aZBSD.com and aZsupport.com (the
+# message: with the notes of this package, the line ssl_ecdh_curve
+# X25519MLKEM768:X25519:prime256v1 for nginx, aZ 12.12.2026 13:27), and the patches;
+# pkg-post-install too (the log of acme.sh), which also gives /var/db/acme its 0750 (the
+# @dir of the plist): the pre-install of USERS makes the home with install -d, 0755, before
+# pkg extracts the package, at each installation and upgrade, and pkg keeps the mode of a
+# directory that is there (build-jail.yml 49011424802: 755 after the installation).
 # account.conf.sample (pkg makes account.conf of it): DEFAULT_ACME_SERVER of Let's Encrypt,
 # the CA of new certificates (3.1.8: ZeroSSL), and no DEFAULT_DNS_SLEEP="10", which 3.1.8 did
 # not read and files/patch-acme.sh-dnssleep reads. The example of cron: a PATH with
