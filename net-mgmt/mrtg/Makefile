@@ -67,9 +67,9 @@
 # Forks removed the pid file of the daemon on their exit (oetiker/mrtg issue 113), and the
 # daemon that ran itself again after an error took its own pid for another copy and quit.
 # SNMPV3: EnableSnmpV3 of mrtg.cfg polls by Net::SNMP (lib/mrtg2/Net_SNMP_util.pm), with
-# SnmpOptions[] per target, the SNMPv3 of USM: net-mgmt/p5-Net-SNMP of this tree and
-# security/p5-Crypt-Rijndael, the AES Net::SNMP loads when a target asks for it and its port does
-# not name (AES-128 and HMAC-SHA1 are what bsnmpd of the base system and Net::SNMP share: bsnmpd has
+# SnmpOptions[] per target, the SNMPv3 of USM: net-mgmt/p5-net-snmp of this tree (the official
+# p5-Net-SNMP in lower case) and security/p5-crypt-rijndael, the AES Net::SNMP loads when a target
+# asks for it and the official port does not name (AES-128 and HMAC-SHA1 are what bsnmpd of the base system and Net::SNMP share: bsnmpd has
 # no SHA-2 and no AES-192 or 256, and its DES does not work with the OpenSSL 3 of the base system,
 # which keeps DES in its legacy provider; mrtg/research/261216-snmpv3.md of azsupport/azsupport).
 # And bin/mrtg-hostcfg of ours (files/mrtg-hostcfg.in; aZ, 15.12.2026 11:35: «Нужен генератор
@@ -159,8 +159,8 @@ OPTIONS_DEFINE=	DOCS EXAMPLES SNMPV3
 OPTIONS_DEFAULT=	SNMPV3
 SNMPV3_DESC=	Build with support for SNMPv3
 
-SNMPV3_RUN_DEPENDS=	p5-Net-SNMP>=0:net-mgmt/p5-Net-SNMP \
-			p5-Crypt-Rijndael>=0:security/p5-Crypt-Rijndael
+SNMPV3_RUN_DEPENDS=	p5-net-snmp>=0:net-mgmt/p5-net-snmp \
+			p5-crypt-rijndael>=0:security/p5-crypt-rijndael
 
 PORTDOCS=	*
 PORTEXAMPLES=	*
