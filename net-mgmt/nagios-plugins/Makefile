@@ -26,10 +26,13 @@
 # patch-plugins-root_Makefile.in and patch-plugins-root_check_icmp.c written again at the
 # lines of 2.5 (the same changes, they applied with offsets); the second hunk of
 # patch-plugins-scripts_check__ntp.pl redone (the line before it changed in 2.4.7). Not here:
-# patch-configure (the ps of FreeBSD with jid: the configure of upstream has that block since
-# before 2.4.4, after the two of cgroup, which the ps of FreeBSD does not match; the patch of
-# 2019 added it twice on 2.4.4 and does not apply on 2.5), extra-patch-dig-to-drill.diff of
-# DNS_BASE (off: OPTIONS_EXCLUDE).
+# the patch-configure of the official port (the ps of FreeBSD with jid: the configure of
+# upstream has that block since before 2.4.4, after the two of cgroup, which the ps of FreeBSD
+# does not match, and picks it: "/bin/ps -axwo 'stat uid pid ppid jid ...'"; the patch of 2019
+# added it twice on 2.4.4 and does not apply on 2.5), extra-patch-dig-to-drill.diff of DNS_BASE
+# (off: OPTIONS_EXCLUDE). Ours, files/patch-configure: the release read by cat, not by $(< ) of
+# bash, which /bin/sh of FreeBSD reads as nothing (the version of every plugin was empty:
+# "check_dummy v (nagios-plugins 2.5)").
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	nagios-plugins
