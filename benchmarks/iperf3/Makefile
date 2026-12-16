@@ -1,4 +1,4 @@
-# benchmarks/iperf3 of azsupport/ports: the official port (Mk/azsupport-official.mk), iperf3
+# benchmarks/iperf3 of azsupport/ports: the official port (Mk/azbsd-official.mk), iperf3
 # 3.22.1 (aZ, 08.12.2026 18:14: «добавь ещё нам порты acme.sh и iperf3»), the tool that
 # measures the throughput of TCP, UDP and SCTP between two hosts, with the options of the
 # official default (no STATIC: libiperf.so alone; DOCS off in the make.conf of the builds) and
@@ -21,9 +21,9 @@
 # made, when 847 is another's; a message on removal with the commands that remove them. The
 # key and the users of the server (--rsa-private-key-path, --authorized-users-path), read by
 # it as iperf3: root:iperf3 0640.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	benchmarks/iperf3
+AZBSD_OFFICIAL=	benchmarks/iperf3
 # files/ here: the official port has no files/; ours, the patch of cJSON among them, applied
 # as EXTRA_PATCHES (the PATCHDIR of the port is the files/ of the official one)
 FILESDIR=	${.CURDIR}/files
@@ -36,4 +36,4 @@ GID_FILES=	${PORTSDIR}/GIDs ${FILESDIR}/GIDs
 SUB_FILES=	pkg-message
 PKGPREINSTALL=	${.CURDIR}/pkg-pre-install
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

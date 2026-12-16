@@ -24,7 +24,7 @@
 #                     which daemon(8) writes as root (mode 600): iperf3 writes to its
 #                     pipe. daemon(8) opens it again on SIGHUP (-H), which newsyslog
 #                     sends to /var/run/iperf3.pid.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 . /etc/rc.subr
 

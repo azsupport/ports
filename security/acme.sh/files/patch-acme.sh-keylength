@@ -1,4 +1,4 @@
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 Domain keys of ec-256 (ECDSA P-256) by default, as acme.sh 3.1.7 made them and as Cloudflare
 serves its certificates; ours (azsupport/ports, 12.12.2026). acme.sh 3.1.8 makes new keys
 ec-384 by default, refuses a new key of ec-256 without --force, and renews a certificate of

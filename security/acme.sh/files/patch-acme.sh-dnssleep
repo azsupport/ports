@@ -1,4 +1,4 @@
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 The wait for the TXT records of dns-01 without --dnssleep: DEFAULT_DNS_SLEEP seconds, 0 by
 default, which account.conf may set (DEFAULT_DNS_SLEEP='30'), not saved for the domain;
 ours (azsupport/ports, 12.12.2026). acme.sh 3.1.8 without --dnssleep waits 20 seconds, then

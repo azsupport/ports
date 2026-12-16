@@ -6,7 +6,7 @@
 # another's, the installation stops here, before anything is made, and says what to do: the
 # script of bsd.port.mk would stop at pw groupadd, or, the group made, at pw useradd, and leave
 # the group behind. A user and a group iperf3 that are there are taken as they are.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 if [ -n "${PKG_ROOTDIR}" ] && [ "${PKG_ROOTDIR}" != "/" ]; then
 	_ip_pw="/usr/sbin/pw -R ${PKG_ROOTDIR}"
 else

@@ -1,4 +1,4 @@
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 ACME_PACKAGED on: the script of the package is the one pkg installs and updates. Ours
 (azsupport/ports, 08.12.2026), by the variable upstream made for the packages of the
 distributions (acme.sh 7fa30182 of 17.07.2026, issue 7135): acme.sh --upgrade,

@@ -1,4 +1,4 @@
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 The cJSON that iperf3 bundles (src/cjson.c, src/cjson.h: cJSON 1.7.15 with the changes of
 iperf3) brought to cJSON 1.7.19, its last release (09.09.2025), the changes of iperf3 kept: the
 64-bit valueint (int64_t, saturated at LLONG_MAX and LLONG_MIN) and its printing (PRId64), the

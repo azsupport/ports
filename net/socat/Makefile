@@ -1,4 +1,4 @@
-# net/socat of azsupport/ports: the official port (Mk/azsupport-official.mk), socat 1.8.1.3, the
+# net/socat of azsupport/ports: the official port (Mk/azbsd-official.mk), socat 1.8.1.3, the
 # last release of upstream (its download directory, 08.12.2026: 2.0.0-b9 a beta; the tarball the
 # same as the distinfo of the official port), for the standalone mode of security/acme.sh (aZ,
 # 08.12.2026 20:10: «добавляй в дерево портов socat»), with the options of the official default:
@@ -8,9 +8,9 @@
 # and that of the OpenSSL of the base system). Its rc.d script socat and its
 # socat-instances.conf.sample are those of the official port: the instances under daemon(8) as
 # nobody by default, the configuration read by the rc.d script as root, root:wheel; the line of
-# aZsupport.com goes into both at the stage (Mk/azsupport-copyright.sh).
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# aZsupport.com goes into both at the stage (Mk/azbsd-copyright.sh).
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	net/socat
+AZBSD_OFFICIAL=	net/socat
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

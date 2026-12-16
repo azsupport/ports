@@ -1,4 +1,4 @@
-# security/acme.sh of azsupport/ports: the official port (Mk/azsupport-official.mk), acme.sh
+# security/acme.sh of azsupport/ports: the official port (Mk/azbsd-official.mk), acme.sh
 # 3.1.8 (aZ, 08.12.2026 18:14: «добавь ещё нам порты acme.sh и iperf3»), the ACME client in
 # shell that the servers of aZ run as the user acme, with the options of the official default
 # and EXAMPLES on (an OPTIONS_SLAVE: off in the make.conf of the builds; aZ, 08.12.2026 20:10:
@@ -57,9 +57,9 @@
 # f394df7d), and has NSUPDATE_FOLLOW_CNAME for dns_nsupdate.sh (22d14408); the keys of ec-384
 # are those files/patch-acme.sh-keylength keeps to the account key. Back to the official
 # version once the pin has 3.1.8 or later, the files and patches of this port kept.
-# Copyright (c) aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-AZSUPPORT_OFFICIAL=	security/acme.sh
+AZBSD_OFFICIAL=	security/acme.sh
 OPTIONS_SLAVE=	EXAMPLES
 DISTINFO_FILE=	${.CURDIR}/distinfo
 PLIST=		${.CURDIR}/pkg-plist
@@ -69,7 +69,7 @@ EXTRA_PATCHES=	${.CURDIR}/files/patch-acme.sh \
 		${.CURDIR}/files/patch-acme.sh-keylength \
 		${.CURDIR}/files/patch-acme.sh-dnssleep
 PKGPOSTINSTALL=	${.CURDIR}/pkg-post-install
-# the example of cron (EXAMPLES): a configuration file a server copies (Mk/azsupport-copyright.sh)
-AZSUPPORT_CONFIG_FILES=	share/examples/acme.sh/acme.sh-cron.d
+# the example of cron (EXAMPLES): a configuration file a server copies (Mk/azbsd-copyright.sh)
+AZBSD_CONFIG_FILES=	share/examples/acme.sh/acme.sh-cron.d
 
-.include "${.CURDIR:H:H}/Mk/azsupport-official.mk"
+.include "${.CURDIR:H:H}/Mk/azbsd-official.mk"
