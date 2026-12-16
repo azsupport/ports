@@ -43,7 +43,7 @@ default options. A production server needs more:
 
 | What | In detail |
 |---|---|
-| **<!--n:packages-->834 packages<!--/n-->, two processor levels** | every package for x86-64-v3 (AVX2, BMI2, FMA) and for x86-64-v2; <!--n:ours_only-->404 of them have<!--/n--> no counterpart in the official ports, <!--n:newer-->48 are<!--/n--> newer than the official port |
+| **<!--n:packages-->834 packages<!--/n-->, two processor levels** | every package for x86-64-v3 (AVX2, BMI2, FMA) and for x86-64-v2; <!--n:ours_only-->405 of them have<!--/n--> no counterpart in the official ports, <!--n:newer-->50 are<!--/n--> newer than the official port |
 | **PHP 5.6, 7.4, 8.1, 8.2, 8.3, 8.4 and 8.5 side by side** | one package per extension, each version in its own directories and with its own php-fpm, all on one server ([the layout](#the-layout-of-php-on-a-server)); the sources of [azsupport/php-src](https://github.com/azsupport/php-src) with the security fixes of every version, for the versions past their end of life the backports of Remi Collet |
 | **Faster PHP** | built with GCC 16: `Zend/bench.php` and `micro_bench.php` 33–44% faster than with the clang of the base system for PHP 7.4, 36–38% for 8.3 without OPcache ([how](#the-libraries-and-programs-with-gcc)) |
 | **Fixes beyond the version** | <!--n:cves_patched-->184 CVEs closed<!--/n--> by patches on top of the releases the packages are built from; <!--n:foreign_seen-->51,108 patches<!--/n--> of <!--n:foreign_systems-->30 other systems<!--/n--> for <!--n:foreign_ports-->298 of our ports<!--/n--> (Debian, Ubuntu, Fedora and the RHEL rebuilds, SUSE, Gentoo, Alpine, Arch, Void, OpenBSD, pkgsrc and others) compared with ours |
