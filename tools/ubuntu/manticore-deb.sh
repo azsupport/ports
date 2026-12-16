@@ -9,7 +9,7 @@
 #                                       /usr/local/etc/manticore.conf.sample;
 #                                       /usr/local/include/manticore/sphinxudf.h;
 #                                       /usr/local/share/manticore/ (stopwords, the dictionaries of
-#                                       cppjieba, icu/icudt76l.dat, tzdata, modules/libgalera_manticore.so);
+#                                       cppjieba, icu/icudt79l.dat, tzdata, modules/libgalera_manticore.so);
 #                                       the manual pages of searchd, indexer and indextool;
 #                                       /usr/local/lib/systemd/system/manticore.service and
 #                                       manticore@.service (tools/ubuntu/manticore/);

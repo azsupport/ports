@@ -18,10 +18,11 @@
 #
 # What is not as on FreeBSD, and why:
 #   - the libraries of azsupport (tools/ubuntu/manticore.conf) are static archives of the
-#     work directory, inside the programs: ICU 76.1 (its data a file of its own,
-#     share/manticore/icu/icudt76l.dat), xxHash (its header, as there), zstd and expat
+#     work directory, inside the programs: ICU 79.1 (its data a file of its own,
+#     share/manticore/icu/icudt79l.dat), xxHash (its header, as there), zstd and expat
 #     (loaded with dlopen() there, linked here), Oniguruma (the tokenizers of the
-#     embeddings); of the system the programs take glibc, libstdc++, libgcc_s, zlib and
+#     embeddings), each with files/deps/<name>-<version>.patch of azbsd/azbsd when there is
+#     one (ICU, expat), as the FreeBSD builds and tools/ubuntu/build.sh; of the system the programs take glibc, libstdc++, libgcc_s, zlib and
 #     OpenSSL (libssl3: as the FreeBSD port takes the OpenSSL of the base system, shared,
 #     so that the fixes of the system reach searchd), and /usr/share/zoneinfo (tzdata);
 #   - loaded when used (dlopen, as upstream and the port build it): the libcurl of the
@@ -416,10 +417,18 @@ part() {
 }
 
 # --- the parts ------------------------------------------------------------------------
-# lib_src <name>: its release file of manticore.conf into $src/<name>
+# lib_src <name> [<dir>]: its release file of manticore.conf into $src/<name>, then
+# files/deps/<name>-<version>.patch of azbsd/azbsd when there is one (-p0 in <dir> of the
+# release: the source tree of its take line in deps.conf, source/ of ICU), as the FreeBSD
+# builds and tools/ubuntu/build.sh apply it (ICU: the time zone data of tz 2026f; expat:
+# CVE-2026-137992)
 lib_src() {
     fetch_file "$(src_file "$1")" "$(src_sha "$1")" "$(src_urls "$1")" || return 1
-    rm -rf "${src:?}/$1" && untar "$(src_file "$1")" "$src/$1"
+    rm -rf "${src:?}/$1" && untar "$(src_file "$1")" "$src/$1" || return 1
+    dp_="$tree/azbsd/azbsd/files/deps/$1-$(src_ver "$1").patch"
+    [ -f "$dp_" ] || return 0
+    echo "== ${dp_#"$tree/"}"
+    patch -p0 -N -s -d "$src/$1/${2:-.}" < "$dp_" || { echo "== ${dp_##*/} does not apply"; return 1; }
 }
 # at <source> <configure arguments>: static and position independent, into $P
 at() {
@@ -449,7 +458,7 @@ b_expat() { lib_src expat && at "$src/expat" --without-docbook --without-example
 # ICU: static, its data the file icudt<N>l.dat (--with-data-packaging=archive: libicudata
 # a stub), which searchd finds in share/manticore/icu (u_setDataDirectory of src/icu.cpp)
 b_icu() {
-    lib_src icu || return 1
+    lib_src icu source || return 1
     (cd "$src/icu/source" && CFLAGS="$cflags -fPIC" CXXFLAGS="$cflags -fPIC" ./configure --prefix="$P" \
         --libdir="$P/lib" --includedir="$P/include" --enable-static --disable-shared --with-data-packaging=archive \
         --disable-samples --disable-tests --disable-extras --disable-icuio --disable-layoutex --disable-dyload &&
@@ -760,8 +769,13 @@ manifest() {
         awk '!/^#/ && NF >= 5 { printf "  %-12s %-8s %s sha256 %s\n", $1, $2, $3, $4 }' "$conf"
         echo "The crates of the embeddings (Cargo.lock): $(wc -l < "$work/crates.txt"), in share/licenses/manticore$line-columnar/crates.txt"
         echo
-        echo "Patches (those of the ports, then those of Linux, -p0):"
+        echo "Patches (those of the ports, then those of Linux, then those of azbsd/azbsd/files/deps to the libraries of"
+        echo "manticore.conf, -p0):"
         for p in "$ppatches"/patch-* "$cpatches"/patch-* "$here"/manticore/"$line"-*.patch; do
+            [ -f "$p" ] && echo "  ${p#"$tree/"}: $(grep -v -m 1 'aZsupport\.com' "$p" | cut -c 1-140)"
+        done
+        for n in $(awk '!/^#/ && NF >= 5 { print $1 }' "$conf"); do
+            p="$tree/azbsd/azbsd/files/deps/$n-$(src_ver "$n").patch"
             [ -f "$p" ] && echo "  ${p#"$tree/"}: $(grep -v -m 1 'aZsupport\.com' "$p" | cut -c 1-140)"
         done
         echo "  and the post-patch of the ports: VERNUMBERS $mc_ver, columnar VERSION ${col_ver%%-*}, RE2 with libre2.patch of Manticore"
