@@ -8,7 +8,8 @@
 # same files, p5-Crypt-DES. Its DES.so linked with -z relro and -z now, as every shared object of this tree:
 # Mk/Uses/perl5.mk gives Makefile.PL the CC, CFLAGS and LD of the build, and MakeMaker links the module with the
 # lddlflags of the Config of perl5 alone, which take no LDFLAGS of the framework (the post-install of the official
-# port strips it).
+# port strips it). With the prototypes of upstream 19dd1d0 (files/patch-_des.h, in Crypt-DES 2.08): clang23 and gcc16
+# refuse the calls of DES.xs without them.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PKGBASE=	p5-crypt-des
@@ -16,6 +17,9 @@ PKGBASE=	p5-crypt-des
 CONFLICTS_INSTALL=	p5-Crypt-DES
 
 AZBSD_OFFICIAL=	security/p5-Crypt-DES
+# the prototypes of the functions of _des.c (upstream 19dd1d0, Crypt-DES 2.08): clang23 and gcc16 refuse the calls of
+# DES.xs without them (no implicit declaration in C99 and later; jail.yml 49933632192 of azsupport/ports)
+EXTRA_PATCHES=	${.CURDIR}/files/patch-_des.h
 
 # defined before the official Makefile, so that bsd.port.mk runs it after do-configure of Mk/Uses/perl5.mk
 post-configure:
