@@ -21,7 +21,8 @@
 #     deny-warnings false, download-rustc false, remap-debuginfo, ninja, the dist files as xz
 #     and no source tarball;
 #   - cc, c++, ar and linker of the target: the clang of the system with lld, llvm-ar and
-#     llvm-ranlib (thin-lto needs them; the port: clang23), and the flags of the port (its
+#     llvm-ranlib (thin-lto needs them, and bootstrap links LLVM with lld then: LLVM_ENABLE_LLD;
+#     the port: clang23), and the flags of the port (its
 #     CFLAGS as CFLAGS_<target> and CXXFLAGS_<target>, CFLAGS and CXXFLAGS empty; LDFLAGS: PIE,
 #     RELRO, BIND_NOW), without -march: one toolchain builds the packages of both levels, and its
 #     rust-std goes into them (x86-64, as the Rust Project builds it);
@@ -178,7 +179,6 @@ remap-debuginfo = true
 download-ci-llvm = false
 thin-lto = true
 ninja = true
-use-linker = "lld"
 [target.$triple]
 cc = "$(command -v clang)"
 cxx = "$(command -v clang++)"
