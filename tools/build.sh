@@ -162,16 +162,15 @@
 #   without its archives (they go from its chroot): only a port that says AZBSD_STATIC_LIBS
 #   (tools/check-tree.sh) can link them;
 # - the build tools of AZBSD_TOOLS_OFFICIAL (below: Python, Perl, meson, ninja, GNU
-#   make, pkgconf, Rust, autoconf, m4, the binutils, py-requests, pkg) come from the official
-#   packages of FreeBSD also when this tree
-#   has the origin (aZ, 11.11.2026:
-#   our python312 and perl5.42 link libraries of azbsd, which needs them to build): for a
-#   port that needs such an origin only to build it (FETCH_, EXTRACT_, PATCH_, BUILD_
-#   or PKG_DEPENDS; not LIB_ or RUN_DEPENDS, and the port is no extension of Python, a
-#   FLAVOR py*), the official package goes into its chroot, and the hash of our port
-#   is not in its azbsd_hash (the official commit is in the base); a port that runs with
-#   it (LIB_ or RUN_DEPENDS) or builds an extension for it gets ours, whose hash counts
-#   (results/hashes.txt names the tools a port gets official);
+#   make, pkgconf, autoconf, the binutils, pkg, libxslt, gmp) come from the official
+#   packages of FreeBSD also when this tree has the origin (the reasons, one by one, in
+#   the comment of the list; research: ports/research/261216-build-tools-official.md of
+#   azsupport/azsupport): for a port that needs such an origin only to build it (FETCH_,
+#   EXTRACT_, PATCH_, BUILD_ or PKG_DEPENDS; not LIB_ or RUN_DEPENDS, and the port is no
+#   extension of Python, a FLAVOR py*), the official package goes into its chroot, and the
+#   hash of our port is not in its azbsd_hash (the official commit is in the base); a port
+#   that runs with it (LIB_ or RUN_DEPENDS) or builds an extension for it gets ours, whose
+#   hash counts (results/hashes.txt names the tools a port gets official);
 # - a port whose origin has a package with the same azbsd_hash in the repository is not
 #   built again (an incremental build) unless --force; a port that fails stops those
 #   that need it (skipped, with the reason);
@@ -281,53 +280,51 @@ ports_commit="f8c5246e242d8f7e119ad25c88342d6ce9957d93"
 ports_url="https://github.com/freebsd/freebsd-ports"
 
 # The build tools a port gets from the official packages of FreeBSD even when this
-# tree has the origin (aZ, 11.11.2026): our Python and Perl link libraries of azbsd, and
-# azbsd/azbsd and the library ports need python3, meson and perl5 to build (a cycle, and every package built
-# again with each update of them). For a port that needs one of these only to build
-# it, the official package (see the head); for one that runs with it or builds an
-# extension for it, ours. The origins as the dependencies name them (lang/python3 the
-# meta port of the default Python, meson needs it); an origin this tree does not have
-# is official anyway. Here only: not taken from the environment.
+# tree has the origin. For a port that needs one of these only to build it, the official
+# package (see the head); for one that runs with it or builds an extension for it, ours.
+# The origins as the dependencies name them (lang/python3 the meta port of the default
+# Python, meson needs it); an origin this tree does not have is official anyway. Here
+# only: not taken from the environment.
 # lang/gcc16: the compiler of USES=azgcc (PHP, Redis, Python) and of the libraries of azbsd
 # that build with GCC is the gcc16 of this tree (16.2.0; aZ, 18.11.2026: «а) ... да, давай
 # так»; the official package until 26.11.2026); our lang/gcc16-libs is not a tool and goes
 # to the ports that run with it (sysutils/arcconf)
-# devel/gmake, devel/pkgconf, lang/rust: ours are for the servers, where the native
-# extensions of gems build with them (aZ, 20.11.2026); the builds of this tree keep the
-# official packages, so that adding them builds again only the ports that run with
-# them (www/npm-node18 and www/npm-node24: gmake for node-gyp)
-# devel/meson, devel/ninja: ours for the servers and Python (aZ, 16.12.2026 08:14), ninja
-# what meson runs with; the builds of this tree keep the official packages (USES=meson and
-# USES=ninja, the cmake of the ports: only to build, 56 and 80 ports of 16.12.2026), so that
-# adding them builds again nothing but themselves
-# devel/autoconf, devel/autoconf-switch, devel/m4, devel/binutils, www/py-requests: ours for
-# the packages of the repository that run with them (aZ, 26.11.2026 13:09: «Делаем его
-# самодостаточным — лишние зависимости убираем, нужные собираем у нас.»: devel/automake
-# with autoconf, lang/gcc16 with the binutils, www/yt-dlp with py-requests); a build of
-# this tree that needs one only to build keeps the official package (phpize of every PHP
-# module: autoconf; databases/mongodb80: m4 and py-requests), unless a port of ours it
-# gets runs with it, which brings ours into its chroot over the official one (dep_lists):
-# automake (USES=autoreconf) our autoconf and m4, lang/gcc16 (USES=azgcc) our binutils.
-# The hash of such a build takes that of automake, in which autoconf counts, so a change
-# of autoconf builds again automake and with it 47 ports of this tree (USES=autoreconf and
-# what builds with them, 27.11.2026); of lang/gcc16 it takes the name of its package only
-# ports-mgmt/pkg: ours for the servers, on the OpenSSL of security/openssl (aZ, 12.12.2026
-# 23:32); every port needs pkg to be packaged (the PKG_DEPENDS of bsd.port.mk), security/openssl
-# and devel/llvm23 too, which ours needs to build: the official package, so that no cycle
-# comes and a change of ours builds again only what runs with it (no port of this tree links libpkg)
-# textproc/libxslt: since 14.12.2026 a library port of this tree (the shared libraries of
-# azbsd under the official names of their packages, aZ 12:40), whose package has the
-# libraries alone (aZ 12:57: what our packages take); the program xsltproc of the official
-# package for the ports that run it to build (emulators/virtualbox72 and
-# virtualbox72-additions: BUILD_DEPENDS xsltproc:textproc/libxslt of the official Makefile)
-# math/gmp: since 14.12.2026 a library port of this tree too, which builds with our
-# devel/automake (USES=autoreconf of azbsd/azbsd/Makefile.lib), automake runs with our
-# autoconf and Perl, Perl builds with lang/gcc16, which runs with our devel/binutils, and
-# binutils needs gmp to build (BUILD_DEPENDS libgmp.so:math/gmp of the official Makefile):
-# a cycle (tools/dep-cycles.sh); binutils, which needs it only to build (the only port of
-# this tree that does), takes the official package, as it took it until then; the ports
-# that link it (lang/ruby34, the phpXY-gmp) take ours
-AZBSD_TOOLS_OFFICIAL="lang/python3 lang/python312 lang/perl5.42 devel/meson devel/ninja devel/gmake devel/pkgconf lang/rust devel/autoconf devel/autoconf-switch devel/m4 devel/binutils www/py-requests ports-mgmt/pkg textproc/libxslt math/gmp"
+# Why each one stays on the list (the research
+# of 16.12.2026, ports/research/261216-build-tools-official.md of azsupport/azsupport:
+# tools/dep-cycles.sh on the tree of 16.12.2026 and the ports whose azbsd_hash changes):
+# - lang/python3, devel/meson, math/gmp: a cycle through the list of the build tools that
+#   every library port has (Makefile.lib of azbsd/azbsd: BUILD_DEPENDS python3, meson,
+#   tcl86 and others), which azbsd-build.sh --lib hardly runs: libffi and readline need
+#   python3, python3 needs libffi; gmp needs tcl86 and the compilers, binutils needs gmp
+# - lang/python312, devel/ninja: a cycle through devel/llvm23, which builds with Python
+#   and ninja, while python312 and ninja are built by clang23 of it
+# - lang/perl5.42: a cycle through lang/gcc16, which builds with Perl and builds Perl
+#   (perl5.42 links no port of this tree)
+# - ports-mgmt/pkg: a cycle through the PKG_DEPENDS of every port (pkg needs archivers/brotli,
+#   brotli needs pkg to be packaged); a change of ours builds again 39 ports (25 py*:
+#   the exception of FLAVOR py* below covers every tool of the list)
+# - devel/gmake, devel/pkgconf, devel/autoconf, devel/binutils: no cycle, the cost of the
+#   builds again: 306, 653, 572 and 676 ports change their hash at the switch, and a change
+#   of ours builds again as many (autoconf: phpize of every PHP module and USES=autoreconf,
+#   94 ports now, not 47; binutils: USE_BINUTILS and USES=azgcc); ours are for the servers,
+#   where the native extensions of gems build with gmake (aZ, 20.11.2026), and for the
+#   packages of the repository that run with them (aZ, 26.11.2026 13:09: «Делаем его
+#   самодостаточным — лишние зависимости убираем, нужные собираем у нас.»: devel/automake
+#   with autoconf, lang/gcc16 with the binutils); a port of ours that runs with one brings
+#   ours into its chroot over the official one (dep_lists): automake (USES=autoreconf) our
+#   autoconf and m4, lang/gcc16 (USES=azgcc) our binutils; the hash of automake takes
+#   that of autoconf, of lang/gcc16 the name of the package of the binutils only
+# - devel/autoconf-switch: no port takes it official (only autoconf, which runs with it,
+#   ours), so its line changes nothing
+# - textproc/libxslt: since 14.12.2026 a library port of this tree with the libraries
+#   alone, no bin/ (finish_so of azbsd-build.sh); emulators/virtualbox72 and
+#   virtualbox72-additions need xsltproc to build (BUILD_DEPENDS xsltproc:textproc/libxslt
+#   of the official Makefile): the official package
+# Not on the list, ours in the builds of this tree since 16.12.2026 (aZ 15:53: «1. Перевести
+# сборки на наши m4, py-requests и rust: круга нет, цена 1–19 портов»): devel/m4 and
+# www/py-requests (databases/mongodb80 builds again with each change of them, 214 minutes),
+# lang/rust (18 ports build with it, 19 with a new Rust instead of 1)
+AZBSD_TOOLS_OFFICIAL="lang/python3 lang/python312 lang/perl5.42 devel/meson devel/ninja devel/gmake devel/pkgconf devel/autoconf devel/autoconf-switch devel/binutils ports-mgmt/pkg textproc/libxslt math/gmp"
 # the ports that build against the sources of the kernel without being kernel modules
 # (no USES=kmod, no IGNORE without them): they get them as a kernel module does
 # (ksrc_get). VirtualBox generates headers of the kernel out of them (VBOX_FREEBSD_SRC=
