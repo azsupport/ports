@@ -37,7 +37,17 @@ name: Build the packages of the repository azbsd in the jails
 #   the repositories of the other branches and, for 7 days after a branch is gone from
 #   GitHub, the packages its checks built (repo-checks on the disk of the caches); a run of
 #   a branch takes so only from the branches of its input drafts (the step "The work
-#   directory and the caches of the jail");
+#   directory and the caches of the jail"); when no check in this jail has it, from the
+#   drafts of the checks on GitHub, the same way: a check saves the packages it built also
+#   as the draft release chk-<level>-<branch>-<run>-<attempt>, each labelled with its
+#   azbsd_hash, and a build on either build server fetches from there (tools/check-drafts.sh,
+#   AZBSD_TAKE_DRAFTS of tools/build.sh; aZ, 17.12.2026 14:25: the publish of x86-64-v3 of
+#   that day on the other server began to build again what the checks had built on this
+#   one; a branch takes from its own drafts too); such a draft goes 7 days after its branch
+#   is gone from GitHub, a file of it once the release has its package or a newer build
+#   (the steps "The packages of the checks in their drafts on GitHub", "The packages of
+#   this check into its draft on GitHub", "The drafts of the checks, once the release has
+#   their packages");
 # - the checks of PHP and the tests run in a root of their own made for the job (the
 #   world of the level, read only; a copy of /etc; /var, /usr/local and /tmp empty;
 #   this tree, the repository and the work directory at their paths), torn down after
@@ -137,7 +147,7 @@ on:
         required: false
         default: '0'
       drafts:
-        description: 'Other branches whose drafts wip-<level>-<branch>-* this run takes too, as those of its own (separated by spaces), once those branches went into this one; also the packages of the same azbsd_hash their checks built in this jail (a run of main takes those of every branch)'
+        description: 'Other branches whose drafts wip-<level>-<branch>-* this run takes too, as those of its own (separated by spaces), once those branches went into this one; also the packages of the same azbsd_hash their checks built in this jail or saved as their drafts chk-<level>-<branch>-* (a run of main takes those of every branch)'
         required: false
         default: ''
       php_checks:
@@ -746,7 +756,9 @@ jobs:
               p=$((p + 1))
             done
           }
-          pages "repos/$GITHUB_REPOSITORY/releases?" '.[] | "\(.draft) \(.id) \(.tag_name)"' "$AZBSD_RUNS_STATE/releases" 10 ||
+          # the name too, the last: that of a draft of a check says since when its branch is gone
+          # (tools/check-drafts.sh tidy, the step after)
+          pages "repos/$GITHUB_REPOSITORY/releases?" '.[] | "\(.draft) \(.id) \(.tag_name) \(.name // "")"' "$AZBSD_RUNS_STATE/releases" 10 ||
             { echo "::warning title=saved packages::no list of the releases after 5 tries: no draft taken, what they have is built again"; exit 0; }
           awk -v pres="$pres" 'BEGIN { n = split(pres, P, " ") }
             $1 == "true" { for (i = 1; i <= n; i++) if (index($3, P[i]) == 1) { print $2, $3; next } }' \
@@ -775,6 +787,46 @@ jobs:
               echo "::warning title=saved packages::$tag: $n packages into repo/, $bad did not download (the draft stays for the next run)"
             fi
           done < "$AZBSD_RUNS_STATE/wip-drafts"
+
+      # the packages the checks of the branches built in this jail and in that of the other build
+      # server, kept also as the drafts chk-<level>-<branch>-<run>-<attempt> (tools/check-drafts.sh;
+      # a check saves its own after the build, the step "The packages of this check into its
+      # draft on GitHub"; aZ, 17.12.2026 14:25): the drafts of the branches no longer on GitHub
+      # away 7 days after they went (tidy, as repo-checks in the jail: the step "The work
+      # directory and the caches of the jail"), the files of the drafts of the level listed
+      # (scan) and those a port to be built may take after the checks in this jail (pick,
+      # AZBSD_TAKE_DRAFTS of tools/build.sh): of every branch but main for a run of main, of its
+      # own and of those of its input drafts for a branch
+      - name: The packages of the checks in their drafts on GitHub
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CPUTYPE: ${{ matrix.cputype }}
+          DRAFTS: ${{ inputs.drafts }}
+        run: |
+          rel="$AZBSD_RUNS_STATE/releases"
+          if [ ! -s "$rel" ]; then
+            echo "::warning title=check drafts::no list of the releases (the step before): no package of a check taken from its draft"
+            exit 0
+          fi
+          b="$(printf '%s' "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._-' '-')"
+          git ls-remote --heads origin 2> /dev/null | sed -n 's#^[0-9a-f]*[[:space:]]*refs/heads/##p' |
+            sed 's/[^A-Za-z0-9._-]/-/g' > "$AZBSD_RUNS_STATE/heads" || :
+          sh tools/check-drafts.sh tidy "$rel" "$AZBSD_RUNS_STATE/heads"
+          sh tools/check-drafts.sh scan "$rel" "$CPUTYPE" "$AZBSD_RUNS_STATE/check-drafts.scan"
+          want=""
+          if [ "$b" != main ]; then
+            want="$b"
+            for x in $DRAFTS; do want="$want $(printf '%s' "$x" | tr -c 'A-Za-z0-9._-' '-')"; done
+          fi
+          # shellcheck disable=SC2086
+          sh tools/check-drafts.sh pick "$AZBSD_RUNS_STATE/check-drafts.scan" "$AZBSD_RUNS_STATE/check-drafts.take" $want
+          if [ -s "$AZBSD_RUNS_STATE/check-drafts.take" ]; then
+            echo "AZBSD_TAKE_DRAFTS=$AZBSD_RUNS_STATE/check-drafts.take" >> "$GITHUB_ENV"
+            echo "the packages of the drafts of the checks a port to be built may take (tools/build.sh, AZBSD_TAKE_DRAFTS): $(grep -c . "$AZBSD_RUNS_STATE/check-drafts.take" | tr -d ' '), of$(awk '{ print $4 }' "$AZBSD_RUNS_STATE/check-drafts.take" | sort -u | sed 's/^/ /' | tr -d '\n')"
+          else
+            echo "no package in the drafts of the checks of $( [ "$b" = main ] && echo 'the branches' || echo "$want") ($CPUTYPE) to take"
+          fi
 
       # the release tarballs of azsupport/php-src the PHP ports need, fetched with retries
       # (the build fetches again what is missing: MASTER_SITES of the port)
@@ -1025,6 +1077,7 @@ jobs:
           AZBSD_CHECK_ROOTS: ${{ inputs.check_roots || '8' }}
           AZBSD_RUNNER: ${{ runner.name || (inputs.runner == 'level' || inputs.runner == '') && (matrix.cputype == 'x86-64-v2' && 'azbuild2' || 'azbuild1') || inputs.runner }}
           AZBSD_RUN_TOKEN: ${{ inputs.split_checks && github.token || '' }}
+          AZBSD_DRAFTS_TOKEN: ${{ github.token }}
           PKG_SIGNING_KEY: ${{ secrets.PKG_SIGNING_KEY }}
         run: |
           set +e
@@ -1032,6 +1085,15 @@ jobs:
           # tools/jail-checks.sh alone: out of the environment before the build
           ght="${AZBSD_RUN_TOKEN:-}"; unset AZBSD_RUN_TOKEN
           kf="$AZBSD_RUNS_STATE/azbsd-pkg-key.b64"
+          # the token that fetches the packages of the drafts of the checks (tools/build.sh,
+          # AZBSD_TAKE_DRAFTS): in a file of its own for tools/build.sh alone (curl -H @file:
+          # never in the environment or the arguments of a process), away after it
+          da="$AZBSD_RUNS_STATE/.drafts-auth"
+          if [ -n "${AZBSD_TAKE_DRAFTS:-}" ] && [ -n "${AZBSD_DRAFTS_TOKEN:-}" ]; then
+            (umask 077 && printf 'Authorization: Bearer %s\n' "$AZBSD_DRAFTS_TOKEN" > "$da")
+            export AZBSD_DRAFTS_AUTH="$da"
+          fi
+          unset AZBSD_DRAFTS_TOKEN
           # cr_down: the root of the checks ($AZBSD_CR) and the roots of the checks at once
           # beside it ($AZBSD_CR.<name>) away, with what the checks left running there, when
           # tools/jail-checks.sh did not tear them down
@@ -1062,7 +1124,7 @@ jobs:
             done
             return "$cd_rc"
           }
-          trap 'cr_down > /dev/null 2>&1; rm -f "$kf"' EXIT
+          trap 'cr_down > /dev/null 2>&1; rm -f "$kf" "$da"' EXIT
           if [ -n "${PKG_SIGNING_KEY:-}" ]; then
             (umask 077 && printf '%s\n' "$PKG_SIGNING_KEY" | openssl base64 -A > "$kf")
             export AZBSD_PKG_KEY_FILE="$kf"
@@ -1086,6 +1148,7 @@ jobs:
           fi
           rc=0
           AZBSD_NOFORCE="$tpa" sh tools/build.sh ${AZBSD_FORCE:+--force} --repo repo $AZBSD_PORTS || rc=$?
+          rm -f "$da"; unset AZBSD_DRAFTS_AUTH
           mkdir -p results
           echo "$rc" > results/rc
           # the packages taken from the checks of other branches (tools/build.sh, results/taken.txt):
@@ -1157,6 +1220,29 @@ jobs:
           # the jail); packages/ and the queue stay for the start of the next job
           rm -rfx work/wrk work/ccw 2> /dev/null
           exit 0
+
+      # a check of a branch: the packages its checks built (.az-runs of the repository of the
+      # branch) that no draft of a check and not the release has, into the draft of this run,
+      # chk-<level>-<branch>-<run>-<attempt>, each labelled with its azbsd_hash, for a build on
+      # either build server (tools/check-drafts.sh save; aZ, 17.12.2026 14:25), whatever the
+      # build and the checks gave; its line "check drafts: ..." into results/checks.txt
+      - name: The packages of this check into its draft on GitHub
+        if: ${{ !cancelled() && !inputs.publish && !inputs.plan && github.ref != 'refs/heads/main' && steps.build.outcome != 'skipped' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CPUTYPE: ${{ matrix.cputype }}
+          RELEASE: ${{ inputs.release }}
+        run: |
+          b="$(printf '%s' "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._-' '-')"
+          r=0
+          sh tools/check-drafts.sh save repo "$CPUTYPE" "$b" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
+            "$AZBSD_RUNS_STATE/check-drafts.scan" "azbsd$RELEASE-amd64${CPUTYPE#x86-64-}" > "$AZBSD_RUNS_STATE/check-drafts.save" 2>&1 || r=$?
+          cat "$AZBSD_RUNS_STATE/check-drafts.save"
+          l="$(grep '^check drafts: ' "$AZBSD_RUNS_STATE/check-drafts.save" | tail -n 1)"
+          [ -n "$l" ] || l="check drafts: not saved (tools/check-drafts.sh save: exit $r)"
+          mkdir -p results
+          echo "$l" >> results/checks.txt
 
       - name: The outcome of the build and of the checks
         id: outcome
@@ -1494,6 +1580,23 @@ jobs:
               echo "::warning title=drafts::$tag not deleted: the next publish tries again"
             fi
           done < "$AZBSD_RUNS_STATE/wip-taken"
+
+      # the files of the drafts of the checks of this level whose package the release has now
+      # in the same build or a newer one (no build takes them any more: pkg upgrades only to a
+      # newer one), and the drafts left empty (tools/check-drafts.sh published; the drafts of the
+      # scan at the start of this job, those made since go with the next publish)
+      - name: The drafts of the checks, once the release has their packages
+        if: ${{ always() && steps.publish.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CPUTYPE: ${{ matrix.cputype }}
+        run: |
+          if [ ! -s "$AZBSD_RUNS_STATE/published" ]; then
+            echo "nothing published: the drafts of the checks stay"
+            exit 0
+          fi
+          sh tools/check-drafts.sh published "$CPUTYPE" repo "$AZBSD_RUNS_STATE/check-drafts.scan"
 
       - name: The log of the progress reporter
         if: always()

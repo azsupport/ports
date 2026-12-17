@@ -78,6 +78,15 @@
 #                    (take_check: a newer build than that of the repository, which passes
 #                    what a package built now passes; results/taken.txt). Not with --force;
 #                    AZBSD_PLAN and AZBSD_DRYRUN only say it
+#   AZBSD_TAKE_DRAFTS   a file: the packages the checks saved as the draft releases
+#                    chk-<level>-<branch>-<run>-<attempt> of the repository on GitHub
+#                    (tools/check-drafts.sh pick, build-jail.yml: of every branch but main for a
+#                    run of main, of its own and those of its input drafts for a branch), a line
+#                    each, "<asset id> <file> <azbsd_hash> <branch> <run> <attempt> <tag> <size>
+#                    <digest>": a port to be built that no check on this machine has a package
+#                    for (AZBSD_TAKE_FROM) takes it from there the same way (take_draft), fetched
+#                    with the token of AZBSD_DRAFTS_AUTH, a file with the line "Authorization:
+#                    Bearer <token>" (never in the environment or the arguments of a process)
 #   AZBSD_RUN           "<branch> <run> <attempt>" (build-jail.yml, a branch): the packages
 #                    the run puts into the repository, each with it in .az-runs there, by
 #                    which a run that takes one of them says the run that built it
@@ -189,7 +198,12 @@
 #   Its line of the summary says
 #   "taken from the check of <branch> (run <run>)" (.az-runs of that repository, AZBSD_RUN),
 #   results/taken.txt lists them ("<origin> <file> <branch> <run> <attempt> <directory>",
-#   "-" for a run not recorded);
+#   "-" for a run not recorded). When no check on this machine has one, the same from the
+#   drafts of the checks on GitHub (AZBSD_TAKE_DRAFTS; aZ, 17.12.2026 14:25: the publish on
+#   the other build server built again what the checks of this one had built), fetched into
+#   work/take-drafts first: "taken from the check of <branch> (run <run>), from its draft <tag>
+#   on GitHub (<size> in <seconds> s)", in results/taken.txt "draft:<tag>:<asset id>" for the
+#   directory;
 # - a port of a kernel module (USES=kmod) builds against the sources of the kernel in
 #   /usr/src, as do the ports of AZBSD_KERNEL_SOURCES (below: VirtualBox): when one is to
 #   be built and the machine has none, gitup of the branch
@@ -1913,6 +1927,16 @@ if [ -n "${AZBSD_TAKE_FROM:-}" ]; then
     done
     say "the checks of other branches on this machine (AZBSD_TAKE_FROM), a port to be built takes its package of the same azbsd_hash from there:${_tl:- none there}"
 fi
+# the drafts of the checks on GitHub (AZBSD_TAKE_DRAFTS, take_draft): said once; the files
+# fetched go to $work/take-drafts
+if [ -n "${AZBSD_TAKE_DRAFTS:-}" ]; then
+    if [ -s "$AZBSD_TAKE_DRAFTS" ]; then
+        say "the drafts of the checks on GitHub (AZBSD_TAKE_DRAFTS), a port to be built takes its package of the same azbsd_hash from there when no check on this machine has it:$(awk '{ n[$4]++ } END { for (b in n) printf " %s (%d)", b, n[b] }' "$AZBSD_TAKE_DRAFTS")$( [ -r "${AZBSD_DRAFTS_AUTH:-/nonexistent}" ] || echo '; no token (AZBSD_DRAFTS_AUTH): none fetched')"
+        mkdir -p "$work/take-drafts"
+    else
+        AZBSD_TAKE_DRAFTS=""
+    fi
+fi
 
 # AZBSD_PREFIX (every port has it of Mk/bsd.overlay.mk: LOCALBASE since 14.12.2026, the
 # shared tree /usr/local/azbsd until then)
@@ -2393,9 +2417,17 @@ take_ok() {
 take_abi() {
     ta_why=""
     ta_old=""
-    for ta_f in "${1%/*}/$3-$4.pkg" "$repo/$3-$4.pkg" "$q/took-old/$3-$4.pkg"; do
+    # by the name of the file too as the repositories of the jails name it (a dot for the
+    # comma of an epoch); a package of a draft (take_draft): that of the library from the
+    # drafts of the checks, when one of them has it (draft_get)
+    ta_d="$(printf '%s' "$3-$4.pkg" | tr ',' '.')"
+    for ta_f in "${1%/*}/$3-$4.pkg" "${1%/*}/$ta_d" "$repo/$3-$4.pkg" "$repo/$ta_d" "$q/took-old/$3-$4.pkg" "$q/took-old/$ta_d"; do
         if [ -f "$ta_f" ] && [ "$(pkg query -F "$ta_f" '%o %n %v' 2> /dev/null)" = "$2 $3 $4" ]; then ta_old="$ta_f"; break; fi
     done
+    if [ -z "$ta_old" ]; then
+        ta_f="$(draft_get "$ta_d")"
+        if [ -n "$ta_f" ] && [ "$(pkg query -F "$ta_f" '%o %n %v' 2> /dev/null)" = "$2 $3 $4" ]; then ta_old="$ta_f"; fi
+    fi
     [ -n "$ta_old" ] || { ta_why="no package $3-$4 to compare with"; return 1; }
     ta_l="$(cat "$q/islib/$(key "$2")" 2> /dev/null)"
     take_n=$((take_n + 1))
@@ -2432,13 +2464,66 @@ take_mani() {
         lib_extract "$(cat "$q/islib/$(key "$1")")" "$1" "$2" "$q/chk/take$take_n" > /dev/null 2>&1
     fi
 }
+# take_try <origin> <file> <version> <stamp> <branch> <line> <where> <cp|mv> [<how>]: one package of
+# a check (take_check, take_draft) into the repository in the place of that of the origin, when it
+# is a newer build and passes take_mani (a library port) and take_ok; <line> is its line of .az-runs
+# ("<file> <branch> <run> <attempt>", "- -" for a run not recorded), <where> the directory of the
+# check or draft:<tag>:<asset id> (results/taken.txt), <how> what its line of the summary says
+# after the run. 0: taken; 1: not, why in tk_why
+take_try() {
+    _tt="${2##*/}"
+    _twh="$_tt of the check of $5${9:+ (its draft)}"
+    if [ -n "$_thv" ] && [ "$(newer_build "$3" "$_thv")" != ">" ]; then
+        tk_why="${tk_why:+$tk_why; }$_twh: no newer build than ${had#* } of the repository"
+        return 1
+    fi
+    if [ -n "$_tlib" ] && ! take_mani "$1" "$2" < /dev/null; then
+        tk_why="${tk_why:+$tk_why; }$_twh: no manifests of the interfaces of its libraries"
+        return 1
+    fi
+    if ! _tw="$(take_ok "$2" < /dev/null)"; then
+        tk_why="${tk_why:+$tk_why; }$_twh: $_tw"
+        return 1
+    fi
+    if [ "$8" = mv ]; then
+        mv -f "$2" "$repo/.$_tt.part" 2> /dev/null || cp -p "$2" "$repo/.$_tt.part" 2> /dev/null
+    else
+        cp -p "$2" "$repo/.$_tt.part" 2> /dev/null
+    fi
+    if [ ! -f "$repo/.$_tt.part" ] || ! mv -f "$repo/.$_tt.part" "$repo/$_tt"; then
+        rm -f "$repo/.$_tt.part"
+        tk_why="${tk_why:+$tk_why; }$_twh: no copy of it into $repo"
+        return 1
+    fi
+    if [ -n "$had" ] && [ "${had#* }" != "$_tt" ]; then
+        # the package of a library port before: for its ABI check (lib_abi)
+        if [ -n "$_tlib" ] && [ "$1" != azbsd/azbsd ] && mv -f "$repo/${had#* }" "$q/took-old/"; then :
+        else rm -f "$repo/${had#* }"
+        fi
+    fi
+    echo "$repo/$_tt" > "$q/file/$k"
+    [ -z "$_tlib" ] || echo "$repo/$_tt" > "$q/taken/$k"
+    echo "$6" >> "$q/runs-taken"
+    _tb="$(printf '%s\n' "$6" | awk '{ print $2 }')"
+    _trn="$(printf '%s\n' "$6" | awk -v s="$4" '$3 == "-" { print "run not recorded; the stamp of its build " (s == "" ? "none" : s); next }
+        { print "run " $3 ($4 > 1 ? ", attempt " $4 : "") }')"
+    echo "$1 $6 $7" >> "$res/taken.txt"
+    cat "$q/take-debug" >> "$res/debug-check.txt"
+    cat "$q/take-ccp" >> "$res/cc-path-check.txt"
+    cat "$q/take-abi" >> "$res/abi-check.txt"
+    record "$1" repo "$_tt: in the repository already with the same azbsd_hash $hs, taken from the check of $_tb ($_trn)${9:-}$(lib_cover_check "$1" "$repo/$_tt")"
+    return 0
+}
 take_check() {
     tk_why=""
-    [ -n "${AZBSD_TAKE_FROM:-}" ] && ! forced "$1" || return 1
+    ! forced "$1" || return 1
+    [ -n "${AZBSD_TAKE_FROM:-}" ] || [ -n "${AZBSD_TAKE_DRAFTS:-}" ] || return 1
     _tlib=""
     grep -qxF "$1=$k" "$q/libres" 2> /dev/null && _tlib=1
     _tn="${pn%-*}"
-    for _td in $AZBSD_TAKE_FROM; do
+    _thv=""
+    [ -n "$had" ] && _thv="$(pkg query -F "$repo/${had#* }" '%v' 2> /dev/null)"
+    for _td in ${AZBSD_TAKE_FROM:-}; do
         [ -d "$_td" ] && [ "$(cd "$_td" && pwd -P)" != "$repor" ] || continue
         _tb="${_td%/*}"; _tb="${_tb##*/}"
         for _tf in "$_td/$_tn"-*.pkg; do
@@ -2449,55 +2534,90 @@ take_check() {
             echo "$(build_stamp "$_tv") $_tv $_tf $_tb"
         done
     done < /dev/null | LC_ALL=C sort -r > "$q/take-$k"
-    [ -s "$q/take-$k" ] || return 1
-    if [ "$plan" = 1 ] || [ "$dryrun" = 1 ]; then
-        read -r _ts _tv _tf _tb < "$q/take-$k"
-        tk_why="the check of $_tb has ${_tf##*/} of this azbsd_hash: a build takes it when it is newer than that of the repository and passes the checks of a package built now"
-        return 1
+    if [ -s "$q/take-$k" ]; then
+        if [ "$plan" = 1 ] || [ "$dryrun" = 1 ]; then
+            read -r _ts _tv _tf _tb < "$q/take-$k"
+            tk_why="the check of $_tb has ${_tf##*/} of this azbsd_hash: a build takes it when it is newer than that of the repository and passes the checks of a package built now"
+            return 1
+        fi
+        while read -r _ts _tv _tf _tb <&3; do
+            _tr="$(awk -v f="${_tf##*/}" '$1 == f && NF >= 4 { l = $1 " " $2 " " $3 " " $4 } END { print l }' "${_tf%/*}/.az-runs" 2> /dev/null)"
+            [ -n "$_tr" ] || _tr="${_tf##*/} $_tb - -"
+            take_try "$1" "$_tf" "$_tv" "$_ts" "$_tb" "$_tr" "${_tf%/*}" cp && return 0
+        done 3< "$q/take-$k"
     fi
-    _thv=""
-    [ -n "$had" ] && _thv="$(pkg query -F "$repo/${had#* }" '%v' 2> /dev/null)"
-    while read -r _ts _tv _tf _tb <&3; do
-        _tt="${_tf##*/}"
-        if [ -n "$_thv" ] && [ "$(newer_build "$_tv" "$_thv")" != ">" ]; then
-            tk_why="${tk_why:+$tk_why; }$_tt of the check of $_tb: no newer build than ${had#* } of the repository"
+    take_draft "$1"
+}
+# file_stamp <file>: the stamp of the build in the name of the file of a package
+# (<name>-<version>.pkg, the version ..._<YYMMDDHH>, a dot for the comma of an epoch), or nothing
+file_stamp() { printf '%s\n' "${1%.pkg}" | sed -n -E 's/.*_([0-9]{8})(\.[0-9]+)?$/\1/p'; }
+# take_draft <origin>: as take_check, from the drafts of the checks on GitHub (AZBSD_TAKE_DRAFTS,
+# see the head), when no check on this machine gave the package: the files of the name of the
+# port labelled with its azbsd_hash that the repository and the checks on this machine have not
+# by name, the newest build first (the stamp in the name of the file); one that is a newer build
+# than the package of the repository is fetched (tools/check-drafts.sh fetch: its size and sha256
+# against those of the draft) into $work/take-drafts, its origin, name and azbsd_hash read from
+# the package itself, then take_try (moved into the repository); a file not taken goes.
+# AZBSD_PLAN and AZBSD_DRYRUN only say it
+take_draft() {
+    [ -n "${AZBSD_TAKE_DRAFTS:-}" ] && [ -s "$AZBSD_TAKE_DRAFTS" ] || return 1
+    awk -v n="$_tn" -v h="$h" '$3 == h && index($2, n "-") == 1 && substr($2, length(n) + 2) !~ /-/' "$AZBSD_TAKE_DRAFTS" |
+        while read -r _da _df _dh _db _dr _dt _dtag _dsz _ddg _drest; do
+            [ ! -e "$repo/$_df" ] || continue
+            _dl=""
+            for _td in ${AZBSD_TAKE_FROM:-}; do [ ! -e "$_td/$_df" ] || _dl=1; done
+            [ -z "$_dl" ] || continue
+            echo "$(file_stamp "$_df") $_da $_df $_db $_dr $_dt $_dtag $_dsz $_ddg"
+        done | LC_ALL=C sort -r > "$q/taked-$k"
+    [ -s "$q/taked-$k" ] || return 1
+    _dhs="$(build_stamp "$_thv")"
+    while read -r _ds _da _df _db _dr _dt _dtag _dsz _ddg <&3; do
+        _dwh="$_df of the check of $_db (its draft $_dtag)"
+        case "$_ds" in [0-9]*) ;; *) _ds="" ;; esac
+        if [ -n "$_dhs" ] && [ -n "$_ds" ] && [ "$_ds" -le "$_dhs" ]; then
+            tk_why="${tk_why:+$tk_why; }$_dwh: no newer build than ${had#* } of the repository"
             continue
         fi
-        if [ -n "$_tlib" ] && ! take_mani "$1" "$_tf" < /dev/null; then
-            tk_why="${tk_why:+$tk_why; }$_tt of the check of $_tb: no manifests of the interfaces of its libraries"
+        if [ "$plan" = 1 ] || [ "$dryrun" = 1 ]; then
+            tk_why="${tk_why:+$tk_why; }the draft $_dtag of the check of $_db has $_df of this azbsd_hash: a build fetches it and takes it when it passes the checks of a package built now"
+            return 1
+        fi
+        if [ ! -r "${AZBSD_DRAFTS_AUTH:-/nonexistent}" ]; then
+            tk_why="${tk_why:+$tk_why; }$_dwh: no token to fetch it (AZBSD_DRAFTS_AUTH)"
+            return 1
+        fi
+        _dp="$work/take-drafts/$_df"
+        if ! _dgot="$(sh "$top/tools/check-drafts.sh" fetch "$_da" "$_dp" "$_dsz" "$_ddg" < /dev/null 2> "$q/take-fetch")"; then
+            tk_why="${tk_why:+$tk_why; }$_dwh: not fetched ($(tail -n 1 "$q/take-fetch" | cut -c1-160))"
             continue
         fi
-        if ! _tw="$(take_ok "$_tf" < /dev/null)"; then
-            tk_why="${tk_why:+$tk_why; }$_tt of the check of $_tb: $_tw"
+        if [ "$(pkg query -F "$_dp" '%o %n' 2> /dev/null)" != "$1 $_tn" ] || [ "$(pkg_hash "$_dp")" != "$h" ]; then
+            rm -f "$_dp"
+            tk_why="${tk_why:+$tk_why; }$_dwh: not of $1 with the azbsd_hash of its label"
             continue
         fi
-        if ! { cp -p "$_tf" "$repo/.$_tt.part" && mv -f "$repo/.$_tt.part" "$repo/$_tt"; }; then
-            rm -f "$repo/.$_tt.part"
-            tk_why="${tk_why:+$tk_why; }$_tt of the check of $_tb: no copy of it into $repo"
-            continue
-        fi
-        if [ -n "$had" ] && [ "${had#* }" != "$_tt" ]; then
-            # the package of a library port before: for its ABI check (lib_abi)
-            if [ -n "$_tlib" ] && [ "$1" != azbsd/azbsd ] && mv -f "$repo/${had#* }" "$q/took-old/"; then :
-            else rm -f "$repo/${had#* }"
-            fi
-        fi
-        echo "$repo/$_tt" > "$q/file/$k"
-        [ -z "$_tlib" ] || echo "$repo/$_tt" > "$q/taken/$k"
-        _tr="$(awk -v f="$_tt" '$1 == f && NF >= 4 { l = $1 " " $2 " " $3 " " $4 } END { print l }' "${_tf%/*}/.az-runs" 2> /dev/null)"
-        [ -n "$_tr" ] || _tr="$_tt $_tb - -"
-        echo "$_tr" >> "$q/runs-taken"
-        _tb="$(printf '%s\n' "$_tr" | awk '{ print $2 }')"
-        _trn="$(printf '%s\n' "$_tr" | awk -v s="$_ts" '$3 == "-" { print "run not recorded; the stamp of its build " (s == "" ? "none" : s); next }
-            { print "run " $3 ($4 > 1 ? ", attempt " $4 : "") }')"
-        echo "$1 $_tr ${_tf%/*}" >> "$res/taken.txt"
-        cat "$q/take-debug" >> "$res/debug-check.txt"
-        cat "$q/take-ccp" >> "$res/cc-path-check.txt"
-        cat "$q/take-abi" >> "$res/abi-check.txt"
-        record "$1" repo "$_tt: in the repository already with the same azbsd_hash $hs, taken from the check of $_tb ($_trn)$(lib_cover_check "$1" "$repo/$_tt")"
-        return 0
-    done 3< "$q/take-$k"
+        _dv="$(pkg query -F "$_dp" '%v' 2> /dev/null)"
+        _dhow=", from its draft $_dtag on GitHub ($(printf '%s\n' "$_dgot" | awk '{ printf "%.1f MB fetched in %.1f s", $1 / 1048576, $2 }'))"
+        take_try "$1" "$_dp" "$_dv" "$_ds" "$_db" "$_df $_db $_dr $_dt" "draft:$_dtag:$_da" mv "$_dhow" && return 0
+        rm -f "$_dp"
+    done 3< "$q/taked-$k"
     return 1
+}
+# draft_get <file>: the file of a package from the drafts of the checks (AZBSD_TAKE_DRAFTS) into
+# $work/take-drafts, when one of them has it by that name (take_abi: the package of a library
+# that a package of a draft was built against); its path, else nothing
+draft_get() {
+    [ -n "${AZBSD_TAKE_DRAFTS:-}" ] && [ -s "$AZBSD_TAKE_DRAFTS" ] && [ -r "${AZBSD_DRAFTS_AUTH:-/nonexistent}" ] || return 0
+    [ "$plan" != 1 ] && [ "$dryrun" != 1 ] || return 0
+    _gp="$work/take-drafts/$1"
+    if [ ! -f "$_gp" ]; then
+        _gl="$(awk -v f="$1" '$2 == f { print $1, $8, $9; exit }' "$AZBSD_TAKE_DRAFTS")"
+        [ -n "$_gl" ] || return 0
+        # shellcheck disable=SC2086
+        set -- $_gl
+        sh "$top/tools/check-drafts.sh" fetch "$1" "$_gp" "$2" "$3" < /dev/null > /dev/null 2>&1 || return 0
+    fi
+    echo "$_gp"
 }
 
 # libraries of azbsd checked against its hash and its dependencies to run (lib_cover_check)
@@ -3737,8 +3857,9 @@ uncov="$(cd "$q/uncov" && ls | sed 's/_/\//' | tr '\n' ' ' | sed 's/ $//')"
 # the files of packages built now that name the compilers of the build (make_port): a line each
 ccpath="$(cd "$q/ccpath" && ls | sed 's/_/\//' | tr '\n' ' ' | sed 's/ $//')"
 [ -z "$ccpath" ] || cat "$q"/ccpath/* | sed 's/^FAIL /compiler path: /' >> "$sum"
-# the packages taken from the checks of other branches (take_check), counted among those kept
-[ -s "$res/taken.txt" ] && echo "taken:    $(grep -c . "$res/taken.txt") of the packages kept, from the checks of other branches on this machine instead of built (AZBSD_TAKE_FROM; results/taken.txt):$(awk '{ printf "%s%s (%s)", (n++ ? ", " : " "), $1, $3 }' "$res/taken.txt")" >> "$sum"
+# the packages taken from the checks of the branches (take_check), counted among those kept: on
+# this machine (AZBSD_TAKE_FROM) or from their drafts on GitHub (AZBSD_TAKE_DRAFTS)
+[ -s "$res/taken.txt" ] && echo "taken:    $(grep -c . "$res/taken.txt") of the packages kept, from the checks of branches instead of built (on this machine, AZBSD_TAKE_FROM, or from their drafts on GitHub, AZBSD_TAKE_DRAFTS; results/taken.txt):$(awk '{ printf "%s%s (%s%s)", (n++ ? ", " : " "), $1, $3, (index($6, "draft:") == 1 ? ", its draft" : "") }' "$res/taken.txt")" >> "$sum"
 echo "built:    $nok, kept from the repository: $nkept$( [ "$plan" = 1 ] && echo ", to be built (AZBSD_PLAN): $nplan")${failed:+, failed:$failed}${skipped:+, not built:$skipped}" >> "$sum"
 if [ -z "$failed" ] && [ -z "$skipped" ] && [ "$repo_ok" = 1 ] && [ -z "$uncov" ] && [ -z "$ccpath" ] && [ -z "$shfail" ]; then
     echo "result:   OK" >> "$sum"
