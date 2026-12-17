@@ -227,8 +227,12 @@ function fetch_interfaces(d, list, A_ts, A_speed, A_conn, A_tx, A_rx, A_64,    n
 		critical("Count not communitate with SNMP agent: No response from remote host \"" DEV_host[d] "\"")
 	if (r != "ok")
 		critical("Count not communitate with SNMP agent: " BS_ERR)
-	for (k = 1; k <= nO; k++)
+	for (k = 1; k <= nO; k++) {
+		# v1:// (SNMPv1 of the Perl plugin): an object the agent has not fails the request
+		if (DEV_ver[d] == 1 && TYP[k] ~ /^(noSuchObject|noSuchInstance|endOfMibView)$/)
+			critical("Count not communitate with SNMP agent: Received noSuchName(2) error-status at error-index " k)
 		FV[FO[k]] = (TYP[k] ~ /^(noSuchObject|noSuchInstance|endOfMibView)$/) ? TYP[k] : VAL[k]
+	}
 	for (k = 1; k <= m; k++) {
 		i = IFS[k]
 		if ((!PTRUE_OVERRIDE && FV["1.3.6.1.2.1.2.2.1.5." i] == "noSuchInstance") || FV["1.3.6.1.2.1.2.2.1.2." i] == "noSuchInstance" || FV["1.3.6.1.2.1.2.2.1.10." i] == "noSuchInstance" || FV["1.3.6.1.2.1.2.2.1.16." i] == "noSuchInstance")

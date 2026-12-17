@@ -252,6 +252,11 @@ BEGIN {
 	NAME[5] = "memCached.0"
 	NAME[6] = "memBuffer.0"
 	r = bs_get(6, O)
+	# no answer: by SNMPv3 at the discovery or the first message of Net::SNMP, its session fails
+	if (r == "timeout" && BS_STAGE != "") {
+		printf "ERROR opening session: No response from remote host \"%s\" during %s.\n", BS_HOST, BS_STAGE
+		exit 3
+	}
 	if (r == "timeout") {
 		printf "ERROR: netsnmp : No response from remote host \"%s\".\n", BS_HOST
 		exit 3
@@ -260,9 +265,14 @@ BEGIN {
 		printf "ERROR: netsnmp : %s.\n", BS_ERR
 		exit 3
 	}
+	# an object the agent has not: without -2 (SNMPv1 for the Perl plugin) the error of SNMPv1
+	# that Net::SNMP reports, the first such object; with -2, by SNMPv2c, what it is
 	for (i = 1; i <= 6; i++) {
 		if (TYP[i] ~ /^(noSuchObject|noSuchInstance|endOfMibView)$/) {
-			printf "ERROR: netsnmp : %s at %s (%s of UCD-SNMP-MIB: the module of bsnmp-ucd of bsnmpd).\n", TYP[i], O[i], NAME[i]
+			if (BS_VERSION == "2c" && !("2" in GOSET))
+				printf "ERROR: netsnmp : Received noSuchName(2) error-status at error-index %d.\n", i
+			else
+				printf "ERROR: netsnmp : %s at %s (%s of UCD-SNMP-MIB: the module of bsnmp-ucd of bsnmpd).\n", TYP[i], O[i], NAME[i]
 			exit 3
 		}
 	}

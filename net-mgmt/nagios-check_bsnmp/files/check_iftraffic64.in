@@ -109,8 +109,12 @@ function counter_overflow(bytes, last_bytes, max_bytes) {
 function bad(v) {
 	return (tolower(v) ~ /^dne -|error|nosuchobject|nosuchinstance/)
 }
-# one GET of the Perl plugin: the value, or "DNE - " and the error of Net::SNMP
+# one GET of the Perl plugin: the value, or "DNE - " and the error of Net::SNMP; -v 1 (SNMPv1
+# of the Perl plugin, SNMPv2c here): no Counter64 and no object the agent has not, as Net::SNMP
+# reports them by SNMPv1
 function getone(oid,    r) {
+	if (V1 && oid ~ /^1\.3\.6\.1\.2\.1\.31\.1\.1\.1\.(6|10)\./)
+		return "DNE - Received noSuchName(2) error-status at error-index 1"
 	ONE[1] = oid
 	r = bs_get(1, ONE)
 	if (r == "timeout")
@@ -118,7 +122,7 @@ function getone(oid,    r) {
 	if (r != "ok")
 		return "DNE - " BS_ERR
 	if (TYP[1] ~ /^(noSuchObject|noSuchInstance|endOfMibView)$/)
-		return TYP[1]
+		return V1 ? "DNE - Received noSuchName(2) error-status at error-index 1" : TYP[1]
 	if (TYP[1] == "OctetString")
 		return bs_unhex(VAL[1])
 	return VAL[1]
@@ -305,6 +309,7 @@ BEGIN {
 			stop("UNKNOWN: The SNMP version " snmp_version " is not supported (SNMPv2c: 2, SNMPv3: 3)", "UNKNOWN")
 		BS_VERSION = "2c"
 		BS_COMMUNITY = community
+		V1 = (snmp_version ~ /^(1|snmpv1)$/)
 	} else if (snmp_version ~ /3/) {
 		BS_VERSION = "3"
 		BS_USER = GO["U"]

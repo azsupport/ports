@@ -7,6 +7,9 @@
 # BS_AUTHPROTO (md5, sha), BS_AUTHPASS, BS_PRIVPROTO (aes, des), BS_PRIVPASS; BS_TIMEOUT (the
 # seconds of one try) and BS_RETRIES (the tries after the first); BS_VERBOSE (the runs of
 # bsnmpget and what they printed, without the community, the passwords and the keys).
+# BS_STAGE after a timeout of SNMPv3, as Net::SNMP names it: "discovery" (no engine), and
+# "synchronization" when the first request after the discovery gets no answer (Net::SNMP sends
+# its first authenticated message there: a wrong key or a level the agent refuses); else "".
 # SNMPv3 with bsnmpget: the engine of the agent by its discovery (bsnmpget -D, with the user
 # and the authentication password: its engine id, boots and time, and the authentication key
 # localized to it), the privacy key localized from the privacy password (bsnmpget -K with the
@@ -29,7 +32,9 @@ function bs_init() {
 	BSNMPGET = "/usr/bin/bsnmpget"
 	BSNMPWALK = "/usr/bin/bsnmpwalk"
 	BS_V3READY = 0
+	BS_V3OK = 0
 	BS_ERR = ""
+	BS_STAGE = ""
 	BS_TIMEDOUT = 0
 }
 # the server of -s of bsnmpget: an IPv6 address in brackets
@@ -154,8 +159,10 @@ function bs_v3(    cmd, shown, k, l) {
 	cmd = cmd " " BSNMPGET " -v 3 -D -o verbose -t " BS_TIMEOUT " -r " BS_RETRIES " -s " bs_shq(bs_server(0))
 	shown = shown " " BSNMPGET " -v 3 -D -o verbose -t " BS_TIMEOUT " -r " BS_RETRIES " -s " bs_server(0)
 	bs_run(cmd, shown)
-	if (bs_noanswer())
+	if (bs_noanswer()) {
+		BS_STAGE = "discovery"
 		return 0
+	}
 	BS_ENGINE = ""
 	BS_BOOTS = ""
 	BS_ETIME = ""
@@ -217,6 +224,7 @@ function bs_value(v) {
 # endOfMibView when the agent has no value). "ok", "timeout" or "error" with BS_ERR
 function bs_get(n, OID,    cmd, shown, s, k, i, pre, nxt, p, v, m, nm, MS) {
 	BS_ERR = ""
+	BS_STAGE = ""
 	BS_TIMEDOUT = 0
 	if (BS_VERSION == "3" && !bs_v3())
 		return BS_TIMEDOUT ? "timeout" : "error"
@@ -227,8 +235,13 @@ function bs_get(n, OID,    cmd, shown, s, k, i, pre, nxt, p, v, m, nm, MS) {
 		shown = shown " " OID[i]
 	}
 	bs_run(cmd, shown)
-	if (bs_noanswer())
+	if (bs_noanswer()) {
+		if (BS_VERSION == "3" && !BS_V3OK)
+			BS_STAGE = "synchronization"
 		return "timeout"
+	}
+	if (BS_VERSION == "3")
+		BS_V3OK = 1
 	s = ""
 	for (k = 1; k <= NOUT; k++) {
 		if (OUTNL[k] && bs_preamble(OUTL[k]))
@@ -288,6 +301,7 @@ function bs_get(n, OID,    cmd, shown, s, k, i, pre, nxt, p, v, m, nm, MS) {
 # "ok" (WN may be 0: an empty table), "timeout" or "error" with BS_ERR
 function bs_walk(root,    cmd, shown, k, l, p) {
 	BS_ERR = ""
+	BS_STAGE = ""
 	BS_TIMEDOUT = 0
 	WN = 0
 	if (BS_VERSION == "3" && !bs_v3())
@@ -295,8 +309,13 @@ function bs_walk(root,    cmd, shown, k, l, p) {
 	cmd = BSNMPWALK " -n -o verbose " bs_cred() " -t " BS_TIMEOUT " -r " BS_RETRIES " -s " bs_shq(bs_server(BS_VERSION != "3")) " " bs_shq(root)
 	shown = BSNMPWALK " -n -o verbose " bs_cred_shown() " -t " BS_TIMEOUT " -r " BS_RETRIES " -s " ((BS_VERSION != "3") ? "udp::<community>@" substr(bs_server(0), 6) : bs_server(0)) " " root
 	bs_run(cmd, shown)
-	if (bs_noanswer())
+	if (bs_noanswer()) {
+		if (BS_VERSION == "3" && !BS_V3OK)
+			BS_STAGE = "synchronization"
 		return "timeout"
+	}
+	if (BS_VERSION == "3")
+		BS_V3OK = 1
 	for (k = 1; k <= NOUT; k++) {
 		l = OUTL[k]
 		if (bs_preamble(l))
