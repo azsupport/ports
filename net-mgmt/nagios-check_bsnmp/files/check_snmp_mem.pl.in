@@ -1,0 +1,344 @@
+#!/bin/sh
+#
+# check_snmp_mem.pl - a plugin of Nagios: the memory and the swap of a host by SNMP, through
+# bsnmpget(1) of the FreeBSD base system, in the place of check_snmp_mem.pl 1.5 of
+# nagios-snmp-plugins (Manubulon; Perl and Net::SNMP). Its name, options, thresholds, status
+# line, performance data and exit codes, so that its commands stay as they are:
+#
+#   check_snmp_mem.pl [-v] -H <host> -C <community> [-2] [-p <port>] -w <ram>,<swap>
+#                     -c <ram>,<swap> [-m] [-b] [-f] [-t <timeout>]
+#   check_snmp_mem.pl ... -l <user> -x <authentication password> [-X <privacy password>
+#                     -L <md5|sha>,<aes>] ...
+#
+# The memory group of UCD-SNMP-MIB (1.3.6.1.4.1.2021.4: memTotalReal, memAvailReal, memCached,
+# memBuffer, memTotalSwap, memAvailSwap), the objects the Perl plugin reads, in one request:
+# bsnmpd gives them with the module of bsnmp-ucd. RAM used: total - (free + cached), - buffers
+# too with -b, cached counted as used with -m; swap used: total - free; in percent, rounded.
+# CRITICAL (then WARNING) when the RAM or the swap reaches its threshold; 0 checks nothing.
+# SNMPv2c with a community, also without -2: this plugin does not ask by SNMPv1; SNMPv3 with
+# -l and -x (authNoPriv), and -X (authPriv; -L md5|sha,aes: DES does not work with bsnmpget
+# of FreeBSD 15, OpenSSL 3 keeps it in its legacy provider). The Cisco (-I) and HP (-E)
+# memory of the Perl plugin are not read here: UNKNOWN. A check longer than 15 seconds ends
+# with the alarm of the Perl plugin (timeout(1)).
+#
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+PATH=/sbin:/bin:/usr/sbin:/usr/bin
+export PATH
+unset SNMPUSER SNMPPASSWD SNMPAUTH SNMPPRIV
+if [ ! -x /usr/bin/bsnmpget ]; then
+	echo "ERROR: netsnmp : no /usr/bin/bsnmpget (a base system built without BSNMP, WITHOUT_BSNMP in src.conf)."
+	exit 3
+fi
+/usr/bin/timeout 15 /usr/bin/awk -v PROG="$0" '
+@BSNMP_COMMON@
+function print_usage() {
+	print "Usage: " PROG " [-v] -H <host> -C <snmp_community> [-2] | (-l login -x passwd [-X pass -L <authp>,<privp>])  [-p <port>] -w <warn level> -c <crit level> [-I|-N|-E] [-f] [-m -b] [-t <timeout>] [-V]"
+}
+function help() {
+	printf "\nSNMP Memory Monitor for Nagios version %s (nagios-check_bsnmp: bsnmpget of FreeBSD, in the place of check_snmp_mem.pl 1.5)\n", VERSION
+	print "BSD-2-Clause, aZBSD.com, aZsupport.com\n"
+	print_usage()
+	print "-v, --verbose"
+	print "   print what it does: the runs of bsnmpget, the values"
+	print "-h, --help"
+	print "   this help"
+	print "-H, --hostname=HOST"
+	print "   name or IP address of the host"
+	print "-C, --community=COMMUNITY"
+	print "   SNMP community of the host: SNMPv2c (with or without -2: no SNMPv1 here)"
+	print "-2, --v2c"
+	print "   SNMPv2c (the version of -C anyway)"
+	print "-l, --login=LOGIN ; -x, --passwd=PASSWD"
+	print "   SNMPv3: the user and its authentication password (authNoPriv without -X)"
+	print "-X, --privpass=PASSWD"
+	print "   SNMPv3: the privacy password (authPriv)"
+	print "-L, --protocols=<authproto>,<privproto>"
+	print "   SNMPv3: md5 or sha (default md5), aes (des, the default of the Perl plugin, does not"
+	print "   work with bsnmpget of FreeBSD 15: OpenSSL 3 keeps DES in its legacy provider)"
+	print "-p, --port=PORT"
+	print "   SNMP port (161)"
+	print "-w, --warn=INT,INT"
+	print "   warning levels of the RAM and the swap used, in percent (0: no check)"
+	print "-c, --crit=INT,INT"
+	print "   critical levels of the RAM and the swap used, in percent (0: no check; below 100)"
+	print "-N, --netsnmp"
+	print "   the memory of UCD-SNMP-MIB (the default; the module of bsnmp-ucd of bsnmpd)"
+	print "-m, --memcache"
+	print "   cached memory counted as used"
+	print "-b, --membuffer"
+	print "   buffered memory not counted as used"
+	print "-I, --cisco ; -E, --hp"
+	print "   the memory of Cisco and HP ProCurve: not read by this plugin (UNKNOWN)"
+	print "-f, --perfdata"
+	print "   performance data"
+	print "-t, --timeout=INTEGER"
+	print "   seconds of an SNMP try (5; 2 to 60); the plugin ends after 15 seconds"
+	print "-V, --version"
+	print "   the version"
+}
+function verb(t) {
+	if (VERB)
+		print t
+}
+# isnnum of the Perl plugin: not a number unless it begins with digits, or is .digits
+function isnnum(s) {
+	if (s ~ /^[0-9]+\.?[0-9]*/ || s ~ /^\.[0-9]+$/)
+		return 0
+	return 1
+}
+# the number of a string as Perl takes it: the number it begins with (after spaces)
+function pnum(s) {
+	return s + 0
+}
+function round0(v) {
+	return sprintf("%.0f", v)
+}
+function ustop(msg) {
+	print msg
+	print_usage()
+	exit 3
+}
+BEGIN {
+	bs_init()
+	CONVFMT = "%.15g"
+	OFMT = "%.15g"
+	VERSION = "%%PORTVERSION%%"
+	go_def("v|verbose", "!")
+	go_def("h|help", "!")
+	go_def("H|hostname", ":s")
+	go_def("p|port", ":i")
+	go_def("C|community", ":s")
+	go_def("l|login", ":s")
+	go_def("x|passwd", ":s")
+	go_def("X|privpass", ":s")
+	go_def("L|protocols", ":s")
+	go_def("t|timeout", ":i")
+	go_def("V|version", "!")
+	go_def("I|cisco", "!")
+	go_def("N|netsnmp", "!")
+	go_def("E|hp", "!")
+	go_def("2|v2c", "!")
+	go_def("c|critical", ":s")
+	go_def("w|warn", ":s")
+	go_def("m|memcache", "!")
+	go_def("b|membuffer", "!")
+	go_def("f|perfdata", "!")
+	go_parse()
+	VERB = ("v" in GOSET)
+	if ("h" in GOSET) {
+		help()
+		exit 3
+	}
+	if ("V" in GOSET) {
+		print "check_snmp_mem version : " VERSION " (nagios-check_bsnmp)"
+		exit 3
+	}
+	if (!("H" in GOSET))
+		ustop("No host defined!")
+	if (!("C" in GOSET) && (!("l" in GOSET) || !("x" in GOSET)))
+		ustop("Put snmp login info!")
+	if ((("l" in GOSET) || ("x" in GOSET)) && (("C" in GOSET) || ("2" in GOSET)))
+		ustop("Can\047t mix snmp v1,2c,3 protocols!")
+	authproto = "md5"
+	privproto = "des"
+	if ("L" in GOSET) {
+		if (!("l" in GOSET))
+			ustop("Put snmp V3 login info with protocols!")
+		# split of Perl: the empty fields at the end dropped
+		np = split(GO["L"], pr, ",")
+		while (np > 0 && pr[np] == "")
+			np--
+		if (np >= 1 && pr[1] != "")
+			authproto = pr[1]
+		if (np >= 2) {
+			privproto = pr[2]
+			if (!("X" in GOSET))
+				ustop("Put snmp V3 priv login info with priv protocols!")
+		}
+	}
+	if ("t" in GOSET) {
+		tmo = GO["t"]
+		if (isnnum(tmo) || pnum(tmo) < 2 || pnum(tmo) > 60)
+			ustop("Timeout must be >1 and <60 !")
+	} else
+		tmo = 5
+	if (!("w" in GOSET) || !("c" in GOSET))
+		ustop("Put warning and critical values!")
+	warn = GO["w"]
+	crit = GO["c"]
+	gsub(/%/, "", warn)
+	gsub(/%/, "", crit)
+	if (("I" in GOSET) || ("E" in GOSET)) {
+		print "ERROR: the memory of Cisco (-I) and HP ProCurve (-E) is not read by this check_snmp_mem.pl (nagios-check_bsnmp: UCD-SNMP-MIB alone)."
+		exit 3
+	}
+	nw = split(warn, wl, ",")
+	while (nw > 0 && wl[nw] == "")
+		nw--
+	nc = split(crit, cl, ",")
+	while (nc > 0 && cl[nc] == "")
+		nc--
+	if (nw != 2 || nc != 2)
+		ustop("2 warnings and critical !")
+	for (i = 1; i <= 2; i++) {
+		if (isnnum(wl[i]) || isnnum(cl[i]))
+			ustop("Numeric value for warning or critical !")
+		if (pnum(cl[i]) != 0 && pnum(wl[i]) > pnum(cl[i]))
+			ustop("warning <= critical ! ")
+		if (pnum(cl[i]) > 100)
+			ustop("critical percent must be < 100 !")
+	}
+	warnR = wl[1]
+	warnS = wl[2]
+	critR = cl[1]
+	critS = cl[2]
+
+	verb("Alarm at 15")
+	BS_HOST = GO["H"]
+	BS_PORT = ("p" in GOSET) ? GO["p"] : 161
+	BS_TIMEOUT = pnum(tmo)
+	BS_RETRIES = 1
+	BS_VERBOSE = VERB
+	if (("l" in GOSET) && ("x" in GOSET)) {
+		BS_VERSION = "3"
+		BS_USER = GO["l"]
+		BS_AUTHPASS = GO["x"]
+		a = tolower(authproto)
+		if (a == "sha1")
+			a = "sha"
+		if (a != "md5" && a != "sha") {
+			printf "ERROR opening session: The authProtocol \"%s\" is unknown (bsnmpget: md5, sha).\n", authproto
+			exit 3
+		}
+		BS_AUTHPROTO = a
+		if (!("X" in GOSET)) {
+			BS_LEVEL = "authNoPriv"
+			verb("SNMPv3 AuthNoPriv login : " BS_USER ", " authproto)
+		} else {
+			BS_LEVEL = "authPriv"
+			BS_PRIVPASS = GO["X"]
+			p = tolower(privproto)
+			if (p == "aes128" || p == "aes-128" || p == "aescfb128")
+				p = "aes"
+			if (p == "des") {
+				print "ERROR opening session: DES of SNMPv3 does not work with bsnmpget of FreeBSD 15 (OpenSSL 3 keeps DES-CBC in its legacy provider): -L " authproto ",aes."
+				exit 3
+			}
+			if (p != "aes") {
+				printf "ERROR opening session: The privProtocol \"%s\" is unknown (bsnmpget: aes).\n", privproto
+				exit 3
+			}
+			BS_PRIVPROTO = p
+			verb("SNMPv3 AuthPriv login : " BS_USER ", " authproto ", " privproto)
+		}
+	} else {
+		BS_VERSION = "2c"
+		BS_COMMUNITY = GO["C"]
+		verb(("2" in GOSET) ? "SNMP v2c login" : "SNMP v2c login (no -2: SNMPv2c in the place of v1)")
+	}
+
+	# the order of the Perl plugin: free, total, swap free, swap total, cached, buffered
+	O[1] = "1.3.6.1.4.1.2021.4.6.0"
+	O[2] = "1.3.6.1.4.1.2021.4.5.0"
+	O[3] = "1.3.6.1.4.1.2021.4.4.0"
+	O[4] = "1.3.6.1.4.1.2021.4.3.0"
+	O[5] = "1.3.6.1.4.1.2021.4.15.0"
+	O[6] = "1.3.6.1.4.1.2021.4.14.0"
+	NAME[1] = "memAvailReal.0"
+	NAME[2] = "memTotalReal.0"
+	NAME[3] = "memAvailSwap.0"
+	NAME[4] = "memTotalSwap.0"
+	NAME[5] = "memCached.0"
+	NAME[6] = "memBuffer.0"
+	r = bs_get(6, O)
+	# no answer: by SNMPv3 at the discovery or the first message of Net::SNMP, its session fails
+	if (r == "timeout" && BS_STAGE != "") {
+		printf "ERROR opening session: No response from remote host \"%s\" during %s.\n", BS_HOST, BS_STAGE
+		exit 3
+	}
+	if (r == "timeout") {
+		printf "ERROR: netsnmp : No response from remote host \"%s\".\n", BS_HOST
+		exit 3
+	}
+	if (r != "ok") {
+		printf "ERROR: netsnmp : %s.\n", BS_ERR
+		exit 3
+	}
+	# an object the agent has not: without -2 (SNMPv1 for the Perl plugin) the error of SNMPv1
+	# that Net::SNMP reports, the first such object; with -2 and by SNMPv3 the word Net::SNMP
+	# gives in its place (noSuchObject), a number 0 for Perl
+	for (i = 1; i <= 6; i++) {
+		RAW[i] = VAL[i]
+		if (TYP[i] ~ /^(noSuchObject|noSuchInstance|endOfMibView)$/) {
+			if (BS_VERSION == "2c" && !("2" in GOSET)) {
+				printf "ERROR: netsnmp : Received noSuchName(2) error-status at error-index %d.\n", i
+				exit 3
+			}
+			RAW[i] = TYP[i]
+			printf "Argument \"%s\" isn\047t numeric (%s, %s)\n", TYP[i], NAME[i], O[i] > "/dev/stderr"
+		}
+	}
+	free = pnum(RAW[1])
+	total = pnum(RAW[2])
+	sfree = pnum(RAW[3])
+	stotal = pnum(RAW[4])
+	cache = pnum(RAW[5])
+	buffer = pnum(RAW[6])
+
+	tcb = 0
+	if ("b" in GOSET)
+		tcb = buffer
+	if (!("m" in GOSET))
+		tcb = tcb + cache
+	# total 0 (or none): the Perl plugin divides by it before it looks, and dies: nothing on the
+	# standard output, exit status 255
+	if (total == 0) {
+		print "Illegal division by zero: memTotalReal.0 is 0 or the agent has not the memory of UCD-SNMP-MIB (bsnmp-ucd)" > "/dev/stderr"
+		exit 255
+	}
+	realused = (total - (free + tcb)) / total
+	swapused = (stotal == 0) ? 0 : (stotal - sfree) / stotal
+	realused = round0(realused * 100)
+	swapused = round0(swapused * 100)
+	verb("Ram : " RAW[1] " (" RAW[5] " cached, " RAW[6] " buff) / " RAW[2] " : " realused)
+	verb("Swap : " RAW[3] " / " RAW[4] " : " swapused)
+
+	st = "OK"
+	out = "Ram : " realused "%, Swap : " swapused "% :"
+	if ((pnum(critR) != 0 && pnum(critR) <= pnum(realused)) || (pnum(critS) != 0 && pnum(critS) <= pnum(swapused))) {
+		out = out " > " critR ", " critS
+		st = "CRITICAL"
+	} else if ((pnum(warnR) != 0 && pnum(warnR) <= pnum(realused)) || (pnum(warnS) != 0 && pnum(warnS) <= pnum(swapused))) {
+		out = out " > " warnR ", " warnS
+		st = "WARNING"
+	}
+	out = out " ; " st
+	if ("f" in GOSET) {
+		if ("m" in GOSET)
+			out = out " | ram_used=" (total - free) ";"
+		else
+			out = out " | ram_used=" (total - free - cache) ";"
+		out = out ((pnum(warnR) == 0) ? ";" : round0(pnum(warnR) * total / 100) ";")
+		out = out ((pnum(critR) == 0) ? ";" : round0(pnum(critR) * total / 100) ";")
+		out = out "0;" RAW[2] " "
+		out = out "swap_used=" (stotal - sfree) ";"
+		out = out ((pnum(warnS) == 0) ? ";" : round0(pnum(warnS) * stotal / 100) ";")
+		out = out ((pnum(critS) == 0) ? ";" : round0(pnum(critS) * stotal / 100) ";")
+		out = out "0;" RAW[4]
+	}
+	print out " "
+	rc = 2
+	if (st == "OK")
+		rc = 0
+	else if (st == "WARNING")
+		rc = 1
+	exit rc
+}
+' "$@"
+rc=$?
+if [ "$rc" -eq 124 ]; then
+	echo "ERROR: Alarm signal (Nagios time-out)"
+	exit 3
+fi
+exit "$rc"
