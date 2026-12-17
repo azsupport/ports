@@ -8,7 +8,7 @@
 #
 # A release taken before its port (a "take" line of the conf files of azbsd, ffmpeg,
 # ImageMagick and GraphicsMagick: azbsd/azbsd/files/deps.conf, multimedia/ffmpeg/files/ffmpeg.conf,
-# graphics/ImageMagick7/files/imagemagick.conf, graphics/GraphicsMagick/files/graphicsmagick.conf)
+# graphics/imagemagick7/files/imagemagick.conf, graphics/graphicsmagick/files/graphicsmagick.conf)
 # must be the
 # same file from the port's MASTER_SITES (the addresses of the line) and from the
 # release of GitHub. For each name: fetches the file from every address of the
@@ -32,8 +32,8 @@ top="$(pwd)"
 work="${TAKE_SOURCES_WORK:-${TMPDIR:-/tmp}/take-sources.$$}"
 rep="$top/report.md"
 [ "$#" -gt 0 ] || { echo "usage: sh tools/take-sources.sh <name>..." >&2; exit 2; }
-confs="$top/azbsd/azbsd/files/deps.conf $top/multimedia/ffmpeg/files/ffmpeg.conf $top/graphics/ImageMagick7/files/imagemagick.conf
-    $top/graphics/GraphicsMagick/files/graphicsmagick.conf"
+confs="$top/azbsd/azbsd/files/deps.conf $top/multimedia/ffmpeg/files/ffmpeg.conf $top/graphics/imagemagick7/files/imagemagick.conf
+    $top/graphics/graphicsmagick/files/graphicsmagick.conf"
 # shellcheck disable=SC2086
 ls $confs >/dev/null 2>&1 || { echo "take-sources: no conf files of azbsd, ffmpeg, ImageMagick and GraphicsMagick (run from the top of a checkout of azsupport/ports)" >&2; exit 2; }
 for n in "$@"; do
