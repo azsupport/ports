@@ -306,7 +306,7 @@ case "${AZBSD_TESTS:-all}" in
         tests_mode=names
         for _n in ${AZBSD_TESTS}; do
             case "$_n" in
-                *[!a-z0-9-]*|-*) echo "::error title=tests::not a name of a test: $_n (the input tests: all, changed, or names of tests)"; exit 2 ;;
+                *[!a-z0-9_-]*|-*) echo "::error title=tests::not a name of a test: $_n (the input tests: all, changed, or names of tests)"; exit 2 ;;
             esac
             tests_names="$tests_names $_n"
         done
