@@ -6,7 +6,8 @@
 # and the swap, every value by its name. No net-snmp: the queries are those of bsnmpget(1) and
 # bsnmpwalk(1) of the base system, by name, with the def files of bsnmpd as the dictionary of the
 # names; awk(1) and diff(1) of the base system do the rest. A host by SNMPv2c (a community) or by
-# SNMPv3 (a user of USM), each host as it is given: the hosts move to SNMPv3 one by one.
+# SNMPv3 (a user of USM), never by SNMPv1, each host as it is given: the hosts move to SNMPv3 one
+# by one.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 #
 # Not cfgmaker(1) of MRTG with its templates (--ifref=ip, --if-filter, --if-template,
@@ -28,9 +29,10 @@
 #                     MRTG_HOSTCFG_PRIVPASS (the first for both when the second is unset), at least
 #                     8 characters (RFC 3414, 11.2), never written: the targets take its keys
 #   --all             each host of an Include line mrtg.<name>.cfg of <dir>/mrtg.cfg, with the
-#                     community or the user, the host and the version of the first target of its
-#                     file (a host of SNMPv3: its authentication protocol from its SnmpOptions, the
-#                     passwords from the environment, as for --v3)
+#                     community or the user and the host of the first target of its file: by
+#                     SNMPv3 when that target is of version 3 (its authentication protocol from its
+#                     SnmpOptions, the passwords from the environment, as for --v3), else by
+#                     SNMPv2c, a file of targets of SNMPv1 too
 # Options:
 #   --write           write the file and add to mrtg.cfg its Include line and the LoadMIBs line
 #                     of the names when they are missing (nothing else there); a file there that
