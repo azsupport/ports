@@ -1024,6 +1024,11 @@ s_slang() {
         { readelf -d "$DESTDIR$S/lib/libslang.so" | grep -qE 'NEEDED.*\[lib(tinfo|ncurses|termcap)' ||
             { echo "== slang: libslang.so has no NEEDED termcap library (tgetent of USE_TERMCAP)"; return 1; }; }
 }
+# libltdl of GNU libtool, the loader of the modules of the event broker of net-mgmt/nagios4 (aZ,
+# 16.12.2026 21:40): its directory libltdl of the release (WRKSRC of devel/libltdl), as the
+# port (--enable-ltdl-install, the libtool fixes of USES=libtool above); libltdl.so.7, ltdl.h
+# and include/libltdl/
+s_libltdl() { at_so "$1" --enable-ltdl-install; }
 # APR (its head above S-Lang): apr-1-config and apu-1-config of the stage without the
 # directories of the work, which their configure writes into APR_SOURCE_DIR, APR_BUILD_DIR,
 # APU_SOURCE_DIR and APU_BUILD_DIR (build-jail.yml 49369636925): empty. Installed, with the

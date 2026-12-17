@@ -34,7 +34,8 @@
 #   - every other origin built again (its package file another in the repository after) the
 #     same shared libraries required (shlibs_required, pkg query %B);
 #   - no package after depends on the port of the static tree (the origin of the package
-#     that has it) but graphics/GraphicsMagick and graphics/libimagemagick7; with SPLIT_QUEUE
+#     that has it) but graphics/GraphicsMagick (graphics/graphicsmagick since 17.12.2026) and
+#     graphics/libimagemagick7; with SPLIT_QUEUE
 #     the packages of the origins of the queue of the run only (the others, of before the
 #     split, said: a run of all the ports builds them again).
 #
@@ -386,7 +387,7 @@ case "$(printf '%s\n' "$so" | grep -c .)" in
         while read -r o n f; do
             pkg query -F "$new/$f" '%do' 2> /dev/null | grep -qxF "$so" || continue
             case "$o" in
-                graphics/GraphicsMagick|graphics/libimagemagick7) ok "dependencies: $o depends on $so (it links the archives of the static tree)" ;;
+                graphics/GraphicsMagick|graphics/graphicsmagick|graphics/libimagemagick7) ok "dependencies: $o depends on $so (it links the archives of the static tree)" ;;
                 *)
                     # SPLIT_QUEUE: a package of an origin not in the queue of the run is one of
                     # before the split (no port of it built or kept by its hash in this run)
@@ -398,7 +399,7 @@ case "$(printf '%s\n' "$so" | grep -c .)" in
             esac
         done < "$w/new.pkgs"
         if [ -s "$w/sdeps" ]; then
-            fail "dependencies: $(grep -c . "$w/sdeps") packages depend on $so, the static tree, but only graphics/GraphicsMagick and graphics/libimagemagick7 are to: $(tr '\n' ' ' < "$w/sdeps")"
+            fail "dependencies: $(grep -c . "$w/sdeps") packages depend on $so, the static tree, but only graphics/graphicsmagick (GraphicsMagick before 17.12.2026) and graphics/libimagemagick7 are to: $(tr '\n' ' ' < "$w/sdeps")"
         else
             ok "dependencies: no other package$( [ -n "${SPLIT_QUEUE:-}" ] && echo " of the origins of the queue ($(grep -c . "$SPLIT_QUEUE" 2> /dev/null) of $SPLIT_QUEUE)") depends on $so (the static tree)"
         fi

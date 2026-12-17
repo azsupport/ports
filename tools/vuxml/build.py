@@ -25,12 +25,12 @@ pkg-audit(8): the vuxml of FreeBSD as it is, but for these entries of our packag
    virtualbox-ose-72 for virtualbox72...) gets a <package> of ours with the same ranges, then
    checked as above; one for the same ranges (ImageMagick7 and ImageMagick7-nox11, the flavours
    of graphics/ImageMagick7 of FreeBSD, give our imagemagick7 one). The rows of the first regex
-   that matches our name all apply (each with its epoch and part: ImageMagick67, the entries of
+   that matches our name all apply (each with its epoch and part: imagemagick67, the entries of
    ImageMagick7 as they are, those of ImageMagick6 for a part of its version). With a part in the
    row (after:<n>: the version of FreeBSD is the part of ours after its first n components) each
    range is given to every prefix of our published versions (the first n components in the
    catalogs) within the versions of that prefix: <lt>6.9.13.63</lt> of ImageMagick6 is
-   <ge>7.1.2.37</ge><lt>7.1.2.37.6.9.13.63</lt> for our ImageMagick67 7.1.2.37.6.9.13.62. With an epoch in the row (nginx: 4, the mainline, for nginx-devel) the
+   <ge>7.1.2.37</ge><lt>7.1.2.37.6.9.13.63</lt> for our imagemagick67 7.1.2.37.6.9.13.62. With an epoch in the row (nginx: 4, the mainline, for nginx-devel) the
    ranges are those of our epoch: each bound at it, and the range within it (a range with no
    lower bound from 0,<epoch>, one with no upper bound below 0,<epoch + 1>), so that they judge
    our package alone, not a package of FreeBSD of our name at another epoch.
@@ -1215,7 +1215,7 @@ class Builder:
 
     def extra_text(self, flat, last, name, ivs, vid, short=None):
         """A <package> of ours added after the last <package> of the entry (an alias, the
-        libraries of azsupport), with its own reason (two of one name in an entry: ImageMagick67,
+        libraries of azsupport), with its own reason (two of one name in an entry: imagemagick67,
         from ImageMagick7 and from ImageMagick6); nothing when no range is left."""
         ls = flat.rfind("\n", 0, last["start"]) + 1
         ind = re.match(r"[ \t]*", flat[ls:last["start"]]).group(0)
