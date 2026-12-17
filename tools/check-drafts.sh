@@ -80,17 +80,21 @@ AWKF='function stamp(f,   v) { v = f; sub(/\.pkg$/, "", v)
         if (match(v, /_[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9](\.[0-9]+)?$/)) return substr(v, RSTART + 1, 8); return "" }
     function base(f,   v) { v = f; sub(/-[^-]*$/, "", v); return v }'
 # drafts <releases> <level or ->: "<release id> <tag> <branch> <run> <attempt> <gone epoch or ->"
-# of the drafts of the checks (of the level, or of any level)
+# of the drafts of the checks (of the level, or of any level). A draft edited without its
+# tag_name has the tag untagged-<hex> from GitHub (tidy of run 50094130037, 17.12.2026): known
+# then by its name, which begins with the tag
 drafts() {
     awk -v lv="$2" '$1 == "true" {
+        t = $3
+        if (t ~ /^untagged-/ && $4 ~ /^chk-x86-64-v[0-9]+-/) t = $4
         p = (lv == "-") ? "" : "chk-" lv "-"
-        if (p == "") { if (!match($3, /^chk-x86-64-v[0-9]+-/)) next; p = substr($3, 1, RLENGTH) }
-        else if (index($3, p) != 1) next
-        r = substr($3, length(p) + 1)
+        if (p == "") { if (!match(t, /^chk-x86-64-v[0-9]+-/)) next; p = substr(t, 1, RLENGTH) }
+        else if (index(t, p) != 1) next
+        r = substr(t, length(p) + 1)
         if (!match(r, /-[0-9]+-[0-9]+$/)) next
         b = substr(r, 1, RSTART - 1); s = substr(r, RSTART + 1); split(s, x, "-")
         g = "-"; if ($(NF - 1) == "gone" && $NF ~ /^[0-9]+$/ && NF >= 6) g = $NF
-        print $2, $3, b, x[1], x[2], g }' "$1"
+        print $2, t, b, x[1], x[2], g }' "$1"
 }
 # assets_of <release id> <out>: "<id> <state> <size> <label or -> <digest or -> <name>" a file,
 # every page; 2: no such release (away meanwhile)
@@ -142,16 +146,18 @@ tidy)
     fi
     now="$(date +%s)"
     drafts "$rel" - > "$w/drafts"
+    # the name of a draft changed with its tag_name too: GitHub gives a draft edited without it
+    # the tag untagged-<hex> (drafts, above)
     while read -r id tag b r a g; do
         if grep -qxF -e "$b" "$heads"; then
             # the branch again (pushed anew after it was seen gone): its drafts stay
             if [ "$g" != - ]; then
-                gh api -X PATCH "repos/$repo/releases/$id" -f name="$tag" < /dev/null > /dev/null 2>&1 && echo "$tag: its branch $b is on GitHub again: kept"
+                gh api -X PATCH "repos/$repo/releases/$id" -f tag_name="$tag" -f name="$tag" < /dev/null > /dev/null 2>&1 && echo "$tag: its branch $b is on GitHub again: kept"
             fi
             continue
         fi
         if [ "$g" = - ]; then
-            if gh api -X PATCH "repos/$repo/releases/$id" -f name="$tag gone $now" < /dev/null > /dev/null 2> "$w/err"; then
+            if gh api -X PATCH "repos/$repo/releases/$id" -f tag_name="$tag" -f name="$tag gone $now" < /dev/null > /dev/null 2> "$w/err"; then
                 echo "$tag: its branch $b is not on GitHub: kept 7 days from now"
             else
                 echo "$tag: its branch $b is not on GitHub, the time not noted ($(tail -n 1 "$w/err")): the next job does it"
