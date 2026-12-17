@@ -266,38 +266,43 @@ BEGIN {
 		exit 3
 	}
 	# an object the agent has not: without -2 (SNMPv1 for the Perl plugin) the error of SNMPv1
-	# that Net::SNMP reports, the first such object; with -2, by SNMPv2c, what it is
+	# that Net::SNMP reports, the first such object; with -2 and by SNMPv3 the word Net::SNMP
+	# gives in its place (noSuchObject), a number 0 for Perl
 	for (i = 1; i <= 6; i++) {
+		RAW[i] = VAL[i]
 		if (TYP[i] ~ /^(noSuchObject|noSuchInstance|endOfMibView)$/) {
-			if (BS_VERSION == "2c" && !("2" in GOSET))
+			if (BS_VERSION == "2c" && !("2" in GOSET)) {
 				printf "ERROR: netsnmp : Received noSuchName(2) error-status at error-index %d.\n", i
-			else
-				printf "ERROR: netsnmp : %s at %s (%s of UCD-SNMP-MIB: the module of bsnmp-ucd of bsnmpd).\n", TYP[i], O[i], NAME[i]
-			exit 3
+				exit 3
+			}
+			RAW[i] = TYP[i]
+			printf "Argument \"%s\" isn\047t numeric (%s, %s)\n", TYP[i], NAME[i], O[i] > "/dev/stderr"
 		}
 	}
-	free = pnum(VAL[1])
-	total = pnum(VAL[2])
-	sfree = pnum(VAL[3])
-	stotal = pnum(VAL[4])
-	cache = pnum(VAL[5])
-	buffer = pnum(VAL[6])
+	free = pnum(RAW[1])
+	total = pnum(RAW[2])
+	sfree = pnum(RAW[3])
+	stotal = pnum(RAW[4])
+	cache = pnum(RAW[5])
+	buffer = pnum(RAW[6])
 
 	tcb = 0
 	if ("b" in GOSET)
 		tcb = buffer
 	if (!("m" in GOSET))
 		tcb = tcb + cache
-	# total 0: the Perl plugin divides by it before it looks
-	if (total == 0)
-		realused = 0
-	else
-		realused = (total - (free + tcb)) / total
+	# total 0 (or none): the Perl plugin divides by it before it looks, and dies: nothing on the
+	# standard output, exit status 255
+	if (total == 0) {
+		print "Illegal division by zero: memTotalReal.0 is 0 or the agent has not the memory of UCD-SNMP-MIB (bsnmp-ucd)" > "/dev/stderr"
+		exit 255
+	}
+	realused = (total - (free + tcb)) / total
 	swapused = (stotal == 0) ? 0 : (stotal - sfree) / stotal
 	realused = round0(realused * 100)
 	swapused = round0(swapused * 100)
-	verb("Ram : " VAL[1] " (" VAL[5] " cached, " VAL[6] " buff) / " VAL[2] " : " realused)
-	verb("Swap : " VAL[3] " / " VAL[4] " : " swapused)
+	verb("Ram : " RAW[1] " (" RAW[5] " cached, " RAW[6] " buff) / " RAW[2] " : " realused)
+	verb("Swap : " RAW[3] " / " RAW[4] " : " swapused)
 
 	st = "OK"
 	out = "Ram : " realused "%, Swap : " swapused "% :"
@@ -316,11 +321,11 @@ BEGIN {
 			out = out " | ram_used=" (total - free - cache) ";"
 		out = out ((pnum(warnR) == 0) ? ";" : round0(pnum(warnR) * total / 100) ";")
 		out = out ((pnum(critR) == 0) ? ";" : round0(pnum(critR) * total / 100) ";")
-		out = out "0;" VAL[2] " "
+		out = out "0;" RAW[2] " "
 		out = out "swap_used=" (stotal - sfree) ";"
 		out = out ((pnum(warnS) == 0) ? ";" : round0(pnum(warnS) * stotal / 100) ";")
 		out = out ((pnum(critS) == 0) ? ";" : round0(pnum(critS) * stotal / 100) ";")
-		out = out "0;" VAL[4]
+		out = out "0;" RAW[4]
 	}
 	print out " "
 	rc = 2

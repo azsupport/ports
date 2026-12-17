@@ -110,11 +110,9 @@ function bad(v) {
 	return (tolower(v) ~ /^dne -|error|nosuchobject|nosuchinstance/)
 }
 # one GET of the Perl plugin: the value, or "DNE - " and the error of Net::SNMP; -v 1 (SNMPv1
-# of the Perl plugin, SNMPv2c here): no Counter64 and no object the agent has not, as Net::SNMP
-# reports them by SNMPv1
+# of the Perl plugin, SNMPv2c here): an object the agent has not and a Counter64 (bsnmpd
+# answers it by SNMPv1 too, Net::SNMP refuses it) as Net::SNMP reports them by SNMPv1
 function getone(oid,    r) {
-	if (V1 && oid ~ /^1\.3\.6\.1\.2\.1\.31\.1\.1\.1\.(6|10)\./)
-		return "DNE - Received noSuchName(2) error-status at error-index 1"
 	ONE[1] = oid
 	r = bs_get(1, ONE)
 	if (r == "timeout")
@@ -123,6 +121,8 @@ function getone(oid,    r) {
 		return "DNE - " BS_ERR
 	if (TYP[1] ~ /^(noSuchObject|noSuchInstance|endOfMibView)$/)
 		return V1 ? "DNE - Received noSuchName(2) error-status at error-index 1" : TYP[1]
+	if (V1 && TYP[1] == "Counter64")
+		return "DNE - The Counter64 type is not supported in SNMPv1"
 	if (TYP[1] == "OctetString")
 		return bs_unhex(VAL[1])
 	return VAL[1]
