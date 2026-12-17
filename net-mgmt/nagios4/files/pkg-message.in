@@ -1,0 +1,35 @@
+[
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
+{
+message: <<EOT
+ Enable Nagios in /etc/rc.conf with the following line:
+
+   nagios_enable="YES"
+
+ Configuration templates are available in %%ETCDIR%% as
+ *.cfg-sample files.  Copy them to *.cfg files where required and
+ edit to suit your needs.
+
+ The web interface of this package has no PHP pages (no index.php,
+ side.php or main.php): its pages are the CGIs, the entry one is
+ %%NAGIOSCGIURL%%/tac.cgi (or status.cgi).
+
+ If you don't already have a web server running, you will need to
+ install and configure one to finish off your Nagios installation.
+ When used with Apache, the following should be sufficient to publish
+ the web component of Nagios (modify the allow list to suit):
+
+   <Directory %%WWWDIR%%>
+     Require ip 127.0.0.1
+   </Directory>
+
+   <Directory %%WWWDIR%%/cgi-bin>
+     Options ExecCGI
+   </Directory>
+
+   ScriptAlias %%NAGIOSCGIURL%%/ %%WWWDIR%%/cgi-bin/
+   Alias %%NAGIOSHTMURL%%/ %%WWWDIR%%/
+EOT
+type: install
+}
+]
