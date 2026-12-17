@@ -1,0 +1,55 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+The wait for the TXT records of dns-01 without --dnssleep: DEFAULT_DNS_SLEEP seconds, 0 by
+default, which account.conf may set (DEFAULT_DNS_SLEEP='30'), not saved for the domain;
+ours (azsupport/ports, 12.12.2026). acme.sh 3.1.8 without --dnssleep waits 20 seconds, then
+asks public DNS over HTTPS (Cloudflare, Google, AliDNS, DNSPod) for each TXT record every 10
+seconds, for up to 20 minutes (_check_dns_entries), and reads no DEFAULT_DNS_SLEEP: the line
+DEFAULT_DNS_SLEEP="10" of the account.conf.sample of the FreeBSD port did nothing. With
+dns_nsupdate.sh the TXT records are on the primary server of the zone at once. --dnssleep
+<seconds> is as it was: saved for the domain, its renewals wait as long (a zone with
+secondary servers: the time of their transfer).
+
+--- acme.sh.orig
++++ acme.sh
+@@ -73,6 +73,10 @@
+ 
+ DEFAULT_RENEW="${DEFAULT_RENEW:-30}"
+ 
++#the package: the seconds of the wait for the TXT records of dns-01 without --dnssleep,
++#with no checks through public DNS; account.conf may set another
++DEFAULT_DNS_SLEEP="${DEFAULT_DNS_SLEEP:-0}"
++
+ NO_VALUE="no"
+ 
+ W_DNS="dns"
+@@ -6308,13 +6312,12 @@
+ 
+   if [ "$dns_entries" ]; then
+     if [ -z "$Le_DNSSleep" ]; then
+-      _info "Let's check each DNS record now. Sleeping for 20 seconds first."
+-      _sleep 20
+-      if ! _check_dns_entries; then
+-        _err "Error checking DNS."
+-        _on_issue_err "$_post_hook"
+-        _clearup
+-        return 1
++      #the package: no --dnssleep, the wait of DEFAULT_DNS_SLEEP (0, or that of
++      #account.conf), not saved for the domain, and no checks through public DNS
++      _dns_sleep="${DEFAULT_DNS_SLEEP:-0}"
++      _info "Sleeping for $(__green "$_dns_sleep") seconds (DEFAULT_DNS_SLEEP; '--dnssleep <seconds>' sets the wait of a domain)"
++      if [ "$_dns_sleep" != "0" ]; then
++        _sleep "$_dns_sleep"
+       fi
+     else
+       _savedomainconf "Le_DNSSleep" "$Le_DNSSleep"
+@@ -9108,8 +9111,8 @@
+                                       Requires the persistent _validation-persist TXT record to already
+                                       exist. Use '--make-dns-persist-value' to print the value to add.
+ 
+-  --dnssleep <seconds>              The time in seconds to wait for all the txt records to propagate in dns api mode.
+-                                      It's not necessary to use this by default, $PROJECT_NAME polls dns status by DOH automatically.
++  --dnssleep <seconds>              The time in seconds to wait for all the txt records to propagate in dns api mode, saved for the renewals.
++                                      Without it the wait is DEFAULT_DNS_SLEEP of account.conf, 0 by default, with no checks through public DNS.
+   -k, --keylength <bits>            Specifies the domain key length: 2048, 3072, 4096, 8192, ec-256, ec-384 or ec-521, default is $DEFAULT_DOMAIN_KEY_LENGTH.
+                                       A renewal keeps the key length of the cert.
+   -ak, --accountkeylength <bits>    Specifies the account key length: 2048, 3072, 4096, 8192, ec-256, ec-384 or ec-521, default is $DEFAULT_ACCOUNT_KEY_LENGTH.

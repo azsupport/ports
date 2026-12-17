@@ -1,0 +1,67 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+Domain keys of ec-256 (ECDSA P-256) by default, as acme.sh 3.1.7 made them and as Cloudflare
+serves its certificates; ours (azsupport/ports, 12.12.2026). acme.sh 3.1.8 makes new keys
+ec-384 by default, refuses a new key of ec-256 without --force, and renews a certificate of
+ec-256 on a new key of ec-384 unless it was issued with --keylength ec-256 --force: Let's
+Encrypt has recommended 384-bit ECDSA keys to ACME clients since 03.12.2026
+(https://letsencrypt.org/2026/12/03/crypto-algorithms), and still issues for P-256. Here:
+DEFAULT_DOMAIN_KEY_LENGTH is ec-256; _keylength_replacement deprecates ec-256 for the account
+key alone (--accountkeylength: ec-384 by default and ec-256 with --force, as in 3.1.8), so a
+domain key of ec-256 needs no --force and a renewal keeps the key length of the certificate
+(ec-256 stays ec-256, ec-384 stays ec-384); the help of --keylength says so. A signature of
+P-256 costs the server about an eighth of one of P-384 (the OpenSSL 3.5.9 of the base
+system: 52 098 and 6 615 signatures a second on one core).
+
+--- acme.sh.orig
++++ acme.sh
+@@ -56,7 +56,8 @@
+ DEFAULT_USER_AGENT="$PROJECT_NAME/$VER ($PROJECT)"
+ 
+ DEFAULT_ACCOUNT_KEY_LENGTH=ec-384
+-DEFAULT_DOMAIN_KEY_LENGTH=ec-384
++#the package: domain keys ec-256 by default, as Cloudflare serves its certs
++DEFAULT_DOMAIN_KEY_LENGTH=ec-256
+ 
+ DEFAULT_OPENSSL_BIN="openssl"
+ 
+@@ -1200,21 +1201,27 @@
+     [ "$_length" != "8192" ]
+ }
+ 
+-#keylength
++#keylength  [option-name]
+ #Prints the key length that replaces a deprecated one, nothing otherwise.
+ #ec-256: Let's Encrypt recommends ACME clients default to 384 bit ECDSA keys,
+ #https://letsencrypt.org/2026/12/03/crypto-algorithms
+ #openssl also takes the P-256 curve names, a cert signed from a CSR saves the OID name.
++#The package: only the account key (--accountkeylength) has a deprecated length. A domain
++#key of ec-256 is its default, is made without '--force' and stays ec-256 on renewal.
+ _keylength_replacement() {
+   case "$1" in
+-  ec-256 | prime256v1 | secp256r1 | P-256) echo "ec-384" ;;
++  ec-256 | prime256v1 | secp256r1 | P-256)
++    if [ "$2" = "--accountkeylength" ]; then
++      echo "ec-384"
++    fi
++    ;;
+   esac
+ }
+ 
+ #keylength  option-name
+ #A deprecated key length is refused unless '--force' is given.
+ _check_keylength() {
+-  _ckl_new="$(_keylength_replacement "$1")"
++  _ckl_new="$(_keylength_replacement "$1" "$2")"
+   if [ "$_ckl_new" ] && [ -z "$FORCE" ]; then
+     _err "$2 $1 is no longer recommended, please use $_ckl_new instead."
+     _err "Add '--force' if you really want to use $1."
+@@ -9104,8 +9111,7 @@
+   --dnssleep <seconds>              The time in seconds to wait for all the txt records to propagate in dns api mode.
+                                       It's not necessary to use this by default, $PROJECT_NAME polls dns status by DOH automatically.
+   -k, --keylength <bits>            Specifies the domain key length: 2048, 3072, 4096, 8192, ec-256, ec-384 or ec-521, default is $DEFAULT_DOMAIN_KEY_LENGTH.
+-                                      ec-256 is no longer recommended and needs '--force'. A renewal moves an ec-256 cert to a new ec-384 key,
+-                                      unless the cert was issued with '--keylength ec-256 --force' or signed from your own CSR.
++                                      A renewal keeps the key length of the cert.
+   -ak, --accountkeylength <bits>    Specifies the account key length: 2048, 3072, 4096, 8192, ec-256, ec-384 or ec-521, default is $DEFAULT_ACCOUNT_KEY_LENGTH.
+                                       ec-256 is no longer recommended and needs '--force'.
+   --log [file]                      Specifies the log file. Defaults to \"$DEFAULT_LOG_FILE\" if argument is omitted.
