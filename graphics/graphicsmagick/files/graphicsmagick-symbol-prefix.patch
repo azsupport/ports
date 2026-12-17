@@ -35,7 +35,7 @@ The list of the 28: nm -D of the libraries of the package GraphicsMagick-1.3.50_
 +/*
 +  The names scripts/gmsymbols.sh leaves out of this list: its
 +  egrep -vi '^(Gm)|(GM)|(lt_)|(_)' drops every name with an underscore or
-+  with "gm" in any case anywhere in it (azsupport/ports, graphics/GraphicsMagick).
++  with "gm" in any case anywhere in it (azsupport/ports, graphics/graphicsmagick).
 +*/
 +#define GMCommand GmGMCommand
 +#define LogMagickEvent GmLogMagickEvent
@@ -72,7 +72,7 @@ The list of the 28: nm -D of the libraries of the package GraphicsMagick-1.3.50_
 +/*
 +  The names scripts/gmsymbols.sh leaves out of this list: its
 +  egrep -vi '^(Gm)|(GM)|(lt_)|(_)' drops every name with an underscore or
-+  with "gm" in any case anywhere in it (azsupport/ports, graphics/GraphicsMagick).
++  with "gm" in any case anywhere in it (azsupport/ports, graphics/graphicsmagick).
 +*/
 +#define GMPrivateConcatenateMagickString GmGMPrivateConcatenateMagickString
 +#define GMPrivateImportImagePixels GmGMPrivateImportImagePixels

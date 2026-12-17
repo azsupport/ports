@@ -918,7 +918,7 @@ port_info() {
 # FILESDIR, PATCHDIR, PKGDIR and DISTINFO_FILE, the files of this tree its EXTRA_PATCHES
 # name and those of AZBSD_HASH_FILES (files, or directories: their files; the files of
 # the directory of another port its build reads, which tools/check-tree.sh asks for:
-# graphics/ImageMagick6 the conf and policy of graphics/ImageMagick7, a library port its
+# graphics/imagemagick6 the conf and policy of graphics/imagemagick7, a library port its
 # patches in azbsd/azbsd/files/deps), and the
 # makefiles of this tree it reads
 # (.MAKE.MAKEFILES: Mk/bsd.overlay.mk, which every port reads, taken also when make
@@ -1417,7 +1417,7 @@ while read -r l; do say "$l"; done < "$res/stages.txt"
 # link them): a port that builds against it (its dependencies name a file of the static
 # tree, ${AZBSD_STATIC}/...:azbsd/azbsd) folds in the interface hash of each static
 # library of the files its dependencies name and of those its AZBSD_HASH_LIBS names
-# (graphics/GraphicsMagick, graphics/libimagemagick7), with their closure, the hash of the
+# (graphics/graphicsmagick, graphics/libimagemagick7), with their closure, the hash of the
 # files of no library of that tree (common.txt: static/bin/pkg-config), and the content hash
 # of the libraries of AZBSD_STATIC_LIBS (it links their archives into its package; "none":
 # it builds against the static tree, its package has no code of azbsd) and of their

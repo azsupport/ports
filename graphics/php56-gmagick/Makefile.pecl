@@ -20,7 +20,7 @@ GH_TAGNAME=	6ce19e06ec3ac70e2246846244d6a4dbb939b744
 # EXPIRATION_DATE. On by default, next to imagick (aZ, 08.12.2026 19:22: on once
 # the two work together and each does all it does alone; off until then, aZ
 # 08.11.2026): the GraphicsMagick of the overlay exports every name with the prefix
-# Gm (graphics/GraphicsMagick), imagick no longer refuses gmagick (the patches of
+# Gm (graphics/graphicsmagick), imagick no longer refuses gmagick (the patches of
 # php56-imagick7), and the phpt tests of both modules give the same results alone and
 # together, in both orders (the test imagick-gmagick of the packages). Its CLI profile
 # gmagick (gmagick on, imagick off) stays: scripts and cron jobs run with it.
@@ -29,11 +29,19 @@ WWW=		https://pecl.php.net/package/gmagick
 
 LICENSE=	PHP301
 
-AZBSD_GMAGICK_DEP=	${LOCALBASE}/lib/libGraphicsMagickWand.so:graphics/GraphicsMagick
+AZBSD_GMAGICK_DEP=	${LOCALBASE}/lib/libGraphicsMagickWand.so:graphics/graphicsmagick
 BUILD_DEPENDS+=	${AZBSD_GMAGICK_DEP}
 RUN_DEPENDS+=	${AZBSD_GMAGICK_DEP}
 
 CONFIGURE_ARGS+=--with-gmagick=${LOCALBASE}
+# the clang23 of the ports, not GCC (Mk/Uses/azgcc.mk), as gmagick of PHP 7.4 to 8.5: its compiler
+# measured 17.12.2026 (jail.yml 49938897870 of azsupport/ports; the module 1.1.7RC3 by clang19,
+# clang23 and gcc16 with the flags of the ports, six measures in PHP 5.6, 9 rounds), every pair
+# within the spread: the time is that of GraphicsMagick and PHP, so rule 2 of
+# docs/compiler-choice/decision.md of azsupport/azsupport (docs/compiler-choice/research/
+# 261217-php56-gmagick.md); gcc16 until then. No OpenMP runtime with either: the config.m4 of
+# 1.1.7RC3 has no check of omp.h
+AZBSD_GCC=		no
 
 AZBSD_PROFILE=	${PREFIX}/etc/php${PHP_VER}-gmagick
 # The ini of Mk/Uses/php.mk (extension=gmagick.so), on. The message of the package in the
@@ -44,7 +52,7 @@ AZBSD_PROFILE=	${PREFIX}/etc/php${PHP_VER}-gmagick
 # without '"' or '$'.
 AZBSD_GMAGICK_OFF_UNTIL=	26120900
 AZBSD_GMAGICK_MSG=	"gmagick is on: ${AZBSD_INI}" \
-		"loads it, next to imagick: the libraries of the package GraphicsMagick" \
+		"loads it, next to imagick: the libraries of the package graphicsmagick" \
 		"export every name with the prefix Gm, none of ImageMagick, so neither" \
 		"module calls the library of the other. Restart php${PHP_VER}_fpm or Apache" \
 		"to load it there. The installation also makes the CLI profile gmagick," \
@@ -56,7 +64,7 @@ AZBSD_GMAGICK_MSG=	"gmagick is on: ${AZBSD_INI}" \
 		"The profile stays when ${PKGBASE} is removed; to remove it:" \
 		"  rm -r ${AZBSD_PROFILE}"
 AZBSD_GMAGICK_MSG_UPGRADE=	"gmagick is on now: ${AZBSD_INI}" \
-		"loads it next to imagick (the libraries of the package GraphicsMagick" \
+		"loads it next to imagick (the libraries of the package graphicsmagick" \
 		"export every name with the prefix Gm), in php${PHP_VER}_fpm and Apache too" \
 		"after their restart. pkg put the new file in the place of that of the" \
 		"version before (its line commented out) when that was not changed; one" \

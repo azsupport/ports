@@ -6,7 +6,7 @@
 # version format, the patches and the build stamps of ours as every entry of our names is.
 # The libraries libimagemagick6 and libimagemagick7 (08.12.2026) take the entries of ImageMagick6 and
 # ImageMagick7 of FreeBSD, whose packages have them: the same versions, libimagemagick6 without the
-# epoch 1 of FreeBSD (the fourth column 0). ImageMagick67, ImageMagick 7 and 6 in one package (its
+# epoch 1 of FreeBSD (the fourth column 0). imagemagick67, ImageMagick 7 and 6 in one package (its
 # version that of 7 followed by that of 6: 7.1.2.37.6.9.13.62), takes both, by two rows of its regex
 # (the rows of the first regex that matches a name of ours all apply): those of ImageMagick7 by its
 # version as it is (a bound lt or ge of 7 judges it right, le, gt or eq at its very version of 7 would
@@ -20,7 +20,10 @@
 # software in FreeBSD: its entries judge the package of FreeBSD alone (their ranges without the
 # versions of our epoch), not ours.
 # Found 07.12.2026 by the origins of our catalog against the catalog of FreeBSD 15 latest
-# (the same origin under another name), and by the ports of ours that split a package of FreeBSD.
+# (the same origin under another name), and by the ports of ours that split a package of FreeBSD;
+# 17.12.2026 the ports renamed in lower case (MOVED: imagemagick6, imagemagick7, imagemagick67,
+# graphicsmagick, p5-snmp_session; aZ 08.12.2026 17:56, 18:05), whose packages had the names of
+# FreeBSD before.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 #
 # our name (regex)	names of FreeBSD	why	epoch
@@ -38,8 +41,8 @@
 ^virtualbox([0-9])([0-9])-additions$	virtualbox-ose-additions-\1\2 virtualbox-ose-additions-nox11-\1\2 virtualbox-ose-additions-xlibre-\1\2 virtualbox-ose-additions virtualbox-ose-additions-nox11	the official emulators/virtualbox-ose-additions-\1\2, which our emulators/virtualbox\1\2-additions builds
 ^libimagemagick7$	ImageMagick7 ImageMagick7-nox11	the libraries of ImageMagick 7 (graphics/libimagemagick7), in the package ImageMagick7 of FreeBSD (graphics/ImageMagick7)
 ^libimagemagick6$	ImageMagick6 ImageMagick6-nox11	the libraries of ImageMagick 6 (graphics/libimagemagick6), in the package ImageMagick6 of FreeBSD (graphics/ImageMagick6, epoch 1; ours none)	0
-^ImageMagick67$	ImageMagick7 ImageMagick7-nox11	ImageMagick 7 and 6 in one package (graphics/ImageMagick67, the version of 7 then that of 6): the entries of ImageMagick 7 (graphics/ImageMagick7 of FreeBSD) by its version as it is
-^ImageMagick67$	ImageMagick6 ImageMagick6-nox11	ImageMagick 7 and 6 in one package (graphics/ImageMagick67): the entries of ImageMagick 6 (graphics/ImageMagick6 of FreeBSD, epoch 1) by the part of its version after that of 7	0	after:4
+^imagemagick67$	ImageMagick7 ImageMagick7-nox11	ImageMagick 7 and 6 in one package (graphics/imagemagick67, the package ImageMagick67 until 17.12.2026; the version of 7 then that of 6): the entries of ImageMagick 7 (graphics/ImageMagick7 of FreeBSD) by its version as it is
+^imagemagick67$	ImageMagick6 ImageMagick6-nox11	ImageMagick 7 and 6 in one package (graphics/imagemagick67, the package ImageMagick67 until 17.12.2026): the entries of ImageMagick 6 (graphics/ImageMagick6 of FreeBSD, epoch 1) by the part of its version after that of 7	0	after:4
 ^php56-phpmyadmin49$	phpMyAdmin phpMyAdmin-php*	phpMyAdmin 4.9 (databases/phpmyadmin, flavors phpMyAdmin-phpXY; ours databases/php56-phpmyadmin49, php56-phpmyadmin until 07.12.2026)
 ^php(7[0-9]|8[0-9])-phpmyadmin52$	phpMyAdmin5 phpMyAdmin5-php* phpMyAdmin	phpMyAdmin 5 (databases/phpmyadmin5, flavors phpMyAdmin5-phpXY; ours databases/phpXY-phpmyadmin52, phpXY-phpmyadmin until 07.12.2026)
 ^vsftpd-ext-openssl$	vsftpd-ext	vsftpd-ext with SSL, of ftp/vsftpd-ext
@@ -50,6 +53,9 @@
 ^elasticsearch([0-9]+)$	elasticsearch\1 elasticsearch	textproc/elasticsearch\1, the package elasticsearch before it
 ^kibana([0-9]+)$	kibana\1 kibana	textproc/kibana\1, the package kibana before it
 ^nginx$	nginx-devel !nginx	the mainline of nginx, www/nginx-devel of FreeBSD (ours was www/nginx-devel until 07.12.2026); nginx of FreeBSD is its stable branch, epoch 3	4
+^imagemagick([67])$	ImageMagick\1 ImageMagick\1-nox11	ImageMagick \1: graphics/ImageMagick\1 of FreeBSD (ours graphics/imagemagick\1, the package ImageMagick\1 until 17.12.2026, when the ports of this tree took names in lower case), the same versions and epochs
+^graphicsmagick$	GraphicsMagick GraphicsMagick-nox11	graphics/GraphicsMagick of FreeBSD (ours graphics/graphicsmagick, the package GraphicsMagick until 17.12.2026), the same versions and epoch
+^p5-snmp_session$	p5-SNMP_Session	net-mgmt/p5-SNMP_Session of FreeBSD (ours net-mgmt/p5-snmp_session, the package p5-SNMP_Session until 17.12.2026), the same versions
 # not ours: nginx-<module> (www/nginx-<module>): the versions of the nginx-module-* of FreeBSD are
 # those of the modules, ours those of nginx
 # 17.12.2026 the Perl of the SNMPv3 of net-mgmt/mrtg, new ports in lower case (aZ, 08.12.2026 17:56, 18:05), the
