@@ -5,8 +5,8 @@
 # no READLINE, no IPV6DEFAULT, DOCS off in the make.conf of the builds; the OpenSSL of
 # security/openssl of this tree (USES=ssl and ssl=openssl of the make.conf of the builds: the
 # official Makefile then configures with --enable-openssl-base=${LOCALBASE}); built by clang23, the default
-# (tests/ports/compiler/ports.tsv of azsupport/azsupport: not measured, its time is the kernel's
-# and that of the OpenSSL of the base system). Its rc.d script socat and its
+# (tests/ports/compiler/ports.tsv of azsupport/azsupport: measured, jail.yml 49936101745, every
+# compiler within the spread, its time the kernel's and that of the OpenSSL of the base system). Its rc.d script socat and its
 # socat-instances.conf.sample are those of the official port: the instances under daemon(8) as
 # nobody by default, the configuration read by the rc.d script as root, root:wheel; the line of
 # aZBSD.com and aZsupport.com goes into both at the stage (Mk/azbsd-copyright.sh).

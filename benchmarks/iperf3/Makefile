@@ -5,8 +5,8 @@
 # the OpenSSL of security/openssl of this tree (USES=ssl, ssl=openssl of the make.conf of the
 # builds: the authentication of the users of a server, --rsa-private-key-path and
 # --authorized-users-path); built by clang23, the default
-# (tests/ports/compiler/ports.tsv of azsupport/azsupport: not measured, its time is that of
-# the network stack of the kernel). files/patch-cjson-1.7.19: the cJSON iperf3 bundles (1.7.15
+# (tests/ports/compiler/ports.tsv of azsupport/azsupport: measured, jail.yml 49936101745, every
+# compiler within the spread, its time that of the network stack of the kernel). files/patch-cjson-1.7.19: the cJSON iperf3 bundles (1.7.15
 # with its 64-bit valueint, which a libcjson of a system has not, and no option of configure
 # for another) brought to cJSON 1.7.19, the changes of iperf3 kept (aZ, 08.12.2026 20:09, on
 # keeping 1.7.15 as the official port does: «не аргумент, стоит версию подтянуть?»): the fixes
