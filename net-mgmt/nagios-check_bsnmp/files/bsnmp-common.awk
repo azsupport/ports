@@ -13,6 +13,7 @@
 # engine id: nothing sent; the first 16 octets of the key of the hash of the authentication
 # protocol, RFC 3414 A.2 and RFC 3826 3.1.2.1), then each request with those keys (-U, -A, -P):
 # so the two passwords may differ, which the one SNMPPASSWD of bsnmpget cannot do.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 function bs_shq(s,    n, p, k, o) {
 	n = split(s, p, SQ)
