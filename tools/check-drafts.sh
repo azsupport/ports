@@ -30,9 +30,10 @@
 #       each labelled with its azbsd_hash; the older builds of the same packages away from
 #       the older drafts of the branch, a draft left empty too; its last line
 #       "check drafts: ..." (results/checks.txt). It keeps AZBSD_DRAFTS_RESERVE (1500) requests
-#       of the API of the hour for the publishes and saves at most AZBSD_DRAFTS_CAP (400)
-#       packages a run, 20 then 15 s apart (the secondary limit of GitHub on new content);
-#       the rest goes with the next check of the branch
+#       of the API of the hour for the publishes (asked before and every 100 files) and saves
+#       at most AZBSD_DRAFTS_CAP (1000: a whole repository) packages a run, 20 then 15 s apart,
+#       as the publish uploads them (the secondary limit of GitHub on new content: run
+#       44949024609 of build.yml, 21.11.2026); the rest goes with the next check of the branch
 #   sh tools/check-drafts.sh fetch <asset id> <file> [<size> [<digest>]]
 #       a file of a draft (tools/build.sh), its size and sha256 compared with those of the
 #       draft; "<bytes> <seconds>" on the standard output
@@ -56,7 +57,7 @@ st="${AZBSD_RUNS_STATE:-${TMPDIR:-/tmp}}"
 tools="$(cd "$(dirname "$0")" && pwd)"
 keep=$((7 * 86400))
 reserve="${AZBSD_DRAFTS_RESERVE:-1500}"
-cap="${AZBSD_DRAFTS_CAP:-400}"
+cap="${AZBSD_DRAFTS_CAP:-1000}"
 usage() { echo "usage: sh tools/check-drafts.sh scan|pick|tidy|save|fetch|published ... (its head)" >&2; exit 2; }
 [ -n "$repo" ] || { echo "check-drafts.sh: no GITHUB_REPOSITORY" >&2; exit 2; }
 mkdir -p "$st" 2> /dev/null || :
@@ -224,6 +225,13 @@ save)
         i=0
         while read -r f h; do
             if [ "$saved" -ge "$cap" ]; then left=$((nsave - i)); break; fi
+            if [ "$i" -gt 0 ] && [ $((i % 100)) -eq 0 ]; then
+                rem="$(gh api rate_limit --jq '.resources.core.remaining' < /dev/null 2> /dev/null)" || rem=""
+                if [ -n "$rem" ] && [ "$rem" -lt "$reserve" ]; then
+                    left=$((nsave - i)); note="; the API of GitHub: $rem requests left this hour, $reserve kept for the publishes"
+                    break
+                fi
+            fi
             i=$((i + 1))
             n="$(printf '%s' "$f" | sed 's/%/%25/g; s/+/%2B/g; s/,/%2C/g')"
             sz="$(wc -c < "$rp/$f" | tr -d ' ')"
