@@ -34,6 +34,14 @@ BUILD_DEPENDS+=	${AZBSD_GMAGICK_DEP}
 RUN_DEPENDS+=	${AZBSD_GMAGICK_DEP}
 
 CONFIGURE_ARGS+=--with-gmagick=${LOCALBASE}
+# the clang23 of the ports, not GCC (Mk/Uses/azgcc.mk), as gmagick of PHP 7.4 to 8.5: its compiler
+# measured 17.12.2026 (jail.yml 49938897870 of azsupport/ports; the module 1.1.7RC3 by clang19,
+# clang23 and gcc16 with the flags of the ports, six measures in PHP 5.6, 9 rounds), every pair
+# within the spread: the time is that of GraphicsMagick and PHP, so rule 2 of
+# docs/compiler-choice/decision.md of azsupport/azsupport (docs/compiler-choice/research/
+# 261217-php56-gmagick.md); gcc16 until then. No OpenMP runtime with either: the config.m4 of
+# 1.1.7RC3 has no check of omp.h
+AZBSD_GCC=		no
 
 AZBSD_PROFILE=	${PREFIX}/etc/php${PHP_VER}-gmagick
 # The ini of Mk/Uses/php.mk (extension=gmagick.so), on. The message of the package in the
