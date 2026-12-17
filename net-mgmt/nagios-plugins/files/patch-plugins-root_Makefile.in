@@ -1,0 +1,26 @@
+# From the FreeBSD ports (net-mgmt/nagios-plugins/files at f8c5246e, made for 2.4.4), written again for 2.5 at its lines (patch --dry-run -F0 on 2.5: no fuzz, no offset). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+Make sure we don't `chown root`, it will fail.
+
+--- plugins-root/Makefile.in.orig	2026-03-30 21:44:56 UTC
++++ plugins-root/Makefile.in
+@@ -1681,8 +1681,6 @@ INSTALL_SUID = \
+ 	p=$$f; \
+ 	echo " $(INSTALL_PROGRAM) $$p $(DESTDIR)$(libexecdir)/$$p"; \
+ 	$(INSTALL_PROGRAM) $$p $(DESTDIR)$(libexecdir)/$$p; \
+-	echo " chown root $(DESTDIR)$(libexecdir)/$$p"; \
+-	chown root $(DESTDIR)$(libexecdir)/$$p; \
+ 	echo " chmod $(setuid_root_mode) $(DESTDIR)$(libexecdir)/$$p"; \
+ 	chmod $(setuid_root_mode) $(DESTDIR)$(libexecdir)/$$p; \
+ 	done
+@@ -2213,10 +2211,7 @@ install-exec-local: $(noinst_PROGRAMS)
+ 	@TMPFILE=$(DESTDIR)$(libexecdir)/.setuid-$$$$; \
+ 	rm -f $$TMPFILE; \
+ 	echo > $$TMPFILE; \
+-	can_create_suid_root_executable=no; \
+-	chown root $$TMPFILE > /dev/null 2>&1 \
+-	  && chmod $(setuid_root_mode) $$TMPFILE > /dev/null 2>&1 \
+-	  && can_create_suid_root_executable=yes; \
++	can_create_suid_root_executable=yes; \
+ 	rm -f $$TMPFILE; \
+ 	if test $$can_create_suid_root_executable = yes; then \
+ 	  $(INSTALL_SUID); \
