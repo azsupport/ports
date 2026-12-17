@@ -52,3 +52,10 @@
 ^nginx$	nginx-devel !nginx	the mainline of nginx, www/nginx-devel of FreeBSD (ours was www/nginx-devel until 07.12.2026); nginx of FreeBSD is its stable branch, epoch 3	4
 # not ours: nginx-<module> (www/nginx-<module>): the versions of the nginx-module-* of FreeBSD are
 # those of the modules, ours those of nginx
+# 17.12.2026 the Perl of the SNMPv3 of net-mgmt/mrtg, new ports in lower case (aZ, 08.12.2026 17:56, 18:05), the
+# packages of FreeBSD of the same files in capitals.
+^p5-net-snmp$	p5-Net-SNMP	net-mgmt/p5-Net-SNMP of FreeBSD (ours net-mgmt/p5-net-snmp)
+^p5-crypt-des$	p5-Crypt-DES	security/p5-Crypt-DES of FreeBSD (ours security/p5-crypt-des)
+^p5-digest-sha1$	p5-Digest-SHA1	security/p5-Digest-SHA1 of FreeBSD (ours security/p5-digest-sha1)
+^p5-digest-hmac$	p5-Digest-HMAC	security/p5-Digest-HMAC of FreeBSD (ours security/p5-digest-hmac)
+^p5-crypt-rijndael$	p5-Crypt-Rijndael	security/p5-Crypt-Rijndael of FreeBSD (ours security/p5-crypt-rijndael)
