@@ -1,7 +1,7 @@
 # textproc/manticore32 of azsupport/ports (aZ, 16.11.2026: Manticore Search 14 and the
 # current line, one of the two installed; 20.11.2026: «manticore32 уже вышла, так что на
-# неё переходи, а manticore31 удаляем (нигде ещё не ставил)»): Manticore Search 32.2.19 of
-# 14.12.2026, the current line (upstream fixes no older line: a release is a tag of its
+# неё переходи, а manticore31 удаляем (нигде ещё не ставил)»): Manticore Search 32.2.22 of
+# 17.12.2026, the current line (upstream fixes no older line: a release is a tag of its
 # master; after 32.1.6: the permissions of the tables in the HTTP API compatible with
 # Elasticsearch, the NULLs of a JOIN, the terms aggregation of mixed numeric JSON arrays;
 # 32.1.11: the crashes of indexer on the field lengths of an SQL source and of searchd
@@ -47,7 +47,14 @@
 # textproc/manticore14/files/extra-patch-CMakeLists.txt, which the line 14 alone takes now), ALTER
 # TABLE REBUILD SECONDARY (and KNN) stops a merge of the disk chunks first (f10c4b3, #5205: both wrote
 # the temporary files of the chunk the merge makes, and the .spidx saved gave wrong rows or crashed
-# searchd); src/ and CMakeLists.txt alone, cmake/, the dependencies and mcl as in 32.2.16.
+# searchd); src/ and CMakeLists.txt alone, cmake/, the dependencies and mcl as in 32.2.16; 32.2.20 to
+# 32.2.22 (aZ, 17.12.2026 18:42: «размораживаем мантикору 32 и чтобы попусту лимит не терять сразу
+# обновляй на последний релиз»): the word_count of overlapping wildcards no longer depends on the
+# layout of the chunks or the payload thresholds (1cd948d), the field length totals of RT tables and
+# the avgdl of BM25 right across a restart, a merge, ATTACH and local_df (828e64c), the version of
+# Buddy (not built here); cmake/GetxxHash.cmake takes the header of its pin of xxHash with no
+# find_package (90e85e1: FETCHCONTENT_SOURCE_DIR_XXHASH below); the rest of cmake/, the
+# dependencies and mcl as in 32.2.19.
 # The lemmatizer dictionaries (de, en, ru, uk .pak): textproc/manticore-lemmatizer, a package of its
 # own (aZ, 15.12.2026 23:43: «не надо чтобы подтягивал сам»), as textproc/manticore32-columnar (23:44: a
 # dependency «не обязательная»).
@@ -55,8 +62,8 @@
 # the user): textproc/manticore/Makefile.common, which textproc/manticore14 reads too (a
 # slave of textproc/manticore14 until 07.12.2026, when every change of that port built this
 # one again; aZ, 19:43: «конечно!» on what is common in a file of its own); here what the
-# line 32 has of its own: cctz 8ca8e32, nlohmann/json 3.12.0 (cmake/ of 32.2.19
-# is that of 31.0.24), and the API of columnar from its submodule mcl (columnar 2cb6761
+# line 32 has of its own: cctz 8ca8e32, nlohmann/json 3.12.0 (cmake/ of 32.2.22
+# is that of 31.0.24 but GetxxHash.cmake), and the API of columnar from its submodule mcl (columnar 2cb6761
 # of 11.12.2026, the tag 14.5.10; the fix of the string reads after a block change; 28b95bc
 # of 27.11.2026, the tag 14.5.9: the cutoff of the secondary index lost the rows of an
 # IN list of more than eight values or of a range, and let excluded rows pass;
@@ -81,4 +88,9 @@ MC_COLUMNAR_ARGS=	-DMCL_LOCAL_RUNTIME=OFF
 CONFLICTS_INSTALL=	manticore14 sphinxsearch
 
 .include "${.CURDIR:H}/manticore/Makefile.common"
+# xxHash: cmake/GetxxHash.cmake of 32.2.22 looks for no xxHash installed and takes the header of its
+# pin (manticoresoftware/xxHash 72997b0) by FetchContent: the source given is the header of azbsd
+# (devel/xxhash 0.8.4, linked into ${WRKDIR}/azbsd/include by Makefile.common, which the line 14
+# still finds by its xxHashConfig.cmake), so nothing is downloaded
+CMAKE_ARGS+=	-DFETCHCONTENT_SOURCE_DIR_XXHASH=${WRKDIR}/azbsd/include
 .include <bsd.port.mk>

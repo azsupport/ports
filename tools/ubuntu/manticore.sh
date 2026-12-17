@@ -482,7 +482,9 @@ b_icu() {
     echo "== ICU data: $icudat ($(du -k "$icudat" | cut -f 1) KB)"
 }
 # xxHash: its headers, and a CMake config of an interface target with them (Manticore
-# includes it with XXH_INLINE_ALL: nothing to link), as the port writes it
+# includes it with XXH_INLINE_ALL: nothing to link), as the port writes it; the line 32 since
+# 32.2.22 finds no config (cmake/GetxxHash.cmake takes the header of its pin by FetchContent):
+# FETCHCONTENT_SOURCE_DIR_XXHASH of b_manticore gives it these headers, as textproc/manticore32
 b_xxhash() {
     lib_src xxhash || return 1
     mkdir -p "$P/include" "$P/lib/cmake/xxHash" && cp "$src/xxhash/xxhash.h" "$src/xxhash/xxh3.h" "$P/include/" || return 1
@@ -566,6 +568,7 @@ b_manticore() {
         -DFETCHCONTENT_SOURCE_DIR_ROARING="$d/roaring" \
         -DFETCHCONTENT_SOURCE_DIR_STEMMER="$d/stemmer" \
         -DFETCHCONTENT_SOURCE_DIR_UNI-ALGO="$d/uni-algo" \
+        -DFETCHCONTENT_SOURCE_DIR_XXHASH="$P/include" \
         $mc_col_args || return 1
     # what cmake found: zstd and expat linked (not loaded), libcurl and MySQL loaded, the
     # runtime of mcl not built (the line 32); into the summary
