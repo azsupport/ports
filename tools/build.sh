@@ -494,7 +494,13 @@ work="$(cd "$work" && pwd)"
 repo="$(cd "$repo" && pwd)"
 # the real path of the tree: the files of the hashes are named relative to it
 topr="$(cd "$top" && pwd -P)"
-rm -rf "${q:?}"/* "${res:?}" "$work/pk" "$work/cc" "$work/ccw"
+# the queue and the results of a run before go whole, the directories themselves: the
+# names in the queue of a run of hundreds of ports are too many for one rm (run 50065808664,
+# 17.12.2026: after a dry run of 375 ports "rm: Argument list too long" removed nothing, and
+# the build took the states of that dry run, its lines "dry run, not built", for its own),
+# and the run stops when anything of them stays
+rm -rf "${q:?}" "${res:?}" "$work/pk" "$work/cc" "$work/ccw"
+[ ! -e "$q" ] && [ ! -e "$res" ] || die "cannot remove $q and $res of a run before"
 mkdir -p "$res/logs" "$res/azbsd-results" "$q/info" "$q/deps" "$q/bdeps" "$q/rdeps" "$q/odeps" "$q/orun" "$q/pkgbase" "$q/state" \
     "$q/file" "$q/hash" "$q/dl" "$q/ch" "$q/chtime" || die "cannot make $res and $q"
 # make package writes packages/All/<pkgname>.pkg (the directory must exist, else

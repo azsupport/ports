@@ -61,6 +61,12 @@
 #   sh tools/jail-checks.sh release-list <tag>   the files of the release <tag> with
 #                                        their SHA-256 into $AZBSD_RUNS_STATE
 #                                        (release-digests.txt, release-digests.ok)
+#   sh tools/jail-checks.sh slaves <ports>   the slaves of these ports in this tree
+#                                        (MASTERDIR), in turn, a line each
+#   sh tools/jail-checks.sh built <ports>    after tools/build.sh of a check: each of
+#                                        these ports built in the run or kept by the same
+#                                        azbsd_hash (results/summary.txt), its line
+#                                        "ports built: OK|FAIL (...)"; exit 1 on FAIL
 #   sh tools/jail-checks.sh state-fetch  the state of the tests of the level into
 #                                        $AZBSD_RUNS_STATE/tests-ref.txt
 #   sh tools/jail-checks.sh state-push   what this run found of the tests
@@ -918,11 +924,19 @@ tp_dry() {
     # shellcheck disable=SC2086
     env AZBSD_DRYRUN=1 AZBSD_PLAN= AZBSD_NOFORCE="$*" sh tools/build.sh ${AZBSD_FORCE:+--force} --repo repo $AZBSD_PORTS > "$tp/dry$_n.log" 2>&1 || _r=$?
     cp results/summary.txt "$tp/dry$_n.summary" 2> /dev/null || : > "$tp/dry$_n.summary"
-    [ "$_r" = 0 ] && [ -s work/queue/queue.txt ] && [ -f work/queue/repo-had ] || return 1
-    cp work/queue/queue.txt "$tp/queue.txt" && cp work/queue/repo-had "$tp/repo-had.txt" || return 1
-    while read -r _o; do
-        for _d in $(cat "work/queue/deps/$(printf '%s' "$_o" | tr '/@' '__')" 2> /dev/null); do echo "$_o $_d"; done
-    done < "$tp/queue.txt" > "$tp/deps.txt"
+    _ok=0
+    if [ "$_r" = 0 ] && [ -s work/queue/queue.txt ] && [ -f work/queue/repo-had ] &&
+        cp work/queue/queue.txt "$tp/queue.txt" && cp work/queue/repo-had "$tp/repo-had.txt"; then
+        while read -r _o; do
+            for _d in $(cat "work/queue/deps/$(printf '%s' "$_o" | tr '/@' '__')" 2> /dev/null); do echo "$_o $_d"; done
+        done < "$tp/queue.txt" > "$tp/deps.txt"
+        _ok=1
+    fi
+    # nothing of the dry run stays for the next one and for the build: its queue and its
+    # results/ go (run 50065808664, 17.12.2026: the build could not remove the queue of a dry
+    # run of 375 ports and took its states and its lines "dry run, not built" for its own)
+    rm -rf work/queue results
+    [ "$_ok" = 1 ] || return 1
     : > "$tp/pending.txt"
     awk -v p="$tp/pending.txt" '$1 ~ /\// && $2 == "OK" { n = $3; sub(/:$/, "", n); sub(/-[^-]*$/, "", n)
             if (index($0, ": dry run, not built")) print $1, n; else print $1, n >> p }' "$tp/dry$_n.summary" > "$tp/tobuild.txt"
@@ -1540,6 +1554,95 @@ cmd_state_push() {
     return 0
 }
 
+# --- what a check builds for real (build-jail.yml, the step "Build and check in the jail": a
+# check, the input ports and no publish). Check 50065808664 of dns/bind920 (17.12.2026) passed
+# with nothing built: its build took the states of a dry run of tests-ports ("dry run, not
+# built"; tp_dry), and dns/bind-tools, a slave of dns/bind920 with a pkg-plist of the old
+# version, failed the publish 50111939269 after it. So the slaves of the ports asked for go
+# into the queue too (slaves), and after the build each port asked for and each such slave is
+# built in the run or kept by the same azbsd_hash, else the check fails (built).
+# master_of: "<port> <its master>" of the ports of this tree whose Makefile sets MASTERDIR (a
+# slave: its azbsd_hash takes the files of its master, so a change there builds it again), by
+# the text of the line: ${.CURDIR} the directory of the port, ${NAME} and
+# ${NAME:C/<re>/<new>/} by the assignments of NAME in that Makefile; a MASTERDIR with
+# anything else left is said on stderr and not taken
+master_of() {
+    for _mf in $(grep -l -E '^[[:space:]]*MASTERDIR[[:space:]]*[?:!]?=' */*/Makefile 2> /dev/null); do
+        _pd="${_mf%/Makefile}"
+        _md="$(awk -v cur="$top/$_pd" '
+            /^[[:space:]]*[A-Za-z_][A-Za-z0-9_]*[[:space:]]*[?:!]?=/ {
+                n = $0; sub(/^[[:space:]]*/, "", n); v = n
+                sub(/[[:space:]]*[?:!]?=.*/, "", n)
+                sub(/^[^=]*=[[:space:]]*/, "", v); sub(/[[:space:]]*#.*$/, "", v); sub(/[[:space:]]*$/, "", v)
+                if (!(n in val)) val[n] = v
+                if (n == "MASTERDIR" && md == "") md = v
+            }
+            END {
+                s = md; gsub(/[$][{][.]CURDIR[}]/, cur, s)
+                for (i = 0; i < 8 && match(s, /[$][{][A-Za-z_][A-Za-z0-9_]*(:C[\/][^\/}]*[\/][^\/}]*[\/]g?)?[}]/); i++) {
+                    r = substr(s, RSTART + 2, RLENGTH - 3); n = r; sub(/:.*/, "", n)
+                    if (!(n in val)) break
+                    x = val[n]
+                    if (index(r, ":C/")) {
+                        split(substr(r, length(n) + 4), c, "/")
+                        if (c[3] == "g") gsub(c[1], c[2], x); else sub(c[1], c[2], x)
+                    }
+                    s = substr(s, 1, RSTART - 1) x substr(s, RSTART + RLENGTH)
+                }
+                print s
+            }' "$_mf")"
+        case "$_md" in
+            ''|*'$'*) echo "jail-checks.sh: the MASTERDIR of $_pd not understood: ${_md:-none}" >&2; continue ;;
+        esac
+        _mr="$(realpath "$_md" 2> /dev/null)" || { echo "jail-checks.sh: the MASTERDIR of $_pd is not there: $_md" >&2; continue; }
+        case "$_mr" in "$top"/*/*) echo "$_pd ${_mr#"$top"/}" ;; esac
+    done
+}
+# slaves <origins>...: the slaves of these ports in this tree, and the slaves of those in turn,
+# but the ports given, a line each
+cmd_slaves() {
+    _ml="$(mktemp "${TMPDIR:-/tmp}/jc-masters.XXXXXX")" || return 1
+    master_of > "$_ml"
+    printf '%s\n' "$@" | sed 's/@.*//; s#/*$##' | grep -v -x -e ';' -e '' | awk 'FILENAME == ARGV[1] { s[$2] = s[$2] " " $1; next }
+        { a[$1] = 1; q[++n] = $1 }
+        END {
+            for (i = 1; i <= n; i++) {
+                m = split(s[q[i]], t, " ")
+                for (j = 1; j <= m; j++) if (!(t[j] in a)) { a[t[j]] = 1; q[++n] = t[j]; print t[j] }
+            }
+        }' "$_ml" -
+    _r=$?
+    rm -f "$_ml"
+    return "$_r"
+}
+# built <origins>...: each of these ports built in the run, its line in results/summary.txt
+# with its seconds and its size ("OK <package>: <n>s (...), <n> KB, azbsd_hash <hash>"), or
+# kept by the same azbsd_hash ("SKIP <file>: in the repository already with the same
+# azbsd_hash <hash>", of the repository or taken from the check of another branch): the line
+# "ports built: OK (...)"; else (a line of a dry run, a FAIL, a SKIP of another kind, no
+# line) "ports built: FAIL (...)" with each such port and its line, and exit 1
+cmd_built() {
+    if [ ! -s results/summary.txt ]; then
+        echo "ports built: FAIL (no results/summary.txt: the ports of the check not built: $*)"
+        return 1
+    fi
+    printf '%s\n' "$@" | sed 's#/*$##' | grep -v -x -e ';' -e '' | LC_ALL=C sort -u | awk '
+        FILENAME == ARGV[1] { if ($1 ~ /\// && !($1 in l)) l[$1] = $0; next }
+        {
+            o = $1; x = l[o]; n++
+            if (x == "") { bad = bad sep o " (no line in results/summary.txt)"; sep = ", "; next }
+            split(x, f, " ")
+            if (f[2] == "OK" && x ~ /: [0-9]+s .*, [0-9]+ KB, azbsd_hash [0-9a-f]+/) { nb++; ok = ok " " o; next }
+            if (f[2] == "SKIP" && index(x, ": in the repository already with the same azbsd_hash ")) { nk++; ok = ok " " o; next }
+            w = x; sub(/^[^ ]+ +[A-Z]+ +/, "", w)
+            bad = bad sep o " (" f[2] " " substr(w, 1, 160) ")"; sep = ", "
+        }
+        END {
+            if (bad != "") { print "ports built: FAIL (of the " n " ports of the check and their slaves, not built in this run nor kept by the same azbsd_hash: " bad ")"; exit 1 }
+            print "ports built: OK (the " n " ports of the check and their slaves: " nb + 0 " built in this run, " nk + 0 " kept by the same azbsd_hash:" ok ")"
+        }' results/summary.txt -
+}
+
 case "$cmd" in
     build|part|full|plan|tests-ports)
         [ "$(uname -s)" = FreeBSD ] && [ "$(id -u)" = 0 ] || { echo "jail-checks.sh $cmd: FreeBSD, as root" >&2; exit 2; }
@@ -1555,6 +1658,8 @@ case "$cmd" in
         exit $?
         ;;
     release-list) cmd_release_list "${2:-}"; exit $? ;;
+    slaves) shift; cmd_slaves "$@"; exit $? ;;
+    built) shift; cmd_built "$@"; exit $? ;;
     state-fetch) cmd_state_fetch; exit 0 ;;
     state-push) cmd_state_push; exit 0 ;;
     *) sed -n '/^# Usage/,/^# Environment/p' "$0" | sed '$d; s/^# \{0,1\}//' >&2; exit 2 ;;

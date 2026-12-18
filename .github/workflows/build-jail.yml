@@ -1139,7 +1139,23 @@ jobs:
           # run builds says which tests run (tools/jail-checks.sh tests-ports, its head), the
           # ports of the packages of those tests older in the repository than their ports go
           # into the queue (AZBSD_NOFORCE: the input force does not reach them) when their
-          # builds take no more than 30 minutes; else those tests SKIP after it
+          # builds take no more than 30 minutes; else those tests SKIP after it. Before that, the
+          # slaves of the ports asked for (MASTERDIR: their azbsd_hash takes the files of their
+          # masters, so a change there builds them again) go into the queue too, and after the
+          # build each port asked for and each such slave is built in this run or kept by the same
+          # azbsd_hash, else the check fails (tools/jail-checks.sh slaves, built: check
+          # 50065808664 of dns/bind920 passed with nothing built, 17.12.2026, and dns/bind-tools,
+          # its slave, failed the publish 50111939269 after it)
+          chk=""
+          if [ -n "$AZBSD_PORTS" ] && [ -z "$AZBSD_PUBLISH" ] && [ -z "$AZBSD_PLAN" ] && [ -f tools/jail-checks.sh ]; then
+            chk=1
+            sl="$(sh tools/jail-checks.sh slaves $AZBSD_PORTS | tr '\n' ' ' | sed 's/ *$//')"
+            if [ -n "$sl" ]; then
+              echo "the slaves of the ports asked for (MASTERDIR), into the queue of the build: $sl"
+              AZBSD_PORTS="$AZBSD_PORTS $sl"
+              export AZBSD_PORTS
+            fi
+          fi
           tpa=""
           if [ -n "$AZBSD_PORTS" ] && [ -z "$AZBSD_PUBLISH" ] && [ -z "$AZBSD_PLAN" ] && [ -f tools/jail-checks.sh ] && [ -f tools/test-programs.sh ]; then
             sh tools/jail-checks.sh tests-ports || echo "tools/jail-checks.sh tests-ports: exit $? (the tests take the packages of the repository as they are)"
@@ -1158,6 +1174,9 @@ jobs:
             echo "taken from the checks of other branches instead of built: $(awk '{ printf "%s%s (%s, run %s)", (n++ ? ", " : ""), $2, $3, $4 }' results/taken.txt)"
           fi
           : > results/checks.txt
+          if [ -n "$chk" ]; then
+            sh tools/jail-checks.sh built $AZBSD_PORTS >> results/checks.txt || rc=1
+          fi
           if [ -s results/debug-check.txt ]; then
             nd="$(grep -c . results/debug-check.txt || :)"
             nf="$(grep -c '^FAIL' results/debug-check.txt || :)"
