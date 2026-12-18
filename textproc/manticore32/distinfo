@@ -1,6 +1,6 @@
-TIMESTAMP = 1797375112
-SHA256 (manticore/manticoresoftware-manticoresearch-32.2.19_GH0.tar.gz) = 51aa75ec6582948eaa4437d8518aac9bfa276c55a3731b57186f51d7e04cf5ae
-SIZE (manticore/manticoresoftware-manticoresearch-32.2.19_GH0.tar.gz) = 18285147
+TIMESTAMP = 1797529628
+SHA256 (manticore/manticoresoftware-manticoresearch-32.2.22_GH0.tar.gz) = 0cb8a9b43cba16f0a157597c96ca295d990b3087d5ceb0c9165807cced514af0
+SIZE (manticore/manticoresoftware-manticoresearch-32.2.22_GH0.tar.gz) = 18286132
 SHA256 (manticore/manticoresoftware-cctz-8ca8e325cb3d8a0b768f7530d0e31a907982c6d4_GH0.tar.gz) = 7f8b4ab66f5478345357b940b537135970bc8368e95eae762427f7ee78af57cf
 SIZE (manticore/manticoresoftware-cctz-8ca8e325cb3d8a0b768f7530d0e31a907982c6d4_GH0.tar.gz) = 220816
 SHA256 (manticore/manticoresoftware-columnar-2cb6761d62f8825f4ad1285ee52784a59ff24176_GH0.tar.gz) = cec4a025bb029ee04b05ecbdd7c8ba360172482d704274ed633fdf62687b7016
