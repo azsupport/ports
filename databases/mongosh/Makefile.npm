@@ -1,19 +1,33 @@
-# Makefile.npm of databases/mongosh: the npm modules of mongosh 2.14.3 from
+# Makefile.npm of databases/mongosh: the npm modules of mongosh 2.14.4 from
 # registry.npmjs.org, MONGOSH_NPM=<its directory under the tree of the package, . for
-# mongosh>:<name>:<version>. The tree npm installs for mongosh 2.14.3 (its
-# npm-shrinkwrap.json) without the modules for development and the optional ones (the
-# native modules: the machine id of the telemetry, the version of the crypt library of
-# the client-side field level encryption, the certificates of Windows and macOS, the
-# kerberos, mongodb-client-encryption and os-dns-native of the driver, and those they
-# need), but in js-beautify and editorconfig (the formatting of the edit command) glob
-# 14.0.6 and minimatch 11.0.9 in the place of 13.0.7 and 10.2.6 (GHSA-3g3m-2fjr-6pw4,
-# GHSA-g3hv-75wg-m249), with path-scurry 3.0.0 (glob 14) and
-# @isaacs/nonrecursive-glob-match 1.1.0 (minimatch 11): none of the modules in the
-# advisory database of npm (19.11.2026).
+# mongosh>:<name>:<version>. The tree npm installs for mongosh 2.14.4 (its
+# npm-shrinkwrap.json; npm install --package-lock-only gives the same) without the
+# modules for development and the optional ones (the native modules: the machine id of
+# the telemetry, the version of the crypt library of the client-side field level
+# encryption, the certificates of Windows and macOS, the kerberos,
+# mongodb-client-encryption and os-dns-native of the driver, and those they need), but:
+# - tar 8.1.10 (the newest of ^8.1.5; no dependencies of its own), which the
+#   npm-shrinkwrap.json of @mongosh/cli-repl 2.14.4 leaves out, though
+#   @mongosh/snippet-manager 5.9.14 needs it: without it mongosh stops at its start
+#   ("Cannot find module 'tar'"), as npm install of mongosh 2.14.4 does as well;
+# - the driver mongodb 7.9.1 in the place of 7.5.0 (GHSA-qmhq-mh7j-xr7c, CVE-2026-126837:
+#   SRV validation could send the traffic outside the domain; GHSA-77w5-j825-v4qm,
+#   CVE-2026-119179: a timeout could give one the replies of another;
+#   GHSA-c5cf-gf4q-92vj, CVE-2026-126835: OIDC ENVIRONMENT and ALLOWED_HOSTS), its
+#   bson, saslprep and connection string URL those of the tree (^7.3.2, ^1.5.0, ^7.0.2);
+#   semver 7.8.6 in the place of 7.7.2 and 7.8.5, 6.3.2 in the place of 6.3.1
+#   (GHSA-rfgr-cjwv-66j6, CVE-2026-137201: ReDoS of range parsing), in their places;
+# - in js-beautify (the formatting of the edit command) glob 14.0.6 and path-scurry
+#   3.0.0 in the place of 13.0.7 and 2.0.2 (glob 13.0.7 is in the advisory database of
+#   npm: GHSA-qxr8-q827-836c and others; the minimatch of the shrinkwrap there and in
+#   editorconfig is 11.0.11 with @isaacs/nonrecursive-glob-match 1.1.0, as the
+#   shrinkwrap has them, the latter at the top of the tree).
+# None of the modules in the advisory database of npm (19.12.2026, the bulk advisories
+# of registry.npmjs.org).
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-MONGOSH_NPM=	.:mongosh:2.14.3 \
-		node_modules/@mongosh/cli-repl:@mongosh/cli-repl:2.14.3 \
+MONGOSH_NPM=	.:mongosh:2.14.4 \
+		node_modules/@mongosh/cli-repl:@mongosh/cli-repl:2.14.4 \
 		node_modules/@mongosh/cli-repl/node_modules/@aws-crypto/sha256-browser:@aws-crypto/sha256-browser:5.2.0 \
 		node_modules/@mongosh/cli-repl/node_modules/@aws-crypto/sha256-browser/node_modules/@smithy/is-array-buffer:@smithy/is-array-buffer:2.2.0 \
 		node_modules/@mongosh/cli-repl/node_modules/@aws-crypto/sha256-browser/node_modules/@smithy/util-buffer-from:@smithy/util-buffer-from:2.2.0 \
@@ -86,11 +100,11 @@ MONGOSH_NPM=	.:mongosh:2.14.3 \
 		node_modules/@mongosh/cli-repl/node_modules/@babel/compat-data:@babel/compat-data:7.29.7 \
 		node_modules/@mongosh/cli-repl/node_modules/@babel/core:@babel/core:7.29.7 \
 		node_modules/@mongosh/cli-repl/node_modules/@babel/core/node_modules/convert-source-map:convert-source-map:2.0.0 \
-		node_modules/@mongosh/cli-repl/node_modules/@babel/core/node_modules/semver:semver:6.3.1 \
+		node_modules/@mongosh/cli-repl/node_modules/@babel/core/node_modules/semver:semver:6.3.2 \
 		node_modules/@mongosh/cli-repl/node_modules/@babel/generator:@babel/generator:7.29.7 \
 		node_modules/@mongosh/cli-repl/node_modules/@babel/helper-compilation-targets:@babel/helper-compilation-targets:7.29.7 \
 		node_modules/@mongosh/cli-repl/node_modules/@babel/helper-compilation-targets/node_modules/lru-cache:lru-cache:5.1.1 \
-		node_modules/@mongosh/cli-repl/node_modules/@babel/helper-compilation-targets/node_modules/semver:semver:6.3.1 \
+		node_modules/@mongosh/cli-repl/node_modules/@babel/helper-compilation-targets/node_modules/semver:semver:6.3.2 \
 		node_modules/@mongosh/cli-repl/node_modules/@babel/helper-compilation-targets/node_modules/yallist:yallist:3.1.1 \
 		node_modules/@mongosh/cli-repl/node_modules/@babel/helper-globals:@babel/helper-globals:7.29.7 \
 		node_modules/@mongosh/cli-repl/node_modules/@babel/helper-module-imports:@babel/helper-module-imports:7.29.7 \
@@ -107,8 +121,7 @@ MONGOSH_NPM=	.:mongosh:2.14.3 \
 		node_modules/@mongosh/cli-repl/node_modules/@babel/template:@babel/template:7.29.7 \
 		node_modules/@mongosh/cli-repl/node_modules/@babel/traverse:@babel/traverse:7.29.7 \
 		node_modules/@mongosh/cli-repl/node_modules/@babel/types:@babel/types:7.29.7 \
-		node_modules/@mongosh/cli-repl/node_modules/@isaacs/fs-minipass:@isaacs/fs-minipass:4.0.1 \
-		node_modules/@mongosh/cli-repl/node_modules/@isaacs/fs-minipass/node_modules/minipass:minipass:7.1.2 \
+		node_modules/@mongosh/cli-repl/node_modules/@isaacs/nonrecursive-glob-match:@isaacs/nonrecursive-glob-match:1.1.0 \
 		node_modules/@mongosh/cli-repl/node_modules/@jridgewell/gen-mapping:@jridgewell/gen-mapping:0.3.13 \
 		node_modules/@mongosh/cli-repl/node_modules/@jridgewell/remapping:@jridgewell/remapping:2.3.5 \
 		node_modules/@mongosh/cli-repl/node_modules/@jridgewell/resolve-uri:@jridgewell/resolve-uri:3.1.0 \
@@ -126,7 +139,7 @@ MONGOSH_NPM=	.:mongosh:2.14.3 \
 		node_modules/@mongosh/cli-repl/node_modules/@mongodb-js/mongodb-build-info/node_modules/debug:debug:4.4.3 \
 		node_modules/@mongosh/cli-repl/node_modules/@mongodb-js/mongodb-build-info/node_modules/ms:ms:2.1.3 \
 		node_modules/@mongosh/cli-repl/node_modules/@mongodb-js/mongodb-constants:@mongodb-js/mongodb-constants:0.33.0 \
-		node_modules/@mongosh/cli-repl/node_modules/@mongodb-js/mongodb-constants/node_modules/semver:semver:7.8.5 \
+		node_modules/@mongosh/cli-repl/node_modules/@mongodb-js/mongodb-constants/node_modules/semver:semver:7.8.6 \
 		node_modules/@mongosh/cli-repl/node_modules/@mongodb-js/mongodb-redact:@mongodb-js/mongodb-redact:1.4.19 \
 		node_modules/@mongosh/cli-repl/node_modules/@mongodb-js/mongodb-schema:@mongodb-js/mongodb-schema:12.7.2 \
 		node_modules/@mongosh/cli-repl/node_modules/@mongodb-js/mongodb-ts-autocomplete:@mongodb-js/mongodb-ts-autocomplete:0.9.2 \
@@ -143,22 +156,22 @@ MONGOSH_NPM=	.:mongosh:2.14.3 \
 		node_modules/@mongosh/cli-repl/node_modules/@mongodb-js/ts-autocomplete:@mongodb-js/ts-autocomplete:0.5.13 \
 		node_modules/@mongosh/cli-repl/node_modules/@mongodb-js/ts-autocomplete/node_modules/debug:debug:4.4.3 \
 		node_modules/@mongosh/cli-repl/node_modules/@mongodb-js/ts-autocomplete/node_modules/ms:ms:2.1.3 \
-		node_modules/@mongosh/cli-repl/node_modules/@mongosh/arg-parser:@mongosh/arg-parser:5.6.3 \
+		node_modules/@mongosh/cli-repl/node_modules/@mongosh/arg-parser:@mongosh/arg-parser:5.6.5 \
 		node_modules/@mongosh/cli-repl/node_modules/@mongosh/async-rewriter2:@mongosh/async-rewriter2:2.6.0 \
-		node_modules/@mongosh/cli-repl/node_modules/@mongosh/autocomplete:@mongosh/autocomplete:5.9.12 \
-		node_modules/@mongosh/cli-repl/node_modules/@mongosh/editor:@mongosh/editor:5.9.12 \
+		node_modules/@mongosh/cli-repl/node_modules/@mongosh/autocomplete:@mongosh/autocomplete:5.9.14 \
+		node_modules/@mongosh/cli-repl/node_modules/@mongosh/editor:@mongosh/editor:5.9.14 \
 		node_modules/@mongosh/cli-repl/node_modules/@mongosh/errors:@mongosh/errors:2.6.0 \
 		node_modules/@mongosh/cli-repl/node_modules/@mongosh/history:@mongosh/history:2.6.1 \
 		node_modules/@mongosh/cli-repl/node_modules/@mongosh/i18n:@mongosh/i18n:2.26.0 \
 		node_modules/@mongosh/cli-repl/node_modules/@mongosh/js-multiline-to-singleline:@mongosh/js-multiline-to-singleline:2.6.0 \
-		node_modules/@mongosh/cli-repl/node_modules/@mongosh/logging:@mongosh/logging:5.4.4 \
-		node_modules/@mongosh/cli-repl/node_modules/@mongosh/service-provider-core:@mongosh/service-provider-core:5.6.2 \
-		node_modules/@mongosh/cli-repl/node_modules/@mongosh/service-provider-node-driver:@mongosh/service-provider-node-driver:5.6.12 \
-		node_modules/@mongosh/cli-repl/node_modules/@mongosh/shell-api:@mongosh/shell-api:5.9.12 \
+		node_modules/@mongosh/cli-repl/node_modules/@mongosh/logging:@mongosh/logging:5.4.6 \
+		node_modules/@mongosh/cli-repl/node_modules/@mongosh/service-provider-core:@mongosh/service-provider-core:5.6.4 \
+		node_modules/@mongosh/cli-repl/node_modules/@mongosh/service-provider-node-driver:@mongosh/service-provider-node-driver:5.6.14 \
+		node_modules/@mongosh/cli-repl/node_modules/@mongosh/shell-api:@mongosh/shell-api:5.9.14 \
 		node_modules/@mongosh/cli-repl/node_modules/@mongosh/shell-bson:@mongosh/shell-bson:3.2.0 \
-		node_modules/@mongosh/cli-repl/node_modules/@mongosh/shell-evaluator:@mongosh/shell-evaluator:5.9.12 \
-		node_modules/@mongosh/cli-repl/node_modules/@mongosh/snippet-manager:@mongosh/snippet-manager:5.9.12 \
-		node_modules/@mongosh/cli-repl/node_modules/@mongosh/types:@mongosh/types:5.4.2 \
+		node_modules/@mongosh/cli-repl/node_modules/@mongosh/shell-evaluator:@mongosh/shell-evaluator:5.9.14 \
+		node_modules/@mongosh/cli-repl/node_modules/@mongosh/snippet-manager:@mongosh/snippet-manager:5.9.14 \
+		node_modules/@mongosh/cli-repl/node_modules/@mongosh/types:@mongosh/types:5.4.4 \
 		node_modules/@mongosh/cli-repl/node_modules/@one-ini/wasm:@one-ini/wasm:0.2.1 \
 		node_modules/@mongosh/cli-repl/node_modules/@smithy/config-resolver:@smithy/config-resolver:4.4.13 \
 		node_modules/@mongosh/cli-repl/node_modules/@smithy/config-resolver/node_modules/tslib:tslib:2.8.1 \
@@ -286,7 +299,7 @@ MONGOSH_NPM=	.:mongosh:2.14.3 \
 		node_modules/@mongosh/cli-repl/node_modules/config-chain:config-chain:1.1.13 \
 		node_modules/@mongosh/cli-repl/node_modules/content-type:content-type:1.0.5 \
 		node_modules/@mongosh/cli-repl/node_modules/cookie:cookie:0.7.2 \
-		node_modules/@mongosh/cli-repl/node_modules/cross-spawn:cross-spawn:7.0.6 \
+		node_modules/@mongosh/cli-repl/node_modules/cross-spawn:cross-spawn:7.1.2 \
 		node_modules/@mongosh/cli-repl/node_modules/data-uri-to-buffer:data-uri-to-buffer:6.0.2 \
 		node_modules/@mongosh/cli-repl/node_modules/data-view-buffer:data-view-buffer:1.0.2 \
 		node_modules/@mongosh/cli-repl/node_modules/data-view-byte-length:data-view-byte-length:1.0.2 \
@@ -299,11 +312,10 @@ MONGOSH_NPM=	.:mongosh:2.14.3 \
 		node_modules/@mongosh/cli-repl/node_modules/degenerator:degenerator:5.0.1 \
 		node_modules/@mongosh/cli-repl/node_modules/dunder-proto:dunder-proto:1.0.1 \
 		node_modules/@mongosh/cli-repl/node_modules/editorconfig:editorconfig:3.0.2 \
-		node_modules/@mongosh/cli-repl/node_modules/editorconfig/node_modules/@isaacs/nonrecursive-glob-match:@isaacs/nonrecursive-glob-match:1.1.0 \
 		node_modules/@mongosh/cli-repl/node_modules/editorconfig/node_modules/balanced-match:balanced-match:4.0.4 \
 		node_modules/@mongosh/cli-repl/node_modules/editorconfig/node_modules/brace-expansion:brace-expansion:5.0.12 \
 		node_modules/@mongosh/cli-repl/node_modules/editorconfig/node_modules/commander:commander:14.0.3 \
-		node_modules/@mongosh/cli-repl/node_modules/editorconfig/node_modules/minimatch:minimatch:11.0.9 \
+		node_modules/@mongosh/cli-repl/node_modules/editorconfig/node_modules/minimatch:minimatch:11.0.11 \
 		node_modules/@mongosh/cli-repl/node_modules/editorconfig/node_modules/semver:semver:7.8.6 \
 		node_modules/@mongosh/cli-repl/node_modules/ee-first:ee-first:1.1.1 \
 		node_modules/@mongosh/cli-repl/node_modules/electron-to-chromium:electron-to-chromium:1.5.412 \
@@ -416,11 +428,10 @@ MONGOSH_NPM=	.:mongosh:2.14.3 \
 		node_modules/@mongosh/cli-repl/node_modules/isexe:isexe:2.0.0 \
 		node_modules/@mongosh/cli-repl/node_modules/jose:jose:6.0.12 \
 		node_modules/@mongosh/cli-repl/node_modules/js-beautify:js-beautify:2.0.3 \
-		node_modules/@mongosh/cli-repl/node_modules/js-beautify/node_modules/@isaacs/nonrecursive-glob-match:@isaacs/nonrecursive-glob-match:1.1.0 \
 		node_modules/@mongosh/cli-repl/node_modules/js-beautify/node_modules/balanced-match:balanced-match:4.0.4 \
 		node_modules/@mongosh/cli-repl/node_modules/js-beautify/node_modules/brace-expansion:brace-expansion:5.0.12 \
 		node_modules/@mongosh/cli-repl/node_modules/js-beautify/node_modules/glob:glob:14.0.6 \
-		node_modules/@mongosh/cli-repl/node_modules/js-beautify/node_modules/minimatch:minimatch:11.0.9 \
+		node_modules/@mongosh/cli-repl/node_modules/js-beautify/node_modules/minimatch:minimatch:11.0.11 \
 		node_modules/@mongosh/cli-repl/node_modules/js-beautify/node_modules/minipass:minipass:7.1.3 \
 		node_modules/@mongosh/cli-repl/node_modules/js-beautify/node_modules/path-scurry:path-scurry:3.0.0 \
 		node_modules/@mongosh/cli-repl/node_modules/js-cookie:js-cookie:3.0.8 \
@@ -438,7 +449,7 @@ MONGOSH_NPM=	.:mongosh:2.14.3 \
 		node_modules/@mongosh/cli-repl/node_modules/lru-cache:lru-cache:11.5.3 \
 		node_modules/@mongosh/cli-repl/node_modules/math-intrinsics:math-intrinsics:1.1.0 \
 		node_modules/@mongosh/cli-repl/node_modules/memory-pager:memory-pager:1.5.0 \
-		node_modules/@mongosh/cli-repl/node_modules/mongodb:mongodb:7.5.0 \
+		node_modules/@mongosh/cli-repl/node_modules/mongodb:mongodb:7.9.1 \
 		node_modules/@mongosh/cli-repl/node_modules/mongodb-connection-string-url:mongodb-connection-string-url:7.0.2 \
 		node_modules/@mongosh/cli-repl/node_modules/mongodb-log-writer:mongodb-log-writer:3.0.4 \
 		node_modules/@mongosh/cli-repl/node_modules/ms:ms:2.1.2 \
@@ -462,7 +473,7 @@ MONGOSH_NPM=	.:mongosh:2.14.3 \
 		node_modules/@mongosh/cli-repl/node_modules/picocolors:picocolors:1.1.1 \
 		node_modules/@mongosh/cli-repl/node_modules/possible-typed-array-names:possible-typed-array-names:1.0.0 \
 		node_modules/@mongosh/cli-repl/node_modules/powershell-utils:powershell-utils:0.2.1 \
-		node_modules/@mongosh/cli-repl/node_modules/pretty-repl:pretty-repl:4.0.1 \
+		node_modules/@mongosh/cli-repl/node_modules/pretty-repl:pretty-repl:4.0.2 \
 		node_modules/@mongosh/cli-repl/node_modules/proto-list:proto-list:1.2.4 \
 		node_modules/@mongosh/cli-repl/node_modules/proxy-addr:proxy-addr:2.0.8 \
 		node_modules/@mongosh/cli-repl/node_modules/proxy-addr/node_modules/ipaddr.js:ipaddr.js:1.9.1 \
@@ -488,7 +499,7 @@ MONGOSH_NPM=	.:mongosh:2.14.3 \
 		node_modules/@mongosh/cli-repl/node_modules/safe-push-apply/node_modules/isarray:isarray:2.0.5 \
 		node_modules/@mongosh/cli-repl/node_modules/safe-regex-test:safe-regex-test:1.1.0 \
 		node_modules/@mongosh/cli-repl/node_modules/safer-buffer:safer-buffer:2.1.2 \
-		node_modules/@mongosh/cli-repl/node_modules/semver:semver:7.7.2 \
+		node_modules/@mongosh/cli-repl/node_modules/semver:semver:7.8.6 \
 		node_modules/@mongosh/cli-repl/node_modules/set-function-length:set-function-length:1.2.2 \
 		node_modules/@mongosh/cli-repl/node_modules/set-function-name:set-function-name:2.0.2 \
 		node_modules/@mongosh/cli-repl/node_modules/set-proto:set-proto:1.0.0 \
@@ -511,11 +522,7 @@ MONGOSH_NPM=	.:mongosh:2.14.3 \
 		node_modules/@mongosh/cli-repl/node_modules/strip-ansi:strip-ansi:6.0.1 \
 		node_modules/@mongosh/cli-repl/node_modules/supports-color:supports-color:7.2.0 \
 		node_modules/@mongosh/cli-repl/node_modules/system-ca:system-ca:3.0.1 \
-		node_modules/@mongosh/cli-repl/node_modules/tar:tar:7.5.22 \
-		node_modules/@mongosh/cli-repl/node_modules/tar/node_modules/chownr:chownr:3.0.0 \
-		node_modules/@mongosh/cli-repl/node_modules/tar/node_modules/minipass:minipass:7.1.2 \
-		node_modules/@mongosh/cli-repl/node_modules/tar/node_modules/minizlib:minizlib:3.1.0 \
-		node_modules/@mongosh/cli-repl/node_modules/tar/node_modules/yallist:yallist:5.0.0 \
+		node_modules/@mongosh/cli-repl/node_modules/tar:tar:8.1.10 \
 		node_modules/@mongosh/cli-repl/node_modules/text-table:text-table:0.2.0 \
 		node_modules/@mongosh/cli-repl/node_modules/toidentifier:toidentifier:1.0.1 \
 		node_modules/@mongosh/cli-repl/node_modules/tr46:tr46:5.1.1 \
