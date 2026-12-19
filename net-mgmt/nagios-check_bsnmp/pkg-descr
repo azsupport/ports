@@ -4,11 +4,15 @@ takes the name, options, thresholds, status line, performance data and exit
 codes of the plugin it replaces, so that its commands stay as they are:
 - check_bsnmp: check_snmp of nagios-plugins (-H, -o, -C, -w, -c, -u, -l,
   -P 1|2c, -t, -p);
-- check_snmp_mem.pl: check_snmp_mem.pl 1.5 of nagios-snmp-plugins, the memory
+- check_snmp_mem.pl: check_snmp_mem.pl 1.5 of nagios-snmp-plugins (Manubulon) by
+  Patrick Proy, the memory
   and the swap of UCD-SNMP-MIB (bsnmpd with the module of bsnmp-ucd);
-- check_iftraffic64: check_iftraffic64 (check_iftraffic.pl), the traffic of an
+- check_iftraffic64: check_iftraffic64 by Greg Frater, after check_iftraffic.pl by
+  Gerd Mueller (Netways), the traffic of an
   interface since its last check (IF-MIB, 64-bit counters);
-- check_bandwidth3: check_bandwidth3 3.0.0rc2, the bandwidth of interfaces;
+- check_bandwidth3: check_bandwidth3 3.0.0rc2 by Jonathan Wright, the bandwidth of
+  interfaces;
 - check_freebsd_version.sh: the version of FreeBSD of a host (sysDescr.0).
 SNMPv2c and SNMPv3 (MD5 or SHA, AES) for the last three; scripts of /bin/sh and
-awk.
+awk, written anew: none of the code of the plugins they replace (Perl, GPL) is
+in them.
