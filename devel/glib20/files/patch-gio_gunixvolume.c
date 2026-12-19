@@ -1,5 +1,5 @@
 # From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
-# Made again on glib 2.90.3 (patch -F0, no offset): the same change.
+# Made again on glib 2.90.3, the same change: patch -F0 applies it as it is.
 --- gio/gunixvolume.c.orig
 +++ gio/gunixvolume.c
 @@ -374,9 +374,14 @@
