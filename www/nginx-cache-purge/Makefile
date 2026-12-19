@@ -14,7 +14,7 @@ COMMENT=	Cache purge module for nginx (of azsupport/ports)
 # not change those three modules in between); a missing entry
 # is 200 no_match (412 before), JSON the default response; partial keys (a trailing *),
 # purge_all, its background queue, status, generation keys and REFRESH opt-in
-NGINX_AZ_GH_TUPLE=	nginx-modules:ngx_cache_purge:4.0.3:cache_purge
+NGINX_AZ_GH_TUPLE=	nginx-modules:ngx_cache_purge:4.0.4:cache_purge
 MASTERDIR=	${.CURDIR}/../nginx
 
 .include "${MASTERDIR}/Makefile"
