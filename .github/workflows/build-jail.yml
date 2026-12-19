@@ -80,9 +80,11 @@ name: Build the packages of the repository azbsd in the jails
 #   packages of the tests it runs older in the repository than their ports are built in
 #   the run, when that takes no more than 30 minutes, else those tests SKIP
 #   (tools/jail-checks.sh tests-ports, before tools/build.sh; aZ, 15.12.2026);
-# - a check goes only for a branch that has main of azsupport/ports in it, with tests that
-#   have main of azsupport/azsupport in them: else it stops at its start (the step "A check
-#   only of a branch with main in it"; aZ, 15.12.2026).
+# - a check of a branch goes on main as main is when the check starts: main of
+#   azsupport/ports merged into the branch, main of azsupport/azsupport into its tests_ref,
+#   here only, nothing pushed; a conflict stops it at its start, its files named (the step "A
+#   check of a branch with main merged into it", tools/branch-merge.sh; aZ, 15.12.2026 and
+#   19.12.2026).
 # Started by hand: Actions, "Build the packages of the repository azbsd in the jails".
 
 on:
@@ -225,22 +227,28 @@ jobs:
 
       - uses: actions/checkout@v5
 
-      # a check (the input ports, no publish, no plan) only of a branch that has main of
-      # azsupport/ports in it as main is now, with tests that have main of azsupport/azsupport
-      # in them (aZ, 15.12.2026 19:54: check 49605596462 of the branch tests-ports-261215, made
-      # before ImageMagick 7.1.2-38 and 6.9.13-63 came into main, took the tests of main, whose
-      # new test of ImageMagick failed on the ImageMagick of the branch). Before anything else,
-      # by the API of GitHub (the checkout has one commit, no history to compare): the commit
-      # of this run against main of azsupport/ports, and a tests_ref other than main against
-      # main of azsupport/azsupport; behind, or not compared: the job stops here, the lines why
-      # in branch-check.txt (tools/report.sh, into the report). The tests are those of the
-      # commit of tests_ref read here (AZBSD_TESTS_SHA: the step of the build tests), read
-      # before main of azsupport/ports, so that a port and its new test that come into main
-      # while the job is on its way to that step do not meet the tree of the branch
-      - name: A check only of a branch with main in it
+      # a check (the input ports, no publish, no plan) of a branch goes on main of
+      # azsupport/ports as main is when the job starts, with tests that have main of
+      # azsupport/azsupport in them (aZ, 15.12.2026 19:54: check 49605596462 of the branch
+      # tests-ports-261215, made before ImageMagick 7.1.2-38 and 6.9.13-63 came into main, took
+      # the tests of main, whose new test of ImageMagick failed on the ImageMagick of the
+      # branch). Before anything else reads the tree or the tests, tools/branch-merge.sh merges
+      # main of azsupport/ports into the checkout and main of azsupport/azsupport into the
+      # commit of a tests_ref other than main, here only, nothing pushed (aZ, 19.12.2026 15:45:
+      # until then a check of a branch behind main stopped here, as 50486873454 and 50487705321
+      # did when main had moved while they waited for a runner); only a conflict stops the job
+      # here, its files named: in the tree, or in what the build reads of azsupport/azsupport
+      # (tests/ports/, freebsd/<level>/src.conf, freebsd/world-obj, distfiles/; its other files,
+      # the ROADMAP, research..., hold no check back). What it merged, the commits of main among
+      # them, goes to branch-check.txt (tools/report.sh: into the report); a failure of git or of
+      # the API, too, and the job stops. The tests are those of the commit of tests_ref read here
+      # (AZBSD_TESTS_SHA) or the files of the merge (AZBSD_TESTS_ARCHIVE): the step of the build
+      # tests; the commits merged (AZBSD_MERGE_MAIN, AZBSD_TESTS_MERGE) go into the request of the
+      # second part of the checks (tools/jail-checks.sh), whose run of checks-jail.yml makes the
+      # same merges, so that both parts have the tree and the tests of this job
+      - name: A check of a branch with main merged into it
         id: branch
         env:
-          GH_TOKEN: ${{ github.token }}
           RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
           PORTS: ${{ inputs.ports }}
           PUBLISH: ${{ inputs.publish && '1' || '' }}
@@ -251,73 +259,69 @@ jobs:
           f=branch-check.txt
           : > "$f"
           if [ -z "$(printf '%s' "$PORTS" | tr -d ' ;')" ] || [ -n "$PUBLISH" ] || [ -n "$PLAN" ]; then
-            echo "not a check of a branch (the input ports empty, publish or plan): not compared with main"
+            echo "not a check of a branch (the input ports empty, publish or plan): nothing merged"
             exit 0
           fi
           # api <token> <accept> <path>: a GET of the API of GitHub
           api() {
             curl -fsSL --retry 5 --retry-all-errors -m 60 -H "Authorization: Bearer $1" -H "Accept: $2" "https://api.github.com/repos/$3"
           }
-          # behind <token> <repository> <commit>: how many commits of main of the repository the
-          # commit has not (the comparison main...<commit>, its page 2 of one commit: no files)
-          behind() {
-            api "$1" application/vnd.github+json "$2/compare/main...$3?per_page=1&page=2" | tr -d '\n' |
-              grep -o '"behind_by": *[0-9]*' | head -n 1 | grep -o '[0-9]*$'
-          }
-          # read_of <token> <commit>: the files of main of azsupport/azsupport changed after its merge
-          # base with the commit that this build reads (the step of the build tests): tests/ports/,
-          # freebsd/<level>/src.conf, freebsd/world-obj, distfiles/ (the comparison <commit>...main,
-          # its page 1: up to 300 files; 300 or more: "many", taken as read). Its other files (the
-          # ROADMAP, research...: several commits a minute on 15.12.2026, three checks of php-hcp
-          # stopped here, 49658899524, 49660781397, 49661080745) do not hold a check back
-          read_of() {
-            _j="$(api "$1" application/vnd.github+json "azsupport/azsupport/compare/$2...main?per_page=1")" || return 1
-            _fl="$(printf '%s' "$_j" | tr -d '\n' | grep -o '"filename": *"[^"]*"' | sed -e 's/^"filename": *"//' -e 's/"$//')"
-            if [ "$(printf '%s\n' "$_fl" | grep -c .)" -ge 300 ]; then echo many; return 0; fi
-            printf '%s\n' "$_fl" | grep -E "^(tests/ports/|freebsd/$LEVEL/src\.conf\$|freebsd/world-obj|distfiles/)" | head -n 5 | tr '\n' ' '
-          }
           fail() { echo "branch: FAIL ($*)" | tee -a "$f"; }
-          head="$(git rev-parse HEAD)"
-          ts=""
+          sha() { printf '%s' "$1" | grep -q -x -E '[0-9a-f]{40}'; }
+          st="$AZBSD_RUNS_STATE"
+          # main of azsupport/ports into the checkout: AZBSD_MERGE_MAIN, the commit of main
+          # merged, when it brought commits
+          rc=0
+          sh tools/branch-merge.sh ports > "$st/merge-ports.txt" 2> "$st/merge-ports.err" || rc=$?
+          tee -a "$f" < "$st/merge-ports.txt"
+          m=""
+          case "$rc" in
+            0) m="$(sed -n 's/^merged: azsupport\/ports main=\([0-9a-f]\{40\}\) .* commits=[1-9][0-9]*$/\1/p' "$st/merge-ports.txt")" ;;
+            1) ;;
+            *) fail "main of azsupport/ports not merged into $GITHUB_REF_NAME ($(tail -n 1 "$st/merge-ports.err" | cut -c1-200)): start the check again" ;;
+          esac
+          # the tests: the commit of tests_ref, and with a tests_ref other than main main of
+          # azsupport/azsupport merged into it: the files the build reads of the merge, when it
+          # changed them, into an archive (AZBSD_TESTS_ARCHIVE)
+          ts=""; tm=""; ta=""
           case "$TESTS_REF" in
             ''|*[!A-Za-z0-9._/-]*) fail "not a branch of azsupport/azsupport: $TESTS_REF (the input tests_ref)" ;;
             *)
               if [ -z "$RUNS_TOKEN" ]; then
-                fail "no RUNS_TOKEN: the tests not compared with main of azsupport/azsupport"
-              elif ! ts="$(api "$RUNS_TOKEN" application/vnd.github.sha "azsupport/azsupport/commits/$TESTS_REF")" ||
-                ! printf '%s' "$ts" | grep -q -x -E '[0-9a-f]{40}'; then
+                fail "no RUNS_TOKEN: no tests of azsupport/azsupport"
+              elif ! ts="$(api "$RUNS_TOKEN" application/vnd.github.sha "azsupport/azsupport/commits/$TESTS_REF")" || ! sha "$ts"; then
                 ts=""
                 fail "the branch $TESTS_REF of the tests (tests_ref) not found in azsupport/azsupport, or the API of GitHub did not answer: start the check again"
               elif [ "$TESTS_REF" != main ]; then
-                n="$(behind "$RUNS_TOKEN" azsupport/azsupport "$ts")" || n=""
-                if [ -z "$n" ]; then
-                  fail "the branch $TESTS_REF of the tests (tests_ref) not compared with main of azsupport/azsupport (the API of GitHub did not answer): start the check again"
-                elif [ "$n" -gt 0 ]; then
-                  r="$(read_of "$RUNS_TOKEN" "$ts")" || r="?"
-                  if [ "$r" = "?" ]; then
-                    fail "the branch $TESTS_REF of the tests (tests_ref) is $n commits behind main of azsupport/azsupport, their files not compared (the API of GitHub did not answer): start the check again"
-                  elif [ -n "$r" ]; then
-                    fail "the branch $TESTS_REF of the tests (tests_ref) is $n commits behind main of azsupport/azsupport, which changed what the build reads ($r): merge main into it"
-                  else
-                    echo "the branch $TESTS_REF of the tests (tests_ref): $n commits of main of azsupport/azsupport not in it, none of them in what the build reads (tests/ports/, freebsd/$LEVEL/src.conf, freebsd/world-obj, distfiles/)" | tee -a "$f"
+                if ! tm="$(api "$RUNS_TOKEN" application/vnd.github.sha "azsupport/azsupport/commits/main")" || ! sha "$tm"; then
+                  tm=""
+                  fail "main of azsupport/azsupport not read (the API of GitHub did not answer): start the check again"
+                else
+                  rc=0
+                  sh tools/branch-merge.sh tests "$ts" "$tm" "$LEVEL" "$st/azsupport-tests-merged.tgz" \
+                    > "$st/merge-tests.txt" 2> "$st/merge-tests.err" || rc=$?
+                  tee -a "$f" < "$st/merge-tests.txt"
+                  if [ "$rc" -ge 2 ]; then
+                    fail "main of azsupport/azsupport not merged into $TESTS_REF (tests_ref) ($(tail -n 1 "$st/merge-tests.err" | cut -c1-200)): start the check again"
+                  elif [ "$rc" = 0 ] && [ -s "$st/azsupport-tests-merged.tgz" ]; then
+                    ta="$st/azsupport-tests-merged.tgz"
                   fi
                 fi
               fi
               ;;
           esac
-          n="$(behind "$GH_TOKEN" "$GITHUB_REPOSITORY" "$head")" || n=""
-          if [ -z "$n" ]; then
-            fail "the commit ${head:0:8} of this run not compared with main of azsupport/ports (the API of GitHub did not answer): start the check again"
-          elif [ "$n" -gt 0 ] && [ "$GITHUB_REF_NAME" = main ]; then
-            fail "the commit ${head:0:8} of this run of main is $n commits behind main of azsupport/ports now (main moved on after the run was started): start the check again"
-          elif [ "$n" -gt 0 ]; then
-            fail "the branch $GITHUB_REF_NAME is $n commits behind main of azsupport/ports: merge main into it"
-          fi
           if grep -q FAIL "$f"; then
             exit 1
           fi
-          echo "AZBSD_TESTS_SHA=$ts" >> "$GITHUB_ENV"
-          echo "a check of $GITHUB_REF_NAME: main of azsupport/ports in it (the commit of this run ${head:0:8}); the tests: $TESTS_REF of azsupport/azsupport$( [ "$TESTS_REF" = main ] || echo ', main in it'), at the commit read here"
+          {
+            echo "AZBSD_TESTS_SHA=$ts"
+            echo "AZBSD_MERGE_MAIN=$m"
+            if [ -n "$ta" ]; then
+              echo "AZBSD_TESTS_ARCHIVE=$ta"
+              echo "AZBSD_TESTS_MERGE=$ts $tm"
+            fi
+          } >> "$GITHUB_ENV"
+          echo "a check of $GITHUB_REF_NAME, main of azsupport/ports in it (here $(git rev-parse --short=8 HEAD)); the tests: $TESTS_REF of azsupport/azsupport${ta:+ with main merged into it}"
 
       # work/, packages/, distfiles/, repo/ and portcache/ of this tree: directories of the
       # jail. The work directory is /var/azbuild/work/<level> (tmpfs); what stays between
@@ -881,10 +885,16 @@ jobs:
             ''|*[!A-Za-z0-9._/-]*) echo "::error title=tests::not a branch of azsupport/azsupport: $TESTS_REF (the input tests_ref)"; exit 1 ;;
           esac
           t="$AZBSD_RUNS_STATE/azsupport-tests.tgz"
-          # a check: the commit of tests_ref its first step compared with main (AZBSD_TESTS_SHA);
-          # else tests_ref as it is now
-          curl -fsSL --retry 5 --retry-all-errors -H "Authorization: Bearer $RUNS_TOKEN" -H "Accept: application/vnd.github+json" \
-            -o "$t" "https://api.github.com/repos/azsupport/azsupport/tarball/${AZBSD_TESTS_SHA:-$TESTS_REF}"
+          if [ -n "${AZBSD_TESTS_ARCHIVE:-}" ]; then
+            # a check whose tests_ref had not main of azsupport/azsupport in it: the files of the
+            # merge its first step made (tools/branch-merge.sh), the paths as in a tarball of the API
+            mv -f "$AZBSD_TESTS_ARCHIVE" "$t"
+          else
+            # a check: the commit of tests_ref its first step read (AZBSD_TESTS_SHA); else
+            # tests_ref as it is now
+            curl -fsSL --retry 5 --retry-all-errors -H "Authorization: Bearer $RUNS_TOKEN" -H "Accept: application/vnd.github+json" \
+              -o "$t" "https://api.github.com/repos/azsupport/azsupport/tarball/${AZBSD_TESTS_SHA:-$TESTS_REF}"
+          fi
           tar -xzf "$t" -C tools --strip-components=3 '*/tests/ports/*'
           echo "tests in tools/: $(ls tools/test-programs.sh tools/*-test.sh 2> /dev/null | wc -l | tr -d ' ') scripts"
           ref="$AZBSD_RUNS_STATE/ref"
