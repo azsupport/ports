@@ -321,3 +321,31 @@ azbsd-cc-names:
 	@${SETENV} AZBSD_CLANG=${LLVM_DEFAULT} AZBSD_GCC=${AZBSD_GCC:U:M[0-9]*} LOCALBASE=${LOCALBASE} \
 		${SH} ${AZBSD_OVERLAY}/Mk/azbsd-cc-names.sh ${STAGEDIR}
 .endif
+
+# The programs and shared libraries of every package stripped (aZ, 13.12.2026 10:33: a port
+# that installs its files by its own make install, with no INSTALL_PROGRAM, INSTALL_LIB or
+# strip of its own, came out not stripped, and only the debug check of tools/build.sh caught
+# it). azbsd-strip, a target of POST_PLIST (after the install and the post-install of the
+# port), runs Mk/azbsd-strip.sh on the stage: an ELF program or shared object of x86-64 that
+# still has a symbol table or debug information is stripped by STRIP_CMD, as install -s
+# does; not the objects, archives and kernel modules, not an ELF of another machine, not
+# what AZBSD_STRIP_SKIP of the port names (patterns of sh relative to the stage); none with
+# STRIP empty (WITH_DEBUG). Its report: ${WRKDIR}/azbsd-strip.txt; a failed strip stops the
+# build. tools/debug-check.sh (tools/build.sh) stays the check of the packages.
+.if empty(POST_PLIST:Mazbsd-strip)
+POST_PLIST+=	azbsd-strip
+.endif
+.if empty(AZBSD_HASH_FILES:M${AZBSD_OVERLAY}/Mk/azbsd-strip.sh)
+AZBSD_HASH_FILES+=	${AZBSD_OVERLAY}/Mk/azbsd-strip.sh
+.endif
+.if !target(azbsd-strip)
+azbsd-strip:
+	@if [ -n "${STRIP}" ] && [ -z "${WITH_DEBUG:Dd}" ]; then \
+		${SETENV} AZBSD_STRIP_SKIP=${AZBSD_STRIP_SKIP:Q} STRIP_CMD=${STRIP_CMD:Q} TMPDIR=${WRKDIR} \
+			${SH} ${AZBSD_OVERLAY}/Mk/azbsd-strip.sh ${STAGEDIR} > ${WRKDIR}/azbsd-strip.txt; \
+		r=$$?; \
+		${SED} -n -E 's/^(skipped|failed) /===>  azbsd-strip: \1 /p' ${WRKDIR}/azbsd-strip.txt; \
+		${ECHO_MSG} "===>  azbsd-strip: $$(${GREP} -c '^stripped ' ${WRKDIR}/azbsd-strip.txt) files stripped"; \
+		exit $$r; \
+	fi
+.endif
