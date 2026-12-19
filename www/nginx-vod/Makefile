@@ -15,7 +15,7 @@ COMMENT=	VOD packager module for nginx (of azsupport/ports)
 # of ours until then, the patch of the official www/nginx-module-vod of 27.11.2026), the
 # size of thumbnails capped (313b6bf) and their codec buffers freed before the answer
 # (64fe998), the size of a master playlist with I-frame variants (f685cce)
-NGINX_AZ_GH_TUPLE=	dio-az:nginx-vod-module:v1.11.3:vod
+NGINX_AZ_GH_TUPLE=	dio-az:nginx-vod-module:v1.11.4:vod
 MASTERDIR=	${.CURDIR}/../nginx
 
 .include "${MASTERDIR}/Makefile"
