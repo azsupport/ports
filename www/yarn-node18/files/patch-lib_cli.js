@@ -9,7 +9,7 @@
 +  var _parse = (0, (_lockfile || _load_lockfile()).parse)(fileText, 'yarnrc'),
        values = _parse.object;
  
--  if (filePath.match(/\.yml$/) && typeof values.yarnPath === 'string') {
+-  if (filePath.match(/\.yml$/) && values && typeof values.yarnPath === 'string') {
 +  if (filePath.match(/\.yml$/)) {
      values = { 'yarn-path': values.yarnPath };
    }
