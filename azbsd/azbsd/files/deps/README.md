@@ -14,8 +14,10 @@ files into its hash. The files of a library are those of its port, which
 [`tools/azbsd-lib-ports.sh`](../../../../tools/azbsd-lib-ports.sh) makes from them
 (`--write <official tree>`):
 
-- its lines of `deps.conf` (`lib`, `take`, `needs`) and of `curl-deps.conf` (with `psl-list`
-  for libpsl), as they are, in `AZBSD_LIB_CONF` of its Makefile;
+- its lines of `deps.conf` (`lib`, `take`, `needs`) and of `curl-deps.conf`, as they are, in
+  `AZBSD_LIB_CONF` of its Makefile (until 19.12.2026 libpsl with the line `psl-list` of its
+  built-in list: since then it has none and reads that of `dns/public_suffix_list`, its run
+  dependency);
 - `deps/<name>-*.patch`, `deps/<name>-<version>/` of its active take line,
   `curl/<name>-<version>.patch` of a library of the bundled curl, `curl/build-libcurl.sh` for
   libssh2 (its `ssh2_algos`), in `AZBSD_LIB_FILES`, which are in its `azbsd_hash`;

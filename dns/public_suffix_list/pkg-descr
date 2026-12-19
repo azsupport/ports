@@ -1,0 +1,10 @@
+The Public Suffix List
+
+A "public suffix" is one under which Internet users can (or historically could)
+directly register names. Some examples of public suffixes are .com, .co.uk and
+pvt.k12.ma.us. The Public Suffix List is a list of all known public suffixes.
+
+Of azsupport/ports: the list at a newer commit of publicsuffix/list than the
+official port, in share/public_suffix_list (public_suffix_list.dat and the test
+vectors test_psl.txt). libpsl reads it at run time, as it has no list built in,
+and with it curl, wget and the packages on libcurl; opendmarc reads it too.

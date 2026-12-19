@@ -36,7 +36,9 @@
 # azbsd_cc of the package, Makefile.lib), libimagequant for gd (LIQ), and what the shared
 # build of a library takes of the ports of this tree (ports_of of tools/azbsd-build.sh,
 # 12.12.2026): ssl, USES=ssl (the OpenSSL of security/openssl: DEFAULT_VERSIONS ssl=openssl
-# of tools/make.conf.in), zstd, the libzstd of archivers/zstd. A take line or a line of
+# of tools/make.conf.in), zstd, the libzstd of archivers/zstd; for libpsl, which has no
+# list built in, RUN_DEPENDS on the file of dns/public_suffix_list it reads (psl_run; aZ,
+# 19.12.2026), with a note in the head of its Makefile and pkg-descr. A take line or a line of
 # curl-deps.conf with $ # or \ in it is refused (they are values of make). The port of the
 # static tree (azbsd/azbsd, frozen since 14.12.2026: aZ 12:42 «пока замораживаем проект»)
 # keeps its Makefile.distfiles and distinfo as they are: nothing here writes or checks them.
@@ -143,6 +145,8 @@ gcc_so="$(sed -n 's/^gcc_so="\${AZBSD_GCC_SO-\(.*\)}"$/\1/p' "$bs")"
 cc_base="$(sed -n 's/^cc_base="\${AZBSD_CC_BASE-\(.*\)}"$/\1/p' "$bs")"
 [ -n "$cc_base" ] || { echo "azbsd-lib-ports: no cc_base in $bs" >&2; exit 2; }
 libs="$(libs_of_kind shared)"
+# the Public Suffix List libpsl reads at run time (PSL_DISTFILE of s_libpsl)
+psl_run='${LOCALBASE}/share/public_suffix_list/public_suffix_list.dat:dns/public_suffix_list'
 
 rc=0
 nok=0; nnew=0; ndiff=0; nmiss=0
@@ -276,19 +280,16 @@ site() {
 
 # dists <name>: the distfiles of a library, "<file> <SHA-256> <site>..." a line each:
 # its take line (the file of its first address, every address a site), or its line of
-# curl-deps.conf (the distfile with / made _, as tools/azbsd-curl-sources.sh keeps it;
-# libpsl: with psl-list); nothing for a port without them
+# curl-deps.conf (the distfile with / made _, as tools/azbsd-curl-sources.sh keeps it);
+# nothing for a port without them
 dists() {
     _n="$1"
     if [ "$(port_of "$_n")" = bundle ]; then
-        for _r in "$_n" psl-list; do
-            [ "$_r" = "$_n" ] || [ "$_n" = libpsl ] || continue
-            awk -v n="$_r" '!/^#/ && NF >= 7 && $1 == n { print $5, $6, $7 }' "$files/curl-deps.conf" |
-                while read -r _df _s _u; do
-                    _f="$(printf '%s' "$_df" | tr / _)"
-                    printf '%s %s %s\n' "$_f" "$_s" "$(site "$_u" "$_f")"
-                done
-        done
+        awk -v n="$_n" '!/^#/ && NF >= 7 && $1 == n { print $5, $6, $7 }' "$files/curl-deps.conf" |
+            while read -r _df _s _u; do
+                _f="$(printf '%s' "$_df" | tr / _)"
+                printf '%s %s %s\n' "$_f" "$_s" "$(site "$_u" "$_f")"
+            done
         return 0
     fi
     _t="$(take_of "$_n")"
@@ -306,11 +307,10 @@ dists() {
     done
     printf '%s\n' "$_l"
 }
-# groups of a library's distfiles: take (a take line), bundle and psllist (curl-deps.conf)
+# groups of a library's distfiles: take (a take line), bundle (curl-deps.conf)
 dgroup() {
     if [ "$(port_of "$1")" != bundle ]; then echo take
-    elif [ "$2" = 1 ]; then echo bundle
-    else echo psllist
+    else echo bundle
     fi
 }
 
@@ -470,6 +470,15 @@ for n in $libs; do
         echo "# $origin of azsupport/ports: the shared library $n of azbsd under the name of the official"
         echo "# package, $mark from its lines of"
         echo "# $spr/files/deps.conf$( [ "$port" = bundle ] && echo ' and curl-deps.conf'): do not edit; --write makes it again."
+        if [ "$n" = libpsl ]; then
+            # the run dependency below (psl_run): what differs from the official port
+            echo "# Unlike the official port, no Public Suffix List built in (aZ, 19.12.2026 18:26: «не надо"
+            echo "# вшивать»): libpsl reads at run time the file of the package public_suffix_list,"
+            echo "# \${LOCALBASE}/share/public_suffix_list/public_suffix_list.dat (PSL_DISTFILE, its"
+            echo "# psl_dist_filename(); s_libpsl of tools/azbsd-build.sh, lib_libpsl of"
+            echo "# $spr/files/curl/build-libcurl.sh), a dependency to run: curl, wget and every"
+            echo "# package on libcurl take a new list with that package, without a new libpsl or curl."
+        fi
         echo "# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)"
         echo
         printf 'PORTNAME=\t%s\n' "$pname"
@@ -506,6 +515,8 @@ for n in $libs; do
             # shellcheck disable=SC2086
             mk_list LIB_DEPENDS $(printf '%s\n' $lds | LC_ALL=C sort -u)
         fi
+        # libpsl: the file of its Public Suffix List (the head comment above)
+        if [ "$n" = libpsl ]; then echo; printf 'RUN_DEPENDS=\t%s\n' "$psl_run"; fi
         case " $po " in *" ssl "*) echo; printf 'USES=\t\tssl\n' ;; esac
         [ -z "$pconf" ] || { echo; printf 'CONFLICTS_INSTALL=\t%s\n' "$pconf"; }
         echo
@@ -535,6 +546,10 @@ for n in $libs; do
         echo "official package; its licences in share/licenses/$pkgbase and its manifest"
         echo "share/azbsd/interface/$n.txt (the interface the ports that link it take into their"
         echo "hash)."
+        if [ "$n" = libpsl ]; then
+            echo "No Public Suffix List built in: it reads that of the package public_suffix_list,"
+            echo "share/public_suffix_list/public_suffix_list.dat, a dependency, at run time."
+        fi
     } > "$d/pkg-descr"
     put "$d/Makefile" "$origin/Makefile"
     put "$d/pkg-descr" "$origin/pkg-descr"

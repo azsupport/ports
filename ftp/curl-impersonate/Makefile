@@ -20,7 +20,8 @@
 # - the libraries of azbsd and of the ports of this tree where they keep the impersonation
 #   and the build (our ports link each other's shared libraries, aZ 10.11.2026): c-ares
 #   1.34.9 (the resolver, and the HTTPS records of ECH), libidn2 2.3.8 (IDN; it loads the
-#   libiconv of azbsd) and libpsl 0.23.3 (PSL, its built-in list), which upstream
+#   libiconv of azbsd) and libpsl 0.23.3 (PSL: no list built in, that of
+#   dns/public_suffix_list at run time, aZ 19.12.2026), which upstream
 #   leaves out on FreeBSD (aZ, 16.11.2026 17:47: IDN and PSL from azbsd, as in ftp/curl
 #   and ftp/wget), of the library ports dns/c-ares, dns/libidn2 and dns/libpsl (until
 #   14.12.2026 azbsd/<name> with the run path /usr/local/azbsd/lib); brotli 1.2.1 and

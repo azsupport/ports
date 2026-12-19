@@ -321,7 +321,7 @@ needs_closure() {
 }
 # conf_lines_of <name>: the lines of a library in the confs, its lib, take and needs
 # lines of deps.conf and, for a library of the bundled curl, its line of
-# curl-deps.conf (libpsl: with that of psl-list, its list), in this order, each with
+# curl-deps.conf, in this order, each with
 # its fields one space apart, joined by "; ": AZBSD_LIB_CONF of its port (the origin
 # of its lib line), which has them so in its hash. lib_files_of <name>: the files of
 # files/ (relative to it) its build reads besides the confs, sorted, one space apart:
@@ -338,7 +338,6 @@ conf_lines_of() {
         done
         if [ "$(port_of "$1")" = bundle ]; then
             awk -v n="$1" '!/^#/ && NF >= 7 && $1 == n { $1 = $1; print }' "$files/curl-deps.conf"
-            [ "$1" != libpsl ] || awk '!/^#/ && NF >= 7 && $1 == "psl-list" { $1 = $1; print }' "$files/curl-deps.conf"
         fi
     } | awk '{ printf "%s%s", (NR > 1 ? "; " : ""), $0 } END { if (NR > 0) printf "\n" }'
 }
@@ -736,19 +735,26 @@ s_libidn2() {
 # libraries are the ports archivers/brotli and archivers/zstd of this tree (aZ, 12.12.2026
 # 20:04), which the packages link, libzip of S too (ports_so)
 s_libpsl() {
-    # as lib_libpsl of build-libcurl.sh (the built-in list only); HAVE_VISIBILITY gives
-    # PSL_API the visibility default (include/libpsl.h.in), the rest stays hidden
+    # as lib_libpsl of build-libcurl.sh: no list built in (aZ, 19.12.2026: «не надо
+    # вшивать»), psl_latest() reads the file of the package public_suffix_list
+    # (dns/public_suffix_list, a run dependency of the port dns/libpsl), PSL_DISTFILE
+    # (psl_dist_filename()); HAVE_VISIBILITY gives PSL_API the visibility default
+    # (include/libpsl.h.in), the rest stays hidden; the year of the copyright line of
+    # libpsl.h that of the release (its configure), not that of the build, as
+    # lib_libpsl: libpsl.h, so the manifest, stays the same at the new year
     s="$1" o="$work/obj-so/libpsl"
     rm -rf "$o" && mkdir -p "$o/include" "$DESTDIR$S/lib/pkgconfig" "$DESTDIR$S/include" || return 1
     v="$(tr -d ' \n' < "$s/version.txt")"
     IFS=. read -r va vb vc <<EOF
 $v
 EOF
+    y="$(sed -n "s/^COPYRIGHT_YEAR=['\"]\{0,1\}\([0-9]\{4\}\)['\"]\{0,1\}\$/\1/p" "$s/configure")"
+    [ -n "$y" ] || { echo "s_libpsl: no COPYRIGHT_YEAR in $s/configure"; return 1; }
     sed -e "s/@LIBPSL_VERSION@/$v/" -e "s/@LIBPSL_VERSION_MAJOR@/$va/" -e "s/@LIBPSL_VERSION_MINOR@/$vb/" \
         -e "s/@LIBPSL_VERSION_PATCH@/$vc/" -e "s/@LIBPSL_VERSION_NUMBER@/$(printf '0x%02x%02x%02x' "$va" "$vb" "$vc")/" \
-        -e "s/@COPYRIGHT_YEAR@/$(date +%Y)/" "$s/include/libpsl.h.in" > "$o/include/libpsl.h" &&
-        printf '%s\n' '#define ENABLE_BUILTIN 1' '#define HAVE_NL_LANGINFO 1' '#define HAVE_VISIBILITY 1' \
-            "#define PACKAGE_VERSION \"$v\"" > "$o/config.h" || return 1
+        -e "s/@COPYRIGHT_YEAR@/$y/" "$s/include/libpsl.h.in" > "$o/include/libpsl.h" &&
+        printf '%s\n' '#define HAVE_NL_LANGINFO 1' '#define HAVE_VISIBILITY 1' "#define PACKAGE_VERSION \"$v\"" \
+            "#define PSL_DISTFILE \"$L/share/public_suffix_list/public_suffix_list.dat\"" > "$o/config.h" || return 1
     for f in psl lookup_string_in_fixed_set; do
         # shellcheck disable=SC2086
         $CC $CFLAGS -fvisibility=hidden -DHAVE_CONFIG_H -DBUILDING_PSL "-I$o" "-I$o/include" -c "$s/src/$f.c" -o "$o/$f.o" || return 1
@@ -1253,7 +1259,7 @@ build_bundle() {
     (
         echo "== $n: the bundled curl (files/curl.conf, files/curl-deps.conf)"
         if [ "$mode" = lib ]; then
-            # its release file (libpsl: and psl-list), a distfile of its port
+            # its release file, a distfile of its port
             CURL_DISTFILES="${CURL_DISTFILES:-$takedist}" AZBSD_FILESDIR="$files" \
                 sh "$tools/azbsd-curl-sources.sh" --only "$n" "$work/curl-src" || { echo "tools/azbsd-curl-sources.sh --only $n failed"; exit 1; }
         elif [ ! -f "$work/curl-src/deps/VERSIONS" ]; then

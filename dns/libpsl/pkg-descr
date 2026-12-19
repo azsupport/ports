@@ -5,3 +5,5 @@ no run path, for the packages of azsupport/ports in the place of the
 official package; its licences in share/licenses/libpsl and its manifest
 share/azbsd/interface/libpsl.txt (the interface the ports that link it take into their
 hash).
+No Public Suffix List built in: it reads that of the package public_suffix_list,
+share/public_suffix_list/public_suffix_list.dat, a dependency, at run time.
