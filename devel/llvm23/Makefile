@@ -19,7 +19,7 @@
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	llvm
-DISTVERSION=	23.1.7
+DISTVERSION=	23.1.8
 PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	devel lang
 MASTER_SITES=	https://github.com/llvm/llvm-project/releases/download/llvmorg-${DISTVERSION}/
