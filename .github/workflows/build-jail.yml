@@ -161,7 +161,7 @@ on:
       split_checks:
         description: 'The checks in two parts at once: the tests of Elasticsearch, Kibana and OpenSearch on the second runner of the same server (azcheck1 beside azbuild1, azcheck2 beside azbuild2), the others here; no such runner: all here'
         type: boolean
-        default: false
+        default: true
       check_runner:
         description: 'With split_checks: the label of the runner of the second part, when it is not azcheck<N> of azbuild<N>'
         required: false
