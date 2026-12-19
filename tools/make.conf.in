@@ -104,6 +104,15 @@ DEFAULT_VERSIONS+= llvm=23 mysql=10.11m perl5=5.42 php=8.3 python=3.12 ruby=3.4 
 # and the certificates of certctl(8)), not the ${LOCALBASE}/openssl of Mk/Uses/ssl.mk
 OPENSSLDIR= /etc/ssl
 
+# The distfiles first from the archive of the sources of this tree, so that a build does
+# not look for them again: https://src.azbsd.com serves the distfiles of the builds in the
+# layout of DISTDIR, those whose licence lets them be given out. do-fetch.sh tries it
+# before the MASTER_SITES of the port and the MASTER_SITE_BACKUP of FreeBSD; a file it
+# lacks (404) or of another size (fetch -S) goes on to the next site, and distinfo checks
+# what came. A port without DIST_SUBDIR takes the top, one with it its directory (:C, not
+# :S,$,/,, which gives "//" for a DIST_SUBDIR set empty).
+MASTER_SITE_OVERRIDE?= https://src.azbsd.com/${DIST_SUBDIR:C,.+,&/,}
+
 BATCH=	yes
 DISABLE_LICENSES= yes
 DISABLE_VULNERABILITIES= yes
