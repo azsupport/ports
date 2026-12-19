@@ -1,5 +1,5 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
-Description: The decoding of BSON to PHP values has a nesting limit (100 levels, as libbson): a document or an array nested deeper throws UnexpectedValueException "Nesting level too deep" instead of exhausting the stack of the process (CVE-2026-112368).
+Description: The decoding of BSON to PHP values has a nesting limit (500 levels, BSON_MAX_DECODE_NESTING_LEVEL: above the 100 of the encoding, as the server stores documents nested up to 180): a document or an array nested deeper throws UnexpectedValueException "Nesting level too deep" instead of exhausting the stack of the process (CVE-2026-112368).
 Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/01363996a93b33fea58c90f5e8d1eaea5e01eafd (Jérôme Tamarelle, 13.10.2026: PHPC-276: Prevent stack exhaustion when decoding deeply nested BSON (#2158)); mongodb 1.21.12; on 1.20.1 cherry-picked without a conflict.
 
 --- src/phongo_bson.c
