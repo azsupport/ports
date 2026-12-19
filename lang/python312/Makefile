@@ -38,7 +38,9 @@
 #   After the install sysconfig names the compilers of the base system (cc, c++, cpp and
 #   the ar of LTO in its _sysconfigdata and in the Makefile of config-3.12), so that an
 #   extension built with this Python (pip, setuptools) takes the base clang, not clang 23,
-#   which a server has not.
+#   which a server has not;
+# - the pip of ensurepip: that of devel/py-pip (26.3.1) in the place of the pip 25.0.1 of
+#   Python 3.12.16 (below; the line of the wheel in pkg-plist by ENSUREPIP_PIP).
 # As in the official port: no _gdbm, _tkinter and _sqlite3 (aZ: gdbm and tkinter
 # not needed; py312-sqlite3 is our databases/py-sqlite3, on the SQLite of azbsd). The
 # flags of the build go into sysconfig as there: an extension built with this
@@ -52,10 +54,14 @@ PORTNAME=	python
 DISTVERSION=	${PYTHON_DISTVERSION}
 PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	lang python
-MASTER_SITES=	PYTHON/ftp/python/${DISTVERSION:C/[a-z].*//}
+MASTER_SITES=	PYTHON/ftp/python/${DISTVERSION:C/[a-z].*//} \
+		PYPI/py3/p/pip:ensurepip
 PKGNAMESUFFIX=	${PYTHON_SUFFIX}
 DISTNAME=	Python-${DISTVERSION}
+DISTFILES=	${DISTNAME}${EXTRACT_SUFX} \
+		pip-${AZBSD_ENSUREPIP_PIP}-py3-none-any.whl:ensurepip
 DIST_SUBDIR=	python
+EXTRACT_ONLY=	${DISTNAME}${EXTRACT_SUFX}
 
 PATCH_SITES=	https://github.com/python/cpython/commit/
 PATCHFILES=	7f936694dbc0dc0dbb07d98fa668776c4e4ca595.patch:-p1 \
@@ -108,6 +114,18 @@ EXTRA_PATCHES+=	${.CURDIR}/files/CVE-2026-115559-imaplib-starttls.patch:-p1
 EXTRA_PATCHES+=	${.CURDIR}/files/gh-158907-urllib-proxy-auth-407.patch:-p1
 # gh-157579: the cleanup of a TemporaryDirectory of a bytes path (its fallbacks)
 EXTRA_PATCHES+=	${.CURDIR}/files/gh-157579-tempfile-bytes-paths.patch:-p1
+
+# The pip of ensurepip (python3.12 -m ensurepip; python3.12 -m venv runs it in every
+# new venv): that of our devel/py-pip, its wheel of PyPI (from the path that names the
+# file alone, py3/p/pip/), in the place of the pip 25.0.1 that Python 3.12.16 bundles:
+# CVE-2026-1703, CVE-2026-3219, CVE-2026-8643 and CVE-2026-13346 (pip < 26.0 ... 26.2), as
+# openSUSE carries for its python312 (aZ, 07.12.2026: «да»). CPython 3.12 takes security
+# fixes only, and its last bundled pip is 25.0.1 (gh-129583); 3.14 and main bundle pip 26.3
+# (gh-161212). post-patch puts the wheel into Lib/ensurepip/_bundled;
+# files/patch-Lib_ensurepip_____init____.py gives _PIP_VERSION its version (post-patch
+# checks that the two agree); pkg-plist names it by ENSUREPIP_PIP. A new pip of
+# devel/py-pip: this version, the patch and distinfo
+AZBSD_ENSUREPIP_PIP=	26.3.1
 
 MAINTAINER=	github@azsupport.com
 COMMENT=	Interpreted object-oriented programming language (of azsupport/ports)
@@ -169,6 +187,7 @@ SUB_LIST=		PYTHON_SUFFIX=${PYTHON_SUFFIX}
 
 PLIST_SUB=		ABI=${ABIFLAGS} \
 			DISTVERSION=${DISTVERSION} \
+			ENSUREPIP_PIP=${AZBSD_ENSUREPIP_PIP} \
 			OSMAJOR=${OSVERSION:C/([0-9]*)[0-9]{5}/\1/}		# For plat-freebsd* in pkg-plist. https://bugs.python.org/issue19554
 
 OPTIONS_DEFINE=		DEBUG IPV6 LIBMPDEC LTO NLS PYMALLOC
@@ -268,6 +287,13 @@ post-patch:
 .  for _module in ${DISABLED_EXTENSIONS}
 		@${ECHO_CMD} ${_module} >> ${WRKSRC}/Modules/Setup.local
 .  endfor
+# the pip of ensurepip: the wheel of AZBSD_ENSUREPIP_PIP in the place of the bundled
+# one, and the _PIP_VERSION of the patch the same version
+	@${RM} ${WRKSRC}/Lib/ensurepip/_bundled/pip-*-py3-none-any.whl
+	@${CP} ${DISTDIR}/${DIST_SUBDIR}/pip-${AZBSD_ENSUREPIP_PIP}-py3-none-any.whl \
+		${WRKSRC}/Lib/ensurepip/_bundled/
+	@${GREP} -q -F -x '_PIP_VERSION = "${AZBSD_ENSUREPIP_PIP}"' ${WRKSRC}/Lib/ensurepip/__init__.py || \
+		{ ${ECHO_MSG} "Lib/ensurepip/__init__.py: _PIP_VERSION is not ${AZBSD_ENSUREPIP_PIP}"; ${FALSE}; }
 
 pre-configure-LIBMPDEC-on:
 	@${MKDIR} ${WRKDIR}/mpdec
