@@ -1,5 +1,5 @@
 # devel/py-pip: the pip of azsupport/ports in the place of the official devel/py-pip
-# (aZ, 15.11.2026), the package py312-pip of our lang/python312. pip 26.3 ahead of
+# (aZ, 15.11.2026), the package py312-pip of our lang/python312. pip 26.3.1 ahead of
 # the official port (23.3.2): pip 23.3.2 unpacks tar archives with code of its own,
 # which does not check where symbolic links point (CVE-2025-8869, fixed in pip 25.3).
 # Its source of PyPI, built by flit_core (pyproject.toml: no setup.py since pip 25,
@@ -9,7 +9,7 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	pip
-PORTVERSION=	26.3
+PORTVERSION=	26.3.1
 PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	devel python
 MASTER_SITES=	PYPI
