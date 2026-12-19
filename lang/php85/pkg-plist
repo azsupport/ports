@@ -511,7 +511,3 @@ lib/php85/build/pkg.m4
 lib/php85/build/run-tests.php
 lib/php85/build/shtool
 @dir lib/php/%%PHP_EXT_DIR%%
-share/man/man1/php-config85.1.gz
-%%CLI%%share/man/man1/php85.1.gz
-%%PHPDBG%%share/man/man1/phpdbg85.1.gz
-share/man/man1/phpize85.1.gz
