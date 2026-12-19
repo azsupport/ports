@@ -34,10 +34,12 @@
 #   the variants with OpenSSL: ftp, mysqlnd, swoole and openswoole without it,
 #   <module>-openssl with it; mysqli and pdo_mysql <module>-openssl for
 #   mysqlnd-openssl (aZ, 10.11.2026; AZBSD_OPENSSL below).
-# - the ini of openswoole and of gmagick comes with its line commented out, and
-#   the message of the package says why and how to switch it on (AZBSD_INI_OFF
-#   below); installing php74-gmagick makes the CLI profile gmagick (gmagick on,
-#   imagick off: aZ, 08.11.2026). Every module package syncs the profiles of
+# - the ini of openswoole comes with its line commented out, and the message of
+#   the package says why and how to switch it on (AZBSD_INI_OFF below); that of
+#   gmagick is on, next to imagick, since 08.12.2026 (the names of GraphicsMagick
+#   with the prefix Gm: graphics/php74-gmagick/Makefile.pecl); installing
+#   php74-gmagick still makes the CLI profile gmagick (gmagick on, imagick off:
+#   aZ, 08.11.2026). Every module package syncs the profiles of
 #   php74-profile (of the core) after its installation and its removal.
 #
 # The modules, by the priority of their ini (ext-<NN>-<module>.ini; PHP loads
@@ -635,7 +637,8 @@ post-extract:
 .endif
 
 # The ini of the module installed (by ${PHP_EXT_INI_FILE}, an .ini.sample, and
-# @sample in the plist): AZBSD_INI. AZBSD_INI_OFF (openswoole, gmagick): the ini comes
+# @sample in the plist): AZBSD_INI. AZBSD_INI_OFF (openswoole; gmagick is on since
+# 08.12.2026, the message of its own in its Makefile.pecl): the ini comes
 # with its line commented out, after these lines of the reason; AZBSD_MSG: the
 # message of the package (why, how to switch it on) in the place of that of
 # Mk/Uses/php.mk (which says that the ini loads the module), and AZBSD_MSG_REMOVE

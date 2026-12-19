@@ -21,6 +21,7 @@ include/php56/php/Zend/zend.h
 include/php56/php/Zend/zend_API.h
 include/php56/php/Zend/zend_alloc.h
 include/php56/php/Zend/zend_ast.h
+include/php56/php/Zend/zend_atomic.h
 include/php56/php/Zend/zend_build.h
 include/php56/php/Zend/zend_builtin_functions.h
 include/php56/php/Zend/zend_closures.h

@@ -11,9 +11,12 @@
 # their heads; the same decisions of aZ, 08.11.2026), for the framework of the
 # pinned tree (f16b6dd0f7c1). What differs, and why:
 #
-# - Source: the dated release tarball of the fork azsupport/php-src, PHP 8.1.34
-#   with the security backports of Remi Collet (php-src freebsd/targets.conf),
-#   the patches of the official port, and a configure generated with them: no
+# - Source: the dated release tarball of the fork azsupport/php-src, PHP 8.1.34:
+#   the tag php-8.1.34 of php-src and the fixes after it, a patch each with its
+#   origin (php-src freebsd/patches/8.1/backport-NNN-*; since 19.12.2026: until
+#   then the branch of the security backports of Remi Collet, the source of the
+#   series, php-src freebsd/remi.conf), the patches of the official port, and a
+#   configure generated with them: no
 #   files/patch-*, no buildconf (no autoreconf). Of the patches the fork leaves
 #   out (php-src freebsd/patches/8.1/SKIPPED), the include of ext/php_config.h
 #   in main/php_config.h (patch-configure.ac) is added in post-configure, as in
@@ -104,7 +107,7 @@ PHP_VER=	81
 
 # the dated release of the fork: its tag freebsd-8.1-<date>-<commit>; DISTNAME
 # without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
-AZBSD_PHP_RELEASE=	261215-8acdc6cb
+AZBSD_PHP_RELEASE=	261219-94abff74
 
 # the files of this port that the ports needing it need not see (tools/build.sh),
 # as in lang/php74: run-time files of the core only (post-install, USE_RC_SUBR,
