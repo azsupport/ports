@@ -562,7 +562,8 @@ post-extract:
 .endif
 
 # The ini of the module installed (by ${PHP_EXT_INI_FILE}, an .ini.sample, and
-# @sample in the plist): AZBSD_INI. AZBSD_INI_OFF (openswoole, gmagick): the ini comes
+# @sample in the plist): AZBSD_INI. AZBSD_INI_OFF (openswoole; gmagick is on since
+# 08.12.2026, the message of its own in its Makefile.pecl): the ini comes
 # with its line commented out, after these lines of the reason; AZBSD_MSG: the
 # message of the package (why, how to switch it on) in the place of that of
 # Mk/Uses/php.mk (which says that the ini loads the module), and AZBSD_MSG_REMOVE
