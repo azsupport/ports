@@ -1,7 +1,8 @@
 # From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
---- gio/xdgmime/xdgmime.c.orig	2020-12-17 11:47:11 UTC
+# Made again on glib 2.90.3 (patch -F0, no offset): the same change.
+--- gio/xdgmime/xdgmime.c.orig
 +++ gio/xdgmime/xdgmime.c
-@@ -235,7 +235,7 @@ xdg_init_dirs (void)
+@@ -228,7 +228,7 @@
    xdg_data_dirs = getenv ("XDG_DATA_DIRS");
  
    if (xdg_data_dirs == NULL)

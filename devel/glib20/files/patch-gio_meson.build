@@ -1,7 +1,8 @@
 # From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
---- gio/meson.build.orig	2025-04-03 14:38:51 UTC
+# Made again on glib 2.90.3 (patch -F0, no offset): the same change.
+--- gio/meson.build.orig
 +++ gio/meson.build
-@@ -971,7 +971,7 @@ else
+@@ -1008,7 +1008,7 @@
    # This fallback is necessary on *BSD. elfutils isn't the only libelf
    # implementation, and *BSD usually includes their own libelf as a system
    # library which doesn't have a corresponding .pc file.
