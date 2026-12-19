@@ -79,8 +79,14 @@ COMMENT=	ModSecurity 3 module for nginx (of azsupport/ports)
 # sends (8ef8243); an empty client or server address refused with a 500, where NULL went to the
 # library, a header the library refuses logged, and nothing appended to the transaction after the
 # last buffer of the response body (32989a8); the results of an intervention checked (e9e7126,
-# 70b8914), the error log of a refused redirect by modsecurity_use_error_log (67aede5)
+# 70b8914), the error log of a refused redirect by modsecurity_use_error_log (67aede5).
+# After v1.0.5, files/extra-patch-modsecurity3-satisfy-any-redirect: 588704d of its master
+# (15.12.2026), under "satisfy any" the rules of the location an internal redirect leads to
+# (try_files, index, error_page, X-Accel-Redirect, a named location) ran no more once an access
+# module had admitted the request before the connector: the precontent handler kept the
+# transaction of the first location, and a request those rules deny went through the redirect
 NGINX_AZ_GH_TUPLE=	owasp-modsecurity:ModSecurity-nginx:v1.0.5:modsecurity3
+NGINX_AZ_PATCHES=	modsecurity3:extra-patch-modsecurity3-satisfy-any-redirect
 MASTERDIR=	${.CURDIR}/../nginx
 
 .include "${MASTERDIR}/Makefile"
