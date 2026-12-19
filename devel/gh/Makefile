@@ -20,4 +20,8 @@ AZBSD_USES=	azgo
 EXTRA_PATCHES=	${.CURDIR}/files/extra-patch-telemetry-opt-in:-p1 \
 		${.CURDIR}/files/extra-patch-telemetry-config-default:-p1
 
+# 2.108.0 before the pin: ahead of the official port (2.103.3 on main 1c7dbca145, 2026-12-19), the distinfo of ours;
+# a pin with 2.108.0 or newer brings them by itself, then these lines go
+.MAKEFLAGS:	DISTVERSION=2.108.0
+DISTINFO_FILE=	${.CURDIR}/distinfo
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"
