@@ -22,7 +22,9 @@
 #   root, and cancels the run it started; so a second runner that is not there keeps no
 #   run waiting. A claimed part that does not end in 45 minutes, or ends in an error of the
 #   runner: the same. The publish of build-jail.yml comes after both, as after all the
-#   checks before;
+#   checks before. A check of a branch with main merged into it (tools/branch-merge.sh): the
+#   request names the commits merged, the second runner makes the same merges (checks-jail.yml),
+#   and its tree and tests are compared with those of the build;
 # - only the tests of the packages that are new against the published release and the
 #   tests that changed (the input tests of build-jail.yml, "changed"): the plan of
 #   tools/test-programs.sh --plan (its head says how a test is chosen) with the names of
@@ -1197,9 +1199,14 @@ cmd_build() {
         # the directories of runs of two days ago and before away
         find "$hbase" -mindepth 1 -maxdepth 1 -type d -mtime +2 -exec rm -rf {} + 2> /dev/null
         rm -rf "$H"
+        # a check of a branch with main merged into it (the first step of build-jail.yml,
+        # tools/branch-merge.sh): the commits merged, which the second runner merges the same
+        # way (checks-jail.yml), and the tree here, which it compares with its own (cmd_part)
         if (umask 077 && mkdir -p "$H") && {
             echo "run=${GITHUB_RUN_ID:-0}"; echo "attempt=${GITHUB_RUN_ATTEMPT:-1}"; echo "level=$level"
             echo "ref=${GITHUB_REF_NAME:-}"; echo "sha=${GITHUB_SHA:-}"
+            echo "merge=${AZBSD_MERGE_MAIN:-}"; echo "tree=$(git -C "$top" rev-parse 'HEAD^{tree}' 2> /dev/null)"
+            echo "tests_merge=${AZBSD_TESTS_MERGE:-}"
             echo "repo=$repo_real"; echo "world=$AZBSD_WORLD"
             echo "world_stamp=$(sed -n '1s/ [^ ]*$//p' "$AZBSD_WORLD/.az-world" 2> /dev/null)"
             echo "tests_commit=$tc"; echo "tests=$run2"; echo "partial=${AZBSD_PORTS:+1}"; echo "roots=$roots"
@@ -1307,6 +1314,11 @@ cmd_part() {
     fi
     val() { sed -n "s/^$1=//p" "$H/request" | head -n 1; }
     [ "$(val level)" = "$level" ] && [ "$(val sha)" = "${AZBSD_SHA:-}" ] || { echo "::error title=checks::the request of $hn is of another level or commit"; return 1; }
+    # the tree of the build: a check of a branch merged main into it, and checks-jail.yml
+    # made the same merge here (the line merge= of the request)
+    _tr="$(val tree)"
+    [ -z "$_tr" ] || [ "$_tr" = "$(git -C "$top" rev-parse 'HEAD^{tree}' 2> /dev/null)" ] ||
+        { echo "::error title=checks::the tree here is not that of the build (main merged into its branch: the line merge= of the request $hn)"; return 1; }
     crepo="$(val repo)"; repo_real="$crepo"
     AZBSD_WORLD="$(val world)"
     names="$(val tests)"

@@ -10,7 +10,9 @@ name: The checks of the packages of a level in the jails, without a build
 #   server (azcheck<N>: a jail of its own beside the jail of the build, with its own
 #   network stack; the repository of the level and its world read only there). Its tests
 #   go at the same time as those of the build; the build waits for them and publishes
-#   after both. A run that finds no request, or a part taken already, ends at once;
+#   after both. A run that finds no request, or a part taken already, ends at once. Of a
+#   check of a branch with main merged into it, the same merges here (tools/branch-merge.sh,
+#   from the commits of the request);
 # - every check of the repository of main of a level as it is, no build (no handoff):
 #   every version of PHP, every test, or those of the inputs. What only this finds: a
 #   package that did not change broken by a new official package it needs (the runs of
@@ -141,10 +143,30 @@ jobs:
         with:
           ref: ${{ inputs.sha || github.sha }}
 
+      # with handoff, of a check of a branch that merged main of azsupport/ports into it (the
+      # line merge= of the request of the build: the commit of main merged): the same merge
+      # here (tools/branch-merge.sh), so that the second part has the tree of the build, which
+      # tools/jail-checks.sh compares (the line tree=); a failure: no claim, the build takes the
+      # part itself
+      - name: The tree of the build, main merged into it as there
+        if: ${{ inputs.handoff != '' }}
+        env:
+          HANDOFF: ${{ inputs.handoff }}
+        run: |
+          [ -f "$AZBSD_RUNS_STATE/go" ] || { echo "nothing to do"; exit 0; }
+          m="$(sed -n 's/^merge=//p' "/var/azbuild/cache/checks/$HANDOFF/request" | head -n 1)"
+          if [ -z "$m" ]; then
+            echo "the build merged nothing into its branch"
+            exit 0
+          fi
+          sh tools/branch-merge.sh ports "$m"
+
       # the tests of azsupport/azsupport into tools/ (they are in .gitignore here): with
-      # handoff those of the commit the build has (its request), else those of the branch of
-      # the input tests_ref; their commit and their files for tools/jail-checks.sh, and
-      # with tests "changed" the state of the tests of the level
+      # handoff those of the commit the build has (its request; a check whose tests_ref had
+      # main of azsupport/azsupport merged into it, the line tests_merge=: the same merge here,
+      # tools/branch-merge.sh), else those of the branch of the input tests_ref; their commit
+      # and their files for tools/jail-checks.sh, and with tests "changed" the state of the
+      # tests of the level
       - name: The tests of azsupport/azsupport
         env:
           RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
@@ -159,15 +181,25 @@ jobs:
             exit 1
           fi
           ref="$TESTS_REF"
+          tmerge=""
           if [ -n "$HANDOFF" ]; then
             ref="$(sed -n 's/^tests_commit=//p' "/var/azbuild/cache/checks/$HANDOFF/request" | head -n 1)"
+            tmerge="$(sed -n 's/^tests_merge=//p' "/var/azbuild/cache/checks/$HANDOFF/request" | head -n 1)"
           fi
           case "$ref" in
             ''|*[!A-Za-z0-9._/-]*) echo "::error title=tests::not a branch or a commit of azsupport/azsupport for the tests"; exit 1 ;;
           esac
           t="$AZBSD_RUNS_STATE/azsupport-tests.tgz"
-          curl -fsSL --retry 5 --retry-all-errors -H "Authorization: Bearer $RUNS_TOKEN" -H "Accept: application/vnd.github+json" \
-            -o "$t" "https://api.github.com/repos/azsupport/azsupport/tarball/$ref"
+          if [ -n "$tmerge" ]; then
+            # "<commit of tests_ref> <commit of main>": the merge of the build again, its commit
+            # (that of the archive) the one of the request, as tools/jail-checks.sh compares
+            set -- $tmerge
+            sh tools/branch-merge.sh tests "${1:-}" "${2:-}" "$LEVEL" "$t"
+            [ -s "$t" ] || { echo "::error title=tests::the merge of the tests of the build gave no archive"; exit 1; }
+          else
+            curl -fsSL --retry 5 --retry-all-errors -H "Authorization: Bearer $RUNS_TOKEN" -H "Accept: application/vnd.github+json" \
+              -o "$t" "https://api.github.com/repos/azsupport/azsupport/tarball/$ref"
+          fi
           tar -xzf "$t" -C tools --strip-components=3 '*/tests/ports/*'
           echo "tests in tools/: $(ls tools/test-programs.sh tools/*-test.sh 2> /dev/null | wc -l | tr -d ' ') scripts"
           (gzip -dc "$t" | git get-tar-commit-id > "$AZBSD_RUNS_STATE/tests-commit.txt") 2> /dev/null || :
