@@ -18,6 +18,16 @@
 # - the revision of the build (AZBSD_STAMP), and the flags and protections of the ports of
 #   this tree; the library and bin/uriparse stripped by the install/strip of CMake
 #   (Mk/Uses/cmake.mk), the SONAME and the strip checked in post-stage.
+# Compiled by GCC 16 (USES=azgcc), the rule of the choice of the compiler (a C library that
+# gcc16 makes clearly faster: docs/compiler-choice/decision.md of azsupport/azsupport, aZ
+# 27.11.2026 08:43; for the ports that came after that measurement, aZ 08.12.2026 11:06):
+# prog-bench.yml, the group uriparser (tools/prog-bench/uriparser.c: what ext/uri of PHP 8.5
+# asks of it), 9 rounds each, gcc16 against clang 23 - the parse of 16 URIs -41.7 % (AMD EPYC
+# 9V74, 50484096996), -47.3 % (AMD EPYC 7763, 50484871597), -31.4 % (Intel Xeon 6975P-C,
+# 50484887192); the normalization of each -20.9, -22.8, -19.4 %; the resolution of RFC 3986 5.4
+# -16.6, -21.0, -12.4 %: ahead in 9 of 9 rounds, the ranges apart, on each CPU. Slower on
+# uriEscapeA (+3.9 to +11.1 %) and on uriDissectQueryMallocA (-0.0 to +5.6 %), which ext/uri
+# does not call. Its CMakeLists gives GCC -fvisibility=hidden, as it did in the measurement.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	uriparser
@@ -34,7 +44,7 @@ WWW=		https://github.com/uriparser/uriparser \
 LICENSE=	BSD3CLAUSE
 LICENSE_FILE=	${WRKSRC}/COPYING.BSD-3-Clause
 
-USES=		cmake cpe pathfix tar:xz
+USES=		azgcc cmake cpe pathfix tar:xz
 CPE_VENDOR=	uriparser_project
 USE_LDCONFIG=	yes
 
