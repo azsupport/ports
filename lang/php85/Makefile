@@ -27,6 +27,13 @@
 # - lexbor and uri are built into PHP 8.5 (no option): post-install copies the
 #   headers of ext/lexbor, as the official port, for the modules that include
 #   them (dom); make install puts those of ext/uri.
+# - uriparser, the library of ext/uri (Uri\Rfc3986), is the shared one of
+#   net/uriparser of this tree (--with-external-uriparser), not the copy of
+#   ext/uri/uriparser that PHP compiles in (aZ, 19.12.2026 06:30: «а у нас все
+#   вшитые библиотеки в пхп что мы используем залинкованы на внешние в целях
+#   новизны и защиты от уязвимостей?»): a new release of uriparser comes without a
+#   new PHP. 8.5.14 has the same uriparser 1.0.3; the headers of ext/uri that
+#   make install puts include none of uriparser, so the modules do not need it.
 # - Versions side by side as for 8.4: bin/php85, bin/php85-profile, etc/php85
 #   (files/php.ini-az-85.in), /var/log/php85_error.log, lib/php85, include/php85,
 #   share/php85, libexec/apache24/libphp85.so (www/mod_php85); the modules in
@@ -129,6 +136,11 @@ CONFIGURE_ARGS+=	--with-external-pcre
 CONFIGURE_ENV+=	PCRE2_CFLAGS="-I${WRKDIR}/pcre2" \
 		PCRE2_LIBS="-lpcre2-8"
 LDFLAGS+=	-L${WRKDIR}/pcre2
+# uriparser: the shared library of net/uriparser (the head), liburiparser.so.1 in
+# /usr/local/lib; configure takes it by pkg-config, liburiparser >= 1.0.0 of
+# ext/uri/config.m4
+LIB_DEPENDS+=	liburiparser.so:net/uriparser
+CONFIGURE_ARGS+=	--with-external-uriparser
 
 # the directory of the modules: ZEND_MODULE_API_NO of PHP 8.5, as the ports
 PHP_EXT_DIR=	20250925
