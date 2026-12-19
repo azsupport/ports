@@ -25,6 +25,7 @@ include/php81/php/Zend/zend_alloc.h
 include/php81/php/Zend/zend_alloc_sizes.h
 include/php81/php/Zend/zend_arena.h
 include/php81/php/Zend/zend_ast.h
+include/php81/php/Zend/zend_atomic.h
 include/php81/php/Zend/zend_attributes.h
 include/php81/php/Zend/zend_attributes_arginfo.h
 include/php81/php/Zend/zend_bitset.h
