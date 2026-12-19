@@ -6,7 +6,7 @@ make FFmpeg read the files it names. The conversion script joins with -f concat.
 --- a/libavformat/concatdec.c
 +++ b/libavformat/concatdec.c
 @@ -76,12 +76,6 @@
-     int recursion_depth;
+     int chapter_per_file;
  } ConcatContext;
  
 -static int concat_probe(const AVProbeData *probe)
@@ -18,7 +18,7 @@ make FFmpeg read the files it names. The conversion script joins with -f concat.
  static char *get_keyword(uint8_t **cursor)
  {
      char *ret = *cursor += strspn(*cursor, SPACE_CHARS);
-@@ -972,7 +966,10 @@
+@@ -1015,7 +1009,10 @@
      .p.priv_class   = &concat_class,
      .priv_data_size = sizeof(ConcatContext),
      .flags_internal = FF_INFMT_FLAG_INIT_CLEANUP,

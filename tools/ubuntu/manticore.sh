@@ -402,7 +402,7 @@ port_patches() {
     for p_ in $px_ "$pp_"/patch-* "$@"; do
         [ -f "$p_" ] || continue
         echo "== ${p_#"$tree/"}"
-        patch -p0 -N -s -d "$ps_" < "$p_" || { echo "== ${p_##*/} does not apply"; return 1; }
+        patch -F0 -p0 -N -s -d "$ps_" < "$p_" || { echo "== ${p_##*/} does not apply"; return 1; }
     done
 }
 
@@ -441,7 +441,7 @@ lib_src() {
     dp_="$tree/azbsd/azbsd/files/deps/$1-$(src_ver "$1").patch"
     [ -f "$dp_" ] || return 0
     echo "== ${dp_#"$tree/"}"
-    patch -p0 -N -s -d "$src/$1/${2:-.}" < "$dp_" || { echo "== ${dp_##*/} does not apply"; return 1; }
+    patch -F0 -p0 -N -s -d "$src/$1/${2:-.}" < "$dp_" || { echo "== ${dp_##*/} does not apply"; return 1; }
 }
 # at <source> <configure arguments>: static and position independent, into $P
 at() {
@@ -515,7 +515,7 @@ b_manticore_src() {
         grep -q "^#define VERNUMBERS \"$mc_ver\"\$" "$ms/src/sphinxversion.h.in" ||
         { echo "== src/sphinxversion.h.in: no VERNUMBERS $mc_ver"; return 1; }
     cp "$pfiles/galera-local.cmake.in" "$ms/cmake/" &&
-        patch -s -d "$ms/freebsd-deps/re2" -p1 < "$ms/libre2/libre2.patch" &&
+        patch -F0 -s -d "$ms/freebsd-deps/re2" -p1 < "$ms/libre2/libre2.patch" &&
         cp "$ms/libre2/CMakeLists.txt" "$ms/freebsd-deps/re2/CMakeLists.txt" &&
         echo ok > "$ms/freebsd-deps/re2/is_patched.txt"
 }

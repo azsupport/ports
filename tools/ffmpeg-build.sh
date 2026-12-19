@@ -195,7 +195,7 @@ b_ffmpeg() {
     for p in "$files"/ffmpeg/*.patch; do
         [ -f "$p" ] || continue
         echo "== files/ffmpeg/${p##*/}"
-        patch -p1 -N -s -d "$1" < "$p" || { echo "== ${p##*/} does not apply"; return 1; }
+        patch -F0 -p1 -N -s -d "$1" < "$p" || { echo "== ${p##*/} does not apply"; return 1; }
     done
     (
         cd "$1" || exit 1

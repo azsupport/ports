@@ -418,7 +418,7 @@ b_ffmpeg() {
     for p in "$tree"/multimedia/ffmpeg/files/ffmpeg/*.patch "$here"/ffmpeg/*.patch; do
         [ -f "$p" ] || continue
         echo "== ${p#"$tree/"}"
-        patch -p1 -N -s -d "$1" < "$p" || { echo "== ${p##*/} does not apply"; return 1; }
+        patch -F0 -p1 -N -s -d "$1" < "$p" || { echo "== ${p##*/} does not apply"; return 1; }
     done
     {
         cat "$ffconf"
@@ -452,7 +452,7 @@ b_imagemagick7() {
     for p in "$tree"/graphics/imagemagick7/files/imagemagick7-*.patch; do
         [ -f "$p" ] || continue
         echo "== ${p#"$tree/"}"
-        patch -p1 -N -s -d "$1" < "$p" || { echo "== ${p##*/} does not apply"; return 1; }
+        patch -F0 -p1 -N -s -d "$1" < "$p" || { echo "== ${p##*/} does not apply"; return 1; }
     done
     st="$work/stage-imagemagick7"
     rm -rf "$st"
@@ -523,13 +523,13 @@ build_one() {
         port_patches "$n" | while read -r pf psha purls; do
             fetch_file "$pf" "$psha" "$purls" || exit 1
             echo "== $pf (the FreeBSD port)"
-            case "$pf" in *.gz) gzip -dc "$dist/$pf" ;; *) cat "$dist/$pf" ;; esac | patch -p1 -N -s -d "$s" ||
+            case "$pf" in *.gz) gzip -dc "$dist/$pf" ;; *) cat "$dist/$pf" ;; esac | patch -F0 -p1 -N -s -d "$s" ||
                 { echo "== $pf does not apply"; exit 1; }
         done || exit 1
         p="$tree/azbsd/azbsd/files/deps/$n-$(src_ver "$n").patch"
         if [ -f "$p" ]; then
             echo "== ${p#"$tree/"}"
-            patch -p0 -N -s -d "$s" < "$p" || { echo "== ${p##*/} does not apply"; exit 1; }
+            patch -F0 -p0 -N -s -d "$s" < "$p" || { echo "== ${p##*/} does not apply"; exit 1; }
         fi
         "b_$n" "$s" || exit 1
         [ "$n" = meson ] || lic "$n" "$s"
