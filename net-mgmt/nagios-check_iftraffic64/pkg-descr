@@ -1,10 +1,10 @@
 check_iftraffic64 checks the average traffic of an interface since its last
 check against the speed of the interface, by SNMP (IF-MIB: the 64-bit counters,
 else the 32-bit ones; ifHighSpeed, else ifSpeed), with bsnmpget(1) of the
-FreeBSD base system. It takes the place of check_iftraffic64 by Greg Frater, after
-check_iftraffic.pl by Gerd Mueller (Netways), a Perl plugin on Net::SNMP: the
-options, state files, thresholds, status line, performance data and exit codes
-of its version .73 and the SNMPv3 options of its .77 (--username,
+FreeBSD base system. It takes the place of check_iftraffic64 by Greg Frater,
+after check_iftraffic.pl by Gerd Mueller (Netways), a Perl plugin on Net::SNMP:
+the options, state files, thresholds, status line, performance data and exit
+codes of its version .73 and the SNMPv3 options of its .77 (--username,
 --authpassword, --authprotocol, --privpassword, --privprotocol), so that its
 commands stay as they are:
 

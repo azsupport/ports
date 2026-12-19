@@ -10,5 +10,5 @@ the definition files of bsnmpget. SNMPv3 with the options of check_snmp (-U, -L,
 
 A script of /bin/sh and awk, part of nagios-bsnmp (BSD-2-Clause); none of the
 code of check_snmp (GPL) is in it. The other plugins of nagios-bsnmp:
-nagios-check_snmp_mem.pl, nagios-check_iftraffic64, nagios-check_bandwidth3,
-nagios-check_freebsd_version.sh.
+nagios-check_snmp_mem, nagios-check_iftraffic64, nagios-check_bandwidth3,
+nagios-check_freebsd_version.
