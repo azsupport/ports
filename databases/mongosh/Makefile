@@ -1,4 +1,4 @@
-# databases/mongosh of azsupport/ports: mongosh 2.14.3, the MongoDB Shell, the npm package
+# databases/mongosh of azsupport/ports: mongosh 2.14.4, the MongoDB Shell, the npm package
 # on our Node.js 24 (aZ, 19.11.2026: «Пакет делай с нашей зависимостью node24»), in the
 # place of the official databases/mongosh (a single executable with a Node.js of its own,
 # built from source): the modules of Makefile.npm from registry.npmjs.org, extracted
@@ -10,7 +10,7 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	mongosh
-DISTVERSION=	2.14.3
+DISTVERSION=	2.14.4
 PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	databases
 MASTER_SITES=	https://registry.npmjs.org/:npm
