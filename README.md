@@ -1941,6 +1941,12 @@ the CPUs of the servers.
   in `/usr/local/lib` with the hints of ldconfig. The static tree `azbsd/azbsd` is frozen.
 - Our ports take `PORTREVISION= ${AZBSD_STAMP}`: a change of a port is a new build by
   itself ([Versions and rebuilds](#versions-and-rebuilds)).
+- What follows a port for the news of its releases and fixes is in `freebsd/upstream.conf` of
+  [azsupport/php-src](https://github.com/azsupport/php-src) (its `upstream-check`), never in the
+  Makefile of the port (aZ, 19.12.2026): its upstream first (`release` rows: its releases; `github`
+  rows: the commits of a branch, where it has no releases or we take more than its last one), then
+  the official port of FreeBSD (`port` rows: the commits that change its patches or its build); the
+  libraries a port bundles, each at its own upstream.
 - Packages built with `make package` in a VM now; [poudriere](https://github.com/freebsd/poudriere)
   later, on a FreeBSD build server: it builds an overlay of its own, and parts 1, 2 and 3
   of `tools/make.conf.in` (`tools/make-conf.sh conf <level>`) are its make.conf.

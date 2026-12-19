@@ -270,21 +270,12 @@ CPE_PRODUCT=	nginx_open_source
 # the official port of the same software, the mainline of nginx, against which the core is
 # compared and whose commits and vulnerability entries are reviewed for it (the tools of
 # azsupport/azsupport: tools/ports-fresh.py, tools/db), in the place of the official
-# www/nginx of its directory, the stable branch; not for the module packages, whose official
-# ports are the www/nginx-module-* below; nothing of the build reads it
+# www/nginx of its directory, the stable branch; not for the module packages, whose
+# upstreams and official ports (www/nginx-module-*) the news of the ports follow
+# (freebsd/upstream.conf of azsupport/php-src); nothing of the build reads it
 .if !defined(NGINX_AZ_MODULE)
 AZBSD_TWIN=	www/nginx-devel
 .endif
-# the official ports of the modules of GH_TUPLE below (and of passenger): their commits
-# are reviewed with those of this port, for the fixes of their own patches (that of
-# www/nginx-module-vod of 27.11.2026 had no other source); nothing of the build reads it
-AZBSD_WATCH=	www/nginx-module-brotli www/nginx-module-cache-purge \
-			www/nginx-module-dav-ext www/nginx-module-geoip2 \
-			www/nginx-module-headers-more www/nginx-module-lua \
-			www/nginx-module-lua-stream www/nginx-module-modsecurity3 \
-			www/nginx-module-ndk \
-			www/nginx-module-passenger www/nginx-module-vod \
-			www/nginx-module-vts www/nginx-module-zstd
 
 # The archives: those of the core, nginx and the third-party modules built into it (brotli,
 # headers-more, geoip2, zstd), in distinfo here; a module package has its own distinfo
