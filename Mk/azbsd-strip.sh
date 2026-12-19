@@ -30,6 +30,10 @@ find "$stage" -type f \( -perm -u+x -o -perm -g+x -o -perm -o+x -o -name '*.so' 
     -name '*.so.*' -o -name '*.node' \) -print | sort > "$l"
 while IFS= read -r f; do
     t="$(file -b "$f" 2> /dev/null)"
+    # file(1) begins with "setuid ", "setgid " or "sticky " for such a file (sudo, postdrop)
+    while :; do
+        case "$t" in "setuid "*|"setgid "*|"sticky "*) t="${t#* }" ;; *) break ;; esac
+    done
     case "$t" in
         "ELF 64-bit LSB executable, x86-64"*|"ELF 64-bit LSB pie executable, x86-64"*|\
         "ELF 64-bit LSB shared object, x86-64"*) ;;
@@ -43,7 +47,7 @@ while IFS= read -r f; do
         case "${r#/}" in $p) s=1; break ;; esac
     done
     if [ -n "$s" ]; then echo "skipped $r (AZBSD_STRIP_SKIP)"; continue; fi
-    m="$(stat -f '%Lp' "$f" 2> /dev/null)" || m=""
+    m="$(stat -f '%Mp%Lp' "$f" 2> /dev/null)" || m=""
     b="$(stat -f '%z' "$f" 2> /dev/null)"
     [ -w "$f" ] || chmod u+w "$f"
     if e="$("$strip" "$f" 2>&1)"; then
