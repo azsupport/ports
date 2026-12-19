@@ -264,3 +264,17 @@ RC_NPM_FIX+=	meteor/ddp-server/node_modules/websocket-driver:websocket-driver:0.
 RC_NPM_FIX+=	meteor/ddp-server/node_modules/websocket-driver/node_modules/websocket-extensions:websocket-extensions:0.3.0
 RC_NPM_FIX+=	meteor/socket-stream-client/node_modules/websocket-driver:websocket-driver:0.8.2
 RC_NPM_FIX+=	meteor/socket-stream-client/node_modules/websocket-driver/node_modules/websocket-extensions:websocket-extensions:0.3.0
+
+# The Public Suffix List of the bundle (aZ, 19.12.2026 18:28: «а у рокетчата нет встроенного public_suffix_list
+# или libpsl?»; 18:30: «да, окей» to their newest versions; the same as in net-im/rocketchat91): no libpsl, two
+# copies of the list in JavaScript, which cannot read the file of dns/public_suffix_list; their newest versions the
+# modules that load them take (azsupport/azsupport rocketchat/research/261219-psl-tldts.md)
+# psl 1.10.0 -> 1.15.0 (no module of 8.9.2 requires it; 1.15.0 of 02.12.2024, the last release of psl)
+RC_NPM_FIX+=	psl:psl:1.15.0
+# tldts and tldts-core 6.1.86 -> 7.6.9 (15.12.2026; 6.1.86 of 12.04.2025, the last of 6.x), out of the range of
+# tough-cookie 5.1.2 (^6.1.32; that of jsdom 26.1.0), the one module that loads it: tough-cookie calls getDomain()
+# with allowIcannDomains and allowPrivateDomains alone, as tough-cookie 6 does on tldts ^7.0.5; tldts 7.0.0
+# changed only the validation of getHostname() and parse(url).hostname, which tough-cookie does not call.
+# @rocket.chat/message-parser 0.32.0 (~6.1.86) has tldts 6.1.86 inside its dist/messageParser.js and loads none.
+RC_NPM_FIX+=	tldts:tldts:7.6.9
+RC_NPM_FIX+=	tldts-core:tldts-core:7.6.9

@@ -9,6 +9,11 @@
 #   13:40: no npm audit fix --force), all of them checked against the advisory database
 #   of npm (azsupport/azsupport rocketchat/2026-11-18-npm-audit-8.9.1.md), but the
 #   fixes aZ agreed to (14:10), with the modules they need: RC_NPM_FIX of Makefile.npm;
+# - the two copies of the Public Suffix List the bundle has in JavaScript (no libpsl; aZ,
+#   19.12.2026 18:30), at their newest versions the modules that load them take, as
+#   rocketchat91: tldts and tldts-core 7.6.9, those of tough-cookie (of jsdom), in the place
+#   of 6.1.86, and psl 1.15.0, which nothing requires (RC_NPM_FIX of Makefile.npm);
+#   @rocket.chat/message-parser keeps the tldts 6.1.86 inside its file;
 # - the modules of programs/server from their tarballs: RC_NPM_SERVER of Makefile.npm
 #   (npm install --omit=dev would add the node-gyp and node-pre-gyp of its package.json,
 #   which only rebuild the native modules: here the port builds them);
