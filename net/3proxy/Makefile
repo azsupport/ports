@@ -46,7 +46,7 @@
 # The user and the group 3proxy, uid and gid 548 (aZ, 08.12.2026 17:24: «setuid/setgid
 # есть, а монитора нету (пока что) так что давай для прокси свой uid/gid сделаем»; 548 of
 # 3proxy in Gentoo, free in the UIDs and GIDs of FreeBSD: ports/research/261208-3proxy-user.md
-# of azsupport/azsupport), as textproc/manticore (312): files/UIDs and files/GIDs, and
+# of azsupport/azsupport), as textproc/manticore (312): the UIDs and GIDs of this tree, and
 # pkg-pre-install stopping the installation, before anything is made, when 548 is another's;
 # a pkg-message on removal with the commands that remove them. 3proxy runs as root until
 # setgid 548 and setuid 548 of its configuration (the sample has them, after the services
@@ -80,8 +80,6 @@ USES=		cmake cpe pkgconfig
 USE_RC_SUBR=	3proxy
 USERS=		3proxy
 GROUPS=		3proxy
-UID_FILES=	${PORTSDIR}/UIDs ${FILESDIR}/UIDs
-GID_FILES=	${PORTSDIR}/GIDs ${FILESDIR}/GIDs
 SUB_FILES=	pkg-message
 SUB_LIST=	3PROXY_LOGDIR=${3PROXY_LOGDIR}
 

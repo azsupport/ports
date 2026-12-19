@@ -55,6 +55,22 @@ PKG_NOTE_vendor=	${AZBSD_VENDOR}
 # below use
 AZBSD_OVERLAY:=	${.PARSEDIR:H}
 
+# The users and groups of aZBSD: UIDs and GIDs at the top of this tree (a line of
+# master.passwd(5) or of group(5) a name, as those of the ports tree of FreeBSD), before
+# those of FreeBSD: do-users-groups.sh takes the first line of a name in the files of
+# UID_FILES and GID_FILES in their order. The ports keep no UIDs and GIDs of their own. In
+# the first pass, after bsd.port.mk set them (FILESDIR and PORTSDIR are known then), once;
+# the two files are in the azbsd_hash of the ports with USERS or GROUPS (second pass).
+.if defined(_PREMKINCLUDED) && !defined(_POSTMKINCLUDED) && \
+	empty(UID_FILES:M${AZBSD_OVERLAY}/UIDs)
+UID_FILES:=	${AZBSD_OVERLAY}/UIDs ${UID_FILES}
+GID_FILES:=	${AZBSD_OVERLAY}/GIDs ${GID_FILES}
+.endif
+.if defined(_POSTMKINCLUDED) && (!empty(USERS) || !empty(GROUPS)) && \
+	empty(AZBSD_HASH_FILES:M${AZBSD_OVERLAY}/UIDs)
+AZBSD_HASH_FILES+=	${AZBSD_OVERLAY}/UIDs ${AZBSD_OVERLAY}/GIDs
+.endif
+
 # The compiler of the ports (aZ, 26.11.2026 16:39: «что под гцц не собираем, то
 # собираем цлангом, но не системным, а последним»): clang, clang++, clang-cpp and
 # lld of devel/llvm${AZBSD_CLANG} of this tree, the latest release of LLVM (the llvm of

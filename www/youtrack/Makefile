@@ -24,8 +24,8 @@
 #   started and waited for; the version before stays: the databases have no way back but
 #   the copy), versions lists them, restore runs the restore of the image, run starts
 #   YouTrack as the entrypoint of the image does;
-# - the rc script youtrack: daemon(8) as the user youtrack (UID and GID 3001: files/UIDs and
-#   files/GIDs, after the 3000 of net-im/rocketchat89), its Java in youtrack_java (our
+# - the rc script youtrack: daemon(8) as the user youtrack (UID and GID 7124, y0u7124ck: the
+#   UIDs and GIDs of this tree; 3001 until 20.12.2026), its Java in youtrack_java (our
 #   java/openjdk21 by default: the image runs on Java 21, Amazon Corretto; the official
 #   openjdk25 takes some 0.5 GB more and gives GraalJS nothing on FreeBSD), conf, data,
 #   backups in /var/db/youtrack, the logs in /var/log/youtrack.
@@ -80,8 +80,6 @@ YOUTRACK_VERSION=	2026.3.22418
 
 USERS=		youtrack
 GROUPS=		youtrack
-UID_FILES=	${PORTSDIR}/UIDs ${FILESDIR}/UIDs
-GID_FILES=	${PORTSDIR}/GIDs ${FILESDIR}/GIDs
 
 PLIST_SUB=	GROUPS=${GROUPS} \
 		USERS=${USERS}

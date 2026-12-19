@@ -18,7 +18,7 @@
 # another process listens on refused (as net/rclone). Its user and group iperf3, uid and gid 847
 # (aZ, 08.12.2026 20:08: «от 847 раз у нас нет domoticz и врядли будет»: 847 of _iperf3 in
 # OpenBSD, domoticz in the UIDs and GIDs of FreeBSD), as net/3proxy and textproc/manticore:
-# files/UIDs and files/GIDs, pkg-pre-install stopping the installation, before anything is
+# the UIDs and GIDs of this tree, pkg-pre-install stopping the installation, before anything is
 # made, when 847 is another's; a message on removal with the commands that remove them. The
 # key and the users of the server (--rsa-private-key-path, --authorized-users-path), read by
 # it as iperf3: root:iperf3 0640.
@@ -32,8 +32,6 @@ EXTRA_PATCHES=	${.CURDIR}/files/patch-cjson-1.7.19
 USE_RC_SUBR=	iperf3
 USERS=		iperf3
 GROUPS=		iperf3
-UID_FILES=	${PORTSDIR}/UIDs ${FILESDIR}/UIDs
-GID_FILES=	${PORTSDIR}/GIDs ${FILESDIR}/GIDs
 SUB_FILES=	pkg-message
 PKGPREINSTALL=	${.CURDIR}/pkg-pre-install
 

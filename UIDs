@@ -2,4 +2,9 @@
 # The users of aZBSD, as the UIDs of the ports tree of FreeBSD: a line of master.passwd(5)
 # a user, sorted by UID; their groups are in GIDs. A new UID or GID: free here and in the
 # UIDs and GIDs of FreeBSD.
+manticore:*:312:312::0:0:Manticore Search:/nonexistent:/usr/sbin/nologin
+3proxy:*:548:548::0:0:3proxy:/nonexistent:/usr/sbin/nologin
+iperf3:*:847:847::0:0:iperf3 server:/nonexistent:/usr/sbin/nologin
+youtrack:*:7124:7124::0:0:YouTrack:/var/db/youtrack:/usr/sbin/nologin
+rocketchat:*:37447:37447::0:0:Rocket.Chat:/nonexistent:/usr/sbin/nologin
 azbsd:*:42850:42850::0:0:aZBSD:/home/azbsd:/usr/sbin/nologin

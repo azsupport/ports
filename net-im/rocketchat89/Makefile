@@ -44,7 +44,7 @@
 #   -flto upstream for Linux), the LTO of the Cargo.toml of pinyin; the -O3 and -march of
 #   the level for the C and C++, the target-cpu for Rust, GOAMD64 for Go;
 # - in /usr/local/www/rocketchat89, owned by root; run as the user rocketchat (UID and GID
-#   3000: files/UIDs and files/GIDs, as textproc/manticore14) by the rc script
+#   37447, r0ck3tc447: the UIDs and GIDs of this tree; 3000 until 20.12.2026) by the rc script
 #   rocketchat89 (daemon(8)), with the environment of /usr/local/etc/rocketchat89.conf, the
 #   log /var/log/rocketchat89.log (aZ, 13:44: «а) ... ок»).
 # Named net-im/rocketchat8 (package rocketchat8, rc script, rc.conf variables, files and
@@ -166,8 +166,6 @@ CARGO_CRATES=	aho-corasick-1.1.5 \
 
 USERS=		rocketchat
 GROUPS=		rocketchat
-UID_FILES=	${PORTSDIR}/UIDs ${FILESDIR}/UIDs
-GID_FILES=	${PORTSDIR}/GIDs ${FILESDIR}/GIDs
 
 SUB_FILES=	pkg-message rocketchat89.conf.sample
 SUB_LIST=	USERS=${USERS} \

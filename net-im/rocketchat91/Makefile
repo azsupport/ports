@@ -35,7 +35,7 @@
 #   the Cargo.toml of pinyin; the -O3 and -march of the level for the C and C++, the
 #   target-cpu for Rust, GOAMD64 for Go;
 # - in /usr/local/www/rocketchat91, owned by root; run as the user rocketchat (UID and GID
-#   3000: files/UIDs and files/GIDs, the user of rocketchat89) by the rc script
+#   37447: the UIDs and GIDs of this tree, the user of rocketchat89) by the rc script
 #   rocketchat91 (daemon(8)), with the environment of /usr/local/etc/rocketchat91.conf, the
 #   log /var/log/rocketchat91.log; rocketchat89 and rocketchat91 can be installed together.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
@@ -152,8 +152,6 @@ CARGO_CRATES=	aho-corasick-1.1.5 \
 
 USERS=		rocketchat
 GROUPS=		rocketchat
-UID_FILES=	${PORTSDIR}/UIDs ${FILESDIR}/UIDs
-GID_FILES=	${PORTSDIR}/GIDs ${FILESDIR}/GIDs
 
 SUB_FILES=	pkg-message rocketchat91.conf.sample
 SUB_LIST=	USERS=${USERS} \

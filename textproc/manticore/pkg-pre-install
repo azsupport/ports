@@ -1,7 +1,7 @@
 #!/bin/sh
 # The pre-install of manticore14 and manticore32 (the slave takes this file of its master), which
 # pkg runs before the script bsd.port.mk makes of USERS and GROUPS: the group and the user
-# manticore get the gid and uid 312 (files/GIDs, files/UIDs), the ids of _sphinx of
+# manticore get the gid and uid 312 (GIDs and UIDs of the ports tree), the ids of _sphinx of
 # textproc/sphinxsearch, the search server Manticore comes from. When they are not there yet and
 # 312 is another's, the installation stops here, before anything is made, and says what to do:
 # the script of bsd.port.mk would stop at pw groupadd, or, the group made, at pw useradd, and
