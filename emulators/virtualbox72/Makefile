@@ -84,6 +84,12 @@ post-stage:
 	[ -z "$$bad" ] || ${ECHO_MSG} "===>  a run path of /usr/local/azbsd:$$bad"; \
 	[ -z "$$miss" ] && [ -z "$$bad" ]
 
+# the commands of kBuild in the log (KBUILD_VERBOSE=2; by default kmk prints the name of
+# each file alone), so that the check of the flags of tools/build.sh sees the compiler
+# lines of VirtualBox too (it said "flags not checked" for this port alone, a quiet
+# build); the official do-build gives KMK_FLAGS to kmk, its own -j added after these
+KMK_FLAGS+=	KBUILD_VERBOSE=2
+
 # 7.2.24 before the pin: the version and distinfo of the official port at b91962fbd5 (2026-12-18); a pin at or after that
 # commit brings them by itself, then these lines go
 .MAKEFLAGS:	DISTVERSION=7.2.24
