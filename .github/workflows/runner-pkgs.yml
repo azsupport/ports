@@ -1,0 +1,49 @@
+name: runner-pkgs
+
+# The packages of the jails of our runners (tools/runner-pkgs.sh): one job per jail - azbuild
+# (azlight1, azlight2) and azcheck (azcheck1, azcheck2) - with the rule of the runners: only the
+# packages of our repository azbsd, a missing one listed for a new port of this tree;
+# PKG_RWHICH_DATABASE = NO in every pkg. The report (package names, versions, repositories) goes
+# into the branch runs of azsupport/azsupport (tools/runs-report.sh); this log shows its line
+# «Итог» only. Every day; by hand: mode check (the report only) or update.
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check (the report only) or update'
+        default: 'update'
+      minutes:
+        description: 'update: how long to wait for the jail to have no other job'
+        default: '60'
+
+permissions:
+  contents: read
+
+jobs:
+  pkgs:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [azlight1, azlight2, azcheck1, azcheck2]
+    runs-on: ["self-hosted", "${{ matrix.runner }}"]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: The packages of this jail
+        env:
+          RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
+          RUNS_INPUTS: runner=${{ matrix.runner }} mode=${{ inputs.mode || 'update' }} minutes=${{ inputs.minutes || '60' }}
+          JAIL_RUNNER: ${{ matrix.runner }}
+          MODE: ${{ inputs.mode || 'update' }}
+          MINUTES: ${{ inputs.minutes || '60' }}
+        run: |
+          set +e
+          o="$(mktemp)"
+          sh tools/runner-pkgs.sh "$MODE" "$MINUTES" > "$o" 2>&1
+          sh tools/runs-report.sh "$o" "${{ matrix.runner }}" > "$o.out" 2>&1
+          grep '^runs report: ' "$o.out" || { echo "::error title=runner-pkgs::the report was not committed"; exit 1; }
+          grep -m1 '^Итог: ' "$o"
