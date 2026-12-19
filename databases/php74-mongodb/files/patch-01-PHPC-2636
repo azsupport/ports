@@ -1,6 +1,6 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 Description: The nesting limit of libbson (100) when the driver encodes PHP values to BSON: an object whose bsonSerialize() returns itself, or values nested deeper, throw UnexpectedValueException "Nesting level too deep" instead of exhausting the stack of the process (CVE-2026-6811).
-Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/2060beb85a041182550d022ec223783ffdaf6ec8 (Andreas Braun, 04.02.2026; mongodb 1.21.5: PHPC-2636: Respect libbson nesting limit when parsing PHP objects (#1934)), its code (src/, not tests/) of 1.20.1, cherry-picked without a conflict.
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/2060beb85a041182550d022ec223783ffdaf6ec8 (Andreas Braun, 04.02.2026: PHPC-2636: Respect libbson nesting limit when parsing PHP objects (#1934)); mongodb 1.21.5; on 1.20.1 cherry-picked without a conflict.
 
 --- src/phongo_bson.c
 +++ src/phongo_bson.c

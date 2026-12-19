@@ -1,0 +1,26 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+Description: The zval of JavaScript code has a type before a failed scope frees it: MAKE_STD_ZVAL() of PHP 5 leaves it uninitialized, and zval_ptr_dtor() freed garbage (SIGSEGV of bson-corpus code_w_scope-decodeError-011 after the change of the nesting limit moved the allocations).
+Origin: azsupport, 19.12.2026, on 1.7.5: the PHP 5 path of the decoder.
+
+--- src/bson.c
++++ src/bson.c
+@@ -689,6 +689,9 @@ static bool php_phongo_bson_visit_code(const bson_iter_t* iter ARG_UNUSED, const
+ 	TSRMLS_FETCH();
+ 
+ 	MAKE_STD_ZVAL(zchild);
++	/* A type for the zval, which a failed scope frees below (PHP 5: MAKE_STD_ZVAL
++	 * leaves it uninitialized) */
++	ZVAL_NULL(zchild);
+ 	if (!php_phongo_bson_new_javascript_from_javascript(zchild, v_code, v_code_len TSRMLS_CC)) {
+ 		zval_ptr_dtor(&zchild);
+ 		return true;
+@@ -785,6 +788,9 @@ static bool php_phongo_bson_visit_codewscope(const bson_iter_t* iter ARG_UNUSED,
+ 	}
+ #else  /* PHP_VERSION_ID >= 70000 */
+ 	MAKE_STD_ZVAL(zchild);
++	/* A type for the zval, which a failed scope frees below (PHP 5: MAKE_STD_ZVAL
++	 * leaves it uninitialized) */
++	ZVAL_NULL(zchild);
+ 	if (!php_phongo_bson_new_javascript_from_javascript_and_scope(zchild, v_code, v_code_len, v_scope, nesting_depth TSRMLS_CC)) {
+ 		zval_ptr_dtor(&zchild);
+ 		return true;

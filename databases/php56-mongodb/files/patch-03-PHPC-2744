@@ -1,0 +1,43 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+Description: The field path of the error message of a corrupt nested BSON document is built from the keys the iterator validated, not read past the end of the heap buffer (CVE-2026-84968).
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/45010450af47c02668e9771cfe458c02986872cd (Pauline Vos, 03.09.2026: PHPC-2744: Fix dependency issue (#2081)); mongodb 1.21.8; on 1.7.5 ported by hand (the record names 1.15.0 and later, but php_phongo_field_path_as_string() of 1.7.5 is the same).
+
+--- src/bson.c
++++ src/bson.c
+@@ -64,7 +64,12 @@ char* php_phongo_field_path_as_string(php_phongo_field_path* field_path)
+ 		return estrdup("");
+ 	}
+ 
+-	for (i = 0; i <= field_path->size; i++) {
++	/* Iterate up to and including "size", since the element for the current
++	 * level is stored at that index and is only counted once the level is
++	 * pushed. That index is not always allocated: the array only grows when an
++	 * element is written to it, so stop at "allocated_size" to avoid reading
++	 * past the end of the array. */
++	for (i = 0; i <= field_path->size && i < field_path->allocated_size; i++) {
+ 		if (!field_path->elements[i]) {
+ 			continue;
+ 		}
+@@ -74,7 +79,7 @@ char* php_phongo_field_path_as_string(php_phongo_field_path* field_path)
+ 	path = emalloc(length);
+ 	ptr  = path;
+ 
+-	for (i = 0; i <= field_path->size; i++) {
++	for (i = 0; i <= field_path->size && i < field_path->allocated_size; i++) {
+ 		if (!field_path->elements[i]) {
+ 			continue;
+ 		}
+@@ -83,7 +88,12 @@ char* php_phongo_field_path_as_string(php_phongo_field_path* field_path)
+ 		ptr[0] = '.';
+ 		ptr++;
+ 	}
+-	ptr[-1] = '\0';
++
++	if (ptr == path) {
++		path[0] = '\0';
++	} else {
++		ptr[-1] = '\0';
++	}
+ 
+ 	return path;
+ }

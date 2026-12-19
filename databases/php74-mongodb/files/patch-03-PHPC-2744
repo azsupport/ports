@@ -1,6 +1,6 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 Description: The field path of the error message of a corrupt nested BSON document is built from the keys the iterator validated, not read past the end of the heap buffer (CVE-2026-84968).
-Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/45010450af47c02668e9771cfe458c02986872cd (Pauline Vos, 03.09.2026; mongodb 1.21.8: PHPC-2744: Fix dependency issue (#2081)), its code (src/, not tests/) of 1.20.1, cherry-picked without a conflict.
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/45010450af47c02668e9771cfe458c02986872cd (Pauline Vos, 03.09.2026: PHPC-2744: Fix dependency issue (#2081)); mongodb 1.21.8; on 1.20.1 cherry-picked without a conflict.
 
 --- src/phongo_bson.c
 +++ src/phongo_bson.c

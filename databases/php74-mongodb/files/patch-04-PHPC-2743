@@ -1,6 +1,6 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 Description: The documents of the command monitoring events (getCommand(), getReply()) and of the errors and results are converted without the __pclass inference: a server or a man in the middle could make the driver instantiate a class of the application (CVE-2026-96745).
-Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/c6e3453099b3e87981f2686bafb7e1cb1383d2df (Kevin Albertson, 24.09.2026; mongodb 1.21.10: PHPC-2743 Fix `__pclass` inference in events (#2114)), its code (src/, not tests/) of 1.20.1, cherry-picked without a conflict.
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/c6e3453099b3e87981f2686bafb7e1cb1383d2df (Kevin Albertson, 24.09.2026: PHPC-2743 Fix `__pclass` inference in events (#2114)); mongodb 1.21.10; on 1.20.1 cherry-picked without a conflict.
 
 --- src/MongoDB/ClientEncryption.c
 +++ src/MongoDB/ClientEncryption.c

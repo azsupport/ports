@@ -1,6 +1,6 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 Description: A NUL byte in a namespace and a period in a database name are refused (InvalidArgumentException): libmongoc cut them, and an operation went to another database or collection (CVE-2026-81525).
-Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/f80ac47bd33f5ffd99257b4fa6a86c42a81c035b (Jérôme Tamarelle, 27.08.2026; mongodb 1.21.6: PHPC-2745: Reject null bytes in namespaces and periods in database names (#2059)), its code (src/, not tests/) of 1.20.1, cherry-picked without a conflict.
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/f80ac47bd33f5ffd99257b4fa6a86c42a81c035b (Jérôme Tamarelle, 27.08.2026: PHPC-2745: Reject null bytes in namespaces and periods in database names (#2059)); mongodb 1.21.6; on 1.20.1 cherry-picked without a conflict.
 
 --- src/MongoDB/ClientEncryption.c
 +++ src/MongoDB/ClientEncryption.c

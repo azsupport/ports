@@ -21,8 +21,14 @@ WRKSRC=		${WRKDIR}/mongodb-${DISTVERSION}
 
 # PECL mongodb 1.7.5 (08.07.2020), the newest release of the driver for PHP 5.6 (aZ, 19.12.2026 06:43 «а 5.6 и
 # 7.4?»): config.m4 of 1.8.0 and later needs PHP 7.0 (PHP_MONGODB_PHP_VERSION_ID 70000), that of 1.7.x 5.6; the branch
-# v1.7 has no commit after it. The fixes of the driver of 2026 are in 1.21.x alone: those that apply to 1.7.5 are its
-# patches (files/)
+# v1.7 has no commit after it. The fixes of the driver of 2026 are in 1.21.x alone: its patches (files/patch-NN-<task>,
+# the commits of upstream ported by hand to the code of 1.7.5 for PHP 5 and 7, each with its origin; patch -F0 without
+# an offset): CVE-2026-6811 (01), CVE-2026-81525 (02), CVE-2026-84968 (03), CVE-2026-96745 (04), CVE-2026-106436
+# (05), CVE-2026-112368 (06), CVE-2026-129928 (07), CVE-2026-143881 (09); and two of ours: a Manager whose client
+# cannot be created throws instead of the assertion of libmongoc 1.30 on its NULL client (08), the zval of JavaScript
+# code with a type before a failed scope frees it, PHP 5 (10). Not for PHP 5: CVE-2026-135133 (the free of a
+# zend_string of PHP 7), CVE-2026-106432 (the lengths of strings of PHP 5 are int). Those of the C driver are closed by
+# devel/mongo-c-driver130 (1.30.17), CVE-2021-32050 (the authentication data in the command monitoring events) too
 COMMENT=	PHP extension for MongoDB (the mongodb driver, 1.x)
 WWW=		https://pecl.php.net/package/mongodb \
 		https://github.com/mongodb/mongo-php-driver

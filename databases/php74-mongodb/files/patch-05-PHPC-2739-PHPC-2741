@@ -1,6 +1,6 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 Description: The lengths of strings, binary data, regular expressions, JavaScript, symbols and DBPointers are checked against the limits of BSON (32 bits) before they are appended, and every append is checked: a longer value was cut to its length modulo 2^32 (a heap overflow) or a failed append left a truncated document (CVE-2026-106432, CVE-2026-106436).
-Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/79036dd7a4c946cfef2d0105f8102f26d685b260 (Pauline Vos, 08.10.2026; mongodb 1.21.11: Upgrade libmongoc  (#2148)), its files of src/ of 1.20.1, its driver part applied (the commit also updated the bundled libmongoc, which this port does not build).
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/79036dd7a4c946cfef2d0105f8102f26d685b260 (Pauline Vos, 08.10.2026: Upgrade libmongoc  (#2148)); mongodb 1.21.11; on 1.20.1 its driver part applied (the commit also updated the bundled libmongoc, which this port does not build).
 
 --- src/BSON/Binary.c
 +++ src/BSON/Binary.c

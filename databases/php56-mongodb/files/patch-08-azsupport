@@ -1,0 +1,57 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+Description: A Manager whose client cannot be created (the SRV records of a mongodb+srv:// URI that do not resolve) throws RuntimeException with the error of libmongoc and without the URI (it may contain credentials): 1.7.5 called mongoc_client_set_error_api() on the NULL client first, and libmongoc 1.30 asserts its argument (the process aborted).
+Origin: azsupport, 19.12.2026, on 1.7.5: with the libmongoc 1.30.17 of devel/mongo-c-driver130.
+
+--- php_phongo.c
++++ php_phongo.c
+@@ -2724,7 +2724,7 @@ static char* php_phongo_manager_make_client_hash(const char* uri_string, zval* o
+ 	return hash;
+ }
+ 
+-static mongoc_client_t* php_phongo_make_mongo_client(const mongoc_uri_t* uri TSRMLS_DC) /* {{{ */
++static mongoc_client_t* php_phongo_make_mongo_client(const mongoc_uri_t* uri, bson_error_t* error TSRMLS_DC) /* {{{ */
+ {
+ 	const char *mongoc_version, *bson_version;
+ 
+@@ -2750,7 +2750,10 @@ static mongoc_client_t* php_phongo_make_mongo_client(const mongoc_uri_t* uri TSR
+ 		bson_version,
+ 		PHP_VERSION);
+ 
+-	return mongoc_client_new_from_uri(uri);
++	/* The error of a client that cannot be created (the SRV records of a
++	 * mongodb+srv:// URI that cannot be looked up): the driver is built on the
++	 * libmongoc of mongo-c-driver130 (1.30) */
++	return mongoc_client_new_from_uri_with_error(uri, error);
+ } /* }}} */
+ 
+ static void php_phongo_persist_client(const char* hash, size_t hash_len, mongoc_client_t* client TSRMLS_DC)
+@@ -3334,6 +3337,7 @@ void phongo_manager_init(php_phongo_manager_t* manager, const char* uri_string,
+ {
+ 	bson_t        bson_options = BSON_INITIALIZER;
+ 	mongoc_uri_t* uri          = NULL;
++	bson_error_t  client_error = { 0 };
+ #ifdef MONGOC_ENABLE_SSL
+ 	mongoc_ssl_opt_t* ssl_opt = NULL;
+ #endif
+@@ -3394,14 +3398,18 @@ void phongo_manager_init(php_phongo_manager_t* manager, const char* uri_string,
+ 	}
+ #endif
+ 
+-	manager->client = php_phongo_make_mongo_client(uri TSRMLS_CC);
+-	mongoc_client_set_error_api(manager->client, MONGOC_ERROR_API_VERSION_2);
++	manager->client = php_phongo_make_mongo_client(uri, &client_error TSRMLS_CC);
+ 
++	/* No client: libmongoc 1.30 asserts that the client it is given is not
++	 * NULL (mongoc_client_set_error_api() aborted the process), and the URI
++	 * may contain credentials, so it is not in the message */
+ 	if (!manager->client) {
+-		phongo_throw_exception(PHONGO_ERROR_RUNTIME TSRMLS_CC, "Failed to create Manager from URI: '%s'", uri_string);
++		phongo_throw_exception(PHONGO_ERROR_RUNTIME TSRMLS_CC, "Failed to create Manager from URI: %s", client_error.message);
+ 		goto cleanup;
+ 	}
+ 
++	mongoc_client_set_error_api(manager->client, MONGOC_ERROR_API_VERSION_2);
++
+ #ifdef MONGOC_ENABLE_SSL
+ 	if (ssl_opt) {
+ 		mongoc_client_set_ssl_opts(manager->client, ssl_opt);

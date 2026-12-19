@@ -1,6 +1,6 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 Description: The connection string (with its user name and password) is not in the message of a URI that does not parse, nor in the debug log of the persistent clients (CVE-2026-129928).
-Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/cf0727bb554184ed6ead46c8daddc5b2ec14f0e9 (Kevin Albertson, 19.11.2026; mongodb 1.21.14: PHPC-2804 Do not expose the credential string in errors and logs (#2234)), its files of src/ of 1.20.1, its driver part applied (the commit also updated the bundled libmongoc to 1.30.16).
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/cf0727bb554184ed6ead46c8daddc5b2ec14f0e9 (Kevin Albertson, 19.11.2026: PHPC-2804 Do not expose the credential string in errors and logs (#2234)); mongodb 1.21.14; on 1.20.1 its driver part applied (the commit also updated the bundled libmongoc to 1.30.16).
 
 --- src/phongo_client.c
 +++ src/phongo_client.c

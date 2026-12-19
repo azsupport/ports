@@ -1,6 +1,6 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 Description: A NUL character in the user name or the password of the URI options is refused (InvalidArgumentException): with SASL PLAIN the server took the part after it as another identity (CVE-2026-143881).
-Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/04884070723ce6c9d7fba57dadac8adbb2d40e09 (Jérôme Tamarelle, 02.12.2026; mongodb 1.21.16: PHPC-2818: Reject NUL characters in authentication credentials), its code (src/, not tests/) of 1.20.1, cherry-picked without a conflict.
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/04884070723ce6c9d7fba57dadac8adbb2d40e09 (Jérôme Tamarelle, 02.12.2026: PHPC-2818: Reject NUL characters in authentication credentials); mongodb 1.21.16; on 1.20.1 cherry-picked without a conflict.
 
 --- src/phongo_client.c
 +++ src/phongo_client.c

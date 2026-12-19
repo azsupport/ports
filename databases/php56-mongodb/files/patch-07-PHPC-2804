@@ -1,0 +1,39 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+Description: The connection string (with its user name and password) is not in the message of a URI that does not parse, nor in the debug log of the persistent clients (CVE-2026-129928).
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/cf0727bb554184ed6ead46c8daddc5b2ec14f0e9 (Kevin Albertson, 19.11.2026: PHPC-2804 Do not expose the credential string in errors and logs (#2234)); mongodb 1.21.14; on 1.7.5 ported by hand (the record names 1.16.0 and later, but 1.7.5 has the connection string in the message of a URI that does not parse and the hash of the client in its debug log).
+
+--- php_phongo.c
++++ php_phongo.c
+@@ -1453,10 +1453,12 @@ static mongoc_uri_t* php_phongo_make_uri(const char* uri_string TSRMLS_DC) /* {{
+ 	bson_error_t  error = { 0 };
+ 
+ 	uri = mongoc_uri_new_with_error(uri_string, &error);
+-	MONGOC_DEBUG("Connection string: '%s'", uri_string);
+ 
+ 	if (!uri) {
+-		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT TSRMLS_CC, "Failed to parse MongoDB URI: '%s'. %s.", uri_string, error.message);
++		/* Do not include the connection string in the error message: it may
++		 * contain credentials and its components cannot be trusted when
++		 * parsing failed. */
++		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT TSRMLS_CC, "Failed to parse MongoDB URI: %s.", error.message);
+ 		return NULL;
+ 	}
+ 
+@@ -3342,7 +3344,7 @@ void phongo_manager_init(php_phongo_manager_t* manager, const char* uri_string,
+ 	}
+ 
+ 	if ((manager->client = php_phongo_find_client(manager->client_hash, manager->client_hash_len TSRMLS_CC))) {
+-		MONGOC_DEBUG("Found client for hash: %s\n", manager->client_hash);
++		MONGOC_DEBUG("Found persistent client");
+ 		goto cleanup;
+ 	}
+ 
+@@ -3411,7 +3413,7 @@ void phongo_manager_init(php_phongo_manager_t* manager, const char* uri_string,
+ 		goto cleanup;
+ 	}
+ 
+-	MONGOC_DEBUG("Created client hash: %s\n", manager->client_hash);
++	MONGOC_DEBUG("Created client");
+ 	php_phongo_persist_client(manager->client_hash, manager->client_hash_len, manager->client TSRMLS_CC);
+ 
+ cleanup:

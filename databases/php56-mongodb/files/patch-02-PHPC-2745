@@ -1,0 +1,242 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+Description: A NUL byte in a namespace and a period in a database name are refused (InvalidArgumentException): libmongoc cut them, and an operation went to another database or collection (CVE-2026-81525).
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/f80ac47bd33f5ffd99257b4fa6a86c42a81c035b (Jérôme Tamarelle, 27.08.2026: PHPC-2745: Reject null bytes in namespaces and periods in database names (#2059)); mongodb 1.21.6; on 1.7.5 ported by hand (phongo_execute_*() of php_phongo.c with the lengths of their callers of Manager.c and Server.c; the keyVaultNamespace of the client-side encryption is not built).
+
+--- php_phongo.c
++++ php_phongo.c
+@@ -547,6 +547,48 @@ static bool phongo_split_namespace(const char* namespace, char** dbname, char**
+ 	return true;
+ } /* }}} */
+ 
++/* Rejects a namespace that contains a NUL byte. A NUL byte would truncate the
++ * database or collection name at the C-string layer before it reaches the
++ * server, silently retargeting the operation. A period is not rejected here: it
++ * separates the database and collection names, and a period is valid in a
++ * collection name. */
++static bool phongo_validate_namespace(const char* namespace, size_t namespace_len TSRMLS_DC) /* {{{ */
++{
++	if (namespace == NULL) {
++		return true;
++	}
++
++	if (memchr(namespace, '\0', namespace_len) != NULL) {
++		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT TSRMLS_CC, "%s", "Invalid namespace provided: namespaces may not contain a null byte");
++		return false;
++	}
++
++	return true;
++} /* }}} */
++
++/* Rejects a database name that contains a NUL byte or a period. A NUL byte
++ * would truncate the name at the C-string layer; a period would be interpreted
++ * by the server as a namespace separator and retarget the command to a
++ * different database. */
++static bool phongo_validate_dbname(const char* db, size_t db_len TSRMLS_DC) /* {{{ */
++{
++	if (db == NULL) {
++		return true;
++	}
++
++	if (memchr(db, '\0', db_len) != NULL) {
++		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT TSRMLS_CC, "%s", "Invalid database name provided: database names may not contain a null byte");
++		return false;
++	}
++
++	if (memchr(db, '.', db_len) != NULL) {
++		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT TSRMLS_CC, "%s: %s", "Invalid database name provided: database names may not contain a '.' character", db);
++		return false;
++	}
++
++	return true;
++} /* }}} */
++
+ /* Parses the "readConcern" option for an execute method. If mongoc_opts is not
+  * NULL, the option will be appended. On error, false is returned and an
+  * exception is thrown. */
+@@ -712,7 +754,7 @@ static bool phongo_parse_write_concern(zval* options, bson_t* mongoc_opts, zval*
+ 	return true;
+ }
+ 
+-bool phongo_execute_bulk_write(mongoc_client_t* client, const char* namespace, php_phongo_bulkwrite_t* bulk_write, zval* options, uint32_t server_id, zval* return_value, int return_value_used TSRMLS_DC) /* {{{ */
++bool phongo_execute_bulk_write(mongoc_client_t* client, const char* namespace, size_t namespace_len, php_phongo_bulkwrite_t* bulk_write, zval* options, uint32_t server_id, zval* return_value, int return_value_used TSRMLS_DC) /* {{{ */
+ {
+ 	bson_error_t                  error = { 0 };
+ 	int                           success;
+@@ -728,6 +770,10 @@ bool phongo_execute_bulk_write(mongoc_client_t* client, const char* namespace, p
+ 		return false;
+ 	}
+ 
++	if (!phongo_validate_namespace(namespace, namespace_len TSRMLS_CC)) {
++		return false;
++	}
++
+ 	if (!phongo_split_namespace(namespace, &bulk_write->database, &bulk_write->collection)) {
+ 		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT TSRMLS_CC, "%s: %s", "Invalid namespace provided", namespace);
+ 		return false;
+@@ -843,7 +889,7 @@ bool phongo_cursor_advance_and_check_for_error(mongoc_cursor_t* cursor TSRMLS_DC
+ 	return true;
+ } /* }}} */
+ 
+-bool phongo_execute_query(mongoc_client_t* client, const char* namespace, zval* zquery, zval* options, uint32_t server_id, zval* return_value, int return_value_used TSRMLS_DC) /* {{{ */
++bool phongo_execute_query(mongoc_client_t* client, const char* namespace, size_t namespace_len, zval* zquery, zval* options, uint32_t server_id, zval* return_value, int return_value_used TSRMLS_DC) /* {{{ */
+ {
+ 	const php_phongo_query_t* query;
+ 	bson_t                    opts = BSON_INITIALIZER;
+@@ -854,6 +900,10 @@ bool phongo_execute_query(mongoc_client_t* client, const char* namespace, zval*
+ 	zval*                     zreadPreference = NULL;
+ 	zval*                     zsession        = NULL;
+ 
++	if (!phongo_validate_namespace(namespace, namespace_len TSRMLS_CC)) {
++		return false;
++	}
++
+ 	if (!phongo_split_namespace(namespace, &dbname, &collname)) {
+ 		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT TSRMLS_CC, "%s: %s", "Invalid namespace provided", namespace);
+ 		return false;
+@@ -950,7 +1000,7 @@ static zval* phongo_create_implicit_session(mongoc_client_t* client TSRMLS_DC) /
+ 	return zsession;
+ } /* }}} */
+ 
+-bool phongo_execute_command(mongoc_client_t* client, php_phongo_command_type_t type, const char* db, zval* zcommand, zval* options, uint32_t server_id, zval* return_value, int return_value_used TSRMLS_DC) /* {{{ */
++bool phongo_execute_command(mongoc_client_t* client, php_phongo_command_type_t type, const char* db, size_t db_len, zval* zcommand, zval* options, uint32_t server_id, zval* return_value, int return_value_used TSRMLS_DC) /* {{{ */
+ {
+ 	const php_phongo_command_t* command;
+ 	bson_iter_t                 iter;
+@@ -967,6 +1017,10 @@ bool phongo_execute_command(mongoc_client_t* client, php_phongo_command_type_t t
+ 
+ 	command = Z_COMMAND_OBJ_P(zcommand);
+ 
++	if (!phongo_validate_dbname(db, db_len TSRMLS_CC)) {
++		goto cleanup;
++	}
++
+ 	if ((type & PHONGO_OPTION_READ_CONCERN) && !phongo_parse_read_concern(options, &opts TSRMLS_CC)) {
+ 		/* Exception should already have been thrown */
+ 		goto cleanup;
+--- php_phongo.h
++++ php_phongo.h
+@@ -136,9 +136,9 @@ void phongo_session_init(zval* return_value, mongoc_client_session_t* client_ses
+ void phongo_readconcern_init(zval* return_value, const mongoc_read_concern_t* read_concern TSRMLS_DC);
+ void phongo_readpreference_init(zval* return_value, const mongoc_read_prefs_t* read_prefs TSRMLS_DC);
+ void phongo_writeconcern_init(zval* return_value, const mongoc_write_concern_t* write_concern TSRMLS_DC);
+-bool phongo_execute_bulk_write(mongoc_client_t* client, const char* namespace, php_phongo_bulkwrite_t* bulk_write, zval* zwriteConcern, uint32_t server_id, zval* return_value, int return_value_used TSRMLS_DC);
+-bool phongo_execute_command(mongoc_client_t* client, php_phongo_command_type_t type, const char* db, zval* zcommand, zval* zreadPreference, uint32_t server_id, zval* return_value, int return_value_used TSRMLS_DC);
+-bool phongo_execute_query(mongoc_client_t* client, const char* namespace, zval* zquery, zval* zreadPreference, uint32_t server_id, zval* return_value, int return_value_used TSRMLS_DC);
++bool phongo_execute_bulk_write(mongoc_client_t* client, const char* namespace, size_t namespace_len, php_phongo_bulkwrite_t* bulk_write, zval* zwriteConcern, uint32_t server_id, zval* return_value, int return_value_used TSRMLS_DC);
++bool phongo_execute_command(mongoc_client_t* client, php_phongo_command_type_t type, const char* db, size_t db_len, zval* zcommand, zval* zreadPreference, uint32_t server_id, zval* return_value, int return_value_used TSRMLS_DC);
++bool phongo_execute_query(mongoc_client_t* client, const char* namespace, size_t namespace_len, zval* zquery, zval* zreadPreference, uint32_t server_id, zval* return_value, int return_value_used TSRMLS_DC);
+ 
+ bool phongo_cursor_advance_and_check_for_error(mongoc_cursor_t* cursor TSRMLS_DC);
+ 
+--- src/MongoDB/Manager.c
++++ src/MongoDB/Manager.c
+@@ -416,7 +416,7 @@ static PHP_METHOD(Manager, executeCommand)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern);
+ 
+-	phongo_execute_command(intern->client, PHONGO_COMMAND_RAW, db, command, options, server_id, return_value, return_value_used TSRMLS_CC);
++	phongo_execute_command(intern->client, PHONGO_COMMAND_RAW, db, db_len, command, options, server_id, return_value, return_value_used TSRMLS_CC);
+ 
+ cleanup:
+ 	if (free_options) {
+@@ -464,7 +464,7 @@ static PHP_METHOD(Manager, executeReadCommand)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern);
+ 
+-	phongo_execute_command(intern->client, PHONGO_COMMAND_READ, db, command, options, server_id, return_value, return_value_used TSRMLS_CC);
++	phongo_execute_command(intern->client, PHONGO_COMMAND_READ, db, db_len, command, options, server_id, return_value, return_value_used TSRMLS_CC);
+ } /* }}} */
+ 
+ /* {{{ proto MongoDB\Driver\Cursor MongoDB\Driver\Manager::executeWriteCommand(string $db, MongoDB\Driver\Command $command[, array $options = null])
+@@ -501,7 +501,7 @@ static PHP_METHOD(Manager, executeWriteCommand)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern);
+ 
+-	phongo_execute_command(intern->client, PHONGO_COMMAND_WRITE, db, command, options, server_id, return_value, return_value_used TSRMLS_CC);
++	phongo_execute_command(intern->client, PHONGO_COMMAND_WRITE, db, db_len, command, options, server_id, return_value, return_value_used TSRMLS_CC);
+ } /* }}} */
+ 
+ /* {{{ proto MongoDB\Driver\Cursor MongoDB\Driver\Manager::executeReadWriteCommand(string $db, MongoDB\Driver\Command $command[, array $options = null])
+@@ -538,7 +538,7 @@ static PHP_METHOD(Manager, executeReadWriteCommand)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern);
+ 
+-	phongo_execute_command(intern->client, PHONGO_COMMAND_READ_WRITE, db, command, options, server_id, return_value, return_value_used TSRMLS_CC);
++	phongo_execute_command(intern->client, PHONGO_COMMAND_READ_WRITE, db, db_len, command, options, server_id, return_value, return_value_used TSRMLS_CC);
+ } /* }}} */
+ 
+ /* {{{ proto MongoDB\Driver\Cursor MongoDB\Driver\Manager::executeQuery(string $namespace, MongoDB\Driver\Query $query[, array $options = null])
+@@ -584,7 +584,7 @@ static PHP_METHOD(Manager, executeQuery)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern);
+ 
+-	phongo_execute_query(intern->client, namespace, query, options, server_id, return_value, return_value_used TSRMLS_CC);
++	phongo_execute_query(intern->client, namespace, namespace_len, query, options, server_id, return_value, return_value_used TSRMLS_CC);
+ 
+ cleanup:
+ 	if (free_options) {
+@@ -630,7 +630,7 @@ static PHP_METHOD(Manager, executeBulkWrite)
+ 	 * that its session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern);
+ 
+-	phongo_execute_bulk_write(intern->client, namespace, bulk, options, server_id, return_value, return_value_used TSRMLS_CC);
++	phongo_execute_bulk_write(intern->client, namespace, namespace_len, bulk, options, server_id, return_value, return_value_used TSRMLS_CC);
+ 
+ cleanup:
+ 	if (free_options) {
+--- src/MongoDB/Server.c
++++ src/MongoDB/Server.c
+@@ -52,7 +52,7 @@ static PHP_METHOD(Server, executeCommand)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern);
+ 
+-	phongo_execute_command(intern->client, PHONGO_COMMAND_RAW, db, command, options, intern->server_id, return_value, return_value_used TSRMLS_CC);
++	phongo_execute_command(intern->client, PHONGO_COMMAND_RAW, db, db_len, command, options, intern->server_id, return_value, return_value_used TSRMLS_CC);
+ 
+ 	if (free_options) {
+ 		php_phongo_prep_legacy_option_free(options TSRMLS_CC);
+@@ -81,7 +81,7 @@ static PHP_METHOD(Server, executeReadCommand)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern);
+ 
+-	phongo_execute_command(intern->client, PHONGO_COMMAND_READ, db, command, options, intern->server_id, return_value, return_value_used TSRMLS_CC);
++	phongo_execute_command(intern->client, PHONGO_COMMAND_READ, db, db_len, command, options, intern->server_id, return_value, return_value_used TSRMLS_CC);
+ } /* }}} */
+ 
+ /* {{{ proto MongoDB\Driver\Cursor MongoDB\Driver\Server::executeWriteCommand(string $db, MongoDB\Driver\Command $command[, array $options = null]))
+@@ -106,7 +106,7 @@ static PHP_METHOD(Server, executeWriteCommand)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern);
+ 
+-	phongo_execute_command(intern->client, PHONGO_COMMAND_WRITE, db, command, options, intern->server_id, return_value, return_value_used TSRMLS_CC);
++	phongo_execute_command(intern->client, PHONGO_COMMAND_WRITE, db, db_len, command, options, intern->server_id, return_value, return_value_used TSRMLS_CC);
+ } /* }}} */
+ 
+ /* {{{ proto MongoDB\Driver\Cursor MongoDB\Driver\Server::executeReadWriteCommand(string $db, MongoDB\Driver\Command $command[, array $options = null]))
+@@ -131,7 +131,7 @@ static PHP_METHOD(Server, executeReadWriteCommand)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern);
+ 
+-	phongo_execute_command(intern->client, PHONGO_COMMAND_READ_WRITE, db, command, options, intern->server_id, return_value, return_value_used TSRMLS_CC);
++	phongo_execute_command(intern->client, PHONGO_COMMAND_READ_WRITE, db, db_len, command, options, intern->server_id, return_value, return_value_used TSRMLS_CC);
+ } /* }}} */
+ 
+ /* {{{ proto MongoDB\Driver\Cursor MongoDB\Driver\Server::executeQuery(string $namespace, MongoDB\Driver\Query $query[, array $options = null]))
+@@ -159,7 +159,7 @@ static PHP_METHOD(Server, executeQuery)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern);
+ 
+-	phongo_execute_query(intern->client, namespace, query, options, intern->server_id, return_value, return_value_used TSRMLS_CC);
++	phongo_execute_query(intern->client, namespace, namespace_len, query, options, intern->server_id, return_value, return_value_used TSRMLS_CC);
+ 
+ 	if (free_options) {
+ 		php_phongo_prep_legacy_option_free(options TSRMLS_CC);
+@@ -194,7 +194,7 @@ static PHP_METHOD(Server, executeBulkWrite)
+ 	 * that its session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern);
+ 
+-	phongo_execute_bulk_write(intern->client, namespace, bulk, options, intern->server_id, return_value, return_value_used TSRMLS_CC);
++	phongo_execute_bulk_write(intern->client, namespace, namespace_len, bulk, options, intern->server_id, return_value, return_value_used TSRMLS_CC);
+ 
+ 	if (free_options) {
+ 		php_phongo_prep_legacy_option_free(options TSRMLS_CC);

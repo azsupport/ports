@@ -1,6 +1,6 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 Description: The nesting limit of the decoding also for the scopes of JavaScript code with scope (CVE-2026-112368).
-Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/795e914e6f7cc631a2f80c89aedcdd2a1df4ada9 (Jérôme Tamarelle, 14.10.2026; mongodb 1.21.12: PHPC-276: Enforce the decode nesting limit for CodeWScope scopes (#2166)), its code (src/, not tests/) of 1.20.1, cherry-picked without a conflict.
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/795e914e6f7cc631a2f80c89aedcdd2a1df4ada9 (Jérôme Tamarelle, 14.10.2026: PHPC-276: Enforce the decode nesting limit for CodeWScope scopes (#2166)); mongodb 1.21.12; on 1.20.1 cherry-picked without a conflict.
 
 --- src/BSON/Javascript.c
 +++ src/BSON/Javascript.c

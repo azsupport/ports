@@ -1,0 +1,173 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+Description: The decoding of BSON to PHP values has a nesting limit (500 levels), also across the scopes of JavaScript code with scope: a document or an array nested deeper throws UnexpectedValueException "Nesting level too deep" instead of exhausting the stack of the process (CVE-2026-112368).
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/01363996a93b33fea58c90f5e8d1eaea5e01eafd (Jérôme Tamarelle, 13.10.2026: PHPC-276: Prevent stack exhaustion when decoding deeply nested BSON (#2158)); https://github.com/mongodb/mongo-php-driver/commit/795e914e6f7cc631a2f80c89aedcdd2a1df4ada9 (Jérôme Tamarelle, 14.10.2026: PHPC-276: Enforce the decode nesting limit for CodeWScope scopes (#2166)); mongodb 1.21.12; on 1.7.5 ported by hand (1.7.5 has no raw BSON type map; the scope of JavaScript code is decoded when it is visited, as in 1.21).
+
+--- php_bson.h
++++ php_bson.h
+@@ -28,6 +28,12 @@
+ #define PHONGO_ODM_FIELD_NAME "__pclass"
+ #define BSON_MAX_NESTING_LEVEL 100
+ 
++/* The maximum nesting level accepted when decoding BSON. Higher than the
++ * encoding limit because the user can pass deeper documents, and lower than the
++ * level at which the C recursion exhausts the stack. Mirrors libbson's
++ * BSON_VALIDATION_MAX_NESTING_DEPTH. */
++#define BSON_MAX_DECODE_NESTING_LEVEL 500
++
+ typedef enum {
+ 	PHONGO_BSON_NONE      = 0x00,
+ 	PHONGO_BSON_ADD_ID    = 0x01,
+@@ -54,6 +60,9 @@ typedef struct {
+ 	size_t                                 size;
+ 	size_t                                 ref_count;
+ 	bool                                   owns_elements;
++	/* The nesting depth of the enclosing decode, for a scope of JavaScript
++	 * code decoded with a field path of its own. */
++	size_t base_depth;
+ } php_phongo_field_path;
+ 
+ typedef struct _php_phongo_field_path_map_element {
+@@ -87,6 +96,9 @@ typedef struct {
+ 	 * reply or from data the application does not control, and where there is
+ 	 * no type map through which a caller could opt out. */
+ 	bool skip_odm;
++	/* The nesting depth a decode starts at (the scope of JavaScript code within
++	 * a document): the base depth of its field path. */
++	size_t nesting_depth;
+ } php_phongo_bson_state;
+ 
+ #define PHONGO_BSON_INIT_STATE(s)                       \
+--- src/bson.c
++++ src/bson.c
+@@ -194,9 +194,20 @@ inline static bool php_phongo_bson_state_is_initialized(php_phongo_bson_state* s
+ 
+ void php_phongo_bson_state_ctor(php_phongo_bson_state* state)
+ {
+-	state->field_path = php_phongo_field_path_alloc(false);
++	state->field_path             = php_phongo_field_path_alloc(false);
++	state->field_path->base_depth = state->nesting_depth;
+ }
+ 
++/* Throws when the maximum BSON nesting level is exceeded while decoding. */
++static void php_phongo_bson_throw_nesting_exception(php_phongo_field_path* field_path TSRMLS_DC) /* {{{ */
++{
++	char* path_string = php_phongo_field_path_as_string(field_path);
++
++	phongo_throw_exception(PHONGO_ERROR_UNEXPECTED_VALUE TSRMLS_CC, "Nesting level too deep for field path \"%s\"", path_string);
++
++	efree(path_string);
++} /* }}} */
++
+ void php_phongo_bson_state_copy_ctor(php_phongo_bson_state* dst, php_phongo_bson_state* src)
+ {
+ 	dst->map = src->map;
+@@ -623,7 +634,7 @@ static bool php_phongo_bson_visit_symbol(const bson_iter_t* iter, const char* ke
+ 	return false;
+ } /* }}} */
+ 
+-static bool php_phongo_bson_new_javascript_from_javascript_and_scope(zval* object, const char* code, size_t code_len, const bson_t* scope TSRMLS_DC) /* {{{ */
++static bool php_phongo_bson_new_javascript_from_javascript_and_scope(zval* object, const char* code, size_t code_len, const bson_t* scope, size_t nesting_depth TSRMLS_DC) /* {{{ */
+ {
+ 	php_phongo_javascript_t* intern;
+ 
+@@ -632,6 +643,7 @@ static bool php_phongo_bson_new_javascript_from_javascript_and_scope(zval* objec
+ 		bool                  valid_scope;
+ 
+ 		PHONGO_BSON_INIT_STATE(state);
++		state.nesting_depth = nesting_depth;
+ 
+ 		valid_scope = php_phongo_bson_to_zval_ex(bson_get_data(scope), scope->len, &state);
+ 		zval_ptr_dtor(&state.zchild);
+@@ -653,7 +665,7 @@ static bool php_phongo_bson_new_javascript_from_javascript_and_scope(zval* objec
+ 
+ static bool php_phongo_bson_new_javascript_from_javascript(zval* object, const char* code, size_t code_len TSRMLS_DC) /* {{{ */
+ {
+-	return php_phongo_bson_new_javascript_from_javascript_and_scope(object, code, code_len, NULL TSRMLS_CC);
++	return php_phongo_bson_new_javascript_from_javascript_and_scope(object, code, code_len, NULL, 0 TSRMLS_CC);
+ } /* }}} */
+ 
+ static bool php_phongo_bson_visit_code(const bson_iter_t* iter ARG_UNUSED, const char* key, size_t v_code_len, const char* v_code, void* data) /* {{{ */
+@@ -743,10 +755,26 @@ static bool php_phongo_bson_visit_codewscope(const bson_iter_t* iter ARG_UNUSED,
+ {
+ 	zval*                  retval = PHONGO_BSON_STATE_ZCHILD(data);
+ 	php_phongo_bson_state* state  = (php_phongo_bson_state*) data;
++	size_t                 nesting_depth;
+ #if PHP_VERSION_ID >= 70000
+ 	zval zchild;
++#else
++	zval* zchild = NULL;
++	TSRMLS_FETCH();
++#endif
+ 
+-	if (!php_phongo_bson_new_javascript_from_javascript_and_scope(&zchild, v_code, v_code_len, v_scope TSRMLS_CC)) {
++	php_phongo_field_path_write_item_at_current_level(state->field_path, key);
++
++	/* The scope is decoded with its own field path, so the nesting depth is
++	 * carried over explicitly. The scope counts as one level below this value. */
++	nesting_depth = state->field_path->base_depth + state->field_path->size + 1;
++	if (nesting_depth > BSON_MAX_DECODE_NESTING_LEVEL) {
++		php_phongo_bson_throw_nesting_exception(state->field_path TSRMLS_CC);
++		return true;
++	}
++
++#if PHP_VERSION_ID >= 70000
++	if (!php_phongo_bson_new_javascript_from_javascript_and_scope(&zchild, v_code, v_code_len, v_scope, nesting_depth TSRMLS_CC)) {
+ 		return true;
+ 	}
+ 
+@@ -756,11 +784,8 @@ static bool php_phongo_bson_visit_codewscope(const bson_iter_t* iter ARG_UNUSED,
+ 		ADD_ASSOC_ZVAL(retval, key, &zchild);
+ 	}
+ #else  /* PHP_VERSION_ID >= 70000 */
+-	zval* zchild = NULL;
+-	TSRMLS_FETCH();
+-
+ 	MAKE_STD_ZVAL(zchild);
+-	if (!php_phongo_bson_new_javascript_from_javascript_and_scope(zchild, v_code, v_code_len, v_scope TSRMLS_CC)) {
++	if (!php_phongo_bson_new_javascript_from_javascript_and_scope(zchild, v_code, v_code_len, v_scope, nesting_depth TSRMLS_CC)) {
+ 		zval_ptr_dtor(&zchild);
+ 		return true;
+ 	}
+@@ -772,8 +797,6 @@ static bool php_phongo_bson_visit_codewscope(const bson_iter_t* iter ARG_UNUSED,
+ 	}
+ #endif /* PHP_VERSION_ID >= 70000 */
+ 
+-	php_phongo_field_path_write_item_at_current_level(state->field_path, key);
+-
+ 	return false;
+ } /* }}} */
+ 
+@@ -999,8 +1022,16 @@ static bool php_phongo_bson_visit_document(const bson_iter_t* iter ARG_UNUSED, c
+ 	php_phongo_bson_state* parent_state = (php_phongo_bson_state*) data;
+ 	TSRMLS_FETCH();
+ 
++	/* The return value reports the encoding limit, which is lower than the
++	 * decoding limit checked below. */
+ 	php_phongo_field_path_push(parent_state->field_path, key, PHONGO_FIELD_PATH_ITEM_DOCUMENT);
+ 
++	/* Check the decoding limit before recursing (PHPC-276) */
++	if (parent_state->field_path->base_depth + parent_state->field_path->size > BSON_MAX_DECODE_NESTING_LEVEL) {
++		php_phongo_bson_throw_nesting_exception(parent_state->field_path TSRMLS_CC);
++		return true;
++	}
++
+ 	if (bson_iter_init(&child, v_document)) {
+ 		php_phongo_bson_state state;
+ 
+@@ -1111,8 +1142,16 @@ static bool php_phongo_bson_visit_array(const bson_iter_t* iter ARG_UNUSED, cons
+ 	php_phongo_bson_state* parent_state = (php_phongo_bson_state*) data;
+ 	TSRMLS_FETCH();
+ 
++	/* The return value reports the encoding limit, which is lower than the
++	 * decoding limit checked below. */
+ 	php_phongo_field_path_push(parent_state->field_path, key, PHONGO_FIELD_PATH_ITEM_ARRAY);
+ 
++	/* Check the decoding limit before recursing (PHPC-276) */
++	if (parent_state->field_path->base_depth + parent_state->field_path->size > BSON_MAX_DECODE_NESTING_LEVEL) {
++		php_phongo_bson_throw_nesting_exception(parent_state->field_path TSRMLS_CC);
++		return true;
++	}
++
+ 	if (bson_iter_init(&child, v_array)) {
+ 		php_phongo_bson_state state;
+ 
