@@ -1,0 +1,30 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+Description: A driver or URI option that is not a string is converted to a string and that copy is freed, not the pointer into the zval: the free of a wrong pointer corrupted the heap of Zend (code execution past disable_functions) (CVE-2026-135133).
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/876453afe93f2a17f14ad117f37d53f1587c2573 (Kevin Albertson, 25.11.2026; mongodb 1.21.15: PHPC-2746: Free converted option strings correctly (#2264)), its code (src/, not tests/) of 1.20.1, cherry-picked without a conflict.
+
+--- src/contrib/php_array_api.h
++++ src/contrib/php_array_api.h
+@@ -347,12 +347,17 @@ char *php_array_zval_to_string(zval *z, int *plen, zend_bool *pfree) {
+ 			return Z_STRVAL_P(z);
+ 		default:
+ 		{
+-			zval c = *z;
+-			zval_copy_ctor(&c);
+-			convert_to_string(&c);
+-			*pfree = ! IS_INTERNED(Z_STR(c));
+-			*plen = Z_STRLEN(c);
+-			return Z_STRVAL(c);
++			/* Return a copy rather than ZSTR_VAL() of the converted string,
++			 * which is an interior pointer into the zend_string allocation
++			 * and cannot be efree()'d by the caller. */
++			zend_string *converted = zval_get_string(z);
++			char *value = estrndup(ZSTR_VAL(converted), ZSTR_LEN(converted));
++
++			*pfree = 1;
++			*plen = ZSTR_LEN(converted);
++			zend_string_release(converted);
++
++			return value;
+ 		}
+ 	}
+ }

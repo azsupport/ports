@@ -22,7 +22,11 @@ WRKSRC=		${WRKDIR}/mongodb-${DISTVERSION}
 # PECL mongodb 1.20.1 (27.11.2024), the newest release of the driver for PHP 7.4 (aZ, 19.12.2026 06:43 «а 5.6 и
 # 7.4?»): config.m4 of 1.21.0 and later needs PHP 8.1 (PHP_MONGODB_PHP_VERSION_ID 80100), that of 1.20.x 7.4; the
 # branch v1.20 has no commit of code after it (13afdb6e, the Windows artifacts). The fixes of the driver of 2026 are in
-# 1.21.x alone: those that apply to 1.20.1 are its patches (files/)
+# 1.21.x alone: its patches (files/patch-NN-<task>, the commits of upstream on 1.20.1 in their order, each with its
+# origin; patch -F0 without an offset): CVE-2026-6811 (01), CVE-2026-81525 (02), CVE-2026-84968 (03),
+# CVE-2026-96745 (04), CVE-2026-106432 and CVE-2026-106436 (05), CVE-2026-112368 (06, 07), the build with GCC 15
+# and later (08), CVE-2026-129928 (09), CVE-2026-135133 (10), CVE-2026-143881 (11). Those of the C driver are closed
+# by devel/mongo-c-driver130 (1.30.17)
 COMMENT=	PHP extension for MongoDB (the mongodb driver, 1.x)
 WWW=		https://pecl.php.net/package/mongodb \
 		https://github.com/mongodb/mongo-php-driver

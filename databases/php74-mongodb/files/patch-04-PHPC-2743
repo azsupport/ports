@@ -1,0 +1,300 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+Description: The documents of the command monitoring events (getCommand(), getReply()) and of the errors and results are converted without the __pclass inference: a server or a man in the middle could make the driver instantiate a class of the application (CVE-2026-96745).
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/c6e3453099b3e87981f2686bafb7e1cb1383d2df (Kevin Albertson, 24.09.2026; mongodb 1.21.10: PHPC-2743 Fix `__pclass` inference in events (#2114)), its code (src/, not tests/) of 1.20.1, cherry-picked without a conflict.
+
+--- src/MongoDB/ClientEncryption.c
++++ src/MongoDB/ClientEncryption.c
+@@ -44,7 +44,7 @@ static void phongo_clientencryption_decrypt(php_phongo_clientencryption_t* clien
+ #define RETVAL_BSON_T(reply)                                 \
+ 	do {                                                     \
+ 		php_phongo_bson_state state;                         \
+-		PHONGO_BSON_INIT_STATE(state);                       \
++		PHONGO_BSON_INIT_NO_ODM_STATE(state);                \
+ 		if (!php_phongo_bson_to_zval_ex(&(reply), &state)) { \
+ 			zval_ptr_dtor(&state.zchild);                    \
+ 			goto cleanup;                                    \
+@@ -1084,7 +1084,7 @@ static void phongo_clientencryption_encrypt_expression(php_phongo_clientencrypti
+ 		goto cleanup;
+ 	}
+ 
+-	if (!php_phongo_bson_to_zval(&expr_encrypted, return_value)) {
++	if (!php_phongo_bson_to_zval_internal(&expr_encrypted, return_value)) {
+ 		/* Exception already thrown */
+ 		goto cleanup;
+ 	}
+--- src/MongoDB/Monitoring/CommandFailedEvent.c
++++ src/MongoDB/Monitoring/CommandFailedEvent.c
+@@ -111,7 +111,7 @@ static PHP_METHOD(MongoDB_Driver_Monitoring_CommandFailedEvent, getReply)
+ 	php_phongo_commandfailedevent_t* intern;
+ 	php_phongo_bson_state            state;
+ 
+-	PHONGO_BSON_INIT_STATE(state);
++	PHONGO_BSON_INIT_NO_ODM_STATE(state);
+ 
+ 	intern = Z_COMMANDFAILEDEVENT_OBJ_P(getThis());
+ 
+@@ -231,7 +231,7 @@ static HashTable* php_phongo_commandfailedevent_get_debug_info(phongo_compat_obj
+ 	char                             operation_id[24], request_id[24];
+ 	php_phongo_bson_state            reply_state;
+ 
+-	PHONGO_BSON_INIT_STATE(reply_state);
++	PHONGO_BSON_INIT_NO_ODM_STATE(reply_state);
+ 
+ 	intern   = Z_OBJ_COMMANDFAILEDEVENT(PHONGO_COMPAT_GET_OBJ(object));
+ 	*is_temp = 1;
+--- src/MongoDB/Monitoring/CommandStartedEvent.c
++++ src/MongoDB/Monitoring/CommandStartedEvent.c
+@@ -36,7 +36,7 @@ static PHP_METHOD(MongoDB_Driver_Monitoring_CommandStartedEvent, getCommand)
+ 	php_phongo_commandstartedevent_t* intern;
+ 	php_phongo_bson_state             state;
+ 
+-	PHONGO_BSON_INIT_STATE(state);
++	PHONGO_BSON_INIT_NO_ODM_STATE(state);
+ 
+ 	intern = Z_COMMANDSTARTEDEVENT_OBJ_P(getThis());
+ 
+@@ -205,7 +205,7 @@ static HashTable* php_phongo_commandstartedevent_get_debug_info(phongo_compat_ob
+ 	char                              operation_id[24], request_id[24];
+ 	php_phongo_bson_state             command_state;
+ 
+-	PHONGO_BSON_INIT_STATE(command_state);
++	PHONGO_BSON_INIT_NO_ODM_STATE(command_state);
+ 
+ 	intern   = Z_OBJ_COMMANDSTARTEDEVENT(PHONGO_COMPAT_GET_OBJ(object));
+ 	*is_temp = 1;
+--- src/MongoDB/Monitoring/CommandSucceededEvent.c
++++ src/MongoDB/Monitoring/CommandSucceededEvent.c
+@@ -100,7 +100,7 @@ static PHP_METHOD(MongoDB_Driver_Monitoring_CommandSucceededEvent, getReply)
+ 	php_phongo_commandsucceededevent_t* intern;
+ 	php_phongo_bson_state               state;
+ 
+-	PHONGO_BSON_INIT_STATE(state);
++	PHONGO_BSON_INIT_NO_ODM_STATE(state);
+ 
+ 	intern = Z_COMMANDSUCCEEDEDEVENT_OBJ_P(getThis());
+ 
+@@ -216,7 +216,7 @@ static HashTable* php_phongo_commandsucceededevent_get_debug_info(phongo_compat_
+ 	char                                operation_id[24], request_id[24];
+ 	php_phongo_bson_state               reply_state;
+ 
+-	PHONGO_BSON_INIT_STATE(reply_state);
++	PHONGO_BSON_INIT_NO_ODM_STATE(reply_state);
+ 
+ 	intern   = Z_OBJ_COMMANDSUCCEEDEDEVENT(PHONGO_COMPAT_GET_OBJ(object));
+ 	*is_temp = 1;
+--- src/MongoDB/Monitoring/ServerHeartbeatSucceededEvent.c
++++ src/MongoDB/Monitoring/ServerHeartbeatSucceededEvent.c
+@@ -61,7 +61,7 @@ static PHP_METHOD(MongoDB_Driver_Monitoring_ServerHeartbeatSucceededEvent, getRe
+ 	php_phongo_serverheartbeatsucceededevent_t* intern = Z_SERVERHEARTBEATSUCCEEDEDEVENT_OBJ_P(getThis());
+ 	php_phongo_bson_state                       state;
+ 
+-	PHONGO_BSON_INIT_STATE(state);
++	PHONGO_BSON_INIT_NO_ODM_STATE(state);
+ 
+ 	PHONGO_PARSE_PARAMETERS_NONE();
+ 
+@@ -115,7 +115,7 @@ static HashTable* php_phongo_serverheartbeatsucceededevent_get_debug_info(phongo
+ 	zval                                        retval = ZVAL_STATIC_INIT;
+ 	php_phongo_bson_state                       reply_state;
+ 
+-	PHONGO_BSON_INIT_STATE(reply_state);
++	PHONGO_BSON_INIT_NO_ODM_STATE(reply_state);
+ 
+ 	intern   = Z_OBJ_SERVERHEARTBEATSUCCEEDEDEVENT(PHONGO_COMPAT_GET_OBJ(object));
+ 	*is_temp = 1;
+--- src/MongoDB/Session.c
++++ src/MongoDB/Session.c
+@@ -213,7 +213,7 @@ static PHP_METHOD(MongoDB_Driver_Session, getClusterTime)
+ 	const bson_t*         cluster_time;
+ 	php_phongo_bson_state state;
+ 
+-	PHONGO_BSON_INIT_STATE(state);
++	PHONGO_BSON_INIT_NO_ODM_STATE(state);
+ 
+ 	intern = Z_SESSION_OBJ_P(getThis());
+ 	SESSION_CHECK_LIVELINESS(intern, "getClusterTime")
+@@ -242,7 +242,7 @@ static PHP_METHOD(MongoDB_Driver_Session, getLogicalSessionId)
+ 	const bson_t*         lsid;
+ 	php_phongo_bson_state state;
+ 
+-	PHONGO_BSON_INIT_STATE(state);
++	PHONGO_BSON_INIT_NO_ODM_STATE(state);
+ 
+ 	intern = Z_SESSION_OBJ_P(getThis());
+ 	SESSION_CHECK_LIVELINESS(intern, "getLogicalSessionId")
+--- src/MongoDB/WriteConcernError.c
++++ src/MongoDB/WriteConcernError.c
+@@ -161,7 +161,7 @@ zend_bool phongo_writeconcernerror_init(zval* return_value, bson_t* bson)
+ 
+ 		bson_iter_document(&iter, &len, &data);
+ 
+-		if (!php_phongo_bson_data_to_zval(data, len, &intern->info)) {
++		if (!php_phongo_bson_data_to_zval_internal(data, len, &intern->info)) {
+ 			zval_ptr_dtor(&intern->info);
+ 			ZVAL_UNDEF(&intern->info);
+ 
+--- src/MongoDB/WriteError.c
++++ src/MongoDB/WriteError.c
+@@ -172,7 +172,7 @@ zend_bool phongo_writeerror_init(zval* return_value, bson_t* bson)
+ 
+ 		bson_iter_document(&iter, &len, &data);
+ 
+-		if (!php_phongo_bson_data_to_zval(data, len, &intern->info)) {
++		if (!php_phongo_bson_data_to_zval_internal(data, len, &intern->info)) {
+ 			zval_ptr_dtor(&intern->info);
+ 			ZVAL_UNDEF(&intern->info);
+ 
+--- src/MongoDB/WriteResult.c
++++ src/MongoDB/WriteResult.c
+@@ -134,7 +134,7 @@ static bool php_phongo_writeresult_get_error_replies(php_phongo_writeresult_t* i
+ 			}
+ 
+ 			bson_iter_document(&child, &len, &data);
+-			php_phongo_bson_data_to_zval(data, len, &error_reply);
++			php_phongo_bson_data_to_zval_internal(data, len, &error_reply);
+ 
+ 			add_next_index_zval(return_value, &error_reply);
+ 		}
+@@ -253,9 +253,12 @@ static PHP_METHOD(MongoDB_Driver_WriteResult, getUpsertedIds)
+ 			php_phongo_bson_state state;
+ 
+ 			/* Use PHONGO_TYPEMAP_NATIVE_ARRAY for the root type so we can
+-			 * easily access the "index" and "_id" fields. */
++			 * easily access the "index" and "_id" fields. Only the root type is
++			 * overridden, so suppress ODM inference for the "_id" document
++			 * rather than also forcing a document type. */
+ 			PHONGO_BSON_INIT_STATE(state);
+ 			state.map.root.type = PHONGO_TYPEMAP_NATIVE_ARRAY;
++			state.skip_odm      = true;
+ 
+ 			if (!BSON_ITER_HOLDS_DOCUMENT(&child)) {
+ 				continue;
+--- src/phongo_bson.c
++++ src/phongo_bson.c
+@@ -234,6 +234,9 @@ static void php_phongo_bson_state_ctor(php_phongo_bson_state* state)
+ static void php_phongo_bson_state_copy_ctor(php_phongo_bson_state* dst, php_phongo_bson_state* src)
+ {
+ 	dst->map = src->map;
++	/* Must be inherited, or nested documents would infer an ODM class after the
++	 * parent state suppressed it. */
++	dst->skip_odm = src->skip_odm;
+ 	if (src->field_path) {
+ 		src->field_path->ref_count++;
+ 	}
+@@ -307,7 +310,9 @@ static bool php_phongo_bson_visit_binary(const bson_iter_t* iter ARG_UNUSED, con
+ 	zval*                  retval = PHONGO_BSON_STATE_ZCHILD(data);
+ 	php_phongo_bson_state* state  = (php_phongo_bson_state*) data;
+ 
+-	if (v_subtype == 0x80 && strcmp(key, PHONGO_ODM_FIELD_NAME) == 0) {
++	/* Deliberately checked before fetching the class, as fetching it would run
++	 * autoloaders on a class name taken straight from the BSON. */
++	if (!state->skip_odm && v_subtype == 0x80 && strcmp(key, PHONGO_ODM_FIELD_NAME) == 0) {
+ 		zend_string*      zs_classname = zend_string_init((const char*) v_binary, v_binary_len, 0);
+ 		zend_class_entry* found_ce     = zend_fetch_class(zs_classname, ZEND_FETCH_CLASS_AUTO | ZEND_FETCH_CLASS_SILENT);
+ 		zend_string_release(zs_classname);
+@@ -911,6 +916,21 @@ bool php_phongo_bson_to_zval(const bson_t* b, zval* zv)
+ 	return retval;
+ }
+ 
++/* Converts a BSON document originating from the server or the driver itself to
++ * a PHP value, without inferring an ODM class from a "__pclass" field. */
++bool php_phongo_bson_to_zval_internal(const bson_t* b, zval* zv)
++{
++	bool                  retval;
++	php_phongo_bson_state state;
++
++	PHONGO_BSON_INIT_NO_ODM_STATE(state);
++
++	retval = php_phongo_bson_to_zval_ex(b, &state);
++	ZVAL_ZVAL(zv, &state.zchild, 1, 1);
++
++	return retval;
++}
++
+ /* Converts BSON data to a PHP value using the default typemap. */
+ bool php_phongo_bson_data_to_zval(const unsigned char* data, int data_len, zval* zv)
+ {
+@@ -925,6 +945,21 @@ bool php_phongo_bson_data_to_zval(const unsigned char* data, int data_len, zval*
+ 	return retval;
+ }
+ 
++/* Converts BSON data originating from the server or the driver itself to a PHP
++ * value, without inferring an ODM class from a "__pclass" field. */
++bool php_phongo_bson_data_to_zval_internal(const unsigned char* data, int data_len, zval* zv)
++{
++	bool                  retval;
++	php_phongo_bson_state state;
++
++	PHONGO_BSON_INIT_NO_ODM_STATE(state);
++
++	retval = php_phongo_bson_data_to_zval_ex(data, data_len, &state);
++	ZVAL_ZVAL(zv, &state.zchild, 1, 1);
++
++	return retval;
++}
++
+ /* Converts a BSON value to a zval, returning BSON objects and arrays as
+  * standard PHP types instead of Document or PackedArray instances.
+  *
+--- src/phongo_bson.h
++++ src/phongo_bson.h
+@@ -72,10 +72,15 @@ typedef struct {
+ } php_phongo_bson_typemap;
+ 
+ typedef struct {
+-	zval                            zchild;
+-	php_phongo_bson_typemap         map;
+-	zend_class_entry*               odm_ce;
+-	bool                            is_visiting_array;
++	zval                    zchild;
++	php_phongo_bson_typemap map;
++	zend_class_entry*       odm_ce;
++	bool                    is_visiting_array;
++	/* Suppresses inference of an ODM class from the "__pclass" field. Set for
++	 * driver-internal conversions, where the BSON may originate from a server
++	 * reply or from data the application does not control, and where there is
++	 * no type map through which a caller could opt out. */
++	bool                            skip_odm;
+ 	php_phongo_field_path*          field_path;
+ 	php_phongo_bson_typemap_element field_type;
+ } php_phongo_bson_state;
+@@ -98,6 +103,17 @@ typedef enum {
+ 		s.map.document.type = PHONGO_TYPEMAP_NATIVE_ARRAY; \
+ 	} while (0)
+ 
++/* Initializes a state for a driver-internal conversion that yields objects. The
++ * type map is explicit rather than left as PHONGO_TYPEMAP_NONE, which would be
++ * interpreted as a request to infer the class from a "__pclass" field. */
++#define PHONGO_BSON_INIT_NO_ODM_STATE(s)                    \
++	do {                                                    \
++		memset(&(s), 0, sizeof(php_phongo_bson_state));     \
++		s.skip_odm          = true;                         \
++		s.map.root.type     = PHONGO_TYPEMAP_NATIVE_OBJECT; \
++		s.map.document.type = PHONGO_TYPEMAP_NATIVE_OBJECT; \
++	} while (0)
++
+ char*                  php_phongo_field_path_as_string(php_phongo_field_path* field_path);
+ php_phongo_field_path* php_phongo_field_path_alloc(bool owns_elements);
+ void                   php_phongo_field_path_free(php_phongo_field_path* field_path);
+@@ -108,8 +124,10 @@ bool                   php_phongo_field_path_pop(php_phongo_field_path* field_pa
+ 
+ bool php_phongo_bson_to_json(zval* return_value, const bson_t* bson, php_phongo_json_mode_t mode);
+ bool php_phongo_bson_to_zval(const bson_t* b, zval* zv);
++bool php_phongo_bson_to_zval_internal(const bson_t* b, zval* zv);
+ bool php_phongo_bson_to_zval_ex(const bson_t* b, php_phongo_bson_state* state);
+ bool php_phongo_bson_data_to_zval(const unsigned char* data, int data_len, zval* zv);
++bool php_phongo_bson_data_to_zval_internal(const unsigned char* data, int data_len, zval* zv);
+ bool php_phongo_bson_data_to_zval_ex(const unsigned char* data, int data_len, php_phongo_bson_state* state);
+ 
+ bool phongo_bson_value_to_zval(const bson_value_t* value, zval* zv);
+--- src/phongo_error.c
++++ src/phongo_error.c
+@@ -194,7 +194,7 @@ void phongo_throw_exception_from_bson_error_t_and_reply(bson_error_t* error, con
+ 		zval zv;
+ 
+ 		zend_throw_exception(php_phongo_commandexception_ce, error->message, error->code);
+-		if (php_phongo_bson_to_zval(reply, &zv)) {
++		if (php_phongo_bson_to_zval_internal(reply, &zv)) {
+ 			phongo_add_exception_prop(ZEND_STRL("resultDocument"), &zv);
+ 		}
+ 

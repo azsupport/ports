@@ -1,0 +1,86 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+Description: The decoding of BSON to PHP values has a nesting limit (100 levels, as libbson): a document or an array nested deeper throws UnexpectedValueException "Nesting level too deep" instead of exhausting the stack of the process (CVE-2026-112368).
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/01363996a93b33fea58c90f5e8d1eaea5e01eafd (Jérôme Tamarelle, 13.10.2026; mongodb 1.21.12: PHPC-276: Prevent stack exhaustion when decoding deeply nested BSON (#2158)), its code (src/, not tests/) of 1.20.1, cherry-picked without a conflict.
+
+--- src/phongo_bson.c
++++ src/phongo_bson.c
+@@ -732,6 +732,16 @@ static void php_phongo_handle_field_path_entry_for_compound_type(php_phongo_bson
+ 	}
+ }
+ 
++/* Throws when the maximum BSON nesting level is exceeded while decoding. */
++static void php_phongo_bson_throw_nesting_exception(php_phongo_field_path* field_path)
++{
++	char* path_string = php_phongo_field_path_as_string(field_path);
++
++	phongo_throw_exception(PHONGO_ERROR_UNEXPECTED_VALUE, "Nesting level too deep for field path \"%s\"", path_string);
++
++	efree(path_string);
++}
++
+ static bool php_phongo_bson_visit_document(const bson_iter_t* iter ARG_UNUSED, const char* key, const bson_t* v_document, void* data)
+ {
+ 	zval*                  retval = PHONGO_BSON_STATE_ZCHILD(data);
+@@ -739,6 +749,8 @@ static bool php_phongo_bson_visit_document(const bson_iter_t* iter ARG_UNUSED, c
+ 	php_phongo_bson_state* parent_state = (php_phongo_bson_state*) data;
+ 	php_phongo_bson_state  state;
+ 
++	/* The return value reports the encoding limit, which is lower than the
++	 * decoding limit checked below. */
+ 	php_phongo_field_path_push(parent_state->field_path, key, PHONGO_FIELD_PATH_ITEM_DOCUMENT);
+ 
+ 	PHONGO_BSON_INIT_STATE(state);
+@@ -750,6 +762,14 @@ static bool php_phongo_bson_visit_document(const bson_iter_t* iter ARG_UNUSED, c
+ 
+ 	/* Only traverse BSON document if we're not returning a raw BSON structure */
+ 	if (state.field_type.type != PHONGO_TYPEMAP_BSON) {
++		/* Check the limit just before recursing: raw BSON structures are not
++		 * traversed and do not consume the stack. */
++		if (parent_state->field_path->size > BSON_MAX_DECODE_NESTING_LEVEL) {
++			php_phongo_bson_state_dtor(&state);
++			php_phongo_bson_throw_nesting_exception(parent_state->field_path);
++			return true;
++		}
++
+ 		if (!bson_iter_init(&child, v_document)) {
+ 			php_phongo_bson_state_dtor(&state);
+ 			return false;
+@@ -825,6 +845,8 @@ static bool php_phongo_bson_visit_array(const bson_iter_t* iter ARG_UNUSED, cons
+ 	php_phongo_bson_state* parent_state = (php_phongo_bson_state*) data;
+ 	php_phongo_bson_state  state;
+ 
++	/* The return value reports the encoding limit, which is lower than the
++	 * decoding limit checked below. */
+ 	php_phongo_field_path_push(parent_state->field_path, key, PHONGO_FIELD_PATH_ITEM_ARRAY);
+ 
+ 	PHONGO_BSON_INIT_STATE(state);
+@@ -836,6 +858,14 @@ static bool php_phongo_bson_visit_array(const bson_iter_t* iter ARG_UNUSED, cons
+ 
+ 	/* Only traverse BSON array if we're not returning a raw BSON structure */
+ 	if (state.field_type.type != PHONGO_TYPEMAP_BSON) {
++		/* Check the limit just before recursing: raw BSON structures are not
++		 * traversed and do not consume the stack. */
++		if (parent_state->field_path->size > BSON_MAX_DECODE_NESTING_LEVEL) {
++			php_phongo_bson_state_dtor(&state);
++			php_phongo_bson_throw_nesting_exception(parent_state->field_path);
++			return true;
++		}
++
+ 		if (!bson_iter_init(&child, v_array)) {
+ 			php_phongo_bson_state_dtor(&state);
+ 			return false;
+--- src/phongo_bson.h
++++ src/phongo_bson.h
+@@ -26,6 +26,12 @@
+ #define PHONGO_ODM_FIELD_NAME "__pclass"
+ #define BSON_MAX_NESTING_LEVEL 100
+ 
++/* The maximum nesting level accepted when decoding BSON. Higher than the
++ * encoding limit because the user can pass deeper documents, and lower than the
++ * level at which the C recursion exhausts the stack. Mirrors libbson's
++ * BSON_VALIDATION_MAX_NESTING_DEPTH. */
++#define BSON_MAX_DECODE_NESTING_LEVEL 500
++
+ /* Maximum length for a BSON string or binary value. BSON encodes these lengths
+  * as int32, so anything larger cannot be represented on the wire and would be
+  * silently truncated (or wrap an allocation) by the narrowing casts in the

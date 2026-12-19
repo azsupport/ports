@@ -1,0 +1,23 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+Description: The build with GCC 15 and later (C23: strchr() keeps the const of its argument) in phongo_split_namespace().
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/62f97ba3c6b7279f79bae586e3b878b66797888d (Jérôme Tamarelle, 17.11.2026; mongodb 1.21.14: PHPC-2807 Fix build with GCC 15 in phongo_split_namespace (#2223)), its code (src/, not tests/) of 1.20.1, cherry-picked without a conflict.
+
+--- src/phongo_util.c
++++ src/phongo_util.c
+@@ -126,14 +126,14 @@ bool php_phongo_parse_int64(int64_t* retval, const char* data, size_t data_len)
+ /* Splits a namespace name into the database and collection names, allocated with estrdup. */
+ bool phongo_split_namespace(const char* namespace, char** dbname, char** cname)
+ {
+-	char* dot = strchr(namespace, '.');
++	const char* dot = strchr(namespace, '.');
+ 
+ 	if (!dot) {
+ 		return false;
+ 	}
+ 
+ 	if (cname) {
+-		*cname = estrdup(namespace + (dot - namespace) + 1);
++		*cname = estrdup(dot + 1);
+ 	}
+ 	if (dbname) {
+ 		*dbname = estrndup(namespace, dot - namespace);

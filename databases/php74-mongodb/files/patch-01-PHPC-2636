@@ -1,0 +1,81 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+Description: The nesting limit of libbson (100) when the driver encodes PHP values to BSON: an object whose bsonSerialize() returns itself, or values nested deeper, throw UnexpectedValueException "Nesting level too deep" instead of exhausting the stack of the process (CVE-2026-6811).
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/2060beb85a041182550d022ec223783ffdaf6ec8 (Andreas Braun, 04.02.2026; mongodb 1.21.5: PHPC-2636: Respect libbson nesting limit when parsing PHP objects (#1934)), its code (src/, not tests/) of 1.20.1, cherry-picked without a conflict.
+
+--- src/phongo_bson.c
++++ src/phongo_bson.c
+@@ -185,12 +185,15 @@ void php_phongo_field_path_write_type_at_current_level(php_phongo_field_path* fi
+ 
+ bool php_phongo_field_path_push(php_phongo_field_path* field_path, const char* element, php_phongo_bson_field_path_item_types element_type)
+ {
+-	php_phongo_field_path_write_item_at_current_level(field_path, element);
++	if (element) {
++		php_phongo_field_path_write_item_at_current_level(field_path, element);
++	}
++
+ 	php_phongo_field_path_write_type_at_current_level(field_path, element_type);
+ 
+ 	field_path->size++;
+ 
+-	return true;
++	return field_path->size <= BSON_MAX_NESTING_LEVEL;
+ }
+ 
+ bool php_phongo_field_path_pop(php_phongo_field_path* field_path)
+--- src/phongo_bson.h
++++ src/phongo_bson.h
+@@ -24,6 +24,7 @@
+ #define BSON_UNSERIALIZE_FUNC_NAME "bsonUnserialize"
+ #define BSON_SERIALIZE_FUNC_NAME "bsonSerialize"
+ #define PHONGO_ODM_FIELD_NAME "__pclass"
++#define BSON_MAX_NESTING_LEVEL 100
+ 
+ typedef enum {
+ 	PHONGO_FIELD_PATH_ITEM_NONE,
+--- src/phongo_bson_encode.c
++++ src/phongo_bson_encode.c
+@@ -366,11 +366,15 @@ try_again:
+ 					break;
+ 				}
+ 
++				if (!php_phongo_field_path_push(field_path, NULL, PHONGO_FIELD_PATH_ITEM_ARRAY)) {
++					phongo_throw_exception(PHONGO_ERROR_UNEXPECTED_VALUE, "Nesting level too deep");
++					php_phongo_zend_hash_apply_protection_end(tmp_ht);
++					break;
++				}
++
+ 				bson_append_array_begin(bson, key, key_len, &child);
+-				php_phongo_field_path_write_type_at_current_level(field_path, PHONGO_FIELD_PATH_ITEM_ARRAY);
+-				field_path->size++;
+ 				php_phongo_zval_to_bson_internal(entry, field_path, flags, &child, NULL);
+-				field_path->size--;
++				php_phongo_field_path_pop(field_path);
+ 				bson_append_array_end(bson, &child);
+ 
+ 				php_phongo_zend_hash_apply_protection_end(tmp_ht);
+@@ -389,14 +393,21 @@ try_again:
+ 			}
+ 
+ 			if (Z_TYPE_P(entry) == IS_OBJECT && instanceof_function(Z_OBJCE_P(entry), php_phongo_packedarray_ce)) {
+-				php_phongo_field_path_write_type_at_current_level(field_path, PHONGO_FIELD_PATH_ITEM_ARRAY);
++				if (!php_phongo_field_path_push(field_path, NULL, PHONGO_FIELD_PATH_ITEM_ARRAY)) {
++					phongo_throw_exception(PHONGO_ERROR_UNEXPECTED_VALUE, "Nesting level too deep");
++					php_phongo_zend_hash_apply_protection_end(tmp_ht);
++					break;
++				}
+ 			} else {
+-				php_phongo_field_path_write_type_at_current_level(field_path, PHONGO_FIELD_PATH_ITEM_DOCUMENT);
++				if (!php_phongo_field_path_push(field_path, NULL, PHONGO_FIELD_PATH_ITEM_DOCUMENT)) {
++					phongo_throw_exception(PHONGO_ERROR_UNEXPECTED_VALUE, "Nesting level too deep");
++					php_phongo_zend_hash_apply_protection_end(tmp_ht);
++					break;
++				}
+ 			}
+ 
+-			field_path->size++;
+ 			php_phongo_bson_append_object(bson, field_path, flags, key, key_len, entry);
+-			field_path->size--;
++			php_phongo_field_path_pop(field_path);
+ 
+ 			php_phongo_zend_hash_apply_protection_end(tmp_ht);
+ 			break;

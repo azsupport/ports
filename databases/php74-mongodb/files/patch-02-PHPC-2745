@@ -1,0 +1,293 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+Description: A NUL byte in a namespace and a period in a database name are refused (InvalidArgumentException): libmongoc cut them, and an operation went to another database or collection (CVE-2026-81525).
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/f80ac47bd33f5ffd99257b4fa6a86c42a81c035b (Jérôme Tamarelle, 27.08.2026; mongodb 1.21.6: PHPC-2745: Reject null bytes in namespaces and periods in database names (#2059)), its code (src/, not tests/) of 1.20.1, cherry-picked without a conflict.
+
+--- src/MongoDB/ClientEncryption.c
++++ src/MongoDB/ClientEncryption.c
+@@ -578,6 +578,14 @@ static mongoc_client_encryption_opts_t* phongo_clientencryption_opts_from_zval(z
+ 
+ 		key_vault_namespace = php_array_fetchc_string(options, "keyVaultNamespace", &plen, &pfree);
+ 
++		if (!phongo_validate_namespace(key_vault_namespace, plen)) {
++			if (pfree) {
++				efree(key_vault_namespace);
++			}
++
++			goto cleanup;
++		}
++
+ 		if (!phongo_split_namespace(key_vault_namespace, &db_name, &coll_name)) {
+ 			phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Expected \"keyVaultNamespace\" option to contain a full collection namespace");
+ 
+--- src/MongoDB/Manager.c
++++ src/MongoDB/Manager.c
+@@ -368,7 +368,7 @@ static PHP_METHOD(MongoDB_Driver_Manager, executeCommand)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern, intern);
+ 
+-	phongo_execute_command(getThis(), PHONGO_COMMAND_RAW, db, command, options, server_id, return_value);
++	phongo_execute_command(getThis(), PHONGO_COMMAND_RAW, db, db_len, command, options, server_id, return_value);
+ 
+ cleanup:
+ 	if (free_options) {
+@@ -417,7 +417,7 @@ static PHP_METHOD(MongoDB_Driver_Manager, executeReadCommand)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern, intern);
+ 
+-	phongo_execute_command(getThis(), PHONGO_COMMAND_READ, db, command, options, server_id, return_value);
++	phongo_execute_command(getThis(), PHONGO_COMMAND_READ, db, db_len, command, options, server_id, return_value);
+ }
+ 
+ /* Execute a WriteCommand */
+@@ -455,7 +455,7 @@ static PHP_METHOD(MongoDB_Driver_Manager, executeWriteCommand)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern, intern);
+ 
+-	phongo_execute_command(getThis(), PHONGO_COMMAND_WRITE, db, command, options, server_id, return_value);
++	phongo_execute_command(getThis(), PHONGO_COMMAND_WRITE, db, db_len, command, options, server_id, return_value);
+ }
+ 
+ /* Execute a ReadWriteCommand */
+@@ -493,7 +493,7 @@ static PHP_METHOD(MongoDB_Driver_Manager, executeReadWriteCommand)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern, intern);
+ 
+-	phongo_execute_command(getThis(), PHONGO_COMMAND_READ_WRITE, db, command, options, server_id, return_value);
++	phongo_execute_command(getThis(), PHONGO_COMMAND_READ_WRITE, db, db_len, command, options, server_id, return_value);
+ }
+ 
+ /* Execute a Query */
+@@ -540,7 +540,7 @@ static PHP_METHOD(MongoDB_Driver_Manager, executeQuery)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern, intern);
+ 
+-	phongo_execute_query(getThis(), namespace, query, options, server_id, return_value);
++	phongo_execute_query(getThis(), namespace, namespace_len, query, options, server_id, return_value);
+ 
+ cleanup:
+ 	if (free_options) {
+@@ -587,7 +587,7 @@ static PHP_METHOD(MongoDB_Driver_Manager, executeBulkWrite)
+ 	 * that its session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern, intern);
+ 
+-	phongo_execute_bulk_write(getThis(), namespace, bulk, options, server_id, return_value);
++	phongo_execute_bulk_write(getThis(), namespace, namespace_len, bulk, options, server_id, return_value);
+ 
+ cleanup:
+ 	if (free_options) {
+--- src/MongoDB/Server.c
++++ src/MongoDB/Server.c
+@@ -61,7 +61,7 @@ static PHP_METHOD(MongoDB_Driver_Server, executeCommand)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern, Z_MANAGER_OBJ_P(&intern->manager));
+ 
+-	phongo_execute_command(&intern->manager, PHONGO_COMMAND_RAW, db, command, options, intern->server_id, return_value);
++	phongo_execute_command(&intern->manager, PHONGO_COMMAND_RAW, db, db_len, command, options, intern->server_id, return_value);
+ 
+ 	if (free_options) {
+ 		php_phongo_prep_legacy_option_free(options);
+@@ -91,7 +91,7 @@ static PHP_METHOD(MongoDB_Driver_Server, executeReadCommand)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern, Z_MANAGER_OBJ_P(&intern->manager));
+ 
+-	phongo_execute_command(&intern->manager, PHONGO_COMMAND_READ, db, command, options, intern->server_id, return_value);
++	phongo_execute_command(&intern->manager, PHONGO_COMMAND_READ, db, db_len, command, options, intern->server_id, return_value);
+ }
+ 
+ /* Executes a WriteCommand on this Server */
+@@ -117,7 +117,7 @@ static PHP_METHOD(MongoDB_Driver_Server, executeWriteCommand)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern, Z_MANAGER_OBJ_P(&intern->manager));
+ 
+-	phongo_execute_command(&intern->manager, PHONGO_COMMAND_WRITE, db, command, options, intern->server_id, return_value);
++	phongo_execute_command(&intern->manager, PHONGO_COMMAND_WRITE, db, db_len, command, options, intern->server_id, return_value);
+ }
+ 
+ /* Executes a ReadWriteCommand on this Server */
+@@ -143,7 +143,7 @@ static PHP_METHOD(MongoDB_Driver_Server, executeReadWriteCommand)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern, Z_MANAGER_OBJ_P(&intern->manager));
+ 
+-	phongo_execute_command(&intern->manager, PHONGO_COMMAND_READ_WRITE, db, command, options, intern->server_id, return_value);
++	phongo_execute_command(&intern->manager, PHONGO_COMMAND_READ_WRITE, db, db_len, command, options, intern->server_id, return_value);
+ }
+ 
+ /* Executes a Query on this Server */
+@@ -172,7 +172,7 @@ static PHP_METHOD(MongoDB_Driver_Server, executeQuery)
+ 	 * session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern, Z_MANAGER_OBJ_P(&intern->manager));
+ 
+-	phongo_execute_query(&intern->manager, namespace, query, options, intern->server_id, return_value);
++	phongo_execute_query(&intern->manager, namespace, namespace_len, query, options, intern->server_id, return_value);
+ 
+ 	if (free_options) {
+ 		php_phongo_prep_legacy_option_free(options);
+@@ -208,7 +208,7 @@ static PHP_METHOD(MongoDB_Driver_Server, executeBulkWrite)
+ 	 * that its session pool is cleared. */
+ 	PHONGO_RESET_CLIENT_IF_PID_DIFFERS(intern, Z_MANAGER_OBJ_P(&intern->manager));
+ 
+-	phongo_execute_bulk_write(&intern->manager, namespace, bulk, options, intern->server_id, return_value);
++	phongo_execute_bulk_write(&intern->manager, namespace, namespace_len, bulk, options, intern->server_id, return_value);
+ 
+ 	if (free_options) {
+ 		php_phongo_prep_legacy_option_free(options);
+--- src/phongo_client.c
++++ src/phongo_client.c
+@@ -1331,6 +1331,14 @@ static bool phongo_manager_set_auto_encryption_opts(php_phongo_manager_t* manage
+ 
+ 		key_vault_ns = php_array_fetchc_string(zAutoEncryptionOpts, "keyVaultNamespace", &plen, &pfree);
+ 
++		if (!phongo_validate_namespace(key_vault_ns, plen)) {
++			if (pfree) {
++				efree(key_vault_ns);
++			}
++
++			goto cleanup;
++		}
++
+ 		if (!phongo_split_namespace(key_vault_ns, &db_name, &coll_name)) {
+ 			phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Expected \"keyVaultNamespace\" autoEncryption option to contain a full collection namespace");
+ 
+--- src/phongo_execute.c
++++ src/phongo_execute.c
+@@ -228,7 +228,7 @@ static bool phongo_parse_write_concern(zval* options, bson_t* mongoc_opts, zval*
+ 	return true;
+ }
+ 
+-bool phongo_execute_bulk_write(zval* manager, const char* namespace, php_phongo_bulkwrite_t* bulk_write, zval* options, uint32_t server_id, zval* return_value)
++bool phongo_execute_bulk_write(zval* manager, const char* namespace, size_t namespace_len, php_phongo_bulkwrite_t* bulk_write, zval* options, uint32_t server_id, zval* return_value)
+ {
+ 	mongoc_client_t*              client = NULL;
+ 	bson_error_t                  error  = { 0 };
+@@ -247,6 +247,10 @@ bool phongo_execute_bulk_write(zval* manager, const char* namespace, php_phongo_
+ 		return false;
+ 	}
+ 
++	if (!phongo_validate_namespace(namespace, namespace_len)) {
++		return false;
++	}
++
+ 	if (!phongo_split_namespace(namespace, &bulk_write->database, &bulk_write->collection)) {
+ 		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "%s: %s", "Invalid namespace provided", namespace);
+ 		return false;
+@@ -333,7 +337,7 @@ cleanup:
+ 	return success;
+ }
+ 
+-bool phongo_execute_command(zval* manager, php_phongo_command_type_t type, const char* db, zval* zcommand, zval* options, uint32_t server_id, zval* return_value)
++bool phongo_execute_command(zval* manager, php_phongo_command_type_t type, const char* db, size_t db_len, zval* zcommand, zval* options, uint32_t server_id, zval* return_value)
+ {
+ 	mongoc_client_t*            client;
+ 	const php_phongo_command_t* command;
+@@ -352,6 +356,10 @@ bool phongo_execute_command(zval* manager, php_phongo_command_type_t type, const
+ 	client  = Z_MANAGER_OBJ_P(manager)->client;
+ 	command = Z_COMMAND_OBJ_P(zcommand);
+ 
++	if (!phongo_validate_dbname(db, db_len)) {
++		goto cleanup;
++	}
++
+ 	if ((type & PHONGO_OPTION_READ_CONCERN) && !phongo_parse_read_concern(options, &opts)) {
+ 		/* Exception should already have been thrown */
+ 		goto cleanup;
+@@ -503,7 +511,7 @@ cleanup:
+ 	return result;
+ }
+ 
+-bool phongo_execute_query(zval* manager, const char* namespace, zval* zquery, zval* options, uint32_t server_id, zval* return_value)
++bool phongo_execute_query(zval* manager, const char* namespace, size_t namespace_len, zval* zquery, zval* options, uint32_t server_id, zval* return_value)
+ {
+ 	mongoc_client_t*          client;
+ 	const php_phongo_query_t* query;
+@@ -517,6 +525,10 @@ bool phongo_execute_query(zval* manager, const char* namespace, zval* zquery, zv
+ 
+ 	client = Z_MANAGER_OBJ_P(manager)->client;
+ 
++	if (!phongo_validate_namespace(namespace, namespace_len)) {
++		return false;
++	}
++
+ 	if (!phongo_split_namespace(namespace, &dbname, &collname)) {
+ 		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "%s: %s", "Invalid namespace provided", namespace);
+ 		return false;
+--- src/phongo_execute.h
++++ src/phongo_execute.h
+@@ -36,9 +36,9 @@ typedef enum {
+ 	PHONGO_COMMAND_READ_WRITE     = 0x05,
+ } php_phongo_command_type_t;
+ 
+-bool phongo_execute_bulk_write(zval* manager, const char* namespace, php_phongo_bulkwrite_t* bulk_write, zval* zwriteConcern, uint32_t server_id, zval* return_value);
+-bool phongo_execute_command(zval* manager, php_phongo_command_type_t type, const char* db, zval* zcommand, zval* zreadPreference, uint32_t server_id, zval* return_value);
+-bool phongo_execute_query(zval* manager, const char* namespace, zval* zquery, zval* zreadPreference, uint32_t server_id, zval* return_value);
++bool phongo_execute_bulk_write(zval* manager, const char* namespace, size_t namespace_len, php_phongo_bulkwrite_t* bulk_write, zval* zwriteConcern, uint32_t server_id, zval* return_value);
++bool phongo_execute_command(zval* manager, php_phongo_command_type_t type, const char* db, size_t db_len, zval* zcommand, zval* zreadPreference, uint32_t server_id, zval* return_value);
++bool phongo_execute_query(zval* manager, const char* namespace, size_t namespace_len, zval* zquery, zval* zreadPreference, uint32_t server_id, zval* return_value);
+ 
+ bool phongo_parse_read_preference(zval* options, zval** zreadPreference);
+ bool phongo_parse_session(zval* options, mongoc_client_t* client, bson_t* mongoc_opts, zval** zsession);
+--- src/phongo_util.c
++++ src/phongo_util.c
+@@ -19,6 +19,7 @@
+ 
+ #include <php.h>
+ 
++#include "phongo_error.h"
+ #include "phongo_util.h"
+ 
+ const char* php_phongo_bson_type_to_string(bson_type_t type)
+@@ -140,3 +141,45 @@ bool phongo_split_namespace(const char* namespace, char** dbname, char** cname)
+ 
+ 	return true;
+ }
++
++/* Rejects a namespace that contains a NUL byte. A NUL byte would truncate the
++ * database or collection name at the C-string layer before it reaches the
++ * server, silently retargeting the operation. A period is not rejected here: it
++ * separates the database and collection names, and a period is valid in a
++ * collection name. */
++bool phongo_validate_namespace(const char* namespace, size_t namespace_len)
++{
++	if (namespace == NULL) {
++		return true;
++	}
++
++	if (memchr(namespace, '\0', namespace_len) != NULL) {
++		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "%s", "Invalid namespace provided: namespaces may not contain a null byte");
++		return false;
++	}
++
++	return true;
++}
++
++/* Rejects a database name that contains a NUL byte or a period. A NUL byte
++ * would truncate the name at the C-string layer; a period would be interpreted
++ * by the server as a namespace separator and retarget the command to a
++ * different database. */
++bool phongo_validate_dbname(const char* db, size_t db_len)
++{
++	if (db == NULL) {
++		return true;
++	}
++
++	if (memchr(db, '\0', db_len) != NULL) {
++		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "%s", "Invalid database name provided: database names may not contain a null byte");
++		return false;
++	}
++
++	if (memchr(db, '.', db_len) != NULL) {
++		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "%s: %s", "Invalid database name provided: database names may not contain a '.' character", db);
++		return false;
++	}
++
++	return true;
++}
+--- src/phongo_util.h
++++ src/phongo_util.h
+@@ -28,4 +28,7 @@ bool php_phongo_parse_int64(int64_t* retval, const char* data, size_t data_len);
+ 
+ bool phongo_split_namespace(const char* namespace, char** dbname, char** cname);
+ 
++bool phongo_validate_namespace(const char* namespace, size_t namespace_len);
++bool phongo_validate_dbname(const char* db, size_t db_len);
++
+ #endif /* PHONGO_UTIL_H */

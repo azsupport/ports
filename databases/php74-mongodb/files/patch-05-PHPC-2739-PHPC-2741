@@ -1,0 +1,584 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+Description: The lengths of strings, binary data, regular expressions, JavaScript, symbols and DBPointers are checked against the limits of BSON (32 bits) before they are appended, and every append is checked: a longer value was cut to its length modulo 2^32 (a heap overflow) or a failed append left a truncated document (CVE-2026-106432, CVE-2026-106436).
+Origin: upstream https://github.com/mongodb/mongo-php-driver/commit/79036dd7a4c946cfef2d0105f8102f26d685b260 (Pauline Vos, 08.10.2026; mongodb 1.21.11: Upgrade libmongoc  (#2148)), its files of src/ of 1.20.1, its driver part applied (the commit also updated the bundled libmongoc, which this port does not build).
+
+--- src/BSON/Binary.c
++++ src/BSON/Binary.c
+@@ -37,8 +37,13 @@ static bool php_phongo_binary_init(php_phongo_binary_t* intern, const char* data
+ 		return false;
+ 	}
+ 
++	if (data_len > PHONGO_BSON_MAX_LENGTH) {
++		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Expected data length to be <= %" PRId32 " bytes, %zu given", (int32_t) PHONGO_BSON_MAX_LENGTH, data_len);
++		return false;
++	}
++
+ 	if ((type == BSON_SUBTYPE_UUID_DEPRECATED || type == BSON_SUBTYPE_UUID) && data_len != PHONGO_BINARY_UUID_SIZE) {
+-		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Expected UUID length to be %d bytes, %d given", PHONGO_BINARY_UUID_SIZE, data_len);
++		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Expected UUID length to be %d bytes, %zu given", PHONGO_BINARY_UUID_SIZE, data_len);
+ 		return false;
+ 	}
+ 
+--- src/BSON/DBPointer.c
++++ src/BSON/DBPointer.c
+@@ -31,6 +31,11 @@ zend_class_entry* php_phongo_dbpointer_ce;
+  * be thrown on error. */
+ static bool php_phongo_dbpointer_init(php_phongo_dbpointer_t* intern, const char* ref, size_t ref_len, const char* id, size_t id_len)
+ {
++	if (ref_len > PHONGO_BSON_MAX_LENGTH) {
++		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Expected ref length to be <= %" PRId32 " bytes, %zu given", (int32_t) PHONGO_BSON_MAX_LENGTH, ref_len);
++		return false;
++	}
++
+ 	if (strlen(ref) != (size_t) ref_len) {
+ 		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Ref cannot contain null bytes");
+ 		return false;
+--- src/BSON/Javascript.c
++++ src/BSON/Javascript.c
+@@ -37,6 +37,11 @@ static bool php_phongo_javascript_init(php_phongo_javascript_t* intern, const ch
+ 		return false;
+ 	}
+ 
++	if (code_len > PHONGO_BSON_MAX_LENGTH) {
++		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Expected code length to be <= %" PRId32 " bytes, %zu given", (int32_t) PHONGO_BSON_MAX_LENGTH, code_len);
++		return false;
++	}
++
+ 	if (strlen(code) != (size_t) code_len) {
+ 		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Code cannot contain null bytes");
+ 		return false;
+--- src/BSON/Regex.c
++++ src/BSON/Regex.c
+@@ -39,6 +39,16 @@ static int php_phongo_regex_compare_flags(const void* f1, const void* f2)
+  * be thrown on error. */
+ static bool php_phongo_regex_init(php_phongo_regex_t* intern, const char* pattern, size_t pattern_len, const char* flags, size_t flags_len)
+ {
++	if (pattern_len > PHONGO_BSON_MAX_LENGTH) {
++		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Expected pattern length to be <= %" PRId32 " bytes, %zu given", (int32_t) PHONGO_BSON_MAX_LENGTH, pattern_len);
++		return false;
++	}
++
++	if (flags_len > PHONGO_BSON_MAX_LENGTH) {
++		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Expected flags length to be <= %" PRId32 " bytes, %zu given", (int32_t) PHONGO_BSON_MAX_LENGTH, flags_len);
++		return false;
++	}
++
+ 	if (strlen(pattern) != (size_t) pattern_len) {
+ 		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Pattern cannot contain null bytes");
+ 		return false;
+--- src/BSON/Symbol.c
++++ src/BSON/Symbol.c
+@@ -29,6 +29,11 @@ zend_class_entry* php_phongo_symbol_ce;
+  * be thrown on error. */
+ static bool php_phongo_symbol_init(php_phongo_symbol_t* intern, const char* symbol, size_t symbol_len)
+ {
++	if (symbol_len > PHONGO_BSON_MAX_LENGTH) {
++		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Expected symbol length to be <= %" PRId32 " bytes, %zu given", (int32_t) PHONGO_BSON_MAX_LENGTH, symbol_len);
++		return false;
++	}
++
+ 	if (strlen(symbol) != (size_t) symbol_len) {
+ 		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Symbol cannot contain null bytes");
+ 		return false;
+--- src/MongoDB/BulkWrite.c
++++ src/MongoDB/BulkWrite.c
+@@ -251,6 +251,11 @@ static bool php_phongo_bulkwrite_opt_hint(bson_t* boptions, zval* zoptions)
+ 		if (type == IS_STRING) {
+ 			zval* value = php_array_fetchc_deref(zoptions, "hint");
+ 
++			if (Z_STRLEN_P(value) > PHONGO_BSON_MAX_LENGTH) {
++				phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Expected \"hint\" option to be <= %" PRId32 " bytes, %zu given", (int32_t) PHONGO_BSON_MAX_LENGTH, Z_STRLEN_P(value));
++				return false;
++			}
++
+ 			if (!bson_append_utf8(boptions, "hint", 4, Z_STRVAL_P(value), Z_STRLEN_P(value))) {
+ 				phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Error appending \"hint\" option");
+ 				return false;
+--- src/MongoDB/Query.c
++++ src/MongoDB/Query.c
+@@ -43,6 +43,11 @@ static bool php_phongo_query_opts_append_string(bson_t* opts, const char* opts_k
+ 		return false;
+ 	}
+ 
++	if (Z_STRLEN_P(value) > PHONGO_BSON_MAX_LENGTH) {
++		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Expected \"%s\" %s to be <= %" PRId32 " bytes, %zu given", zarr_key, zarr_key[0] == '$' ? "modifier" : "option", (int32_t) PHONGO_BSON_MAX_LENGTH, Z_STRLEN_P(value));
++		return false;
++	}
++
+ 	if (!bson_append_utf8(opts, opts_key, strlen(opts_key), Z_STRVAL_P(value), Z_STRLEN_P(value))) {
+ 		phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Error appending \"%s\" option", opts_key);
+ 		return false;
+--- src/phongo_bson.h
++++ src/phongo_bson.h
+@@ -26,6 +26,12 @@
+ #define PHONGO_ODM_FIELD_NAME "__pclass"
+ #define BSON_MAX_NESTING_LEVEL 100
+ 
++/* Maximum length for a BSON string or binary value. BSON encodes these lengths
++ * as int32, so anything larger cannot be represented on the wire and would be
++ * silently truncated (or wrap an allocation) by the narrowing casts in the
++ * encoder. */
++#define PHONGO_BSON_MAX_LENGTH INT32_MAX
++
+ typedef enum {
+ 	PHONGO_FIELD_PATH_ITEM_NONE,
+ 	PHONGO_FIELD_PATH_ITEM_ARRAY,
+--- src/phongo_bson_encode.c
++++ src/phongo_bson_encode.c
+@@ -32,12 +32,8 @@
+ #define MONGOC_LOG_DOMAIN "PHONGO-BSON"
+ 
+ #if SIZEOF_ZEND_LONG == 8
+-#define BSON_APPEND_INT(b, key, keylen, val)    \
+-	if (val > INT32_MAX || val < INT32_MIN) {   \
+-		bson_append_int64(b, key, keylen, val); \
+-	} else {                                    \
+-		bson_append_int32(b, key, keylen, val); \
+-	}
++#define BSON_APPEND_INT(b, key, keylen, val) \
++	(val > INT32_MAX || val < INT32_MIN ? bson_append_int64(b, key, keylen, val) : bson_append_int32(b, key, keylen, val))
+ #elif SIZEOF_ZEND_LONG == 4
+ #define BSON_APPEND_INT(b, key, keylen, val) \
+ 	bson_append_int32(b, key, keylen, val)
+@@ -46,9 +42,44 @@
+ #endif
+ 
+ /* Forwards declarations */
+-static void php_phongo_bson_append(bson_t* bson, php_phongo_field_path* field_path, php_phongo_bson_flags_t flags, const char* key, long key_len, zval* entry);
++static void php_phongo_bson_append(bson_t* bson, php_phongo_field_path* field_path, php_phongo_bson_flags_t flags, const char* key, size_t key_len, zval* entry);
+ static void php_phongo_zval_to_bson_internal(zval* data, php_phongo_field_path* field_path, php_phongo_bson_flags_t flags, bson_t* bson, bson_t** bson_out);
+ 
++/* Rejects a string or binary length that BSON cannot represent. The encoder
++ * narrows these lengths to int32 or uint32 when appending, so an unchecked
++ * value would be silently truncated or wrap an allocation size. */
++static bool phongo_bson_length_is_valid(size_t length, php_phongo_field_path* field_path, const char* description)
++{
++	char* path_string;
++
++	if (length <= PHONGO_BSON_MAX_LENGTH) {
++		return true;
++	}
++
++	path_string = php_phongo_field_path_as_string(field_path);
++	phongo_throw_exception(PHONGO_ERROR_UNEXPECTED_VALUE, "Expected %s for field path \"%s\" to be <= %" PRId32 " bytes, %zu given", description, path_string, (int32_t) PHONGO_BSON_MAX_LENGTH, length);
++	efree(path_string);
++
++	return false;
++}
++
++/* Throws if a libbson append call failed. libbson rejects an append when the
++ * resulting document would exceed the maximum BSON size, when a key contains
++ * an embedded NUL, or when regex options contain invalid characters. Does
++ * nothing if an exception is already pending. */
++static void phongo_bson_append_check(bool append_ok, php_phongo_field_path* field_path)
++{
++	char* path_string;
++
++	if (append_ok || EG(exception)) {
++		return;
++	}
++
++	path_string = php_phongo_field_path_as_string(field_path);
++	phongo_throw_exception(PHONGO_ERROR_UNEXPECTED_VALUE, "Could not append BSON data for field path \"%s\".", path_string);
++	efree(path_string);
++}
++
+ /* Determines whether the argument should be serialized as a BSON array or
+  * document. IS_ARRAY is returned if the argument's keys are a sequence of
+  * integers starting at zero; otherwise, IS_OBJECT is returned. */
+@@ -147,24 +178,24 @@ static inline bool phongo_check_bson_serialize_return_type(zval* retval, zend_cl
+  * type.
+  * Other array or object values will be appended as an embedded document.
+  */
+-static void php_phongo_bson_append_object(bson_t* bson, php_phongo_field_path* field_path, php_phongo_bson_flags_t flags, const char* key, long key_len, zval* object)
++static void php_phongo_bson_append_object(bson_t* bson, php_phongo_field_path* field_path, php_phongo_bson_flags_t flags, const char* key, size_t key_len, zval* object)
+ {
+ 	if (Z_TYPE_P(object) == IS_OBJECT && instanceof_function(Z_OBJCE_P(object), php_phongo_cursorid_ce)) {
+-		bson_append_int64(bson, key, key_len, Z_CURSORID_OBJ_P(object)->id);
++		phongo_bson_append_check(bson_append_int64(bson, key, key_len, Z_CURSORID_OBJ_P(object)->id), field_path);
+ 		return;
+ 	}
+ 
+ 	if (Z_TYPE_P(object) == IS_OBJECT && instanceof_function(Z_OBJCE_P(object), php_phongo_type_ce)) {
+ 		if (instanceof_function(Z_OBJCE_P(object), php_phongo_document_ce)) {
+ 			php_phongo_document_t* intern = Z_DOCUMENT_OBJ_P(object);
+-			bson_append_document(bson, key, key_len, intern->bson);
++			phongo_bson_append_check(bson_append_document(bson, key, key_len, intern->bson), field_path);
+ 
+ 			return;
+ 		}
+ 
+ 		if (instanceof_function(Z_OBJCE_P(object), php_phongo_packedarray_ce)) {
+ 			php_phongo_packedarray_t* intern = Z_PACKEDARRAY_OBJ_P(object);
+-			bson_append_array(bson, key, key_len, intern->bson);
++			phongo_bson_append_check(bson_append_array(bson, key, key_len, intern->bson), field_path);
+ 
+ 			return;
+ 		}
+@@ -190,16 +221,30 @@ static void php_phongo_bson_append_object(bson_t* bson, php_phongo_field_path* f
+ 			/* Persistable objects must always be serialized as BSON documents;
+ 			 * otherwise, infer based on bsonSerialize()'s return value. */
+ 			if (instanceof_function(Z_OBJCE_P(object), php_phongo_persistable_ce) || php_phongo_is_array_or_document(&obj_data) != IS_ARRAY) {
+-				bson_append_document_begin(bson, key, key_len, &child);
++				if (instanceof_function(Z_OBJCE_P(object), php_phongo_persistable_ce) && !phongo_bson_length_is_valid(Z_OBJCE_P(object)->name->len, field_path, "class name")) {
++					zval_ptr_dtor(&obj_data);
++					return;
++				}
++				/* If the append fails, the child is not initialized and must not
++				 * be used. */
++				if (!bson_append_document_begin(bson, key, key_len, &child)) {
++					phongo_bson_append_check(false, field_path);
++					zval_ptr_dtor(&obj_data);
++					return;
++				}
+ 				if (instanceof_function(Z_OBJCE_P(object), php_phongo_persistable_ce)) {
+-					bson_append_binary(&child, PHONGO_ODM_FIELD_NAME, -1, 0x80, (const uint8_t*) Z_OBJCE_P(object)->name->val, Z_OBJCE_P(object)->name->len);
++					phongo_bson_append_check(bson_append_binary(&child, PHONGO_ODM_FIELD_NAME, -1, 0x80, (const uint8_t*) Z_OBJCE_P(object)->name->val, Z_OBJCE_P(object)->name->len), field_path);
+ 				}
+ 				php_phongo_zval_to_bson_internal(&obj_data, field_path, flags, &child, NULL);
+-				bson_append_document_end(bson, &child);
++				phongo_bson_append_check(bson_append_document_end(bson, &child), field_path);
+ 			} else {
+-				bson_append_array_begin(bson, key, key_len, &child);
++				if (!bson_append_array_begin(bson, key, key_len, &child)) {
++					phongo_bson_append_check(false, field_path);
++					zval_ptr_dtor(&obj_data);
++					return;
++				}
+ 				php_phongo_zval_to_bson_internal(&obj_data, field_path, flags, &child, NULL);
+-				bson_append_array_end(bson, &child);
++				phongo_bson_append_check(bson_append_array_end(bson, &child), field_path);
+ 			}
+ 
+ 			zval_ptr_dtor(&obj_data);
+@@ -211,61 +256,65 @@ static void php_phongo_bson_append_object(bson_t* bson, php_phongo_field_path* f
+ 			php_phongo_objectid_t* intern = Z_OBJECTID_OBJ_P(object);
+ 
+ 			bson_oid_init_from_string(&oid, intern->oid);
+-			bson_append_oid(bson, key, key_len, &oid);
++			phongo_bson_append_check(bson_append_oid(bson, key, key_len, &oid), field_path);
+ 			return;
+ 		}
+ 		if (instanceof_function(Z_OBJCE_P(object), php_phongo_utcdatetime_ce)) {
+ 			php_phongo_utcdatetime_t* intern = Z_UTCDATETIME_OBJ_P(object);
+ 
+-			bson_append_date_time(bson, key, key_len, intern->milliseconds);
++			phongo_bson_append_check(bson_append_date_time(bson, key, key_len, intern->milliseconds), field_path);
+ 			return;
+ 		}
+ 		if (instanceof_function(Z_OBJCE_P(object), php_phongo_binary_ce)) {
+ 			php_phongo_binary_t* intern = Z_BINARY_OBJ_P(object);
+ 
+-			bson_append_binary(bson, key, key_len, intern->type, (const uint8_t*) intern->data, (uint32_t) intern->data_len);
++			if (!phongo_bson_length_is_valid(intern->data_len, field_path, "binary data")) {
++				return;
++			}
++
++			phongo_bson_append_check(bson_append_binary(bson, key, key_len, intern->type, (const uint8_t*) intern->data, (uint32_t) intern->data_len), field_path);
+ 			return;
+ 		}
+ 		if (instanceof_function(Z_OBJCE_P(object), php_phongo_decimal128_ce)) {
+ 			php_phongo_decimal128_t* intern = Z_DECIMAL128_OBJ_P(object);
+ 
+-			bson_append_decimal128(bson, key, key_len, &intern->decimal);
++			phongo_bson_append_check(bson_append_decimal128(bson, key, key_len, &intern->decimal), field_path);
+ 			return;
+ 		}
+ 		if (instanceof_function(Z_OBJCE_P(object), php_phongo_int64_ce)) {
+ 			php_phongo_int64_t* intern = Z_INT64_OBJ_P(object);
+ 
+-			bson_append_int64(bson, key, key_len, intern->integer);
++			phongo_bson_append_check(bson_append_int64(bson, key, key_len, intern->integer), field_path);
+ 			return;
+ 		}
+ 		if (instanceof_function(Z_OBJCE_P(object), php_phongo_regex_ce)) {
+ 			php_phongo_regex_t* intern = Z_REGEX_OBJ_P(object);
+ 
+-			bson_append_regex(bson, key, key_len, intern->pattern, intern->flags);
++			phongo_bson_append_check(bson_append_regex(bson, key, key_len, intern->pattern, intern->flags), field_path);
+ 			return;
+ 		}
+ 		if (instanceof_function(Z_OBJCE_P(object), php_phongo_javascript_ce)) {
+ 			php_phongo_javascript_t* intern = Z_JAVASCRIPT_OBJ_P(object);
+ 
+ 			if (intern->scope) {
+-				bson_append_code_with_scope(bson, key, key_len, intern->code, intern->scope);
++				phongo_bson_append_check(bson_append_code_with_scope(bson, key, key_len, intern->code, intern->scope), field_path);
+ 			} else {
+-				bson_append_code(bson, key, key_len, intern->code);
++				phongo_bson_append_check(bson_append_code(bson, key, key_len, intern->code), field_path);
+ 			}
+ 			return;
+ 		}
+ 		if (instanceof_function(Z_OBJCE_P(object), php_phongo_timestamp_ce)) {
+ 			php_phongo_timestamp_t* intern = Z_TIMESTAMP_OBJ_P(object);
+ 
+-			bson_append_timestamp(bson, key, key_len, intern->timestamp, intern->increment);
++			phongo_bson_append_check(bson_append_timestamp(bson, key, key_len, intern->timestamp, intern->increment), field_path);
+ 			return;
+ 		}
+ 		if (instanceof_function(Z_OBJCE_P(object), php_phongo_maxkey_ce)) {
+-			bson_append_maxkey(bson, key, key_len);
++			phongo_bson_append_check(bson_append_maxkey(bson, key, key_len), field_path);
+ 			return;
+ 		}
+ 		if (instanceof_function(Z_OBJCE_P(object), php_phongo_minkey_ce)) {
+-			bson_append_minkey(bson, key, key_len);
++			phongo_bson_append_check(bson_append_minkey(bson, key, key_len), field_path);
+ 			return;
+ 		}
+ 
+@@ -275,17 +324,21 @@ static void php_phongo_bson_append_object(bson_t* bson, php_phongo_field_path* f
+ 			php_phongo_dbpointer_t* intern = Z_DBPOINTER_OBJ_P(object);
+ 
+ 			bson_oid_init_from_string(&oid, intern->id);
+-			bson_append_dbpointer(bson, key, key_len, intern->ref, &oid);
++			phongo_bson_append_check(bson_append_dbpointer(bson, key, key_len, intern->ref, &oid), field_path);
+ 			return;
+ 		}
+ 		if (instanceof_function(Z_OBJCE_P(object), php_phongo_symbol_ce)) {
+ 			php_phongo_symbol_t* intern = Z_SYMBOL_OBJ_P(object);
+ 
+-			bson_append_symbol(bson, key, key_len, intern->symbol, intern->symbol_len);
++			if (!phongo_bson_length_is_valid(intern->symbol_len, field_path, "symbol")) {
++				return;
++			}
++
++			phongo_bson_append_check(bson_append_symbol(bson, key, key_len, intern->symbol, intern->symbol_len), field_path);
+ 			return;
+ 		}
+ 		if (instanceof_function(Z_OBJCE_P(object), php_phongo_undefined_ce)) {
+-			bson_append_undefined(bson, key, key_len);
++			phongo_bson_append_check(bson_append_undefined(bson, key, key_len), field_path);
+ 			return;
+ 		}
+ 
+@@ -310,43 +363,62 @@ static void php_phongo_bson_append_object(bson_t* bson, php_phongo_field_path* f
+ 	{
+ 		bson_t child;
+ 
+-		bson_append_document_begin(bson, key, key_len, &child);
++		/* If the append fails, the child is not initialized and must not be
++		 * used. */
++		if (!bson_append_document_begin(bson, key, key_len, &child)) {
++			phongo_bson_append_check(false, field_path);
++			return;
++		}
++
+ 		php_phongo_zval_to_bson_internal(object, field_path, flags, &child, NULL);
+-		bson_append_document_end(bson, &child);
++		phongo_bson_append_check(bson_append_document_end(bson, &child), field_path);
+ 	}
+ }
+ 
+ /* Appends the zval argument to the BSON document. If the argument is an object,
+  * or an array that should be serialized as an embedded document, this function
+  * will defer to php_phongo_bson_append_object(). */
+-static void php_phongo_bson_append(bson_t* bson, php_phongo_field_path* field_path, php_phongo_bson_flags_t flags, const char* key, long key_len, zval* entry)
++static void php_phongo_bson_append(bson_t* bson, php_phongo_field_path* field_path, php_phongo_bson_flags_t flags, const char* key, size_t key_len, zval* entry)
+ {
++	/* A key longer than BSON_MAX_SIZE wraps a size_t/long length to a small
++	 * non-negative int in the libbson append, silently truncating the field
++	 * name to a prefix (SECBUG-4150). Reject before narrowing. The key is not
++	 * included in the message or the field path, as it may be gigabytes. */
++	if (key_len > PHONGO_BSON_MAX_LENGTH) {
++		phongo_throw_exception(PHONGO_ERROR_UNEXPECTED_VALUE, "Expected key length to be <= %" PRId32 " bytes, %zu given", (int32_t) PHONGO_BSON_MAX_LENGTH, (size_t) key_len);
++		return;
++	}
++
+ 	php_phongo_field_path_write_item_at_current_level(field_path, key);
+ 
+ try_again:
+ 	switch (Z_TYPE_P(entry)) {
+ 		case IS_NULL:
+-			bson_append_null(bson, key, key_len);
++			phongo_bson_append_check(bson_append_null(bson, key, key_len), field_path);
+ 			break;
+ 		case IS_TRUE:
+-			bson_append_bool(bson, key, key_len, true);
++			phongo_bson_append_check(bson_append_bool(bson, key, key_len, true), field_path);
+ 			break;
+ 
+ 		case IS_FALSE:
+-			bson_append_bool(bson, key, key_len, false);
++			phongo_bson_append_check(bson_append_bool(bson, key, key_len, false), field_path);
+ 			break;
+ 
+ 		case IS_LONG:
+-			BSON_APPEND_INT(bson, key, key_len, Z_LVAL_P(entry));
++			phongo_bson_append_check(BSON_APPEND_INT(bson, key, key_len, Z_LVAL_P(entry)), field_path);
+ 			break;
+ 
+ 		case IS_DOUBLE:
+-			bson_append_double(bson, key, key_len, Z_DVAL_P(entry));
++			phongo_bson_append_check(bson_append_double(bson, key, key_len, Z_DVAL_P(entry)), field_path);
+ 			break;
+ 
+ 		case IS_STRING:
++			if (!phongo_bson_length_is_valid(Z_STRLEN_P(entry), field_path, "string")) {
++				break;
++			}
++
+ 			if (bson_utf8_validate(Z_STRVAL_P(entry), Z_STRLEN_P(entry), true)) {
+-				bson_append_utf8(bson, key, key_len, Z_STRVAL_P(entry), Z_STRLEN_P(entry));
++				phongo_bson_append_check(bson_append_utf8(bson, key, key_len, Z_STRVAL_P(entry), Z_STRLEN_P(entry)), field_path);
+ 			} else {
+ 				char* path_string = php_phongo_field_path_as_string(field_path);
+ 				phongo_throw_exception(PHONGO_ERROR_UNEXPECTED_VALUE, "Detected invalid UTF-8 for field path \"%s\": %s", path_string, Z_STRVAL_P(entry));
+@@ -372,10 +444,18 @@ try_again:
+ 					break;
+ 				}
+ 
+-				bson_append_array_begin(bson, key, key_len, &child);
++				/* If the append fails, the child is not initialized and must
++				 * not be used. */
++				if (!bson_append_array_begin(bson, key, key_len, &child)) {
++					phongo_bson_append_check(false, field_path);
++					php_phongo_field_path_pop(field_path);
++					php_phongo_zend_hash_apply_protection_end(tmp_ht);
++					break;
++				}
++
+ 				php_phongo_zval_to_bson_internal(entry, field_path, flags, &child, NULL);
+ 				php_phongo_field_path_pop(field_path);
+-				bson_append_array_end(bson, &child);
++				phongo_bson_append_check(bson_append_array_end(bson, &child), field_path);
+ 
+ 				php_phongo_zend_hash_apply_protection_end(tmp_ht);
+ 				break;
+@@ -434,8 +514,8 @@ static void phongo_bson_copy_to_noinit(const bson_t* src, bson_t* dst)
+ 	if (bson_iter_init(&iter, src)) {
+ 		while (bson_iter_next(&iter)) {
+ 			if (!bson_append_iter(dst, NULL, 0, &iter)) {
+-				/* This should not be able to happen since we are copying from
+-				 * within a valid bson_t. */
++				/* The source is a valid bson_t, so this only happens when the
++				 * destination would exceed the maximum BSON size. */
+ 				phongo_throw_exception(PHONGO_ERROR_UNEXPECTED_VALUE, "Error copying \"%s\" field from source document", bson_iter_key(&iter));
+ 				return;
+ 			}
+@@ -468,6 +548,10 @@ static void php_phongo_zval_to_bson_internal(zval* data, php_phongo_field_path*
+ 
+ 				phongo_bson_copy_to_noinit(intern->bson, bson);
+ 
++				if (EG(exception)) {
++					goto cleanup;
++				}
++
+ 				// Check if the document instance already has an _id field
+ 				if (flags & PHONGO_BSON_ADD_ID && bson_iter_init_find(&iter, bson, "_id")) {
+ 					flags &= ~PHONGO_BSON_ADD_ID;
+@@ -490,6 +574,10 @@ static void php_phongo_zval_to_bson_internal(zval* data, php_phongo_field_path*
+ 
+ 				phongo_bson_copy_to_noinit(intern->bson, bson);
+ 
++				if (EG(exception)) {
++					goto cleanup;
++				}
++
+ 				goto done;
+ 			}
+ 
+@@ -510,7 +598,15 @@ static void php_phongo_zval_to_bson_internal(zval* data, php_phongo_field_path*
+ 				}
+ 
+ 				if (instanceof_function(Z_OBJCE_P(data), php_phongo_persistable_ce)) {
+-					bson_append_binary(bson, PHONGO_ODM_FIELD_NAME, -1, 0x80, (const uint8_t*) Z_OBJCE_P(data)->name->val, Z_OBJCE_P(data)->name->len);
++					if (!phongo_bson_length_is_valid(Z_OBJCE_P(data)->name->len, field_path, "class name")) {
++						goto cleanup;
++					}
++					if (!bson_append_binary(bson, PHONGO_ODM_FIELD_NAME, -1, 0x80, (const uint8_t*) Z_OBJCE_P(data)->name->val, Z_OBJCE_P(data)->name->len)) {
++						phongo_throw_exception(PHONGO_ERROR_UNEXPECTED_VALUE, "Could not append \"%s\" field to encoded document. The document may exceed the maximum BSON size of %zu bytes.", PHONGO_ODM_FIELD_NAME, (size_t) BSON_MAX_SIZE);
++
++						goto cleanup;
++					}
++
+ 					/* Ensure that we ignore an existing key with the same name
+ 					 * if one exists in the bsonSerialize() return value. */
+ 					skip_odm_field = true;
+@@ -597,6 +693,12 @@ static void php_phongo_zval_to_bson_internal(zval* data, php_phongo_field_path*
+ 			php_phongo_bson_append(bson, field_path, flags & ~PHONGO_BSON_ADD_ID, ZSTR_VAL(string_key), strlen(ZSTR_VAL(string_key)), value);
+ 
+ 			zend_string_release(string_key);
++
++			/* Stop encoding as soon as a field could not be appended.
++			 * Continuing would only throw again for each remaining field. */
++			if (EG(exception)) {
++				goto cleanup;
++			}
+ 		}
+ 		ZEND_HASH_FOREACH_END();
+ 	}
+@@ -606,7 +708,12 @@ done:
+ 		bson_oid_t oid;
+ 
+ 		bson_oid_init(&oid, NULL);
+-		bson_append_oid(bson, "_id", strlen("_id"), &oid);
++
++		if (!bson_append_oid(bson, "_id", strlen("_id"), &oid)) {
++			phongo_throw_exception(PHONGO_ERROR_UNEXPECTED_VALUE, "Could not append \"_id\" field to encoded document. The document may exceed the maximum BSON size of %zu bytes.", (size_t) BSON_MAX_SIZE);
++
++			goto cleanup;
++		}
+ 	}
+ 
+ 	if (flags & PHONGO_BSON_RETURN_ID && bson_out) {
+@@ -641,8 +748,9 @@ void php_phongo_zval_to_bson(zval* data, php_phongo_bson_flags_t flags, bson_t*
+ 	php_phongo_field_path_free(field_path);
+ }
+ 
+-static void phongo_zval_to_bson_value_ex(zval* data, php_phongo_bson_flags_t flags, bson_value_t* value)
++static bool phongo_zval_to_bson_value_ex(zval* data, php_phongo_bson_flags_t flags, bson_value_t* value)
+ {
++	bool        found = false;
+ 	bson_iter_t iter;
+ 	bson_t      bson = BSON_INITIALIZER;
+ 	zval        data_object;
+@@ -654,12 +762,23 @@ static void phongo_zval_to_bson_value_ex(zval* data, php_phongo_bson_flags_t fla
+ 
+ 	php_phongo_zval_to_bson(&data_object, flags, &bson, NULL);
+ 
+-	if (bson_iter_init_find(&iter, &bson, "data")) {
+-		bson_value_copy(bson_iter_value(&iter), value);
++	/* If the encoder threw, the value was never appended and must be left
++	 * untouched so the caller does not read uninitialized memory. */
++	if (!EG(exception)) {
++		if (bson_iter_init_find(&iter, &bson, "data")) {
++			bson_value_copy(bson_iter_value(&iter), value);
++			found = true;
++		} else {
++			/* Callers rely on an exception being thrown, so make sure one is
++			 * pending even if the encoder failed without throwing. */
++			phongo_throw_exception(PHONGO_ERROR_UNEXPECTED_VALUE, "Could not convert value to BSON");
++		}
+ 	}
+ 
+ 	bson_destroy(&bson);
+ 	zval_ptr_dtor(&data_object);
++
++	return found;
+ }
+ 
+ /* Converts the argument to a bson_value_t. If the object is an instance of
+@@ -709,6 +828,11 @@ bool phongo_zval_to_bson_value(zval* data, bson_value_t* value)
+ 			return true;
+ 
+ 		case IS_STRING:
++			if (Z_STRLEN_P(data) > PHONGO_BSON_MAX_LENGTH) {
++				phongo_throw_exception(PHONGO_ERROR_UNEXPECTED_VALUE, "Expected string to be <= %" PRId32 " bytes, %zu given", (int32_t) PHONGO_BSON_MAX_LENGTH, Z_STRLEN_P(data));
++				return false;
++			}
++
+ 			value->value_type       = BSON_TYPE_UTF8;
+ 			value->value.v_utf8.len = Z_STRLEN_P(data);
+ 
+@@ -721,8 +845,7 @@ bool phongo_zval_to_bson_value(zval* data, bson_value_t* value)
+ 		case IS_ARRAY:
+ 		case IS_OBJECT:
+ 			/* Use php_phongo_zval_to_bson internally to convert arrays and documents */
+-			phongo_zval_to_bson_value_ex(data, PHONGO_BSON_NONE, value);
+-			return true;
++			return phongo_zval_to_bson_value_ex(data, PHONGO_BSON_NONE, value);
+ 	}
+ 
+ 	phongo_throw_exception(PHONGO_ERROR_INVALID_ARGUMENT, "Unsupported type %s", zend_zval_type_name(data));
