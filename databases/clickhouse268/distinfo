@@ -1,4 +1,4 @@
-TIMESTAMP = 1797687381
+TIMESTAMP = 1797695267
 SHA256 (clickhouse/ClickHouse-ClickHouse-v26.8.69.10-lts_GH0.tar.gz) = 3013ed2ae0e8b12e483eb44e816d479bc6331d73a8c369698c4896b1a79fc57e
 SIZE (clickhouse/ClickHouse-ClickHouse-v26.8.69.10-lts_GH0.tar.gz) = 350843926
 SHA256 (clickhouse/abseil-abseil-cpp-5650e9cf76d3be4318d5fa3af38ee483ddfd5e4a_GH0.tar.gz) = bac569e31429f85d7bdd9f90e4767442faf9c8fa1def08a66a7d5d78e0fba204
@@ -49,6 +49,8 @@ SHA256 (clickhouse/sparsehash-sparsehash-c11-cf0bffaa456f23bc4174462a789b90f8b6f
 SIZE (clickhouse/sparsehash-sparsehash-c11-cf0bffaa456f23bc4174462a789b90f8b6f5f42f_GH0.tar.gz) = 577263
 SHA256 (clickhouse/ClickHouse-StringZilla-15c292ec71db5c0e3d05f3bd693a6b5ec9429db8_GH0.tar.gz) = ce191ec86bd21729f50012177180c5a77d0b1bbb8f6f7597e6b0a6be46c0c531
 SIZE (clickhouse/ClickHouse-StringZilla-15c292ec71db5c0e3d05f3bd693a6b5ec9429db8_GH0.tar.gz) = 2168444
+SHA256 (clickhouse/ClickHouse-sysroot-caf9c9f560e5a06295d961860ed717fe169e8cef_GH0.tar.gz) = 39877dbe6902acfcaa8da86a75e4233afb3b20b3457752842643ce6a7be2368f
+SIZE (clickhouse/ClickHouse-sysroot-caf9c9f560e5a06295d961860ed717fe169e8cef_GH0.tar.gz) = 64108871
 SHA256 (clickhouse/wangyi-fudan-wyhash-991aa3dab624e50b066f7a02ccc9f6935cc740ec_GH0.tar.gz) = 9bc9d358843bfa8f1c1e99a6d146db15e97b619d99d2b053b1ded6a1fddcc2cf
 SIZE (clickhouse/wangyi-fudan-wyhash-991aa3dab624e50b066f7a02ccc9f6935cc740ec_GH0.tar.gz) = 690576
 SHA256 (clickhouse/Cyan4973-xxHash-bbb27a5efb85b92a0486cf361a8635715a53f6ba_GH0.tar.gz) = 716fbe4fc85ecd36488afbbc635b59b5ab6aba5ed3b69d4a32a46eae5a453d38

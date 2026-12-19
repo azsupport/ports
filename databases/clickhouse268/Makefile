@@ -78,8 +78,10 @@ USE_GITHUB=	yes
 GH_ACCOUNT=	ClickHouse
 GH_PROJECT=	ClickHouse
 # the submodules the build of the options below reads, at the commits of v26.8.69.10-lts
-# (contrib/ of that tag; the list of ci/jobs/fast_test.py of upstream, but its sysroot of Linux,
-# liburing, libfiu, yaml-cpp and Rust, and with fastops), NuRaft at e566c96a (above)
+# (contrib/ of that tag; the list of ci/jobs/fast_test.py of upstream, but liburing, libfiu,
+# yaml-cpp and Rust, and with fastops), NuRaft at e566c96a (above). The sysroot too, though a
+# build on FreeBSD uses none of its files: CMakeLists.txt tells that the submodules are there by
+# contrib/sysroot/README.md and stops without it ("Submodules are not initialized")
 GH_TUPLE=	abseil:abseil-cpp:5650e9cf76d3be4318d5fa3af38ee483ddfd5e4a:abseil_abseil_cpp/contrib/abseil-cpp \
 		ClickHouse:boost:e24b1b25e3349236a3c5aac792e3294f62eda1f2:ClickHouse_boost/contrib/boost \
 		c-ares:c-ares:bc91829cce983a35ec01f5dbc05465858a3df469:c_ares_c_ares/contrib/c-ares \
@@ -104,6 +106,7 @@ GH_TUPLE=	abseil:abseil-cpp:5650e9cf76d3be4318d5fa3af38ee483ddfd5e4a:abseil_abse
 		ClickHouse:simdjson:e95c118160780c2b808d86953938ce40b445d764:ClickHouse_simdjson/contrib/simdjson \
 		sparsehash:sparsehash-c11:cf0bffaa456f23bc4174462a789b90f8b6f5f42f:sparsehash_sparsehash_c11/contrib/sparsehash-c11 \
 		ClickHouse:StringZilla:15c292ec71db5c0e3d05f3bd693a6b5ec9429db8:ClickHouse_StringZilla/contrib/StringZilla \
+		ClickHouse:sysroot:caf9c9f560e5a06295d961860ed717fe169e8cef:ClickHouse_sysroot/contrib/sysroot \
 		wangyi-fudan:wyhash:991aa3dab624e50b066f7a02ccc9f6935cc740ec:wangyi_fudan_wyhash/contrib/wyhash \
 		Cyan4973:xxHash:bbb27a5efb85b92a0486cf361a8635715a53f6ba:Cyan4973_xxHash/contrib/xxHash \
 		tukaani-project:xz:4b73f2ec19a99ef465282fbce633e8deb33691b3:tukaani_project_xz/contrib/xz \
