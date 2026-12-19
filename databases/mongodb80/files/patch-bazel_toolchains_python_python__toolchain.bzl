@@ -1,4 +1,7 @@
 # From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+Made again on r8.0.40 here: the hunks of the official port (8.0.38) at the lines of r8.0.40, where
+they applied with an offset; the changes as they were (patch -F0 --dry-run on r8.0.40: clean, no
+offset).
 --- bazel/toolchains/python/python_toolchain.bzl.orig
 +++ bazel/toolchains/python/python_toolchain.bzl
 @@ -55,82 +55,89 @@
@@ -173,7 +176,7 @@
  )
  
  def setup_mongo_python_toolchains():
-@@ -231,6 +239,24 @@ def setup_mongo_python_toolchains():
+@@ -232,6 +240,24 @@ def setup_mongo_python_toolchains():
          urls = [URLS_MAP["linux_s390x"]["url"]],
      )
  
@@ -198,7 +201,7 @@
      py_download(
          name = "py_windows_x86_64",
          arch = "amd64",
-@@ -260,5 +286,8 @@ def setup_mongo_python_toolchains():
+@@ -259,5 +285,8 @@ def setup_mongo_python_toolchains():
  
      return (
 +        "@py_freebsd_arm64//:python_toolchain",

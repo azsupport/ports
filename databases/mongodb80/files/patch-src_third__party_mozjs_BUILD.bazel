@@ -1,7 +1,19 @@
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
+The FreeBSD platforms of mozjs and its -std=c++20, as the official port has them. Ours:
+no -mavx2 of PLATFORM_COPTS for freebsd. MongoDB gives -mavx2 to every source of
+SpiderMonkey on x86_64 but Windows, and the official port, which adds freebsd_x86_64 to
+PLATFORMS, keeps it: the whole engine of the x86-64-v2 build had AVX and AVX2 code with
+no check of the CPU (mongod and mongos of 8.0.40 v2: 41253 AVX and 6430 AVX2 instructions
+in 2338 functions, the GC statistics, wasm and the rest of the engine; JS_Init runs at
+their start, so SIGILL on a CPU without AVX2; the audit of the instructions above the
+level, ports/research/261219-isa-audit.md of azsupport/azsupport). The -march of the
+level decides now: AVX2 on x86-64-v3, none on x86-64-v2, and the AVX2 memchr of
+SpiderMonkey by __AVX2__ (files/extrapatch-*SIMD*.cpp). Made on r8.0.40 (patch -F0
+--dry-run: clean, no offset).
+
 --- src/third_party/mozjs/BUILD.bazel.orig
 +++ src/third_party/mozjs/BUILD.bazel
-@@ -7,6 +7,9 @@ PLATFORMS = {
+@@ -8,6 +8,9 @@ PLATFORMS = {
      "//bazel/config:linux_ppc64le": ("ppc64le", "linux"),
      "//bazel/config:linux_s390x": ("s390x", "linux"),
      "//bazel/config:windows_x86_64": ("x86_64", "windows"),
@@ -11,7 +23,16 @@
      "//bazel/config:macos_x86_64": ("x86_64", "macOS"),
      "//bazel/config:macos_aarch64": ("aarch64", "macOS"),
  }
-@@ -281,6 +284,10 @@ mongo_cc_library(
+@@ -48,7 +51,7 @@ PLATFORM_INCLUDES = select({
+ PLATFORM_COPTS = select({
+     config: [
+         ("/FI" if os == "windows" else "-include") + "$(location platform/{}/{}/build/js-confdefs.h)".format(arch, os),
+-    ] + (["-mavx2"] if arch == "x86_64" and os != "windows" else [])
++    ] + (["-mavx2"] if arch == "x86_64" and os not in ("windows", "freebsd") else [])
+     for config, (arch, os) in PLATFORMS.items()
+ } | {
+     "//conditions:default": ["//conditions:incompatible"],
+@@ -282,6 +285,10 @@ mongo_cc_library(
          ],
          "//conditions:default": [],
      }),

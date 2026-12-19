@@ -1,7 +1,10 @@
 # From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+Made again on r8.0.40 here: the hunks of the official port (8.0.38) at the lines of r8.0.40, where
+they applied with an offset; the changes as they were (patch -F0 --dry-run on r8.0.40: clean, no
+offset).
 --- src/mongo/BUILD.bazel.orig	2026-09-29 00:00:00 UTC
 +++ src/mongo/BUILD.bazel
-@@ -233,6 +233,7 @@ mongo_cc_library(
+@@ -234,6 +234,7 @@ mongo_cc_library(
          "//conditions:default": [],
      }) + select({
          "@platforms//os:linux": ["//src/mongo/platform:stack_locator_linux.cpp"],

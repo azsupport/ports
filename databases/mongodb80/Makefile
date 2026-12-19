@@ -5,9 +5,10 @@
 # - 8.0.40 (09.12.2026), not the 8.0.38 of the official port: the fixes of 25 CVE of
 #   MongoDB Server before 8.0.39 and 8.0.40 (the CVE List, 08.12.2026); between the two
 #   tags (no tag r8.0.39) nothing changed that the patches, the distfiles of Bazel
-#   (MODULE.bazel, pnpm-lock.yaml) or the mozjs tag take: the patches of the official
-#   port apply as on 8.0.38 (patch-WORKSPACE.bazel 9 lines further: the toolchains for
-#   ppc64le, which do nothing outside their cross builds of Linux);
+#   (MODULE.bazel, pnpm-lock.yaml) or the mozjs tag take; the patches of the official
+#   port made again on r8.0.40 (19.12.2026: three of them applied there only with fuzz,
+#   thirteen with an offset; the same changes, the same patched tree, patch -F0 --dry-run
+#   clean);
 # - the flags of the build of aZ (aZ, 18.11.2026 12:29: «б) -O3, как в нашем make.conf» —
 #   «так делай»): -O3 and the -march of the level (--copt, as Bazel takes no CFLAGS;
 #   the official build has neither), with the -fstack-protector-strong and
@@ -16,8 +17,13 @@
 #   программы»), not an option;
 # - no NOAVX: the AVX2 memchr of SpiderMonkey by the level of the build, not by the
 #   CPU at run time (aZ 12:36: «а зачем нам делать автоматический вариант если у нас и
-#   так две сборки будут v2 и v3?»): files/extrapatch-...-SIMD.cpp, always on v3, never
-#   on v2;
+#   так две сборки будут v2 и v3?»): files/extrapatch-...-SIMD.cpp and -SIMD__avx2.cpp,
+#   always on v3, never on v2;
+# - no -mavx2 for SpiderMonkey (files/patch-src_third__party_mozjs_BUILD.bazel): MongoDB
+#   gives it to all of mozjs on x86_64 but Windows, and the official port keeps it, so
+#   mongod and mongos of v2 had AVX and AVX2 code in the whole engine with no check of
+#   the CPU, SIGILL at their start on a CPU without AVX2 (the audit of the instructions
+#   above the level, 19.12.2026); the -march of the level decides;
 # - no debug symbols (--//bazel/config:debug_symbols=False: --config=opt has them, and
 #   our packages have none);
 # - the SIMD of snappy by the level too: its SSSE3, SSE4.2 (CRC32) and BMI2 switches of
@@ -230,7 +236,7 @@ USERS=		mongodb
 GROUPS=		mongodb
 
 # no options (see the head): ThinLTO, -O3 and the -march of the level, no debug
-# symbols; the AVX2 of SpiderMonkey by the level (files/extrapatch-*)
+# symbols; the AVX2 of SpiderMonkey by the level (files/extrapatch-*, no -mavx2 of mozjs)
 BAZEL_ARGS+=	--thin_lto=True \
 		--copt=-O3 \
 		${CFLAGS:M-march=*:S/^/--copt=/} \
@@ -247,7 +253,8 @@ BAZEL_ARGS+=	--thin_lto=True \
 BAZEL_ARGS+=	--force_pic \
 		--copt=-fPIC \
 		--linkopt=-pie
-EXTRA_PATCHES=	${FILESDIR}/extrapatch-src_third__party_mozjs_extract_mozglue_misc_SIMD.cpp
+EXTRA_PATCHES=	${FILESDIR}/extrapatch-src_third__party_mozjs_extract_mozglue_misc_SIMD.cpp \
+		${FILESDIR}/extrapatch-src_third__party_mozjs_extract_mozglue_misc_SIMD__avx2.cpp
 
 # the disk cache of Bazel between the runs of build.yml (tools/build.sh): the actions
 # done in a run the time stopped are not done again in the next one

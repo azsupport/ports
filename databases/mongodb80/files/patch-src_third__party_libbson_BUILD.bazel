@@ -1,7 +1,10 @@
 # From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+Made again on r8.0.40 here: the hunks of the official port (8.0.38) at the lines of r8.0.40, where
+they applied with an offset; the changes as they were (patch -F0 --dry-run on r8.0.40: clean, no
+offset).
 --- src/third_party/libbson/BUILD.bazel.orig
 +++ src/third_party/libbson/BUILD.bazel
-@@ -37,6 +37,7 @@ mongo_cc_library(
+@@ -40,6 +40,7 @@ mongo_cc_library(
          "@platforms//os:windows": glob(["build_windows/**/*.h"]),
          "@platforms//os:macos": glob(["build_osx/**/*.h"]),
          "@platforms//os:linux": glob(["build_linux/**/*.h"]),
@@ -9,7 +12,7 @@
          "//bazel/config:linux_s390x": glob(["build_linux_s390x/**/*.h"]),
          "//conditions:default": [],
      }),
-@@ -54,6 +55,10 @@ mongo_cc_library(
+@@ -58,6 +59,10 @@ mongo_cc_library(
              "-Wno-unguarded-availability-new",
              "-Wno-implicit-fallthrough",
          ],
@@ -20,7 +23,7 @@
          "@platforms//os:linux": [
              "-Wno-sign-compare",
              "-Wno-implicit-fallthrough",
-@@ -76,6 +81,10 @@ mongo_cc_library(
+@@ -79,6 +84,10 @@ mongo_cc_library(
              "build_osx",
              "build_osx/bson",
          ],
