@@ -11,4 +11,8 @@
 
 AZBSD_OFFICIAL=	ftp/py-curl-cffi
 
+# 0.17.1 before the pin: the version and distinfo of the official port at b5be547a0a (2026-12-18); a pin at or after that
+# commit brings them by itself, then these lines go
+.MAKEFLAGS:	PORTVERSION=0.17.1
+DISTINFO_FILE=	${.CURDIR}/distinfo
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"
