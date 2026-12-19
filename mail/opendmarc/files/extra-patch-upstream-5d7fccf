@@ -1,0 +1,18 @@
+# From upstream OpenDMARC 5d7fccfd17e7 (develop, 26.05.2026; not in a release; PR #113). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+dmarcf_mail_parse() of the From field: a ">" without its "<" is an error
+(MAILPARSE_ERR_SUNBALANCED), as an unbalanced "<" is, not a part of the domain.
+
+--- opendmarc/parse.c
++++ opendmarc/parse.c
+@@ -454,6 +454,11 @@ dmarcf_mail_parse(unsigned char *line, unsigned char **user_out,
+ 					*domain_out = w;
+ 					ws = 0;
+ 				}
++				else if (type == '>')
++				{
++					err = MAILPARSE_ERR_SUNBALANCED;
++					return err;
++				}
+ 				else
+ 				{
+ 

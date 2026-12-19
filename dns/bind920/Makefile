@@ -43,7 +43,7 @@
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	bind
-DISTVERSION=	9.20.31
+DISTVERSION=	9.20.32
 PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	dns net
 MASTER_SITES=	ISC/bind9/${DISTVERSION}

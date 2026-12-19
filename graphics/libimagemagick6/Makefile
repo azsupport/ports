@@ -1,26 +1,26 @@
 # graphics/libimagemagick6: the libraries of the ImageMagick 6 of azsupport/ports in
-# a package of their own (aZ, 14.11.2026), which the programs (ImageMagick6,
-# ImageMagick67) and imagick6 of PHP depend on, so that PHP needs no programs: its
+# a package of their own (aZ, 14.11.2026), which the programs (imagemagick6,
+# imagemagick67) and imagick6 of PHP depend on, so that PHP needs no programs: its
 # shared libMagickCore-6 and libMagickWand-6 with lib/ImageMagick-6.*, its headers
 # (include/ImageMagick-6) and the .pc files with its version in the name
 # (libdata/pkgconfig; those without it are of ImageMagick 7),
 # libexec/ImageMagick-6/bin/MagickWand-config and MagickCore-config (the link line;
 # imagick6 of PHP: --with-imagick=/usr/local/libexec/ImageMagick-6, as those of ImageMagick
 # 7 in /usr/local/bin have the same names); etc/ImageMagick-6 (its configuration, with
-# the policy graphics/ImageMagick7/files/policy.xml, which the libraries read) and
+# the policy graphics/imagemagick7/files/policy.xml, which the libraries read) and
 # share/ImageMagick-6, the licences and share/doc/ImageMagick6/VERSIONS, all in /usr/local.
 # tools/imagemagick-build.sh makes the official port of the pinned commit with the
 # release of the take line of imagemagick.conf (a distfile of this port), applies
-# graphics/ImageMagick6/files/imagemagick6-*.patch, builds it against the shared
+# graphics/imagemagick6/files/imagemagick6-*.patch, builds it against the shared
 # libraries of azbsd in /usr/local/lib (their library ports, by the hints of ldconfig;
 # until 14.12.2026 the libraries were in /usr/local/azbsd, with its run path) and keeps
 # all but the programs (AZBSD_IM_PART=lib).
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	libimagemagick
-DISTVERSION=	6.9.13-62
+DISTVERSION=	6.9.13-63
 CATEGORIES=	graphics
-# the take line of graphics/ImageMagick7/files/imagemagick.conf
+# the take line of graphics/imagemagick7/files/imagemagick.conf
 MASTER_SITES=	https://download.imagemagick.org/archive/releases/ \
 		https://ftp.acc.umu.se/mirror/imagemagick.org/ftp/releases/ \
 		https://mirror.dogado.de/imagemagick/releases/
@@ -52,19 +52,20 @@ USES=		gmake perl5 pkgconfig
 USE_PERL5=	build
 
 # the official package (both flavors) has its configuration in etc/ImageMagick-6
-CONFLICTS_INSTALL=	ImageMagick6-nox11
+# (ImageMagick6 the name of our programs until 17.12.2026, imagemagick6 since)
+CONFLICTS_INSTALL=	ImageMagick6 ImageMagick6-nox11
 
 NO_WRKSUBDIR=	yes
 EXTRACT_ONLY=
 
 .include "${.CURDIR:H:H}/azbsd/azbsd/Makefile.common"
 
-AZBSD_IM_ENV=	AZBSD_IM_CONF=${.CURDIR:H}/ImageMagick7/files/imagemagick.conf AZBSD_IM_PART=lib
+AZBSD_IM_ENV=	AZBSD_IM_CONF=${.CURDIR:H}/imagemagick7/files/imagemagick.conf AZBSD_IM_PART=lib
 # what tools/imagemagick-build.sh reads of the other ports: the conf and the policy
-# of graphics/ImageMagick7, the patches of graphics/ImageMagick6 (in its azbsd_hash,
+# of graphics/imagemagick7, the patches of graphics/imagemagick6 (in its azbsd_hash,
 # tools/build.sh, so that a change of them builds it again)
-AZBSD_HASH_FILES=	${.CURDIR:H}/ImageMagick6/files \
-		${.CURDIR:H}/ImageMagick7/files
+AZBSD_HASH_FILES=	${.CURDIR:H}/imagemagick6/files \
+		${.CURDIR:H}/imagemagick7/files
 
 post-fetch:
 	@${SETENV} ${AZBSD_ENV} ${AZBSD_IM_ENV} ${SH} ${AZBSD_TOOLS}/imagemagick-build.sh --fetch imagemagick6

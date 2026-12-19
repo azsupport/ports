@@ -21,17 +21,23 @@ name: ubuntu
 # Manticore Search 14 and 32 too (input targets; aZ, 04.12.2026: «и мантикоры14 сделай билд на
 # дебияна и убунты»): the packages azsupport-manticore<line> and azsupport-manticore<line>-columnar
 # of tools/ubuntu/manticore.sh (the ports textproc/manticore<line> and -columnar of this tree),
-# the job manticore, tested with tests/ports/manticore-deb-test.sh of azsupport/azsupport
+# with azsupport-manticore-lemmatizer (textproc/manticore-lemmatizer, the dictionaries of the
+# lemmatizers of both lines; aZ, 15.12.2026: «пакуй в отдельный порт»), the job manticore, tested with tests/ports/manticore-deb-test.sh of azsupport/azsupport
 # (systemd on the runners of Ubuntu; searchd as its unit starts it in the containers of
 # Debian) and published into the same releases, its part of their notes
 # (tools/ubuntu/release-notes.sh). By default FFmpeg and ImageMagick 7 alone: a package
 # built again is a new version, which apt upgrade installs (and restarts searchd for).
+# The Rust of the builds of Manticore too (target rust; aZ, 16.12.2026 10:21: our own, not the
+# binaries of the Rust Project): tools/ubuntu/rust.sh, rustc, rust-std and cargo of lang/rust of
+# this tree built from its source on Ubuntu 22.04 (the lowest glibc of the systems above), once
+# for a version, the release rust-<version>-x86_64-unknown-linux-gnu of this repository with
+# input rust_release, whose files tools/ubuntu/manticore.conf names with their SHA-256.
 
 on:
   workflow_dispatch:
     inputs:
       targets:
-        description: 'What to build: ffmpeg (FFmpeg and ImageMagick 7), manticore14 or manticore32 (Manticore Search of the line and its columnar libraries), several of them separated by commas, or all'
+        description: 'What to build: ffmpeg (FFmpeg and ImageMagick 7), manticore14 or manticore32 (Manticore Search of the line and its columnar libraries), several of them separated by commas, or all; rust (the Rust of the builds of Manticore, tools/ubuntu/rust.sh: once for a version of lang/rust, not in all)'
         required: false
         default: 'ffmpeg'
       ubuntu:
@@ -48,6 +54,10 @@ on:
         default: 'both'
       publish:
         description: 'Publish the archives and packages (releases azsupport-<ubuntu24|ubuntu22|debian13|debian12>-amd64<level>) when built and tested (main only)'
+        type: boolean
+        default: false
+      rust_release:
+        description: 'With the target rust: its files as the release rust-<version>-x86_64-unknown-linux-gnu of this repository when built and checked (their place if it is there; never the latest release)'
         type: boolean
         default: false
       ffmpeg_lto:
@@ -84,6 +94,7 @@ jobs:
       ffmpeg: ${{ steps.plan.outputs.ffmpeg }}
       manticore: ${{ steps.plan.outputs.manticore }}
       lines: ${{ steps.plan.outputs.lines }}
+      rust: ${{ steps.plan.outputs.rust }}
     steps:
       - name: The systems
         id: plan
@@ -93,17 +104,18 @@ jobs:
           TARGETS: ${{ inputs.targets }}
         run: |
           # the targets: ffmpeg, manticore14, manticore32 (the lines of Manticore Search), several
-          # separated by commas, or all
-          f=false; ml=""
+          # separated by commas, or all; rust (not in all)
+          f=false; ml=""; r=false
           for t in $(echo "$TARGETS" | tr ',' ' '); do
-            case "$t" in ffmpeg) f=true ;; manticore14|manticore32) ml="$ml ${t#manticore}" ;; all) f=true; ml="$ml 14 32" ;;
-              *) echo "::error title=inputs::targets is ffmpeg, manticore14, manticore32 (several separated by commas) or all, not $TARGETS"; exit 1 ;; esac
+            case "$t" in ffmpeg) f=true ;; manticore14|manticore32) ml="$ml ${t#manticore}" ;; all) f=true; ml="$ml 14 32" ;; rust) r=true ;;
+              *) echo "::error title=inputs::targets is ffmpeg, manticore14, manticore32 (several separated by commas), all or rust, not $TARGETS"; exit 1 ;; esac
           done
           m=false; lines=""
           for l in 14 32; do case " $ml " in *" $l "*) m=true; lines="$lines,\"$l\"" ;; esac; done
-          [ "$f" = true ] || [ "$m" = true ] || { echo "::error title=inputs::no target: $TARGETS"; exit 1; }
+          [ "$f" = true ] || [ "$m" = true ] || [ "$r" = true ] || { echo "::error title=inputs::no target: $TARGETS"; exit 1; }
           echo "ffmpeg=$f" | tee -a "$GITHUB_OUTPUT"
           echo "manticore=$m" | tee -a "$GITHUB_OUTPUT"
+          echo "rust=$r" | tee -a "$GITHUB_OUTPUT"
           # no line: the job manticore is skipped (its matrix a placeholder, never empty)
           [ -n "$lines" ] || lines=',"none"'
           echo "lines=[${lines#,}]" | tee -a "$GITHUB_OUTPUT"
@@ -120,6 +132,137 @@ jobs:
           done
           [ -n "$s" ] || { echo "::error title=inputs::no system: ubuntu and debian are both none"; exit 1; }
           echo "systems=[${s#,}]" | tee -a "$GITHUB_OUTPUT"
+
+  # The Rust of the builds of Manticore (target rust): tools/ubuntu/rust.sh on Ubuntu 22.04, its
+  # work on the biggest disk of the runner (the build of LLVM with ThinLTO and of rustc takes
+  # some 40 GB; without that room, the tools of the image it does not use go first); the report
+  # to the branch runs of azsupport/azsupport; with rust_release its files (rustc, rust-std,
+  # cargo, their .sha256, rust-build.txt) as the release rust-<version>-x86_64-unknown-linux-gnu,
+  # in the place of those there, its tag on the head of main (the token of the workflow may set
+  # no tag to a commit whose workflows differ from those of main), never the latest release
+  rust:
+    needs: plan
+    if: needs.plan.outputs.rust == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: The room on the disk
+        id: room
+        run: |
+          df -h / /mnt 2> /dev/null || df -h /
+          free_kb() { df -Pk "$1" 2> /dev/null | awk 'NR == 2 { print $4 }'; }
+          d=/mnt; [ "$(free_kb /mnt || echo 0)" -gt "$(free_kb / || echo 0)" ] || d="$RUNNER_TEMP"
+          if [ "$(free_kb "$d")" -lt $((45 * 1048576)) ]; then
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift
+            df -h / /mnt 2> /dev/null || df -h /
+            d=/mnt; [ "$(free_kb /mnt || echo 0)" -gt "$(free_kb / || echo 0)" ] || d="$RUNNER_TEMP"
+          fi
+          sudo mkdir -p "$d/azsupport-rust" && sudo chown "$(id -u):$(id -g)" "$d/azsupport-rust"
+          echo "work=$d/azsupport-rust" | tee -a "$GITHUB_OUTPUT"
+          echo "the work: $d/azsupport-rust, $(df -h "$d" | awk 'NR == 2 { print $4 }') free"
+
+      - name: The build tools
+        run: sudo sh tools/ubuntu/rust.sh --tools
+
+      - name: Build
+        id: build
+        env:
+          AZSUPPORT_WORK: ${{ steps.room.outputs.work }}
+          AZSUPPORT_OUT: ${{ github.workspace }}/rust-out
+        run: sh tools/ubuntu/rust.sh
+
+      - name: Report
+        id: report
+        if: always()
+        run: |
+          {
+            echo "## Rust for tools/ubuntu (Ubuntu 22.04)"
+            echo
+            echo "build: ${{ steps.build.outcome }}"
+            echo
+            echo '```'
+            cat ubuntu-results/summary.txt 2> /dev/null || :
+            if [ -s ubuntu-results/rust.tail ]; then
+              echo "== rust.tail"
+              cat ubuntu-results/rust.tail
+            fi
+            if [ -s ubuntu-results/rust-dry-run.log ] && [ "${{ steps.build.outcome }}" != success ]; then
+              echo "== rust-dry-run.log"
+              tail -n 40 ubuntu-results/rust-dry-run.log
+            fi
+            echo '```'
+            if [ -s ubuntu-results/rust-build.txt ]; then
+              echo
+              echo '<details><summary>rust-build.txt</summary>'
+              echo
+              echo '```'
+              cat ubuntu-results/rust-build.txt
+              echo '```'
+              echo '</details>'
+            fi
+          } > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Results
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust
+          retention-days: 14
+          path: |
+            ubuntu-results/
+            rust-out/
+
+      - name: Release
+        id: release
+        if: ${{ inputs.rust_release && steps.build.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd rust-out
+          v="$(sed -n 's/^Rust \([0-9.]*\) of lang\/rust .*/\1/p' rust-build.txt | head -n 1)"
+          [ -n "$v" ] || { echo "::error title=release::no version in rust-build.txt"; exit 1; }
+          tag="rust-$v-x86_64-unknown-linux-gnu"
+          up=""
+          for c in rustc rust-std cargo; do up="$up $c-$v-x86_64-unknown-linux-gnu.tar.xz $c-$v-x86_64-unknown-linux-gnu.tar.xz.sha256"; done
+          {
+            # a paragraph on one line: GitHub draws the notes of a release as a comment, a line break of the
+            # text is a break on the page
+            echo "Rust $v of lang/rust of this repository for Linux (x86_64-unknown-linux-gnu): rustc, rust-std and cargo, which the builds of tools/ubuntu take (the embeddings of Manticore Search, tools/ubuntu/manticore.sh), built from the source of lang/rust with its options that apply on Linux by tools/ubuntu/rust.sh on Ubuntu 22.04, run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID, commit $GITHUB_SHA. Not for the servers: a tool of the builds."
+            echo
+            echo '```'
+            cat rust-build.txt | grep -v '^©'
+            echo '```'
+            echo
+            echo "© [aZBSD.com](https://azbsd.com), [aZsupport.com](https://azsupport.com)"
+          } > notes.md
+          # shellcheck disable=SC2086
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" $up rust-build.txt --clobber
+            gh release edit "$tag" --notes-file notes.md
+          else
+            head="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+            gh release create "$tag" $up rust-build.txt --target "$head" --title "$tag" --notes-file notes.md --latest=false
+          fi
+          for f in $up; do
+            case "$f" in *.sha256) continue ;; esac
+            echo "published: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/$f, sha256 $(cut -d ' ' -f 1 "$f.sha256")"
+          done | tee published.txt >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report to azsupport/azsupport
+        if: always()
+        continue-on-error: true
+        env:
+          RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
+          RUNS_INPUTS: targets=${{ inputs.targets }} rust_release=${{ inputs.rust_release }}
+          RUNS_STEPS: build=${{ steps.build.outcome }} report=${{ steps.report.outcome }} release=${{ steps.release.outcome }}
+        run: |
+          [ ! -s rust-out/published.txt ] || { echo; echo '```'; cat rust-out/published.txt; echo '```'; } >> report.md
+          sh tools/runs-report.sh report.md rust
 
   build:
     needs: plan
@@ -293,6 +436,10 @@ jobs:
             echo
             echo '```'
             cat ubuntu-results/summary.txt ubuntu-results/bins.txt 2> /dev/null || :
+            # where each release file came from: the first of its addresses in sources.conf that
+            # gave it (fetch_file of tools/ubuntu/build.sh; https://src.azbsd.com first for meson)
+            grep -h -E '^== [^ ]+: [0-9a-f]{64}, from ' ubuntu-results/*.log 2> /dev/null |
+              sed -E 's/^== ([^ ]+): [0-9a-f]{64}, from (.*)$/source: \1 from \2/' || :
             cat results/checks.txt 2> /dev/null || :
             for f in ubuntu-results/*.tail ubuntu-results/bins-bad.txt; do
               [ -s "$f" ] || continue
@@ -399,7 +546,9 @@ jobs:
 
   # Manticore Search 14 and 32 (targets manticore14, manticore32 or all): tools/ubuntu/manticore.sh
   # for each line on each system and level, the packages azsupport-manticore<line> and
-  # azsupport-manticore<line>-columnar, installed by apt here and tested with
+  # azsupport-manticore<line>-columnar, and azsupport-manticore-lemmatizer (the dictionaries of the
+  # lemmatizers, textproc/manticore-lemmatizer: the same files for both lines, Architecture all),
+  # installed by apt here and tested with
   # tests/ports/manticore-deb-test.sh of the private
   # azsupport/azsupport (secret RUNS_TOKEN; its output only into its branch runs, here only
   # "test manticore<line>: OK|FAIL"), and published (input publish, on main) into the release of
@@ -557,35 +706,46 @@ jobs:
             ubuntu-results/
             azsupport-manticore${{ matrix.line }}*-${{ matrix.system.rel }}-amd64v*.deb
             azsupport-manticore${{ matrix.line }}*-${{ matrix.system.rel }}-amd64v*.deb.sha256
+            azsupport-manticore-lemmatizer-${{ matrix.system.rel }}-amd64v*.deb
+            azsupport-manticore-lemmatizer-${{ matrix.system.rel }}-amd64v*.deb.sha256
 
       # into the release of the system and level (that of FFmpeg and ImageMagick 7): the two
       # packages and their .sha256 in the place of those before, the part manticore<line> of its
-      # notes (tools/ubuntu/release-notes.sh); a new release has its tag on the head of main
+      # notes (tools/ubuntu/release-notes.sh); a new release has its tag on the head of main.
+      # azsupport-manticore-lemmatizer, one file for both lines in a release: only the job of
+      # the newest line of the run uploads it (two jobs would replace the same file at once)
       - name: Publish
         id: publish
         if: ${{ inputs.publish && github.ref == 'refs/heads/main' && steps.tests.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          LINES: ${{ needs.plan.outputs.lines }}
         run: |
           r="$AZSUPPORT_REL"
           l="${AZSUPPORT_CPUTYPE#x86-64-}"
           tag="azsupport-$r-amd64$l"
           dm="azsupport-manticore$AZSUPPORT_LINE-$r-amd64$l.deb"
           dc="azsupport-manticore$AZSUPPORT_LINE-columnar-$r-amd64$l.deb"
+          dl="azsupport-manticore-lemmatizer-$r-amd64$l.deb"
+          up="$dm $dm.sha256 $dc $dc.sha256"
+          newest="$(printf '%s\n' "$LINES" | tr -c '0-9' '\n' | grep -v '^$' | sort -n | tail -n 1)"
+          if [ -f "$dl" ] && [ -f "$dl.sha256" ] && [ "$AZSUPPORT_LINE" = "$newest" ]; then
+            up="$up $dl $dl.sha256"
+          fi
           {
             # a paragraph on one line (a line break of the text is a break on the page)
             echo "Manticore Search $AZSUPPORT_LINE of this repository for $AZSUPPORT_LABEL (amd64, $AZSUPPORT_CPUTYPE): tools/ubuntu/manticore.sh, run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID, commit $GITHUB_SHA."
             echo
-            echo "The packages (apt installs their dependencies):"
+            echo "The packages (apt installs their dependencies; $dl, the dictionaries of the lemmatizers of both lines, de, en, ru and uk, only where they are wanted):"
             echo
             echo '```'
-            for f in "$dm" "$dc"; do
+            for f in "$dm" "$dc" "$dl"; do
               echo "curl -fLO $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/$f"
               echo "curl -fLO $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/$f.sha256"
             done
-            echo "sha256sum -c $dm.sha256 $dc.sha256"
-            echo "sudo apt-get install -y ./$dm ./$dc"
+            echo "sha256sum -c $dm.sha256 $dc.sha256 $dl.sha256"
+            echo "sudo apt-get install -y ./$dm ./$dc ./$dl"
             echo '```'
             echo
             echo "Or, on a server, from the apt repository of them, https://deb.azsupport.dev (azsupport/deb)."
@@ -596,12 +756,13 @@ jobs:
             echo
             echo "© [aZsupport.com](https://azsupport.com)"
           } > notes.md
+          # $up: names without spaces, split into words
           if gh release view "$tag" > /dev/null 2>&1; then
-            gh release upload "$tag" "$dm" "$dm.sha256" "$dc" "$dc.sha256" --clobber
+            gh release upload "$tag" $up --clobber
           else
             head="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
-            gh release create "$tag" "$dm" "$dm.sha256" "$dc" "$dc.sha256" --target "$head" --title "$tag" --notes " " --latest=false ||
-              gh release upload "$tag" "$dm" "$dm.sha256" "$dc" "$dc.sha256" --clobber
+            gh release create "$tag" $up --target "$head" --title "$tag" --notes " " --latest=false ||
+              gh release upload "$tag" $up --clobber
           fi
           sh tools/ubuntu/release-notes.sh "$tag" "manticore$AZSUPPORT_LINE" notes.md
           echo "published: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/$dm" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,39 @@
+#!/bin/sh
+# The post-install of manticore14 and manticore32 (textproc/manticore of both): the files of sections of
+# etc/manticore.d, each made from its sample when it is not there and no such section is in etc/manticore.conf or
+# etc/manticore.d/*.conf (a manticore.conf made from the sample of before has its section indexer; searchd and
+# indexer refuse a section twice, "section 'indexer' (type='indexer') already exists"): indexer.conf (the section
+# indexer) of etc/manticore.d/indexer.conf.sample, cp -p: root:manticore 640; lemmatizer.conf (the section common
+# with lemmatizer_base) of share/manticore/lemmatizer.conf.sample when manticore-lemmatizer is installed, which
+# makes it itself only when Manticore is there before it. What it did, or why not, on the screen.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+_mc_p="${PKG_PREFIX:-/usr/local}"
+_mc_etc="${PKG_ROOTDIR}${_mc_p}/etc"
+# _mc_section <file of manticore.d> <its sample> <section>
+_mc_section() {
+	_mc_in=""
+	for _mc_c in "${_mc_etc}/manticore.conf" "${_mc_etc}"/manticore.d/*.conf; do
+		[ -f "${_mc_c}" ] || continue
+		if /usr/bin/grep -q -E "^[[:space:]]*$3[[:space:]]*(\\{|\$)" "${_mc_c}"; then
+			_mc_in="${_mc_c#"${PKG_ROOTDIR}"}"
+			break
+		fi
+	done
+	if [ -e "${_mc_etc}/manticore.d/$1" ]; then
+		echo "===> manticore: etc/manticore.d/$1 is there: kept"
+	elif [ -n "${_mc_in}" ]; then
+		echo "===> manticore: ${_mc_in} has a section $3: etc/manticore.d/$1 not made (a section twice stops"
+		echo "     searchd and indexer). To keep it in manticore.d: remove it from ${_mc_in}, then"
+		echo "     install -o root -g manticore -m 640 ${2#"${PKG_ROOTDIR}"} ${_mc_p}/etc/manticore.d/$1"
+	elif /bin/cp "$2" "${_mc_etc}/manticore.d/$1" &&
+	    /usr/sbin/chown 0:"$(/usr/bin/stat -f %g "${_mc_etc}/manticore.d")" "${_mc_etc}/manticore.d/$1" &&
+	    /bin/chmod 640 "${_mc_etc}/manticore.d/$1"; then
+		echo "===> manticore: etc/manticore.d/$1 made from ${2##*/} (the section $3)"
+	else
+		echo "===> manticore: etc/manticore.d/$1 not made: cp, chown or chmod failed"
+	fi
+}
+_mc_section indexer.conf "${_mc_etc}/manticore.d/indexer.conf.sample" indexer
+if [ -f "${PKG_ROOTDIR}${_mc_p}/share/manticore/lemmatizer.conf.sample" ]; then
+	_mc_section lemmatizer.conf "${PKG_ROOTDIR}${_mc_p}/share/manticore/lemmatizer.conf.sample" common
+fi

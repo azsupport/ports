@@ -1,0 +1,16 @@
+# From upstream OpenDMARC 2c4c094b1ec8 (develop, 26.05.2026; not in a release). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+opendmarc_util_cleanup(), which copies the tags of a DMARC record (a TXT record of the
+domain of the From field, which the sender controls) into fixed buffers, let a string of
+exactly buflen characters through, with no room for its NUL: >= in the place of >.
+
+--- libopendmarc/opendmarc_util.c
++++ libopendmarc/opendmarc_util.c
+@@ -160,7 +160,7 @@ opendmarc_util_cleanup(u_char *str, u_char *buf, size_t buflen)
+ {
+ 	char *sp, *ep;
+ 
+-	if (str == NULL || buf == NULL || strlen((char *)str) > buflen)
++	if (str == NULL || buf == NULL || strlen((char *)str) >= buflen)
+ 	{
+ 		errno = EINVAL;
+ 		return NULL;

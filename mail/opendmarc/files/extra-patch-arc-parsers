@@ -1,0 +1,192 @@
+# From upstream OpenDMARC b9efc7fc5ea4 and 479042b91cfa (develop, 11.05.2026, merged 27.05.2026; not in a release), on 1.4.2 here. Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+The parsers of the ARC-Seal and ARC-Authentication-Results fields of every incoming
+message, after upstream trusteddomainproject/OpenDMARC b9efc7fc5ea4 (issues #183, #186,
+#222, #236) and 479042b91cfa (issues #241, #242):
+- a tag without "=" ("ARC-Seal: i=1; none"): strsep() left NULL, which went to
+  strip_whitespace() (an assert: SIGABRT) or to atoi() and snprintf(): -1, the field
+  ignored; opendmarc_arcares_parse() and opendmarc_arcares_arc_parse() after the same
+  pattern (upstream rewrote that file before its fix, 0f21a2f5e7c1: the guards written here);
+- a value of 512 characters or more (the signature of an RSA key of 3072 bits) made
+  strip_whitespace() return NULL, which went to strlcpy(): SIGSEGV; no cap now (the field
+  is at most OPENDMARC_ARC*_MAXHEADER_LEN, 4096), the long values 2048 in the place of 512;
+- the structure of a field that does not parse is freed (it leaked, a message at a time).
+
+--- opendmarc/opendmarc-arcares.c
++++ opendmarc/opendmarc-arcares.c
+@@ -30,7 +30,6 @@
+ #include "opendmarc.h"
+ 
+ #define OPENDMARC_ARCARES_MAX_FIELD_NAME_LEN 255
+-#define OPENDMARC_ARCARES_MAX_TOKEN_LEN      512
+ 
+ #ifndef MAX
+ # define MAX(x, y) ((x) >= (y)) ? (x) : (y)
+@@ -92,15 +91,13 @@ opendmarc_arcares_convert(struct opendmarc_arcares_lookup *table, char *str)
+ 
+ /*
+ **  OPENDMARC_ARCARES_STRIP_WHITESPACE -- removes all whitespace from a string
+-**                              in-place, handling a maximum string of length
+-**                              ARCARES_MAX_TOKEN_LEN
++**                              in-place
+ **
+ **  Parameters:
+ **  	string -- NULL-terminated string to modify
+ **
+ **  Returns:
+-**  	pointer to string on success, NULL on failure (max string length
+-**  	exceeded)
++**  	pointer to string
+ **/
+ 
+ static char *
+@@ -110,13 +107,8 @@ opendmarc_arcares_strip_whitespace(u_char *string)
+ 
+ 	int a;
+ 	int b;
+-	char *string_ptr;
+ 
+-	string_ptr = string;
+-
+-	for (a = 0, b = 0;
+-	     string[b] != '\0' && b < OPENDMARC_ARCARES_MAX_TOKEN_LEN;
+-	     b++)
++	for (a = 0, b = 0; string[b] != '\0'; b++)
+ 	{
+ 		if (isascii(string[b]) && isspace(string[b]))
+ 			continue;
+@@ -125,9 +117,6 @@ opendmarc_arcares_strip_whitespace(u_char *string)
+ 		a++;
+ 	}
+ 
+-	if (b >= OPENDMARC_ARCARES_MAX_TOKEN_LEN)
+-		return NULL;
+-
+ 	/* set remaining chars to null */
+ 	memset(&string[a], '\0', b - a);
+ 
+@@ -179,6 +168,8 @@ opendmarc_arcares_parse (u_char *hdr, struct arcares *aar)
+ 		if (*token_ptr == '\0')
+ 		        return 0;
+ 		tag_label = strsep(&token_ptr, "=");
++		if (token_ptr == NULL)
++			return -1;
+ 		tag_value = token_ptr;
+ 		tag_code = opendmarc_arcares_convert(aar_tags, tag_label);
+ 
+@@ -266,6 +257,8 @@ opendmarc_arcares_arc_parse (u_char *hdr_arc, struct arcares_arc_field *arc)
+ 		if (*token_ptr == '\0')
+ 			return 0;
+ 		tag_label = strsep(&token_ptr, "=");
++		if (token_ptr == NULL)
++			return -1;
+ 		tag_value = opendmarc_arcares_strip_whitespace(token_ptr);
+ 		tag_code = opendmarc_arcares_convert(aar_arc_tags, tag_label);
+ 
+--- opendmarc/opendmarc-arcares.h
++++ opendmarc/opendmarc-arcares.h
+@@ -32,7 +32,7 @@
+ /* max header tag value length (short) */
+ #define OPENDMARC_ARCARES_MAX_SHORT_VALUE_LEN 256
+ /* max header tag value length (long) */
+-#define OPENDMARC_ARCARES_MAX_LONG_VALUE_LEN  512
++#define OPENDMARC_ARCARES_MAX_LONG_VALUE_LEN  2048
+ 
+ /* names and field labels */
+ #define OPENDMARC_ARCARES_HDRNAME	"ARC-Authentication-Results"
+--- opendmarc/opendmarc-arcseal.c
++++ opendmarc/opendmarc-arcseal.c
+@@ -29,7 +29,6 @@
+ #include "opendmarc.h"
+ 
+ #define OPENDMARC_ARCSEAL_MAX_FIELD_NAME_LEN 255
+-#define OPENDMARC_ARCSEAL_MAX_TOKEN_LEN      512
+ 
+ /* tables */
+ struct opendmarc_arcseal_lookup
+@@ -81,15 +80,13 @@ opendmarc_arcseal_convert(struct opendmarc_arcseal_lookup *table, char *str)
+ 
+ /*
+ **  OPENDMARC_ARCSEAL_STRIP_WHITESPACE -- removes all whitespace from a string
+-**                              in-place, handling a maximum string of length
+-**                              ARCSEAL_MAX_TOKEN_LEN
++**                              in-place
+ **
+ **  Parameters:
+ **  	string -- NULL-terminated string to modify
+ **
+ **  Returns:
+-**  	pointer to string on success, NULL on failure (max string length
+-**  	exceeded)
++**  	pointer to string
+ **/
+ 
+ static char *
+@@ -99,13 +96,8 @@ opendmarc_arcseal_strip_whitespace(u_char *string)
+ 
+ 	int a;
+ 	int b;
+-	char *string_ptr;
+ 
+-	string_ptr = string;
+-
+-	for (a = 0, b = 0;
+-	     string[b] != '\0' && b < OPENDMARC_ARCSEAL_MAX_TOKEN_LEN;
+-	     b++)
++	for (a = 0, b = 0; string[b] != '\0'; b++)
+ 	{
+ 		if (isascii(string[b]) && isspace(string[b]))
+ 			continue;
+@@ -114,11 +106,8 @@ opendmarc_arcseal_strip_whitespace(u_char *string)
+ 		a++;
+ 	}
+ 
+-	if (b >= OPENDMARC_ARCSEAL_MAX_TOKEN_LEN)
+-		return NULL;
+-
+ 	/* set remaining chars to null */
+-	memset(&string[a], '\0', sizeof(char) * (b - a));
++	memset(&string[a], '\0', b - a);
+ 
+ 	return string;
+ }
+@@ -167,6 +156,8 @@ opendmarc_arcseal_parse(u_char *hdr, struct arcseal *as)
+ 		if (*token_ptr == '\0')
+ 			return 0;
+ 		tag_label = strsep(&token_ptr, "=");
++		if (token_ptr == NULL)
++			return -1;
+ 		tag_value = opendmarc_arcseal_strip_whitespace(token_ptr);
+ 
+ 		tag_code = opendmarc_arcseal_convert(as_tags, tag_label);
+--- opendmarc/opendmarc-arcseal.h
++++ opendmarc/opendmarc-arcseal.h
+@@ -32,7 +32,7 @@
+ /* max header tag value length (short) */
+ #define OPENDMARC_ARCSEAL_MAX_SHORT_VALUE_LEN 256
+ /* max header tag value length (long) */
+-#define OPENDMARC_ARCSEAL_MAX_LONG_VALUE_LEN  512
++#define OPENDMARC_ARCSEAL_MAX_LONG_VALUE_LEN  2048
+ 
+ /* names and field labels */
+ #define OPENDMARC_ARCSEAL_HDRNAME	"ARC-Seal"
+--- opendmarc/opendmarc.c
++++ opendmarc/opendmarc.c
+@@ -2578,6 +2578,7 @@ mlfi_eom(SMFICTX *ctx)
+ 			syslog(LOG_WARNING,
+ 			       "%s: ignoring invalid %s header \"%s\"",
+ 			       dfc->mctx_jobid, hdr->hdr_name, hdr->hdr_value);
++			free(aar_hdr_new);
+ 			continue;
+ 		}
+ 
+@@ -2621,7 +2622,10 @@ mlfi_eom(SMFICTX *ctx)
+ 
+ 		/* parse it */
+ 		if (opendmarc_arcseal_parse(hdr->hdr_value, &as_hdr_new->arcseal) != 0)
++		{
++			free(as_hdr_new);
+ 			continue;
++		}
+ 
+ 		if (dfc->mctx_ashead == NULL)
+ 		{

@@ -12,9 +12,11 @@
 # - the modules of programs/server from their tarballs: RC_NPM_SERVER of Makefile.npm
 #   (npm install --omit=dev would add the node-gyp and node-pre-gyp of its package.json,
 #   which only rebuild the native modules: here the port builds them);
-# - file-type 16.5.4, which the image service runs on uploads, with the check of
-#   file-type 21.3.1 against an endless loop (files/patch-*: 17 and newer are ESM
-#   alone), as for rocketchat91 (04.12.2026; GHSA-5v7r-6r5c-r473);
+# - file-type 16.5.4, which the image service runs on uploads, as the bundle has it: its
+#   loop over the headers of an ASF file stops when the position does not move on (the
+#   endless loop of GHSA-5v7r-6r5c-r473; 17 and newer are ESM alone); the check of
+#   file-type 21.3.1 the port added (04.12.2026, files/) was a second one, removed
+#   15.12.2026, as for rocketchat91;
 # - every native module built here from its source; the bundle has those of Linux,
 #   Windows, macOS and Android, all removed: argon2 and bcrypt of accounts-password,
 #   bcrypt, isolated-vm (its thread suspension and CPU clock of Linux for FreeBSD too),

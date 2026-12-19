@@ -78,9 +78,26 @@
 #                    (take_check: a newer build than that of the repository, which passes
 #                    what a package built now passes; results/taken.txt). Not with --force;
 #                    AZBSD_PLAN and AZBSD_DRYRUN only say it
+#   AZBSD_TAKE_DRAFTS   a file: the packages the checks saved as the draft releases
+#                    chk-<level>-<branch>-<run>-<attempt> of the repository on GitHub
+#                    (tools/check-drafts.sh pick, build-jail.yml: of every branch but main for a
+#                    run of main, of its own and those of its input drafts for a branch), a line
+#                    each, "<asset id> <file> <azbsd_hash> <branch> <run> <attempt> <tag> <size>
+#                    <digest>": a port to be built that no check on this machine has a package
+#                    for (AZBSD_TAKE_FROM) takes it from there the same way (take_draft), fetched
+#                    with the token of AZBSD_DRAFTS_AUTH, a file with the line "Authorization:
+#                    Bearer <token>" (never in the environment or the arguments of a process)
 #   AZBSD_RUN           "<branch> <run> <attempt>" (build-jail.yml, a branch): the packages
 #                    the run puts into the repository, each with it in .az-runs there, by
 #                    which a run that takes one of them says the run that built it
+#   AZBSD_NOFORCE       ports (category/port, separated by spaces) into the queue besides
+#                    those asked for, with the last group of them, which --force does not
+#                    reach: they and the ports of this tree they need that the ports asked
+#                    for do not need are built only when their package of the same
+#                    azbsd_hash is not in the repository, as without --force
+#                    (build-jail.yml: the ports of the packages of the tests of a check of
+#                    a branch older than their ports in the tree, tools/jail-checks.sh
+#                    tests-ports); not without ports asked for
 #   AZBSD_CFLAGS, AZBSD_GCC_SO, AZBSD_CC_BASE, AZBSD_GCC_BIN, MAKE_CONF  given to the builds (the scripts of
 #                    tools/ read them); a build sees no other variable of the caller
 #   MAKE_JOBS_NUMBER given to the builds too: the make -j of each port (bsd.port.mk;
@@ -153,17 +170,16 @@
 # - a port that names no file of the static tree of azbsd in its dependencies builds
 #   without its archives (they go from its chroot): only a port that says AZBSD_STATIC_LIBS
 #   (tools/check-tree.sh) can link them;
-# - the build tools of AZBSD_TOOLS_OFFICIAL (below: Python, Perl, meson, GNU
-#   make, pkgconf, Rust, autoconf, m4, the binutils, py-requests, pkg) come from the official
-#   packages of FreeBSD also when this tree
-#   has the origin (aZ, 11.11.2026:
-#   our python312 and perl5.42 link libraries of azbsd, which needs them to build): for a
-#   port that needs such an origin only to build it (FETCH_, EXTRACT_, PATCH_, BUILD_
-#   or PKG_DEPENDS; not LIB_ or RUN_DEPENDS, and the port is no extension of Python, a
-#   FLAVOR py*), the official package goes into its chroot, and the hash of our port
-#   is not in its azbsd_hash (the official commit is in the base); a port that runs with
-#   it (LIB_ or RUN_DEPENDS) or builds an extension for it gets ours, whose hash counts
-#   (results/hashes.txt names the tools a port gets official);
+# - the build tools of AZBSD_TOOLS_OFFICIAL (below: Python, Perl, meson, ninja, GNU
+#   make, pkgconf, autoconf, the binutils, pkg, libxslt, gmp) come from the official
+#   packages of FreeBSD also when this tree has the origin (the reasons, one by one, in
+#   the comment of the list; research: ports/research/261216-build-tools-official.md of
+#   azsupport/azsupport): for a port that needs such an origin only to build it (FETCH_,
+#   EXTRACT_, PATCH_, BUILD_ or PKG_DEPENDS; not LIB_ or RUN_DEPENDS, and the port is no
+#   extension of Python, a FLAVOR py*), the official package goes into its chroot, and the
+#   hash of our port is not in its azbsd_hash (the official commit is in the base); a port
+#   that runs with it (LIB_ or RUN_DEPENDS) or builds an extension for it gets ours, whose
+#   hash counts (results/hashes.txt names the tools a port gets official);
 # - a port whose origin has a package with the same azbsd_hash in the repository is not
 #   built again (an incremental build) unless --force; a port that fails stops those
 #   that need it (skipped, with the reason);
@@ -182,7 +198,12 @@
 #   Its line of the summary says
 #   "taken from the check of <branch> (run <run>)" (.az-runs of that repository, AZBSD_RUN),
 #   results/taken.txt lists them ("<origin> <file> <branch> <run> <attempt> <directory>",
-#   "-" for a run not recorded);
+#   "-" for a run not recorded). When no check on this machine has one, the same from the
+#   drafts of the checks on GitHub (AZBSD_TAKE_DRAFTS; aZ, 17.12.2026 14:25: the publish on
+#   the other build server built again what the checks of this one had built), fetched into
+#   work/take-drafts first: "taken from the check of <branch> (run <run>), from its draft <tag>
+#   on GitHub (<size> in <seconds> s)", in results/taken.txt "draft:<tag>:<asset id>" for the
+#   directory;
 # - a port of a kernel module (USES=kmod) builds against the sources of the kernel in
 #   /usr/src, as do the ports of AZBSD_KERNEL_SOURCES (below: VirtualBox): when one is to
 #   be built and the machine has none, gitup of the branch
@@ -273,49 +294,51 @@ ports_commit="f8c5246e242d8f7e119ad25c88342d6ce9957d93"
 ports_url="https://github.com/freebsd/freebsd-ports"
 
 # The build tools a port gets from the official packages of FreeBSD even when this
-# tree has the origin (aZ, 11.11.2026): our Python and Perl link libraries of azbsd, and
-# azbsd/azbsd and the library ports need python3, meson and perl5 to build (a cycle, and every package built
-# again with each update of them). For a port that needs one of these only to build
-# it, the official package (see the head); for one that runs with it or builds an
-# extension for it, ours. The origins as the dependencies name them (lang/python3 the
-# meta port of the default Python, meson needs it); an origin this tree does not have
-# is official anyway. Here only: not taken from the environment.
+# tree has the origin. For a port that needs one of these only to build it, the official
+# package (see the head); for one that runs with it or builds an extension for it, ours.
+# The origins as the dependencies name them (lang/python3 the meta port of the default
+# Python, meson needs it); an origin this tree does not have is official anyway. Here
+# only: not taken from the environment.
 # lang/gcc16: the compiler of USES=azgcc (PHP, Redis, Python) and of the libraries of azbsd
 # that build with GCC is the gcc16 of this tree (16.2.0; aZ, 18.11.2026: «а) ... да, давай
 # так»; the official package until 26.11.2026); our lang/gcc16-libs is not a tool and goes
 # to the ports that run with it (sysutils/arcconf)
-# devel/gmake, devel/pkgconf, lang/rust: ours are for the servers, where the native
-# extensions of gems build with them (aZ, 20.11.2026); the builds of this tree keep the
-# official packages, so that adding them builds again only the ports that run with
-# them (www/npm-node18 and www/npm-node24: gmake for node-gyp)
-# devel/autoconf, devel/autoconf-switch, devel/m4, devel/binutils, www/py-requests: ours for
-# the packages of the repository that run with them (aZ, 26.11.2026 13:09: «Делаем его
-# самодостаточным — лишние зависимости убираем, нужные собираем у нас.»: devel/automake
-# with autoconf, lang/gcc16 with the binutils, www/yt-dlp with py-requests); a build of
-# this tree that needs one only to build keeps the official package (phpize of every PHP
-# module: autoconf; databases/mongodb80: m4 and py-requests), unless a port of ours it
-# gets runs with it, which brings ours into its chroot over the official one (dep_lists):
-# automake (USES=autoreconf) our autoconf and m4, lang/gcc16 (USES=azgcc) our binutils.
-# The hash of such a build takes that of automake, in which autoconf counts, so a change
-# of autoconf builds again automake and with it 47 ports of this tree (USES=autoreconf and
-# what builds with them, 27.11.2026); of lang/gcc16 it takes the name of its package only
-# ports-mgmt/pkg: ours for the servers, on the OpenSSL of security/openssl (aZ, 12.12.2026
-# 23:32); every port needs pkg to be packaged (the PKG_DEPENDS of bsd.port.mk), security/openssl
-# and devel/llvm23 too, which ours needs to build: the official package, so that no cycle
-# comes and a change of ours builds again only what runs with it (no port of this tree links libpkg)
-# textproc/libxslt: since 14.12.2026 a library port of this tree (the shared libraries of
-# azbsd under the official names of their packages, aZ 12:40), whose package has the
-# libraries alone (aZ 12:57: what our packages take); the program xsltproc of the official
-# package for the ports that run it to build (emulators/virtualbox72 and
-# virtualbox72-additions: BUILD_DEPENDS xsltproc:textproc/libxslt of the official Makefile)
-# math/gmp: since 14.12.2026 a library port of this tree too, which builds with our
-# devel/automake (USES=autoreconf of azbsd/azbsd/Makefile.lib), automake runs with our
-# autoconf and Perl, Perl builds with lang/gcc16, which runs with our devel/binutils, and
-# binutils needs gmp to build (BUILD_DEPENDS libgmp.so:math/gmp of the official Makefile):
-# a cycle (tools/dep-cycles.sh); binutils, which needs it only to build (the only port of
-# this tree that does), takes the official package, as it took it until then; the ports
-# that link it (lang/ruby34, the phpXY-gmp) take ours
-AZBSD_TOOLS_OFFICIAL="lang/python3 lang/python312 lang/perl5.42 devel/meson devel/gmake devel/pkgconf lang/rust devel/autoconf devel/autoconf-switch devel/m4 devel/binutils www/py-requests ports-mgmt/pkg textproc/libxslt math/gmp"
+# Why each one stays on the list (the research
+# of 16.12.2026, ports/research/261216-build-tools-official.md of azsupport/azsupport:
+# tools/dep-cycles.sh on the tree of 16.12.2026 and the ports whose azbsd_hash changes):
+# - lang/python3, devel/meson, math/gmp: a cycle through the list of the build tools that
+#   every library port has (Makefile.lib of azbsd/azbsd: BUILD_DEPENDS python3, meson,
+#   tcl86 and others), which azbsd-build.sh --lib hardly runs: libffi and readline need
+#   python3, python3 needs libffi; gmp needs tcl86 and the compilers, binutils needs gmp
+# - lang/python312, devel/ninja: a cycle through devel/llvm23, which builds with Python
+#   and ninja, while python312 and ninja are built by clang23 of it
+# - lang/perl5.42: a cycle through lang/gcc16, which builds with Perl and builds Perl
+#   (perl5.42 links no port of this tree)
+# - ports-mgmt/pkg: a cycle through the PKG_DEPENDS of every port (pkg needs archivers/brotli,
+#   brotli needs pkg to be packaged); a change of ours builds again 39 ports (25 py*:
+#   the exception of FLAVOR py* below covers every tool of the list)
+# - devel/gmake, devel/pkgconf, devel/autoconf, devel/binutils: no cycle, the cost of the
+#   builds again: 306, 653, 572 and 676 ports change their hash at the switch, and a change
+#   of ours builds again as many (autoconf: phpize of every PHP module and USES=autoreconf,
+#   94 ports now, not 47; binutils: USE_BINUTILS and USES=azgcc); ours are for the servers,
+#   where the native extensions of gems build with gmake (aZ, 20.11.2026), and for the
+#   packages of the repository that run with them (aZ, 26.11.2026 13:09: «Делаем его
+#   самодостаточным — лишние зависимости убираем, нужные собираем у нас.»: devel/automake
+#   with autoconf, lang/gcc16 with the binutils); a port of ours that runs with one brings
+#   ours into its chroot over the official one (dep_lists): automake (USES=autoreconf) our
+#   autoconf and m4, lang/gcc16 (USES=azgcc) our binutils; the hash of automake takes
+#   that of autoconf, of lang/gcc16 the name of the package of the binutils only
+# - devel/autoconf-switch: no port takes it official (only autoconf, which runs with it,
+#   ours), so its line changes nothing
+# - textproc/libxslt: since 14.12.2026 a library port of this tree with the libraries
+#   alone, no bin/ (finish_so of azbsd-build.sh); emulators/virtualbox72 and
+#   virtualbox72-additions need xsltproc to build (BUILD_DEPENDS xsltproc:textproc/libxslt
+#   of the official Makefile): the official package
+# Not on the list, ours in the builds of this tree since 16.12.2026 (aZ 15:53: «1. Перевести
+# сборки на наши m4, py-requests и rust: круга нет, цена 1–19 портов»): devel/m4 and
+# www/py-requests (databases/mongodb80 builds again with each change of them, 214 minutes),
+# lang/rust (18 ports build with it, 19 with a new Rust instead of 1)
+AZBSD_TOOLS_OFFICIAL="lang/python3 lang/python312 lang/perl5.42 devel/meson devel/ninja devel/gmake devel/pkgconf devel/autoconf devel/autoconf-switch devel/binutils ports-mgmt/pkg textproc/libxslt math/gmp"
 # the ports that build against the sources of the kernel without being kernel modules
 # (no USES=kmod, no IGNORE without them): they get them as a kernel module does
 # (ksrc_get). VirtualBox generates headers of the kernel out of them (VBOX_FREEBSD_SRC=
@@ -471,7 +494,13 @@ work="$(cd "$work" && pwd)"
 repo="$(cd "$repo" && pwd)"
 # the real path of the tree: the files of the hashes are named relative to it
 topr="$(cd "$top" && pwd -P)"
-rm -rf "${q:?}"/* "${res:?}" "$work/pk" "$work/cc" "$work/ccw"
+# the queue and the results of a run before go whole, the directories themselves: the
+# names in the queue of a run of hundreds of ports are too many for one rm (run 50065808664,
+# 17.12.2026: after a dry run of 375 ports "rm: Argument list too long" removed nothing, and
+# the build took the states of that dry run, its lines "dry run, not built", for its own),
+# and the run stops when anything of them stays
+rm -rf "${q:?}" "${res:?}" "$work/pk" "$work/cc" "$work/ccw"
+[ ! -e "$q" ] && [ ! -e "$res" ] || die "cannot remove $q and $res of a run before"
 mkdir -p "$res/logs" "$res/azbsd-results" "$q/info" "$q/deps" "$q/bdeps" "$q/rdeps" "$q/odeps" "$q/orun" "$q/pkgbase" "$q/state" \
     "$q/file" "$q/hash" "$q/dl" "$q/ch" "$q/chtime" || die "cannot make $res and $q"
 # make package writes packages/All/<pkgname>.pkg (the directory must exist, else
@@ -909,7 +938,7 @@ port_info() {
 # FILESDIR, PATCHDIR, PKGDIR and DISTINFO_FILE, the files of this tree its EXTRA_PATCHES
 # name and those of AZBSD_HASH_FILES (files, or directories: their files; the files of
 # the directory of another port its build reads, which tools/check-tree.sh asks for:
-# graphics/ImageMagick6 the conf and policy of graphics/ImageMagick7, a library port its
+# graphics/imagemagick6 the conf and policy of graphics/imagemagick7, a library port its
 # patches in azbsd/azbsd/files/deps), and the
 # makefiles of this tree it reads
 # (.MAKE.MAKEFILES: Mk/bsd.overlay.mk, which every port reads, taken also when make
@@ -1237,6 +1266,19 @@ for o in "$@"; do
     ours "${o%/}" || die "not a port of this tree: $o (no $top/${o%/}/Makefile)"
     echo "$g ${o%/}" >> "$q/groups"
 done
+# AZBSD_NOFORCE (see the head): with the last group of the ports asked for, those not asked
+# for already ($q/noforce.txt); $q/forced-want.txt: the ports asked for, which --force reaches
+: > "$q/noforce.txt"
+if [ $# -gt 0 ] && [ -n "${AZBSD_NOFORCE:-}" ]; then
+    awk '{ print $2 }' "$q/groups" | LC_ALL=C sort -u > "$q/forced-want.txt"
+    for o in $AZBSD_NOFORCE; do
+        ours "${o%/}" || die "not a port of this tree: $o (AZBSD_NOFORCE; no $top/${o%/}/Makefile)"
+        grep -qxF "${o%/}" "$q/forced-want.txt" "$q/noforce.txt" && continue
+        echo "${o%/}" >> "$q/noforce.txt"
+        echo "$g ${o%/}" >> "$q/groups"
+    done
+    [ -s "$q/noforce.txt" ] && say "the ports of AZBSD_NOFORCE in the queue, which --force does not reach: $(tr '\n' ' ' < "$q/noforce.txt")"
+fi
 if [ $# -eq 0 ]; then
     all_ports > "$q/all.txt"
     g=1
@@ -1266,6 +1308,22 @@ while [ -s "$q/new.txt" ]; do
     cat "$q/next.txt" >> "$q/set.txt"
     mv "$q/next.txt" "$q/new.txt"
 done
+# --force with AZBSD_NOFORCE: the ports it reaches, those asked for and the ports of this
+# tree they need ($q/forced.txt); the other ports of the queue as without it. forced <origin>:
+# the port is built also when its package of the same azbsd_hash is in the repository
+rm -f "$q/forced.txt"
+if [ "$force" = 1 ] && [ -s "$q/noforce.txt" ]; then
+    cp "$q/forced-want.txt" "$q/forced.txt"
+    cp "$q/forced-want.txt" "$q/fnew.txt"
+    while [ -s "$q/fnew.txt" ]; do
+        for o in $(cat "$q/fnew.txt"); do cat "$q/deps/$(key "$o")" 2> /dev/null; done | LC_ALL=C sort -u |
+            grep -vxF -f "$q/forced.txt" > "$q/fnext.txt" || :
+        cat "$q/fnext.txt" >> "$q/forced.txt"
+        mv "$q/fnext.txt" "$q/fnew.txt"
+    done
+    say "--force: $(wc -l < "$q/forced.txt" | tr -d ' ') ports of the queue (the ports asked for and those they need); the others as without it (AZBSD_NOFORCE)"
+fi
+forced() { [ "$force" = 1 ] && { [ ! -f "$q/forced.txt" ] || grep -qxF "$1" "$q/forced.txt"; }; }
 # the order: each port after the ports of this tree it needs (a loop: the rest in the
 # order of their names, said)
 : > "$q/queue.txt"
@@ -1379,7 +1437,7 @@ while read -r l; do say "$l"; done < "$res/stages.txt"
 # link them): a port that builds against it (its dependencies name a file of the static
 # tree, ${AZBSD_STATIC}/...:azbsd/azbsd) folds in the interface hash of each static
 # library of the files its dependencies name and of those its AZBSD_HASH_LIBS names
-# (graphics/GraphicsMagick, graphics/libimagemagick7), with their closure, the hash of the
+# (graphics/graphicsmagick, graphics/libimagemagick7), with their closure, the hash of the
 # files of no library of that tree (common.txt: static/bin/pkg-config), and the content hash
 # of the libraries of AZBSD_STATIC_LIBS (it links their archives into its package; "none":
 # it builds against the static tree, its package has no code of azbsd) and of their
@@ -1875,6 +1933,16 @@ if [ -n "${AZBSD_TAKE_FROM:-}" ]; then
     done
     say "the checks of other branches on this machine (AZBSD_TAKE_FROM), a port to be built takes its package of the same azbsd_hash from there:${_tl:- none there}"
 fi
+# the drafts of the checks on GitHub (AZBSD_TAKE_DRAFTS, take_draft): said once; the files
+# fetched go to $work/take-drafts
+if [ -n "${AZBSD_TAKE_DRAFTS:-}" ]; then
+    if [ -s "$AZBSD_TAKE_DRAFTS" ]; then
+        say "the drafts of the checks on GitHub (AZBSD_TAKE_DRAFTS), a port to be built takes its package of the same azbsd_hash from there when no check on this machine has it:$(awk '{ n[$4]++ } END { for (b in n) printf " %s (%d)", b, n[b] }' "$AZBSD_TAKE_DRAFTS")$( [ -r "${AZBSD_DRAFTS_AUTH:-/nonexistent}" ] || echo '; no token (AZBSD_DRAFTS_AUTH): none fetched')"
+        mkdir -p "$work/take-drafts"
+    else
+        AZBSD_TAKE_DRAFTS=""
+    fi
+fi
 
 # AZBSD_PREFIX (every port has it of Mk/bsd.overlay.mk: LOCALBASE since 14.12.2026, the
 # shared tree /usr/local/azbsd until then)
@@ -1968,7 +2036,7 @@ fi
 # libraries is built again ($q/nomani-<key>, said)
 lib_manicheck() {
     lm_hf="$(awk -v o="$1" '$2 == o { print $3, $4; exit }' "$q/repo-had")"
-    [ -n "$lm_hf" ] && [ "$force" = 0 ] && hash_same "$2" "$1" "${lm_hf%% *}" || return 0
+    [ -n "$lm_hf" ] && ! forced "$1" && hash_same "$2" "$1" "${lm_hf%% *}" || return 0
     if [ "$1" = azbsd/azbsd ]; then
         sh "$top/tools/azbsd-interface.sh" extract "$repo/${lm_hf#* }" "$q/chk/s" "$apre" static/share/azbsd/interface > /dev/null 2>&1 && return 0
         say "azbsd/azbsd: ${lm_hf#* } of the repository has no manifests of the interfaces of its static libraries: built again"
@@ -2229,7 +2297,7 @@ overlay_rev="$(git -C "$top" log -1 --format='%h %s' 2>/dev/null)"
     echo "pkg:      $(pkg -v 2>/dev/null); the official packages from: $(printf '%s\n' "$off_repos" | awk 'NF {
         printf "%s%s %s%s", (n++ ? ", " : ""), $1, $2, ($2 == $3 ? "" : " (the machine: " $3 ")") }')"
     echo "repo:     $repo ($(npkg "$repo") packages before the run)"
-    echo "queue:    $(wc -l < "$q/queue.txt" | tr -d ' ') ports$( [ "$force" = 1 ] && echo ', --force')$( [ "$serial" = 0 ] && echo ", AZBSD_JOBS=$jobs")$( [ "$dryrun" = 1 ] && echo ', AZBSD_DRYRUN')$( [ "$plan" = 1 ] && echo ', AZBSD_PLAN: the library ports, azbsd/azbsd and the ports they need built, the others only decided')$( [ "$ccheck" = 1 ] && echo ', AZBSD_CONFIGURE_CHECK')"
+    echo "queue:    $(wc -l < "$q/queue.txt" | tr -d ' ') ports$( [ "$force" = 1 ] && echo ', --force')$( [ "$serial" = 0 ] && echo ", AZBSD_JOBS=$jobs")$( [ "$dryrun" = 1 ] && echo ', AZBSD_DRYRUN')$( [ "$plan" = 1 ] && echo ', AZBSD_PLAN: the library ports, azbsd/azbsd and the ports they need built, the others only decided')$( [ "$ccheck" = 1 ] && echo ', AZBSD_CONFIGURE_CHECK')$( [ -s "$q/noforce.txt" ] && echo ", $(wc -l < "$q/noforce.txt" | tr -d ' ') of AZBSD_NOFORCE: $(tr '\n' ' ' < "$q/noforce.txt" | sed 's/ $//')")"
 } > "$sum"
 
 # --- the builds ------------------------------------------------------------------------
@@ -2355,9 +2423,17 @@ take_ok() {
 take_abi() {
     ta_why=""
     ta_old=""
-    for ta_f in "${1%/*}/$3-$4.pkg" "$repo/$3-$4.pkg" "$q/took-old/$3-$4.pkg"; do
+    # by the name of the file too as the repositories of the jails name it (a dot for the
+    # comma of an epoch); a package of a draft (take_draft): that of the library from the
+    # drafts of the checks, when one of them has it (draft_get)
+    ta_d="$(printf '%s' "$3-$4.pkg" | tr ',' '.')"
+    for ta_f in "${1%/*}/$3-$4.pkg" "${1%/*}/$ta_d" "$repo/$3-$4.pkg" "$repo/$ta_d" "$q/took-old/$3-$4.pkg" "$q/took-old/$ta_d"; do
         if [ -f "$ta_f" ] && [ "$(pkg query -F "$ta_f" '%o %n %v' 2> /dev/null)" = "$2 $3 $4" ]; then ta_old="$ta_f"; break; fi
     done
+    if [ -z "$ta_old" ]; then
+        ta_f="$(draft_get "$ta_d")"
+        if [ -n "$ta_f" ] && [ "$(pkg query -F "$ta_f" '%o %n %v' 2> /dev/null)" = "$2 $3 $4" ]; then ta_old="$ta_f"; fi
+    fi
     [ -n "$ta_old" ] || { ta_why="no package $3-$4 to compare with"; return 1; }
     ta_l="$(cat "$q/islib/$(key "$2")" 2> /dev/null)"
     take_n=$((take_n + 1))
@@ -2394,13 +2470,66 @@ take_mani() {
         lib_extract "$(cat "$q/islib/$(key "$1")")" "$1" "$2" "$q/chk/take$take_n" > /dev/null 2>&1
     fi
 }
+# take_try <origin> <file> <version> <stamp> <branch> <line> <where> <cp|mv> [<how>]: one package of
+# a check (take_check, take_draft) into the repository in the place of that of the origin, when it
+# is a newer build and passes take_mani (a library port) and take_ok; <line> is its line of .az-runs
+# ("<file> <branch> <run> <attempt>", "- -" for a run not recorded), <where> the directory of the
+# check or draft:<tag>:<asset id> (results/taken.txt), <how> what its line of the summary says
+# after the run. 0: taken; 1: not, why in tk_why
+take_try() {
+    _tt="${2##*/}"
+    _twh="$_tt of the check of $5${9:+ (its draft)}"
+    if [ -n "$_thv" ] && [ "$(newer_build "$3" "$_thv")" != ">" ]; then
+        tk_why="${tk_why:+$tk_why; }$_twh: no newer build than ${had#* } of the repository"
+        return 1
+    fi
+    if [ -n "$_tlib" ] && ! take_mani "$1" "$2" < /dev/null; then
+        tk_why="${tk_why:+$tk_why; }$_twh: no manifests of the interfaces of its libraries"
+        return 1
+    fi
+    if ! _tw="$(take_ok "$2" < /dev/null)"; then
+        tk_why="${tk_why:+$tk_why; }$_twh: $_tw"
+        return 1
+    fi
+    if [ "$8" = mv ]; then
+        mv -f "$2" "$repo/.$_tt.part" 2> /dev/null || cp -p "$2" "$repo/.$_tt.part" 2> /dev/null
+    else
+        cp -p "$2" "$repo/.$_tt.part" 2> /dev/null
+    fi
+    if [ ! -f "$repo/.$_tt.part" ] || ! mv -f "$repo/.$_tt.part" "$repo/$_tt"; then
+        rm -f "$repo/.$_tt.part"
+        tk_why="${tk_why:+$tk_why; }$_twh: no copy of it into $repo"
+        return 1
+    fi
+    if [ -n "$had" ] && [ "${had#* }" != "$_tt" ]; then
+        # the package of a library port before: for its ABI check (lib_abi)
+        if [ -n "$_tlib" ] && [ "$1" != azbsd/azbsd ] && mv -f "$repo/${had#* }" "$q/took-old/"; then :
+        else rm -f "$repo/${had#* }"
+        fi
+    fi
+    echo "$repo/$_tt" > "$q/file/$k"
+    [ -z "$_tlib" ] || echo "$repo/$_tt" > "$q/taken/$k"
+    echo "$6" >> "$q/runs-taken"
+    _tb="$(printf '%s\n' "$6" | awk '{ print $2 }')"
+    _trn="$(printf '%s\n' "$6" | awk -v s="$4" '$3 == "-" { print "run not recorded; the stamp of its build " (s == "" ? "none" : s); next }
+        { print "run " $3 ($4 > 1 ? ", attempt " $4 : "") }')"
+    echo "$1 $6 $7" >> "$res/taken.txt"
+    cat "$q/take-debug" >> "$res/debug-check.txt"
+    cat "$q/take-ccp" >> "$res/cc-path-check.txt"
+    cat "$q/take-abi" >> "$res/abi-check.txt"
+    record "$1" repo "$_tt: in the repository already with the same azbsd_hash $hs, taken from the check of $_tb ($_trn)${9:-}$(lib_cover_check "$1" "$repo/$_tt")"
+    return 0
+}
 take_check() {
     tk_why=""
-    [ -n "${AZBSD_TAKE_FROM:-}" ] && [ "$force" = 0 ] || return 1
+    ! forced "$1" || return 1
+    [ -n "${AZBSD_TAKE_FROM:-}" ] || [ -n "${AZBSD_TAKE_DRAFTS:-}" ] || return 1
     _tlib=""
     grep -qxF "$1=$k" "$q/libres" 2> /dev/null && _tlib=1
     _tn="${pn%-*}"
-    for _td in $AZBSD_TAKE_FROM; do
+    _thv=""
+    [ -n "$had" ] && _thv="$(pkg query -F "$repo/${had#* }" '%v' 2> /dev/null)"
+    for _td in ${AZBSD_TAKE_FROM:-}; do
         [ -d "$_td" ] && [ "$(cd "$_td" && pwd -P)" != "$repor" ] || continue
         _tb="${_td%/*}"; _tb="${_tb##*/}"
         for _tf in "$_td/$_tn"-*.pkg; do
@@ -2411,55 +2540,90 @@ take_check() {
             echo "$(build_stamp "$_tv") $_tv $_tf $_tb"
         done
     done < /dev/null | LC_ALL=C sort -r > "$q/take-$k"
-    [ -s "$q/take-$k" ] || return 1
-    if [ "$plan" = 1 ] || [ "$dryrun" = 1 ]; then
-        read -r _ts _tv _tf _tb < "$q/take-$k"
-        tk_why="the check of $_tb has ${_tf##*/} of this azbsd_hash: a build takes it when it is newer than that of the repository and passes the checks of a package built now"
-        return 1
+    if [ -s "$q/take-$k" ]; then
+        if [ "$plan" = 1 ] || [ "$dryrun" = 1 ]; then
+            read -r _ts _tv _tf _tb < "$q/take-$k"
+            tk_why="the check of $_tb has ${_tf##*/} of this azbsd_hash: a build takes it when it is newer than that of the repository and passes the checks of a package built now"
+            return 1
+        fi
+        while read -r _ts _tv _tf _tb <&3; do
+            _tr="$(awk -v f="${_tf##*/}" '$1 == f && NF >= 4 { l = $1 " " $2 " " $3 " " $4 } END { print l }' "${_tf%/*}/.az-runs" 2> /dev/null)"
+            [ -n "$_tr" ] || _tr="${_tf##*/} $_tb - -"
+            take_try "$1" "$_tf" "$_tv" "$_ts" "$_tb" "$_tr" "${_tf%/*}" cp && return 0
+        done 3< "$q/take-$k"
     fi
-    _thv=""
-    [ -n "$had" ] && _thv="$(pkg query -F "$repo/${had#* }" '%v' 2> /dev/null)"
-    while read -r _ts _tv _tf _tb <&3; do
-        _tt="${_tf##*/}"
-        if [ -n "$_thv" ] && [ "$(newer_build "$_tv" "$_thv")" != ">" ]; then
-            tk_why="${tk_why:+$tk_why; }$_tt of the check of $_tb: no newer build than ${had#* } of the repository"
+    take_draft "$1"
+}
+# file_stamp <file>: the stamp of the build in the name of the file of a package
+# (<name>-<version>.pkg, the version ..._<YYMMDDHH>, a dot for the comma of an epoch), or nothing
+file_stamp() { printf '%s\n' "${1%.pkg}" | sed -n -E 's/.*_([0-9]{8})(\.[0-9]+)?$/\1/p'; }
+# take_draft <origin>: as take_check, from the drafts of the checks on GitHub (AZBSD_TAKE_DRAFTS,
+# see the head), when no check on this machine gave the package: the files of the name of the
+# port labelled with its azbsd_hash that the repository and the checks on this machine have not
+# by name, the newest build first (the stamp in the name of the file); one that is a newer build
+# than the package of the repository is fetched (tools/check-drafts.sh fetch: its size and sha256
+# against those of the draft) into $work/take-drafts, its origin, name and azbsd_hash read from
+# the package itself, then take_try (moved into the repository); a file not taken goes.
+# AZBSD_PLAN and AZBSD_DRYRUN only say it
+take_draft() {
+    [ -n "${AZBSD_TAKE_DRAFTS:-}" ] && [ -s "$AZBSD_TAKE_DRAFTS" ] || return 1
+    awk -v n="$_tn" -v h="$h" '$3 == h && index($2, n "-") == 1 && substr($2, length(n) + 2) !~ /-/' "$AZBSD_TAKE_DRAFTS" |
+        while read -r _da _df _dh _db _dr _dt _dtag _dsz _ddg _drest; do
+            [ ! -e "$repo/$_df" ] || continue
+            _dl=""
+            for _td in ${AZBSD_TAKE_FROM:-}; do [ ! -e "$_td/$_df" ] || _dl=1; done
+            [ -z "$_dl" ] || continue
+            echo "$(file_stamp "$_df") $_da $_df $_db $_dr $_dt $_dtag $_dsz $_ddg"
+        done | LC_ALL=C sort -r > "$q/taked-$k"
+    [ -s "$q/taked-$k" ] || return 1
+    _dhs="$(build_stamp "$_thv")"
+    while read -r _ds _da _df _db _dr _dt _dtag _dsz _ddg <&3; do
+        _dwh="$_df of the check of $_db (its draft $_dtag)"
+        case "$_ds" in [0-9]*) ;; *) _ds="" ;; esac
+        if [ -n "$_dhs" ] && [ -n "$_ds" ] && [ "$_ds" -le "$_dhs" ]; then
+            tk_why="${tk_why:+$tk_why; }$_dwh: no newer build than ${had#* } of the repository"
             continue
         fi
-        if [ -n "$_tlib" ] && ! take_mani "$1" "$_tf" < /dev/null; then
-            tk_why="${tk_why:+$tk_why; }$_tt of the check of $_tb: no manifests of the interfaces of its libraries"
+        if [ "$plan" = 1 ] || [ "$dryrun" = 1 ]; then
+            tk_why="${tk_why:+$tk_why; }the draft $_dtag of the check of $_db has $_df of this azbsd_hash: a build fetches it and takes it when it passes the checks of a package built now"
+            return 1
+        fi
+        if [ ! -r "${AZBSD_DRAFTS_AUTH:-/nonexistent}" ]; then
+            tk_why="${tk_why:+$tk_why; }$_dwh: no token to fetch it (AZBSD_DRAFTS_AUTH)"
+            return 1
+        fi
+        _dp="$work/take-drafts/$_df"
+        if ! _dgot="$(sh "$top/tools/check-drafts.sh" fetch "$_da" "$_dp" "$_dsz" "$_ddg" < /dev/null 2> "$q/take-fetch")"; then
+            tk_why="${tk_why:+$tk_why; }$_dwh: not fetched ($(tail -n 1 "$q/take-fetch" | cut -c1-160))"
             continue
         fi
-        if ! _tw="$(take_ok "$_tf" < /dev/null)"; then
-            tk_why="${tk_why:+$tk_why; }$_tt of the check of $_tb: $_tw"
+        if [ "$(pkg query -F "$_dp" '%o %n' 2> /dev/null)" != "$1 $_tn" ] || [ "$(pkg_hash "$_dp")" != "$h" ]; then
+            rm -f "$_dp"
+            tk_why="${tk_why:+$tk_why; }$_dwh: not of $1 with the azbsd_hash of its label"
             continue
         fi
-        if ! { cp -p "$_tf" "$repo/.$_tt.part" && mv -f "$repo/.$_tt.part" "$repo/$_tt"; }; then
-            rm -f "$repo/.$_tt.part"
-            tk_why="${tk_why:+$tk_why; }$_tt of the check of $_tb: no copy of it into $repo"
-            continue
-        fi
-        if [ -n "$had" ] && [ "${had#* }" != "$_tt" ]; then
-            # the package of a library port before: for its ABI check (lib_abi)
-            if [ -n "$_tlib" ] && [ "$1" != azbsd/azbsd ] && mv -f "$repo/${had#* }" "$q/took-old/"; then :
-            else rm -f "$repo/${had#* }"
-            fi
-        fi
-        echo "$repo/$_tt" > "$q/file/$k"
-        [ -z "$_tlib" ] || echo "$repo/$_tt" > "$q/taken/$k"
-        _tr="$(awk -v f="$_tt" '$1 == f && NF >= 4 { l = $1 " " $2 " " $3 " " $4 } END { print l }' "${_tf%/*}/.az-runs" 2> /dev/null)"
-        [ -n "$_tr" ] || _tr="$_tt $_tb - -"
-        echo "$_tr" >> "$q/runs-taken"
-        _tb="$(printf '%s\n' "$_tr" | awk '{ print $2 }')"
-        _trn="$(printf '%s\n' "$_tr" | awk -v s="$_ts" '$3 == "-" { print "run not recorded; the stamp of its build " (s == "" ? "none" : s); next }
-            { print "run " $3 ($4 > 1 ? ", attempt " $4 : "") }')"
-        echo "$1 $_tr ${_tf%/*}" >> "$res/taken.txt"
-        cat "$q/take-debug" >> "$res/debug-check.txt"
-        cat "$q/take-ccp" >> "$res/cc-path-check.txt"
-        cat "$q/take-abi" >> "$res/abi-check.txt"
-        record "$1" repo "$_tt: in the repository already with the same azbsd_hash $hs, taken from the check of $_tb ($_trn)$(lib_cover_check "$1" "$repo/$_tt")"
-        return 0
-    done 3< "$q/take-$k"
+        _dv="$(pkg query -F "$_dp" '%v' 2> /dev/null)"
+        _dhow=", from its draft $_dtag on GitHub ($(printf '%s\n' "$_dgot" | awk '{ printf "%.1f MB fetched in %.1f s", $1 / 1048576, $2 }'))"
+        take_try "$1" "$_dp" "$_dv" "$_ds" "$_db" "$_df $_db $_dr $_dt" "draft:$_dtag:$_da" mv "$_dhow" && return 0
+        rm -f "$_dp"
+    done 3< "$q/taked-$k"
     return 1
+}
+# draft_get <file>: the file of a package from the drafts of the checks (AZBSD_TAKE_DRAFTS) into
+# $work/take-drafts, when one of them has it by that name (take_abi: the package of a library
+# that a package of a draft was built against); its path, else nothing
+draft_get() {
+    [ -n "${AZBSD_TAKE_DRAFTS:-}" ] && [ -s "$AZBSD_TAKE_DRAFTS" ] && [ -r "${AZBSD_DRAFTS_AUTH:-/nonexistent}" ] || return 0
+    [ "$plan" != 1 ] && [ "$dryrun" != 1 ] || return 0
+    _gp="$work/take-drafts/$1"
+    if [ ! -f "$_gp" ]; then
+        _gl="$(awk -v f="$1" '$2 == f { print $1, $8, $9; exit }' "$AZBSD_TAKE_DRAFTS")"
+        [ -n "$_gl" ] || return 0
+        # shellcheck disable=SC2086
+        set -- $_gl
+        sh "$top/tools/check-drafts.sh" fetch "$1" "$_gp" "$2" "$3" < /dev/null > /dev/null 2>&1 || return 0
+    fi
+    echo "$_gp"
 }
 
 # libraries of azbsd checked against its hash and its dependencies to run (lib_cover_check)
@@ -2505,7 +2669,7 @@ pre_port() {
     fi
     abi="$(tr '\n' ';' < "$q/abifail/$k" 2> /dev/null | sed 's/;$//; s/;/; /g')"
     # its package in the repository: the same azbsd_hash, another one, none
-    if [ -n "$had" ] && [ "$force" = 0 ] && hash_same "$k" "$1" "${had%% *}" && [ -z "$abi" ] && [ ! -f "$q/nomani-$k" ] &&
+    if [ -n "$had" ] && ! forced "$1" && hash_same "$k" "$1" "${had%% *}" && [ -z "$abi" ] && [ ! -f "$q/nomani-$k" ] &&
         ! krb_needs "$repo/${had#* }" > /dev/null; then
         echo "$repo/${had#* }" > "$q/file/$k"
         # kept by the interfaces of libraries built again in this run ($q/ifbuilt)
@@ -2517,7 +2681,7 @@ pre_port() {
         record "$1" repo "${had#* }: in the repository already with the same azbsd_hash $hs$hs_how$ki$(lib_cover_check "$1" "$repo/${had#* }")"
         return 1
     fi
-    if [ "$force" = 1 ]; then why="--force"
+    if forced "$1"; then why="--force"
     elif [ -n "$abi" ]; then why="${had#* } fails the ABI check against the new package of $abi"
     elif [ -f "$q/nomani-$k" ]; then why="${had#* } in the repository has no manifests of the interfaces of its libraries"
     elif [ -z "$had" ]; then why="no package of $1 in the repository"
@@ -2680,7 +2844,7 @@ pf_fetch() {
         [ -s "$q/hash/$_k" ] || continue
         if [ "$plan" = 1 ] && ! grep -qxF "$_o" "$q/azpre"; then continue; fi
         _hh="$(awk -v o="$_o" '$2 == o { print $3; exit }' "$q/repo-had")"
-        [ "$force" = 0 ] && hash_same "$_k" "$_o" "$_hh" && [ ! -f "$q/abifail/$_k" ] && [ ! -f "$q/nomani-$_k" ] && continue
+        ! forced "$_o" && hash_same "$_k" "$_o" "$_hh" && [ ! -f "$q/abifail/$_k" ] && [ ! -f "$q/nomani-$_k" ] && continue
         dep_lists "$_o"
         _np=$((_np + 1))
         for _p in $(cat "$q/dl/$_k.off"); do echo "$_p"; done >> "$q/prefetch"
@@ -3699,8 +3863,9 @@ uncov="$(cd "$q/uncov" && ls | sed 's/_/\//' | tr '\n' ' ' | sed 's/ $//')"
 # the files of packages built now that name the compilers of the build (make_port): a line each
 ccpath="$(cd "$q/ccpath" && ls | sed 's/_/\//' | tr '\n' ' ' | sed 's/ $//')"
 [ -z "$ccpath" ] || cat "$q"/ccpath/* | sed 's/^FAIL /compiler path: /' >> "$sum"
-# the packages taken from the checks of other branches (take_check), counted among those kept
-[ -s "$res/taken.txt" ] && echo "taken:    $(grep -c . "$res/taken.txt") of the packages kept, from the checks of other branches on this machine instead of built (AZBSD_TAKE_FROM; results/taken.txt):$(awk '{ printf "%s%s (%s)", (n++ ? ", " : " "), $1, $3 }' "$res/taken.txt")" >> "$sum"
+# the packages taken from the checks of the branches (take_check), counted among those kept: on
+# this machine (AZBSD_TAKE_FROM) or from their drafts on GitHub (AZBSD_TAKE_DRAFTS)
+[ -s "$res/taken.txt" ] && echo "taken:    $(grep -c . "$res/taken.txt") of the packages kept, from the checks of branches instead of built (on this machine, AZBSD_TAKE_FROM, or from their drafts on GitHub, AZBSD_TAKE_DRAFTS; results/taken.txt):$(awk '{ printf "%s%s (%s%s)", (n++ ? ", " : " "), $1, $3, (index($6, "draft:") == 1 ? ", its draft" : "") }' "$res/taken.txt")" >> "$sum"
 echo "built:    $nok, kept from the repository: $nkept$( [ "$plan" = 1 ] && echo ", to be built (AZBSD_PLAN): $nplan")${failed:+, failed:$failed}${skipped:+, not built:$skipped}" >> "$sum"
 if [ -z "$failed" ] && [ -z "$skipped" ] && [ "$repo_ok" = 1 ] && [ -z "$uncov" ] && [ -z "$ccpath" ] && [ -z "$shfail" ]; then
     echo "result:   OK" >> "$sum"

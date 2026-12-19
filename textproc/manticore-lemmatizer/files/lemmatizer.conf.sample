@@ -1,0 +1,11 @@
+# Manticore Search: the section common of the config with the directory of the dictionaries of
+# the lemmatizers of manticore-lemmatizer (where searchd, indexer and indextool look by
+# default, named: a config brought from an install of Manticore in another place names its
+# own). At install /usr/local/etc/manticore.d/lemmatizer.conf is made from this file when
+# Manticore is installed (manticore.d is there), it is not there and no section common is in
+# manticore.conf or in a file of manticore.d: searchd and indexer refuse a section twice.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+common {
+    lemmatizer_base = /usr/local/share/manticore
+}

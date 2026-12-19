@@ -1,0 +1,34 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+ares_parse() of the Authentication-Results fields of every incoming message (the milter
+parses each to read its authserv-id) wrote the methods into ares_result[MAXARESULTS] and
+the properties of a method into result_ptype[], result_property[] and result_value[] of
+MAXPROPS without a bound: 17 or more methods ("x; spf=pass; spf=pass; ...") or properties
+("header.d=z header.d=z ...") wrote past them, out of the struct authres on the stack of
+mlfi_eom() (AddressSanitizer on 1.4.2, 16.12.2026: stack-buffer-overflow at
+opendmarc-ar.c:458). Upstream develop bounds the methods since its rewrite (0f21a2f5e7c1) but
+not the properties. Ours (azsupport/ports, 16.12.2026): a field with more than
+MAXARESULTS methods or MAXPROPS properties of a method does not parse (-1: the milter
+logs it and ignores it), as OpenDKIM 2.10.3 bounds the same parser; 16 of each parse.
+
+--- opendmarc/opendmarc-ar.c
++++ opendmarc/opendmarc-ar.c
+@@ -452,6 +452,9 @@ ares_parse(u_char *hdr, struct authres *ar)
+ 			break;
+ 
+ 		  case 3:				/* method */
++			if (n >= MAXARESULTS)
++				return -1;
++
+ 			n++;
+ 			r = 0;
+ 
+@@ -558,6 +561,9 @@ ares_parse(u_char *hdr, struct authres *ar)
+ 				if (x == ARES_PTYPE_UNKNOWN)
+ 					return -1;
+ 
++				if (r >= MAXPROPS)
++					return -1;
++
+ 				ar->ares_result[n - 1].result_ptype[r] = x;
+ 
+ 				prevstate = state;

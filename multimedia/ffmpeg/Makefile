@@ -18,8 +18,20 @@ PORTNAME=	ffmpeg
 DISTVERSION=	9.1
 PORTEPOCH=	1
 CATEGORIES=	multimedia audio net
-# the distfiles are those of the official port (its make fetch in post-fetch)
-DISTFILES=
+# the release of the take line of files/ffmpeg.conf (before the port's), a distfile of this
+# port (in DISTDIR/azbsd: DIST_SUBDIR of Makefile.common), so that the framework fetches it on
+# every build host, checks it against distinfo (the SHA-256 of the line) and keeps it in the
+# distfiles, and tools/ffmpeg-build.sh takes it from there (AZBSD_TAKE_DISTFILES); until
+# 15.12.2026 the script fetched it into its work directory at each build (the same file of
+# multimedia/qt-faststart is in DISTDIR itself, where the script does not look). With it the
+# headers of the NVIDIA codecs of tools/ubuntu/sources.conf (nvcodec), which only the FFmpeg of
+# tools/ubuntu/build.sh builds (tools/ubuntu/ffmpeg-nvidia.conf): kept on the build hosts as its
+# other sources are. None is extracted (EXTRACT_ONLY). Without a take line: the distfiles of the
+# official port (its make fetch in post-fetch)
+MASTER_SITES=	https://ffmpeg.org/releases/:take \
+		https://github.com/FFmpeg/nv-codec-headers/releases/download/n12.1.14.1/:nvcodec
+DISTFILES=	${PORTNAME}-${DISTVERSION}.tar.xz:take \
+		nv-codec-headers-12.1.14.1.tar.gz:nvcodec
 
 COMMENT?=	FFmpeg for the video sites (ffmpeg, ffprobe)
 WWW=		https://ffmpeg.org/ \
@@ -47,6 +59,7 @@ USE_PERL5=	build
 CONFLICTS_INSTALL=	ffmpeg-nox11
 
 NO_WRKSUBDIR=	yes
+EXTRACT_ONLY=
 
 # for ffmpeg-build.sh, after AZBSD_ENV: the nonfree build with libfdk_aac (aZ, 16.11.2026)
 AZBSD_FFMPEG_ENV=	AZBSD_FFMPEG_NONFREE=yes

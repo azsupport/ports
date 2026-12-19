@@ -54,6 +54,17 @@
 #   version) and the profiles of the rc.d script php83_fpm, as lang/php74.
 # - The Apache module (PKGNAMEPREFIX mod_): libphp83.so (8.x builds
 #   libs/libphp.so: aZ, libphpXY.so for every version), not loaded by itself.
+# - opcache.huge_code_pages = 1 of our php.ini works on FreeBSD (aZ, 15.12.2026: «сделай
+#   чтобы худжепейджес заработали на фрибсд и чтобы не было ошибок»): since the release
+#   261215 the fork has compat-opcache-huge-code-pages.patch (php-src
+#   freebsd/patches/8.3). The code of bin/php83, bin/php83-cgi and sbin/php83-fpm goes
+#   onto 2 MB pages of physical memory: a largepage shm object mapped over it in one
+#   step, read and execute only, never writable, also with kern.elf64.allow_wx=0;
+#   php83-fpm lets the kernel make such pages free, the CLI and the CGI take them when
+#   they are free; with none PHP runs as without the option and says nothing. Before,
+#   the option did nothing here. The code of the move is in opcache.so
+#   (www/php83-opcache); the configure of the fork links the programs with
+#   -z max-page-size=2097152, so that they load at a 2 MB boundary.
 #
 # The slave ports, the modules php83-<module>: a slave's Makefile sets
 #	CATEGORIES=	<category>
@@ -91,7 +102,7 @@ PHP_VER=	83
 
 # the dated release of the fork: its tag freebsd-8.3-<date>-<commit>; DISTNAME
 # without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
-AZBSD_PHP_RELEASE=	261213-ab4b1884
+AZBSD_PHP_RELEASE=	261215-ab4b1884
 
 # the files of this port that the ports needing it need not see (tools/build.sh),
 # as in lang/php74: run-time files of the core only (post-install, USE_RC_SUBR,

@@ -1,15 +1,15 @@
 #!/bin/sh
 # graphicsmagick-build.sh - build GraphicsMagick for the video sites and the PHP
-# module gmagick (the package GraphicsMagick of the port graphics/GraphicsMagick,
+# module gmagick (the package graphicsmagick of the port graphics/graphicsmagick,
 # in the place of the official one): bin/gm with only the formats of
-# graphics/GraphicsMagick/files/graphicsmagick.conf (see the head of that file
+# graphics/graphicsmagick/files/graphicsmagick.conf (see the head of that file
 # for which, why, and how the coders not registered take the place of a policy),
 # linking its shared libraries and those of azbsd in /usr/local/lib (installed first: the
 # packages of their library ports), by the hints of ldconfig: our ports link each
 # other's shared libraries (aZ, 10.11.2026). Written after
 # tools/imagemagick-build.sh (08.11.2026), which builds ImageMagick 7 the same way.
 #
-# Usage (FreeBSD; the port graphics/GraphicsMagick runs it in its post-fetch and
+# Usage (FreeBSD; the port graphics/graphicsmagick runs it in its post-fetch and
 # do-build):
 #   sh tools/graphicsmagick-build.sh --tools    install the build tools (pkg)
 #   sh tools/graphicsmagick-build.sh --fetch    fetch the distfiles of the official
@@ -66,7 +66,7 @@ set -u
 # was built (ld: undefined symbol ff_bwdif_init_x86 ..., 08.11.2026).
 unset MAKEFLAGS MFLAGS MAKELEVEL __MKLVL__
 tools="$(cd "$(dirname "$0")" && pwd)"
-conf="${AZBSD_GM_CONF:-$tools/../graphics/GraphicsMagick/files/graphicsmagick.conf}"
+conf="${AZBSD_GM_CONF:-$tools/../graphics/graphicsmagick/files/graphicsmagick.conf}"
 files="$(dirname "$conf")"
 deps_conf="${AZBSD_DEPS_CONF:-$tools/../azbsd/azbsd/files/deps.conf}"
 # the shared libraries of azbsd: those of $A (lib, include, libdata/pkgconfig: the packages
@@ -90,7 +90,7 @@ if [ "${1:-}" = "--tools" ]; then
     for t in $pkgs; do pkg info -e "$t" || echo "graphicsmagick-build: package $t is not installed"; done
     exit $rc
 fi
-[ -f "$conf" ] || { echo "graphicsmagick-build: no $conf (AZBSD_GM_CONF: graphicsmagick.conf of graphics/GraphicsMagick/files)" >&2; exit 2; }
+[ -f "$conf" ] || { echo "graphicsmagick-build: no $conf (AZBSD_GM_CONF: graphicsmagick.conf of graphics/graphicsmagick/files)" >&2; exit 2; }
 [ -f "$deps_conf" ] || { echo "graphicsmagick-build: no $deps_conf (AZBSD_DEPS_CONF: deps.conf of the port azbsd/azbsd)" >&2; exit 2; }
 
 say() { printf '[graphicsmagick-build %s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
@@ -309,7 +309,7 @@ b_gm() {
     narrow "$src" || return 1
     for p in "$files"/graphicsmagick-*.patch; do
         [ -f "$p" ] || continue
-        echo "== graphics/GraphicsMagick/files/${p##*/}"
+        echo "== graphics/graphicsmagick/files/${p##*/}"
         patch -p1 -N -s -d "$src" < "$p" || { echo "== ${p##*/} does not apply"; return 1; }
     done
     fix_guess "$src"
@@ -584,14 +584,14 @@ manifest() {
             np="$(port_patches "$port")"
             [ "$np" -gt 0 ] && echo "    $np patches of the port"
             for p in "$files"/graphicsmagick-*.patch; do
-                [ -f "$p" ] && echo "    graphics/GraphicsMagick/files/${p##*/}: $(head -n 1 "$p")"
+                [ -f "$p" ] && echo "    graphics/graphicsmagick/files/${p##*/}: $(head -n 1 "$p")"
             done
         done < "$res/built.txt"
         echo
         echo "coders (the table of magick/static.c, the module lines of the conf; the lowest coder class primary):"
         sed 's/^/    /' "$work/narrow.txt"
         echo "formats: $(awk '$2 ~ /^[PSUB]$/ && $3 ~ /^[r-][w-][+-]$/ { print $1 }' "$res/formats.txt" 2>/dev/null | tr '\n' ' ')"
-        echo "delegates: none (lib/GraphicsMagick/config/delegates.mgk of graphics/GraphicsMagick/files)"
+        echo "delegates: none (lib/GraphicsMagick/config/delegates.mgk of graphics/graphicsmagick/files)"
         echo
         echo "configure (after --prefix=$I and the flags):"
         conf_opts configure | sed 's/^/    /'
@@ -604,7 +604,7 @@ manifest() {
         echo "GraphicsMagickWand-config."
         echo "Licence: $I/share/licenses/GraphicsMagick/Copyright.txt. Sources: the distfiles above (their SHA-256),"
         echo "the patches of the port at the commit above and tools/graphicsmagick-build.sh of"
-        echo "https://github.com/azsupport/ports (graphics/GraphicsMagick/files/graphicsmagick.conf)."
+        echo "https://github.com/azsupport/ports (graphics/graphicsmagick/files/graphicsmagick.conf)."
         echo
         cat "$res/version.txt" 2>/dev/null
     } > "$res/VERSIONS"

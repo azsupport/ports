@@ -1,0 +1,9 @@
+#!/bin/sh
+# The pre-deinstall of manticore14 and manticore32 (textproc/manticore of both): etc/manticore.d/indexer.conf goes
+# with the package when it is indexer.conf.sample as it was installed (as @sample does with a config); a changed
+# one stays.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+_mc_f="${PKG_ROOTDIR}${PKG_PREFIX:-/usr/local}/etc/manticore.d/indexer.conf"
+if [ -f "${_mc_f}" ] && [ -f "${_mc_f}.sample" ] && /usr/bin/cmp -s "${_mc_f}" "${_mc_f}.sample"; then
+	/bin/rm -f "${_mc_f}"
+fi

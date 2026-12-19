@@ -16,7 +16,8 @@ OPTIONS_SLAVE=	ICONV
 # the charset names of -I and -O). The patches of Fedora
 # (https://src.fedoraproject.org/rpms/unzip, as Void Linux srcpkgs/unzip carries them),
 # as they are, in files/fedora, after all the patches of the port: one of them
-# (COVSCAN) fixes the code of its ICONV patches. In the order of Fedora, with four
+# (COVSCAN) fixes the code of its ICONV patches. In the order of Fedora, but for its
+# overflow (CVE-2014-9636; files/cve-2014-9636-stored.patch below), with four
 # more of its fixes (12.11.2026): close (an error of closing an extracted file was
 # ignored: the status 0 for a file left short when close(2) reports a write that
 # failed late, as on NFS; a full local disk fails write(2) and was caught already),
@@ -29,7 +30,6 @@ AZBSD_UNZIP_FIXES=	unzip-6.0-close.patch \
 		unzip-6.0-attribs-overflow.patch \
 		unzip-6.0-format-secure.patch \
 		unzip-6.0-valgrind.patch \
-		unzip-6.0-overflow.patch \
 		unzip-6.0-cve-2014-8141.patch \
 		unzip-6.0-overflow-long-fsize.patch \
 		0001-Fix-CVE-2016-9844-rhbz-1404283.patch \
@@ -91,10 +91,19 @@ AZBSD_UNZIP_FIXES_DEBIAN=	can-2026-2034442.patch \
 # extra block shorter than 4 bytes: unzip -t failed on every jar of jar(1) and
 # Java (status 2); files/zipinfo-usage.patch: the help of zipinfo had four %c of
 # the official ICONV patch without their arguments (printf() read past them).
+# files/cve-2014-9636-stored.patch (15.12.2026), first, on the official patches alone:
+# the check of the size of a STORED compressed extra block as mancha corrected it
+# (unzip-6.0_overflow3.diff, 11.02.2015; the condition of OpenBSD and Fedora) in place
+# of his first one, which the official files/patch-extract.c carries and which is off
+# by the 6 bytes of the method and the CRC (EB_CMPRHEADLEN): unzip -t refused every
+# well-formed STORED compressed extra block. Until then the overflow patch of Fedora
+# went in after the official one as a second check, with fuzz 2, and the two together
+# refused every such block (azsupport/azsupport ports/research/261215-patch-fuzz.md).
 AZBSD_UNZIP_FIXES_OPENBSD=	patch-explode_c \
 			patch-inflate_c
 
 post-patch:
+	@${PATCH} -d ${WRKSRC} -p1 -s -f < ${.CURDIR}/files/cve-2014-9636-stored.patch
 .for p in ${AZBSD_UNZIP_FIXES}
 	@${PATCH} -d ${WRKSRC} -p1 -s -f < ${.CURDIR}/files/fedora/${p}
 .endfor

@@ -1,0 +1,9 @@
+TIMESTAMP = 1797375112
+SHA256 (manticore/lemmatizer-260430/de.pak.tgz) = a7832e51df9f2ca9952e1cd639eb2d88b54994b3f81b95f390a753cfb4f1e7b7
+SIZE (manticore/lemmatizer-260430/de.pak.tgz) = 3271233
+SHA256 (manticore/lemmatizer-260430/en.pak.tgz) = 7788dc029d75116ef65748303b592c023caea945b629151a7358e72c665e7a99
+SIZE (manticore/lemmatizer-260430/en.pak.tgz) = 789620
+SHA256 (manticore/lemmatizer-260430/ru.pak.tgz) = 4d2445380361863be39175c7dc85adc4c91251ca3434b91ca7ce14c6db744e9d
+SIZE (manticore/lemmatizer-260430/ru.pak.tgz) = 4552436
+SHA256 (manticore/lemmatizer-260430/uk.pak.tgz) = 6bf827d8435a0f0744b84ff99954b43d4ca20b3bd1d8af89f8c38695487148e4
+SIZE (manticore/lemmatizer-260430/uk.pak.tgz) = 16067003
