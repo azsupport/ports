@@ -23,6 +23,14 @@
 # - the MONGODB-AWS authentication on (the default with TLS, as in the bundled builds of the driver);
 # - no static libraries, tests, examples, manual pages or HTML documentation; no automatic initialization (a
 #   deprecated constructor of GCC builds: the PHP driver calls mongoc_init() itself).
+# The compiler: gcc16 (USES=azgcc), rule 1 of docs/compiler-choice/decision.md of azsupport/azsupport, by the
+# measurement of libbson and libmongoc built by the cc of the base system, clang23 and gcc16 with the flags of the
+# ports, on the work the PHP driver asks of them (jail.yml 50454997882 and 50457588449 of this repository, 19.12.2026;
+# 9 rounds each): gcc16 faster in both, a document of 60 fields built -22 % (9 of 9 rounds in both), UTF-8 validated
+# -10 and -20 %, a reply of 100 documents walked -8 and -10 %, Decimal128 -11 and -13 %, extended JSON -3 to -7 %, a
+# connection string parsed -7 and -8 %; slower on ObjectIds made, printed and parsed (+6 and +20 %, 0 of 9 rounds).
+# The link is by the ld.lld of the base system, as measured: CMake of 1.30 adds -fuse-ld=lld where the compiler
+# takes it (MONGO_USE_LLD).
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	mongo-c-driver
@@ -42,7 +50,7 @@ LICENSE_FILE=	${WRKSRC}/COPYING
 LIB_DEPENDS=	libutf8proc.so:textproc/utf8proc \
 		libzstd.so:archivers/zstd
 
-USES=		cmake cpe pkgconfig ssl
+USES=		azgcc cmake cpe pkgconfig ssl
 CPE_VENDOR=	mongodb
 CPE_PRODUCT=	c_driver
 USE_LDCONFIG=	yes
