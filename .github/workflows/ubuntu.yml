@@ -72,6 +72,10 @@ on:
         description: 'After a failed test of ffmpeg: backtraces (gdb) of a few of its commands'
         type: boolean
         default: false
+      repro:
+        description: 'Manticore: indexer of the packages built on a CPU without AVX-512, natively and under qemu -cpu EPYC-Milan (job repro): its jobs per build, 0 none'
+        required: false
+        default: '0'
 
 permissions:
   contents: write
@@ -95,6 +99,7 @@ jobs:
       manticore: ${{ steps.plan.outputs.manticore }}
       lines: ${{ steps.plan.outputs.lines }}
       rust: ${{ steps.plan.outputs.rust }}
+      shards: ${{ steps.plan.outputs.shards }}
     steps:
       - name: The systems
         id: plan
@@ -102,6 +107,7 @@ jobs:
           UBUNTU: ${{ inputs.ubuntu }}
           DEBIAN: ${{ inputs.debian }}
           TARGETS: ${{ inputs.targets }}
+          REPRO: ${{ inputs.repro }}
         run: |
           # the targets: ffmpeg, manticore14, manticore32 (the lines of Manticore Search), several
           # separated by commas, or all; rust (not in all)
@@ -132,6 +138,11 @@ jobs:
           done
           [ -n "$s" ] || { echo "::error title=inputs::no system: ubuntu and debian are both none"; exit 1; }
           echo "systems=[${s#,}]" | tee -a "$GITHUB_OUTPUT"
+          # the jobs repro per build (input repro; a placeholder for none: the job is skipped)
+          case "$REPRO" in [0-9]|[0-9][0-9]) ;; *) echo "::error title=inputs::repro is a number of jobs (0 to 99), not $REPRO"; exit 1 ;; esac
+          sh_=""; i=1; while [ "$i" -le "$REPRO" ]; do sh_="$sh_,$i"; i=$((i + 1)); done
+          [ -n "$sh_" ] || sh_=",0"
+          echo "shards=[${sh_#,}]" | tee -a "$GITHUB_OUTPUT"
 
   # The Rust of the builds of Manticore (target rust): tools/ubuntu/rust.sh on Ubuntu 22.04, its
   # work on the biggest disk of the runner (the build of LLVM with ThinLTO and of rustc takes
@@ -776,3 +787,141 @@ jobs:
           RUNS_STEPS: build=${{ steps.build.outcome }} tests=${{ steps.tests.outcome }} report=${{ steps.report.outcome }} publish=${{ steps.publish.outcome }}
           PART: ${{ matrix.system.name }}-${{ matrix.cputype }}-manticore${{ matrix.line }}
         run: sh tools/runs-report.sh report.md "$PART"
+
+  # The crash of indexer on a CPU without AVX-512 (input repro: jobs per build of the job manticore,
+  # 0 none; aZ 17.12.2026 18:42 and 19.12.2026, manticore/research/261219-indexer-avx2.md of
+  # azsupport/azsupport): the _avx2 libraries took streamvbyte or FastPFOR of the build _avx512 now
+  # and then, and indexer died with SIGILL where searchd loads _avx2 (AMD EPYC 7763 has AVX2 without
+  # AVX-512). The packages of this run (the artifact of its job manticore) unpacked, nothing
+  # installed: indexer of a plain table again and again natively (the CPU of the runner, whichever
+  # it is) and under qemu-x86_64 -cpu EPYC-Milan (AVX2 without AVX-512 on any runner; QEMU 7.2 or
+  # later: not Ubuntu 22.04), the published packages of the system and level as the control, the
+  # columnar of Manticore Software of the release beside them (the first job of each system at
+  # x86-64-v3): tests/ports/manticore-avx2-repro.sh of the private azsupport/azsupport (secret
+  # RUNS_TOKEN), its output into its branch runs only, here "test avx2-repro: OK|FAIL"
+  repro:
+    needs: [plan, manticore]
+    if: always() && needs.plan.outputs.manticore == 'true' && inputs.repro != '0'
+    name: repro manticore${{ matrix.line }} (${{ matrix.system.name }}, ${{ matrix.cputype }}, ${{ matrix.shard }})
+    runs-on: ${{ matrix.system.runner }}
+    container: ${{ matrix.system.image }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        line: ${{ fromJSON(needs.plan.outputs.lines) }}
+        system: ${{ fromJSON(needs.plan.outputs.systems) }}
+        cputype: ${{ fromJSON(inputs.cputype == 'both' && '["x86-64-v3","x86-64-v2"]' || format('["{0}"]', inputs.cputype)) }}
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    env:
+      AZSUPPORT_LINE: ${{ matrix.line }}
+      AZSUPPORT_SYSTEM: ${{ matrix.system.name }}
+      AZSUPPORT_REL: ${{ matrix.system.rel }}
+      AZSUPPORT_CPUTYPE: ${{ matrix.cputype }}
+      REPRO_SHARD: ${{ matrix.shard }}
+    steps:
+      - name: The container
+        if: matrix.system.image != ''
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -q
+          apt-get install -y -q --no-install-recommends ca-certificates curl git sudo xz-utils
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - uses: actions/checkout@v5
+
+      - name: The packages of this run
+        uses: actions/download-artifact@v4
+        with:
+          name: manticore${{ matrix.line }}-${{ matrix.system.name }}-${{ matrix.cputype }}
+          path: repro-pkgs
+
+      # the packages under test, the control (those of the release of the system and level),
+      # the codename of the release for the columnar of Manticore Software
+      - name: Repro
+        id: repro
+        env:
+          RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
+        run: |
+          mkdir -p results/tests
+          if [ -z "$RUNS_TOKEN" ]; then
+            echo "::error title=repro::no RUNS_TOKEN: no repro"
+            exit 1
+          fi
+          t="$RUNNER_TEMP/azsupport-tests.tgz"
+          curl -fsSL --retry 5 --retry-all-errors -H "Authorization: Bearer $RUNS_TOKEN" -H "Accept: application/vnd.github+json" \
+            -o "$t" "https://api.github.com/repos/azsupport/azsupport/tarball/main"
+          tar -xzf "$t" -C tools --wildcards --strip-components=3 '*/tests/ports/manticore-avx2-repro.sh'
+          l="${AZSUPPORT_CPUTYPE#x86-64-}"
+          r="$AZSUPPORT_REL"
+          m="manticore$AZSUPPORT_LINE"
+          tag="azsupport-$r-amd64$l"
+          mkdir -p "$RUNNER_TEMP/control"
+          ctl=""
+          for f in "azsupport-$m-$r-amd64$l.deb" "azsupport-$m-columnar-$r-amd64$l.deb"; do
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/control/$f" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/$f" && ctl="$ctl $RUNNER_TEMP/control/$f"
+          done
+          case "$ctl" in *-columnar-*) ;; *) ctl="" ;; esac
+          off=""
+          if [ "$REPRO_SHARD" = 1 ] && [ "$AZSUPPORT_CPUTYPE" = x86-64-v3 ]; then
+            case "$AZSUPPORT_SYSTEM" in ubuntu24.04) off=noble ;; ubuntu22.04) off=jammy ;; debian13) off=trixie ;; debian12) off=bookworm ;; esac
+          fi
+          cv="$(sed -n 's/^DISTVERSION=[[:space:]]*//p' "textproc/$m-columnar/Makefile")"
+          : > results/checks.txt
+          # shellcheck disable=SC2086
+          if sudo env TMPDIR="$RUNNER_TEMP" AZSUPPORT_RESULTS="$PWD/results/tests/avx2-repro" \
+              AZBSD_AVX512_AWK="$PWD/textproc/manticore32-columnar/files/avx512-count.awk" \
+              REPRO_OFFICIAL="$off" REPRO_OFFICIAL_COLUMNAR="$cv" \
+              sh tools/manticore-avx2-repro.sh "./repro-pkgs/azsupport-$m-$r-amd64$l.deb" "./repro-pkgs/azsupport-$m-columnar-$r-amd64$l.deb" $ctl \
+              > "results/tests/avx2-repro.log" 2>&1; then s=OK; else s=FAIL; fi
+          sudo chown -R "$(id -u):$(id -g)" results
+          echo "test avx2-repro: $s" | tee -a results/checks.txt
+          [ "$s" = OK ]
+
+      - name: The results of the repro, to azsupport/azsupport
+        if: always()
+        continue-on-error: true
+        env:
+          RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
+          PART: ${{ matrix.system.name }}-${{ matrix.cputype }}-manticore${{ matrix.line }}-repro${{ matrix.shard }}
+        run: |
+          [ -d results/tests ] || { echo "no results/tests: no repro ran"; exit 0; }
+          a="${GITHUB_RUN_ID}-${PART}-tests.tar.xz"
+          tar -cJf "$RUNNER_TEMP/$a" -C results tests
+          rm -rf results/tests
+          if [ -z "$RUNS_TOKEN" ]; then
+            echo "::warning title=repro results::no RUNS_TOKEN: the results of the repro are not kept"
+            exit 0
+          fi
+          day="$(date -u +%y%m%d)"
+          w="$RUNNER_TEMP/runs-tests"
+          timeout 600 git clone -q --depth 1 --filter=blob:none --no-checkout --branch runs --single-branch \
+            "https://x-access-token:${RUNS_TOKEN}@github.com/azsupport/azsupport.git" "$w"
+          git -C "$w" sparse-checkout set --no-cone "/ports-ubuntu/$day/"
+          timeout 600 git -C "$w" checkout -q runs
+          mkdir -p "$w/ports-ubuntu/$day"
+          cp "$RUNNER_TEMP/$a" "$w/ports-ubuntu/$day/$a"
+          git -C "$w" add "ports-ubuntu/$day/$a"
+          git -C "$w" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "ports-ubuntu $PART: the results of the repro of run $GITHUB_RUN_ID"
+          i=0
+          until timeout 300 git -C "$w" push -q origin HEAD:runs; do
+            i=$((i + 1)); [ $i -lt 10 ] || { echo "::warning title=repro results::push to azsupport/azsupport failed"; exit 0; }
+            sleep $((i * 3))
+            timeout 600 git -C "$w" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              pull -q --rebase origin runs || :
+          done
+          echo "the results of the repro: azsupport/azsupport, branch runs, ports-ubuntu/$day/$a"
+
+      - name: Report to azsupport/azsupport
+        if: always()
+        continue-on-error: true
+        env:
+          RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
+          RUNS_INPUTS: targets=${{ inputs.targets }} line=${{ matrix.line }} system=${{ matrix.system.name }} cputype=${{ matrix.cputype }} repro=${{ inputs.repro }} shard=${{ matrix.shard }}
+          RUNS_STEPS: repro=${{ steps.repro.outcome }}
+          PART: ${{ matrix.system.name }}-${{ matrix.cputype }}-manticore${{ matrix.line }}-repro${{ matrix.shard }}
+        run: |
+          { echo "## repro: Manticore Search $AZSUPPORT_LINE, $AZSUPPORT_SYSTEM $AZSUPPORT_CPUTYPE, job $REPRO_SHARD"; echo; echo '```'; cat results/checks.txt 2> /dev/null || :; echo '```'; } > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          sh tools/runs-report.sh report.md "$PART"

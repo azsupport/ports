@@ -760,6 +760,21 @@ check_bins() {
         n="${m##*/}"
         case " $mods " in *" ${n%.so} "*) ;; *) echo "share/manticore/modules/$n: not a build of MC_BUILDS ($col_builds)" >> "$res/bins-bad.txt" ;; esac
     done
+    # no instruction of AVX-512 in the builds plain and _avx2 of columnar, secondary and knn
+    # (textproc/manticore32-columnar/files/avx512-count.awk, for both lines): searchd loads _avx2
+    # on a CPU with AVX2 and without AVX-512 (or without its VPOPCNTDQ), where one stops it with
+    # SIGILL (the _avx2 of 32.2.19 and 32.2.22 took streamvbyte or FastPFOR of _avx512 now and
+    # then: files/patch-cmake_update__bundle.cmake there); the embeddings (Rust) choose their
+    # code by the CPU at run time
+    for m in "$stage$F"/share/manticore/modules/lib_manticore_*.so; do
+        n="${m##*/}"
+        case "$n" in *_avx512.so|lib_manticore_knn_embeddings.so) continue ;; esac
+        # shellcheck disable=SC2046
+        set -- $(objdump -d --insn-width=16 "$m" | awk -f "$tree/textproc/manticore32-columnar/files/avx512-count.awk")
+        echo "$n: instructions of AVX-512: ${1:-?} of ${2:-?}" >> "$res/bins.txt"
+        [ "${1:-x}" = 0 ] && [ "${2:-0}" -gt 0 ] ||
+            echo "share/manticore/modules/$n: ${1:-?} instructions of AVX-512 of ${2:-?}, in a build for CPUs without it" >> "$res/bins-bad.txt"
+    done
     # the libraries of $P inside the programs, not exported by them (--exclude-libs)
     for b in searchd indexer; do
         x="$(readelf --dyn-syms -W "$stage$F/bin/$b" | awk '$7 != "UND" { print $8 }' |
