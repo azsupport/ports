@@ -13,8 +13,11 @@
 # system; the file monitor of GIO the inotify of the base system (FreeBSD 15).
 # Python only to build: the scripts of GLib (glib-mkenums, gdbus-codegen ...) need
 # it to run, the libraries do not.
-# GLib 2.90.2 (25.11.2026), the stable line after 2.88 (aZ, 26.11.2026: «переходим»),
-# ahead of the official port (2.88.3), for the security fixes of 2.90.2 that no release
+# GLib 2.90.3 (18.12.2026; the line 2.90 since 2.90.2, 25.11.2026), the stable line after
+# 2.88 (aZ, 26.11.2026: «переходим»), ahead of the official port (2.88.3). 2.90.3: the
+# TOCTOU of g_file_replace() with G_FILE_CREATE_REPLACE_DESTINATION, an overwrite of
+# any file (CVE-2026-86469), and the 128 MiB a GDBus peer made it allocate from a message
+# header (CVE-2026-140063), a data race in GVariant. 2.90.2: the security fixes that no release
 # of 2.88 has (2.88.4 is the last; its branch has only the one of socket addresses): a
 # stack overflow in GRegex, a buffer overflow in g_unix_socket_address_to_native, a
 # use-after-free of GDBusConnection in property calls, the authentication of a GDBus
@@ -22,8 +25,8 @@
 # after invalid bytes (2.88.4 had the fourteen backports of 2.90.1: Unicode
 # normalization, corrupted GVariant data, GMarkup error paths ...). The build options
 # and the installed files are those of 2.88; the patches of the official port apply to
-# it as they are (with offsets). Its distfile: the SHA-256 of download.gnome.org and
-# of its checksum file (workflow distinfo.yml, run 45869488361).
+# 2.90.3 with patch -F0 without an offset (eight made again on it, the same changes). Its
+# distfile: the SHA-256 of download.gnome.org (workflow distinfo.yml, run 50484230355).
 # Compiled by GCC 16 (USES=azgcc; aZ, 27.11.2026 10:07: «да»): lib-bench3.sh of 26.11.2026
 # found GLib 8.0% faster with it than with clang 23 (docs/compiler-choice/decision.md of
 # azsupport/azsupport). C alone: meson asks the C++ compiler for its checks only, no C++ is
@@ -35,7 +38,7 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	glib
-DISTVERSION=	2.90.2
+DISTVERSION=	2.90.3
 PORTREVISION=	${AZBSD_STAMP:U0}
 PORTEPOCH=	2
 CATEGORIES=	devel
