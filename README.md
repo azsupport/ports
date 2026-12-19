@@ -1466,6 +1466,27 @@ sysrc -f /etc/periodic.conf security_status_pkgaudit_expiry=0
 pkg audit -F
 ```
 
+### Our advisories in the OSV format
+
+What our fixes close before upstream is published as advisories in the [OSV](https://ossf.github.io/osv-schema/)
+format: a record per vulnerability that a patch of this tree or of the fork azsupport/php-src closes in our packages,
+or that a module of a real ecosystem bundled in a package of ours no longer has because we put a fixed version in its
+place (the npm modules of Rocket.Chat). Each record has the id `AZBSD-<year>-<number>`, given once and kept; the CVE
+and GHSA ids it is about in `upstream`; our packages in the ecosystem `aZBSD` (their `pkg` names, our versions,
+`fixed` at the lowest version of ours seen published with the fix) and a bundled module in its own ecosystem; and the
+proof of the dates in `database_specific`: the patch files and where they come from, the day the fix came into this
+public tree, the first snapshot of each level with it, the branch of upstream we package and its last release, and
+the days Debian, Ubuntu and FreeBSD fixed it. A record stays when upstream fixes the vulnerability later; one whose
+fix we no longer claim gets `withdrawn`. Every record is checked against the JSON schema of OSV before it is
+published; the prefix `AZBSD` and the ecosystem `aZBSD` are not registered with OSV.
+
+The release [`osv`](https://github.com/azsupport/ports/releases/tag/osv) of this repository has them every day:
+`all.zip` (every record; stored, so it has the same bytes wherever it is made), `modified_id.csv` (the newest
+changes first), `index.tsv` (a record, its ports and packages) and `README.md` (the fields). The site
+[azsupport.com](https://azsupport.com/osv) has the same `all.zip` and each record at `/osv/<ID>.json`, linked from the
+page of each port. The job `osv` of [`.github/workflows/vuxml.yml`](.github/workflows/vuxml.yml) packs and publishes
+them.
+
 ## How it is built
 
 ### tools/build.sh
