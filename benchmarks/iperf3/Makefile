@@ -44,4 +44,8 @@ PKGPREINSTALL=	${.CURDIR}/pkg-pre-install
 post-stage:
 	@${SETENV} STRIP_CMD="${STRIP_CMD}" ${SH} ${.CURDIR:H:H}/tools/strip-elf.sh ${STAGEDIR}${PREFIX}/bin ${STAGEDIR}${PREFIX}/lib
 
+# 3.22.2 before the pin: the version and distinfo of the official port at e128f52ca2 (2026-12-19); a pin at or after that
+# commit brings them by itself, then these lines go
+.MAKEFLAGS:	DISTVERSION=3.22.2
+DISTINFO_FILE=	${.CURDIR}/distinfo
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"

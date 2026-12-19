@@ -154,7 +154,7 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	opensearch-dashboards
-DISTVERSION=	2.19.7
+DISTVERSION=	2.19.9
 PORTREVISION=	${AZBSD_STAMP:U0}
 DISTVERSIONSUFFIX=	-linux-x64
 CATEGORIES=	textproc www

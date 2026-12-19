@@ -1,0 +1,20 @@
+# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+-- The pinned devel/py-setuptools (63.1.0, kept old per project
+-- convention) does not support the PEP 639 string-form license
+-- metadata (license = "MIT" + license-files = [...]), causing a
+-- hard "invalid pyproject.toml config: project.license" error.
+-- Use the old dict form instead, which old setuptools understands.
+-- Rebased on 0.17.1 (its version line in the context; the official one of the pin, made on 0.17.0,
+-- applies to 0.17.1 only with fuzz).
+--- pyproject.toml.orig
++++ pyproject.toml
+@@ -3,8 +3,7 @@
+ version = "0.17.1"
+ authors = [{ name = "lexiforest", email = "infinitesheldon@gmail.com" }]
+ description = "libcurl ffi bindings for Python, with impersonation support."
+-license = "MIT"
+-license-files = ["LICENSE"]
++license = {text = "MIT"}
+ dependencies = ["cffi>=2.1.1", "certifi>=2026.10.19"]
+ readme = "README.md"
+ requires-python = ">=3.10"

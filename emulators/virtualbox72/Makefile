@@ -84,6 +84,10 @@ post-stage:
 	[ -z "$$bad" ] || ${ECHO_MSG} "===>  a run path of /usr/local/azbsd:$$bad"; \
 	[ -z "$$miss" ] && [ -z "$$bad" ]
 
+# 7.2.24 before the pin: the version and distinfo of the official port at b91962fbd5 (2026-12-18); a pin at or after that
+# commit brings them by itself, then these lines go
+.MAKEFLAGS:	DISTVERSION=7.2.24
+DISTINFO_FILE=	${.CURDIR}/distinfo
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"
 
 # the kernel modules of this tree, emulators/virtualbox72-kmod: the official Makefile names

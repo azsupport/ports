@@ -64,14 +64,15 @@ if [ -s "$top/curl-sync-check.txt" ] && grep -q 'FAIL' "$top/curl-sync-check.txt
         printf '::error title=curl-sync-check::%s\n' "$(printf '%s\n' "$l" | escape)"
     done
 fi
-# a check of a branch behind main (branch-check.txt of build-jail.yml, the step "A check only
-# of a branch with main in it"): why it stopped at its start
-if [ -s "$top/branch-check.txt" ] && grep -q 'FAIL' "$top/branch-check.txt"; then
+# a check of a branch (branch-check.txt of build-jail.yml, the step "A check of a branch with
+# main merged into it", tools/branch-merge.sh): what of main of azsupport/ports and of
+# azsupport/azsupport it merged, or why it stopped at its start
+if [ -s "$top/branch-check.txt" ]; then
     {
-        echo "### $title: a check only of a branch with main in it"
+        echo "### $title: a check of a branch with main merged into it"
         echo
         echo '```'
-        grep 'FAIL' "$top/branch-check.txt" | cut -c1-240
+        cut -c1-240 "$top/branch-check.txt"
         echo '```'
         echo
     } >> "$summary"

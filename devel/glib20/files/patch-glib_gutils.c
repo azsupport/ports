@@ -1,7 +1,8 @@
 # From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
---- glib/gutils.c.orig	2020-12-17 11:47:11 UTC
+# Made again on glib 2.90.3, the same change: patch -F0 applies it as it is.
+--- glib/gutils.c.orig
 +++ glib/gutils.c
-@@ -2500,7 +2500,7 @@ g_build_system_data_dirs (void)
+@@ -2604,7 +2604,7 @@
     */
  #ifndef G_OS_WIN32
    if (!data_dirs || !data_dirs[0])
@@ -10,7 +11,7 @@
  
    data_dir_vector = g_strsplit (data_dirs, G_SEARCHPATH_SEPARATOR_S, 0);
  #else
-@@ -2594,7 +2594,7 @@ g_build_system_config_dirs (void)
+@@ -2701,7 +2701,7 @@
      }
  #else
    if (!conf_dirs || !conf_dirs[0])
