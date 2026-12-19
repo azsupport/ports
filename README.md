@@ -109,8 +109,9 @@ and runs `pkg update -r azbsd`; the same [by hand](#a-server-and-the-repository-
   the fork's builds of PHP with PECL extensions inside it take them from these ports
   ([`tools/pecl.sh`](https://github.com/azsupport/php-src/blob/master/tools/pecl.sh)). What the fork
   adds to PHP: security fixes for every version the same day (the releases of php-src
-  for 8.2 to 8.5, Remi Collet's backports for 7.4 and 8.1, and for 5.6 those and its
-  own), the patches with which the old versions build and work with the compilers
+  for 8.2 to 8.5; for 5.6, 7.4 and 8.1 their last release and the fixes after it as
+  patches, each naming where its code comes from, Remi Collet's backports among them,
+  and for 5.6 our own too), the patches with which the old versions build and work with the compilers
   and libraries of FreeBSD 15 (GCC 14+, clang 16+, OpenSSL 3, libxml2 2.12+, bison
   3), a built-in OPcache and no extension loading as options
   ([its README](https://github.com/azsupport/php-src#readme)).
