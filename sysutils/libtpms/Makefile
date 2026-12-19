@@ -42,8 +42,8 @@ PLIST_SUB=	DISTVERSION=${DISTVERSION}
 # the OpenSSL of security/openssl: its headers and libraries before those of the base system,
 # which the configure of libtpms found (the full check 49101518949, 13.12.2026: libtpms needed
 # libcrypto.so.35): CPPFLAGS and LDFLAGS, and LIBCRYPTO_CFLAGS and LIBCRYPTO_LIBS for a
-# PKG_CHECK_MODULES of libcrypto (the pkg-config of this tree finds the libcrypto.pc of the base
-# system, not of /usr/local: Mk/azbsd-pkg-config.mk); post-stage checks the NEEDED of libtpms
+# PKG_CHECK_MODULES of libcrypto (whatever .pc file of libcrypto a pkg-config finds first: that
+# of the base system is another OpenSSL); post-stage checks the NEEDED of libtpms
 CPPFLAGS+=	-I${OPENSSLINC}
 LDFLAGS+=	-L${OPENSSLLIB}
 CONFIGURE_ENV+=	LIBCRYPTO_CFLAGS="-I${OPENSSLINC}" LIBCRYPTO_LIBS="-L${OPENSSLLIB} -lcrypto"

@@ -1,6 +1,7 @@
 #!/bin/sh
 # azbsd-shlibs-check.sh - the packages of a repository that need a shared library of
-# /usr/local/azbsd which no package of the repository has (aZ, 27.11.2026: such a
+# azbsd (of its library ports: /usr/local since 14.12.2026, /usr/local/azbsd until then)
+# which no package of the repository has (aZ, 27.11.2026: such a
 # package goes from the repository, a line each in the report of the run; its port is
 # built in the same run; a package of no port of this tree fails the run). The case it is
 # for: a library port that failed, or that a run did not build, when the package
@@ -11,12 +12,12 @@
 # repository of the run), with the files it makes of pkg query.
 #
 # Usage: sh tools/azbsd-shlibs-check.sh <SONAMEs> <provided> <required>
-#   <SONAMEs>   a SONAME a line: those of /usr/local/azbsd (the shlibs_provided of
-#               the packages of azbsd/*, the soname lines of their manifests)
+#   <SONAMEs>   a SONAME a line: those of azbsd (the shlibs_provided of the packages of
+#               the library ports and of azbsd/*, the soname lines of their manifests)
 #   <provided>  "<file> <SONAME>" a line: the shlibs_provided (%b) of each package
 #   <required>  "<file> <SONAME>" a line: the shlibs_required (%B) of each package
 # Output: "<file> <SONAME>[,<SONAME>...]" a line for each package to go, with the SONAMEs
-#   of /usr/local/azbsd it needs and no other package has; one that goes takes its
+#   of azbsd it needs and no other package has; one that goes takes its
 #   SONAMEs with it, so a package that needs one of them goes too (in the order of
 #   LC_ALL=C sort). A package that provides a SONAME it needs is not its own provider.
 #   sh tools/azbsd-shlibs-check.sh --test: its cases ("ok" or "FAIL" a line).
@@ -59,16 +60,16 @@ selftest() {
         if [ "$got" = "$5" ]; then echo "ok    $1"; else echo "FAIL  $1: got [$got], want [$5]"; bad=1; fi
     }
     # the library there: nothing goes
-    case_ "provided" "libgd.so.3" "azbsd-gd.pkg libgd.so.3" "php84-gd.pkg libgd.so.3" ""
-    # the case of 45928963778: azbsd of before gone, azbsd-gd not built
-    case_ "no package has it" "libgd.so.3;libpng16.so.16" "azbsd-png.pkg libpng16.so.16" \
+    case_ "provided" "libgd.so.3" "libgd.pkg libgd.so.3" "php84-gd.pkg libgd.so.3" ""
+    # the case of 45928963778: azbsd of before gone, libgd not built
+    case_ "no package has it" "libgd.so.3;libpng16.so.16" "png.pkg libpng16.so.16" \
         "php84-gd.pkg libgd.so.3;php84-gd.pkg libpng16.so.16;mrtg.pkg libgd.so.3" "mrtg.pkg libgd.so.3;php84-gd.pkg libgd.so.3;"
-    # a SONAME that is not of /usr/local/azbsd (an official package, the base system)
+    # a SONAME that is not of azbsd (an official package, the base system)
     case_ "not of azbsd" "libgd.so.3" "" "php84-gd.pkg libimagequant.so.0" ""
-    # in turn: azbsd-libxslt of before needs libxml2.so.16 (gone), php84-xsl its libxslt
-    case_ "in turn" "libxml2.so.16;libxslt.so.1;libexslt.so.0" "azbsd-libxslt.pkg libxslt.so.1;azbsd-libxslt.pkg libexslt.so.0" \
-        "azbsd-libxslt.pkg libxml2.so.16;php84-xsl.pkg libxslt.so.1;php84-xsl.pkg libexslt.so.0" \
-        "azbsd-libxslt.pkg libxml2.so.16;php84-xsl.pkg libxslt.so.1,libexslt.so.0;"
+    # in turn: libxslt of before needs libxml2.so.16 (gone), php84-xsl its libxslt
+    case_ "in turn" "libxml2.so.16;libxslt.so.1;libexslt.so.0" "libxslt.pkg libxslt.so.1;libxslt.pkg libexslt.so.0" \
+        "libxslt.pkg libxml2.so.16;php84-xsl.pkg libxslt.so.1;php84-xsl.pkg libexslt.so.0" \
+        "libxslt.pkg libxml2.so.16;php84-xsl.pkg libxslt.so.1,libexslt.so.0;"
     # its own SONAME is not its provider; another package that has it is
     case_ "its own" "libfoo.so.1" "a.pkg libfoo.so.1" "a.pkg libfoo.so.1" "a.pkg libfoo.so.1;"
     case_ "another has it" "libfoo.so.1" "a.pkg libfoo.so.1;b.pkg libfoo.so.1" "a.pkg libfoo.so.1" ""

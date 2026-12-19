@@ -7,7 +7,9 @@
 # (CMake links a program with -pie only after check_pie_supported() under the policy
 # CMP0083), found by readelf of their packages (26.11.2026): the ports that name this file.
 #
-# The object files and the kernel modules (relocatable) are not checked. Exit 1 with
+# An ELF file by the type file(1) gives it: "ELF ...", or "setuid ELF ...", "setgid ELF ..."
+# (left out until 14.12.2026: sudo, postdrop, suexec...). The object files and the kernel
+# modules (relocatable) are not checked. Exit 1 with
 # each file and what it lacks; with HARDENING_CHECK_WARN=yes the same list, exit 0 (a
 # port whose build is long: the list goes into its log, the package is kept).
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
@@ -17,7 +19,7 @@ trap 'rm -rf "$tmp"' EXIT
 for d in "$@"; do
     [ -d "$d" ] || { echo "hardening-check: no directory $d" >&2; exit 1; }
     find "$d" -type f -exec file -N -F '|' {} + 2> /dev/null
-done | awk -F '|' '{ t = $2; sub(/^ +/, "", t) } t ~ /^ELF / && t !~ /relocatable/ { print $1 }' > "$tmp/list"
+done | awk -F '|' '{ t = $2; sub(/^ +/, "", t) } t ~ /^((setuid|setgid|sticky),? )*ELF / && t !~ /relocatable/ { print $1 }' > "$tmp/list"
 p=0; l=0; bad=0
 while read -r f; do
     t="$(readelf -h "$f" 2> /dev/null | awk '/Type:/ { print $2 }')"

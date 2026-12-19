@@ -1,6 +1,6 @@
 #!/bin/sh
-# release-snapshot.sh - the repository of pkg of a release of build.yml (azbsd-15-amd64v3,
-# azbsd-15-amd64v2; azsupport-fbsd15-amd64-v3 and -v2 before 07.12.2026) kept also as a
+# release-snapshot.sh - the repository of pkg of a release of build.yml (azbsd15.1-amd64v3,
+# azbsd15.1-amd64v2; azsupport-fbsd15-amd64-v3 and -v2 before 07.12.2026) kept also as a
 # release of its own for each publish, one that never
 # changes: <tag>-<YYMMDDHHMM> (UTC; those made before 07.12.2026, when the dates in names
 # took a year of two digits: <tag>-<YYYYMMDD>-<HHMM>) with the catalog and every package of that
@@ -203,7 +203,8 @@ snapshots() {
     : > "$w/snaps"
     # those of the old name of the release too (azsupport-fbsd15-amd64-v3 of azsupport-fbsd15-amd64v3,
     # the names before 07.12.2026), in one list by their time; the snapshots of azsupport-fbsd15-amd64v<N>
-    # (07.12-13.12.2026) are not those of azbsd-15-amd64v<N>: they stay as they are
+    # (07.12-13.12.2026) and of azbsd-15-amd64v<N> (13.12-14.12.2026) are not those of
+    # azbsd<major>.<minor>-amd64v<N>: they stay as they are
     case "$1" in *-amd64v[0-9]*) _o="${1%v*}-v${1##*v}" ;; *) _o="$1" ;; esac
     _p=1
     while [ "$_p" -le 200 ]; do

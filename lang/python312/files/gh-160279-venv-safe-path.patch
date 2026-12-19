@@ -1,0 +1,79 @@
+# From upstream CPython. Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+gh-160279: python -m venv runs ensurepip (and pip with --upgrade-deps) with
+PYTHONSAFEPATH=1: they ran in the directory of the environment with it first on
+sys.path, so a module of the name of a module of the standard library there
+(ensurepip.py) ran as the user who made the environment. Upstream: 3.12 dc11bb4831
+(GH-160747, 09.12.2026), the cherry-pick of d9825d504a (GH-160282) by Jelle
+Zijlstra. No release of 3.12 has it on 14.12.2026 (the last, 3.12.16, was tagged on
+25.10.2026); the commit of the branch 3.12 as it is (git format-patch), tests and
+documentation with it. It applies to 3.12.16 with the patches of this port before it
+(offsets only).
+Origin: upstream, https://github.com/python/cpython/commit/dc11bb4831050e45865a8b63dfeea58bc760624b
+
+From dc11bb4831050e45865a8b63dfeea58bc760624b Mon Sep 17 00:00:00 2001
+From: "Miss Islington (bot)"
+ <31488909+miss-islington@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 05:59:34 -0800
+Subject: [PATCH] [3.12] gh-160279: Keep the venv directory off the import path
+ when running pip (GH-160282) (#160747)
+
+gh-160279: Keep the venv directory off the import path when running pip (GH-160282)
+(cherry picked from commit d9825d504ad738a5160d3c3ecd8cd575a1713e98)
+
+Co-authored-by: Jelle Zijlstra <jelle@openai.com>
+---
+ Lib/test/test_venv.py                                      | 6 ++++++
+ Lib/venv/__init__.py                                       | 7 ++++---
+ .../2026-10-22-11-09-30.gh-issue-160279.9BtxeF.rst         | 2 ++
+ 3 files changed, 12 insertions(+), 3 deletions(-)
+ create mode 100644 Misc/NEWS.d/next/Security/2026-10-22-11-09-30.gh-issue-160279.9BtxeF.rst
+
+diff --git a/Lib/test/test_venv.py b/Lib/test/test_venv.py
+index 43c67ac..4cc4a9c 100644
+--- a/Lib/test/test_venv.py
++++ b/Lib/test/test_venv.py
+@@ -786,7 +786,13 @@ def test_devnull(self):
+ 
+     def do_test_with_pip(self, system_site_packages):
+         rmtree(self.env_dir)
++        os.mkdir(self.env_dir)
++        # Both ensurepip and its pip subprocess run with the venv as cwd.
++        for name in ('ensurepip.py', 'subprocess.py'):
++            pathlib.Path(self.env_dir, name).write_text(
++                'raise AssertionError(__file__)\n', encoding='utf-8')
+         with EnvironmentVarGuard() as envvars:
++            envvars["PYTHONSAFEPATH"] = ""
+             # pip's cross-version compatibility may trigger deprecation
+             # warnings in current versions of Python. Ensure related
+             # environment settings don't cause venv to fail.
+diff --git a/Lib/venv/__init__.py b/Lib/venv/__init__.py
+index aeb522c..70765af 100644
+--- a/Lib/venv/__init__.py
++++ b/Lib/venv/__init__.py
+@@ -370,14 +370,15 @@ def setup_python(self, context):
+     def _call_new_python(self, context, *py_args, **kwargs):
+         """Executes the newly created Python using safe-ish options"""
+         # gh-98251: We do not want to just use '-I' because that masks
+-        # legitimate user preferences (such as not writing bytecode). All we
+-        # really need is to ensure that the path variables do not overrule
+-        # normal venv handling.
++        # legitimate user preferences (such as not writing bytecode).
+         args = [context.env_exec_cmd, *py_args]
+         kwargs['env'] = env = os.environ.copy()
+         env['VIRTUAL_ENV'] = context.env_dir
+         env.pop('PYTHONHOME', None)
+         env.pop('PYTHONPATH', None)
++        # Keep the working directory off sys.path, including in the
++        # subprocess that ensurepip starts to run pip.
++        env['PYTHONSAFEPATH'] = '1'
+         kwargs['cwd'] = context.env_dir
+         kwargs['executable'] = context.env_exec_cmd
+         subprocess.check_output(args, **kwargs)
+diff --git a/Misc/NEWS.d/next/Security/2026-10-22-11-09-30.gh-issue-160279.9BtxeF.rst b/Misc/NEWS.d/next/Security/2026-10-22-11-09-30.gh-issue-160279.9BtxeF.rst
+new file mode 100644
+index 0000000..d143e74
+--- /dev/null
++++ b/Misc/NEWS.d/next/Security/2026-10-22-11-09-30.gh-issue-160279.9BtxeF.rst
+@@ -0,0 +1,2 @@
++Prevent :mod:`venv` from importing modules from the root of an existing
++virtual environment when installing or upgrading pip.

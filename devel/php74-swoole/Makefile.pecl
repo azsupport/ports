@@ -25,8 +25,7 @@ EXTRA_PATCHES=	${PATCHDIR}/extra-patch-config.m4 \
 # mysqlnd is a module here; brotli of archivers/brotli of this tree; without OpenSSL,
 # swoole-openssl with that of USES=ssl, security/openssl (ext.conf; AZBSD_OPENSSL): config.m4 takes it when
 # PHP_OPENSSL (the variable of --with-openssl, none under phpize, so empty) is
-# not "no", as swoole 6.1 (lang/php81/Makefile.ext); not
-# USES=localbase:ldflags: no library of the ports
+# not "no", as swoole 6.1 (lang/php81/Makefile.ext)
 COMMENT=	Asynchronous, concurrent, and distributed networking framework
 WWW=		https://pecl.php.net/package/swoole
 
@@ -38,6 +37,15 @@ USES+=		compiler:c11
 AZBSD_GCC=		no
 USE_PHP=	hash:build pcre mysqlnd:build
 LIB_DEPENDS+=	libbrotlienc.so:archivers/brotli
+# config.m4 puts brotli into the link of swoole.so (SWOOLE_SHARED_LIBADD) only when its
+# link test (AC_CHECK_LIB brotlienc and brotlidec) finds the libraries; --with-brotli-dir
+# compiles the code of brotli in (SW_HAVE_BROTLI) but adds the libraries where phpize
+# does not link. With the brotli of archivers/brotli (eb19c3f2, 12.12.2026) the test
+# found none, and swoole.so had BrotliEncoderVersion and the other names of brotli
+# undefined and no libbrotlienc and libbrotlidec: PHP refused to load it ("Undefined
+# symbol", jail.yml 49291856014). The libraries of ${LOCALBASE} for the test, as
+# devel/php74-openswoole has them
+LDFLAGS+=	-L${LOCALBASE}/lib
 
 CONFIGURE_ARGS+=	--enable-swoole \
 			--enable-mysqlnd \

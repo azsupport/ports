@@ -1,0 +1,143 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+The version of RRDtool, by which mrtg chooses how it updates the RRD files and converts
+the .log files to them, read from $RRDs::VERSION in every form RRDtool wrote it, not
+compared as a number. Since 1.11.0 RRDtool writes major, then minor and patch in three
+digits each (1.11.0 is 1.011000; RRDtool 9358f02, 26.05.2026, issue 1330); before, minor
+as it is and patch in three digits (1.4.9 was 1.4009, 1.9.0 1.9000), so from 1.10.0
+(1.10000, as a number 1.1) the version came out below 1.2. mrtg 2.17.10 compares
+$RRDs::VERSION with 1.2 and 1.4 as numbers and took RRDtool 1.10 and later (1.11.0 in the
+ports of FreeBSD) for one older than 1.2: RRDs::update and then RRDs::info and
+RRDs::fetch for every update of every target, not RRDs::updatev (MRTG 2.15.0: "speeds up
+mrtg cycle time by a factor of 3 to 10", CHANGES), RRDCached not used, and the .log files
+converted to RRDs of version 0001 without <params>.
+MRTG_lib::rrdversion gives the version in the form of 1.11.0 and later from every form:
+1.0.x (1.000271 is 1.0.27), 1.2 to 1.9 (1.4009), their release candidates with 999 after
+minor (1.2999080516 is before 1.3.0), 1.10.x (1.10003; 1.10000 is 1.1 as a number) and
+1.11.0 and later (1.011000). The comparisons of 2.17.10 are the same in that form: 1.2 is
+1.002, 1.4 1.004, 1.49 (1.4.900; the release candidates of 1.5 were 1.4.999) 1.0049,
+1.000271 (1.0.27) 1.000027. The ">= 1.002" that RRDtool suggests in its CHANGES holds for
+both forms at 1.2 only: 1.004 would be below 1.2000 (1.2.0) too. FreeBSD fixes the same
+in net-mgmt/smokeping by dropping its version checks (files/patch-lib_Smokeping.pm). No
+fix upstream at master 30e1921, in its forks or in the distributions.
+Ours (azsupport/ports, 15.12.2026), not upstream's.
+
+--- bin/mrtg.orig
++++ bin/mrtg
+@@ -868,6 +868,8 @@
+ 
+     if ($$cfg{logformat} eq 'rrdtool') {
+         debug('base',"start RRDtool section");
++        # the version of RRDtool as it is written since 1.11.0 (1.004 is 1.4.0)
++        my $rrdversion = MRTG_lib::rrdversion();
+         # make sure we got some sane default here
+         my %dstype = qw/u COUNTER a ABSOLUTE g GAUGE h COUNTER m COUNTER d DERIVE/;
+         $up_abs = $dstype{$up_abs};
+@@ -884,11 +886,11 @@
+         $abso = 'U' if $abso == 0;
+         # check to see if we already have an RRD file or have to create it
+         # maybe we can convert an .log file to the new rrd format
+-        if( $RRDs::VERSION >= 1.4 and $$cfg{rrdcached} and $$cfg{rrdcached} !~ /^unix:/ ) {
++        if( $rrdversion >= 1.004 and $$cfg{rrdcached} and $$cfg{rrdcached} !~ /^unix:/ ) {
+              # rrdcached in network mode.  No log conversion possible.
+              # In this mode, we cannot use absolute paths.  So, we strip logdir from the name.
+              $dotrrd = "$$rcfg{'directory'}{$router}$router.rrd";
+-             if( $RRDs::VERSION < 1.49 ) {
++             if( $rrdversion < 1.0049 ) { # 1.4.900: 1.5 rc were 1.4.999
+                # This version of RRD doesnt support info, create and tune
+                debug('base',"Unable to verify RRD file with this version of rrdcached");
+                if( !$main::verified_rrd{$dotrrd} ) {
+@@ -951,7 +953,7 @@
+             }
+         } elsif (-e $dotlog and not -e $dotrrd) {
+              debug('base',"converting $dotlog to RRD format");
+-             if(defined $RRDs::VERSION and $RRDs::VERSION < 1.000271){
++             if(defined $RRDs::VERSION and $rrdversion < 1.000027){
+                 die "$NOW: ERROR: RRDtool version 1.0.27 or later required to perform log2rrd conversion\n";
+              }
+              log2rrd($router,$cfg,$rcfg);
+@@ -1007,11 +1009,11 @@
+         debug('log', "RRDs::update($dotrrd, '$time:$inlast:$outlast')");
+         my $start = gettimeofday();
+ 	my $rrddata = 0;
+-	if ( $RRDs::VERSION >= 1.4 and $$cfg{rrdcached} ){
++	if ( $rrdversion >= 1.004 and $$cfg{rrdcached} ){
+ 	    RRDs::update($dotrrd, '--daemon', $$cfg{rrdcached}, "$time:$inlast:$outlast");
+             debug('prof',sprintf("RRDs::update $dotrrd (rrdcached) - %.3fs",gettimeofday()-$start));
+             $rrddata = \{ dummy => "" };
+-	} elsif ( $RRDs::VERSION >= 1.2 ){
++	} elsif ( $rrdversion >= 1.002 ){
+ 	    $rrddata=RRDs::updatev($dotrrd, "$time:$inlast:$outlast");
+             debug('prof',sprintf("RRDs::updatev $dotrrd - %.3fs",gettimeofday()-$start));
+         } else {
+@@ -1102,7 +1104,7 @@
+ 
+ 
+ 
+-	if ( $RRDs::VERSION < 1.2 ){
++	if ( $rrdversion < 1.002 ){
+              # get the rrdtool-processed values back from rrdtool
+              # for the threshold checks (we cannot use the fetched data)
+ 	     $start = gettimeofday();
+@@ -1120,7 +1122,7 @@
+              debug('log', "RRDs::fetch($dotrrd,'AVERAGE','-s',$lasttime,'-e',$lasttime)");        
+              $cuin{d}{$router} = $fetch->[0][0];
+              $cuout{d}{$router} = $fetch->[0][1];
+-	} elsif ( $RRDs::VERSION >= 1.4 and $$cfg{rrdcached} ){
++	} elsif ( $rrdversion >= 1.004 and $$cfg{rrdcached} ){
+              # Cannot check thresholds
+         } elsif($rrddata) {
+              my $utime = $time - ($time % int($cfg->{interval}*60));
+--- lib/mrtg2/MRTG_lib.pm.orig
++++ lib/mrtg2/MRTG_lib.pm
+@@ -1848,6 +1848,33 @@
+     $Net_SNMP_util::suppress_warnings = $net_snmp_errlevel;
+ }
+ 
++# The version of RRDtool from $RRDs::VERSION, in the form RRDtool writes it
++# since 1.11.0: major, then minor and patch in three digits each (1.11.0 is
++# 1.011000, 1.4.0 is 1.004). Before, RRDtool wrote minor as it is and patch in
++# three digits (1.4.9 was 1.4009), so from 1.10.0 (1.10000, as a number 1.1)
++# its version came out below 1.2; its test versions had 999 after minor
++# (1.2999080516 before 1.3.0), and 1.0.x had 1.000, patch in two digits and 1
++# (1.000271 for 1.0.27). 0 without RRDs.
++sub rrdversion () {
++    my ($major, $f) = defined $RRDs::VERSION ?
++        "$RRDs::VERSION" =~ /^\s*(\d+)(?:\.(\d+))?/ : ();
++    return 0 unless defined $major;
++    $f = substr((defined $f ? $f : '') . ('0' x 12), 0, 12);
++    my ($minor, $patch);
++    if ($major > 1 or $f =~ /^0(?!00)/) {  # 1.11.0 and later
++        ($minor, $patch) = $f =~ /^(\d{3})(\d{3})/;
++    } elsif ($f =~ /^000(\d\d)/) {         # 1.0.x
++        ($minor, $patch) = (0, $1);
++    } elsif ($f =~ /^(\d)999/) {           # a test version before minor + 1
++        ($minor, $patch) = ($1, 999);
++    } elsif ($f =~ /^(1\d)(\d{3})0*$/) {   # 1.10.x: 1.10003 is 1.10.3
++        ($minor, $patch) = ($1, $2);
++    } else {                               # 1.2 to 1.9
++        ($minor, $patch) = $f =~ /^(\d)(\d{3})/;
++    }
++    return sprintf('%d.%03d%03d', $major, $minor, $patch);
++}
++
+ sub log2rrd ($$$) {
+     my $router = shift;
+     my $cfg = shift;
+@@ -1936,7 +1963,7 @@
+     close R;
+     # lets see if we have rrdtool 1.2 at our hands
+     my $VERSION = '0001';
+-    if ($RRDs::VERSION >= 1.2){
++    if (rrdversion() >= 1.002){
+ 	$VERSION = '0003';
+     }
+     my $DST;
+@@ -2033,7 +2060,7 @@
+     my $param_start = '';
+     my $param_end = '';
+     my $extra_ds = '';
+-    if ($RRDs::VERSION >= 1.2){
++    if (rrdversion() >= 1.002){
+         $param_start = '<params>';
+         $param_end = '</params>';
+         $extra_ds = '<primary_value> 0.0000000000e+00 </primary_value> <secondary_value> 0.0000000000e+00 </secondary_value>';

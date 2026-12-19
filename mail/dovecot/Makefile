@@ -5,9 +5,9 @@
 # (those of his servers, without libwrap: no tcpwrap in his configurations, aZ
 # 15.11.2026): no GSSAPI, CDB, LDAP, PostgreSQL, SQLite, the FTS plugins (ICU,
 # CLucene, Solr, textcat), libsodium, libunwind, Lua, LZ4, the docs and the examples
-# (the official default has LDAP and libwrap too). zstd the shared library of azbsd,
-# with the run path /usr/local/azbsd/lib (our ports link each other's shared libraries:
-# aZ, 10.11.2026), its headers and library alone in a directory of the work; in
+# (the official default has LDAP and libwrap too). zstd the shared library of
+# archivers/zstd of this tree, by the hints of ldconfig (our ports link each other's shared
+# libraries: aZ, 10.11.2026), its headers and library alone in a directory of the work; in
 # dovecot-mysql the client library of databases/mariadb1011-client (mysql=10.11m of
 # tools/make.conf.in; the official
 # one takes the zstd and the MySQL 8.4 client of the ports); the OpenSSL, zlib,
@@ -105,8 +105,7 @@ CONFIGURE_ARGS=	--localstatedir=/var \
 INSTALL_TARGET=	install-strip
 
 CPPFLAGS+=	-I${WRKDIR}/azbsd -I${LOCALBASE}/include -I${OPENSSLINC}
-LDFLAGS+=	-L${WRKDIR}/azbsd/lib -L${LOCALBASE}/lib -L${OPENSSLLIB} \
-		-Wl,-rpath,${AZBSD_PREFIX}/lib
+LDFLAGS+=	-L${WRKDIR}/azbsd/lib -L${LOCALBASE}/lib -L${OPENSSLLIB}
 
 SUB_FILES+=	pkg-message
 SUB_LIST+=	REQUIRE="${_REQUIRE}"

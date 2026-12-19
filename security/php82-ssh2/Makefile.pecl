@@ -26,5 +26,5 @@ WWW=		https://pecl.php.net/package/ssh2 \
 LICENSE=	PHP301
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
-AZBSD_LIBS=	libssh2:libssh2.so
-CONFIGURE_ARGS+=--with-ssh2=${AZBSD_PREFIX}
+LIB_DEPENDS+=	libssh2.so:security/libssh2
+CONFIGURE_ARGS+=--with-ssh2=${LOCALBASE}

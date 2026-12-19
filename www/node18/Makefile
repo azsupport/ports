@@ -3,9 +3,10 @@
 # port went on 2025-09-03): the official port of its last state (freebsd-ports
 # d0f03d433e19, the parent of its removal f9d9e0a5dd66, the same as 2025Q3) with its
 # patches, Makefile.version, distinfo and pkg-descr, made as our www/node24: on the
-# shared libraries of azbsd, with the run path /usr/local/azbsd/lib (our ports link each
-# other's shared libraries: aZ, 10.11.2026): c-ares, ICU, nghttp2 and libuv of azbsd
-# instead of dns/c-ares, devel/icu, www/libnghttp2 and devel/libuv, and brotli of
+# shared libraries of azbsd (our ports link each other's shared libraries: aZ,
+# 10.11.2026): c-ares, ICU, nghttp2 and libuv of azbsd, the library ports dns/c-ares,
+# devel/icu, www/libnghttp2 and devel/libuv of this tree, by the hints of ldconfig (until
+# 14.12.2026 with the run path /usr/local/azbsd/lib), and brotli of
 # archivers/brotli of this tree (aZ, 12.12.2026 20:04: a port of its own) (Node 18 takes
 # them newer than it bundles: the official port built with those of the ports, ICU 76 with
 # its patch-icu); llhttp of www/llhttp (9.4.3,
@@ -138,13 +139,15 @@ BROKEN_SSL=	libressl libressl-devel
 BROKEN_SSL_REASON=	Node.js ${PORTVERSION:R:R}.x requires OpenSSL or the BUNDLED_SSL option enabled
 ONLY_FOR_ARCHS=	aarch64 amd64 armv6 armv7 i386 powerpc64 powerpc64le
 
-# the libraries of azbsd that node links, with their run path
-AZBSD_NODE_LIBS=	c-ares:libcares.so icu:libicui18n.so nghttp2:libnghttp2.so libuv:libuv.so
-BUILD_DEPENDS=	${AZBSD_NODE_LIBS:@l@${AZBSD_PREFIX}/lib/${l:C/^[^:]*://}:azbsd/${l:C/:.*//}@}
+# the libraries of azbsd that node links (their library ports: their interfaces in its hash,
+# tools/build.sh) and those of the ports of this tree
 LIB_DEPENDS+=	libbrotlidec.so:archivers/brotli \
-		libllhttp.so:www/llhttp
-RUN_DEPENDS=	${AZBSD_NODE_LIBS:@l@${AZBSD_PREFIX}/lib/${l:C/^[^:]*://}:azbsd/${l:C/:.*//}@} \
-		node18-corepack>=0:www/corepack-node18
+		libcares.so:dns/c-ares \
+		libicui18n.so:devel/icu \
+		libllhttp.so:www/llhttp \
+		libnghttp2.so:www/libnghttp2 \
+		libuv.so:devel/libuv
+RUN_DEPENDS=	node18-corepack>=0:www/corepack-node18
 
 # python: the configure of Node 18 takes Python 3.6 to 3.13
 USES=		compiler:c++11-lib gmake localbase pkgconfig python:3.9-3.13,build \
@@ -199,8 +202,7 @@ UNDICI_NODE=	22.23.4
 # llhttp: Node 18 links -lhttp_parser without --shared-http-parser-libname and has
 # no pkg-config name for it, so no -L either: the -L${LOCALBASE}/lib of
 # USES=localbase is in LIBS, which the makefiles of gyp set for each target
-# ("unable to find library -lllhttp": run 43053513194); it comes after the -L of azbsd
-# of LDFLAGS on the command line of the linker. llhttp.h comes from
+# ("unable to find library -lllhttp": run 43053513194). llhttp.h comes from
 # ${LOCALBASE}/include (USES=localbase).
 CONFIGURE_ARGS=	--prefix=${PREFIX:S|^${DESTDIR}||} \
 		--shared-brotli \
@@ -215,13 +217,10 @@ CONFIGURE_ARGS=	--prefix=${PREFIX:S|^${DESTDIR}||} \
 		--without-corepack \
 		--without-npm
 # The configure of node takes the include directories and the -L of the shared
-# libraries from pkg-config: those of azbsd first (c-ares, ICU, nghttp2, libuv), then
-# those of the ports of this tree (brotli, the OpenSSL of security/openssl), then zlib of
-# the base system. The -L of azbsd goes before the
-# -L${LOCALBASE}/lib of USES=localbase, so that a library of the same name in
-# ${LOCALBASE}/lib (an official package of the build machine) is not taken instead.
-CONFIGURE_ENV=	PKG_CONFIG_LIBDIR=${AZBSD_PREFIX}/lib/pkgconfig:${LOCALBASE}/libdata/pkgconfig:/usr/libdata/pkgconfig
-LDFLAGS+=	-L${AZBSD_PREFIX}/lib -Wl,-rpath,${AZBSD_PREFIX}/lib
+# libraries from pkg-config: those of azbsd and of the ports of this tree (c-ares, ICU,
+# nghttp2, libuv; brotli, the OpenSSL of security/openssl), all of /usr/local, then zlib
+# of the base system.
+CONFIGURE_ENV=	PKG_CONFIG_LIBDIR=${LOCALBASE}/libdata/pkgconfig:/usr/libdata/pkgconfig
 HAS_CONFIGURE=	yes
 MAKE_ENV=	CC.host="${CCACHE_BIN} ${CC}" \
 		CFLAGS.host="${CFLAGS}" \
@@ -283,9 +282,9 @@ post-configure:
 	# USES+=localbase # above will ensure that we pick up includes for real
 	# external dependencies.
 	@${FIND} ${WRKSRC}/out -type f -print0 | ${XARGS} -0 ${REINPLACE_CMD} -e "s|-I${LOCALBASE}/include||g"
-# the include directory of azbsd, as pkg-config gave it
-	@${GREP} -q -- '${AZBSD_PREFIX}/include' ${WRKSRC}/config.gypi || \
-		{ ${ECHO_MSG} "config.gypi: no include directory ${AZBSD_PREFIX}/include (pkg-config of azbsd)"; ${FALSE}; }
+# no include directory of /usr/local/azbsd (the libraries of azbsd until 14.12.2026)
+	@if ${GREP} -q -- '/usr/local/azbsd' ${WRKSRC}/config.gypi; then \
+		${ECHO_MSG} "config.gypi: an include directory of /usr/local/azbsd"; ${FALSE}; fi
 
 # The recipe of the target install of the Makefile of Node 18 without its
 # prerequisite all: all runs make -C out again, and in run 45702768445 that make
@@ -297,10 +296,10 @@ do-install:
 
 post-install:
 	${STRIP_CMD} ${STAGEDIR}${PREFIX}/bin/node
-# bin/node: the libraries of azbsd by its run path, llhttp of www/llhttp, brotli and the
+# bin/node: the libraries of azbsd, llhttp of www/llhttp, brotli and the
 # OpenSSL of the ports of this tree, the zlib of the base system
-	@${READELF} -d ${STAGEDIR}${PREFIX}/bin/node | ${GREP} -E -q '(RUNPATH|RPATH).*${AZBSD_PREFIX}/lib' || \
-		{ ${ECHO_MSG} "bin/node has no run path ${AZBSD_PREFIX}/lib"; ${FALSE}; }
+	@rp="$$(${READELF} -d ${STAGEDIR}${PREFIX}/bin/node | ${SED} -n 's/.*[Ll]ibrary r[a-z]*path: \[\(.*\)\].*/\1/p')"; \
+	case "$$rp" in "" | "${LOCALBASE}/lib") ;; *) ${ECHO_MSG} "bin/node: the run path $$rp (none but ${LOCALBASE}/lib)"; ${FALSE} ;; esac
 .for l in libbrotlidec libcares libicui18n libnghttp2 libuv libllhttp libssl libcrypto libz
 	@${READELF} -d ${STAGEDIR}${PREFIX}/bin/node | ${GREP} -q 'Shared library: \[${l}\.so' || \
 		{ ${ECHO_MSG} "bin/node does not link ${l}"; ${FALSE}; }

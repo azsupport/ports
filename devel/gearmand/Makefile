@@ -22,8 +22,9 @@
 #   version.m4 (it would take it from git describe);
 # - the persistent queue of aZ: SQLite (libsqlite3 of azbsd), on in the rc.d script;
 #   no MySQL, PostgreSQL, Redis, memcached, Tokyo Cabinet and Drizzle;
-# - libevent and SQLite the shared libraries of azbsd, with the run path
-#   /usr/local/azbsd/lib; Boost.Program_options (gearmand, gearadmin) the shared library
+# - libevent and SQLite the shared libraries of azbsd, devel/libevent and databases/sqlite3
+#   of this tree under the official names of their packages (until 14.12.2026 in
+#   /usr/local/azbsd, with its run path); Boost.Program_options (gearmand, gearadmin) the shared library
 #   of devel/boost-libs of this tree, LIB_DEPENDS (aZ, 13.12.2026 11:37: the ports of this
 #   tree link the shared libraries of each other; the archives only while Boost was the
 #   official package); libuuid (libgearman, gearmand) the archive of the official
@@ -55,8 +56,8 @@ LICENSE_FILE=	${WRKSRC}/COPYING
 
 BUILD_DEPENDS=	${LOCALBASE}/lib/libuuid.a:misc/libuuid \
 		gperf:devel/gperf \
-		${AZBSD_PREFIX}/lib/libevent.so:azbsd/libevent \
-		${AZBSD_PREFIX}/lib/libsqlite3.so:azbsd/sqlite3
+		${LOCALBASE}/lib/libevent.so:devel/libevent \
+		${LOCALBASE}/lib/libsqlite3.so:databases/sqlite3
 LIB_DEPENDS=	libboost_program_options.so:devel/boost-libs
 
 USES=		autoreconf compiler:c++14-lang gmake libtool pathfix pkgconfig ssl
@@ -75,7 +76,7 @@ CONFIGURE_ARGS=	--disable-dtrace \
 		--with-boost=${WRKDIR}/deps \
 		--with-mysql=no \
 		--with-postgresql=no \
-		--with-sqlite3=${AZBSD_PREFIX}
+		--with-sqlite3=${WRKDIR}/deps
 # PIE since 13.12.2026 (WITH_PIE of tools/make.conf.in and the -fPIE -pie of
 # AX_HARDEN_COMPILER_FLAGS): until then PIE_UNSAFE, as a PIE gearadmin did not link with the
 # archive of the official boost-libs ("relocation R_X86_64_32 cannot be used against local
@@ -83,12 +84,13 @@ CONFIGURE_ARGS=	--disable-dtrace \
 # of this tree now. tools/hardening-check.sh after the install.
 
 # the work directory deps: the headers of Boost and of libuuid, libboost_program_options.so
-# (of devel/boost-libs) and libuuid.a, nothing else of /usr/local (the symbols of libuuid
-# not exported by libgearman and gearmand: --exclude-libs); libevent and SQLite of azbsd
-# (-levent of AX_LIBEVENT through CPPFLAGS and LDFLAGS)
-CPPFLAGS+=	-I${WRKDIR}/deps/include -I${AZBSD_PREFIX}/include
-LDFLAGS+=	-L${WRKDIR}/deps/lib -L${AZBSD_PREFIX}/lib -Wl,-rpath,${AZBSD_PREFIX}/lib \
-		-Wl,--exclude-libs,libuuid.a
+# (of devel/boost-libs) and libuuid.a, and those of libevent and SQLite of azbsd (-levent of
+# AX_LIBEVENT through CPPFLAGS and LDFLAGS; --with-sqlite3), nothing else of /usr/local (the
+# symbols of libuuid not exported by libgearman and gearmand: --exclude-libs); no run path
+# (until 14.12.2026 that of the shared tree /usr/local/azbsd, the -I and -L of which
+# showed libevent and SQLite alone)
+CPPFLAGS+=	-I${WRKDIR}/deps/include
+LDFLAGS+=	-L${WRKDIR}/deps/lib -Wl,--exclude-libs,libuuid.a
 LIBS+=		-lexecinfo
 
 # not the programs of the tests, examples, benchmarks and docs
@@ -111,8 +113,8 @@ CONFLICTS_INSTALL=	gearmand
 .  else
 CONFLICTS_INSTALL=	gearmand-openssl
 .  endif
-RUN_DEPENDS=		${AZBSD_PREFIX}/lib/libevent.so:azbsd/libevent \
-			${AZBSD_PREFIX}/lib/libsqlite3.so:azbsd/sqlite3 \
+RUN_DEPENDS=		${LOCALBASE}/lib/libevent.so:devel/libevent \
+			${LOCALBASE}/lib/libsqlite3.so:databases/sqlite3 \
 			${LOCALBASE}/bin/gearadmin:devel/libgearman
 USE_RC_SUBR=		gearmand
 USERS=			gearmand
@@ -135,6 +137,12 @@ pre-configure:
 	@${LN} -sf ${LOCALBASE}/include/boost ${LOCALBASE}/include/uuid ${WRKDIR}/deps/include/
 	@${LN} -sf ${LOCALBASE}/lib/libboost_program_options.so ${LOCALBASE}/lib/libuuid.a \
 		${WRKDIR}/deps/lib/
+	@${LN} -sf ${LOCALBASE}/include/event2 ${LOCALBASE}/include/evdns.h ${LOCALBASE}/include/event.h \
+		${LOCALBASE}/include/evhttp.h ${LOCALBASE}/include/evrpc.h ${LOCALBASE}/include/evutil.h \
+		${LOCALBASE}/include/sqlite3.h ${LOCALBASE}/include/sqlite3ext.h ${WRKDIR}/deps/include/
+	@${LN} -sf ${LOCALBASE}/lib/libevent.so ${LOCALBASE}/lib/libevent_core.so ${LOCALBASE}/lib/libevent_extra.so \
+		${LOCALBASE}/lib/libevent_openssl.so ${LOCALBASE}/lib/libevent_pthreads.so \
+		${LOCALBASE}/lib/libsqlite3.so ${WRKDIR}/deps/lib/
 
 # libuuid.a by its path in the link lines: configure gives -luuid, and with --with-openssl
 # the -L of OPENSSL_LDFLAGS (${OPENSSLBASE}/lib: the OpenSSL of security/openssl since the ports

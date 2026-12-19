@@ -55,8 +55,8 @@
 #   GCC assembles and links), both in BUILD_DEPENDS only;
 # - not the run path bsd.gcc.mk adds for the libraries of GCC, -Wl,-rpath= and
 #   -L ${LOCALBASE}/lib/gcc${AZBSD_GCC} in CFLAGS, CXXFLAGS and LDFLAGS (removed in
-#   the post part, after bsd.gcc.mk): the run path of our files is
-#   ${AZBSD_PREFIX}/lib only (tools/check-php.sh);
+#   the post part, after bsd.gcc.mk): no run path in our files but ${LOCALBASE}/lib,
+#   where the libraries of the ports are anyway (tools/check-php.sh);
 # - -static-libgcc: libgcc and its unwinder linked into each file, no NEEDED
 #   libgcc_s.so.1 (/lib has that of the base system, older than that of GCC).
 #   In the CC that configure gets, not in LDFLAGS: the libtool 1.5 of PHP

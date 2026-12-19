@@ -72,10 +72,11 @@ on:
         description: 'The configure check: each PHP port built configured once more, permissive, and compared (results/configure-check.txt); with force: every PHP port'
         type: boolean
         default: false
-      # AZBSD_PLAN of tools/build.sh: what the run would build, cheaply (azbsd/azbsd first, when it
-      # is to be built: the ports that need azbsd are decided by the interfaces of the new azbsd)
+      # AZBSD_PLAN of tools/build.sh: what the run would build, cheaply (the library ports first, when
+      # they are to be built: the ports that build against them are decided by the interfaces of the
+      # new packages)
       plan:
-        description: 'The plan only: azbsd/azbsd and the ports it needs built when they are to be, every other port decided (kept or to be built, and why: results/plan.txt), not built; no checks, never published'
+        description: 'The plan only: the library ports (x11-fonts/fontconfig among them) and the ports they need built when they are to be, every other port decided (kept or to be built, and why: results/plan.txt), not built; no checks, never published'
         type: boolean
         default: false
       # the branch of azsupport/php-src whose freebsd/curl* the curl of azbsd is compared with
@@ -166,17 +167,22 @@ jobs:
           CPUTYPE: ${{ matrix.cputype }}
         run: |
           major="${RELEASE%%.*}"
-          # the release of the level: azbsd-<major>-amd64v<N> since 13.12.2026 (aZ: the name azbsd;
-          # the architecture and its level as one token since 07.12.2026, as Ubuntu names its
-          # variants); before its first publish, the one of the name before, azsupport-fbsd<major>-
-          # amd64v<N>, which stays as it was (its packages have no annotation azbsd_hash: each is
-          # built again)
-          tag="azbsd-$major-amd64${CPUTYPE#x86-64-}"
-          old="azsupport-fbsd$major-amd64${CPUTYPE#x86-64-}"
-          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 &&
-            gh release view "$old" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "no release $tag yet: the files of $old, its name before 13.12.2026"
-            tag="$old"
+          # the release of the level: azbsd<major>.<minor>-amd64v<N> (the input release) since 14.12.2026
+          # (aZ: «переименовываем azbsd-15 в azbsd15», 13:27 «да» to azbsd15.1; a server reads it by the variables of pkg,
+          # azbsd${VERSION_MAJOR}.${VERSION_MINOR}-amd64v<N>; the architecture and its level as one token since
+          # 07.12.2026, as Ubuntu names its variants); before its first publish, the first there is of
+          # the names before, azbsd-<major>-amd64v<N> (13.12-14.12.2026) and azsupport-fbsd<major>-
+          # amd64v<N>, which stay as they were (the packages of the latter have no annotation
+          # azbsd_hash: each is built again)
+          tag="azbsd$RELEASE-amd64${CPUTYPE#x86-64-}"
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            for old in "azbsd-$major-amd64${CPUTYPE#x86-64-}" "azsupport-fbsd$major-amd64${CPUTYPE#x86-64-}"; do
+              if gh release view "$old" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+                echo "no release $tag yet: the files of $old, a name before"
+                tag="$old"
+                break
+              fi
+            done
           fi
           mkdir -p repo
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
@@ -486,6 +492,7 @@ jobs:
           # 44438540544, 19.11.2026 01:47-01:50 UTC: pkgmir.geo.freebsd.org gave Not Found for
           # the catalogue of FreeBSD:15:amd64/latest, then no answer on 443)
           prepare: |
+            printf '%s\n' 'PKG_RWHICH_DATABASE = NO;' >> /usr/local/etc/pkg.conf
             if [ -n "${AZBSD_PKG_KEY:-}" ]; then (umask 077 && printf '%s' "$AZBSD_PKG_KEY" > /root/.az-pkg-key.b64); fi; unset AZBSD_PKG_KEY
             i=1
             while :; do
@@ -538,8 +545,10 @@ jobs:
             fi
             # every run dependency of a package of the repository a package of it, pkg aside
             # (aZ, 26.11.2026: tools/repo-deps-check.sh on the catalog the run wrote, the
-            # signed one or that of work/repo-unsigned): a warning for now, which keeps no
-            # publish; its lines in results/repo-deps.txt, its last one in checks.txt
+            # signed one or that of work/repo-unsigned): a run dependency that is no package of
+            # the repository a warning, a package on the OpenSSL of the base system a FAIL that
+            # keeps the publish (tools/report.sh; pkg excepted, 14.12.2026); its lines in
+            # results/repo-deps.txt, its last one in checks.txt
             if [ -f tools/repo-deps-check.sh ]; then
               rdir=repo
               if [ ! -f repo/meta.conf ] && [ -f work/repo-unsigned/meta.conf ]; then rdir=work/repo-unsigned; fi
@@ -631,7 +640,7 @@ jobs:
                 fi
               fi
             done
-            # the programs and libraries (azbsd, curl, ffmpeg, ImageMagick6 and 7, GraphicsMagick, mc)
+            # the programs and libraries (azbsd, curl, ffmpeg, imagemagick6 and 7, graphicsmagick, mc)
             # installed from the repository and tested (the samples with the official
             # packages first); exit 2: no catalog, said in checks.txt
             r=0
@@ -909,10 +918,11 @@ jobs:
         run: |
           major="${RELEASE%%.*}"
           level="${CPUTYPE#x86-64-}"
-          # azbsd-<major>-amd64v<N> since 13.12.2026 (aZ: the name azbsd; «amd64v3 … давай так, ок»
-          # 07.12.2026); the releases of the names before, azsupport-fbsd<major>-amd64v<N> and
+          # azbsd<major>.<minor>-amd64v<N> (the input release) since 14.12.2026 (aZ: «переименовываем azbsd-15 в azbsd15», 13:27 «да» to azbsd15.1;
+          # the level as one token, «amd64v3 … давай так, ок» 07.12.2026); the releases of the names
+          # before, azbsd-<major>-amd64v<N> (13.12-14.12.2026), azsupport-fbsd<major>-amd64v<N> and
           # azsupport-fbsd<major>-amd64-v<N>, stay as they were, not published any more
-          tag="azbsd-$major-amd64$level"
+          tag="azbsd$RELEASE-amd64$level"
           dir=repo
           # the servers read the catalog with signature_type pubkey: an unsigned one is not published
           last="$(tail -n 1 results/pkg-repo.log 2>/dev/null)"
@@ -948,7 +958,7 @@ jobs:
           commit="$(sed -n 's/^ports_commit="\([0-9a-f]*\)".*/\1/p' tools/build.sh)"
           # the versions of PHP of the repository: its cores phpXY-<version>.pkg
           php="$(ls "$dir" | sed -n 's/^php\([0-9]\)\([0-9]\)-[0-9][^/]*\.pkg$/\1.\2/p' | sort -u | tr '\n' ' ' | sed 's/ $//; s/ /, /g')"
-          notes="A repository of pkg for FreeBSD $major (amd64, CPUTYPE $CPUTYPE) of the packages of $GITHUB_REPOSITORY: the ports of this overlay built over freebsd-ports $commit with the make.conf of tools/make.conf.in: azbsd (the libraries of /usr/local/azbsd), curl (with SCP and SFTP), ffmpeg, ImageMagick6, ImageMagick7, GraphicsMagick, mc, yt-dlp and PHP $php (phpXY with phpXY-apache and the modules phpXY-<module>, phpXY-ssh2 among them). On a server, /usr/local/etc/pkg/repos/azbsd.conf: azbsd: { url: \"$url\", signature_type: \"pubkey\", pubkey: \"/usr/local/etc/pkg/keys/azbsd.pub\", priority: 100, enabled: yes } with the key keys/azbsd.pub of $GITHUB_REPOSITORY, then: pkg update -r azbsd, pkg install -r azbsd php84 php84-apache php84-gd ... (yt-dlp: pkg install -r azbsd yt-dlp, its Python packages and node24 are in it too; README.md). Each publish is kept also as a release of its own that does not change, $tag-<YYMMDDHHMM> (UTC, the newest $AZBSD_SNAPSHOTS): its url in azbsd.conf takes a server back to it (README.md, A server and the repository azbsd)."
+          notes="A repository of pkg for FreeBSD $major (amd64, CPUTYPE $CPUTYPE) of the packages of $GITHUB_REPOSITORY: the ports of this overlay built over freebsd-ports $commit with the make.conf of tools/make.conf.in: the libraries, each a package of its official name in /usr/local (libxml2, icu, png...), curl (with SCP and SFTP), ffmpeg, imagemagick6, imagemagick7, graphicsmagick, mc, yt-dlp and PHP $php (phpXY with phpXY-apache and the modules phpXY-<module>, phpXY-ssh2 among them). On a server, /usr/local/etc/pkg/repos/azbsd.conf: azbsd: { url: \"$url\", signature_type: \"pubkey\", pubkey: \"/usr/local/etc/pkg/keys/azbsd.pub\", priority: 100, enabled: yes } with the key keys/azbsd.pub of $GITHUB_REPOSITORY, then: pkg update -r azbsd, pkg install -r azbsd php84 php84-apache php84-gd ... (yt-dlp: pkg install -r azbsd yt-dlp, its Python packages and node24 are in it too; README.md). Each publish is kept also as a release of its own that does not change, $tag-<YYMMDDHHMM> (UTC, the newest $AZBSD_SNAPSHOTS): its url in azbsd.conf takes a server back to it (README.md, A server and the repository azbsd)."
           # the copyright of aZsupport.com, the last line of the notes (one paragraph a line: GitHub draws
           # the notes of a release as a comment, a line break of the text is a break on the page)
           notes="$(printf '%s\n\n%s' "$notes" '© [aZBSD.com](https://azbsd.com), [aZsupport.com](https://azsupport.com)')"

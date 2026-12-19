@@ -1,24 +1,25 @@
 # graphics/libimagemagick7: the libraries of the ImageMagick 7 of azsupport/ports in
-# a package of their own (aZ, 14.11.2026), which the programs (ImageMagick7,
-# ImageMagick67) and imagick7 of PHP depend on, so that PHP needs no programs: its
-# shared libMagickCore-7.so and libMagickWand-7.so with lib/ImageMagick-7.* in
-# /usr/local/azbsd/lib, its headers (include/ImageMagick-7), .pc files and
-# bin/MagickWand-config, bin/MagickCore-config there (the link line with the run
-# path), which imagick7 runs; its static libraries, headers and config scripts in
-# /usr/local/azbsd/static, for the static imagick of PHP built on a server
-# (azsupport-ports.sh); etc/ImageMagick-7 (its configuration, with the policy
-# graphics/ImageMagick7/files/policy.xml, which the libraries read) and
-# share/ImageMagick-7 in /usr/local, the licences and share/doc/ImageMagick7/VERSIONS.
+# a package of their own (aZ, 14.11.2026), which the programs (imagemagick7,
+# imagemagick67) and imagick7 of PHP depend on, so that PHP needs no programs: its
+# shared libMagickCore-7.so and libMagickWand-7.so with lib/ImageMagick-7.*, its headers
+# (include/ImageMagick-7), .pc files (libdata/pkgconfig) and bin/MagickWand-config,
+# bin/MagickCore-config (the link line), which imagick7 runs; etc/ImageMagick-7 (its
+# configuration, with the policy graphics/imagemagick7/files/policy.xml, which the
+# libraries read) and share/ImageMagick-7, the licences and
+# share/doc/ImageMagick7/VERSIONS, all in /usr/local, where the official port has them.
 # tools/imagemagick-build.sh makes the official port of the pinned commit with the
 # release of the take line of imagemagick.conf (a distfile of this port), builds it
-# twice, static against the static tree of azbsd, shared against its shared tree (run
-# path /usr/local/azbsd/lib), and keeps all but the programs (AZBSD_IM_PART=lib).
+# shared against the shared libraries of azbsd in /usr/local/lib (their library ports,
+# by the hints of ldconfig), and keeps all but the programs (AZBSD_IM_PART=lib). Until
+# 14.12.2026 the libraries, headers, .pc files and config scripts were in /usr/local/azbsd
+# (with its run path), and it built a static ImageMagick 7 too, against the static tree of
+# azbsd/azbsd (frozen: aZ, 14.12.2026 12:42), for the static imagick of PHP built on a server.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	libimagemagick
-DISTVERSION=	7.1.2-37
+DISTVERSION=	7.1.2-38
 CATEGORIES=	graphics
-# the take line of graphics/ImageMagick7/files/imagemagick.conf
+# the take line of graphics/imagemagick7/files/imagemagick.conf
 MASTER_SITES=	https://download.imagemagick.org/archive/releases/ \
 		https://ftp.acc.umu.se/mirror/imagemagick.org/ftp/releases/ \
 		https://mirror.dogado.de/imagemagick/releases/
@@ -36,39 +37,33 @@ LICENSE_NAME=	ImageMagick License
 LICENSE_TEXT=	The licence is in share/licenses/ImageMagick7/LICENSE
 LICENSE_PERMS=	dist-mirror dist-sell pkg-mirror pkg-sell auto-accept
 
-# the static tree (azbsd/azbsd) for the static libraries; for libMagickWand-7.so and
-# the other shared libraries, which link them (their NEEDED), the libraries of azbsd,
-# to build and to run (by a file: no ldconfig hints for /usr/local/azbsd/lib), and
-# fontconfig (x11-fonts/fontconfig)
-AZBSD_IM_LIBS=	freetype2:libfreetype.so lcms2:liblcms2.so libheif:libheif.so \
-		mozjpeg:libjpeg.so png:libpng16.so webp:libwebp.so
-BUILD_DEPENDS=	${AZBSD_STATIC}/lib/libheif.a:azbsd/azbsd \
-		${AZBSD_IM_LIBS:@l@${AZBSD_PREFIX}/lib/${l:C/^[^:]*://}:azbsd/${l:C/:.*//}@} \
-		${LOCALBASE}/lib/libfontconfig.so:x11-fonts/fontconfig
-RUN_DEPENDS=	${AZBSD_IM_LIBS:@l@${AZBSD_PREFIX}/lib/${l:C/^[^:]*://}:azbsd/${l:C/:.*//}@} \
-		${LOCALBASE}/lib/libfontconfig.so:x11-fonts/fontconfig
-# the libraries of the static tree in its hash (tools/build.sh) besides libheif: those its
-# static libraries are built against (their headers in the static tree)
-AZBSD_HASH_LIBS=	fontconfig freetype2 lcms2 mozjpeg png webp
-# its static libraries are its own objects (PHP built on a server links them with the
-# archives of azbsd): no code of azbsd in its package
-AZBSD_STATIC_LIBS=	none
+# the libraries of azbsd libMagickWand-7.so and the other shared libraries link (their
+# NEEDED), those of the library ports (their interfaces in its hash, tools/build.sh),
+# fontconfig among them
+LIB_DEPENDS=	libfontconfig.so:x11-fonts/fontconfig \
+		libfreetype.so:print/freetype2 \
+		libheif.so:graphics/libheif \
+		libjpeg.so:graphics/mozjpeg \
+		liblcms2.so:graphics/lcms2 \
+		libpng16.so:graphics/png \
+		libwebp.so:graphics/webp
 
 USES=		gmake perl5 pkgconfig
 USE_PERL5=	build
 
 # the official package (both flavors) has its configuration in etc/ImageMagick-7
-CONFLICTS_INSTALL=	ImageMagick7-nox11
+# (ImageMagick7 the name of our programs until 17.12.2026, imagemagick7 since)
+CONFLICTS_INSTALL=	ImageMagick7 ImageMagick7-nox11
 
 NO_WRKSUBDIR=	yes
 EXTRACT_ONLY=
 
 .include "${.CURDIR:H:H}/azbsd/azbsd/Makefile.common"
 
-AZBSD_IM_ENV=	AZBSD_IM_CONF=${.CURDIR:H}/ImageMagick7/files/imagemagick.conf AZBSD_IM_PART=lib
-# the conf and the policy of graphics/ImageMagick7, which tools/imagemagick-build.sh
+AZBSD_IM_ENV=	AZBSD_IM_CONF=${.CURDIR:H}/imagemagick7/files/imagemagick.conf AZBSD_IM_PART=lib
+# the conf and the policy of graphics/imagemagick7, which tools/imagemagick-build.sh
 # reads: in its azbsd_hash (tools/build.sh)
-AZBSD_HASH_FILES=	${.CURDIR:H}/ImageMagick7/files
+AZBSD_HASH_FILES=	${.CURDIR:H}/imagemagick7/files
 
 post-fetch:
 	@${SETENV} ${AZBSD_ENV} ${AZBSD_IM_ENV} ${SH} ${AZBSD_TOOLS}/imagemagick-build.sh --fetch imagemagick7

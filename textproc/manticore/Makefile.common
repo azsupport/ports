@@ -8,16 +8,22 @@
 # line), MC_TUPLES (cctz, nlohmann/json and the API of columnar of the line),
 # MC_COLUMNAR_ENV and MC_COLUMNAR_ARGS (where Manticore takes that API from),
 # CONFLICTS_INSTALL; its distinfo and pkg-descr are its own. The files here: files/ (the
-# patches, the rc.d script, the sample, newsyslog, UIDs and GIDs, pkg-message.in,
-# galera-local.cmake.in), pkg-plist and pkg-pre-install. The FreeBSD tree has no port of
+# patches, the rc.d script, the samples manticore.conf and indexer.conf, newsyslog, UIDs and
+# GIDs, pkg-message.in, galera-local.cmake.in), pkg-plist, pkg-pre-install, pkg-post-install
+# and pkg-pre-deinstall. The FreeBSD tree has no port of
 # Manticore (textproc/sphinxsearch only): written for this tree.
 # - searchd, indexer, indextool, spelldump, wordbreaker; the rc.d script manticore with
 #   profiles (manticore_profiles: a config, pid file and data of its own each, as the
 #   profiles of redis); the config /usr/local/etc/manticore.conf (aZ, 16.11.2026; the
 #   default path of the programs), its sample manticore.conf.sample: a script (#!/bin/sh)
-#   printing searchd, indexer and the tables of etc/manticore.d/*.conf (plain mode; RT mode
-#   set only in it, as its comment says; root:manticore, the directory 750, the files 640;
-#   aZ, 05.12.2026); the logs every day at 00:00, 14 kept, USR1 to searchd
+#   printing searchd and etc/manticore.d/*.conf (root:manticore, the directory 750, the files
+#   640; aZ, 05.12.2026): the sections common and indexer in any mode, the tables in plain mode
+#   (RT mode set only in the sample, as its comment says); the section indexer
+#   etc/manticore.d/indexer.conf (aZ, 15.12.2026 23:58: «вынести в indexer.conf настройку indexer
+#   { mem_limit = 1024M }»), made from indexer.conf.sample by pkg-post-install only when no
+#   section indexer is in manticore.conf or manticore.d (a manticore.conf of the sample of before
+#   has its own; searchd and indexer refuse a section twice: jail.yml 49669683130), and gone with
+#   the package unchanged (pkg-pre-deinstall); the logs every day at 00:00, 14 kept, USR1 to searchd
 #   (etc/newsyslog.conf.d/manticore.conf; aZ, 05.12.2026), on 127.0.0.1 only (9312 binary
 #   API, 9306 MySQL, 9308 HTTP), binlog /var/db/manticore,
 #   logs /var/log/manticore, pid /var/run/manticore; the user and group manticore, uid
@@ -30,8 +36,9 @@
 # - Galera (replication: CREATE CLUSTER; aZ, 16.11.2026): the module
 #   share/manticore/modules/libgalera_manticore.so of the galera and wsrep-API of
 #   Manticore (it needs OpenSSL: that of the base system), Boost 1.89+ fixed;
-# - the libraries of azbsd wherever azbsd has them (aZ, 16.11.2026): ICU linked (with the run
-#   path /usr/local/azbsd/lib), xxHash 0.8.4 (its header, inline), and loaded when used
+# - the libraries of azbsd wherever azbsd has them (aZ, 16.11.2026; their library ports, by
+#   the hints of ldconfig; until 14.12.2026 in /usr/local/azbsd/lib, with that run path): ICU
+#   linked, xxHash 0.8.4 (its header, inline), and loaded when used
 #   (dlopen, as upstream builds it): zstd, expat (xmlpipe2 of indexer); libcurl (Buddy)
 #   that of our ftp/curl, the libcurl of every package (azbsd has it static only, for PHP);
 #   the client of MariaDB (MySQL sources of indexer) of databases/mariadb1011-client,
@@ -55,7 +62,11 @@
 # - not built: ODBC and PostgreSQL sources of indexer, the tests; the libraries
 #   columnar, secondary and knn (with embeddings): textproc/manticore14-columnar and
 #   textproc/manticore32-columnar (textproc/manticore-columnar/Makefile.common);
-#   Buddy (aZ, 16.11.2026: after his check).
+#   Buddy (aZ, 16.11.2026: after his check); the dictionaries of the lemmatizers
+#   (share/manticore/<language>.pak, the same for both lines): textproc/manticore-lemmatizer,
+#   a package of its own, as the columnar libraries (aZ, 15.12.2026 23:43, 23:44);
+# - the patches of files/ are of both lines; what one line alone needs is an EXTRA_PATCHES
+#   of its port (textproc/manticore14/files/extra-patch-CMakeLists.txt: 32.2.18 has it).
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 # the line of the port: what this file takes of it
@@ -88,15 +99,13 @@ LICENSE=	GPLv3+
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
 BUILD_DEPENDS=	bison:devel/bison \
-		${AZBSD_PREFIX}/lib/libexpat.so:azbsd/expat \
-		${AZBSD_PREFIX}/lib/libicuuc.so:azbsd/icu \
-		${AZBSD_PREFIX}/lib/libxxhash.so:azbsd/xxhash
+		${LOCALBASE}/lib/libxxhash.so:devel/xxhash
 LIB_DEPENDS=	libboost_context.so:devel/boost-libs \
 		libboost_filesystem.so:devel/boost-libs \
 		libcurl.so:ftp/curl \
+		libexpat.so:textproc/expat2 \
+		libicuuc.so:devel/icu \
 		libzstd.so:archivers/zstd
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libexpat.so:azbsd/expat \
-		${AZBSD_PREFIX}/lib/libicuuc.so:azbsd/icu
 
 USES=		cmake compiler:c++17-lang mysql ssl
 USE_GITHUB=	yes
@@ -154,8 +163,6 @@ CONFIGURE_ENV=	CMAKE_POLICY_VERSION_MINIMUM=3.5 CFLAGS="${CFLAGS}" CXXFLAGS="${C
 CONFIGURE_ENV+=	${MC_COLUMNAR_ENV}
 CMAKE_ARGS+=	${MC_COLUMNAR_ARGS}
 MAKE_ENV=	CMAKE_POLICY_VERSION_MINIMUM=3.5
-# ICU of azbsd (and the libraries of azbsd loaded at run time) by the run path of azbsd
-LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
 # PIE (aZ, 13.12.2026; none from 26.11.2026 until then: the static archives of Boost of the
 # official devel/boost-libs, boost::system and boost::context, were not PIC, "ld: error:
 # relocation R_X86_64_32 cannot be used against symbol boost::system::detail…", build-jail.yml
@@ -207,18 +214,18 @@ post-patch:
 # Boost: its headers and its two shared libraries alone in ${WRKDIR}/deps (the include
 # directory of devel/boost-libs is /usr/local/include, with what else is installed there;
 # FindBoost takes what it finds there by its path);
-# the libraries of azbsd alone in ${WRKDIR}/azbsd (nothing else of
-# /usr/local/azbsd is seen), with the libcurl of ftp/curl
+# the libraries of azbsd alone in ${WRKDIR}/azbsd (nothing else of /usr/local is seen),
+# with the libcurl of ftp/curl
 pre-configure:
 	@${MKDIR} ${WRKDIR}/deps/include ${WRKDIR}/deps/lib ${WRKDIR}/azbsd/include ${WRKDIR}/azbsd/lib
 	@${LN} -sf ${LOCALBASE}/include/boost ${WRKDIR}/deps/include/boost
 	@${LN} -sf ${LOCALBASE}/lib/libboost_context.so ${LOCALBASE}/lib/libboost_filesystem.so \
 		${WRKDIR}/deps/lib/
 .for i in unicode expat.h expat_external.h expat_config.h xxhash.h xxh3.h
-	@if [ -e ${AZBSD_PREFIX}/include/${i} ]; then ${LN} -sf ${AZBSD_PREFIX}/include/${i} ${WRKDIR}/azbsd/include/${i}; fi
+	@if [ -e ${LOCALBASE}/include/${i} ]; then ${LN} -sf ${LOCALBASE}/include/${i} ${WRKDIR}/azbsd/include/${i}; fi
 .endfor
 .for l in libicuuc libicudata libicui18n libexpat
-	@${LN} -sf ${AZBSD_PREFIX}/lib/${l}.so ${WRKDIR}/azbsd/lib/${l}.so
+	@${LN} -sf ${LOCALBASE}/lib/${l}.so ${WRKDIR}/azbsd/lib/${l}.so
 .endfor
 # zstd of archivers/zstd of this tree (aZ, 12.12.2026 20:04: a port of its own), loaded by its
 # SONAME (dlopen), found by the hints of ldconfig
@@ -245,6 +252,7 @@ post-install:
 	@${MKDIR} ${STAGEDIR}${PREFIX}/etc/newsyslog.conf.d
 	${INSTALL_DATA} ${FILESDIR}/newsyslog.conf ${STAGEDIR}${PREFIX}/etc/newsyslog.conf.d/manticore.conf.sample
 	@${MKDIR} ${STAGEDIR}${PREFIX}/etc/manticore.d
+	${INSTALL_DATA} ${FILESDIR}/indexer.conf.sample ${STAGEDIR}${PREFIX}/etc/manticore.d/indexer.conf.sample
 	@${MKDIR} ${STAGEDIR}${DATADIR}/modules ${STAGEDIR}${DATADIR}/jieba
 	${INSTALL_LIB} ${WRKDIR}/manticore-cache/freebsd-amd64/galera/lib/libgalera_manticore.so* \
 		${STAGEDIR}${DATADIR}/modules/

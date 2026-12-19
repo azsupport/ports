@@ -20,6 +20,6 @@ WWW=		https://pecl.php.net/package/mcrypt
 
 LICENSE=	PHP301
 
-AZBSD_LIBS=	libmcrypt:libmcrypt.so
-CONFIGURE_ARGS+=--with-mcrypt=${AZBSD_PREFIX}
+LIB_DEPENDS+=	libmcrypt.so:security/libmcrypt
+CONFIGURE_ARGS+=--with-mcrypt=${LOCALBASE}
 # not files/patch-php85 of the port (1.0.7): 1.0.9 has its include already

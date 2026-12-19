@@ -1,0 +1,613 @@
+#!/bin/sh
+# mrtg-hostcfg: the file of MRTG of one host, mrtg.<name>.cfg, made from what its agent answers:
+# bsnmpd(8) of the base system with its modules mibII and hostres and the module ucd of
+# net-mgmt/bsnmp-ucd. Its targets: the traffic of each interface with a public IPv4 address,
+# the load average, each disk, each processor, the TCP connections, the processes, the memory
+# and the swap, every value by its name. No net-snmp: the queries are those of bsnmpget(1) and
+# bsnmpwalk(1) of the base system, by name, with the def files of bsnmpd as the dictionary of the
+# names; awk(1) and diff(1) of the base system do the rest. A host by SNMPv2c (a community) or by
+# SNMPv3 (a user of USM), never by SNMPv1, each host as it is given: the hosts move to SNMPv3 one
+# by one.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+#
+# Not cfgmaker(1) of MRTG with its templates (--ifref=ip, --if-filter, --if-template,
+# --host-template, --global): it makes the targets of the interfaces itself, but those of the
+# disks, processors, memory and the rest only in a --host-template, Perl that cfgmaker
+# evaluates (bin/cfgmaker of MRTG 2.17.10, lines 433-448), which would have to walk diskIOTable
+# and hrProcessorTable and load the MIB files itself; and what is done around the file (the diff
+# against the file there, the disks renamed since it, the commands that move the history of a
+# renamed target, the lines of mrtg.cfg, one copy of a file made by hand) is no part of
+# cfgmaker. This script does it all with the tools of the base system.
+#
+# Usage: mrtg-hostcfg [options] <name> <community>@<host>[:<port>]
+#        mrtg-hostcfg [options] --v3 <name> <user>@<host>[:<port>]
+#        mrtg-hostcfg [options] --all
+#   <name>            the host in the names of its targets (traffic.<name>, cpu0.<name>) and of
+#                     its file, <dir>/mrtg.<name>.cfg
+#   --v3              the host by SNMPv3: <user> a user of USM of its bsnmpd, authPriv, AES-128;
+#                     its passwords from the environment, MRTG_HOSTCFG_AUTHPASS and
+#                     MRTG_HOSTCFG_PRIVPASS (the first for both when the second is unset), at least
+#                     8 characters (RFC 3414, 11.2), never written: the targets take its keys
+#   --all             each host of an Include line mrtg.<name>.cfg of <dir>/mrtg.cfg, with the
+#                     community or the user and the host of the first target of its file: by
+#                     SNMPv3 when that target is of version 3 (its authentication protocol from its
+#                     SnmpOptions, the passwords from the environment, as for --v3), else by
+#                     SNMPv2c, a file of targets of SNMPv1 too
+# Options:
+#   --write           write the file and add to mrtg.cfg its Include line and the LoadMIBs line
+#                     of the names when they are missing (nothing else there); a file there that
+#                     this script did not make is kept once as .mrtg.<name>.cfg; a new file
+#                     takes the owner, group and mode of mrtg.cfg. Without --write: a dry run,
+#                     the diff against the file there, nothing written
+#   --dir <dir>       the directory of mrtg.cfg and of the files of the hosts (%%ETCDIR%%)
+#   --mibs <dir>      the directory of the MIB files of LoadMIBs (%%PREFIX%%/share/snmp/mibs)
+#   --ip <a.b.c.d>    the interface of this address too, though the address is not public
+#   --speed <Mbit/s>, --speed <ifName>=<Mbit/s>
+#                     the speed of an interface whose ifHighSpeed is 0 or not answered
+#   --timeout <s>     of a query, 3 by default
+#   --auth sha|md5    the authentication of the user of --v3: HMAC-SHA1 (sha, by default) or
+#                     HMAC-MD5 (md5), what bsnmpd has (no SHA-2, RFC 7860)
+# The targets, as in the files made by hand before (their names, the units of MaxBytes, their
+# titles but for the disks, which go by their devices alone, without a label):
+#   traffic.<name>    the first interface with a public IPv4 address (or the one the
+#                     traffic.<name> of the file there names), /<address>:<community>@<host>:
+#                     [<port>]::::2: the interface by its address, which ifIndex numbers changed
+#                     by a new interface or a reboot do not move, nor a new name of its driver;
+#                     over SNMPv2c MRTG reads ifHCInOctets and ifHCOutOctets, the counters of 64
+#                     bits (targparser of lib/mrtg2/MRTG_lib.pm 2.17.10); MaxBytes ifHighSpeed
+#                     (Mbit/s) x 125000; <ifName>.<name> each other such interface
+#   la.<name>         laLoadInt.1, the load average of 1 minute x 100 (MaxBytes 50000)
+#   <device>.<name>   diskIOLA5.<index> of each disk of diskIOTable, the busy percentage of 5
+#                     minutes (MaxBytes 100), its title <name> <device>; cd, md, pass, sa, ch,
+#                     pt, ses, sg and fd skipped; a disk of the file there at the same index whose
+#                     device is gone (nvd0 to nda0) is renamed, with the mv of its history
+#   cpu<n>.<name>     hrProcessorLoad.<index>, by the order of the indexes (MaxBytes 100)
+#   tcp.<name>        tcpCurrEstab.0 (MaxBytes 1000000)
+#   processes.<name>  hrSystemProcesses.0 (MaxBytes 1000000)
+#   memory.<name>     the first formula of $memory below whose names the agent answers:
+#                     memTotalReal.0 - memSysAvail.0 (memSysAvail of net-mgmt/bsnmp-ucd, the
+#                     memory available to new programs as its module counts it), else
+#                     memTotalReal.0 - memAvailReal.0, the free memory only (kB, MaxBytes
+#                     4194304000)
+#   swap.<name>       $swap below: memTotalSwap.0 - memAvailSwap.0 (kB, MaxBytes 4194304000)
+# Each target but those of the traffic has two OIDs, the second the same as the first (MRTG
+# takes two), and an empty LegendO: no row of the second in the tables, while the graphs draw
+# its line, Out, over the area of the first, In, as the files made by hand before do it, by
+# intent (Options noo would take that line away).
+# The tables (ipAddrTable, diskIOTable, hrProcessorTable) are walked by their names: bsnmpwalk(1)
+# takes the name of a column for one instance of it (<column>[0] and No Such Instance, or the row
+# of 0.0.0.0 of ipAddrTable for ipAdEntIfIndex), not for the column. The names need LoadMIBs of
+# UCD-SNMP-MIB.txt, UCD-DISKIO-MIB.txt (after it: its names hang on ucdExperimental of the first)
+# and HOST-RESOURCES-MIB.txt; tcpCurrEstab and the counters of the interfaces SNMP_util knows by
+# itself. MRTG keeps the last LoadMIBs line it reads, of mrtg.cfg or of a file it includes
+# (readcfg of MRTG_lib.pm), so that line is one, at the end of mrtg.cfg, and none in the files
+# of the hosts.
+# SNMPv3 (--v3): the targets <user>@<host>:<port>::::3 - the user in the place of the community,
+# which SNMPv3 does not send (snmpopen of Net_SNMP_util of MRTG drops it for version 3), so that a
+# target names its user and Net_SNMP_util keeps a session per user (its sessions go by
+# <community>@<host>:<port> and the version) - each with SnmpOptions[<target>]: username,
+# authprotocol, authkey, privprotocol aes and privkey, which MRTG gives Net::SNMP; and
+# EnableSnmpV3: yes in mrtg.cfg (a global key: MRTG then polls every target by Net::SNMP,
+# those of SNMPv2c too). The keys, not the passwords: the keys localized to the engine id of the
+# agent (RFC 3414, 2.6), the same values its snmpd.config holds (bsnmpd takes no password), made
+# here from the passwords by bsnmpget -K; a key opens that agent alone, and it does not give the
+# password (1 MiB of a hash, one way); MRTG does not hash 1 MiB per session for each of them
+# (Net::SNMP, _password_localize). When the engine id of the agent changes (its snmpEngineID,
+# else kern.hostid), the keys change: run this again. Privacy AES-128 alone: privprotocol aes
+# (Net::SNMP 6.0.1 does not know the name aescfb128 of the documents of MRTG), and not DES, which
+# bsnmpd takes from the libcrypto of the base system, where OpenSSL 3 keeps it in its legacy
+# provider, not loaded: bsnmpd cannot decrypt it. The queries here: bsnmpget -D for the engine id,
+# boots and time (authNoPriv, by the authentication password), then each by the keys with
+# -U engine=,engine-boots=,engine-time=,name= -A -P: one SNMPPASSWD of bsnmpget cannot hold two
+# passwords. The output shows the keys by their first 6 hex digits alone.
+# Environment: MRTG_HOSTCFG_DEFS, the def files (the three above by default), and
+# MRTG_HOSTCFG_BIN, the directory of bsnmpget and bsnmpwalk (/usr/bin), for its tests;
+# MRTG_HOSTCFG_AUTHPASS and MRTG_HOSTCFG_PRIVPASS for --v3.
+# Exit status: 0 done, 1 a host not done (no answer, a speed missing, a MIB file missing), 2 a
+# wrong call.
+
+PREFIX="%%PREFIX%%"
+dir="%%ETCDIR%%"
+mibs="$PREFIX/share/snmp/mibs"
+defs="${MRTG_HOSTCFG_DEFS:-/usr/share/snmp/defs/mibII_tree.def /usr/share/snmp/defs/hostres_tree.def $PREFIX/share/snmp/defs/ucd_tree.def}"
+bin="${MRTG_HOSTCFG_BIN:-/usr/bin}"
+write=0
+all=0
+v3=0
+v3auth=sha
+timeout=3
+ips=""
+speeds=""
+nondisks="cd md pass sa ch pt ses sg fd"
+marker="made by mrtg-hostcfg from what the agent answers"
+# The formulas of memory.<name> and swap.<name>, in kB, each here only: names of the agent with
+# + and - between them; of several, split by |, the first whose every name the agent answers.
+# memSysAvail: of the module of net-mgmt/bsnmp-ucd (how it counts it: the header of its patch).
+memory="memTotalReal.0 - memSysAvail.0 | memTotalReal.0 - memAvailReal.0"
+swap="memTotalSwap.0 - memAvailSwap.0"
+
+usage() {
+    sed -n '/^# Usage:/,/^# Options:/p' "$0" | sed -e 's/^# \{0,1\}//' -e '/^Options:/d'
+    echo "  (mrtg-hostcfg --help: all of it)"
+}
+need() { [ "$1" -ge 2 ] || { echo "mrtg-hostcfg: $2 needs a value" >&2; exit 2; }; }
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --write) write=1 ;;
+        --all) all=1 ;;
+        --dir) need "$#" "$1"; dir="$2"; shift ;;
+        --mibs) need "$#" "$1"; mibs="$2"; shift ;;
+        --ip) need "$#" "$1"; ips="$ips $2"; shift ;;
+        --speed) need "$#" "$1"; speeds="$speeds $2"; shift ;;
+        --timeout) need "$#" "$1"; timeout="$2"; shift ;;
+        --v3) v3=1 ;;
+        --auth) need "$#" "$1"; v3auth="$2"; shift ;;
+        -h|--help) sed -n '2,/^# Exit status/p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --) shift; break ;;
+        -*) echo "mrtg-hostcfg: unknown option $1" >&2; usage >&2; exit 2 ;;
+        *) break ;;
+    esac
+    shift
+done
+if [ "$all" = 1 ]; then
+    [ "$#" = 0 ] || { usage >&2; exit 2; }
+else
+    [ "$#" = 2 ] || { usage >&2; exit 2; }
+    case "$1" in
+        *[!A-Za-z0-9._-]*|"") echo "mrtg-hostcfg: $1: a name of letters, digits, dots, - and _" >&2; exit 2 ;;
+    esac
+    case "$2" in
+        ?*@?*) ;;
+        *) echo "mrtg-hostcfg: $2: not <community>@<host>[:<port>]" >&2; exit 2 ;;
+    esac
+    if [ "$v3" = 1 ]; then
+        case "${2%@*}" in
+            *[!A-Za-z0-9._-]*) echo "mrtg-hostcfg: ${2%@*}: a user of letters, digits, dots, - and _" >&2; exit 2 ;;
+        esac
+    fi
+fi
+case "$v3auth" in
+    sha|md5) ;;
+    *) echo "mrtg-hostcfg: --auth $v3auth: sha or md5 (HMAC-SHA1, HMAC-MD5: what bsnmpd has)" >&2; exit 2 ;;
+esac
+for f in $defs; do
+    [ -r "$f" ] || { echo "mrtg-hostcfg: no $f: the names of the queries (bsnmpd of the base system, net-mgmt/bsnmp-ucd)" >&2; exit 2; }
+done
+cfg="$dir/mrtg.cfg"
+[ -r "$cfg" ] || { echo "mrtg-hostcfg: no $cfg (--dir)" >&2; exit 2; }
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/mrtg-hostcfg.XXXXXX")" || exit 2
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 2' HUP INT TERM
+
+# q get|walk <agent> <name>: the lines "<name>[<index>] = <value>" of the agent, by bsnmpget or
+# bsnmpwalk of the base system with the def files of bsnmpd (a column is walked by its table:
+# bsnmpwalk takes a column for one instance of it); of a host of SNMPv3 by the keys of its user,
+# with the engine id, boots and time of v3init (the time moved on by the seconds since)
+q() {
+    _c="$1"
+    _a="$2"
+    shift 2
+    set -- -s "$_a" -t "$timeout" -r 1 "$@"
+    if [ -n "$v3user" ]; then
+        set -- -v 3 -U "engine=$v3e,engine-boots=$v3b,engine-time=$((v3t + $(date +%s) - v3t0)),name=$v3user" \
+            -A "proto=$v3auth,key=$v3ak" -P "proto=aes,key=$v3pk" "$@"
+    fi
+    for _d in $defs; do set -- -i "$_d" "$@"; done
+    env -u SNMPUSER -u SNMPPASSWD -u SNMPAUTH -u SNMPPRIV "$bin/bsnmp$_c" "$@" 2> "$tmp/err"
+}
+# v3key <password>: its key (0x, hex) localized to the engine id v3e by bsnmpget -K, nothing sent
+v3key() {
+    env -u SNMPUSER SNMPAUTH="$v3auth" SNMPPRIV=aes SNMPPASSWD="$1" "$bin/bsnmpget" -v 3 -K -o verbose -U "engine=$v3e" \
+        -s "$sa" 2>&1 | sed -n -E 's/^(MD5|SHA) : (0x[0-9a-f]+)$/\2/p' | head -n 1
+}
+# v3init <agent>: the engine id, boots and time of the agent by discovery (bsnmpget -D, authNoPriv by the
+# authentication password: a message authPriv would carry the privacy key of that password), and the keys of
+# the two passwords localized to that engine id, the privacy key the first 16 octets of its own (AES-128)
+v3init() {
+    _o="$(env -u SNMPPRIV SNMPUSER="$v3user" SNMPAUTH="$v3auth" SNMPPASSWD="$v3pa" "$bin/bsnmpget" -v 3 -D -o verbose \
+        -s "$1" -t "$timeout" -r 1 2>&1)"
+    v3t0="$(date +%s)"
+    v3e="$(printf '%s\n' "$_o" | sed -n 's/^Engine ID \(0x[0-9a-f]*\)$/\1/p' | head -n 1)"
+    _b="$(printf '%s\n' "$_o" | sed -n -E 's/^Boots : ([0-9]+)[[:space:]]+Time : ([0-9]+)$/\1 \2/p' | head -n 1)"
+    v3b="${_b% *}"; v3t="${_b#* }"
+    case "$v3e $_b" in
+        0x?*" "[0-9]*" "[0-9]*) ;;
+        *) echo "  not done: no discovery of the engine of $1 as $v3user ($(printf '%s' "$_o" | tr '\n' ' ' | cut -c1-160)): the user, its authentication (--auth $v3auth) or MRTG_HOSTCFG_AUTHPASS"; return 1 ;;
+    esac
+    v3ak="$(v3key "$v3pa")"
+    v3pk="$(v3key "$v3pp")"
+    v3pk="0x$(printf '%s' "${v3pk#0x}" | cut -c1-32)"
+    case "$v3ak" in 0x????????????????????????????????*) ;; *) echo "  not done: no key of $v3user by bsnmpget -K"; return 1 ;; esac
+    return 0
+}
+# hide: the keys of SnmpOptions in what is printed, by their first 6 hex digits
+hide() { sed -E "s/(authkey|privkey)=>'0x([0-9a-f]{6})[0-9a-f]*'/\1=>'0x\2...'/g"; }
+# val <agent> <name>.<index>: its value; empty when the agent has not that instance (bsnmpget then
+# prints the name, " = " and no value, and No Such Instance on the error output) or no answer
+val() { q get "$1" "$2" | sed -n 's/^[^ ]* = //p' | head -n 1; }
+# private <a.b.c.d>: 0 when the address is not public
+private() {
+    echo "$1" | awk -F. '{ a = $1 + 0; b = $2 + 0
+        exit (a == 0 || a == 10 || (a == 100 && b >= 64 && b <= 127) || a == 127 || (a == 169 && b == 254) ||
+              (a == 172 && b >= 16 && b <= 31) || (a == 192 && b == 168) || a >= 224) ? 0 : 1 }'
+}
+# kv <list of key=value> <key>: the value of the key
+kv() { for _p in $1; do case "$_p" in "$2"=*) echo "${_p#*=}"; return 0 ;; esac; done; return 1; }
+# formula <target> <formulas>: the first of the formulas (split by |) whose every name the agent
+# answers, as the target of MRTG (each name twice: MRTG takes two OIDs); 1 and a note when none
+formula() {
+    _t="$1"
+    _miss=""
+    _ifs="$IFS"; IFS='|'; set -- $2; IFS="$_ifs"
+    for _f in "$@"; do
+        _ok=1
+        for _n in $_f; do
+            case "$_n" in -|+) continue ;; esac
+            [ -n "$(val "$sa" "$_n")" ] && continue
+            _ok=0
+            case "$_miss " in *" $_n "*) ;; *) _miss="$_miss $_n" ;; esac
+        done
+        if [ "$_ok" = 1 ]; then
+            _r=""
+            for _n in $_f; do
+                case "$_n" in -|+) _r="$_r $_n " ;; *) _r="$_r$_n&$_n:$mt" ;; esac
+            done
+            [ -n "$_miss" ] && note "$_t: $(echo $_f); the agent does not answer$_miss"
+            echo "$_r"
+            return 0
+        fi
+    done
+    note "skipped: $_t: the agent does not answer$_miss"
+    return 1
+}
+
+# what mrtg.cfg sets: WorkDir and the other directories of the files of the targets
+cfgdirs() {
+    awk 'tolower($0) ~ /^(workdir|logdir|imagedir|htmldir):/ { v = $0; sub(/^[^:]*:[ \t]*/, "", v); sub(/[ \t\r]+$/, "", v); print v }' "$cfg" | sort -u
+}
+
+rc=0
+dosed=""
+v3user=""
+# gen <name> <community or user>@<host>[:<port>] [3]: a host by SNMPv2c, or by SNMPv3 with a third
+# argument 3 (its user, --auth in v3auth)
+gen() {
+    name="$1"
+    agent="$2"
+    file="$dir/mrtg.$name.cfg"
+    base="mrtg.$name.cfg"
+    comm="${agent%@*}"
+    hp="${agent##*@}"
+    host="${hp%%:*}"
+    port=""
+    case "$hp" in *:*) port="${hp#*:}" ;; esac
+    v3user=""
+    if [ "${3:-2}" = 3 ]; then
+        v3user="$comm"
+        sa="$host${port:+:$port}"
+        mt="$comm@$host:$port::::3"
+        echo "== $name: the agent $host${port:+, port $port}, SNMPv3: the user $v3user, $v3auth and aes"
+        v3pa="${MRTG_HOSTCFG_AUTHPASS:-}"
+        v3pp="${MRTG_HOSTCFG_PRIVPASS:-$v3pa}"
+        if [ "${#v3pa}" -lt 8 ] || [ "${#v3pp}" -lt 8 ]; then
+            echo "  not done: SNMPv3 needs MRTG_HOSTCFG_AUTHPASS (and MRTG_HOSTCFG_PRIVPASS, else the same) of 8 characters or more in the environment"
+            v3user=""
+            return 1
+        fi
+        v3init "$sa" || { v3user=""; return 1; }
+        v3opts="username=>'$v3user',authprotocol=>'$v3auth',authkey=>'$v3ak',privprotocol=>'aes',privkey=>'$v3pk'"
+        echo "  the engine $v3e (boots $v3b), the keys $(echo "authkey=>'$v3ak',privkey=>'$v3pk'" | hide)"
+    else
+        sa="$comm@$host${port:+:$port}"
+        mt="$comm@$host:$port::::2"
+        echo "== $name: the agent $host${port:+, port $port}"
+    fi
+    : > "$tmp/notes"
+    : > "$tmp/ifs2"
+    : > "$tmp/renamed"
+    note() { echo "  $*" >> "$tmp/notes"; }
+
+    # the agent answers at all
+    tcp="$(val "$sa" tcpCurrEstab.0)"
+    if [ -z "$tcp" ]; then
+        echo "  not done: no answer to tcpCurrEstab.0 ($(head -n 1 "$tmp/err"))"
+        return 1
+    fi
+
+    # the file there: its targets, the interface of traffic.<name>, the indexes of its disks,
+    # whether this script made it
+    old=""
+    [ -f "$file" ] && old="$file"
+    : > "$tmp/old"
+    if [ -n "$old" ]; then
+        awk -v n="$name" '
+        function idx(s) { if (match(s, /diskIOLA5\.[0-9]+/)) return substr(s, RSTART + 10, RLENGTH - 10)
+            if (match(s, /\.?1\.3\.6\.1\.4\.1\.2021\.13\.15\.1\.1\.10\.[0-9]+/)) { s = substr(s, RSTART, RLENGTH); sub(/.*\./, "", s); return s }
+            return "" }
+        tolower($0) ~ /^target\[[^]]*\][ \t]*:/ {
+            t = $0; sub(/^[^[]*\[/, "", t); sub(/\].*$/, "", t); v = $0; sub(/^[^:]*:[ \t]*/, "", v)
+            print "target", t
+            if (t == "traffic." n) { r = v; sub(/:.*$/, "", r); print "traffic", r }
+            i = idx(v)
+            if (i != "" && t ~ /\./) { d = t; sub(/\..*$/, "", d); print "disk", d, i }
+        }
+        NR == 1 && index($0, "'"$marker"'") { print "made" }' "$old" > "$tmp/old"
+    fi
+
+    # the interfaces: each with a public IPv4 address (ipAddrTable), or one of --ip
+    q walk "$sa" ipAddrTable > "$tmp/ipt"
+    : > "$tmp/ifs"
+    for l in $(sed -n 's/^ipAdEntIfIndex\[\([0-9.]*\)\] = \([0-9]*\)$/\1=\2/p' "$tmp/ipt"); do
+        ip="${l%=*}"
+        ix="${l#*=}"
+        forced=0
+        case " $ips " in *" $ip "*) forced=1 ;; esac
+        if [ "$forced" = 0 ] && private "$ip"; then
+            note "skipped: the address $ip of the interface $ix: not public (--ip to graph it)"
+            continue
+        fi
+        grep -q "^$ix " "$tmp/ifs" && { note "the address $ip of the interface $ix: its interface has one already"; continue; }
+        echo "$ix $ip" >> "$tmp/ifs"
+    done
+    sort -n -o "$tmp/ifs" "$tmp/ifs"
+    oldref="$(sed -n 's/^traffic //p' "$tmp/old")"
+    first=""
+    while read -r ix ip; do
+        ifn="$(val "$sa" "ifName.$ix")"
+        [ -n "$ifn" ] || ifn="if$ix"
+        echo "$ix $ip $ifn" >> "$tmp/ifs2"
+        case "$oldref" in
+            "$ix"|"/$ip"|"#$ifn") first="$ix" ;;
+        esac
+    done < "$tmp/ifs"
+    [ -n "$first" ] || first="$(head -n 1 "$tmp/ifs2" | cut -d ' ' -f 1)"
+    if [ ! -s "$tmp/ifs2" ]; then
+        note "no interface with a public IPv4 address (--ip to graph another): no traffic target"
+    fi
+
+    # the disks of diskIOTable, the processors of hrProcessorTable
+    q walk "$sa" diskIOTable > "$tmp/dio"
+    sed -n 's/^diskIODevice\[\([0-9]*\)\] = \([^ ]*\)$/\1 \2/p' "$tmp/dio" | sort -n > "$tmp/disks"
+    q walk "$sa" hrProcessorTable > "$tmp/hrp"
+    sed -n 's/^hrProcessorLoad\[\([0-9]*\)\] = .*/\1/p' "$tmp/hrp" | sort -n > "$tmp/cpus"
+
+    # the scalars
+    la="$(val "$sa" laLoadInt.1)"
+    procs="$(val "$sa" hrSystemProcesses.0)"
+
+    new="$tmp/new"
+    {
+        echo "# $base: $marker; run mrtg-hostcfg again rather than edit"
+        echo "# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com"
+    } > "$new"
+    # blk <target> <target value> <MaxBytes> <title> <options> [<line>...]: a block of a target
+    blk() {
+        _t="$1"
+        {
+            echo ""
+            echo "Target[$_t]: $2"
+            echo "MaxBytes[$_t]: $3"
+            echo "Title[$_t]: $4"
+            echo "PageTop[$_t]: <h1>$4</h1>"
+            _o="$5"
+            shift 5
+            for _l in "$@"; do echo "$_l" | sed "s/^\([A-Za-z0-9]*\):/\1[$_t]:/"; done
+            [ -z "$v3user" ] || echo "SnmpOptions[$_t]: $v3opts"
+            echo "Options[$_t]: $_o"
+        } >> "$new"
+        echo "$_t" >> "$tmp/newt"
+    }
+    : > "$tmp/newt"
+    g="nopercent,growright,gauge,noinfo,nobanner,noarrow"
+    ok=1
+    gsp=""
+    for p in $speeds; do case "$p" in *=*) ;; *) gsp="$p" ;; esac; done
+    while read -r ix ip ifn; do
+        sp="$(val "$sa" "ifHighSpeed.$ix")"
+        o="$(kv "$speeds" "$ifn")" && sp="$o"
+        case "$sp" in ""|0) [ -n "$gsp" ] && sp="$gsp" ;; esac
+        case "$sp" in
+            ""|0|*[!0-9]*)
+                note "not done: the speed of $ifn ($ip): ifHighSpeed ${sp:-not answered}: give --speed $ifn=<Mbit/s>"
+                ok=0
+                continue ;;
+        esac
+        if [ "$ix" = "$first" ]; then t="traffic.$name"; ti="$name traffic"; else t="$ifn.$name"; ti="$name traffic $ifn"; fi
+        blk "$t" "/$ip:$mt" "$((sp * 125000))" "$ti" "growright,bits,noinfo,nobanner,noarrow"
+        note "interface $ifn ($ip, ifIndex $ix): $t, $sp Mbit/s, MaxBytes $((sp * 125000))"
+    done < "$tmp/ifs2"
+    if [ -n "$la" ]; then
+        blk "la.$name" "laLoadInt.1&laLoadInt.1:$mt" 50000 "$name load averages" "$g" \
+            "ShortLegend: %" "YLegend: load averages" "Legend1: Load averages in percents" "LegendI: Active:" "LegendO:"
+    else note "skipped: la.$name: no laLoadInt.1 (the module ucd of bsnmpd?)"; fi
+    : > "$tmp/used"
+    while read -r ix dev; do
+        kind="${dev%%[0-9]*}"
+        case " $nondisks " in *" $kind "*)
+            note "skipped: $dev (diskIOTable $ix): $kind is not a disk"
+            continue ;;
+        esac
+        from=""
+        if ! grep -q "^disk $dev " "$tmp/old"; then
+            # a renamed device: the disk of the file there at the same index, whose device is gone
+            for od in $(sed -n "s/^disk \([^ ]*\) $ix\$/\1/p" "$tmp/old"); do
+                grep -q " $od\$" "$tmp/disks" && continue
+                from="$od"
+                break
+            done
+        fi
+        blk "$dev.$name" "diskIOLA5.$ix&diskIOLA5.$ix:$mt" 100 "$name $dev" "$g" \
+            "ShortLegend: %" "YLegend: $dev" "Legend1: $dev usage in percents" "LegendI: Active:" "LegendO:"
+        [ -n "$from" ] && echo "$from.$name $dev.$name" >> "$tmp/renamed"
+    done < "$tmp/disks"
+    [ -s "$tmp/disks" ] || note "skipped: no diskIOTable (the module ucd of bsnmpd?): no target of a disk"
+    n=0
+    while read -r ix; do
+        blk "cpu$n.$name" "hrProcessorLoad.$ix&hrProcessorLoad.$ix:$mt" 100 "$name cpu$n" "$g" \
+            "ShortLegend: %" "YLegend: cpu$n" "Legend1: cpu$n usage in percents" "LegendI: Active:" "LegendO:"
+        n=$((n + 1))
+    done < "$tmp/cpus"
+    [ "$n" -gt 0 ] && note "processors: $n, hrProcessorLoad $(tr '\n' ' ' < "$tmp/cpus" | sed 's/ $//')"
+    [ "$n" = 0 ] && note "skipped: no hrProcessorLoad (the module hostres of bsnmpd?): no target cpu<n>"
+    blk "tcp.$name" "tcpCurrEstab.0&tcpCurrEstab.0:$mt" 1000000 "$name connections" "$g" \
+        "ShortLegend: connections" "YLegend: connections" "Legend1: Open TCP connections, count" "LegendI: Connections:" "LegendO:"
+    if [ -n "$procs" ]; then
+        blk "processes.$name" "hrSystemProcesses.0&hrSystemProcesses.0:$mt" 1000000 "$name processes" "$g" \
+            "ShortLegend: processes" "YLegend: processes" "Legend1: System processes, count" "LegendI: Processes:" "LegendO:"
+    else note "skipped: processes.$name: no hrSystemProcesses.0 (the module hostres of bsnmpd?)"; fi
+    if m="$(formula "memory.$name" "$memory")"; then
+        blk "memory.$name" "$m" 4194304000 "$name memory" "$g" \
+            "kMG: k,M,G,T,P,E" "ShortLegend: bytes" "YLegend: bytes" "Legend1: Used memory, not including swap, in bytes" "LegendI: Memory:" "LegendO:"
+    fi
+    if m="$(formula "swap.$name" "$swap")"; then
+        blk "swap.$name" "$m" 4194304000 "$name swap" "$g" \
+            "kMG: k,M,G,T,P,E" "ShortLegend: bytes" "YLegend: bytes" "Legend1: Swap memory used, in bytes" "LegendI: Swap:" "LegendO:"
+    fi
+
+    # the targets of the file there that the new one has not
+    for t in $(sed -n 's/^target //p' "$tmp/old"); do
+        grep -qxF "$t" "$tmp/newt" && continue
+        grep -q "^$t " "$tmp/renamed" && continue
+        note "dropped: $t of the file there (its history stays in the directories of mrtg.cfg)"
+    done
+    cat "$tmp/notes"
+
+    if [ "$ok" = 0 ]; then
+        echo "  not done: a speed is missing"
+        return 1
+    fi
+    if [ -n "$old" ] && cmp -s "$old" "$new"; then
+        echo "  $file: as it is"
+    elif [ -n "$old" ]; then
+        diff -u -L "$file" -L "$file (made now)" "$old" "$new" | hide
+    else
+        echo "  $file: new"
+        sed 's/^/  + /' "$new" | hide
+    fi
+
+    # the history of the renamed targets: the commands that move it, not run
+    if [ -s "$tmp/renamed" ]; then
+        echo "  renamed targets: their history moves with these commands (not run):"
+        while read -r from to; do
+            lf="$(echo "$from" | tr 'A-Z' 'a-z')"
+            lt="$(echo "$to" | tr 'A-Z' 'a-z')"
+            found=0
+            for d in $(cfgdirs); do
+                for p in "$d/$lf".* "$d/$lf"-*; do
+                    [ -e "$p" ] || continue
+                    echo "    mv $p $d/$lt${p#$d/$lf}"
+                    found=1
+                done
+            done
+            [ "$found" = 1 ] || echo "    (no file of $lf in $(cfgdirs | tr '\n' ' '): mv <dir>/$lf.log <dir>/$lt.log, mv <dir>/$lf.old <dir>/$lt.old)"
+        done < "$tmp/renamed"
+        : > "$tmp/renamed"
+    fi
+
+    # mrtg.cfg: the Include of the file, the LoadMIBs line of the names
+    awk -v inc="$base" -v mibs="$mibs" -v cfgdir="$dir" -v v3="${v3user:+1}" '
+    function follow(p,   q, line) {
+        if (p == inc || p == cfgdir "/" inc) return
+        q = p
+        if ((getline line < q) <= 0) { close(q); q = cfgdir "/" p }
+        else close(q)
+        while ((getline line < q) > 0) scan(line)
+        close(q)
+    }
+    function scan(s,   t, v) {
+        t = s; gsub(/\t/, " ", t); sub(/\r$/, "", t)
+        if (tolower(t) ~ /^include:/) { v = substr(t, 9); gsub(/^ +| +$/, "", v); if (index(v, "*") == 0) follow(v); return }
+        if (tolower(t) ~ /^loadmibs:/) { v = substr(t, 10); gsub(/^ +| +$/, "", v); eff = v; key = 1; return }
+        if (tolower(t) ~ /^enablesnmpv3:/) { v = substr(t, 14); gsub(/^ +| +$/, "", v); ev3 = tolower(v); key = 0; return }
+        if (t ~ /^ +[^ ]/ && t !~ /^ *#/) { if (key) { v = t; gsub(/^ +| +$/, "", v); eff = eff " " v }; return }
+        if (t ~ /^ *#/ || t ~ /^ *$/) return
+        key = 0
+    }
+    { L[++n] = $0; t = tolower($0); if (t ~ /^include:/) { lastinc = n; v = $0; sub(/^[^:]*:[ \t]*/, "", v); sub(/[ \t\r]+$/, "", v); if (v == inc || v == cfgdir "/" inc) have = 1 } }
+    END {
+        for (i = 1; i <= n; i++) scan(L[i])
+        k = split(eff, E, "[, \t]+")
+        for (i = 1; i <= k; i++) { b = E[i]; sub(/.*\//, "", b); if (b == "UCD-SNMP-MIB.txt" && pu == 0) pu = i; if (b == "UCD-DISKIO-MIB.txt" && pd == 0) pd = i; if (b == "HOST-RESOURCES-MIB.txt" && ph == 0) ph = i }
+        good = (pu > 0 && pd > pu && ph > 0)
+        for (i = 1; i <= n; i++) {
+            print L[i]
+            if (i == lastinc && have == 0) { print "Include: " inc; added = added " include" }
+        }
+        if (lastinc == 0 && have == 0) { print "Include: " inc; added = added " include" }
+        if (good == 0) { print "LoadMIBs: " mibs "/UCD-SNMP-MIB.txt," mibs "/UCD-DISKIO-MIB.txt," mibs "/HOST-RESOURCES-MIB.txt"; added = added " loadmibs" }
+        if (v3 == 1 && ev3 == "") print "EnableSnmpV3: yes"
+        print (eff == "" ? "none" : eff) > "/dev/stderr"
+        print "ev3 " ev3 > "/dev/stderr"
+    }' "$cfg" > "$tmp/cfg.new" 2> "$tmp/eff"
+    effv="$(sed -n 1p "$tmp/eff")"
+    ev3v="$(sed -n 's/^ev3 //p' "$tmp/eff")"
+    if cmp -s "$cfg" "$tmp/cfg.new"; then
+        echo "  $cfg: its Include of $base and LoadMIBs as they should be (the last LoadMIBs MRTG reads, $base aside: $effv)${v3user:+; EnableSnmpV3: $ev3v}"
+    else
+        echo "  $cfg: the last LoadMIBs MRTG reads, $base aside: $effv${v3user:+; EnableSnmpV3: ${ev3v:-none}}"
+        diff -u -L "$cfg" -L "$cfg (with $base)" "$cfg" "$tmp/cfg.new"
+    fi
+    if [ -n "$v3user" ] && [ -n "$ev3v" ] && [ "$ev3v" != yes ]; then
+        echo "  not done: $cfg says EnableSnmpV3: $ev3v (the last such line MRTG reads): a host of SNMPv3 needs yes"
+        ok=0
+    fi
+    for m in UCD-SNMP-MIB.txt UCD-DISKIO-MIB.txt HOST-RESOURCES-MIB.txt; do
+        if [ ! -r "$mibs/$m" ]; then
+            echo "  not done: no $mibs/$m: MRTG would not know the names of the targets"
+            ok=0
+        fi
+    done
+    [ "$ok" = 1 ] || return 1
+
+    [ "$write" = 1 ] || return 0
+    if [ -n "$old" ] && ! grep -q "^made" "$tmp/old" && [ ! -e "$dir/.$base" ]; then
+        cp -p "$old" "$dir/.$base" && echo "  kept: $file as $dir/.$base (made by hand)"
+    fi
+    if [ -n "$old" ]; then
+        cmp -s "$old" "$new" || { cat "$new" > "$file" && echo "  written: $file"; }
+    else
+        # a new file: the owner, group and mode of mrtg.cfg (root, read by the group of mrtg)
+        cp "$new" "$file" && chown "$(stat -f %u:%g "$cfg")" "$file" && chmod "$(stat -f %Lp "$cfg")" "$file" &&
+            echo "  written: $file (the owner, group and mode of $cfg)"
+    fi
+    if ! cmp -s "$cfg" "$tmp/cfg.new"; then
+        cat "$tmp/cfg.new" > "$cfg" && echo "  written: $cfg"
+    fi
+    return 0
+}
+
+if [ "$all" = 1 ]; then
+    for b in $(awk 'tolower($0) ~ /^include:/ { v = $0; sub(/^[^:]*:[ \t]*/, "", v); sub(/[ \t\r]+$/, "", v); print v }' "$cfg"); do
+        case "$b" in
+            mrtg.*.cfg) ;;
+            *) echo "== $b: skipped: not mrtg.<name>.cfg"; continue ;;
+        esac
+        n="${b#mrtg.}"
+        n="${n%.cfg}"
+        f="$dir/$b"
+        # the agent of the first target, its version (the fifth field after the host) and, of SNMPv3, the
+        # authprotocol of its SnmpOptions
+        a="$(awk 'tolower($0) ~ /^target\[/ && t == "" { v = $0; sub(/^[^:]*:[ \t]*/, "", v)
+            if (match(v, /:[^ :@]+@[^ :]+/)) { a = substr(v, RSTART + 1, RLENGTH - 1); r = substr(v, RSTART + RLENGTH)
+                if (match(r, /^:[0-9]+/)) a = a substr(r, 1, RLENGTH)
+                k = split(r, F, ":"); ver = 2; if (k >= 6 && match(F[6], /^[0-9]+/)) ver = substr(F[6], 1, RLENGTH)
+                t = $0; sub(/^[^[]*\[/, "", t); sub(/\].*$/, "", t); t = tolower(t) } }
+            tolower($0) ~ /^snmpoptions\[/ { o = $0; sub(/^[^[]*\[/, "", o); sub(/\].*$/, "", o)
+                if (tolower(o) == t && match($0, /authprotocol=>.[a-z0-9]+/)) au = substr($0, RSTART + 15, RLENGTH - 15) }
+            END { if (a != "") print a, ver, (au == "" ? "sha" : au) }' "$f" 2>/dev/null)"
+        if [ -z "$a" ]; then echo "== $n: skipped: no target with <community>@<host> in $f"; rc=1; continue; fi
+        set -- $a
+        if [ "$2" = 3 ]; then
+            v3auth="$3"
+            gen "$n" "$1" 3 || rc=1
+        else
+            gen "$n" "$1" || rc=1
+        fi
+    done
+elif [ "$v3" = 1 ]; then
+    gen "$1" "$2" 3 || rc=1
+else
+    gen "$1" "$2" || rc=1
+fi
+[ "$write" = 1 ] || echo "== a dry run: nothing written (--write writes)"
+exit "$rc"

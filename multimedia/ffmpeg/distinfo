@@ -1,0 +1,5 @@
+TIMESTAMP = 1797367011
+SHA256 (azbsd/ffmpeg-9.1.tar.xz) = 1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
+SIZE (azbsd/ffmpeg-9.1.tar.xz) = 12557532
+SHA256 (azbsd/nv-codec-headers-12.1.14.1.tar.gz) = 043e46265517855f13bcb98b3a225b2761b2a83983b1645fa1d05876f1c3a781
+SIZE (azbsd/nv-codec-headers-12.1.14.1.tar.gz) = 78065

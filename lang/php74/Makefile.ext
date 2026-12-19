@@ -57,15 +57,16 @@
 # handlers of the options DB4 GDBM QDBM TOKYO LMDB (off) for the same reason.
 #
 # What differs from the official file, and why:
-# - the libraries: the shared ones of azbsd (${AZBSD_PREFIX}/lib, SONAME and run
-#   path ${AZBSD_PREFIX}/lib, a port azbsd/<name> each, the pkg-config of
-#   Mk/azbsd-pkg-config.mk; Mk/bsd.overlay.mk), those of the base system (zlib, bzip2),
-#   the OpenSSL of USES=ssl (security/openssl of this tree) and the brotli and zstd of
-#   archivers/ of this tree (LIB_DEPENDS of swoole, openswoole and redis), never another one
-#   of the ports: no other LIB_DEPENDS, no USES=gettext iconv localbase readline sqlite or
-#   USE_GNOME. A module depends on the ports of the libraries of azbsd by the files of
-#   ${AZBSD_PREFIX}/lib it links (AZBSD_LIBS), not by LIB_DEPENDS: ldconfig has no
-#   hints of ${AZBSD_PREFIX}/lib.
+# - the libraries: the shared ones of azbsd (the ports of their official origins with the
+#   official names of their packages, in /usr/local/lib with the hints of ldconfig, no run
+#   path: aZ, 14.12.2026; until then /usr/local/azbsd/lib with that run path, a port
+#   azbsd/<name> each), those of the base system (zlib, bzip2), the OpenSSL of USES=ssl
+#   (security/openssl of this tree) and the brotli and zstd of archivers/ of this tree
+#   (LIB_DEPENDS of swoole, openswoole and redis), never another one of the ports: no
+#   other LIB_DEPENDS, no USES=gettext iconv localbase readline sqlite or USE_GNOME. A
+#   module depends on the ports of the libraries of azbsd by LIB_DEPENDS on their origins
+#   (as the official modules on those of the official ones); their pkg-config files are
+#   those of /usr/local/libdata/pkgconfig (USES=pkgconfig).
 # - the configure options are those of ext.conf: the official ones point at the
 #   libraries of the ports (--with-<x>=${LOCALBASE}) and at the PCRE2 of the
 #   ports, which the official core links (--with-pcre-dir); ours has the PCRE2
@@ -97,8 +98,8 @@
 #   module shutdown (files/patch-php__xsl.c of textproc/php74-xsl), as the
 #   official 8.3 and our 5.6, 8.1 and 8.2 (aZ, 09.11.2026: 7.4 too).
 # - zlib: ZLIB_LIBS=-lz instead of the libs of zlib.pc of the base system, whose
-#   -L/lib configure put into the run path of zlib.so (the run path of a module
-#   is ${AZBSD_PREFIX}/lib only; the run-time linker finds libz.so.6 in /lib).
+#   -L/lib configure put into the run path of zlib.so (no /lib in the run path of a
+#   module; the run-time linker finds libz.so.6 in /lib).
 # - the compiler: GCC of the ports for the modules (USES=azgcc of
 #   lang/php74/Makefile; Mk/Uses/azgcc.mk says why and how), but intl, swoole
 #   and openswoole, whose C++ keeps the base clang, and imagick and gmagick,
@@ -129,11 +130,10 @@ PLIST=		${NONEXISTENT}
 # Each module port has a description of its own (not that of the core)
 DESCR=		${.CURDIR}/pkg-descr
 
-# AZBSD_LIBS (per module): the libraries of azbsd the module links, <name>:<its file in
-# ${AZBSD_PREFIX}/lib>, each of the port azbsd/<name>
-# (Mk/Uses/php.mk links them with their run path, found by the pkg-config of azbsd)
-BUILD_DEPENDS+=	${AZBSD_LIBS:@l@${AZBSD_PREFIX}/lib/${l:C/^[^:]*://}:azbsd/${l:C/:.*//}@}
-RUN_DEPENDS+=	${AZBSD_LIBS:@l@${AZBSD_PREFIX}/lib/${l:C/^[^:]*://}:azbsd/${l:C/:.*//}@}
+# The libraries of azbsd a module links: LIB_DEPENDS on the ports of their official origins
+# in its rules below (textproc/libxml2, devel/icu ...: aZ, 14.12.2026; until then AZBSD_LIBS,
+# a file of /usr/local/azbsd/lib of the port azbsd/<name> each), in /usr/local/lib with the
+# hints of ldconfig, no run path; their pkg-config files in /usr/local/libdata/pkgconfig
 
 # The variants with OpenSSL (ours; aZ, 10.11.2026): ftp, mysqlnd, swoole and
 # openswoole are built without OpenSSL, each also as <module>-openssl with
@@ -171,9 +171,9 @@ CONFIGURE_ARGS+=--enable-ctype
 .if ${PHP_MODNAME} == "curl"
 # libcurl.so.4 of ftp/curl of this tree, the libcurl of every package (aZ,
 # 10.11.2026: one libcurl; our ports link each other's shared libraries), not one
-# of azbsd: its flags by hand (the pkg-config of a module is that of azbsd): the curl/ of
-# its headers and libcurl.so alone in directories of the work (links to those of
-# /usr/local: no other header or library of /usr/local is seen; pre-configure),
+# of azbsd: its flags by hand (since 10.11.2026, when the pkg-config of a module was that
+# of the shared tree of azbsd): the curl/ of its headers and libcurl.so alone in
+# directories of the work (links to those of /usr/local; pre-configure),
 # -lcurl by that -L; no run path (libcurl.so.4 is in /usr/local/lib, one of
 # ldconfig); its features (SSL) from its libcurl.pc
 LIB_DEPENDS+=	libcurl.so:ftp/curl
@@ -208,7 +208,7 @@ PHP_HEADER_DIRS=	libcdb libflatfile libinifile
 .endif
 
 .if ${PHP_MODNAME} == "dom"
-AZBSD_LIBS=	libxml2:libxml2.so
+LIB_DEPENDS+=	libxml2.so:textproc/libxml2
 
 CONFIGURE_ARGS+=--enable-dom
 
@@ -220,7 +220,7 @@ CONFIGURE_ARGS+=--enable-exif
 .endif
 
 .if ${PHP_MODNAME} == "ffi"
-AZBSD_LIBS=	libffi:libffi.so
+LIB_DEPENDS+=	libffi.so:devel/libffi
 CONFIGURE_ARGS+=--with-ffi
 .endif
 
@@ -257,7 +257,7 @@ USES+=		ssl pkgconfig
 # the bundled one: its formats. No options: TRUETYPE (gone since PHP 7.2), JIS
 # (--enable-gd-jis-conv) and WEBP (--with-webp) of the official port are for the
 # bundled libgd only, X11 (XPM) is gone (aZ 11.11.2026)
-AZBSD_LIBS=	gd:libgd.so
+LIB_DEPENDS+=	libgd.so:graphics/gd
 
 CONFIGURE_ARGS+=--enable-gd \
 		--with-external-gd
@@ -267,24 +267,24 @@ EXTRACT_AFTER_ARGS=--no-same-owner --no-same-permissions --exclude libgd \
 .endif
 
 .if ${PHP_MODNAME} == "gettext"
-AZBSD_LIBS=	gettext:libintl.so
-CONFIGURE_ARGS+=--with-gettext=${AZBSD_PREFIX}
+LIB_DEPENDS+=	libintl.so:devel/gettext-runtime
+CONFIGURE_ARGS+=--with-gettext=${LOCALBASE}
 .endif
 
 .if ${PHP_MODNAME} == "gmp"
-AZBSD_LIBS=	gmp:libgmp.so
+LIB_DEPENDS+=	libgmp.so:math/gmp
 
-CONFIGURE_ARGS+=--with-gmp=${AZBSD_PREFIX}
+CONFIGURE_ARGS+=--with-gmp=${LOCALBASE}
 .endif
 
 .if ${PHP_MODNAME} == "iconv"
 # GNU libiconv of azbsd, as ext.conf
-AZBSD_LIBS=	libiconv:libiconv.so
-CONFIGURE_ARGS+=--with-iconv=${AZBSD_PREFIX}
+LIB_DEPENDS+=	libiconv.so:converters/libiconv
+CONFIGURE_ARGS+=--with-iconv=${LOCALBASE}
 .endif
 
 .if ${PHP_MODNAME} == "intl"
-AZBSD_LIBS=	icu:libicui18n.so
+LIB_DEPENDS+=	libicui18n.so:devel/icu
 CONFIGURE_ARGS+=--enable-intl
 USES+=		pkgconfig
 # C++: the base clang, not GCC (Mk/Uses/azgcc.mk)
@@ -361,7 +361,7 @@ CONFLICTS_INSTALL=	php${PHP_VER}-openssl-legacy
 .endif
 
 .if ${PHP_MODNAME} == "opcache"
-CONFIGURE_ARGS+=--enable-opcache
+CONFIGURE_ARGS+=--enable-opcache --disable-huge-code-pages
 .endif
 
 .if ${PHP_MODNAME} == "pcntl"
@@ -382,7 +382,7 @@ USE_PHP=	pdo:build
 .endif
 
 .if ${PHP_MODNAME} == "pdo_sqlite"
-AZBSD_LIBS=	sqlite3:libsqlite3.so
+LIB_DEPENDS+=	libsqlite3.so:databases/sqlite3
 CONFIGURE_ARGS+=--with-pdo-sqlite
 
 USE_PHP=	pdo:build
@@ -398,8 +398,8 @@ CONFIGURE_ARGS+=--enable-posix
 
 .if ${PHP_MODNAME} == "readline"
 # GNU readline of azbsd
-AZBSD_LIBS=	readline:libreadline.so
-CONFIGURE_ARGS+=--with-readline=${AZBSD_PREFIX}
+LIB_DEPENDS+=	libreadline.so:devel/readline
+CONFIGURE_ARGS+=--with-readline=${LOCALBASE}
 .endif
 
 .if ${PHP_MODNAME} == "session"
@@ -411,14 +411,14 @@ CONFIGURE_ARGS+=--enable-shmop
 .endif
 
 .if ${PHP_MODNAME} == "simplexml"
-AZBSD_LIBS=	libxml2:libxml2.so
+LIB_DEPENDS+=	libxml2.so:textproc/libxml2
 CONFIGURE_ARGS+=--enable-simplexml
 
 USES+=		pkgconfig
 .endif
 
 .if ${PHP_MODNAME} == "soap"
-AZBSD_LIBS=	libxml2:libxml2.so
+LIB_DEPENDS+=	libxml2.so:textproc/libxml2
 CONFIGURE_ARGS+=--enable-soap
 
 USES+=		pkgconfig
@@ -429,12 +429,12 @@ CONFIGURE_ARGS+=--enable-sockets
 .endif
 
 .if ${PHP_MODNAME} == "sodium"
-AZBSD_LIBS=	libsodium:libsodium.so
+LIB_DEPENDS+=	libsodium.so:security/libsodium
 CONFIGURE_ARGS+=	--with-sodium
 .endif
 
 .if ${PHP_MODNAME} == "sqlite3"
-AZBSD_LIBS=	sqlite3:libsqlite3.so
+LIB_DEPENDS+=	libsqlite3.so:databases/sqlite3
 USES+=		pkgconfig
 CONFIGURE_ARGS+=--with-sqlite3
 .endif
@@ -452,8 +452,8 @@ CONFIGURE_ARGS+=--enable-sysvshm
 .endif
 
 .if ${PHP_MODNAME} == "tidy"
-AZBSD_LIBS=	tidy:libtidy.so
-CONFIGURE_ARGS+=--with-tidy=${AZBSD_PREFIX}
+LIB_DEPENDS+=	libtidy.so:www/tidy-html5
+CONFIGURE_ARGS+=--with-tidy=${LOCALBASE}
 .endif
 
 .if ${PHP_MODNAME} == "tokenizer"
@@ -461,23 +461,23 @@ CONFIGURE_ARGS+=--enable-tokenizer
 .endif
 
 .if ${PHP_MODNAME} == "xml"
-AZBSD_LIBS=	libxml2:libxml2.so
+LIB_DEPENDS+=	libxml2.so:textproc/libxml2
 CONFIGURE_ARGS+=--enable-xml
 
 USES+=		pkgconfig
 .endif
 
 .if ${PHP_MODNAME} == "xmlreader"
-AZBSD_LIBS=	libxml2:libxml2.so
+LIB_DEPENDS+=	libxml2.so:textproc/libxml2
 CONFIGURE_ARGS+=--enable-xmlreader
 
 USE_PHP=	dom:build
 .endif
 
 .if ${PHP_MODNAME} == "xmlrpc"
-AZBSD_LIBS=	libxml2:libxml2.so libiconv:libiconv.so
+LIB_DEPENDS+=	libxml2.so:textproc/libxml2 libiconv.so:converters/libiconv
 CONFIGURE_ARGS+=--with-xmlrpc \
-		--with-iconv-dir=${AZBSD_PREFIX}
+		--with-iconv-dir=${LOCALBASE}
 
 PHP_HEADER_DIRS=libxmlrpc
 
@@ -487,21 +487,21 @@ USE_PHP=	xml:build
 .endif
 
 .if ${PHP_MODNAME} == "xmlwriter"
-AZBSD_LIBS=	libxml2:libxml2.so
+LIB_DEPENDS+=	libxml2.so:textproc/libxml2
 CONFIGURE_ARGS+=--enable-xmlwriter
 
 USES+=		pkgconfig
 .endif
 
 .if ${PHP_MODNAME} == "xsl"
-AZBSD_LIBS=	libxslt:libxslt.so
+LIB_DEPENDS+=	libxslt.so:textproc/libxslt
 CONFIGURE_ARGS+=--with-xsl
 
 USE_PHP=	dom:build xml:build
 .endif
 
 .if ${PHP_MODNAME} == "zip"
-AZBSD_LIBS=	libzip:libzip.so
+LIB_DEPENDS+=	libzip.so:archivers/libzip
 
 CONFIGURE_ARGS+=--with-zip
 USES+=		pkgconfig
@@ -622,7 +622,7 @@ USES+=	mysql
 .if ${PHP_MODNAME} == "mbstring"
 .	if ${PORT_OPTIONS:MREGEX}
 # oniguruma of azbsd, found by its pkg-config
-AZBSD_LIBS+=	oniguruma:libonig.so
+LIB_DEPENDS+=	libonig.so:devel/oniguruma
 .	else
 CONFIGURE_ARGS+=--disable-mbregex
 .	endif

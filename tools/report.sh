@@ -64,6 +64,21 @@ if [ -s "$top/curl-sync-check.txt" ] && grep -q 'FAIL' "$top/curl-sync-check.txt
         printf '::error title=curl-sync-check::%s\n' "$(printf '%s\n' "$l" | escape)"
     done
 fi
+# a check of a branch behind main (branch-check.txt of build-jail.yml, the step "A check only
+# of a branch with main in it"): why it stopped at its start
+if [ -s "$top/branch-check.txt" ] && grep -q 'FAIL' "$top/branch-check.txt"; then
+    {
+        echo "### $title: a check only of a branch with main in it"
+        echo
+        echo '```'
+        grep 'FAIL' "$top/branch-check.txt" | cut -c1-240
+        echo '```'
+        echo
+    } >> "$summary"
+    grep 'FAIL' "$top/branch-check.txt" | head -n 30 | while read -r l; do
+        printf '::error title=branch::%s\n' "$(printf '%s\n' "$l" | escape)"
+    done
+fi
 if [ ! -s "$res/summary.txt" ]; then
     echo "::error title=$title::no results: $res/summary.txt is missing (the build did not run to its end)"
     printf '### %s\n\nno results: %s/summary.txt is missing\n' "$title" "$res" >> "$summary"
@@ -205,11 +220,12 @@ if [ -s "$res/checks.txt" ]; then
             grep '^FAIL' "$f" | head -n 40 | cut -c1-240
         done
         # the run dependencies that are no packages of the repository (tools/repo-deps-check.sh,
-        # a warning for now: aZ, 26.11.2026)
-        if [ -f "$res/repo-deps.txt" ] && grep -q '^WARN' "$res/repo-deps.txt"; then
+        # a warning for now: aZ, 26.11.2026), the packages on the OpenSSL of the base system
+        # (FAIL) and its exceptions (EXCEPT: pkg)
+        if [ -f "$res/repo-deps.txt" ] && grep -q -E '^(WARN|FAIL|EXCEPT) ' "$res/repo-deps.txt"; then
             echo
-            echo "== repo-deps.txt: the run dependencies that are no packages of the repository"
-            grep '^WARN' "$res/repo-deps.txt" | head -n 60 | cut -c1-400
+            echo "== repo-deps.txt: the run dependencies that are no packages of the repository, the OpenSSL of the base system"
+            grep -E '^(FAIL|WARN|EXCEPT) ' "$res/repo-deps.txt" | head -n 60 | cut -c1-400
         fi
     } > "$tmp/php.txt"
     echo "==================== the checks"

@@ -8,8 +8,9 @@
 # ones (aZ, 10.11.2026: our ports link each other's shared libraries): libuv,
 # liburcu, nghttp2 (DNS over HTTPS), libidn2 and readline (the line editing of nslookup and
 # nsupdate: aZ 20.11.2026 19:58 «переводи», 12.12.2026 23:54 «делаем», in the place of the
-# libedit of the base system) of azbsd, with the run path /usr/local/azbsd/lib, and
-# by their options libxml2 (STATS_XML) and libmaxminddb (GEOIP) of azbsd; zlib of the
+# libedit of the base system) of azbsd, the ports of their official origins under the
+# official names of their packages (aZ, 14.12.2026; until then in /usr/local/azbsd with its
+# run path), and by their options libxml2 (STATS_XML) and libmaxminddb (GEOIP) of azbsd; zlib of the
 # base system, the OpenSSL of security/openssl. The other options take the libraries of the ports, as
 # the official one: fstrm and protobuf-c (DNSTAP), lmdb0 (LMDB), json-c
 # (STATS_JSON). No manual pages (MANPAGES of the make.conf of the servers, as the
@@ -42,7 +43,7 @@
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	bind
-DISTVERSION=	9.20.31
+DISTVERSION=	9.20.32
 PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	dns net
 MASTER_SITES=	ISC/bind9/${DISTVERSION}
@@ -64,16 +65,11 @@ WWW=		https://www.isc.org/bind/ \
 LICENSE=	MPL20
 LICENSE_FILE=	${WRKSRC}/COPYRIGHT
 
-# the libraries of azbsd, to build and to run (no ldconfig hints for /usr/local/azbsd/lib:
-# by a file)
-BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libuv.so:azbsd/libuv \
-		${AZBSD_PREFIX}/lib/liburcu.so:azbsd/liburcu \
-		${AZBSD_PREFIX}/lib/libnghttp2.so:azbsd/nghttp2 \
-		${AZBSD_PREFIX}/lib/libreadline.so:azbsd/readline
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libuv.so:azbsd/libuv \
-		${AZBSD_PREFIX}/lib/liburcu.so:azbsd/liburcu \
-		${AZBSD_PREFIX}/lib/libnghttp2.so:azbsd/nghttp2 \
-		${AZBSD_PREFIX}/lib/libreadline.so:azbsd/readline
+# the libraries of azbsd, to build and to run
+LIB_DEPENDS=	libnghttp2.so:www/libnghttp2 \
+		libreadline.so:devel/readline \
+		liburcu.so:sysutils/liburcu \
+		libuv.so:devel/libuv
 .if !defined(BIND_TOOLS_SLAVE)
 RUN_DEPENDS+=	bind-tools>0:dns/bind-tools
 .endif
@@ -99,9 +95,9 @@ CONFIGURE_ARGS=	--enable-dnsrps \
 		--with-readline=readline \
 		--disable-tracing
 # libuv, liburcu, nghttp2 and readline of azbsd by hand, their headers alone in
-# directories of the work (pre-configure: the include directory of azbsd has others,
-# GNU iconv.h among them; the code includes <readline/readline.h> and
-# <readline/history.h>), -L of azbsd, which has no other library BIND links;
+# directories of the work (pre-configure: /usr/local/include has others, a GNU iconv.h
+# among them; the code includes <readline/readline.h> and <readline/history.h>), -L of
+# /usr/local/lib for them (its other libraries BIND links by their options below);
 # pkg-config only the base system (zlib), so that nothing of /usr/local is taken (lmdb,
 # libxml2, json-c, libmaxminddb: by their options below); the OpenSSL of
 # security/openssl of this tree (DEFAULT_VERSIONS ssl=openssl: aZ, 12.12.2026 18:32) by
@@ -111,14 +107,13 @@ CONFIGURE_ENV=	PKG_CONFIG_LIBDIR=/usr/libdata/pkgconfig \
 		OPENSSL_CFLAGS="-I${OPENSSLINC}" \
 		OPENSSL_LIBS="-L${OPENSSLLIB} -lssl -lcrypto" \
 		LIBUV_CFLAGS="-I${WRKDIR}/azbsd/include" \
-		LIBUV_LIBS="-L${AZBSD_PREFIX}/lib -luv" \
+		LIBUV_LIBS="-L${LOCALBASE}/lib -luv" \
 		LIBURCU_CFLAGS="-I${WRKDIR}/azbsd/include" \
-		LIBURCU_LIBS="-L${AZBSD_PREFIX}/lib -lurcu -lurcu-cds -lurcu-common" \
+		LIBURCU_LIBS="-L${LOCALBASE}/lib -lurcu -lurcu-cds -lurcu-common" \
 		LIBNGHTTP2_CFLAGS="-I${WRKDIR}/azbsd/include" \
-		LIBNGHTTP2_LIBS="-L${AZBSD_PREFIX}/lib -lnghttp2" \
+		LIBNGHTTP2_LIBS="-L${LOCALBASE}/lib -lnghttp2" \
 		READLINE_CFLAGS="-I${WRKDIR}/rl" \
-		READLINE_LIBS="-L${AZBSD_PREFIX}/lib -lreadline"
-LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
+		READLINE_LIBS="-L${LOCALBASE}/lib -lreadline"
 
 MAKE_JOBS_UNSAFE=	yes
 
@@ -188,12 +183,11 @@ FIXED_RRSET_CONFIGURE_ENABLE=	fixed-rrset
 
 # GEOIP: libmaxminddb of azbsd, its two headers alone in a directory of the work; the
 # GeoIP databases where net/geoipupdate puts them (MAXMINDDB_PREFIX/share/GeoIP)
-GEOIP_BUILD_DEPENDS=		${AZBSD_PREFIX}/lib/libmaxminddb.so:azbsd/libmaxminddb
-GEOIP_RUN_DEPENDS=		${AZBSD_PREFIX}/lib/libmaxminddb.so:azbsd/libmaxminddb
+GEOIP_LIB_DEPENDS=	libmaxminddb.so:net/libmaxminddb
 GEOIP_CONFIGURE_ENABLE=		geoip
 GEOIP_CONFIGURE_WITH=		maxminddb
 GEOIP_CONFIGURE_ENV=		MAXMINDDB_CFLAGS="-I${WRKDIR}/mmdb" \
-				MAXMINDDB_LIBS="-L${AZBSD_PREFIX}/lib -lmaxminddb" \
+				MAXMINDDB_LIBS="-L${LOCALBASE}/lib -lmaxminddb" \
 				MAXMINDDB_PREFIX="${LOCALBASE}"
 
 GSSAPI_BASE_USES=		gssapi
@@ -208,9 +202,8 @@ GSSAPI_MIT_CONFIGURE_ON=	${GSSAPI_CONFIGURE_ARGS} \
 GSSAPI_NONE_CONFIGURE_ON=	--without-gssapi
 
 # libidn2 of azbsd: its idn2.h and libidn2.so alone in a directory of the work
-# (--with-libidn2=<path>: -I<path>/include, -L<path>/lib), its run path above
-IDN_BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libidn2.so:azbsd/libidn2
-IDN_RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libidn2.so:azbsd/libidn2
+# (--with-libidn2=<path>: -I<path>/include, -L<path>/lib), no run path
+IDN_LIB_DEPENDS=	libidn2.so:dns/libidn2
 IDN_CONFIGURE_ON=	--with-libidn2=${WRKDIR}/idn2
 IDN_CONFIGURE_OFF=	--without-libidn2
 
@@ -236,11 +229,10 @@ STATS_JSON_CONFIGURE_ENV=	JSON_C_CFLAGS="-I${LOCALBASE}/include/json-c" \
 				JSON_C_LIBS="-L${WRKDIR}/json-c -ljson-c"
 
 # STATS_XML: libxml2 of azbsd (<libxml/...>: its include/libxml2 has only libxml)
-STATS_XML_BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2
-STATS_XML_RUN_DEPENDS=		${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2
+STATS_XML_LIB_DEPENDS=	libxml2.so:textproc/libxml2
 STATS_XML_CONFIGURE_WITH=	libxml2
-STATS_XML_CONFIGURE_ENV=	LIBXML2_CFLAGS="-I${AZBSD_PREFIX}/include/libxml2" \
-				LIBXML2_LIBS="-L${AZBSD_PREFIX}/lib -lxml2"
+STATS_XML_CONFIGURE_ENV=	LIBXML2_CFLAGS="-I${LOCALBASE}/include/libxml2" \
+				LIBXML2_LIBS="-L${LOCALBASE}/lib -lxml2"
 
 TCP_FASTOPEN_CONFIGURE_ENABLE=	tcp-fastopen
 
@@ -264,15 +256,15 @@ SUB_LIST+=	ENGINES=${LOCALBASE}/lib/engines
 
 pre-configure:
 	@${MKDIR} ${WRKDIR}/azbsd/include ${WRKDIR}/rl ${WRKDIR}/idn2/include ${WRKDIR}/idn2/lib
-	@${LN} -sf ${AZBSD_PREFIX}/include/uv.h ${AZBSD_PREFIX}/include/uv \
-		${AZBSD_PREFIX}/include/nghttp2 ${AZBSD_PREFIX}/include/urcu* ${WRKDIR}/azbsd/include/
-	@${LN} -sf ${AZBSD_PREFIX}/include/readline ${WRKDIR}/rl/readline
-	@${LN} -sf ${AZBSD_PREFIX}/include/idn2.h ${WRKDIR}/idn2/include/
-	@${LN} -sf ${AZBSD_PREFIX}/lib/libidn2.so ${WRKDIR}/idn2/lib/
+	@${LN} -sf ${LOCALBASE}/include/uv.h ${LOCALBASE}/include/uv \
+		${LOCALBASE}/include/nghttp2 ${LOCALBASE}/include/urcu* ${WRKDIR}/azbsd/include/
+	@${LN} -sf ${LOCALBASE}/include/readline ${WRKDIR}/rl/readline
+	@${LN} -sf ${LOCALBASE}/include/idn2.h ${WRKDIR}/idn2/include/
+	@${LN} -sf ${LOCALBASE}/lib/libidn2.so ${WRKDIR}/idn2/lib/
 
 pre-configure-GEOIP-on:
 	@${MKDIR} ${WRKDIR}/mmdb
-	@${LN} -sf ${AZBSD_PREFIX}/include/maxminddb.h ${AZBSD_PREFIX}/include/maxminddb_config.h ${WRKDIR}/mmdb/
+	@${LN} -sf ${LOCALBASE}/include/maxminddb.h ${LOCALBASE}/include/maxminddb_config.h ${WRKDIR}/mmdb/
 
 pre-configure-STATS_JSON-on:
 	@${MKDIR} ${WRKDIR}/json-c

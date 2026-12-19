@@ -11,8 +11,9 @@
 # PPM, not the deprecated vips7 API, the C++ API, the examples, the static
 # library, the manual pages and the translations; no bash and python to run. The
 # libraries of our ports, as shared ones (aZ, 10.11.2026: our ports link each
-# other's shared libraries): mozjpeg, png, webp, libheif, lcms2 and expat of azbsd,
-# with the run path /usr/local/azbsd/lib; glib, libexif, cgif, libimagequant and
+# other's shared libraries): mozjpeg, png, webp, libheif, lcms2, expat and the libintl of
+# gettext-runtime of azbsd (their library ports; until 14.12.2026 in /usr/local/azbsd/lib,
+# with that run path); glib, libexif, cgif, libimagequant and
 # highway of the ports of this tree (devel/glib20, graphics/libexif, graphics/cgif,
 # graphics/libimagequant, devel/highway: aZ, 11.11.2026); zlib of the base system.
 # pkg-message: VIPS_BLOCK_UNTRUSTED for nginx.
@@ -27,7 +28,7 @@
 # manual pages, translations and tests (-Dman=false -Dpo=false -Dtests=false, options of
 # 8.19). No patches of ours.
 # Every library through a .pc of the work with only its own headers (the include
-# directories of azbsd and of /usr/local have others: GNU iconv.h, libintl.h ...).
+# directory of /usr/local has others: GNU iconv.h ...), all by the hints of ldconfig.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	vips
@@ -45,30 +46,21 @@ WWW=		https://www.libvips.org/ \
 LICENSE=	LGPL21
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
-# the libraries of azbsd, to build and to run (no ldconfig hints for /usr/local/azbsd/lib:
-# by a file)
-BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libexpat.so:azbsd/expat \
-		${AZBSD_PREFIX}/lib/libintl.so:azbsd/gettext \
-		${AZBSD_PREFIX}/lib/libjpeg.so:azbsd/mozjpeg \
-		${AZBSD_PREFIX}/lib/libpng16.so:azbsd/png \
-		${AZBSD_PREFIX}/lib/libwebp.so:azbsd/webp \
-		${AZBSD_PREFIX}/lib/libwebpmux.so:azbsd/webp \
-		${AZBSD_PREFIX}/lib/libwebpdemux.so:azbsd/webp \
-		${AZBSD_PREFIX}/lib/libheif.so:azbsd/libheif \
-		${AZBSD_PREFIX}/lib/liblcms2.so:azbsd/lcms2
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libexpat.so:azbsd/expat \
-		${AZBSD_PREFIX}/lib/libintl.so:azbsd/gettext \
-		${AZBSD_PREFIX}/lib/libjpeg.so:azbsd/mozjpeg \
-		${AZBSD_PREFIX}/lib/libpng16.so:azbsd/png \
-		${AZBSD_PREFIX}/lib/libwebp.so:azbsd/webp \
-		${AZBSD_PREFIX}/lib/libwebpmux.so:azbsd/webp \
-		${AZBSD_PREFIX}/lib/libwebpdemux.so:azbsd/webp \
-		${AZBSD_PREFIX}/lib/libheif.so:azbsd/libheif \
-		${AZBSD_PREFIX}/lib/liblcms2.so:azbsd/lcms2
+# the libraries of azbsd (their library ports: their interfaces in its hash,
+# tools/build.sh) and of the ports of this tree; libintl of devel/gettext-runtime with
+# GLib (USE_GNOME=glib20), which the tools link (gettext of glib/gi18n.h)
 LIB_DEPENDS=	libcgif.so:graphics/cgif \
 		libexif.so:graphics/libexif \
+		libexpat.so:textproc/expat2 \
+		libheif.so:graphics/libheif \
 		libhwy.so:devel/highway \
-		libimagequant.so:graphics/libimagequant
+		libimagequant.so:graphics/libimagequant \
+		libjpeg.so:graphics/mozjpeg \
+		liblcms2.so:graphics/lcms2 \
+		libpng16.so:graphics/png \
+		libwebp.so:graphics/webp \
+		libwebpdemux.so:graphics/webp \
+		libwebpmux.so:graphics/webp
 
 USES=		compiler:c++14-lang cpe gnome meson pkgconfig python:build tar:xz
 USE_GNOME=	glib20
@@ -131,12 +123,12 @@ MESON_ARGS=	--default-library=shared \
 # pkg-config: only the .pc files of the work (pre-configure) and those of the base
 # system (zlib)
 CONFIGURE_ENV=	PKG_CONFIG_LIBDIR=${WRKDIR}/vips/pc:/usr/libdata/pkgconfig
-LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
 
 PLIST_SUB=	PATCH_VERSION=${PORTVERSION:E} \
 		VERSION=${PORTVERSION:R}
 
-# <name of the .pc>:<the .pc of azbsd it is made from>:<its libraries>
+# <name of the .pc>:<the .pc of azbsd it is made from>:<its libraries> (each also a link in
+# vips/lib)
 VIPS_AZ_PC=	expat:expat:-lexpat \
 		lcms2:lcms2:-llcms2 \
 		libheif:libheif:-lheif \
@@ -151,39 +143,37 @@ VIPS_OFFICIAL_PC=	cgif:-lcgif \
 			libexif:-lexif \
 			libhwy:-lhwy
 
-# the headers of each library alone in vips/include, the libraries of the official
-# ports alone in vips/lib, a .pc each in vips/pc with the version (and the flags
-# other than -I) of its real one: libjpeg, libpng, libwebp, libheif, lcms2 and
-# expat of azbsd (-L of azbsd, which has no other library libvips links); cgif,
-# libimagequant, libexif and highway of /usr/local (their ports); glib, gobject and gio with
-# their own include directories (glib-2.0), and libintl.h and libintl.so of azbsd among
-# the headers and the libraries: glib/gi18n-lib.h and glib/gi18n.h of GLib include it
-# (the GLib of devel/glib20 is on the libintl of azbsd, so no libintl.h is in
-# /usr/local/include), and the tools (vips, vipsedit ...) call gettext of glib/gi18n.h,
-# libintl_gettext of GNU libintl.h: glib-2.0 with -lintl (libvips without NLS: the
-# strings as they are)
+# the headers of each library alone in vips/include, the libraries alone in vips/lib, a
+# .pc each in vips/pc with the version (and the flags other than -I) of its real one:
+# libjpeg, libpng, libwebp, libheif, lcms2 and expat of azbsd; cgif, libimagequant,
+# libexif and highway of their ports; glib, gobject and gio with their own include
+# directories (glib-2.0), and libintl.h and libintl.so of devel/gettext-runtime among
+# the headers and the libraries: glib/gi18n-lib.h and glib/gi18n.h of GLib include it,
+# and the tools (vips, vipsedit ...) call gettext of glib/gi18n.h, libintl_gettext of GNU
+# libintl.h: glib-2.0 with -lintl (libvips without NLS: the strings as they are)
 pre-configure:
 	@${MKDIR} ${WRKDIR}/vips/include ${WRKDIR}/vips/lib ${WRKDIR}/vips/pc
-	@${LN} -sf ${AZBSD_PREFIX}/include/expat.h ${AZBSD_PREFIX}/include/expat_external.h \
-		${AZBSD_PREFIX}/include/lcms2.h ${AZBSD_PREFIX}/include/lcms2_plugin.h \
-		${AZBSD_PREFIX}/include/libheif \
-		${AZBSD_PREFIX}/include/jpeglib.h ${AZBSD_PREFIX}/include/jconfig.h \
-		${AZBSD_PREFIX}/include/jmorecfg.h ${AZBSD_PREFIX}/include/jerror.h \
-		${AZBSD_PREFIX}/include/png.h ${AZBSD_PREFIX}/include/pngconf.h \
-		${AZBSD_PREFIX}/include/pnglibconf.h ${AZBSD_PREFIX}/include/webp \
+	@${LN} -sf ${LOCALBASE}/include/expat.h ${LOCALBASE}/include/expat_external.h \
+		${LOCALBASE}/include/lcms2.h ${LOCALBASE}/include/lcms2_plugin.h \
+		${LOCALBASE}/include/libheif \
+		${LOCALBASE}/include/jpeglib.h ${LOCALBASE}/include/jconfig.h \
+		${LOCALBASE}/include/jmorecfg.h ${LOCALBASE}/include/jerror.h \
+		${LOCALBASE}/include/png.h ${LOCALBASE}/include/pngconf.h \
+		${LOCALBASE}/include/pnglibconf.h ${LOCALBASE}/include/webp \
 		${LOCALBASE}/include/cgif.h ${LOCALBASE}/include/libimagequant.h \
 		${LOCALBASE}/include/libexif ${LOCALBASE}/include/hwy \
-		${AZBSD_PREFIX}/include/libintl.h ${WRKDIR}/vips/include/
+		${LOCALBASE}/include/libintl.h ${WRKDIR}/vips/include/
 	@${LN} -sf ${LOCALBASE}/lib/libcgif.so ${LOCALBASE}/lib/libimagequant.so \
 		${LOCALBASE}/lib/libexif.so ${LOCALBASE}/lib/libhwy.so \
 		${LOCALBASE}/lib/libglib-2.0.so ${LOCALBASE}/lib/libgobject-2.0.so \
-		${LOCALBASE}/lib/libgio-2.0.so ${AZBSD_PREFIX}/lib/libintl.so ${WRKDIR}/vips/lib/
+		${LOCALBASE}/lib/libgio-2.0.so ${LOCALBASE}/lib/libintl.so \
+		${VIPS_AZ_PC:C/.*://:S/^-l//:@l@${LOCALBASE}/lib/lib${l}.so@} ${WRKDIR}/vips/lib/
 .for e in ${VIPS_AZ_PC}
-	@r=${AZBSD_PREFIX}/lib/pkgconfig/${e:C/^[^:]*://:C/:.*//}.pc; \
-	v="$$(PKG_CONFIG_LIBDIR=${AZBSD_PREFIX}/lib/pkgconfig:/usr/libdata/pkgconfig pkgconf --modversion $$r)" && \
-	o="$$(PKG_CONFIG_LIBDIR=${AZBSD_PREFIX}/lib/pkgconfig:/usr/libdata/pkgconfig pkgconf --cflags-only-other $$r)" && \
+	@r=${LOCALBASE}/libdata/pkgconfig/${e:C/^[^:]*://:C/:.*//}.pc; \
+	v="$$(PKG_CONFIG_LIBDIR=${LOCALBASE}/libdata/pkgconfig:/usr/libdata/pkgconfig pkgconf --modversion $$r)" && \
+	o="$$(PKG_CONFIG_LIBDIR=${LOCALBASE}/libdata/pkgconfig:/usr/libdata/pkgconfig pkgconf --cflags-only-other $$r)" && \
 	${PRINTF} '%s\n' 'Name: ${e:C/:.*//}' 'Description: ${e:C/:.*//} of azbsd' "Version: $$v" \
-		'Libs: -L${AZBSD_PREFIX}/lib ${e:C/.*://}' "Cflags: -I${WRKDIR}/vips/include $$o" \
+		'Libs: -L${WRKDIR}/vips/lib ${e:C/.*://}' "Cflags: -I${WRKDIR}/vips/include $$o" \
 		> ${WRKDIR}/vips/pc/${e:C/:.*//}.pc
 .endfor
 .for e in ${VIPS_OFFICIAL_PC}
@@ -210,12 +200,3 @@ pre-configure:
 		'Libs: -L${WRKDIR}/vips/lib -lgio-2.0' "Cflags: $$g" > ${WRKDIR}/vips/pc/gio-2.0.pc
 
 .include <bsd.port.mk>
-
-# No devel/gettext-runtime (aZ, 26.11.2026 13:09: «Делаем его самодостаточным — лишние
-# зависимости убираем, нужные собираем у нас.»): USE_GNOME=glib20 adds
-# libintl.so:devel/gettext-runtime to LIB_DEPENDS with GLib (glib20_LIB_DEPENDS of
-# Mk/Uses/gnome.mk, which bsd.port.mk reads with the USES of the port), and libvips
-# links the libintl of azbsd (RUN_DEPENDS above, the glib-2.0.pc of pre-configure).
-# The targets of bsd.port.mk read LIB_DEPENDS when they run, so it goes out here,
-# after them.
-LIB_DEPENDS:=	${LIB_DEPENDS:Nlibintl.so\:devel/gettext-runtime}

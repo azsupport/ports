@@ -5,10 +5,10 @@
 # servers is built WITHOUT_UNBOUND): the official port (its Makefile, distinfo and
 # pkg-plist at freebsd-ports dce03d625e, Unbound 1.26.3, the newest release, ahead of
 # the pin of tools/build.sh, which has 1.26.2) with expat and libevent the shared
-# libraries of azbsd, with the run path /usr/local/azbsd/lib (our ports link
-# each other's shared libraries: aZ, 10.11.2026), so that it takes no package but
-# azbsd (the official one takes expat2, libnghttp2, libevent and libsodium); OpenSSL
-# of the base system. A resolver of the
+# libraries of azbsd, textproc/expat2 and devel/libevent of this tree under the official
+# names of their packages (our ports link each other's shared libraries: aZ, 10.11.2026;
+# until 14.12.2026 in /usr/local/azbsd with its run path), and without libnghttp2 and
+# libsodium (the official one takes them); OpenSSL of the base system. A resolver of the
 # server itself (aZ, 20.11.2026 18:20: «а нужны ли EVAPI, GOST? да и DNSCRYPT,
 # DYNLIB?»): ECDSA (the DNSSEC algorithms 13 and 14), LIBEVENT (kqueue, large
 # outgoing ranges), THREADS and TFOCL, TFOSE (TCP Fast Open, as TCP_FASTOPEN of our
@@ -69,8 +69,7 @@ LICENSE_FILE=	${WRKSRC}/LICENSE
 
 # expat of azbsd (unbound-anchor): configure takes its header and library under the
 # path of --with-libexpat
-BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libexpat.so:azbsd/expat
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libexpat.so:azbsd/expat
+LIB_DEPENDS=	libexpat.so:textproc/expat2
 
 USES=		autoreconf cpe libtool pkgconfig ssl
 # GCC of the ports for the C, at build time only (Mk/Uses/azgcc.mk)
@@ -80,12 +79,11 @@ USE_LDCONFIG=	yes
 USE_RC_SUBR=	${PORTNAME}
 
 GNU_CONFIGURE=	yes
-CONFIGURE_ARGS=	--with-libexpat=${AZBSD_PREFIX} \
+CONFIGURE_ARGS=	--with-libexpat=${LOCALBASE} \
 		--with-pidfile=/var/run/unbound.pid \
 		--with-rootkey-file=${ETCDIR}/db/root.key \
 		--without-libnghttp2 \
 		--with-ssl=${OPENSSLBASE}
-LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
 TEST_TARGET=	test
 
 USERS=		${PORTNAME}
@@ -124,10 +122,9 @@ STRIP_FILES=	.libs/libunbound.so.8.1.42 unbound-checkconf unbound unbound-contro
 		.libs/unbound-host .libs/unbound-anchor
 
 DEP-RSA1024_CONFIGURE_ON=	--with-deprecate-rsa-1024
-DNSCRYPT_BUILD_DEPENDS=		${AZBSD_PREFIX}/lib/libsodium.so:azbsd/libsodium
-DNSCRYPT_RUN_DEPENDS=		${AZBSD_PREFIX}/lib/libsodium.so:azbsd/libsodium
+DNSCRYPT_LIB_DEPENDS=	libsodium.so:security/libsodium
 DNSCRYPT_CONFIGURE_ENABLE=	dnscrypt
-DNSCRYPT_CONFIGURE_ON=		--with-libsodium=${AZBSD_PREFIX}
+DNSCRYPT_CONFIGURE_ON=		--with-libsodium=${LOCALBASE}
 DNSTAP_LIB_DEPENDS=		libfstrm.so:devel/fstrm \
 				libprotobuf-c.so:devel/protobuf-c
 DNSTAP_CONFIGURE_ENABLE=	dnstap
@@ -140,9 +137,8 @@ GOST_VARS=			DEPENDS_ARGS+=WITH_GOST=yes
 HIREDIS_LIB_DEPENDS=		libhiredis.so:databases/hiredis
 HIREDIS_CONFIGURE_ON=		--enable-cachedb \
 				--with-libhiredis
-LIBEVENT_BUILD_DEPENDS=		${AZBSD_PREFIX}/lib/libevent.so:azbsd/libevent
-LIBEVENT_RUN_DEPENDS=		${AZBSD_PREFIX}/lib/libevent.so:azbsd/libevent
-LIBEVENT_CONFIGURE_ON=		--with-libevent=${AZBSD_PREFIX}
+LIBEVENT_LIB_DEPENDS=	libevent.so:devel/libevent
+LIBEVENT_CONFIGURE_ON=		--with-libevent=${LOCALBASE}
 LIBEVENT_CONFIGURE_OFF=		--without-libevent
 MUNIN_PLUGIN_SUB_FILES=		pkg-message
 PYTHON_BUILD_DEPENDS=		swig:devel/swig

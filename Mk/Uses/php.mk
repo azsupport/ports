@@ -20,10 +20,11 @@
 # - The modules of USE_PHP and their origins: Mk/php-modules.mk of the
 #   overlay, <module>_DEPENDS=<origin> and <module>_PRIO=<NN> (the priority of
 #   its ini file, the default of PHP_MOD_PRIO), for every module.
-# - A module links the shared libraries of azbsd (${AZBSD_PREFIX} of
-#   Mk/bsd.overlay.mk, a port azbsd/<name> each) with their run path (no ldconfig
-#   hints) and finds them with the pkg-config of Mk/azbsd-pkg-config.mk (set in the
-#   post part, after USES=pkgconfig set pkgconf).
+# - A module links the shared libraries of azbsd, the ports of their official origins
+#   (textproc/libxml2, devel/icu ...: LIB_DEPENDS of its rules), in ${LOCALBASE}/lib with
+#   the hints of ldconfig, by the -L of that directory, no run path, and finds them with the
+#   pkgconf of USES=pkgconfig (aZ, 14.12.2026; until then /usr/local/azbsd/lib with its run
+#   path, a port azbsd/<name> each, and a pkg-config of that tree alone).
 # - phpize reads config.m4 only: a config0.m4 or config9.m4 (so that php-src
 #   runs it first or last) becomes config.m4 before phpize.
 # - make EXTRA_CFLAGS="-include config.h": every source file of a module sees
@@ -329,9 +330,9 @@ BUILD_DEPENDS+=	${PHPBASE}/bin/phpize${PHP_VER}:${PHP_PORT} \
 		autoconf>0:devel/autoconf
 GNU_CONFIGURE=	yes
 CONFIGURE_ARGS+=--with-php-config=${PHPBASE}/bin/php-config${PHP_VER}
-# the shared libraries of azbsd: with their run path (no ldconfig hints for
-# ${AZBSD_PREFIX}/lib); their pkg-config below (post part)
-LDFLAGS+=	-L${AZBSD_PREFIX}/lib -Wl,-rpath,${AZBSD_PREFIX}/lib
+# the shared libraries of azbsd in ${LOCALBASE}/lib, which the linker does not search
+# itself: its -L, no run path (the hints of ldconfig)
+LDFLAGS+=	-L${LOCALBASE}/lib
 # every source file of the module sees its config.h first (mysqlnd's do not
 # include it)
 MAKE_ARGS+=	EXTRA_CFLAGS="-include ${WRKSRC}/config.h"
@@ -365,15 +366,6 @@ _INCLUDE_USES_PHP_POST_MK=yes
 # the modules of the overlay: <module>_DEPENDS (the origin of its port) and
 # <module>_PRIO (the priority of its ini file)
 .include "${.PARSEDIR}/../php-modules.mk"
-
-# the pkg-config of the shared libraries of azbsd (Mk/azbsd-pkg-config.mk: pkgconf with
-# the .pc files of ${AZBSD_PREFIX} and of the base system), here in the post part:
-# USES=pkgconfig adds PKG_CONFIG=pkgconf to CONFIGURE_ENV, and the last one is the one
-# configure gets
-.  if ${php_ARGS:Mphpize} || ${php_ARGS:Mext} || ${php_ARGS:Mzend}
-.include "${.PARSEDIR}/../azbsd-pkg-config.mk"
-CONFIGURE_ENV+=	PKG_CONFIG=${AZBSD_PKG_CONFIG}
-.  endif
 
 .  if ${php_ARGS:Mext} || ${php_ARGS:Mzend}
 PHP_MODNAME?=	${PORTNAME}

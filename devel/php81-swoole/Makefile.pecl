@@ -38,12 +38,13 @@ EXTRA_PATCHES=	${PATCHDIR}/extra-patch-config.m4
 # ext.conf: that branch of config.m4 adds the libraries to LIBS only, which phpize
 # does not link, so swoole.so would need no libbrotlienc and libbrotlidec and have
 # their symbols undefined (checked on Linux with phpize of the 8.1 tarball). The
-# pkg-config of the modules (Mk/azbsd-pkg-config.mk: the .pc files of
-# ${AZBSD_PREFIX} and of the base system, none of /usr/local) has no brotli, so the
 # brotli of archivers/brotli is given to PKG_CHECK_MODULES by its variables
-# (BROTLIENC_CFLAGS, BROTLIENC_LIBS...), as lang/php81/Makefile.ext gives OpenSSL
-# (build-jail.yml 49071878720: "Package requirements (libbrotlienc) were not met");
-# CARES, CURL and ZSTD (off) would need the same.
+# (BROTLIENC_CFLAGS, BROTLIENC_LIBS...), as lang/php81/Makefile.ext gives OpenSSL: until
+# 14.12.2026 the pkg-config of the modules (Mk/azbsd-pkg-config.mk: the .pc files of the
+# shared tree of azbsd and of the base system, none of /usr/local) had no brotli
+# (build-jail.yml 49071878720: "Package requirements (libbrotlienc) were not met"); the
+# pkgconf of USES=pkgconfig now finds that of /usr/local too, the variables stay. CARES,
+# CURL and ZSTD (off) would need the same.
 # Not the options ODBC and PGSQL of the port (aZ, 09.11.2026): each needs
 # what is not here, so it could not be switched on:
 #   ODBC: the module odbc, which this overlay does not build;

@@ -1,8 +1,8 @@
 #!/bin/sh
-# From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 # PROVIDE: mrtg_daemon
-# REQUIRE: DAEMON bsnmpd snmpd
+# REQUIRE: DAEMON bsnmpd
 # KEYWORD: shutdown
 
 . /etc/rc.subr
@@ -43,11 +43,34 @@ mrtg_owners()
 	warn "${mrtg_daemon_user} can change the configuration of MRTG (it reads it again when it changes), which only root is to change:${_dd}${_ff} - make it root's, read by the group ${mrtg_daemon_group}: chown root:${mrtg_daemon_group}${_dd}${_ff}${_dd:+ && chmod 750${_dd}}${_ff:+ && chmod 640${_ff}}"
 }
 
+# mrtg_orphans: the daemons of MRTG with this pid file (--pid-file ${pidfile} ...
+# --daemon) that it does not name, as the pids rc.subr finds by the command line:
+# a daemon that lost its pid file (/var/run/mrtg removed under it, or mrtg after a
+# SIGHUP, which removes it and runs mrtg again ten seconds later), unseen by status,
+# stop and restart
+mrtg_orphans()
+{
+	local _p
+	for _p in $(check_process ${command} ${command_interpreter}); do
+		case " $(/bin/ps -ww -o command= -p ${_p} 2>/dev/null) " in
+		*" --pid-file ${pidfile} "*" --daemon "*) echo -n "${_p} " ;;
+		esac
+	done
+}
+
 mrtg_daemon_precmd()
 {
+	local _o
 	mrtg_owners
-       rm -f /var/run/mrtg/lockfile /var/run/mrtg/confcache $mrtg_daemon_pidfile
-       export LANG=C
+	# such a daemon is stopped before the start, not left running beside the new one
+	_o="$(mrtg_orphans)"
+	if [ -n "${_o}" ]; then
+		warn "MRTG runs without its pid file ${pidfile} (pid ${_o% }): stopping it"
+		kill ${_o}
+		wait_for_pids ${_o}
+	fi
+	rm -f /var/run/mrtg/lockfile /var/run/mrtg/confcache $mrtg_daemon_pidfile
+	export LANG=C
 }
 
 run_rc_command "$1"

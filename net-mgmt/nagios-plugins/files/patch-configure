@@ -1,0 +1,15 @@
+# Ours: the release of the plugins read by cat, not by $(< ) of bash: /bin/sh of FreeBSD runs configure, reads
+# nothing there, and every plugin printed an empty version ("check_dummy v (nagios-plugins 2.5)"). Upstream has the
+# same line in 2.5 and on master (1d2f0d3278dd, 17.12.2026).
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+--- configure.orig	2026-03-30 21:44:57 UTC
++++ configure
+@@ -14337,7 +14337,7 @@
+ 
+ # Also read in the version from it
+ if test -f $srcdir/release; then
+-	NP_RELEASE="$(<$srcdir/release)"
++	NP_RELEASE="$(cat $srcdir/release)"
+ else
+ 	NP_RELEASE="$PACKAGE_VERSION"
+ fi

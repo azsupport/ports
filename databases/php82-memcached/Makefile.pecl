@@ -31,14 +31,14 @@ LICENSE_FILE=	${WRKSRC}/LICENSE
 CPE_VENDOR=	php
 CPE_PRODUCT=	memcached
 
-AZBSD_LIBS=	libmemcached:libmemcached.so
+LIB_DEPENDS+=	libmemcached.so:databases/libmemcached
 
 USE_PHP=	session:build
 
 CONFIGURE_ARGS+=--enable-memcached \
 		--enable-memcached-json \
 		--enable-memcached-session \
-		--with-libmemcached-dir=${AZBSD_PREFIX} \
+		--with-libmemcached-dir=${LOCALBASE} \
 		--with-zlib-dir=/usr
 
 OPTIONS_DEFINE=	IGBINARY MSGPACK SASL

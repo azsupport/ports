@@ -27,13 +27,13 @@ WWW=		https://pecl.php.net/package/memcached \
 LICENSE=	PHP30
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
-AZBSD_LIBS=	libmemcached:libmemcached.so
+LIB_DEPENDS+=	libmemcached.so:databases/libmemcached
 
 USES+=		pkgconfig
 USE_PHP=	json:build session:build
 
 CONFIGURE_ARGS+=--enable-memcached \
-		--with-libmemcached-dir=${AZBSD_PREFIX} \
+		--with-libmemcached-dir=${LOCALBASE} \
 		--with-zlib-dir=/usr
 
 OPTIONS_DEFINE=	IGBINARY SASL

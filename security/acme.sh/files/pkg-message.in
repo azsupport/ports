@@ -1,0 +1,102 @@
+[
+# Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
+{ type: install
+  message: <<EOM
+This script will create the following directories if they do not exist:
+
+ ~acme/.acme.sh
+ ~acme/certs
+
+The script will also install ~acme/.acme.sh/account.conf.sample which has
+sane defaults.  Copy this to ~acme/.acme.sh/account.conf and edit contents
+to suit.
+
+If you have EXAMPLES on:
+
+* In the %%EXAMPLESDIR%% directory, you can find the dnsapi
+  scripts which will be useful if you decide to use dns-01 challenges. Also
+  included are the deploy scripts.
+
+* A newsyslog.conf sample file is installed at
+  %%PREFIX%%/etc/newsyslog.conf.d/acme.sh.conf - you must modify it by
+  at least uncommenting the line.
+
+* If you run `newsyslog -NC` it will create the required logfiles.
+
+* Please review %%EXAMPLESDIR%%/acme.sh-cron.d - instructions are
+  contained in that file.
+
+The package of azsupport/ports:
+
+* The package keeps acme.sh up to date (ACME_PACKAGED): acme.sh --upgrade
+  and the AUTO_UPGRADE of its cron refuse, pkg upgrade updates it.
+
+* Its defaults: the CA of new certificates Let's Encrypt (DEFAULT_ACME_SERVER
+  of account.conf.sample); domain keys ec-256 (ECDSA P-256), kept on renewal;
+  account keys ec-384; no wait for the TXT records of dns-01 and no checks
+  through public DNS without --dnssleep (DEFAULT_DNS_SLEEP of account.conf,
+  0 unless it sets another; --dnssleep <seconds> at --issue for a zone with
+  secondary servers, saved for the renewals of the domain).
+
+* The example of cron sets the PATH of nsupdate, curl and socat
+  (%%LOCALBASE%%/bin, %%LOCALBASE%%/sbin).
+
+* The key exchange of nginx with these certificates, the hybrid of ML-KEM
+  first (OpenSSL 3.5 or later; nginx -t refuses the line with OpenSSL 3.0):
+    ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;
+
+* Run acme.sh as the user acme only (its cron, or
+  su -m acme -c '%%PREFIX%%/sbin/acme.sh ... --home /var/db/acme/.acme.sh'):
+  acme.sh writes account.conf itself (the keys of a DNS API, the account)
+  and runs it as shell code, so the home and account.conf are acme's own
+  (acme:acme), not root's.
+
+* A home of acme.sh --install (~acme/.acme.sh of a user acme): run
+  %%PREFIX%%/sbin/acme.sh --cron --home <that home> in its cron, and put the
+  hooks of the package in the place of the copies there:
+    cd <that home>
+    mv dnsapi dnsapi.old; mv deploy deploy.old; mv notify notify.old
+    ln -s %%EXAMPLESDIR%%/dnsapi %%EXAMPLESDIR%%/deploy %%EXAMPLESDIR%%/notify .
+EOM
+}
+{ type: upgrade
+  message: <<EOM
+In versions < 3.0.5_1, sample newsyslog files were installed to
+
+  %%PREFIX%%/etc/newsyslog.d/acme.sh
+
+Now they are installed to:
+
+  %%PREFIX%%/etc/newsyslog.conf.d/acme.sh.conf
+
+You may wish to delete the old files/directory and edit the new files to
+enable the log rotation. Instructions contained within.
+EOM
+}
+{ type: upgrade
+  maximum_version: "3.1.8"
+  message: <<EOM
+The acme.sh 3.1.8 of this package:
+
+* Makes domain keys ec-256 by default and keeps the key length of each
+  certificate on renewal, as before. acme.sh 3.1.8 itself makes them
+  ec-384, refuses ec-256 without --force and renews an ec-256 certificate
+  on a new ec-384 key. New account keys are ec-384, as in acme.sh 3.1.8;
+  an account key made before is kept.
+
+* Without --dnssleep, dns-01 waits DEFAULT_DNS_SLEEP seconds of
+  account.conf, 0 unless it sets another, with no checks through public
+  DNS: before, acme.sh waited 20 seconds and asked public DNS over HTTPS
+  for each TXT record for up to 20 minutes, and read no DEFAULT_DNS_SLEEP.
+  A DEFAULT_DNS_SLEEP line of an account.conf works now. A zone with
+  secondary servers: DEFAULT_DNS_SLEEP for all, or --issue ... --dnssleep
+  <seconds> (saved for the renewals of the domain) for one.
+
+* account.conf.sample has Let's Encrypt as the CA of new certificates
+  (acme.sh itself: ZeroSSL). An account.conf of before is kept as it is;
+  without a DEFAULT_ACME_SERVER line its CA is ZeroSSL, and this sets
+  Let's Encrypt there:
+    su -m acme -c '%%PREFIX%%/sbin/acme.sh --set-default-ca --server letsencrypt --home /var/db/acme/.acme.sh'
+EOM
+}
+]

@@ -1,0 +1,154 @@
+# From upstream CPython. Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+gh-160499: an asyncio TLS connection pauses the reads from the peer when the records
+OpenSSL writes on its own (a no_renegotiation alert for each TLS 1.2 ClientHello,
+KeyUpdate replies) pile up unread: a peer that sent them and never read grew the
+memory of the server without bound (the flow control counted the incoming buffer and
+the data of the application alone). Upstream: 3.12 2bade1bc96 (GH-160896,
+09.12.2026), the cherry-pick of 8a5e24a604 (GH-160500) by Gregory P. Smith. No
+release of 3.12 has it on 14.12.2026 (the last, 3.12.16, was tagged on 25.10.2026);
+the commit of the branch 3.12 as it is (git format-patch), tests and documentation
+with it. It applies to 3.12.16 with the patches of this port before it (offsets
+only).
+Origin: upstream, https://github.com/python/cpython/commit/2bade1bc96a037183f4d6791021b8ceec783e72b
+
+From 2bade1bc96a037183f4d6791021b8ceec783e72b Mon Sep 17 00:00:00 2001
+From: "Miss Islington (bot)"
+ <31488909+miss-islington@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 06:00:26 -0800
+Subject: [PATCH] [3.12] gh-160499: Pause asyncio TLS reads when SSL replies
+ pile up (GH-160500) (#160896)
+
+gh-160499: Pause asyncio TLS reads when SSL replies pile up (GH-160500)
+(cherry picked from commit 8a5e24a6049338b928f52af79fc610e5b9b2f3fa)
+
+Co-authored-by: Gregory P. Smith <68491+gpshead@users.noreply.github.com>
+---
+ Lib/asyncio/sslproto.py                       | 17 +++++++-
+ Lib/test/test_asyncio/test_sslproto.py        | 40 +++++++++++++++++++
+ ...-10-22-08-08-57.gh-issue-160499.pf9H9g.rst |  5 +++
+ 3 files changed, 61 insertions(+), 1 deletion(-)
+ create mode 100644 Misc/NEWS.d/next/Security/2026-10-22-08-08-57.gh-issue-160499.pf9H9g.rst
+
+diff --git a/Lib/asyncio/sslproto.py b/Lib/asyncio/sslproto.py
+index 29e72b1..b824586 100644
+--- a/Lib/asyncio/sslproto.py
++++ b/Lib/asyncio/sslproto.py
+@@ -308,6 +308,9 @@ def __init__(self, loop, app_protocol, sslcontext, waiter,
+         # App data write buffering
+         self._write_backlog = collections.deque()
+         self._write_buffer_size = 0
++        # How much of self._outgoing was produced by _do_write(): encrypted
++        # app data, plus anything else OpenSSL flushed along with it
++        self._outgoing_app_size = 0
+ 
+         self._waiter = waiter
+         self._loop = loop
+@@ -700,6 +703,7 @@ def _write_appdata(self, list_of_data):
+             self._fatal_error(ex, 'Fatal error on SSL protocol')
+ 
+     def _do_write(self):
++        pending = self._outgoing.pending
+         try:
+             while self._write_backlog:
+                 data = self._write_backlog[0]
+@@ -713,11 +717,13 @@ def _do_write(self):
+                     self._write_buffer_size -= data_len
+         except SSLAgainErrors:
+             pass
++        self._outgoing_app_size += self._outgoing.pending - pending
+         self._process_outgoing()
+ 
+     def _process_outgoing(self):
+         if not self._ssl_writing_paused:
+             data = self._outgoing.read()
++            self._outgoing_app_size = 0
+             if len(data):
+                 self._transport.write(data)
+         self._control_app_writing()
+@@ -879,7 +885,15 @@ def resume():
+     # Flow control for reads from SSL socket
+ 
+     def _control_ssl_reading(self):
+-        size = self._get_read_buffer_size()
++        # Also count the records OpenSSL writes on its own while reading
++        # (alerts, KeyUpdate replies, ...) which the peer does not read:
++        # the app is not involved in producing them, so pausing it does
++        # not bound them; only pausing reads from the peer does.  Whatever
++        # was produced while writing app data (_outgoing_app_size) is left
++        # out so that two peers which both write before they read cannot
++        # deadlock.
++        size = (self._get_read_buffer_size() +
++                self._outgoing.pending - self._outgoing_app_size)
+         if size >= self._incoming_high_water and not self._ssl_reading_paused:
+             self._ssl_reading_paused = True
+             self._transport.pause_reading()
+@@ -912,6 +926,7 @@ def resume_writing(self):
+         assert self._ssl_writing_paused
+         self._ssl_writing_paused = False
+         self._process_outgoing()
++        self._control_ssl_reading()
+ 
+     def _fatal_error(self, exc, message='Fatal error on transport'):
+         if self._transport:
+diff --git a/Lib/test/test_asyncio/test_sslproto.py b/Lib/test/test_asyncio/test_sslproto.py
+index c8351e1..218e667 100644
+--- a/Lib/test/test_asyncio/test_sslproto.py
++++ b/Lib/test/test_asyncio/test_sslproto.py
+@@ -271,6 +271,46 @@ def test_write_after_closing(self):
+         # should not raise
+         self.assertIsNone(transp.write(b'data'))
+ 
++    def test_pause_reading_if_ssl_replies_are_not_read(self):
++        # Output which OpenSSL produces on its own while reading (alerts,
++        # KeyUpdate, ...) must not pile up if the peer does not read it.
++        ssl_proto = self.ssl_protocol()
++        transport = self.connection_made(ssl_proto, do_handshake=mock.Mock())
++        reply = b'x' * (ssl_proto._incoming_high_water // 2)
++
++        def read(*args):
++            ssl_proto._outgoing.write(reply)
++            raise ssl.SSLWantReadError
++        ssl_proto._sslobj.read.side_effect = read
++
++        ssl_proto.pause_writing()
++        ssl_proto.buffer_updated(0)
++        transport.pause_reading.assert_not_called()
++        ssl_proto.buffer_updated(0)
++        transport.pause_reading.assert_called_once_with()
++        transport.resume_reading.assert_not_called()
++        transport.write.assert_not_called()
++
++        ssl_proto.resume_writing()
++        transport.write.assert_called_once_with(reply * 2)
++        transport.resume_reading.assert_called_once_with()
++
++    def test_no_pause_reading_if_app_data_is_not_read(self):
++        # Peers which both write a lot before they read must not deadlock.
++        ssl_proto = self.ssl_protocol()
++        transport = self.connection_made(ssl_proto, do_handshake=mock.Mock())
++        ssl_proto._sslobj.write.side_effect = ssl_proto._outgoing.write
++        data = b'x' * ssl_proto._incoming_high_water
++
++        ssl_proto.pause_writing()
++        ssl_proto._app_transport.write(data)
++        ssl_proto.buffer_updated(0)
++        transport.pause_reading.assert_not_called()
++
++        ssl_proto.resume_writing()
++        transport.write.assert_called_once_with(data)
++        transport.resume_reading.assert_not_called()
++
+ 
+ ##############################################################################
+ # Start TLS Tests
+diff --git a/Misc/NEWS.d/next/Security/2026-10-22-08-08-57.gh-issue-160499.pf9H9g.rst b/Misc/NEWS.d/next/Security/2026-10-22-08-08-57.gh-issue-160499.pf9H9g.rst
+new file mode 100644
+index 0000000..4fcfc9e
+--- /dev/null
++++ b/Misc/NEWS.d/next/Security/2026-10-22-08-08-57.gh-issue-160499.pf9H9g.rst
+@@ -0,0 +1,5 @@
++Fix unbounded memory growth in :mod:`asyncio` TLS connections when a peer
++stops reading but keeps sending records that make OpenSSL generate its own
++replies (such as TLS 1.2 renegotiation alerts).  Reading from the peer is now
++paused when this output accumulates, instead of only when application data
++does.

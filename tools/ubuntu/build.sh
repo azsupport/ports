@@ -3,11 +3,12 @@
 # Debian 13 and 12 (amd64): the
 # versions, patches and configure lines of multimedia/ffmpeg (files/ffmpeg.conf,
 # files/ffmpeg-nonfree.conf, files/ffmpeg/*.patch; tools/ffmpeg-build.sh) and of
-# graphics/ImageMagick7 (files/imagemagick.conf, files/policy.xml,
+# graphics/imagemagick7 (files/imagemagick.conf, files/policy.xml,
 # files/imagemagick7-*.patch; tools/imagemagick-build.sh) of this tree, with the
 # libraries of the package azbsd they link built with the options of tools/azbsd-build.sh
 # (and files/deps/<name>-<version>.patch of azbsd/azbsd), from the release files of
-# tools/ubuntu/sources.conf, their SHA-256 checked. FFmpeg also with the NVIDIA codecs
+# tools/ubuntu/sources.conf, their SHA-256 checked (meson, the build tool, the distfile of
+# devel/meson of this tree, checked against its distinfo). FFmpeg also with the NVIDIA codecs
 # and the CUDA filters (tools/ubuntu/ffmpeg-nvidia.conf; aZ, 25.11.2026). Built on the
 # release it is for (the glibc and libstdc++ of 24.04 are newer than those of 22.04, those
 # of Debian 13 than those of Debian 12): the archive and the packages are named by it,
@@ -82,8 +83,8 @@ deps_conf="$tree/azbsd/azbsd/files/deps.conf"
 ffconf="$tree/multimedia/ffmpeg/files/ffmpeg.conf"
 ffnonfree="$tree/multimedia/ffmpeg/files/ffmpeg-nonfree.conf"
 ffnvidia="$here/ffmpeg-nvidia.conf"
-imconf="$tree/graphics/ImageMagick7/files/imagemagick.conf"
-policy="$tree/graphics/ImageMagick7/files/policy.xml"
+imconf="$tree/graphics/imagemagick7/files/imagemagick.conf"
+policy="$tree/graphics/imagemagick7/files/policy.xml"
 cputype="${AZSUPPORT_CPUTYPE:-x86-64-v3}"
 case "$cputype" in x86-64-v2|x86-64-v3) ;; *) echo "ubuntu/build: AZSUPPORT_CPUTYPE is x86-64-v3 or x86-64-v2, not $cputype" >&2; exit 2 ;; esac
 level="${cputype#x86-64-}"
@@ -184,6 +185,21 @@ tree_ver() {
     esac
     awk -v n="$n" '$1 == "upstream" && $2 == n { print $3 }' "$c"
 }
+# meson_port: the line meson is the distfile of devel/meson of this tree, the official port
+# (Mk/azbsd-official.mk) at the commit of deps.conf: the file and the SHA-256 of its distinfo
+# there (raw.githubusercontent.com: the official tree is not here); else why
+meson_port() {
+    grep -q '^AZBSD_OFFICIAL=[[:space:]]*devel/meson$' "$tree/devel/meson/Makefile" 2>/dev/null ||
+        { echo "meson (no port devel/meson of the official one in this tree)"; return 1; }
+    c_="$(awk '$1 == "ports" { print $2; exit }' "$deps_conf")"
+    [ -n "$c_" ] || { echo "meson (no line ports in ${deps_conf#"$tree/"})"; return 1; }
+    d_="$(curl -fsSL --connect-timeout 30 --max-time 120 --retry 3 \
+        "https://raw.githubusercontent.com/freebsd/freebsd-ports/$c_/devel/meson/distinfo")" ||
+        { echo "meson (no distinfo of devel/meson at $c_ from raw.githubusercontent.com)"; return 1; }
+    l_="$(printf '%s\n' "$d_" | sed -n 's/^SHA256 (\(.*\)) = \([0-9a-f]*\)$/\1 \2/p')"
+    [ "$l_" = "$(src_file meson) $(src_sha meson)" ] ||
+        { echo "meson (sources.conf $(src_file meson) $(src_sha meson), devel/meson at $c_ ${l_:-none})"; return 1; }
+}
 
 rm -f "$res"/*.tail "$res/bins-bad.txt"
 : > "$res/summary.txt"
@@ -196,6 +212,7 @@ for n in $names; do
     [ -n "$tv" ] || continue
     [ "$tv" = "$(src_ver "$n")" ] || bad="$bad $n (sources.conf $(src_ver "$n"), this tree $tv)"
 done
+mp_="$(meson_port)" || bad="$bad $mp_"
 if [ -n "$bad" ]; then
     echo "versions FAIL  sources.conf is not at the versions of this tree:$bad" >> "$res/summary.txt"
     cat "$res/summary.txt"
@@ -236,7 +253,7 @@ fetch_file() {
     rm -f "$f"
     for try in 1 2 3; do
         for u in $(echo "$3" | tr ',' ' '); do
-            if curl -fsSL --connect-timeout 30 --max-time 900 -o "$f.part" "$u"; then mv "$f.part" "$f"; break 2; fi
+            if curl -fsSL --connect-timeout 30 --max-time 900 -o "$f.part" "$u"; then mv "$f.part" "$f"; got="$u"; break 2; fi
             echo "== ${f##*/}: $u failed (try $try of 3)"
             rm -f "$f.part"
         done
@@ -245,7 +262,7 @@ fetch_file() {
     [ -f "$f" ] || { echo "== ${f##*/}: no address gave it"; return 1; }
     h="$(sha256sum "$f" | cut -d ' ' -f 1)"
     [ "$h" = "$want" ] || { echo "== ${f##*/}: SHA-256 $h, not $want of sources.conf"; return 1; }
-    echo "== ${f##*/}: $h"
+    echo "== ${f##*/}: $h, from $got"
 }
 # fetch_one <name>: its release file
 fetch_one() { fetch_file "$(src_file "$1")" "$(src_sha "$1")" "$(src_urls "$1")"; }
@@ -424,14 +441,15 @@ b_ffmpeg() {
     for f in COPYING.GPLv2 COPYING.LGPLv2.1 LICENSE.md; do cp "$1/$f" "$stage$F/share/licenses/ffmpeg/$f" || return 1; done
 }
 # ImageMagick 7: our patches, configure with the lines configure and configure7 of
-# imagemagick.conf (static, the coders built in) as tools/imagemagick-build.sh
-# (b_im7_static), the C++ runtime of libheif and libde265 at the end of the link;
+# imagemagick.conf (static, the coders built in) as the static build of
+# tools/imagemagick-build.sh did until 14.12.2026 (b_im7_static, for the frozen static tree of
+# azbsd/azbsd), the C++ runtime of libheif and libde265 at the end of the link;
 # installed into a stage of its own, and from there into the stage of the archive: the
 # programs (PIE, RELRO, BIND_NOW; magick and the names linked to it, not conjure and the
 # config scripts), etc/ImageMagick-7 with our policy, share/ImageMagick-7,
 # lib/ImageMagick-<version> (configure.xml) and the licence
 b_imagemagick7() {
-    for p in "$tree"/graphics/ImageMagick7/files/imagemagick7-*.patch; do
+    for p in "$tree"/graphics/imagemagick7/files/imagemagick7-*.patch; do
         [ -f "$p" ] || continue
         echo "== ${p#"$tree/"}"
         patch -p1 -N -s -d "$1" < "$p" || { echo "== ${p##*/} does not apply"; return 1; }
@@ -603,7 +621,7 @@ manifest() {
             b="${p##*/}"
             for n in $names; do [ "$b" = "$n-$(src_ver "$n").patch" ] && echo "  azbsd/azbsd/files/deps/$b: $(head -n 1 "$p" | cut -c 1-150)"; done
         done
-        for p in "$tree"/multimedia/ffmpeg/files/ffmpeg/*.patch "$here"/ffmpeg/*.patch "$tree"/graphics/ImageMagick7/files/imagemagick7-*.patch; do
+        for p in "$tree"/multimedia/ffmpeg/files/ffmpeg/*.patch "$here"/ffmpeg/*.patch "$tree"/graphics/imagemagick7/files/imagemagick7-*.patch; do
             [ -f "$p" ] && echo "  ${p#"$tree/"}: $(head -n 1 "$p" | cut -c 1-150)"
         done
         echo

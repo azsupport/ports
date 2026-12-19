@@ -22,7 +22,8 @@
 #   1.34.9 (the resolver, and the HTTPS records of ECH), libidn2 2.3.8 (IDN; it loads the
 #   libiconv of azbsd) and libpsl 0.23.3 (PSL, its built-in list), which upstream
 #   leaves out on FreeBSD (aZ, 16.11.2026 17:47: IDN and PSL from azbsd, as in ftp/curl
-#   and ftp/wget), of azbsd with the run path /usr/local/azbsd/lib; brotli 1.2.1 and
+#   and ftp/wget), of the library ports dns/c-ares, dns/libidn2 and dns/libpsl (until
+#   14.12.2026 azbsd/<name> with the run path /usr/local/azbsd/lib); brotli 1.2.1 and
 #   zstd 1.6.0, the versions upstream pins (its patch of brotli is for IA-64 and LoongArch
 #   only), of archivers/brotli and archivers/zstd (since 12.12.2026, ports of their own: aZ
 #   20:04), by the hints of ldconfig; zlib of the base system (1.3.2 in 15.1; upstream
@@ -43,9 +44,11 @@
 #   CVE-2026-40170 (upstream 708a764 of 1.22.1: qlog, which curl writes with QLOGDIR),
 #   in curl the conncache fix of ftp/curl (upstream ef6b17c, after 8.23.0), and
 #   CVE-2026-144579 (the SSRF protection of the redirects in the safe mode let
-#   0.0.0.0 and the IPv4 addresses inside IPv6 through: bundled-curl-ssrf.patch, ours,
-#   no fix upstream in 2.4.2 nor in the main of curl_cffi of 08.12.2026; ftp/py-curl-cffi
-#   0.17.0 links this library); the fixes of curl 8.24.0 for the 7 of its advisories that
+#   0.0.0.0 and the IPv4 addresses inside IPv6 through; ftp/py-curl-cffi 0.17.0 links
+#   this library): the fix of upstream after 2.4.2 (786b792 of 13.12.2026: 0.0.0.0
+#   and ::ffff:0:0/96, the address of the socket rather than its text; EXTRA_PATCHES
+#   below) with ours on top (bundled-curl-ssrf.patch, ours since 04.12.2026: 0.0.0.0/8,
+#   ::/96 and 64:ff9b::/96 too); the fixes of curl 8.24.0 for the 7 of its advisories that
 #   touch this curl 8.23.0 (upstream 2.4.2 and its main, 2c7e888 on 12.12.2026, are on
 #   8.23.0): CVE-2026-111480, 111481, 111950, 111951, 111954, 125700 and 125701
 #   (bundled-curl-cve-2026-<number>.patch, those of upstream curl; the fix of 111950
@@ -108,34 +111,37 @@ LICENSE_FILE=	${WRKSRC}/LICENSE
 
 BROKEN_i386=	compilation fails: x86 assembly requires SSE2
 
-# c-ares, libidn2 and libpsl of azbsd, to build and to run (by a file: no ldconfig hints
-# for /usr/local/azbsd/lib); brotli and zstd of archivers/ of this tree
-AZBSD_CI_LIBS=	c-ares:libcares.so libidn2:libidn2.so libpsl:libpsl.so
-BUILD_DEPENDS=	${AZBSD_CI_LIBS:@l@${AZBSD_PREFIX}/lib/${l:C/^[^:]*://}:azbsd/${l:C/:.*//}@}
+# c-ares, libidn2 and libpsl of azbsd (their library ports), brotli and zstd of archivers/ of
+# this tree
 LIB_DEPENDS+=	libbrotlidec.so:archivers/brotli \
+		libcares.so:dns/c-ares \
+		libidn2.so:dns/libidn2 \
+		libpsl.so:dns/libpsl \
 		libzstd.so:archivers/zstd
-RUN_DEPENDS=	${AZBSD_CI_LIBS:@l@${AZBSD_PREFIX}/lib/${l:C/^[^:]*://}:azbsd/${l:C/:.*//}@}
 
-# no localbase (no library of /usr/local/lib is linked) and no ssl (the TLS library is
-# the BoringSSL inside; nothing of OpenSSL is linked)
+# no localbase (no -I and -L of /usr/local: the libraries of /usr/local/lib are linked by
+# their paths, their headers alone in a directory of the work) and no ssl (the TLS library
+# is the BoringSSL inside; nothing of OpenSSL is linked)
 USES=		cmake pkgconfig
 USE_GITHUB=	yes
 GH_ACCOUNT=	lexiforest
 
 BORING_SSL_COMMIT=	156c7b75ae9b8c3b3f847acf264f17594c3859fb
 
+# the fix of upstream after 2.4.2 for CVE-2026-144579 (786b792 of 13.12.2026), a change of
+# patches/curl.patch, applied before files/patch-patches_curl.patch; ours goes on top of
+# it in post-patch (bundled-curl-ssrf.patch)
+EXTRA_PATCHES=	${FILESDIR}/upstream-786b792-location-safe.patch:-p1
+
 # AZBSD_INCLUDE_DIR, AZBSD_LIB_DIR and BASE_ZLIB_LIBRARY: files/patch-CMakeLists.txt
 CMAKE_ARGS=	-DAZ_INCLUDE_DIR:PATH=${WRKDIR}/azbsd-include \
-		-DAZ_LIB_DIR:PATH=${AZBSD_PREFIX}/lib \
+		-DAZ_LIB_DIR:PATH=${LOCALBASE}/lib \
 		-DBASE_ZLIB_LIBRARY:FILEPATH=/usr/lib/libz.so \
 		-DPORTS_LIB_DIR:PATH=${LOCALBASE}/lib \
 		-DCURL_CA_BUNDLE:STRING=none \
 		-DCURL_CA_PATH:STRING=/etc/ssl/certs \
 		-DCURL_IMPERSONATE_VERSION:STRING=${DISTVERSION} \
 		-DSUBJOBS:STRING=${MAKE_JOBS_NUMBER}
-# the run path of the libraries of azbsd (files/patch-CMakeLists.txt gives the linker
-# flags to curl)
-LDFLAGS+=	-Wl,-rpath,${AZBSD_PREFIX}/lib
 # PIE (26.11.2026, readelf: curl-impersonate EXEC): Mk/Features/pie.mk gives a cmake
 # port -DCMAKE_POSITION_INDEPENDENT_CODE alone, and CMake links a program with -pie only
 # after check_pie_supported() under the policy CMP0083 (cmLocalGenerator.cxx); so the
@@ -168,7 +174,7 @@ post-patch:
 		${FILESDIR}/bundled-curl-cve-2026-125701.patch >> ${WRKSRC}/patches/curl.patch
 
 # the headers of c-ares, libidn2 and libpsl of azbsd, of brotli and zstd of archivers/ and of
-# zlib of the base system alone in a directory of the work: no other header of azbsd, of
+# zlib of the base system alone in a directory of the work: no other header of
 # /usr/local/include or of /usr/include (an OpenSSL) comes before those of BoringSSL
 pre-configure:
 	@${REINPLACE_CMD} \
@@ -179,8 +185,8 @@ pre-configure:
 		-e 's|https://github.com/curl/curl/archive/$${CURL_VERSION}.tar.gz|file://$${CMAKE_SOURCE_DIR}/$${CURL_VERSION}.tar.gz|' \
 		${WRKSRC}/CMakeLists.txt
 	@${MKDIR} ${WRKDIR}/azbsd-include
-	${LN} -sf ${AZBSD_PREFIX}/include/ares*.h ${LOCALBASE}/include/brotli \
-		${AZBSD_PREFIX}/include/idn2.h ${AZBSD_PREFIX}/include/libpsl.h \
+	${LN} -sf ${LOCALBASE}/include/ares*.h ${LOCALBASE}/include/brotli \
+		${LOCALBASE}/include/idn2.h ${LOCALBASE}/include/libpsl.h \
 		${LOCALBASE}/include/zstd.h ${LOCALBASE}/include/zstd_errors.h \
 		/usr/include/zlib.h /usr/include/zconf.h ${WRKDIR}/azbsd-include/
 
@@ -203,14 +209,14 @@ post-install:
 	${STRIP_CMD} ${STAGEDIR}${PREFIX}/bin/curl-impersonate \
 		${STAGEDIR}${PREFIX}/lib/libcurl-impersonate.so.4.*
 	@${SH} ${.CURDIR:H:H}/tools/hardening-check.sh ${STAGEDIR}${PREFIX}/bin ${STAGEDIR}${PREFIX}/lib
-# the library: c-ares, libidn2 and libpsl of azbsd by its run path (that alone), brotli and
-# zstd of archivers/ by the hints of ldconfig, zlib of the base system, no OpenSSL and no
-# nghttp2, nghttp3 or ngtcp2 of a
+# the library: c-ares, libidn2 and libpsl of azbsd, brotli and zstd of archivers/, all of
+# /usr/local/lib by the hints of ldconfig (no run path but ${LOCALBASE}/lib), zlib of the base
+# system, no OpenSSL and no nghttp2, nghttp3 or ngtcp2 of a
 # package, none of the symbols of what is built in exported, curl_easy_impersonate
 # exported; the program: the library, the same run path
 .for f in lib/libcurl-impersonate.so.4 bin/curl-impersonate
-	@${READELF} -d ${STAGEDIR}${PREFIX}/${f} | ${GREP} -E -q '(RUNPATH|RPATH).*\[${AZBSD_PREFIX}/lib\]' || \
-		{ ${ECHO_MSG} "${f}: its run path is not ${AZBSD_PREFIX}/lib alone"; ${FALSE}; }
+	@rp="$$(${READELF} -d ${STAGEDIR}${PREFIX}/${f} | ${SED} -n 's/.*[Ll]ibrary r[a-z]*path: \[\(.*\)\].*/\1/p')"; \
+	case "$$rp" in "" | "${LOCALBASE}/lib") ;; *) ${ECHO_MSG} "${f}: the run path $$rp (none but ${LOCALBASE}/lib)"; ${FALSE} ;; esac
 .endfor
 .for l in libcares libbrotlidec libbrotlicommon libidn2 libpsl libzstd libz
 	@${READELF} -d ${STAGEDIR}${PREFIX}/lib/libcurl-impersonate.so.4 | ${GREP} -q 'Shared library: \[${l}\.so' || \

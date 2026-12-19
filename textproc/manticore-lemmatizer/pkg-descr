@@ -1,0 +1,6 @@
+The dictionaries of the lemmatizers of Manticore Search, the same files for every
+line of it (manticore14 and manticore32): de.pak, en.pak and ru.pak, the AOT
+dictionaries of the morphology lemmatize_de, lemmatize_en, lemmatize_ru and their
+_all forms (and lemmatize_de_v2 of Manticore 32), and uk.pak, the Ukrainian
+dictionary of lemmatize_uk of Manticore 32, in /usr/local/share/manticore, where
+searchd, indexer and indextool look for them by default; built for azsupport/ports.

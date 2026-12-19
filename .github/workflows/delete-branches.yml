@@ -94,14 +94,20 @@ jobs:
               continue
             fi
             git fetch -q origin "+refs/heads/$b:refs/remotes/origin/$b" "+refs/heads/main:refs/remotes/origin/main"
-            left="$(git cherry origin/main "origin/$b" | grep -c '^+' || true)"
+            # a branch that is an ancestor of main is merged: nothing to compare by patch (git cherry kept a fully merged branch with
+            # "1 commit(s) not in main by their patch", 50033408475, 17.12.2026)
+            if git merge-base --is-ancestor "origin/$b" origin/main; then
+              left=0
+            else
+              left="$(git cherry origin/main "origin/$b" | grep -c '^+' || true)"
+            fi
             if [ "$left" != 0 ] && [ "$FORCE" != true ]; then
               echo "::error title=$b::$left commit(s) not in main by their patch: kept"
               git cherry -v origin/main "origin/$b" | grep '^+'
               rc=1
               continue
             fi
-            if git push -q origin --delete "$b"; then
+            if git push -q origin --delete "refs/heads/$b"; then
               echo "$b: deleted (commits not in main by their patch: $left; force: $FORCE)" | tee -a "$GITHUB_STEP_SUMMARY"
               # its caches
               gh api --paginate "repos/$GITHUB_REPOSITORY/actions/caches?ref=refs/heads/$b&per_page=100" --jq '.actions_caches[] | "\(.id) \(.key)"' |

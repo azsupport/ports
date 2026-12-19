@@ -1,10 +1,12 @@
 #!/bin/sh
 # azbsd-interface.sh - the interfaces of the libraries of azbsd, from the manifests
 # their packages have (tools/build.sh, aZ 12.11.2026): a library port (AZBSD_LIB of its
-# Makefile: azbsd/<lib>, package azbsd-<lib>, and x11-fonts/fontconfig) has the
-# manifest of its library, AZBSD_PREFIX/share/azbsd/interface/<lib>.txt (written by
-# azbsd-build.sh --lib, that of x11-fonts/fontconfig by the command make below);
-# azbsd/azbsd (package azbsd, the static tree) those of its static
+# Makefile: the official origin of the library under the official name of its package since
+# 14.12.2026, azbsd/<lib> and azbsd-<lib> until then; x11-fonts/fontconfig) has the
+# manifest of its library, AZBSD_PREFIX/share/azbsd/interface/<lib>.txt (AZBSD_PREFIX
+# /usr/local, /usr/local/azbsd until 14.12.2026; written by azbsd-build.sh --lib, that of
+# x11-fonts/fontconfig by the command make below); azbsd/azbsd (package azbsd, the static
+# tree, frozen since 14.12.2026) those of its static
 # libraries, AZBSD_PREFIX/static/share/azbsd/interface/<lib>.txt, and common.txt, the
 # files of no library. A port that builds against a library port takes into its
 # azbsd_hash the interface hash of its library and of those it needs, so that a fix
@@ -15,7 +17,7 @@
 # Usage:
 #   sh tools/azbsd-interface.sh extract <package> <dir> [<prefix> [<subdir>]]
 #       the manifests (*.txt) of <prefix>/<subdir> of a package file into <dir> (<prefix>:
-#       default /usr/local/azbsd, AZBSD_PREFIX; <subdir>: default
+#       default /usr/local, AZBSD_PREFIX; <subdir>: default
 #       share/azbsd/interface, static/share/azbsd/interface for azbsd/azbsd);
 #       exit 1 when the package has no manifest of a library there
 #   sh tools/azbsd-interface.sh hashes <dir>
@@ -81,7 +83,7 @@ mans() {
 case "$cmd" in
 extract)
     [ $# -ge 2 ] || usage
-    pf="$1"; d="$2"; pre="${3:-/usr/local/azbsd}"; sub="${4:-share/azbsd/interface}"
+    pf="$1"; d="$2"; pre="${3:-/usr/local}"; sub="${4:-share/azbsd/interface}"
     sub="${sub#/}"; sub="${sub%/}"
     [ -f "$pf" ] || { echo "azbsd-interface: no package $pf" >&2; exit 1; }
     t="$(mktemp -d "${TMPDIR:-/tmp}/azbsd-interface.XXXXXX")" || exit 1

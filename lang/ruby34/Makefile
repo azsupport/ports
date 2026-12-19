@@ -10,15 +10,17 @@
 #   EXAMPLES off, YJIT on (aZ, 20.11.2026: «включай. У нас же правило - скорость.»: the
 #   JIT of Ruby, which Rails 7.2 and later turn on themselves: faster, more memory;
 #   Rust only to build it, the rustc of the official lang/rust);
-# - libffi (fiddle), GMP and libyaml (psych) of azbsd, with the run path /usr/local/azbsd/lib
-#   (Mk/azbsd-libs.mk: each with its own headers and .pc files), instead of devel/libffi,
-#   math/gmp and textproc/libyaml: the package takes no package but azbsd; OpenSSL, zlib
-#   and libexecinfo of the base system;
+# - libffi (fiddle), GMP and libyaml (psych) of azbsd: devel/libffi, math/gmp and
+#   textproc/libyaml, the library ports of this tree under the official names of their
+#   packages, by the hints of ldconfig (until 14.12.2026 the packages azbsd-<name> with the
+#   run path /usr/local/azbsd/lib, by Mk/azbsd-libs.mk): the package takes no package but
+#   those of this tree; OpenSSL of security/openssl of this tree, zlib and libexecinfo of
+#   the base system;
 # - no libunwind (devel/libunwind, which the official port takes on amd64 for the C
 #   level backtrace of a crash report; the backtrace of the base libexecinfo stays):
 #   the configure test of libunwind.h answered no, so no build machine decides it.
 # The flags of the build go into rbconfig.rb as there: a native extension of a gem built
-# with this Ruby (mkmf) links with the -L and the run path of azbsd too.
+# with this Ruby (mkmf) links with the -L of /usr/local too.
 # The C compiled by GCC 16 of the ports (USES=azgcc, Mk/Uses/azgcc.mk; a build dependency
 # only), aZ 27.11.2026 08:43 («окей, следуем инфе с тестов»): prog-bench (bignum, calls,
 # hash, json, objects, regex, sort, string, each with and without YJIT) against the base
@@ -56,8 +58,13 @@ LICENSE_COMB=	dual
 LICENSE_FILE_BSD2CLAUSE=${WRKSRC}/BSDL
 LICENSE_FILE_RUBY=	${WRKSRC}/COPYING
 
-# libffi, GMP and libyaml of azbsd (Mk/azbsd-libs.mk below), not the ports
-AZBSD_LIBS=	libffi:libffi.so gmp:libgmp.so libyaml:libyaml.so
+# libffi, GMP and libyaml of azbsd (their library ports: their interfaces in its hash,
+# tools/build.sh), with their headers in /usr/local/include
+LIB_DEPENDS=	libffi.so:devel/libffi \
+		libgmp.so:math/gmp \
+		libyaml.so:textproc/libyaml
+CPPFLAGS+=	-I${LOCALBASE}/include
+LDFLAGS+=	-L${LOCALBASE}/lib
 
 USES=		autoreconf cpe ruby:none ssl tar:xz
 # GCC of the ports for the C, at build time only (Mk/Uses/azgcc.mk)
@@ -121,8 +128,6 @@ GMP_CONFIGURE_WITH=	gmp
 RDOC_CONFIGURE_ENABLE=	install-rdoc
 YJIT_BUILD_DEPENDS=	${RUST_DEFAULT}>=1.58.0:lang/${RUST_DEFAULT}
 YJIT_CONFIGURE_ENABLE=	yjit
-
-.include "${.CURDIR:H:H}/Mk/azbsd-libs.mk"
 
 .include <bsd.port.pre.mk>
 

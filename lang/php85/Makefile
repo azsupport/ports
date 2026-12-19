@@ -33,6 +33,17 @@
 #   lib/php/20250925 (ZEND_MODULE_API_NO of 8.5).
 # - Libraries, options, the compiler (USES=azgcc), the profiles, the FPM and the
 #   CGI (www/php85-fpm, www/php85-cgi) and the modules (Makefile.ext): as for 8.4.
+# - opcache.huge_code_pages = 1 of our php.ini works on FreeBSD (aZ, 15.12.2026: «сделай
+#   чтобы худжепейджес заработали на фрибсд и чтобы не было ошибок»): since the release
+#   261215 the fork has compat-opcache-huge-code-pages.patch (php-src
+#   freebsd/patches/8.5). The code of bin/php85, bin/php85-cgi and sbin/php85-fpm goes
+#   onto 2 MB pages of physical memory: a largepage shm object mapped over it in one
+#   step, read and execute only, never writable, also with kern.elf64.allow_wx=0;
+#   php85-fpm lets the kernel make such pages free, the CLI and the CGI take them when
+#   they are free; with none PHP runs as without the option and says nothing. Before,
+#   8.5 warned twice at every start ("executable base address not found", "program
+#   section not found") and moved nothing. The programs load at a 2 MB boundary by the
+#   section .remap_stub of OPcache, as upstream has it.
 #
 # The slave ports, the modules php85-<module>: a slave's Makefile sets
 #	CATEGORIES=	<category>
@@ -69,7 +80,7 @@ PHP_VER=	85
 
 # the dated release of the fork: its tag freebsd-8.5-<date>-<commit>; DISTNAME
 # without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
-AZBSD_PHP_RELEASE=	261213-46bcb661
+AZBSD_PHP_RELEASE=	261215-46bcb661
 
 # the files of this port that the ports needing it need not see (tools/build.sh),
 # as in lang/php74: run-time files of the core only (post-install, USE_RC_SUBR,
@@ -79,10 +90,8 @@ AZBSD_HASH_NOT_FOR_DEPENDENTS=	${MASTERDIR}/files/php.ini-az-85.in ${MASTERDIR}/
 				${MASTERDIR}/files/pkg-message.in
 
 .if !defined(PKGNAMESUFFIX)
-BUILD_DEPENDS=	${AZBSD_PREFIX}/lib/libargon2.so:azbsd/argon2 \
-		${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2
-RUN_DEPENDS=	${AZBSD_PREFIX}/lib/libargon2.so:azbsd/argon2 \
-		${AZBSD_PREFIX}/lib/libxml2.so:azbsd/libxml2
+LIB_DEPENDS=	libargon2.so:security/libargon2 \
+		libxml2.so:textproc/libxml2
 
 GNU_CONFIGURE=	yes
 CONFIGURE_ARGS+=	\
@@ -93,29 +102,29 @@ CONFIGURE_ARGS+=	\
 		--with-config-file-scan-dir=${PREFIX}/etc/php${PHP_VER}/conf.d \
 		--with-layout=GNU \
 		--with-libxml \
-		--with-password-argon2=${AZBSD_PREFIX} \
+		--with-password-argon2=${LOCALBASE} \
 		--sysconfdir=${PREFIX}/etc/php${PHP_VER} \
 		--libdir=${PREFIX}/lib/php${PHP_VER} \
 		--includedir=${PREFIX}/include/php${PHP_VER} \
 		--datadir=${PREFIX}/share/php${PHP_VER}
-CONFIGURE_ENV=	CPPFLAGS="-I${AZBSD_PREFIX}/include" \
+CONFIGURE_ENV=	CPPFLAGS="-I${LOCALBASE}/include" \
 		EXTENSION_DIR=${PREFIX}/lib/php/${PHP_EXT_DIR}
 # the row "Build Provider" of phpinfo() and the line "Built by" of php -v
 # (PHP_BUILD_PROVIDER of configure.ac; 8.5 prints it through php_build_provider()):
 # AZBSD_VENDOR of Mk/bsd.overlay.mk (empty before it: no row, no line)
 CONFIGURE_ENV+=	PHP_BUILD_PROVIDER="${AZBSD_VENDOR}"
-LDFLAGS+=	-L${AZBSD_PREFIX}/lib -Wl,-rpath,${AZBSD_PREFIX}/lib
+LDFLAGS+=	-L${LOCALBASE}/lib
 # PCRE2: the shared library of devel/pcre2 of this tree, not the one the fork
 # bundles (aZ, 10.11.2026: our ports link each other's shared libraries; one PCRE2
-# for PHP, Apache, git, nginx): --with-external-pcre, its flags by hand (the
-# pkg-config of the core is that of azbsd): pcre2.h and libpcre2-8.so alone in a
-# directory of the work (links to those of /usr/local: no other header or library
-# of /usr/local is seen; pre-configure), -lpcre2-8 by its -L after that of azbsd; no
+# for PHP, Apache, git, nginx): --with-external-pcre, its flags by hand (since
+# 10.11.2026, when the pkg-config of the core was that of the shared tree of azbsd):
+# pcre2.h and libpcre2-8.so alone in a directory of the work (links to those of
+# /usr/local; pre-configure), -lpcre2-8 by its -L; no
 # run path, libpcre2-8.so.0 is in /usr/local/lib, one of ldconfig. The modules
 # find pcre2.h, which php_pcre.h of 8.4 and 8.5 includes as <pcre2.h> (7.4 to 8.3: "pcre2.h",
 # next to it), in the first include directory of php-config --includes: the link
 # include/php85/php/pcre2.h (post-install; php85-swoole, build.yml 42905358029)
-LIB_DEPENDS=	libpcre2-8.so:devel/pcre2
+LIB_DEPENDS+=	libpcre2-8.so:devel/pcre2
 CONFIGURE_ARGS+=	--with-external-pcre
 CONFIGURE_ENV+=	PCRE2_CFLAGS="-I${WRKDIR}/pcre2" \
 		PCRE2_LIBS="-lpcre2-8"
@@ -236,11 +245,6 @@ PLIST_SUB+=	SAPI_INC="@comment "
 
 CONFIGURE_ENV+=	ac_cv_decimal_fp_supported="no" \
 		lt_cv_path_SED="sed"
-
-# the pkg-config of the shared libraries of azbsd (Mk/azbsd-pkg-config.mk), after the
-# PKG_CONFIG=pkgconf of USES=pkgconfig (the last one in CONFIGURE_ENV is the one configure gets)
-.include "${.CURDIR:H:H}/Mk/azbsd-pkg-config.mk"
-CONFIGURE_ENV+=	PKG_CONFIG=${AZBSD_PKG_CONFIG}
 
 post-patch:
 	@${TOUCH} ${WRKSRC}/ext/php_config.h
