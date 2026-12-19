@@ -20,8 +20,14 @@ AZBSD_USES=	azgo
 EXTRA_PATCHES=	${.CURDIR}/files/extra-patch-telemetry-opt-in:-p1 \
 		${.CURDIR}/files/extra-patch-telemetry-config-default:-p1
 
-# 2.108.0 before the pin: ahead of the official port (2.103.3 on main 1c7dbca145, 2026-12-19), the distinfo of ours;
-# a pin with 2.108.0 or newer brings them by itself, then these lines go
+# 2.108.0 before the pin: ahead of the official port (2.103.3 on main 1c7dbca145, 2026-12-19), for
+# the fix of 2.106.0 that gh skill update takes the skills from the repository they were installed
+# from alone (e46032f75, merged from a private fork); the distinfo of ours (the module of
+# proxy.golang.org) and a pkg-plist of ours: that of the official port and the seven pages of the
+# new gh event (gh-event, -listen, -subscription and its create, delete, list, view), the 243 pages
+# gen-docs makes (jail.yml 50487167701); a pin with 2.108.0 or newer brings them by itself, then
+# these lines go
 .MAKEFLAGS:	DISTVERSION=2.108.0
 DISTINFO_FILE=	${.CURDIR}/distinfo
+PLIST=		${.CURDIR}/pkg-plist
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"
