@@ -3,7 +3,7 @@ Origin: Fedora, the package gh: 0001-Downstream-only-make-telemetry-sending-opt-
 added in its commit d679c3d (24.04.2026, "Make telemetry sending opt in"); the file as
 it is at rawhide 0f14db8f0082e890083d4686141de60f8e2fedd9 (gh 2.104.0):
 https://src.fedoraproject.org/rpms/gh/blob/0f14db8f0082e890083d4686141de60f8e2fedd9/f/0001-Downstream-only-make-telemetry-sending-opt-in.patch
-It applies to 2.103.3 with offsets.
+Made again on 2.108.0, the same change: patch -p1 -F0 applies it as it is.
 
 From c72a4b465767dec254a148ff74b2cf4473e6ec23 Mon Sep 17 00:00:00 2001
 From: Maxwell G <maxwell@gtmx.me>
@@ -17,10 +17,9 @@ Subject: [PATCH] Downstream only: make telemetry sending opt-in
  3 files changed, 24 insertions(+), 14 deletions(-)
 
 diff --git a/internal/telemetry/telemetry.go b/internal/telemetry/telemetry.go
-index e5dcbad..c3221bd 100644
 --- a/internal/telemetry/telemetry.go
 +++ b/internal/telemetry/telemetry.go
-@@ -86,7 +86,10 @@ func getOrCreateDeviceID() (string, error) {
+@@ -87,7 +87,10 @@
  	return id, nil
  }
  
@@ -32,7 +31,7 @@ index e5dcbad..c3221bd 100644
  
  // lookupEnvFunc wraps os.LookupEnv. Can be replaced in tests.
  var lookupEnvFunc = os.LookupEnv
-@@ -99,17 +102,19 @@ const (
+@@ -100,17 +103,19 @@
  	Logged   TelemetryState = "log"
  )
  
@@ -56,7 +55,7 @@ index e5dcbad..c3221bd 100644
  		}
  
  		// If logged, telemetry is logged instead of sent.
-@@ -117,8 +122,8 @@ func ParseTelemetryState(configValue string) TelemetryState {
+@@ -118,8 +123,8 @@
  			return Logged
  		}
  
@@ -67,7 +66,7 @@ index e5dcbad..c3221bd 100644
  	}
  
  	// DO_NOT_TRACK takes precedence over config
-@@ -132,15 +137,15 @@ func ParseTelemetryState(configValue string) TelemetryState {
+@@ -133,15 +138,15 @@
  	// Then check the config values with the same rules.
  	configValue = strings.TrimSpace(strings.ToLower(configValue))
  
@@ -86,7 +85,7 @@ index e5dcbad..c3221bd 100644
  }
  
  type telemetryServiceOpts struct {
-@@ -224,7 +229,7 @@ func NewService(flusher func(SendTelemetryPayload), opts ...telemetryServiceOpti
+@@ -225,7 +230,7 @@
  
  	invocationID := uuid.NewString()
  
@@ -96,10 +95,9 @@ index e5dcbad..c3221bd 100644
  		"invocation_id": invocationID,
  		"os":            runtime.GOOS,
 diff --git a/internal/telemetry/telemetry_test.go b/internal/telemetry/telemetry_test.go
-index a796afd..78a65c5 100644
 --- a/internal/telemetry/telemetry_test.go
 +++ b/internal/telemetry/telemetry_test.go
-@@ -207,7 +207,7 @@ func TestParseTelemetryState(t *testing.T) {
+@@ -183,7 +183,7 @@
  		{
  			name:        "env unset, config any truthy value",
  			lookupEnv:   envUnset,
@@ -109,10 +107,9 @@ index a796afd..78a65c5 100644
  		},
  		{
 diff --git a/pkg/cmd/root/help_topic.go b/pkg/cmd/root/help_topic.go
-index 0becbf5..2da7a75 100644
 --- a/pkg/cmd/root/help_topic.go
 +++ b/pkg/cmd/root/help_topic.go
-@@ -117,11 +117,12 @@ var HelpTopics = []helpTopic{
+@@ -122,11 +122,12 @@
  			%[1]sGH_ACCESSIBLE_PROMPTER%[1]s (preview): set to a truthy value to enable prompts that are
  			more compatible with speech synthesis and braille screen readers.
  
@@ -127,7 +124,7 @@ index 0becbf5..2da7a75 100644
  
  			%[1]sGH_SPINNER_DISABLED%[1]s: set to a truthy value to replace the spinner animation with
  			a textual progress indicator.
-@@ -135,6 +136,10 @@ var HelpTopics = []helpTopic{
+@@ -145,6 +146,10 @@
  
  			To learn more about what data is collected, how it is used, and how to opt out, see:
  			<https://cli.github.com/telemetry>
@@ -138,6 +135,3 @@ index 0becbf5..2da7a75 100644
  		`),
  	},
  	{
--- 
-2.53.0
-

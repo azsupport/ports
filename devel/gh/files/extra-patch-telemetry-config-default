@@ -7,9 +7,10 @@ Description: the default of the config option telemetry "disabled", not "enabled
  the payload instead of sending it.
 Origin: azsupport/ports
 
+diff --git a/internal/config/config.go b/internal/config/config.go
 --- a/internal/config/config.go
 +++ b/internal/config/config.go
-@@ -949,7 +949,7 @@
+@@ -1043,7 +1043,7 @@
  	{
  		Key:           telemetryKey,
  		Description:   "whether telemetry is enabled, disabled, or logging",
