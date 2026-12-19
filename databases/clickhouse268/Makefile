@@ -55,7 +55,15 @@
 #   /clickstack, whose handlebars and zod have advisories with no fixed release, kept but closed
 #   (aZ 19.12.2026 18:50): a rule of the sample config.xml answers 404 on the HTTP and HTTPS ports
 #   (files/patch-programs_server_config.xml) and the interserver port, for the replicas, no longer
-#   serves it (files/patch-src_Server_HTTPHandlerFactory.cpp).
+#   serves it (files/patch-src_Server_HTTPHandlerFactory.cpp);
+# - nothing sent out by the package itself, as the other ports of this tree have telemetry off:
+#   the sample config.xml with send_crash_reports off (upstream turns it on there: the stack,
+#   version and UUID of the server to crash.clickhouse.com on a crash); the pages of the server
+#   load nothing into the browser from other hosts: /play and /jemalloc take the embedded uPlot
+#   (files/patch-src_Server_WebUIRequestHandler.cpp, files/patch-programs_server_jemalloc.html),
+#   and the binary viewer /binary, which loads Leaflet from cdnjs.cloudflare.com, is closed as
+#   ClickStack is; the interface of ClickStack is a build of HyperDX of local mode, which turns
+#   its own telemetry off (clickhouse/research/261219-port.md, section 12).
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	clickhouse
@@ -160,17 +168,6 @@ CONFLICTS_INSTALL=	clickhouse clickhouse-devel clickhouse[0-9]*
 
 # the releases of 26.8 (freebsd/upstream.conf of azsupport/php-src)
 PORTSCOUT=	limit:^v26\.8\.
-
-# the official ports of the libraries of GH_TUPLE: their commits and vulnerability entries are
-# reviewed with those of this port (tools/ports-fresh.py of azsupport/azsupport); not those that
-# are in the base system (jemalloc, xz), that are not built here (libxml2, the sysroot) or that
-# have none (the others; devel/sparsehash is the sparsehash of Google, not sparsehash-c11);
-# nothing of the build reads it
-AZBSD_WATCH=	archivers/liblz4 archivers/zlib-ng archivers/zstd dns/c-ares \
-		devel/abseil devel/boost-libs devel/cctz devel/croaring \
-		devel/double-conversion devel/libfmt devel/llvm22 devel/magic_enum \
-		devel/re2 devel/replxx devel/simdjson devel/stringzilla devel/xxhash \
-		math/fast_float math/libdivide
 
 USERS=		clickhouse
 GROUPS=		clickhouse

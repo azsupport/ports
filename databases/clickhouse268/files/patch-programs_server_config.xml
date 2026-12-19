@@ -1,27 +1,34 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
-The sample config.xml closes ClickStack, the interface of HyperDX at /clickstack (contrib/clickstack, HyperDX
-2.28.0): it bundles handlebars 4.7.9 (GHSA-p8wg-vrv2-v86f, GHSA-8r5x-fm3f-whwj, GHSA-xw65-4hp5-5hc7) and zod
-3.25.76 (GHSA-mrhx-c7xc-m3w5), and no release of ClickStack or of ClickHouse 26.8 fixes them. A rule of
-http_handlers answers 404 to every path that begins with /clickstack on the HTTP and HTTPS ports (the handler
-of ClickStack takes every URI that begins with /clickstack, /clickstackindex.html too), before <defaults/>,
-which keeps the other default handlers; the interserver port is files/patch-src_Server_HTTPHandlerFactory.cpp.
-ClickStack stays in the package: remove the rule to open it. Made on v26.8.70.13-lts: patch -F0 applies, no
-offset.
+The sample config.xml sends nothing out by itself and closes two pages:
+- send_crash_reports off (enabled and send_logical_errors false): upstream turns it on in the sample, and the
+  server then posts the stack, the version and the UUID of the server to crash.clickhouse.com on a crash
+  (src/Daemon/CrashWriter.cpp; its default without the section is off);
+- ClickStack, the interface of HyperDX at /clickstack (contrib/clickstack, HyperDX 2.28.0): it bundles
+  handlebars 4.7.9 (GHSA-p8wg-vrv2-v86f, GHSA-8r5x-fm3f-whwj, GHSA-xw65-4hp5-5hc7) and zod 3.25.76 (GHSA-mrhx-c7xc-m3w5), and no release of ClickStack
+  or of ClickHouse 26.8 fixes them; and the binary viewer at /binary, which loads Leaflet from
+  cdnjs.cloudflare.com into the browser. A rule of http_handlers answers 404 to every path of the HTTP and
+  HTTPS ports that begins with /clickstack or /binary (their handlers take every URI that begins so,
+  /clickstackindex.html too), before <defaults/>, which keeps the other default handlers; the interserver
+  port is files/patch-src_Server_HTTPHandlerFactory.cpp. Both stay in the package: remove a name from the
+  rule to open its page.
+Made on v26.8.70.13-lts: patch -F0 applies, no offset.
 
 --- programs/server/config.xml.orig
 +++ programs/server/config.xml
-@@ -1980,6 +1980,24 @@
+@@ -1980,13 +1980,34 @@
      </http_handlers>
      -->
  
-+    <!-- ClickStack, the interface of HyperDX at /clickstack, is closed: the handlebars and zod it
-+         bundles have security advisories with no fixed release. The rule answers 404 to every path
-+         of the HTTP and HTTPS ports that begins with /clickstack; <defaults/> keeps the other
-+         default handlers (/, /ping, /play, /dashboard, the queries of / and /?query=). Remove the
-+         rule to open the interface. The interserver HTTP port does not serve it. -->
++    <!-- Two pages are closed: ClickStack, the interface of HyperDX at /clickstack, whose bundled
++         handlebars and zod have security advisories with no fixed release, and the binary viewer at
++         /binary, which loads Leaflet from cdnjs.cloudflare.com into the browser. The rule answers 404
++         to every path of the HTTP and HTTPS ports that begins with /clickstack or /binary;
++         <defaults/> keeps the other default handlers (/, /ping, /play, /dashboard, the queries of /
++         and /?query=). Remove a name from the rule to open its page. The interserver HTTP port
++         serves neither. -->
 +    <http_handlers>
 +        <rule>
-+            <url_regexp>/clickstack.*</url_regexp>
++            <url_regexp>/(clickstack|binary).*</url_regexp>
 +            <handler>
 +                <type>static</type>
 +                <status>404</status>
@@ -35,3 +42,13 @@ offset.
      <send_crash_reports>
          <!-- Setting <enabled> to true allows sending crash reports to -->
          <!-- the ClickHouse core developers team. -->
+         <!-- Doing so at least in pre-production environments is highly appreciated -->
+         <!-- The reports are anonymized -->
+-        <enabled>true</enabled>
+-        <send_logical_errors>true</send_logical_errors>
++        <!-- Off: the server sends nothing out by itself. -->
++        <enabled>false</enabled>
++        <send_logical_errors>false</send_logical_errors>
+         <endpoint>https://crash.clickhouse.com/</endpoint>
+     </send_crash_reports>
+ 
