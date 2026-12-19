@@ -9,7 +9,7 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	pip
-PORTVERSION=	26.3
+PORTVERSION=	26.3.1
 PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	devel python
 MASTER_SITES=	PYPI

@@ -35,7 +35,7 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	glib
-DISTVERSION=	2.90.2
+DISTVERSION=	2.90.3
 PORTREVISION=	${AZBSD_STAMP:U0}
 PORTEPOCH=	2
 CATEGORIES=	devel
