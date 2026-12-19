@@ -37,7 +37,14 @@
 # - curl of our ftp/curl (LIB_DEPENDS, as every port of this tree), OpenSSL of security/openssl
 #   of this tree; the allocator of the system (jemalloc of libc), libunwind off (its copy in
 #   MongoDB is for Linux alone: the backtraces with execinfo of the base system), as the
-#   official port.
+#   official port;
+# - the configuration root's, read by the group of mongod (aZ, 08.12.2026 15:41: «почему бы
+#   не делать рута владельцем, а группой юзера программы давать только чтение?», as
+#   textproc/manticore; 17:27: with the next full rebuild): mongodb.conf.sample, and so the
+#   configuration pkg makes of it, root:mongodb 0640 (root:wheel 0644 until then); mongod
+#   reads it as mongodb at its start (the rc script runs it as mongod_user). pkg changes no
+#   configuration installed before: the rc script warns when mongodb can change it, with
+#   the commands.
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	mongodb
