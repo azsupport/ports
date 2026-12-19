@@ -1,0 +1,62 @@
+# net-mgmt/nagios-check_bsnmp/Makefile.common: what the five ports of nagios-bsnmp share. nagios-bsnmp: the plugins of
+# Nagios on bsnmpget(1) of the base system, so that the server of Nagios needs neither net-snmp nor Perl with Net::SNMP
+# (aZ, 15.12.2026 10:29: «nagios тоже переведем на bsnmp»; 16.12.2026 21:42 on the plugins put by hand on the server:
+# «руками, делай порты»), a port and a package each (aZ, 19.12.2026 18:47: «раздели по портам», and each a finished
+# program with its documentation and licence): check_bsnmp, check_snmp_mem.pl, check_iftraffic64, check_bandwidth3,
+# check_freebsd_version.sh. Their sources are not in files/ of the ports (aZ, 19.12.2026 19:01, 19:03): one archive,
+# nagios-bsnmp-<version>.tar.gz, made by the private repository of their sources, which the builds take from there and
+# https://src.azbsd.com serves from their cache.
+# - One version and one distinfo for the five (NAGIOS_BSNMP_VERSION, a date; DISTINFO_FILE): a release of nagios-bsnmp
+#   builds the five again, a few hundred lines of script each, seconds.
+# - This file and the distinfo are in the azbsd_hash of the four other ports (AZBSD_HASH_FILES, tools/build.sh): a
+#   change of them builds those again; a change of the Makefile or pkg-descr of a port builds that port alone. Not a
+#   MASTERDIR: every file of a master is in the hash of all its slaves.
+# - Each plugin: install.sh of the archive builds it (the shared SNMP code of lib/bsnmp.awk put in, sh -n, its -V),
+#   tests/run.sh of the archive tests it (post-build: its cases against the records of the plugin it replaces, no
+#   network, no agent), install.sh installs it into libexec/nagios; the licence of the archive with the package. Its
+#   manual page and README stay in the archive: MANPAGES and DOCS are off in our builds (a -doc package later; aZ,
+#   19.12.2026 17:50-17:58).
+# - Scripts of /bin/sh and awk: no ELF, no dependency (bsnmpget, bsnmpwalk and awk are in the base system unless it
+#   is built WITHOUT_BSNMP); the cc of the base system (AZBSD_CLANG=base, Mk/bsd.overlay.mk): nothing to compile, no
+#   devel/llvm<N> among the dependencies of their build.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+NAGIOS_BSNMP_VERSION=	261219
+
+PORTVERSION=	${NAGIOS_BSNMP_VERSION}
+PORTREVISION=	${AZBSD_STAMP:U0}
+CATEGORIES=	net-mgmt
+MASTER_SITES=	https://src.azbsd.com/
+PKGNAMEPREFIX=	nagios-
+DISTNAME=	nagios-bsnmp-${NAGIOS_BSNMP_VERSION}
+
+MAINTAINER=	github@azsupport.com
+WWW=		https://github.com/azsupport/ports
+
+LICENSE=	BSD2CLAUSE
+LICENSE_FILE=	${WRKSRC}/LICENSE
+
+AZBSD_CLANG=	base
+NO_ARCH=	yes
+
+NAGIOS_BSNMP_PLUGIN?=	${PORTNAME}
+DISTINFO_FILE=		${.CURDIR:H}/nagios-check_bsnmp/distinfo
+.if ${.CURDIR:T} != nagios-check_bsnmp
+AZBSD_HASH_FILES=	${.CURDIR:H}/nagios-check_bsnmp/Makefile.common \
+			${.CURDIR:H}/nagios-check_bsnmp/distinfo
+.endif
+
+PLIST_FILES=	libexec/nagios/${NAGIOS_BSNMP_PLUGIN}
+
+post-extract:
+	@v=$$(${SED} -n 1p ${WRKSRC}/VERSION); if [ "$$v" != "${NAGIOS_BSNMP_VERSION}" ]; then \
+		${ECHO_MSG} "===> ${DISTNAME}: its VERSION is $$v, not ${NAGIOS_BSNMP_VERSION}"; ${FALSE}; fi
+
+do-build:
+	cd ${WRKSRC} && ${SH} install.sh -n -l ${LOCALBASE} ${NAGIOS_BSNMP_PLUGIN}
+
+post-build:
+	cd ${WRKSRC} && ${SH} tests/run.sh ${NAGIOS_BSNMP_PLUGIN}
+
+do-install:
+	cd ${WRKSRC} && ${SH} install.sh -d ${STAGEDIR} -p ${PREFIX} -l ${LOCALBASE} ${NAGIOS_BSNMP_PLUGIN}

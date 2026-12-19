@@ -1,0 +1,14 @@
+check_bandwidth3 checks the bandwidth used across one or more interfaces of one
+or more hosts by SNMP (IF-MIB), with bsnmpget(1) of the FreeBSD base system, in
+the place of check_bandwidth3 3.0.0rc2 by Jonathan Wright (Perl and Net::SNMP):
+its options, cache files, thresholds, status line, performance data and exit
+codes, so that its commands stay as they are:
+
+  check_bandwidth3 --interface v2://<host>/<community>:<if> -w 500M -c 800M
+
+UNKNOWN is the exit status 3 (the Perl plugin: 255, which Nagios takes as out of
+bounds). SNMPv2c (v1:// too: no SNMPv1), SNMPv3 (v3://, MD5 or SHA, AES),
+broken in the Perl plugin.
+
+A script of /bin/sh and awk, part of nagios-bsnmp (BSD-2-Clause), written anew:
+none of the code of the Perl plugin (GPL) is in it.

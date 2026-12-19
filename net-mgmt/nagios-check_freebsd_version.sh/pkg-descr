@@ -1,0 +1,13 @@
+check_freebsd_version.sh checks the version of FreeBSD of a host by SNMP: the
+release that sysDescr.0 names, read with bsnmpget(1) of the FreeBSD base system.
+OK from the version of -w on (default 15.1), WARNING from that of -c on (15.0),
+CRITICAL below it:
+
+  check_freebsd_version.sh <host> [<community>]
+  check_freebsd_version.sh -H <host> -C <community> -w 14.3 -c 14.2
+
+SNMPv2c, SNMPv3 with the options of check_snmp (-P 3, -U, -L, -a, -A, -x, -X);
+UNKNOWN with the reason when the agent does not answer or names no release of
+FreeBSD. Status line and performance data: "FREEBSD OK - 15.1 | version=15.1".
+
+A script of /bin/sh and awk, part of nagios-bsnmp (BSD-2-Clause).
