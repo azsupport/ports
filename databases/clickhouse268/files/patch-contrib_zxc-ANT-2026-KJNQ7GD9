@@ -1,0 +1,70 @@
+# From upstream zxc (commit e19077d93633), made on zxc 0.14.0. Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+fix(decompress): validate Huffman literal sections when n_literals is 0, zxc commit e19077d93633 (Bertrand
+Lebonnois, 10.12.2026, https://github.com/hellobertrand/zxc/commit/e19077d9363353d9a505ccc3580e303d64477500,
+pull request 703 of zxc), released in zxc 1.1.0; ANT-2026-KJNQ7GD9 of the OSS Scanner of Anthropic: a block
+whose literal section is Huffman-coded (Literal Encoding 2, or 3 with the table of a dictionary) and that has no
+literal skipped the decoder of that section, so an invalid code-length table, a section shorter than its table
+or a shared-table section with no table of a dictionary attached was accepted. ClickHouse 26.8 bundles zxc
+0.14.0 (contrib/zxc at e568d1967309, the same in v26.8.69.10-lts and v26.8.70.13-lts), whose decoder any
+client that logs in reaches: a compressed block with the method byte 0x9f (the codec ZXC) by the native
+protocol, or by HTTP with decompress=1, is decoded with no check of experimental codecs.
+Made on 0.14.0 with the same changed lines as the commit (its tests are not built here): its hunk of
+zxc_huffman.c does not apply as it is, since zxc_pivco_decode_core() of 0.14.0 also takes the tables of a
+dictionary tree (aux) and has other comments, and the block of 0.14.0 is GLO (zxc_decode_block_glo_impl(),
+type 1, SPL in 1.1.0). After it the section decoder runs with n_literals = 0 too, the decoder core takes
+n = 0 (the table is checked before it), and the token section, which never skipped its decoder, still refuses
+n = 0. patch -F0 applies on contrib/zxc of v26.8.70.13-lts, no offset.
+
+--- contrib/zxc/src/lib/zxc_decompress.c.orig
++++ contrib/zxc/src/lib/zxc_decompress.c
+@@ -796,6 +796,8 @@ static ZXC_NOINLINE ZXC_COLD int zxc_decode_lit_pivco_dict(const zxc_cctx_t* RES
+ static ZXC_NOINLINE ZXC_COLD int zxc_decode_tok_pivco(const zxc_cctx_t* RESTRICT ctx,
+                                                       const uint8_t* RESTRICT payload,
+                                                       const size_t psize, const size_t n_tok) {
++    // The core accepts n == 0 for literal sections only.
++    if (UNLIKELY(n_tok == 0)) return ZXC_ERROR_CORRUPT_DATA;
+     const int arc = zxc_ensure_entropy_scratch(ctx);
+     if (UNLIKELY(arc != ZXC_OK)) return arc;
+     if (UNLIKELY(n_tok + ZXC_PAD_SIZE > ctx->tok_buffer_cap ||
+@@ -889,20 +891,15 @@ static ZXC_ALWAYS_INLINE int zxc_decode_block_glo_impl(const zxc_cctx_t* RESTRIC
+         gh.enc_lit == ZXC_SECTION_ENCODING_HUFFMAN_DICT) {
+         if (UNLIKELY(lit_stream_size > (size_t)(src + src_size - p_curr)))
+             return ZXC_ERROR_CORRUPT_DATA;
+-        if (required_size == 0) {
+-            l_ptr = p_curr;
+-            l_end = p_curr;
+-        } else {
+-            if (UNLIKELY(required_size > dst_capacity || required_size > SIZE_MAX - ZXC_PAD_SIZE))
+-                return ZXC_ERROR_DST_TOO_SMALL;
+-            const int rc =
+-                (gh.enc_lit == ZXC_SECTION_ENCODING_HUFFMAN)
+-                    ? zxc_decode_lit_pivco(ctx, p_curr, lit_stream_size, required_size)
+-                    : zxc_decode_lit_pivco_dict(ctx, p_curr, lit_stream_size, required_size);
+-            if (UNLIKELY(rc != ZXC_OK)) return rc;
+-            l_ptr = ctx->lit_buffer;
+-            l_end = ctx->lit_buffer + required_size;
+-        }
++        // Even with n_literals == 0: the table checks live there.
++        if (UNLIKELY(required_size > dst_capacity || required_size > SIZE_MAX - ZXC_PAD_SIZE))
++            return ZXC_ERROR_DST_TOO_SMALL;
++        const int rc = (gh.enc_lit == ZXC_SECTION_ENCODING_HUFFMAN)
++                           ? zxc_decode_lit_pivco(ctx, p_curr, lit_stream_size, required_size)
++                           : zxc_decode_lit_pivco_dict(ctx, p_curr, lit_stream_size, required_size);
++        if (UNLIKELY(rc != ZXC_OK)) return rc;
++        l_ptr = ctx->lit_buffer;
++        l_end = ctx->lit_buffer + required_size;
+     } else if (gh.enc_lit == ZXC_SECTION_ENCODING_RLE) {
+         if (required_size > 0) {
+             if (UNLIKELY(required_size > dst_capacity || required_size > SIZE_MAX - ZXC_PAD_SIZE))
+--- contrib/zxc/src/lib/zxc_huffman.c.orig
++++ contrib/zxc/src/lib/zxc_huffman.c
+@@ -2291,7 +2291,8 @@ static int zxc_pivco_decode_core(const uint8_t* RESTRICT payload, const size_t p
+                                  const zxc_pivco_tree_t* RESTRICT t,
+                                  const zxc_pivco_decode_aux_t* RESTRICT aux,
+                                  uint8_t* RESTRICT scratch) {
+-    if (UNLIKELY(n == 0)) return ZXC_ERROR_CORRUPT_DATA;
++    // No symbol means no run to read; the caller has validated the table.
++    if (UNLIKELY(n == 0)) return ZXC_OK;
+ 
+     // Pass 1: node counts + bit-run pointers, straight from the wire order.
+     uint32_t count[ZXC_PIVCO_MAX_NODES];

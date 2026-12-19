@@ -1,6 +1,6 @@
-TIMESTAMP = 1797695267
-SHA256 (clickhouse/ClickHouse-ClickHouse-v26.8.69.10-lts_GH0.tar.gz) = 3013ed2ae0e8b12e483eb44e816d479bc6331d73a8c369698c4896b1a79fc57e
-SIZE (clickhouse/ClickHouse-ClickHouse-v26.8.69.10-lts_GH0.tar.gz) = 350843926
+TIMESTAMP = 1797702848
+SHA256 (clickhouse/ClickHouse-ClickHouse-v26.8.70.13-lts_GH0.tar.gz) = fb455f59d0293ca5f78865e6c81bacd44e498ef8e0ca3d79e86d91f6bf43ac65
+SIZE (clickhouse/ClickHouse-ClickHouse-v26.8.70.13-lts_GH0.tar.gz) = 350881727
 SHA256 (clickhouse/abseil-abseil-cpp-5650e9cf76d3be4318d5fa3af38ee483ddfd5e4a_GH0.tar.gz) = bac569e31429f85d7bdd9f90e4767442faf9c8fa1def08a66a7d5d78e0fba204
 SIZE (clickhouse/abseil-abseil-cpp-5650e9cf76d3be4318d5fa3af38ee483ddfd5e4a_GH0.tar.gz) = 2391884
 SHA256 (clickhouse/ClickHouse-boost-e24b1b25e3349236a3c5aac792e3294f62eda1f2_GH0.tar.gz) = 892930510991ed76dd5297fe520e922d7fbd47f364320318dfa8518cbba6cb71

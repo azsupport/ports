@@ -3,8 +3,8 @@ The OpenSSL of the system (security/openssl of the ports tree) as the targets Op
 of the bundled one, which the rest of ClickHouse links: its libcrypto.so and libssl.so, its headers from a
 directory of the port with openssl/ alone, its version (OPENSSL_VERSION of system.build_options) from its
 opensslv.h; nothing of contrib/openssl built or installed (no openssl.conf and fipsmodule.conf of the FIPS
-provider of the bundled one). Made on v26.8.69.10-lts; the patch of the official port databases/clickhouse
-for this file is for powerpc64le.
+provider of the bundled one). Made on v26.8.69.10-lts (checked with patch -F0 on v26.8.70.13-lts: applies, no
+offset); the patch of the official port databases/clickhouse for this file is for powerpc64le.
 
 --- contrib/openssl-cmake/CMakeLists.txt.orig
 +++ contrib/openssl-cmake/CMakeLists.txt

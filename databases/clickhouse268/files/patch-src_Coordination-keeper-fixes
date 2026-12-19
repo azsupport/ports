@@ -1,7 +1,8 @@
 # From upstream ClickHouse (pull request 136170). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
 Fixes of ClickHouse Keeper and NuRaft, ClickHouse pull request 136170 (https://github.com/ClickHouse/ClickHouse/pull/136170,
 master 17.12.2026), as backported to 26.10 (pull request 143647, d4f5336f; also to 26.11 and 26.12, not to 26.8 by
-19.12.2026), carried over to v26.8.69.10-lts; the NuRaft of the port is that of the pull request, e566c96a2eab
+19.12.2026), carried over to v26.8.69.10-lts (patch -F0 applies on v26.8.70.13-lts, no offset); the NuRaft of the
+port is that of the pull request, e566c96a2eab
 (41 commits after 884294e9 of 26.8), whose log_store has discard_all (implemented here). Why: 12 issues of
 Keeper and NuRaft fixed, among them two leaders in one term (issue 135012), SIGSEGV (134121, 135566) and a
 snapshot installed over a log that does not continue it (133551): such a log is discarded (discard_all, at

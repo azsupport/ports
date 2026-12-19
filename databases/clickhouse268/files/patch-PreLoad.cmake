@@ -1,7 +1,8 @@
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 From the official FreeBSD port databases/clickhouse (freebsd-ports a88ed00142f3, files/patch-PreLoad.cmake), made
 again on v26.8.69.10-lts, where its second hunk no longer applies: the check of CFLAGS, CXXFLAGS and LDFLAGS
-on Linux only, so that the flags of the ports tree (USES=cmake) reach the build; uname before it.
+on Linux only, so that the flags of the ports tree (USES=cmake) reach the build; uname before it. Checked with
+patch -F0 on v26.8.70.13-lts: applies, no offset.
 
 --- PreLoad.cmake.orig
 +++ PreLoad.cmake

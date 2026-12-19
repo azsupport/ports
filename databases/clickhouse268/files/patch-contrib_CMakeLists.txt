@@ -2,7 +2,8 @@
 The OpenSSL of the system (security/openssl of the ports tree, the rule of the tree: all SSL on that port)
 instead of the OpenSSL 3.5.8 of ClickHouse, which misses the fixes of 3.5.9 and 3.5.10: the directory
 openssl-cmake is added without the submodule contrib/openssl when the port gives AZBSD_OPENSSL_INCLUDE_DIR
-(files/patch-contrib_openssl-cmake_CMakeLists.txt). Made on v26.8.69.10-lts.
+(files/patch-contrib_openssl-cmake_CMakeLists.txt). Made on v26.8.69.10-lts; checked with patch -F0 on
+v26.8.70.13-lts: applies, no offset.
 
 --- contrib/CMakeLists.txt.orig
 +++ contrib/CMakeLists.txt
