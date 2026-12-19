@@ -1,7 +1,7 @@
 # textproc/manticore32 of azsupport/ports (aZ, 16.11.2026: Manticore Search 14 and the
 # current line, one of the two installed; 20.11.2026: «manticore32 уже вышла, так что на
-# неё переходи, а manticore31 удаляем (нигде ещё не ставил)»): Manticore Search 32.2.22 of
-# 17.12.2026, the current line (upstream fixes no older line: a release is a tag of its
+# неё переходи, а manticore31 удаляем (нигде ещё не ставил)»): Manticore Search 32.2.25 of
+# 18.12.2026, the current line (upstream fixes no older line: a release is a tag of its
 # master; after 32.1.6: the permissions of the tables in the HTTP API compatible with
 # Elasticsearch, the NULLs of a JOIN, the terms aggregation of mixed numeric JSON arrays;
 # 32.1.11: the crashes of indexer on the field lengths of an SQL source and of searchd
@@ -54,7 +54,15 @@
 # the avgdl of BM25 right across a restart, a merge, ATTACH and local_df (828e64c), the version of
 # Buddy (not built here); cmake/GetxxHash.cmake takes the header of its pin of xxHash with no
 # find_package (90e85e1: FETCHCONTENT_SOURCE_DIR_XXHASH below); the rest of cmake/, the
-# dependencies and mcl as in 32.2.19.
+# dependencies and mcl as in 32.2.19; 32.2.23 to 32.2.25 (19.12.2026, as aZ 17.12.2026 18:42): the
+# date math of DATE_ADD and DATE_SUB by a year, a quarter or a month (the 29th of February, the day
+# clamped to the month, the time kept) and of date_range, the ms unit (c0997bc, 8fed217, 44d3390),
+# the key of the query cache with the arguments of DATE_ADD, DATE_SUB, DATE_FORMAT, LEVENSHTEIN,
+# REGEX, SUBSTRING_INDEX, IN() of strings and of JSON, CONTAINS over POLY2D or GEOPOLY2D (b9389a2,
+# faa000a, e051530, 0e39e51, 4c3772d, ae6dfb4: queries with other arguments got the cached result
+# of another), DROP TABLE no longer crashes searchd when another session releases the table, and
+# an optimize job no longer notifies a destroyed RT table (69ebc4d, bc89fe8); src/ alone, cmake/, the
+# dependencies and mcl (columnar 2cb6761d, 14.5.10) as in 32.2.22.
 # The lemmatizer dictionaries (de, en, ru, uk .pak): textproc/manticore-lemmatizer, a package of its
 # own (aZ, 15.12.2026 23:43: «не надо чтобы подтягивал сам»), as textproc/manticore32-columnar (23:44: a
 # dependency «не обязательная»).
@@ -62,7 +70,7 @@
 # the user): textproc/manticore/Makefile.common, which textproc/manticore14 reads too (a
 # slave of textproc/manticore14 until 07.12.2026, when every change of that port built this
 # one again; aZ, 19:43: «конечно!» on what is common in a file of its own); here what the
-# line 32 has of its own: cctz 8ca8e32, nlohmann/json 3.12.0 (cmake/ of 32.2.22
+# line 32 has of its own: cctz 8ca8e32, nlohmann/json 3.12.0 (cmake/ of 32.2.25
 # is that of 31.0.24 but GetxxHash.cmake), and the API of columnar from its submodule mcl (columnar 2cb6761
 # of 11.12.2026, the tag 14.5.10; the fix of the string reads after a block change; 28b95bc
 # of 27.11.2026, the tag 14.5.9: the cutoff of the secondary index lost the rows of an
@@ -76,7 +84,7 @@
 # CRoaring of both lines with the fix for clang 23 (textproc/manticore/files).
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-DISTVERSION=	32.2.22
+DISTVERSION=	32.2.25
 PKGNAMESUFFIX=	32
 
 MC_TUPLES=	manticoresoftware:cctz:8ca8e325cb3d8a0b768f7530d0e31a907982c6d4:cctz/freebsd-deps/cctz \
