@@ -15,4 +15,8 @@ AZBSD_OFFICIAL=	ftp/py-curl-cffi
 # commit brings them by itself, then these lines go
 .MAKEFLAGS:	PORTVERSION=0.17.1
 DISTINFO_FILE=	${.CURDIR}/distinfo
+# the patches of the official port, in files/ here: patch-pyproject.toml rebased on 0.17.1 (the official
+# one, made on 0.17.0, has its version line in the context and applies only with fuzz); patch-libs.json
+# as it is; a pin at or after 0.17.1 takes PATCHDIR back with the version lines above
+.MAKEFLAGS:	PATCHDIR=${.CURDIR}/files
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"
