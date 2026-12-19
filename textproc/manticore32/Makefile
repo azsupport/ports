@@ -76,7 +76,7 @@
 # CRoaring of both lines with the fix for clang 23 (textproc/manticore/files).
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-DISTVERSION=	32.2.22
+DISTVERSION=	32.2.25
 PKGNAMESUFFIX=	32
 
 MC_TUPLES=	manticoresoftware:cctz:8ca8e325cb3d8a0b768f7530d0e31a907982c6d4:cctz/freebsd-deps/cctz \
