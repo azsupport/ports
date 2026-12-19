@@ -1,0 +1,3 @@
+The FastCGI Process Manager (FPM) of PHP 8.6 of azsupport/php-src: sbin/php86-fpm, its
+configuration in etc/php86 and the rc.d script php86_fpm, with the profiles of
+php86-profile; php.ini and the modules are those of php86.
