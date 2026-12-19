@@ -17,12 +17,19 @@
 #   the PHP driver throw an exception);
 # - no SASL (Cyrus: Kerberos, GSSAPI);
 # - the compression of the wire protocol by the zlib of the base system and the zstd of archivers/zstd; no snappy;
-# - SASLprep of SCRAM-SHA-256 (passwords with characters outside ASCII) on the utf8proc of textproc/utf8proc, not the
-#   copy of utf8proc 2.8.0 libmongoc bundles;
+# - SASLprep of SCRAM-SHA-256 (passwords with characters outside ASCII) on the utf8proc of textproc/utf8proc of this
+#   tree (the official port as it is: before, the official package of FreeBSD), not the copy of utf8proc 2.8.0
+#   libmongoc bundles;
 # - SRV (mongodb+srv://) on res_nsearch() of the libc;
 # - the MONGODB-AWS authentication on (the default with TLS, as in the bundled builds of the driver);
 # - no static libraries, tests, examples, manual pages or HTML documentation; no automatic initialization (a
-#   deprecated constructor of GCC builds: the PHP driver calls mongoc_init() itself).
+#   deprecated constructor of GCC builds: the PHP driver calls mongoc_init() itself);
+# - the run path of both libraries ${LOCALBASE}/lib once, that of the LDFLAGS of USES=ssl (-Wl,-rpath): the
+#   CMakeLists.txt of 1.30 sets CMAKE_INSTALL_RPATH_USE_LINK_PATH ON over the -D of USES=cmake, and the install of
+#   CMake put the link path (${LOCALBASE}/lib of OpenSSL, zstd and utf8proc) after the one of LDFLAGS, which it
+#   keeps: libmongoc-1.0.so.0 had the run path /usr/local/lib:/usr/local/lib (the test phpmongodb of the check
+#   build-jail.yml 50505859272). CMAKE_SKIP_INSTALL_RPATH: no run path of CMake at the install; post-install
+#   fails on another.
 # The compiler: gcc16 (USES=azgcc), rule 1 of docs/compiler-choice/decision.md of azsupport/azsupport, by the
 # measurement of libbson and libmongoc built by the cc of the base system, clang23 and gcc16 with the flags of the
 # ports, on the work the PHP driver asks of them (jail.yml 50454997882 and 50457588449 of this repository, 19.12.2026;
@@ -64,7 +71,8 @@ CMAKE_ARGS=	-DENABLE_SSL=OPENSSL \
 		-DENABLE_MONGODB_AWS_AUTH=ON \
 		-DENABLE_STATIC=OFF \
 		-DOPENSSL_ROOT_DIR=${OPENSSLBASE}
-CMAKE_ON=	ENABLE_MONGOC \
+CMAKE_ON=	CMAKE_SKIP_INSTALL_RPATH \
+		ENABLE_MONGOC \
 		ENABLE_SHARED \
 		ENABLE_SRV
 CMAKE_OFF=	BUILD_TESTING \
@@ -84,5 +92,14 @@ CMAKE_OFF=	BUILD_TESTING \
 CFLAGS+=	-DOPENSSL_API_COMPAT=0x30000000L
 
 PLIST_SUB=	VERSION=${DISTVERSION}
+
+# the run path of each library: ${PREFIX}/lib once, or none
+post-install:
+.for l in bson mongoc
+	@rp="$$(${READELF} -d ${STAGEDIR}${PREFIX}/lib/lib${l}-1.0.so.0 | ${SED} -n 's/.*[Ll]ibrary r[a-z]*path: \[\(.*\)\].*/\1/p')"; \
+	case "$$rp" in ""|"${PREFIX}/lib") ;; \
+	*) ${ECHO_MSG} "lib${l}-1.0.so.0: the run path $$rp, not ${PREFIX}/lib once"; ${FALSE} ;; \
+	esac
+.endfor
 
 .include <bsd.port.mk>
