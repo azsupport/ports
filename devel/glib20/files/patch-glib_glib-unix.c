@@ -1,7 +1,8 @@
 # From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
---- glib/glib-unix.c.orig	2024-03-07 21:35:05 UTC
+# Made again on glib 2.90.3, the same change: patch -F0 applies it as it is.
+--- glib/glib-unix.c.orig
 +++ glib/glib-unix.c
-@@ -55,6 +55,11 @@
+@@ -57,6 +57,11 @@
  #include <sys/syscall.h>  /* for syscall and SYS_getdents64 */
  #endif
  
@@ -13,7 +14,7 @@
  #ifdef HAVE_SYS_RESOURCE_H
  #include <sys/resource.h>
  #endif /* HAVE_SYS_RESOURCE_H */
-@@ -620,6 +625,33 @@ filename_to_fd (const char *p)
+@@ -632,6 +637,33 @@
  }
  #endif
  
@@ -47,17 +48,17 @@
  static int safe_fdwalk_with_invalid_fds (int (*cb)(void *data, int fd), void *data);
  
  /* This function is called between fork() and exec() and hence must be
-@@ -640,6 +672,13 @@ safe_fdwalk (int (*cb)(void *data, int fd), void *data
-    * may fail on non-Linux operating systems. See safe_fdwalk_with_invalid_fds
+@@ -653,6 +685,13 @@
     * for a slower alternative.
     */
-+
+ 
 +#ifdef __FreeBSD__
 +  gint res = 0;
 +  if (fdwalk2(cb, data, &res) == 0)
 +      return res;
 +  /* If any sysctl/malloc call fails continue with the fall back method */
 +#endif
- 
++
  #ifdef __linux__
    gint fd;
+   gint res = 0;
