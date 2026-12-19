@@ -529,7 +529,3 @@ lib/php86/build/pkg.m4
 lib/php86/build/run-tests.php
 lib/php86/build/shtool
 @dir lib/php/%%PHP_EXT_DIR%%
-share/man/man1/php-config86.1.gz
-%%CLI%%share/man/man1/php86.1.gz
-%%PHPDBG%%share/man/man1/phpdbg86.1.gz
-share/man/man1/phpize86.1.gz
