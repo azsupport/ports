@@ -31,8 +31,10 @@
 #   mb_ereg*() and mb_regex_*() would give E_DEPRECATED and go with PHP 9. aZ,
 #   07.12.2026: «выключай и запиши где-то почему»; 15:18: «оставь без него» to a
 #   variant with mbregex. 8.5 and before keep their option REGEX on;
-# - the patches of the official slaves as they are (files/ of phar, zlib, dba, dom,
-#   readline and xml: those of 8.5, the official 8.6 has the same);
+# - the patches of the official slaves (files/ of phar, zlib, dba, dom and xml: those of
+#   8.5, the official 8.6 has the same; readline ours, as for 8.5), those of phar, zlib,
+#   dom and xml made again on the source of 8.6, whose lines moved (phar_internal.h
+#   applied only with fuzz): the same changes, patch -F0 with no offset;
 # - IGNORE_WITH_PHP that of the official lang/php86.
 #
 # The modules, by the priority of their ini (ext-<NN>-<module>.ini): session 18,
