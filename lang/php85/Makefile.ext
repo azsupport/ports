@@ -13,20 +13,23 @@
 # the official lang/php85 of freebsd-ports b786be424cfd (the ports commit of PHP
 # 8.5 in php-src freebsd/targets.conf; inline in its Makefile there) and its slave
 # ports. Every module of 8.4 but OPcache, with the same options (every one of them
-# is in the config.m4 of 8.5.13); the PECL extensions those of ext/<name> of the 8.5
-# tarball, their versions those of php-src freebsd/pecl.conf for 8.5, the same as
-# for 8.4 (gmagick 2.0.6RC1, openswoole 4.12.1 and igbinary 3.2.16 with the fixes
-# for 8.5 of the fork: freebsd/pecl/<name>-<version>-8.5.patch there). What 8.5
+# is in the config.m4 of 8.5.14); the PECL extensions ports of their own archives
+# (above), their versions the same as for 8.4 (gmagick 2.0.6RC1, openswoole 4.12.1
+# and igbinary 3.2.16 with their fixes for 8.5 in files/ of their ports). What 8.5
 # changes:
 # - no opcache: PHP 8.5 always builds OPcache in (the core, lang/php85), so no
 #   slave php85-opcache, no rule for it and none for the headers of its IR JIT;
 #   USE_PHP=opcache needs no package (PHP_EXT_INC of the core, Mk/Uses/php.mk);
 # - no post-patch of dom: lexbor is ext/lexbor of the core in 8.5 (dom needs it,
 #   PHP_ADD_EXTENSION_DEP), whose headers lang/php85 installs, as the official
-#   8.5 (which has no such rule either);
-# - the patches of the official slaves as they are (files/ of phar, zlib, dba and
-#   xml): new in 8.5 those of phar for phar_internal.h and pharzip.h (include
-#   guards), and its patch-config.m4 of 8.5;
+#   8.5 (which has no such rule either), into include/php85/php/ext/lexbor; the
+#   one include of dom by the path of the source tree of PHP
+#   ("ext/lexbor/lexbor/css/parser.h" of parentnode/css_selectors.c, a module
+#   built outside that tree) takes the patch of the official slave, in
+#   textproc/php85-dom/files;
+# - the patches of the official slaves as they are (files/ of phar, zlib, dba,
+#   xml and dom): new in 8.5 those of phar for phar_internal.h and pharzip.h
+#   (include guards), its patch-config.m4 of 8.5, and that of dom;
 # - IGNORE_WITH_PHP that of the official lang/php85.
 #
 # The modules, by the priority of their ini (ext-<NN>-<module>.ini): session 18,
@@ -566,7 +569,8 @@ post-extract:
 .endif
 
 # The ini of the module installed (by ${PHP_EXT_INI_FILE}, an .ini.sample, and
-# @sample in the plist): AZBSD_INI. AZBSD_INI_OFF (openswoole, gmagick): the ini comes
+# @sample in the plist): AZBSD_INI. AZBSD_INI_OFF (openswoole; gmagick is on since
+# 08.12.2026, the message of its own in its Makefile.pecl): the ini comes
 # with its line commented out, after these lines of the reason; AZBSD_MSG: the
 # message of the package (why, how to switch it on) in the place of that of
 # Mk/Uses/php.mk (which says that the ini loads the module), and AZBSD_MSG_REMOVE

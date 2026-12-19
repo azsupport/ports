@@ -61,8 +61,9 @@
 #   sets PHP_HASH=yes for a check that PHP_HASH, empty under phpize, passes
 #   anyway), readline_cli.c of readline (in the source already:
 #   it includes config.h first), patch-openssl11 of openssl (in the source
-#   already: the branch of Remi Collet builds with OpenSSL 1.1 and the fork with
-#   OpenSSL 3) and config.m4 of wddx (--with-libxml-dir and PHP_SETUP_LIBXML,
+#   already: OpenSSL 1.1 by the first patch of the series of the fork,
+#   backport-001-openssl11, and OpenSSL 3 by its compat-openssl3) and config.m4
+#   of wddx (--with-libxml-dir and PHP_SETUP_LIBXML,
 #   which its config.m4 of PHP 5.6 has; the patch of 2004 does not apply to
 #   it). The slaves are those of d2c06ef5efae with a pkg-descr (the official
 #   slaves of 2019 took that of lang/php56).
@@ -745,7 +746,9 @@ pre-configure:
 .endif
 
 # The ini of the module installed (by ${PHP_EXT_INI_FILE}, an .ini.sample, and
-# @sample in the plist): AZBSD_INI. AZBSD_INI_OFF (gmagick): the ini comes with its
+# @sample in the plist): AZBSD_INI. AZBSD_INI_OFF (no module of 5.6 since 08.12.2026,
+# when gmagick went on, with the message of its own in its Makefile.pecl; openswoole
+# of 7.4 and later sets it): the ini comes with its
 # line commented out, after these lines of the reason; AZBSD_MSG: the message of
 # the package (why, how to switch it on) in the place of that of
 # Mk/Uses/php.mk (which says that the ini loads the module), and AZBSD_MSG_REMOVE

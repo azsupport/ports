@@ -222,7 +222,7 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	opensearch
-DISTVERSION=	2.19.8
+DISTVERSION=	2.19.9
 DISTVERSIONSUFFIX=	-linux-x64
 PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	textproc java devel

@@ -11,9 +11,11 @@
 # same decisions of aZ, 08.11.2026), for the framework of the pinned tree
 # (f16b6dd0f7c1). What differs, and why:
 #
-# - Source: the dated release tarball of the fork azsupport/php-src, PHP 5.6.40
-#   with the security backports of Remi Collet (the branch with OpenSSL 1.1;
-#   php-src freebsd/targets.conf), the fork's builds with OpenSSL 3, libxml2
+# - Source: the dated release tarball of the fork azsupport/php-src, PHP 5.6.40:
+#   the tag php-5.6.40 of php-src and the fixes after it, a patch each with its
+#   origin (php-src freebsd/patches/5.6/backport-NNN-*; since 19.12.2026: until
+#   then the branch of Remi Collet with OpenSSL 1.1, the source of the series,
+#   php-src freebsd/remi.conf), the fork's builds with OpenSSL 3, libxml2
 #   2.12 and later and clang 16 and later (php-src freebsd/patches/5.6), the
 #   patches of the official port, the PCRE 8.45 the fork bundles (renamed
 #   functions) and a configure generated with them: no files/patch-*, no
@@ -129,7 +131,7 @@ PHP_VER=	56
 
 # the dated release of the fork: its tag freebsd-5.6-<date>-<commit>; DISTNAME
 # without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
-AZBSD_PHP_RELEASE=	261214-4b327540
+AZBSD_PHP_RELEASE=	261219-4b8f72da
 
 # xml2-config of azbsd without the -L/lib of its --libs (the head): configure
 # takes it from the cache variable of PHP_SETUP_LIBXML (acinclude.m4), the core

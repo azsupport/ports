@@ -28,4 +28,8 @@ OPTIONS_EXCLUDE=	DEBUG INVARIANTS
 # aZsupport.com: files/ here (identical but for that line)
 FILESDIR=	${.CURDIR}/files
 
+# 7.2.24 before the pin: the version and distinfo of the official port at b91962fbd5 (2026-12-18); a pin at or after that
+# commit brings them by itself, then these lines go
+.MAKEFLAGS:	DISTVERSION=7.2.24
+DISTINFO_FILE=	${.CURDIR}/distinfo
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"
