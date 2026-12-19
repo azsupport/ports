@@ -44,10 +44,23 @@ AZBSD_USES=		azgcc
 # CPAN::Meta::YAML 0.022 in the place of 0.020, two upstream commits of blead: the
 # trailing whitespace of a scalar (CVE-2026-148636, 0.021, which pkgsrc carries alone),
 # an array entry, an inline hash and an unquoted key (0.022: the fixes of YAML::Tiny 1.78,
-# CVE-2026-147836 and CVE-2026-147837 of YAML::Tiny), each quadratic or worse on one line
+# CVE-2026-147836 and CVE-2026-147837 of YAML::Tiny), each quadratic or worse on one line;
+# File::Path 2.18 with the four fixes of its 2.21 (CVE-2026-139841, -139842, -139843,
+# -139845: chmod and chown through a swapped symlink, a long path, a deep tree, a FIFO),
+# upstream commits in their order; Module::Load 0.36 with the two of its 0.40
+# (CVE-2026-151128: code by load_remote, CVE-2026-151129: a file outside @INC); Pod::Text
+# with the fix of a margin as wide as the output (CVE-2026-82560, podlators), as Ubuntu
+# carries them for 5.42.3
 EXTRA_PATCHES=	${.CURDIR}/files/patch-CVE-2026-15534 \
 		${.CURDIR}/files/patch-CVE-2026-40558 \
-		${.CURDIR}/files/patch-CVE-2026-148636
+		${.CURDIR}/files/patch-CVE-2026-148636 \
+		${.CURDIR}/files/patch-CVE-2026-139841 \
+		${.CURDIR}/files/patch-CVE-2026-139842 \
+		${.CURDIR}/files/patch-CVE-2026-139843 \
+		${.CURDIR}/files/patch-CVE-2026-139845 \
+		${.CURDIR}/files/patch-CVE-2026-151128 \
+		${.CURDIR}/files/patch-CVE-2026-151129 \
+		${.CURDIR}/files/patch-CVE-2026-82560
 
 _AZ_PERL5_DEFAULT!=	sed -n 's/^PERL5_DEFAULT?=[[:space:]]*//p' ${PORTSDIR:U/usr/ports}/Mk/bsd.default-versions.mk 2> /dev/null || :
 .if !empty(_AZ_PERL5_DEFAULT)
