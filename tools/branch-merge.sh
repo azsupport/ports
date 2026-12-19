@@ -31,9 +31,9 @@
 # it": branch-check.txt, the report), the last a line for the scripts:
 #   merged: <repository> main=<commit> head=<commit> commit=<commit> commits=<n>
 # (commit: the tree the check takes; commits: those of main not in head, 0: nothing merged).
-# Nothing of the commits of the private azsupport/azsupport but their hashes and the files
-# the build reads (this log is public). A conflict: "branch: FAIL (... a conflict in <files>
-# ...)".
+# Nothing of the commits of the private azsupport/azsupport but their hashes, and of its files
+# only the names of the tests, src.conf and world-obj, the others counted (this log is public:
+# a path there may name a server). A conflict: "branch: FAIL (... a conflict in <files> ...)".
 # Environment: RUNS_TOKEN (tests); GITHUB_REF_NAME, TESTS_REF: the names in the lines;
 # AZBSD_MERGE_TESTS_URL: the repository of the tests instead of azsupport/azsupport (a path,
 # for a test).
@@ -109,6 +109,22 @@ names() {
     _l="$(head -n "$2" "$1" | tr '\n' ' ')"
     _l="${_l% }"
     [ "$_n" -le "$2" ] || _l="$_l and $((_n - $2)) more"
+    printf '%s' "$_l"
+}
+# pub <file> <most>: the files of azsupport/azsupport in a file, as this public log may name
+# them: the tests (tests/ports/<name>-test.sh), freebsd/<level>/src.conf and
+# freebsd/world-obj by name, the others only counted (their paths may name servers)
+pub() {
+    _n="$(grep -c . "$1")"
+    _l="$(grep -E '^(tests/ports/[A-Za-z0-9._-]+-test\.sh|freebsd/[A-Za-z0-9._-]+/src\.conf|freebsd/world-obj)$' "$1" |
+        head -n "$2" | tr '\n' ' ')"
+    _l="${_l% }"
+    _k="$(printf '%s\n' "$_l" | wc -w | tr -d ' ')"
+    if [ -z "$_l" ]; then
+        _l="$_n files"
+    elif [ "$_k" -lt "$_n" ]; then
+        _l="$_l and $((_n - _k)) more"
+    fi
     printf '%s' "$_l"
 }
 
@@ -190,14 +206,14 @@ cmd_tests() {
     grep -E "$read_re" "$tmp/conflicts" > "$tmp/conflicts-read"
     grep -v -E "$read_re" "$tmp/conflicts" > "$tmp/conflicts-other"
     if [ -s "$tmp/conflicts-read" ]; then
-        echo "branch: FAIL (main $(s8 "$tm") of azsupport/azsupport does not merge into $tref $(s8 "$ts") (tests_ref): a conflict in $(names "$tmp/conflicts-read" 20): merge main into it by hand)"
+        echo "branch: FAIL (main $(s8 "$tm") of azsupport/azsupport does not merge into $tref $(s8 "$ts") (tests_ref): a conflict in $(pub "$tmp/conflicts-read" 20): merge main into it by hand)"
         return 1
     fi
     tree="$(cat "$tmp/tree")"
     set -- tests/ports "freebsd/$level/src.conf" freebsd/world-obj distfiles
     git diff --no-renames --name-only "$ts" "$tree" -- "$@" > "$tmp/changed" || { err "git diff failed"; return 2; }
     [ ! -s "$tmp/conflicts-other" ] ||
-        echo "tests: a conflict of the merge outside what the build reads, which it does not take: $(names "$tmp/conflicts-other" 10)"
+        echo "tests: $(grep -c . "$tmp/conflicts-other") files of the merge conflict outside what the build reads, which it takes none of"
     if [ ! -s "$tmp/changed" ]; then
         echo "tests: $tref $(s8 "$ts") (tests_ref): $n commits of main $(s8 "$tm") of azsupport/azsupport not in it, none of them in what the build reads (tests/ports/, freebsd/$level/src.conf, freebsd/world-obj, distfiles/): the tests of $(s8 "$ts")"
         echo "merged: azsupport/azsupport main=$tm head=$ts commit=$ts commits=$n"
@@ -223,7 +239,7 @@ cmd_tests() {
     git archive --format=tar --prefix="azsupport-azsupport-$(printf '%.12s' "$c")/" "$c" -- "$@" 2> "$tmp/archive.err" |
         gzip -n > "$out.new" && [ -s "$out.new" ] && gzip -t "$out.new" && mv "$out.new" "$out" ||
         { err "git archive of the merge failed: $(hide < "$tmp/archive.err" | tail -n 2 | tr '\n' ' ')"; rm -f "$out.new"; return 2; }
-    echo "tests: main $(s8 "$tm") of azsupport/azsupport merged into $tref $(s8 "$ts") (tests_ref) for this check (the commit $(s8 "$c") here, nothing pushed): $n commits of main not in it; what the build reads changed by them: $(names "$tmp/changed" 10)"
+    echo "tests: main $(s8 "$tm") of azsupport/azsupport merged into $tref $(s8 "$ts") (tests_ref) for this check (the commit $(s8 "$c") here, nothing pushed): $n commits of main not in it; what the build reads changed by them: $(pub "$tmp/changed" 10)"
     echo "merged: azsupport/azsupport main=$tm head=$ts commit=$c commits=$n"
 }
 
