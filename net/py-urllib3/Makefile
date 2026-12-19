@@ -1,5 +1,7 @@
 # net/py-urllib3 of azsupport/ports: the official port as it is (Mk/azbsd-official.mk),
-# urllib3 2.8.0, the package py312-urllib3 of our lang/python312, which www/yt-dlp and
+# urllib3 2.8.1 (the official 2.8.0 ahead: CVE-2026-141412, -141413, -141414 of its security
+# release of 15.12.2026; -141415 needs brotlicffi, not in our tree), the package py312-urllib3
+# of our lang/python312, which www/yt-dlp and
 # www/py-requests run with (aZ, 26.11.2026 13:09: «Делаем его самодостаточным — лишние
 # зависимости убираем, нужные собираем у нас.»): SOCKS on (the default: PySocks of
 # net/py-pysocks); BROTLI, H2 and ZSTD off (the defaults: yt-dlp decodes brotli with
