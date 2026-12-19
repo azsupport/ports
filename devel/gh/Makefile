@@ -28,5 +28,4 @@ EXTRA_PATCHES=	${.CURDIR}/files/extra-patch-telemetry-opt-in:-p1 \
 # one are those of 2.108.0; a pin with 2.108.0 or newer brings it by itself, then these lines go
 .MAKEFLAGS:	DISTVERSION=2.108.0
 DISTINFO_FILE=	${.CURDIR}/distinfo
-PLIST=		${.CURDIR}/pkg-plist
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"
