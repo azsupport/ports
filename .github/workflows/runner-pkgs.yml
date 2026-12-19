@@ -37,6 +37,7 @@ jobs:
         env:
           RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
           RUNS_INPUTS: runner=${{ matrix.runner }} mode=${{ inputs.mode || 'update' }} minutes=${{ inputs.minutes || '60' }}
+          JAIL_RUNNER: ${{ matrix.runner }}
           MODE: ${{ inputs.mode || 'update' }}
           MINUTES: ${{ inputs.minutes || '60' }}
         run: |

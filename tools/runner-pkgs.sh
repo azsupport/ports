@@ -24,7 +24,9 @@ case "$wait_min" in ''|*[!0-9]*) echo "runner-pkgs: minutes must be a number: $w
 ours=azbsd
 vulnxml="https://github.com/azsupport/ports/releases/download/vuxml/vuln.xml.xz"
 t="$(mktemp -d /tmp/runner-pkgs.XXXXXX)"
-host="$(hostname)"
+# The name of the runner, given by the workflow: the line «Итог» goes into the public log,
+# and the names of the servers never do.
+host="${JAIL_RUNNER:-this jail}"
 
 # The act directory of this job, so that it is not counted as another job of the jail.
 own="$(pwd | sed -n 's|^\(/root/\.cache/act/[^/]*\).*|\1|p')"
