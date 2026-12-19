@@ -44,7 +44,7 @@ MASTER_SITES=	https://github.com/${PORTNAME}/${PORTNAME}/releases/download/relea
 		LOCAL/mat/${PORTNAME}
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Plugins for Nagios (of azsupport/ports)
+COMMENT=	Plugins for Nagios
 WWW=		https://nagios-plugins.org/
 
 LICENSE=	GPLv3

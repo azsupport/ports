@@ -21,7 +21,7 @@ CATEGORIES=	archivers
 MASTER_SITES=	https://github.com/meta/zstd/releases/download/v${PORTVERSION}/
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Fast real-time compression algorithm (of azsupport/ports)
+COMMENT=	Fast real-time compression algorithm
 WWW=		https://meta.github.io/zstd/ \
 		https://github.com/meta/zstd \
 		https://github.com/azsupport/ports

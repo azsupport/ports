@@ -10,7 +10,7 @@ MASTER_SITES=	https://github.com/fmtlib/fmt/releases/download/12.2.1/:take
 PKGNAMEPREFIX=	lib
 DISTFILES=	fmt-12.2.1.zip:take
 
-COMMENT=	Formatting library for C++ (of azsupport/ports)
+COMMENT=	Formatting library for C++
 WWW=		https://fmt.dev/ \
 		https://github.com/fmtlib/fmt \
 		https://github.com/azsupport/ports

@@ -7,7 +7,7 @@ PORTNAME=	liburcu
 PORTVERSION=	0.15.7
 CATEGORIES=	sysutils
 
-COMMENT=	Userspace read-copy-update (RCU) data synchronization library (of azsupport/ports)
+COMMENT=	Userspace read-copy-update (RCU) data synchronization library
 WWW=		https://liburcu.org/ \
 		https://github.com/azsupport/ports
 

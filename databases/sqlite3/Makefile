@@ -12,7 +12,7 @@ MASTER_SITES=	https://sqlite.org/2026/:take \
 PKGNAMESUFFIX=	3
 DISTFILES=	sqlite-src-3550000.zip:take
 
-COMMENT=	SQL database engine in a C library (of azsupport/ports)
+COMMENT=	SQL database engine in a C library
 WWW=		https://sqlite.org/ \
 		https://github.com/sqlite/sqlite \
 		https://github.com/azsupport/ports

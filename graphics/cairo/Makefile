@@ -30,7 +30,7 @@ CATEGORIES=	graphics
 MASTER_SITES=	https://cairographics.org/releases/
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Vector graphics library (of azsupport/ports)
+COMMENT=	Vector graphics library
 WWW=		https://www.cairographics.org/ \
 		https://github.com/azsupport/ports
 

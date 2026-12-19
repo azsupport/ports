@@ -7,7 +7,7 @@ PORTNAME=	libzip
 PORTVERSION=	1.12.1
 CATEGORIES=	archivers devel
 
-COMMENT=	C library for reading, creating, and modifying ZIP archives (of azsupport/ports)
+COMMENT=	C library for reading, creating, and modifying ZIP archives
 WWW=		https://libzip.org/ \
 		https://github.com/azsupport/ports
 

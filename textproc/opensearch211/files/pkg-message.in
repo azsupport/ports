@@ -2,7 +2,7 @@
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 { type: install
   message: <<EOM
-OpenSearch 2.11.1 was installed (of azsupport/ports).
+OpenSearch 2.11.1 was installed.
 
 Please see %%ETCDIR%% for a sample version of
 opensearch.yml.

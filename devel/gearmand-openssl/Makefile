@@ -4,7 +4,7 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PKGNAMESUFFIX=	-openssl
-COMMENT=	Gearman job server, with TLS (of azsupport/ports)
+COMMENT=	Gearman job server, with TLS
 
 MASTERDIR=	${.CURDIR}/../gearmand
 

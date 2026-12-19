@@ -7,7 +7,7 @@ PORTNAME=	libsodium
 PORTVERSION=	1.0.22
 CATEGORIES=	security
 
-COMMENT=	Library to build higher-level cryptographic tools (of azsupport/ports)
+COMMENT=	Library to build higher-level cryptographic tools
 WWW=		https://github.com/jedisct1/libsodium/ \
 		https://github.com/azsupport/ports
 

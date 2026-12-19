@@ -24,7 +24,7 @@ PATCH_SITES=	https://github.com/dejavu-fonts/dejavu-fonts/commit/
 PATCHFILES=	d9ee532b4f0a879372bdb006ac85d7807629ea98.patch:-p1
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Bitstream Vera Fonts clone with a wider range of characters (of azsupport/ports)
+COMMENT=	Bitstream Vera Fonts clone with a wider range of characters
 WWW=		https://dejavu-fonts.github.io/ \
 		https://github.com/azsupport/ports
 

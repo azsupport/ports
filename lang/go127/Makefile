@@ -45,7 +45,7 @@ DISTFILES=	go${DISTVERSION}.src.tar.gz \
 EXTRACT_ONLY=	${DISTFILES:[1]}
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Go programming language (of azsupport/ports)
+COMMENT=	Go programming language
 WWW=		https://golang.org
 
 LICENSE=	BSD3CLAUSE

@@ -7,7 +7,7 @@ PORTNAME=	png
 PORTVERSION=	1.6.59
 CATEGORIES=	graphics
 
-COMMENT=	Library for manipulating PNG images (of azsupport/ports)
+COMMENT=	Library for manipulating PNG images
 WWW=		http://www.libpng.org/pub/png/libpng.html \
 		https://github.com/azsupport/ports
 

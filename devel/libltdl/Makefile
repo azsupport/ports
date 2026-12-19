@@ -7,7 +7,7 @@ PORTNAME=	libltdl
 PORTVERSION=	2.6.2
 CATEGORIES=	devel
 
-COMMENT=	System independent dlopen wrapper (of azsupport/ports)
+COMMENT=	System independent dlopen wrapper
 WWW=		https://www.gnu.org/software/libtool/ \
 		https://github.com/azsupport/ports
 

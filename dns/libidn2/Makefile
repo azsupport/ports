@@ -9,7 +9,7 @@ CATEGORIES=	dns
 MASTER_SITES=	GNU/libidn:bundle
 DISTFILES=	libidn2-2.3.8.tar.gz:bundle
 
-COMMENT=	Implementation of IDNA2008 internationalized domain names (of azsupport/ports)
+COMMENT=	Implementation of IDNA2008 internationalized domain names
 WWW=		https://www.gnu.org/software/libidn/\#libidn2 \
 		https://gitlab.com/libidn/libidn2 \
 		https://github.com/azsupport/ports

@@ -7,7 +7,7 @@ PORTNAME=	libyaml
 PORTVERSION=	0.2.7
 CATEGORIES=	textproc
 
-COMMENT=	YAML 1.1 parser and emitter written in C (of azsupport/ports)
+COMMENT=	YAML 1.1 parser and emitter written in C
 WWW=		https://pyyaml.org/wiki/LibYAML \
 		https://github.com/azsupport/ports
 

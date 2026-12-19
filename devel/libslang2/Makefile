@@ -7,7 +7,7 @@ PORTNAME=	libslang2
 PORTVERSION=	2.3.3
 CATEGORIES=	devel
 
-COMMENT=	Routines for rapid alpha-numeric terminal applications development (of azsupport/ports)
+COMMENT=	Routines for rapid alpha-numeric terminal applications development
 WWW=		https://www.jedsoft.org/slang/ \
 		https://github.com/azsupport/ports
 

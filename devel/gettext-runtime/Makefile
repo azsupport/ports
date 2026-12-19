@@ -7,7 +7,7 @@ PORTNAME=	gettext-runtime
 PORTVERSION=	1.0
 CATEGORIES=	devel
 
-COMMENT=	GNU gettext runtime libraries and programs (of azsupport/ports)
+COMMENT=	GNU gettext runtime libraries and programs
 WWW=		https://www.gnu.org/software/gettext/ \
 		https://github.com/azsupport/ports
 

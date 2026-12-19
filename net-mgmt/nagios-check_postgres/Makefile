@@ -31,7 +31,7 @@ MASTER_SITES=	http://bucardo.org/downloads/
 PKGNAMEPREFIX=	nagios-
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Monitor various attributes of your PostgreSQL database (of azsupport/ports)
+COMMENT=	Monitor various attributes of your PostgreSQL database
 WWW=		https://bucardo.org/check_postgres/
 
 LICENSE=	BSD2CLAUSE

@@ -27,7 +27,7 @@ MASTER_SITES=	PYPI
 DISTNAME=	${PORTNAME:S/-/_/}-${DISTVERSION}
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Command-line program to download image galleries and collections (of azsupport/ports)
+COMMENT=	Command-line program to download image galleries and collections
 WWW=		https://github.com/mikf/gallery-dl \
 		https://github.com/azsupport/ports
 

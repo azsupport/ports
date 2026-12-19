@@ -9,7 +9,7 @@ CATEGORIES=	dns
 MASTER_SITES=	https://github.com/c-ares/c-ares/releases/download/v1.34.9/:bundle
 DISTFILES=	c-ares-1.34.9.tar.gz:bundle
 
-COMMENT=	C library for asynchronous DNS requests (of azsupport/ports)
+COMMENT=	C library for asynchronous DNS requests
 WWW=		https://c-ares.org/ \
 		https://github.com/c-ares/c-ares \
 		https://github.com/azsupport/ports

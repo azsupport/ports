@@ -10,7 +10,7 @@ CATEGORIES=	security devel
 MASTER_SITES=	https://github.com/libssh2/libssh2/releases/download/libssh2-1.11.1/:bundle
 DISTFILES=	libssh2-1.11.1.tar.xz:bundle
 
-COMMENT=	Library implementing the SSH2 protocol (of azsupport/ports)
+COMMENT=	Library implementing the SSH2 protocol
 WWW=		https://www.libssh2.org/ \
 		https://github.com/azsupport/ports
 

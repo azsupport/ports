@@ -7,7 +7,7 @@ PORTNAME=	oniguruma
 PORTVERSION=	6.9.10
 CATEGORIES=	devel textproc
 
-COMMENT=	Regular expressions library compatible with POSIX/GNU/Perl (of azsupport/ports)
+COMMENT=	Regular expressions library compatible with POSIX/GNU/Perl
 WWW=		https://github.com/kkos/oniguruma \
 		https://github.com/azsupport/ports
 

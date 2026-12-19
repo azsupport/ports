@@ -9,7 +9,7 @@ CATEGORIES=	devel
 MASTER_SITES=	https://github.com/libffi/libffi/releases/download/v3.8.3/:take
 DISTFILES=	libffi-3.8.3.tar.gz:take
 
-COMMENT=	Foreign Function Interface (of azsupport/ports)
+COMMENT=	Foreign Function Interface
 WWW=		https://sourceware.org/libffi/ \
 		https://github.com/azsupport/ports
 

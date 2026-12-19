@@ -37,7 +37,7 @@ MASTER_SITES=	https://assets.nagios.com/downloads/nagioscore/releases/
 PKGNAMESUFFIX=	4
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Powerful network monitoring system (of azsupport/ports)
+COMMENT=	Powerful network monitoring system
 WWW=		https://www.nagios.org/
 
 LICENSE=	GPLv2

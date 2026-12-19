@@ -7,7 +7,7 @@ PORTNAME=	libheif
 PORTVERSION=	1.23.7
 CATEGORIES=	graphics
 
-COMMENT=	ISO/IEC 23008-12:2017 HEIF file format de- and encoder (of azsupport/ports)
+COMMENT=	ISO/IEC 23008-12:2017 HEIF file format de- and encoder
 WWW=		https://github.com/strukturag/libheif \
 		https://github.com/azsupport/ports
 

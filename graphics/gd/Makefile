@@ -10,7 +10,7 @@ CATEGORIES=	graphics
 MASTER_SITES=	https://codeload.github.com/libgd/libgd/tar.gz/3e04b12b67e91bd60528421bbff490eb4b181247?dummy=/:take
 DISTFILES=	libgd-2.4.0pre20261007.tar.gz:take
 
-COMMENT=	Graphics library for fast creation of images (of azsupport/ports)
+COMMENT=	Graphics library for fast creation of images
 WWW=		https://libgd.github.io/ \
 		https://github.com/azsupport/ports
 

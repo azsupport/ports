@@ -7,7 +7,7 @@ PORTNAME=	libmcrypt
 PORTVERSION=	2.5.8
 CATEGORIES=	security
 
-COMMENT=	Multi-cipher cryptographic library (used in PHP) (of azsupport/ports)
+COMMENT=	Multi-cipher cryptographic library (used in PHP)
 WWW=		https://mcrypt.sourceforge.net/ \
 		https://github.com/azsupport/ports
 

@@ -31,7 +31,7 @@ EXTRACT_SUFX=	.whl
 DIST_SUBDIR=	${PORTNAME}
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	JavaScript challenge solver for yt-dlp (of azsupport/ports)
+COMMENT=	JavaScript challenge solver for yt-dlp
 WWW=		https://github.com/yt-dlp/ejs \
 		https://github.com/azsupport/ports
 

@@ -7,7 +7,7 @@ PORTNAME=	libmaxminddb
 PORTVERSION=	1.14.1
 CATEGORIES=	net
 
-COMMENT=	Library for the MaxMind DB file format used for GeoIP2 (of azsupport/ports)
+COMMENT=	Library for the MaxMind DB file format used for GeoIP2
 WWW=		https://github.com/maxmind/libmaxminddb \
 		https://github.com/azsupport/ports
 

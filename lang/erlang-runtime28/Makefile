@@ -30,7 +30,7 @@ PKGNAMESUFFIX=	-runtime${PORTVERSION:C/\..*//}
 DIST_SUBDIR=	erlang
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Functional programming language from Ericsson (of azsupport/ports)
+COMMENT=	Functional programming language from Ericsson
 WWW=		https://www.erlang.org/
 
 LICENSE=	APACHE20

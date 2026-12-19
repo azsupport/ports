@@ -7,7 +7,7 @@ PORTNAME=	xxhash
 PORTVERSION=	0.8.4
 CATEGORIES=	devel
 
-COMMENT=	Extremely fast non-cryptographic hash algorithm (of azsupport/ports)
+COMMENT=	Extremely fast non-cryptographic hash algorithm
 WWW=		https://xxhash.com/ \
 		https://github.com/Cyan4973/xxHash \
 		https://github.com/azsupport/ports

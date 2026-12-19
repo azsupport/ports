@@ -7,7 +7,7 @@ PORTNAME=	gmp
 PORTVERSION=	6.3.0
 CATEGORIES=	math devel
 
-COMMENT=	Free library for arbitrary precision arithmetic (of azsupport/ports)
+COMMENT=	Free library for arbitrary precision arithmetic
 WWW=		https://gmplib.org/ \
 		https://github.com/azsupport/ports
 

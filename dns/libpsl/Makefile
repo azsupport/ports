@@ -11,7 +11,7 @@ MASTER_SITES=	https://github.com/rockdaboot/libpsl/releases/download/0.23.3/:bun
 DISTFILES=	libpsl-0.23.3.tar.lz:bundle \
 		publicsuffix-list-20261130-38e0f38_GH0.tar.gz:psllist
 
-COMMENT=	C library to handle the Public Suffix List (of azsupport/ports)
+COMMENT=	C library to handle the Public Suffix List
 WWW=		https://github.com/rockdaboot/libpsl \
 		https://github.com/azsupport/ports
 

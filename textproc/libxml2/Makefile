@@ -7,7 +7,7 @@ PORTNAME=	libxml2
 PORTVERSION=	2.15.4
 CATEGORIES=	textproc gnome
 
-COMMENT=	XML parser library for GNOME (of azsupport/ports)
+COMMENT=	XML parser library for GNOME
 WWW=		http://xmlsoft.org/ \
 		https://github.com/azsupport/ports
 

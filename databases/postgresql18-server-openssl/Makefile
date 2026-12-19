@@ -3,7 +3,7 @@
 # the client postgresql18-client-openssl; one of the two servers.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
-COMMENT=	PostgreSQL database server, with OpenSSL (of azsupport/ports)
+COMMENT=	PostgreSQL database server, with OpenSSL
 
 AZBSD_PG_OPENSSL=	yes
 MASTERDIR=	${.CURDIR}/../postgresql18-server

@@ -22,7 +22,7 @@ PKGNAMESUFFIX=	-static
 DIST_SUBDIR=	azbsd
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Static GNU libiconv to build ports-mgmt/pkg with (of azsupport/ports)
+COMMENT=	Static GNU libiconv to build ports-mgmt/pkg with
 WWW=		https://www.gnu.org/software/libiconv/ \
 		https://github.com/azsupport/ports
 

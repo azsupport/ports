@@ -9,7 +9,7 @@ CATEGORIES=	devel
 MASTER_SITES=	https://dist.libuv.org/dist/v1.53.0/:take
 DISTFILES=	libuv-v1.53.0-dist.tar.gz:take
 
-COMMENT=	Multi-platform support library with a focus on asynchronous I/O (of azsupport/ports)
+COMMENT=	Multi-platform support library with a focus on asynchronous I/O
 WWW=		https://github.com/libuv/libuv \
 		https://github.com/azsupport/ports
 

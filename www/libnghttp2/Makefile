@@ -10,7 +10,7 @@ MASTER_SITES=	https://github.com/nghttp2/nghttp2/releases/download/v1.71.0/:bund
 PKGNAMEPREFIX=	lib
 DISTFILES=	nghttp2-1.71.0.tar.xz:bundle
 
-COMMENT=	HTTP/2 C Library (of azsupport/ports)
+COMMENT=	HTTP/2 C Library
 WWW=		https://nghttp2.org/ \
 		https://github.com/nghttp2/nghttp2 \
 		https://github.com/azsupport/ports

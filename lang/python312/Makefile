@@ -128,7 +128,7 @@ EXTRA_PATCHES+=	${.CURDIR}/files/gh-157579-tempfile-bytes-paths.patch:-p1
 AZBSD_ENSUREPIP_PIP=	26.3.1
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Interpreted object-oriented programming language (of azsupport/ports)
+COMMENT=	Interpreted object-oriented programming language
 WWW=		https://www.python.org/ \
 		https://github.com/azsupport/ports
 

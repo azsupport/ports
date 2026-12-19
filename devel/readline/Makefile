@@ -7,7 +7,7 @@ PORTNAME=	readline
 PORTVERSION=	8.3.6
 CATEGORIES=	devel
 
-COMMENT=	Library for editing command lines as they are typed (of azsupport/ports)
+COMMENT=	Library for editing command lines as they are typed
 WWW=		https://tiswww.case.edu/php/chet/readline/rltop.html \
 		https://github.com/azsupport/ports
 

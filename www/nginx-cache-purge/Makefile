@@ -5,7 +5,7 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 NGINX_AZ_MODULE=	cache-purge
-COMMENT=	Cache purge module for nginx (of azsupport/ports)
+COMMENT=	Cache purge module for nginx
 # The archive of the module (the distinfo here, www/nginx/Makefile):
 # ngx_cache_purge 4.0.3 of nginx-modules (aZ, 02.12.2026: «переходим»; 4.0.3 ahead of the 4.0.2
 # of the official www/nginx-module-cache-purge, the main of freebsd-ports of 14.12.2026): the configuration of proxy from the

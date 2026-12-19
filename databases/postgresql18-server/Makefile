@@ -43,7 +43,7 @@ AZBSD_PG_SSL=	-openssl
 PKGNAMESUFFIX?= ${PORTVERSION:R}${COMPONENT}${AZBSD_PG_SSL}
 
 MAINTAINER?=	github@azsupport.com
-COMMENT?=	PostgreSQL database server (of azsupport/ports)
+COMMENT?=	PostgreSQL database server
 WWW=		https://www.postgresql.org/ \
 		https://github.com/azsupport/ports
 

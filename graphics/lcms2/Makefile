@@ -7,7 +7,7 @@ PORTNAME=	lcms2
 PORTVERSION=	2.20
 CATEGORIES=	graphics
 
-COMMENT=	Accurate, fast, and small-footprint color management engine (of azsupport/ports)
+COMMENT=	Accurate, fast, and small-footprint color management engine
 WWW=		https://www.littlecms.com/ \
 		https://github.com/mm2/Little-CMS \
 		https://github.com/azsupport/ports

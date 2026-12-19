@@ -10,7 +10,7 @@ MASTER_SITES=	https://download.savannah.gnu.org/releases/freetype/:take \
 		https://downloads.sourceforge.net/project/freetype/freetype2/2.15.0/:take
 DISTFILES=	freetype-2.15.0.tar.xz:take
 
-COMMENT=	Free and portable TrueType font rendering engine (of azsupport/ports)
+COMMENT=	Free and portable TrueType font rendering engine
 WWW=		https://freetype.org/ \
 		https://github.com/azsupport/ports
 

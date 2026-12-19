@@ -9,7 +9,7 @@ CATEGORIES=	multimedia
 MASTER_SITES=	https://github.com/strukturag/libde265/releases/download/v1.1.3/:take
 DISTFILES=	libde265-1.1.3.tar.gz:take
 
-COMMENT=	Open source h.265 video codec (of azsupport/ports)
+COMMENT=	Open source h.265 video codec
 WWW=		https://www.libde265.org \
 		https://github.com/azsupport/ports
 

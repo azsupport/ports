@@ -10,7 +10,7 @@ CATEGORIES=	devel
 MASTER_SITES=	https://github.com/unicode-org/icu/releases/download/release-79.1/:take
 DISTFILES=	icu4c-79.1-sources.tgz:take
 
-COMMENT=	International Components for Unicode (from IBM) (of azsupport/ports)
+COMMENT=	International Components for Unicode (from IBM)
 WWW=		https://icu.unicode.org/ \
 		https://github.com/unicode-org/icu \
 		https://github.com/azsupport/ports

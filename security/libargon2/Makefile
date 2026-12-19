@@ -7,7 +7,7 @@ PORTNAME=	libargon2
 PORTVERSION=	20190702
 CATEGORIES=	security devel
 
-COMMENT=	Memory hard password hashing program and library (of azsupport/ports)
+COMMENT=	Memory hard password hashing program and library
 WWW=		https://github.com/P-H-C/phc-winner-argon2 \
 		https://github.com/azsupport/ports
 

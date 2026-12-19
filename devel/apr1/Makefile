@@ -7,7 +7,7 @@ PORTNAME=	apr
 PORTVERSION=	1.7.6.1.6.6
 CATEGORIES=	devel
 
-COMMENT=	Apache Portability Library (of azsupport/ports)
+COMMENT=	Apache Portability Library
 WWW=		https://apr.apache.org/ \
 		https://github.com/azsupport/ports
 

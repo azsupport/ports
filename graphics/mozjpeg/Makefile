@@ -7,7 +7,7 @@ PORTNAME=	mozjpeg
 PORTVERSION=	4.1.5
 CATEGORIES=	graphics
 
-COMMENT=	Improved JPEG encoder by Mozilla (of azsupport/ports)
+COMMENT=	Improved JPEG encoder by Mozilla
 WWW=		https://github.com/mozilla/mozjpeg \
 		https://github.com/azsupport/ports
 

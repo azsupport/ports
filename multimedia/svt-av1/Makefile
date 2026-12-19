@@ -7,7 +7,7 @@ PORTNAME=	svt-av1
 PORTVERSION=	4.3.1
 CATEGORIES=	multimedia
 
-COMMENT=	Scalable AV1 encoder (of azsupport/ports)
+COMMENT=	Scalable AV1 encoder
 WWW=		https://01.org/svt \
 		https://github.com/azsupport/ports
 

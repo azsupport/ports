@@ -7,7 +7,7 @@ PORTNAME=	libxslt
 PORTVERSION=	1.1.45
 CATEGORIES=	textproc gnome
 
-COMMENT=	XML stylesheet transformation library (of azsupport/ports)
+COMMENT=	XML stylesheet transformation library
 WWW=		https://gitlab.gnome.org/GNOME/libxslt/ \
 		https://github.com/azsupport/ports
 

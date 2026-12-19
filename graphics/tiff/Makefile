@@ -14,7 +14,7 @@ CATEGORIES=	graphics
 MASTER_SITES=	https://download.osgeo.org/libtiff/
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Library routines for working with TIFF images (of azsupport/ports)
+COMMENT=	Library routines for working with TIFF images
 WWW=		http://www.simplesystems.org/libtiff/ \
 		https://github.com/azsupport/ports
 

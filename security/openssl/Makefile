@@ -60,9 +60,9 @@ MASTER_SITES=	https://github.com/openssl/openssl/releases/download/${DISTNAME}/
 
 MAINTAINER=	github@azsupport.com
 .if defined(AZBSD_OPENSSL_STATIC)
-COMMENT=	Static libraries of OpenSSL to build ports-mgmt/pkg with (of azsupport/ports)
+COMMENT=	Static libraries of OpenSSL to build ports-mgmt/pkg with
 .else
-COMMENT=	TLSv1.3 capable SSL and crypto library (of azsupport/ports)
+COMMENT=	TLSv1.3 capable SSL and crypto library
 .endif
 WWW=		https://www.openssl.org/ \
 		https://github.com/azsupport/ports

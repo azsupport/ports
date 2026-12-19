@@ -10,7 +10,7 @@ MASTER_SITES=	GNU/libiconv:take \
 		https://ftpmirror.gnu.org/libiconv/:take
 DISTFILES=	libiconv-1.19.1.tar.gz:take
 
-COMMENT=	Character set conversion library (of azsupport/ports)
+COMMENT=	Character set conversion library
 WWW=		https://www.gnu.org/software/libiconv/ \
 		https://github.com/azsupport/ports
 

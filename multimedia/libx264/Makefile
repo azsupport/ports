@@ -8,7 +8,7 @@ PORTVERSION=	0.165.3223
 CATEGORIES=	multimedia
 PKGNAMEPREFIX=	lib
 
-COMMENT=	H.264/MPEG-4 AVC Video Encoding (Library) (of azsupport/ports)
+COMMENT=	H.264/MPEG-4 AVC Video Encoding (Library)
 WWW=		https://www.videolan.org/x264.html \
 		https://github.com/azsupport/ports
 

@@ -7,7 +7,7 @@ PORTNAME=	libevent
 PORTVERSION=	2.1.13
 CATEGORIES=	devel
 
-COMMENT=	API for executing callback functions on events or timeouts (of azsupport/ports)
+COMMENT=	API for executing callback functions on events or timeouts
 WWW=		https://libevent.org/ \
 		https://github.com/azsupport/ports
 

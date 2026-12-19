@@ -7,7 +7,7 @@ PORTNAME=	expat
 PORTVERSION=	2.11.0
 CATEGORIES=	textproc
 
-COMMENT=	XML 1.0 parser written in C (of azsupport/ports)
+COMMENT=	XML 1.0 parser written in C
 WWW=		https://github.com/libexpat/libexpat \
 		https://github.com/azsupport/ports
 

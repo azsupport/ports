@@ -15,7 +15,7 @@ CATEGORIES=	graphics
 PKGNAMEPREFIX=	lua51-
 
 MAINTAINER=	github@azsupport.com
-COMMENT=	Lua binding for libvips by the FFI of LuaJIT (of azsupport/ports)
+COMMENT=	Lua binding for libvips by the FFI of LuaJIT
 WWW=		https://github.com/libvips/lua-vips \
 		https://github.com/azsupport/ports
 

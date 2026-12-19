@@ -7,7 +7,7 @@ PORTNAME=	libmemcached
 PORTVERSION=	1.2.0
 CATEGORIES=	databases
 
-COMMENT=	C/C++ client library and tools for the memcached server (of azsupport/ports)
+COMMENT=	C/C++ client library and tools for the memcached server
 WWW=		https://awesomized.github.io/libmemcached/ \
 		https://github.com/awesomized/libmemcached \
 		https://github.com/azsupport/ports

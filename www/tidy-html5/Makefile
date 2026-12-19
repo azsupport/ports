@@ -7,7 +7,7 @@ PORTNAME=	tidy-html5
 PORTVERSION=	5.8.0
 CATEGORIES=	www
 
-COMMENT=	Tidy tidies HTML and XML documents (of azsupport/ports)
+COMMENT=	Tidy tidies HTML and XML documents
 WWW=		https://www.html-tidy.org/ \
 		https://github.com/azsupport/ports
 

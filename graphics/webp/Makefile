@@ -7,7 +7,7 @@ PORTNAME=	webp
 PORTVERSION=	1.6.0
 CATEGORIES=	graphics
 
-COMMENT=	Google WebP image format conversion tool (of azsupport/ports)
+COMMENT=	Google WebP image format conversion tool
 WWW=		https://developers.google.com/speed/webp \
 		https://github.com/azsupport/ports
 

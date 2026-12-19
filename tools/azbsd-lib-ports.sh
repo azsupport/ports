@@ -481,7 +481,7 @@ for n in $libs; do
         [ -z "$psuf" ] || printf 'PKGNAMESUFFIX=\t%s\n' "$psuf"
         if [ -s "$d/dists2.txt" ]; then mk_files "$d/dists2.txt"; fi
         echo
-        printf 'COMMENT=\t%s (of azsupport/ports)\n' "$pcom"
+        printf 'COMMENT=\t%s\n' "$pcom"
         # shellcheck disable=SC2086
         mk_list WWW $pwww https://github.com/azsupport/ports
         echo

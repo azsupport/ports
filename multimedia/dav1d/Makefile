@@ -7,7 +7,7 @@ PORTNAME=	dav1d
 PORTVERSION=	1.5.5
 CATEGORIES=	multimedia
 
-COMMENT=	Small and fast AV1 decoder (of azsupport/ports)
+COMMENT=	Small and fast AV1 decoder
 WWW=		https://code.videolan.org/videolan/dav1d \
 		https://github.com/azsupport/ports
 
