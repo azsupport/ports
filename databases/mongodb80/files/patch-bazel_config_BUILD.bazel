@@ -1,7 +1,10 @@
 # From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+Made again on r8.0.40 here: the hunks of the official port (8.0.38) at the lines of r8.0.40, where
+they applied with an offset; the changes as they were (patch -F0 --dry-run on r8.0.40: clean, no
+offset).
 --- bazel/config/BUILD.bazel.orig	2026-08-11 19:14:56 UTC
 +++ bazel/config/BUILD.bazel
-@@ -234,6 +234,30 @@ config_setting(
+@@ -246,6 +246,30 @@ config_setting(
      ],
  )
  
@@ -32,7 +35,7 @@
  config_setting(
      name = "rhel10",
      constraint_values = [
-@@ -268,6 +292,7 @@ selects.config_setting_group(
+@@ -282,6 +306,7 @@ selects.config_setting_group(
      match_any = [
          "@platforms//os:macos",
          "@platforms//os:linux",
@@ -40,7 +43,7 @@
      ],
  )
  
-@@ -276,6 +301,7 @@ selects.config_setting_group(
+@@ -290,6 +315,7 @@ selects.config_setting_group(
      match_any = [
          "@platforms//os:macos",
          "@platforms//os:windows",
@@ -48,7 +51,7 @@
      ],
  )
  
-@@ -284,6 +310,7 @@ selects.config_setting_group(
+@@ -298,6 +324,7 @@ selects.config_setting_group(
      match_any = [
          "@platforms//os:linux",
          "@platforms//os:windows",
@@ -56,7 +59,7 @@
      ],
  )
  
-@@ -309,6 +336,7 @@ selects.config_setting_group(
+@@ -323,6 +350,7 @@ selects.config_setting_group(
      match_any = [
          "@platforms//os:macos",
          "@platforms//os:linux",
@@ -64,7 +67,7 @@
      ],
  )
  
-@@ -2177,6 +2205,22 @@ selects.config_setting_group(
+@@ -2190,6 +2218,22 @@ selects.config_setting_group(
      ],
  )
  
@@ -87,7 +90,7 @@
  selects.config_setting_group(
      name = "ssl_enabled_build_enterprise_disabled",
      match_all = [
-@@ -2263,13 +2307,15 @@
+@@ -2277,13 +2321,15 @@
  selects.config_setting_group(
      name = "mongo_crypto_openssl",
 -    match_all = [

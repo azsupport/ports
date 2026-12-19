@@ -1,7 +1,10 @@
 # From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+Made again on r8.0.40 here: the hunks of the official port (8.0.38) at the lines of r8.0.40, where
+they applied with an offset; the changes as they were (patch -F0 --dry-run on r8.0.40: clean, no
+offset).
 --- src/mongo/BUILD.bazel.orig	2026-09-29 00:00:00 UTC
 +++ src/mongo/BUILD.bazel
-@@ -76,6 +76,9 @@ config_header(
+@@ -77,6 +77,9 @@ config_header(
          "//bazel/config:ssl_enabled_linux": {
              "MONGO_CONFIG_SSL_PROVIDER": "MONGO_CONFIG_SSL_PROVIDER_OPENSSL",
          },

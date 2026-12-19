@@ -1,7 +1,10 @@
 # From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
---- bazel/toolchains/cc/mongo_compiler_flags.bzl.orig	2026-09-29 00:00:00 UTC
+Made again on r8.0.40 here: the patch of the official port (8.0.38) applied to r8.0.40 only with
+fuzz (hunk 1 at line 77); the same changes with the context of r8.0.40 (patch -F0 --dry-run on
+r8.0.40: clean, no offset).
+--- bazel/toolchains/cc/mongo_compiler_flags.bzl.orig
 +++ bazel/toolchains/cc/mongo_compiler_flags.bzl
-@@ -77,9 +77,18 @@ def package_specific_linkflag(package_name):
+@@ -78,8 +78,17 @@ def package_specific_linkflag(package_na
  
  MONGO_GLOBAL_COPTS = MONGO_LINUX_CC_COPTS + MONGO_WIN_CC_COPTS
  

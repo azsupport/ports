@@ -1,7 +1,10 @@
 # From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+Made again on r8.0.40 here: the hunks of the official port (8.0.38) at the lines of r8.0.40, where
+they applied with an offset; the changes as they were (patch -F0 --dry-run on r8.0.40: clean, no
+offset).
 --- WORKSPACE.bazel.orig
 +++ WORKSPACE.bazel
-@@ -127,6 +127,20 @@ load("@aspect_rules_js//js:toolchains.bzl", "DEFAULT_N
+@@ -147,6 +147,20 @@ load("@aspect_rules_js//js:toolchains.bzl", "DEFAULT_N
  
  rules_js_register_toolchains(node_version = DEFAULT_NODE_VERSION)
  

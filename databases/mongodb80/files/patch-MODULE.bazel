@@ -1,4 +1,7 @@
 # From the FreeBSD ports (BSD-2-Clause). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+Made again on r8.0.40 here: the hunks of the official port (8.0.38) at the lines of r8.0.40, where
+they applied with an offset; the changes as they were (patch -F0 --dry-run on r8.0.40: clean, no
+offset).
 --- MODULE.bazel.orig
 +++ MODULE.bazel
 @@ -78,11 +78,9 @@ single_version_override(
@@ -15,7 +18,7 @@
  )
  
  #
-@@ -164,5 +164,8 @@ use_repo(
+@@ -165,5 +163,8 @@ use_repo(
      setup_mongo_python_toolchains,
      "py_host",
 +    "py_freebsd_arm64",
@@ -24,7 +27,7 @@
      "py_linux_arm64",
      "py_linux_ppc64le",
      "py_linux_s390x",
-@@ -176,6 +179,9 @@ use_repo(
+@@ -174,6 +175,9 @@ use_repo(
  )
  
  register_toolchains(
