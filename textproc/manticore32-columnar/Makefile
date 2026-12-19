@@ -16,6 +16,12 @@
 #   level x86-64-v4 with the -march of the level (upstream: x86-64-v3, which searchd loads
 #   on a CPU of the level without the AVX512-VPOPCNTDQ of _avx512;
 #   files/patch-cmake_update__bundle.cmake), _avx512 -march=x86-64-v4 -mavx512vpopcntdq;
+# - the dependencies of _avx2 and _avx512 (streamvbyte, FastPFOR) each built in a cache of its
+#   own (19.12.2026, files/patch-cmake_update__bundle.cmake): upstream gives both one cache, and
+#   the _avx2 libraries took streamvbyte or FastPFOR of the build _avx512 now and then (the
+#   packages of 32.2.19 and 32.2.22 of both levels; indexer of the .deb died with SIGILL in
+#   streamvbyte_delta_encode on AMD EPYC 7763, which has no AVX-512); post-stage below fails
+#   the build on an instruction of AVX-512 in plain or _avx2 (files/avx512-count.awk);
 # - the embeddings (candle of manticoresoftware 0051854b) without ONNX Runtime (aZ,
 #   16.11.2026): upstream links a static ONNX Runtime it downloads for Linux, macOS and
 #   Windows only, for the models of HuggingFace that have ONNX weights only; here the
@@ -426,4 +432,17 @@ CARGO_CRATES=	accelerate-src-0.3.2 \
 		candle-core,candle-kernels,candle-metal-kernels,candle-nn,candle-transformers,candle-ug@git+https://github.com/manticoresoftware/candle.git?rev=0051854b382cc83e2bbea3f1ce6ac6488c655695\#0051854b382cc83e2bbea3f1ce6ac6488c655695
 
 .include "${.CURDIR:H}/manticore-columnar/Makefile.common"
+
+# no instruction of AVX-512 in the builds plain and _avx2 (files/avx512-count.awk: the number of
+# them and of all): searchd loads _avx2 on a CPU with AVX2 and without AVX-512 (or without its
+# VPOPCNTDQ), where one stops it with SIGILL; the embeddings (Rust) choose their code by the
+# CPU at run time
+post-stage:
+	@bad=""; for f in ${STAGEDIR}${DATADIR}/modules/lib_manticore_*.so; do \
+		case $${f##*/} in *_avx512.so|lib_manticore_knn_embeddings.so) continue ;; esac; \
+		set -- $$(${LOCALBASE}/llvm${AZBSD_CLANG}/bin/llvm-objdump -d $${f} | ${AWK} -f ${FILESDIR}/avx512-count.awk); \
+		${ECHO_MSG} "===>   $${f##*/}: $${1:-?} instructions of AVX-512 of $${2:-?}"; \
+		[ "$${1:-x}" = 0 ] && [ "$${2:-0}" -gt 0 ] || bad="$${bad} $${f##*/}"; \
+	done; \
+	if [ -n "$${bad}" ]; then ${ECHO_MSG} "===>   AVX-512 (or no code read) in builds for CPUs without it:$${bad}"; exit 1; fi
 .include <bsd.port.mk>
