@@ -316,7 +316,7 @@ MOD_PHP_PORT?=	www/mod_php${PHP_VER}
 BUILD_DEPENDS+=	${PHPBASE}/include/php${PHP_VER}/php/main/php.h:${PHP_PORT}
 .  endif
 RUN_DEPENDS+=	${PHPBASE}/include/php${PHP_VER}/php/main/php.h:${PHP_PORT}
-# web: a SAPI of the version for a web server, each a package of its own (phpXY-apache,
+# web: a SAPI of the version for a web server, each a package of its own (apache24-phpXY,
 # phpXY-fpm, phpXY-cgi; aZ, 21.11.2026): the server installs the one it runs, so no
 # dependency (a core of the overlay has neither CGI nor FPM: the official rule would
 # take the Apache module for every port of :web)

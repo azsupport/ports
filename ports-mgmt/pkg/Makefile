@@ -41,8 +41,8 @@
 # - SQLite 3.54.1, libucl 0.9.0, Lua 5.4.9, picosat 965, libfetch, libecc, libder, BLAKE2, linenoise and yxml
 #   bundled, as the official package (pkg has no switch for a library of the system there).
 # The builds of this tree keep the official package pkg for the PKG_DEPENDS of every port
-# (AZBSD_TOOLS_OFFICIAL of tools/build.sh); no port of this tree links libpkg (net-mgmt/net-snmp
-# without it since 13.12.2026).
+# (AZBSD_TOOLS_OFFICIAL of tools/build.sh); no port of this tree links libpkg (net-mgmt/net-snmp,
+# which had it until 13.12.2026, left this tree on 15.12.2026: MRTG on the bsnmpd of the base).
 # The C by GCC 16 of this tree (Mk/Uses/azgcc.mk by AZBSD_USES; rule 1 of
 # docs/compiler-choice/decision.md of azsupport/azsupport, aZ 27.11.2026): pkg 2.9.4 built by clang
 # 19, clang 23 and GCC 16 with the flags of the ports and timed on the catalog of our repository
@@ -54,7 +54,7 @@
 # library only when an object before it calls it, and mk/lib.mk of pkg links libpkg.so.4 with its
 # libraries before its objects: libutil and libelf were left out of its NEEDED (lld keeps them,
 # jail.yml 49097876519), and a program that loads libpkg.so.4 without them (snmpd of
-# net-mgmt/net-snmp) would stop on their symbols (BIND_NOW). post-configure takes -Wl,--as-needed
+# net-mgmt/net-snmp, then of this tree) would stop on their symbols (BIND_NOW). post-configure takes -Wl,--as-needed
 # out of libpkg/Makefile, post-stage checks the NEEDED of libpkg.so.4.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 

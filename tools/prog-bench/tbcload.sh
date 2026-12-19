@@ -6,7 +6,8 @@
 # SHLIB_LD with the LDFLAGS but -pie, the library named by PKG_LIB_FILE, -std=gnu17), into
 # Tcl 8.6 of the package tcl86 (lang/tcl86 of this tree, of the repository azbsd; the
 # report names the repository of each package). Until 02.12.2026 also into Tcl 8.4.20
-# (lang/tcl84, removed that day). The benchmark: the decoding of byte code, 34 of the 37 .tbc
+# (lang/tcl84, removed that day and back on 03.12.2026 with lang/tcl84-tbcload for a test
+# beside Tcl 8.6, not for this benchmark). The benchmark: the decoding of byte code, 34 of the 37 .tbc
 # files of the tests of tbcload (tests/tbc10: procomp 1.0, the format of Tcl 8.0, with the
 # procs, loops and expressions of tests/tcl) evaluated from memory again and again in one
 # tclsh, on the last CPU, its own time; the interpreter is the same for the three, so what

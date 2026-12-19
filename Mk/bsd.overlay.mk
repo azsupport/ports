@@ -299,7 +299,7 @@ azbsd-copyright:
 # build dependencies only, and what a server builds against a package takes the compiler the
 # package names (sysconfig of Python, Config of Perl, rbconfig.rb of Ruby, PGXS of
 # PostgreSQL, apxs and apr-1-config of Apache and APR, tclConfig.sh, the loadable builtins of
-# bash, curl-config, net-snmp-config, configure.xml of ImageMagick), a server has neither.
+# bash, curl-config, configure.xml of ImageMagick), a server has neither.
 # azbsd-cc-names, a target of POST_PLIST (after the install), rewrites with
 # Mk/azbsd-cc-names.sh the text files of the stage that name them: cc, c++ and cpp, ar,
 # nm, ranlib and ld for clang${LLVM_DEFAULT}, clang++${LLVM_DEFAULT}, clang-cpp${LLVM_DEFAULT}
