@@ -1,5 +1,5 @@
-# PECL swoole 6.3.1 for PHP 8.3: the archive of the tag v6.3.1 of
-# https://github.com/swoole/swoole-src on GitHub (commit 16a1cec6f3f7), its patches (files/)
+# PECL swoole 6.3.2 for PHP 8.3: the archive of the tag v6.3.2 of
+# https://github.com/swoole/swoole-src on GitHub (commit 864072a0e8fa), its patches (files/)
 # and the rules of the module, which lang/php83/Makefile.ext had, for devel/php83-swoole:
 # their Makefiles name this directory (AZBSD_PECL), and lang/php83/Makefile.ext includes
 # this file. Until 07.12.2026 the source was ext/swoole of the tarball of PHP of
@@ -9,11 +9,11 @@
 
 AZBSD_PECL_NAME=	swoole
 DISTVERSIONPREFIX=	v
-DISTVERSION=	6.3.1
+DISTVERSION=	6.3.2
 USE_GITHUB=	yes
 GH_ACCOUNT=	swoole
 GH_PROJECT=	swoole-src
-GH_TAGNAME=	v6.3.1
+GH_TAGNAME=	v6.3.2
 
 # the patches of the FreeBSD ports that this port alone takes (the builds of PHP with swoole
 # inside it take files/patch-* only, as before 07.12.2026)
