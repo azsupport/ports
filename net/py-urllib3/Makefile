@@ -13,4 +13,8 @@ AZBSD_OFFICIAL=	net/py-urllib3
 FILESDIR=	${.CURDIR}/files
 AZBSD_HASH_NOT_FOR_DEPENDENTS=	${.CURDIR}/files/pkg-message.in
 
+# 2.8.1 before the pin: ahead of the official port (2.8.0 on main c0e7c34775, 2026-12-19), the distinfo of ours;
+# a pin with 2.8.1 or newer brings them by itself, then these lines go
+.MAKEFLAGS:	PORTVERSION=2.8.1
+DISTINFO_FILE=	${.CURDIR}/distinfo
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"
