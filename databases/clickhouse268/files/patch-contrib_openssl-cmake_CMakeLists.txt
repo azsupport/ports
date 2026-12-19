@@ -1,0 +1,42 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+The OpenSSL of the system (security/openssl of the ports tree) as the targets OpenSSL::Crypto and OpenSSL::SSL
+of the bundled one, which the rest of ClickHouse links: its libcrypto.so and libssl.so, its headers from a
+directory of the port with openssl/ alone, its version (OPENSSL_VERSION of system.build_options) from its
+opensslv.h; nothing of contrib/openssl built or installed (no openssl.conf and fipsmodule.conf of the FIPS
+provider of the bundled one). Made on v26.8.69.10-lts; the patch of the official port databases/clickhouse
+for this file is for powerpc64le.
+
+--- contrib/openssl-cmake/CMakeLists.txt.orig
++++ contrib/openssl-cmake/CMakeLists.txt
+@@ -10,6 +10,31 @@
+   return()
+ endif()
+ 
++# The OpenSSL of the system: its two shared libraries and a directory with its headers in
++# openssl/, given by the port (AZBSD_OPENSSL_INCLUDE_DIR, AZBSD_OPENSSL_CRYPTO_LIBRARY,
++# AZBSD_OPENSSL_SSL_LIBRARY), as the targets OpenSSL::Crypto and OpenSSL::SSL of the bundled one.
++if(AZBSD_OPENSSL_INCLUDE_DIR)
++    file(STRINGS "${AZBSD_OPENSSL_INCLUDE_DIR}/openssl/opensslv.h" OPENSSL_VERSION_STR
++        REGEX "^#[\t ]*define[\t ]+OPENSSL_VERSION_STR[\t ]+\"[0-9]+\\.[0-9]+\\.[0-9]+\"")
++    string(REGEX REPLACE "^.*OPENSSL_VERSION_STR[\t ]+\"([0-9]+\\.[0-9]+\\.[0-9]+)\".*$"
++        "\\1" OPENSSL_VERSION "${OPENSSL_VERSION_STR}")
++    if(NOT OPENSSL_VERSION)
++        message(FATAL_ERROR "No OPENSSL_VERSION_STR in ${AZBSD_OPENSSL_INCLUDE_DIR}/openssl/opensslv.h")
++    endif()
++    message(STATUS "OpenSSL of the system ${OPENSSL_VERSION}: ${AZBSD_OPENSSL_SSL_LIBRARY} ${AZBSD_OPENSSL_CRYPTO_LIBRARY}")
++    set_property(GLOBAL PROPERTY OPENSSL_VERSION_PROP "${OPENSSL_VERSION}")
++    add_library(OpenSSL::Crypto SHARED IMPORTED GLOBAL)
++    set_target_properties(OpenSSL::Crypto PROPERTIES
++        IMPORTED_LOCATION "${AZBSD_OPENSSL_CRYPTO_LIBRARY}"
++        INTERFACE_INCLUDE_DIRECTORIES "${AZBSD_OPENSSL_INCLUDE_DIR}")
++    add_library(OpenSSL::SSL SHARED IMPORTED GLOBAL)
++    set_target_properties(OpenSSL::SSL PROPERTIES
++        IMPORTED_LOCATION "${AZBSD_OPENSSL_SSL_LIBRARY}"
++        INTERFACE_INCLUDE_DIRECTORIES "${AZBSD_OPENSSL_INCLUDE_DIR}"
++        INTERFACE_LINK_LIBRARIES OpenSSL::Crypto)
++    return()
++endif()
++
+ # Below build description was generated from these steps:
+ # - Checkout OpenSSL in the desired version (e.g. 3.2)
+ # - Take a brief look (but not too long to save your mental sanity) at the supported build options (*)

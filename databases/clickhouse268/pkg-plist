@@ -1,0 +1,40 @@
+bin/ch
+bin/chc
+bin/chl
+bin/clickhouse
+bin/clickhouse-benchmark
+bin/clickhouse-check-marks
+bin/clickhouse-checksum-for-compressed-block
+bin/clickhouse-client
+bin/clickhouse-compressor
+bin/clickhouse-disks
+bin/clickhouse-extract-from-config
+bin/clickhouse-format
+bin/clickhouse-git-import
+bin/clickhouse-keeper
+bin/clickhouse-keeper-client
+bin/clickhouse-keeper-data-dumper
+bin/clickhouse-keeper-utils
+bin/clickhouse-local
+bin/clickhouse-obfuscator
+bin/clickhouse-oom-canary
+bin/clickhouse-packed-io
+bin/clickhouse-server
+bin/clickhouse-static-files-disk-uploader
+bin/clickhouse-su
+bin/clickhouse-zookeeper-dump-tree
+bin/clickhouse-zookeeper-remove-by-list
+@sample(root,clickhouse,640) etc/clickhouse-client/config.xml.sample
+@sample(root,clickhouse,640) etc/clickhouse-keeper/keeper_config.xml.sample
+@sample(root,clickhouse,640) etc/clickhouse-server/config.xml.sample
+@sample(root,clickhouse,640) etc/clickhouse-server/users.xml.sample
+share/bash-completion/completions/clickhouse
+share/bash-completion/completions/clickhouse-benchmark
+share/bash-completion/completions/clickhouse-bootstrap
+share/bash-completion/completions/clickhouse-client
+share/bash-completion/completions/clickhouse-local
+@dir(clickhouse,clickhouse,750) /var/db/clickhouse
+@dir(clickhouse,clickhouse,750) /var/db/clickhouse-keeper
+@dir(clickhouse,clickhouse,750) /var/log/clickhouse
+@dir(clickhouse,clickhouse,750) /var/log/clickhouse-keeper
+@dir(clickhouse,clickhouse,750) /var/run/clickhouse

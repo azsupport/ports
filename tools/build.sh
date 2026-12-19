@@ -352,8 +352,10 @@ AZBSD_KERNEL_SOURCES="emulators/virtualbox72"
 # for their room in the work directory (a tmpfs of 32 GB in the jails of build-jail.yml):
 # databases/mongodb80, the output of Bazel (lang/rust, www/node18 and databases/mongodb80 at
 # once took 30 of the 32 GB, and emulators/virtualbox72, virtualbox-ose-72 then, beside them
-# filled it: «No space left on device», 01.12.2026)
-AZBSD_ALONE="lang/gcc16 databases/mongodb80"
+# filled it: «No space left on device», 01.12.2026); databases/clickhouse268, for both: its
+# sources and objects (some 15 GB) and its compiles (14 at once, 2.5 GB each by ClickHouse's
+# own count, cmake/limit_jobs.cmake)
+AZBSD_ALONE="lang/gcc16 databases/mongodb80 databases/clickhouse268"
 
 top="$(cd "$(dirname "$0")/.." && pwd)"
 usage() { sed -n 's/^# \{0,1\}//; 6,16p' "$0" >&2; exit "${1:-2}"; }
@@ -2374,6 +2376,47 @@ ksrc_get() {
     return 0
 }
 
+# debug_check <package file>...: tools/debug-check.sh on the packages, but a package whose
+# only files not stripped are all named by its annotation azbsd_symtab, with no debug
+# information, is OK: its port keeps their symbol table on purpose, the reason in its
+# Makefile (PKG_NOTE_azbsd_symtab; databases/clickhouse268, whose stack traces and
+# addressToSymbol read it: aZ, 19.12.2026). Here and not in tools/debug-check.sh, which is in
+# the hash of the ports that name tools/strip-elf.sh (its comment names it): a change there
+# builds them again. Its lines on the output, its status (1 when a FAIL stays)
+debug_check() {
+    _dcf="$(mktemp "$q/debug-check.XXXXXX")" || return 2
+    sh "$top/tools/debug-check.sh" "$@" > "$_dcf" 2>&1
+    _dcr=$?
+    if [ "$_dcr" != 1 ]; then cat "$_dcf"; rm -f "$_dcf"; return "$_dcr"; fi
+    _dcr=0
+    while IFS= read -r _dcl; do
+        _dck=""
+        case "$_dcl" in
+        "FAIL "*": 0 of "*" built with debug information, "*" more not stripped: "*)
+            _dcn="${_dcl#FAIL }"; _dcn="${_dcn%%: *}"
+            _dcfl="${_dcl#* more not stripped: }"
+            case "$_dcfl" in *"(and "*) _dcfl="" ;; esac
+            for _dcp in "$@"; do
+                _dcb="${_dcp##*/}"
+                [ -n "$_dcfl" ] && [ "${_dcb%.pkg}" = "$_dcn" ] || continue
+                _dck=" $(pkg query -F "$_dcp" '%At %Av' 2> /dev/null | awk '$1 == "azbsd_symtab" { sub(/^[^ ]+ /, ""); print }') "
+                for _dcx in $_dcfl; do
+                    case "$_dck" in *" $_dcx "*) ;; *) _dck="" ;; esac
+                done
+            done ;;
+        esac
+        if [ -n "$(echo $_dck)" ]; then
+            _dcne="${_dcl#*: 0 of }"
+            echo "OK $_dcn: ${_dcne%% *} ELF files and static libraries; the symbol table kept on purpose (azbsd_symtab):$(echo " $_dck" | sed 's/  */ /g; s/ $//')"
+        else
+            printf '%s\n' "$_dcl"
+            case "$_dcl" in FAIL*) _dcr=1 ;; esac
+        fi
+    done < "$_dcf"
+    rm -f "$_dcf"
+    return "$_dcr"
+}
+
 # take_ok <package file>: what make_port asks of a package built now (no library of the
 # Kerberos of the base: krb_needs; tools/debug-check.sh; tools/cc-path-check.sh, into
 # $q/take-debug and $q/take-ccp), and built with the library ports and azbsd/azbsd of this
@@ -2386,7 +2429,7 @@ ksrc_get() {
 take_ok() {
     if _okk="$(krb_needs "$1")"; then echo "it needs the Kerberos of the base ($_okk)"; return 1; fi
     : > "$q/take-debug"; : > "$q/take-ccp"; : > "$q/take-abi"
-    if [ -f "$top/tools/debug-check.sh" ] && ! sh "$top/tools/debug-check.sh" "$1" > "$q/take-debug" 2>&1; then
+    if [ -f "$top/tools/debug-check.sh" ] && ! debug_check "$1" > "$q/take-debug" 2>&1; then
         echo "tools/debug-check.sh: $(grep -v '^OK ' "$q/take-debug" | head -n 1 | cut -c1-160)"; return 1
     fi
     if [ -f "$top/tools/cc-path-check.sh" ] && ! TMPDIR="$work" sh "$top/tools/cc-path-check.sh" "$1" > "$q/take-ccp" 2>&1; then
@@ -3072,7 +3115,7 @@ make_port() {
     # results/debug-check.txt, of which build.yml makes "debug: OK|FAIL" of the checks
     if [ -f "$top/tools/debug-check.sh" ]; then
         # shellcheck disable=SC2046
-        sh "$top/tools/debug-check.sh" $(cat "$q/made-$k") > "$q/debug-$k" 2>&1 ||
+        debug_check $(cat "$q/made-$k") > "$q/debug-$k" 2>&1 ||
             note="; debug: $(grep -c '^FAIL' "$q/debug-$k") of its packages with debug information or not stripped (results/debug-check.txt)"
         cat "$q/debug-$k" >> "$res/debug-check.txt"
     fi

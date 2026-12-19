@@ -1,0 +1,586 @@
+# From upstream ClickHouse (pull request 136170). Distributed by aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com
+Fixes of ClickHouse Keeper and NuRaft, ClickHouse pull request 136170 (https://github.com/ClickHouse/ClickHouse/pull/136170,
+master 17.12.2026), as backported to 26.10 (pull request 143647, d4f5336f; also to 26.11 and 26.12, not to 26.8 by
+19.12.2026), carried over to v26.8.69.10-lts; the NuRaft of the port is that of the pull request, e566c96a2eab
+(41 commits after 884294e9 of 26.8), whose log_store has discard_all (implemented here). Why: 12 issues of
+Keeper and NuRaft fixed, among them two leaders in one term (issue 135012), SIGSEGV (134121, 135566) and a
+snapshot installed over a log that does not continue it (133551): such a log is discarded (discard_all, at
+start too), committed entries are never rolled back, a newly joined server stays in the config.
+Carried over by hand (aZ 19.12.2026: «да»), the three pieces whose context 26.8 lacks (the cleanup of orphaned
+nodes of 26.10) put where 26.8 has the same code: the call of discardLogNotContinuingSnapshot() after
+load_log_store() in KeeperServer::startup, the function after KeeperStateMachine::setLogStore, its declaration
+after that of setLogStore; and syncParentDirectory(), which 26.10 has before the pull request, copied from the Changelog.cpp of
+26.10 with its ProfileEvents and ErrorCodes. The tests of the pull request are not built (ENABLE_TESTS off).
+
+--- src/Coordination/Changelog.cpp.orig
++++ src/Coordination/Changelog.cpp
+@@ -23,6 +23,7 @@
+ #include <boost/algorithm/string/join.hpp>
+ #include <boost/algorithm/string/split.hpp>
+ #include <boost/algorithm/string/trim.hpp>
++#include <Common/ErrnoException.h>
+ #include <Common/Exception.h>
+ #include <Common/FailPoint.h>
+ #include <Common/LockMemoryExceptionInThread.h>
+@@ -56,6 +57,8 @@
+     extern const Event KeeperChangelogStartupStitchMicroseconds;
+     extern const Event KeeperChangelogStartupReadEntries;
+     extern const Event KeeperChangelogStartupReadBytes;
++    extern const Event DirectorySync;
++    extern const Event DirectorySyncElapsedMicroseconds;
+ }
+ 
+ namespace CurrentMetrics
+@@ -81,6 +84,8 @@
+     extern const int LOGICAL_ERROR;
+     extern const int SYSTEM_ERROR;
+     extern const int FAULT_INJECTED;
++    extern const int CANNOT_OPEN_FILE;
++    extern const int CANNOT_FSYNC;
+ }
+ 
+ namespace FailPoints
+@@ -952,11 +957,11 @@
+ }
+ 
+ /// Shared between the serial and parallel startup readers: validates the very first in-scope
+-/// changelog file against `start_to_read_from`/`last_commited_log_index`. Throws CORRUPTED_DATA if
++/// changelog file against `reserved_logs_start`/`last_commited_log_index`. Throws CORRUPTED_DATA if
+ /// this file starts more than one index past what should already be committed (data loss); warns
+ /// (but doesn't fail) if fewer logs than requested are retained on disk.
+ void checkFirstChangelogFile(
+-    uint64_t from_log_index, uint64_t to_log_index, uint64_t last_commited_log_index, uint64_t start_to_read_from, LoggerPtr log)
++    uint64_t from_log_index, uint64_t to_log_index, uint64_t last_commited_log_index, uint64_t reserved_logs_start, LoggerPtr log)
+ {
+     LOG_INFO(
+         log, "from log index: {}, to log index: {}, last committed log index: {}", from_log_index, to_log_index, last_commited_log_index);
+@@ -969,12 +974,12 @@
+             last_commited_log_index,
+             from_log_index);
+ 
+-    if (from_log_index > start_to_read_from)
++    if (from_log_index > reserved_logs_start)
+         LOG_WARNING(
+             log,
+             "Don't have required amount of reserved log records. Need to read from {}, smallest available log index on disk "
+             "{}.",
+-            start_to_read_from,
++            reserved_logs_start,
+             from_log_index);
+ }
+ 
+@@ -1013,6 +1018,7 @@
+ StitchState replayStartupMetadata(
+     const std::vector<ChangelogFileStartupReadResult> & results,
+     uint64_t start_to_read_from,
++    uint64_t reserved_logs_start,
+     uint64_t last_commited_log_index,
+     LoggerPtr log)
+ {
+@@ -1057,7 +1063,7 @@
+         if (!stitch_state.last_log_read_result)
+         {
+             checkFirstChangelogFile(
+-                file_description->from_log_index, file_description->to_log_index, last_commited_log_index, start_to_read_from, log);
++                file_description->from_log_index, file_description->to_log_index, last_commited_log_index, reserved_logs_start, log);
+         }
+         else if (file_description->from_log_index > stitch_state.last_read_index
+                  && (file_description->from_log_index - stitch_state.last_read_index) > 1)
+@@ -3567,6 +3573,7 @@
+     : changelogs_detached_dir("detached")
+     , rotate_interval(log_file_settings.rotate_interval)
+     , compress_logs(log_file_settings.compress_logs)
++    , force_sync(log_file_settings.force_sync)
+     , startup_read_max_streams(
+           log_file_settings.startup_read_max_streams == 0 ? getNumberOfCPUCoresToUse() : log_file_settings.startup_read_max_streams)
+     , startup_read_buffer_size(log_file_settings.startup_read_buffer_size)
+@@ -3702,7 +3709,7 @@
+     }
+ }
+ 
+-void Changelog::readChangelogAndInitWriter(uint64_t last_commited_log_index, uint64_t logs_to_keep)
++void Changelog::readChangelogAndInitWriter(uint64_t last_commited_log_index, uint64_t logs_to_keep, bool load_last_commited_entry)
+ {
+     std::lock_guard writer_lock(writer_mutex);
+ 
+@@ -3715,6 +3722,11 @@
+     else
+         start_to_read_from = 1;
+ 
++    /// Fewer reserved logs on disk than `logs_to_keep` asks for are warned about
++    const uint64_t reserved_logs_start = start_to_read_from;
++    if (load_last_commited_entry && last_commited_log_index > 0)
++        start_to_read_from = std::min(start_to_read_from, last_commited_log_index);
++
+     /// Files with to_log_index >= start_to_read_from, in from_log_index order.
+     std::vector<ChangelogFileDescriptionPtr> in_scope_files;
+     for (const auto & [from_idx, file_description] : existing_changelogs)
+@@ -3732,15 +3744,16 @@
+         || startup_read_max_streams <= 1 || in_scope_files.size() <= 1;
+ 
+     if (use_serial_read)
+-        readChangelogAndInitWriterSerialLocked(last_commited_log_index, start_to_read_from);
++        readChangelogAndInitWriterSerialLocked(last_commited_log_index, start_to_read_from, reserved_logs_start);
+     else
+-        readChangelogAndInitWriterParallelLocked(last_commited_log_index, start_to_read_from, std::move(in_scope_files));
++        readChangelogAndInitWriterParallelLocked(last_commited_log_index, start_to_read_from, reserved_logs_start, std::move(in_scope_files));
+ 
+     initialized = true;
+ }
+ 
+ /// Keep this control flow in sync with replayStartupMetadata, which mirrors it over metadata only.
+-void Changelog::readChangelogAndInitWriterSerialLocked(uint64_t last_commited_log_index, uint64_t start_to_read_from)
++void Changelog::readChangelogAndInitWriterSerialLocked(
++    uint64_t last_commited_log_index, uint64_t start_to_read_from, uint64_t reserved_logs_start)
+ {
+     std::optional<ChangelogReadResult> last_log_read_result;
+ 
+@@ -3763,7 +3776,7 @@
+                     changelog_description.from_log_index,
+                     changelog_description.to_log_index,
+                     last_commited_log_index,
+-                    start_to_read_from,
++                    reserved_logs_start,
+                     log);
+             }
+             else if (changelog_description.from_log_index > last_read_index && (changelog_description.from_log_index - last_read_index) > 1)
+@@ -3944,7 +3957,10 @@
+ }
+ 
+ void Changelog::readChangelogAndInitWriterParallelLocked(
+-    uint64_t last_commited_log_index, uint64_t start_to_read_from, std::vector<ChangelogFileDescriptionPtr> in_scope_files)
++    uint64_t last_commited_log_index,
++    uint64_t start_to_read_from,
++    uint64_t reserved_logs_start,
++    std::vector<ChangelogFileDescriptionPtr> in_scope_files)
+ {
+     chassert(in_scope_files.size() > 1);
+     chassert(startup_read_max_streams > 0);
+@@ -3992,7 +4008,7 @@
+ 
+     /// (2) metadata replay, decisions only. (3) build entry_storage state from the result.
+     Stopwatch stitch_watch;
+-    StitchState stitch_state = replayStartupMetadata(results, start_to_read_from, last_commited_log_index, log);
++    StitchState stitch_state = replayStartupMetadata(results, start_to_read_from, reserved_logs_start, last_commited_log_index, log);
+     materializeEntryStorage(entry_storage, results, stitch_state, unlimited_cache_mode);
+     max_log_id.store(stitch_state.last_read_index, std::memory_order_relaxed);
+     ProfileEvents::increment(ProfileEvents::KeeperChangelogStartupStitchMicroseconds, stitch_watch.elapsedMicroseconds());
+@@ -4203,7 +4219,8 @@
+ 
+         {
+             std::lock_guard lock{durable_idx_mutex};
+-            last_durable_idx = flush.index;
++            if (flush.epoch == durable_idx_epoch)
++                last_durable_idx = flush.index;
+         }
+ 
+         pending_appends = 0;
+@@ -4330,6 +4347,7 @@
+         /// longer durably persisted. Without this, the NuRaft follower durability
+         /// loop would see the stale high value and skip waiting for the fsync.
+         std::lock_guard lock{durable_idx_mutex};
++        ++durable_idx_epoch;
+         last_durable_idx = std::min(last_durable_idx, index - 1);
+     }
+ 
+@@ -4458,6 +4476,94 @@
+     LOG_INFO(log, "Compaction up to {} finished new min index {}, new max index {}", up_to_log_index, getStartIndex(), max_log_id.load(std::memory_order_relaxed));
+ }
+ 
++namespace
++{
++
++/// Throws on failure, unlike the `getDirectorySyncGuard` destructor.
++void syncParentDirectory(const DiskPtr & disk, const std::string & file_path)
++{
++    const auto * local_disk = dynamic_cast<const DiskLocal *>(disk.get());
++    if (!local_disk)
++        return;
++
++    const std::string directory = (fs::path(local_disk->getPath()) / file_path).parent_path().string();
++    int fd = ::open(directory.c_str(), O_RDONLY | O_CLOEXEC);
++    if (fd == -1)
++        ErrnoException::throwFromPath(ErrorCodes::CANNOT_OPEN_FILE, directory, "Cannot open directory {}", directory);
++    SCOPE_EXIT({ [[maybe_unused]] int err = ::close(fd); });
++
++    ProfileEvents::increment(ProfileEvents::DirectorySync);
++    Stopwatch watch;
++    if (::fsync(fd) == -1)
++        ErrnoException::throwFromPath(ErrorCodes::CANNOT_FSYNC, directory, "Cannot fsync directory {}", directory);
++    ProfileEvents::increment(ProfileEvents::DirectorySyncElapsedMicroseconds, watch.elapsedMicroseconds());
++}
++
++}
++
++void Changelog::discardAllEntries(uint64_t last_log_index)
++{
++    if (!initialized)
++        throw Exception(ErrorCodes::LOGICAL_ERROR, "Changelog must be initialized before discarding records");
++
++    /// wait for all appends to finish before removing the files they write to
++    flush();
++
++    {
++        std::lock_guard lock{durable_idx_mutex};
++        ++durable_idx_epoch;
++        last_durable_idx = std::min(last_durable_idx, last_log_index);
++    }
++
++    std::vector<ChangelogFileDescriptionPtr> changelogs_to_remove;
++
++    {
++        std::lock_guard lock(writer_mutex);
++        LOG_WARNING(
++            log,
++            "Discarding all logs, the next log index will be {}, our max log id is {}",
++            last_log_index + 1,
++            max_log_id.load(std::memory_order_relaxed));
++
++        for (auto it = existing_changelogs.rbegin(); it != existing_changelogs.rend(); ++it)
++        {
++            it->second->marked_as_deleted = true;
++            changelogs_to_remove.push_back(it->second);
++        }
++        existing_changelogs.clear();
++        max_log_id.store(last_log_index, std::memory_order_relaxed);
++    }
++
++    /// Newest first, each removal durable before the next one, so an interrupted discard leaves a prefix of the log.
++    /// The new changelog can have the same path as a removed one.
++    for (const auto & changelog_description : changelogs_to_remove)
++    {
++        LOG_INFO(log, "Removing changelog {} because all logs are discarded", changelog_description->getPathSafe());
++        auto op = removeChangelogAsync(changelog_description);
++        op->done.wait(false);
++        if (auto error = op->getError())
++        {
++            tryLogException(
++                std::move(error),
++                log,
++                fmt::format(
++                    "Failed to remove a changelog while discarding all logs up to {}. Terminating to avoid an inconsistent changelog state",
++                    last_log_index),
++                LogsLevel::fatal);
++            std::terminate();
++        }
++
++        if (force_sync)
++            changelog_description->withReadLock([&] { syncParentDirectory(changelog_description->disk, changelog_description->path); });
++    }
++
++    entry_storage.cleanUpTo(last_log_index + 1);
++    entry_storage.cleanAfter(last_log_index);
++
++    std::lock_guard lock(writer_mutex);
++    current_writer->rotate(last_log_index + 1);
++}
++
+ uint64_t Changelog::getNextEntryIndex() const
+ {
+     return max_log_id.load(std::memory_order_relaxed) + 1;
+@@ -4625,7 +4731,12 @@
+         throw Exception(ErrorCodes::LOGICAL_ERROR, "Changelog must be initialized before flushing records");
+ 
+     auto failed = std::make_shared<bool>(false);
+-    bool pushed = write_operations.push(Flush{max_log_id.load(std::memory_order_relaxed), failed});
++    uint64_t epoch = 0;
++    {
++        std::lock_guard lock{durable_idx_mutex};
++        epoch = durable_idx_epoch;
++    }
++    bool pushed = write_operations.push(Flush{max_log_id.load(std::memory_order_relaxed), failed, epoch});
+ 
+     if (!pushed)
+     {
+--- src/Coordination/Changelog.h.orig
++++ src/Coordination/Changelog.h
+@@ -575,7 +575,8 @@
+ 
+     /// Reads changelog files from disk (see computeStartToReadFrom for the start index), truncates
+     /// broken entries, and removes files after them. Dispatches to the serial or parallel reader.
+-    void readChangelogAndInitWriter(uint64_t last_commited_log_index, uint64_t logs_to_keep);
++    /// With `load_last_commited_entry`, the entry at `last_commited_log_index` is also read when `logs_to_keep` is 0.
++    void readChangelogAndInitWriter(uint64_t last_commited_log_index, uint64_t logs_to_keep, bool load_last_commited_entry = false);
+ 
+     /// Add entry to log with index.
+     void appendEntry(uint64_t index, const LogEntryPtr & log_entry);
+@@ -586,6 +587,9 @@
+     /// Remove log files with to_log_index <= up_to_log_index.
+     void compact(uint64_t up_to_log_index);
+ 
++    /// Remove all entries and log files; the next entry gets index last_log_index + 1.
++    void discardAllEntries(uint64_t last_log_index);
++
+     uint64_t getNextEntryIndex() const;
+ 
+     uint64_t getStartIndex() const;
+@@ -701,12 +705,15 @@
+ 
+     /// Serial startup read: files streamed one by one, each record inserted via addEntryWithLocation.
+     /// Fallback for compression, a single in-scope file, streams=0, or forced testing.
+-    void readChangelogAndInitWriterSerialLocked(uint64_t last_commited_log_index, uint64_t start_to_read_from) TSA_REQUIRES(writer_mutex);
++    void readChangelogAndInitWriterSerialLocked(uint64_t last_commited_log_index, uint64_t start_to_read_from, uint64_t reserved_logs_start)
++        TSA_REQUIRES(writer_mutex);
+ 
+     /// Parallel metadata read (all in-scope files concurrently) + serial stitch.
+     void readChangelogAndInitWriterParallelLocked(
+-        uint64_t last_commited_log_index, uint64_t start_to_read_from, std::vector<ChangelogFileDescriptionPtr> in_scope_files)
+-        TSA_REQUIRES(writer_mutex);
++        uint64_t last_commited_log_index,
++        uint64_t start_to_read_from,
++        uint64_t reserved_logs_start,
++        std::vector<ChangelogFileDescriptionPtr> in_scope_files) TSA_REQUIRES(writer_mutex);
+ 
+     /// Outcome of reading the last in-scope changelog file, as needed by finalizeChangelogsAfterRead.
+     /// A trimmed-down, header-visible stand-in for the serial/parallel readers' own (.cpp-local)
+@@ -740,6 +747,7 @@
+     const String changelogs_detached_dir;
+     const uint64_t rotate_interval;
+     const bool compress_logs;
++    const bool force_sync;
+     const uint64_t startup_read_max_streams;
+     const uint64_t startup_read_buffer_size;
+     LoggerPtr log;
+@@ -765,6 +773,8 @@
+     {
+         uint64_t index;
+         std::shared_ptr<bool> failed;
++        /// `durable_idx_epoch` when the flush was requested
++        uint64_t epoch;
+     };
+ 
+     using WriteOperation = std::variant<AppendLog, Flush>;
+@@ -787,6 +797,8 @@
+     mutable std::mutex durable_idx_mutex;
+     std::condition_variable durable_idx_cv;
+     uint64_t last_durable_idx{0};
++    /// Incremented where `writeAt` and `discardAllEntries` lower `last_durable_idx`: a flush requested before does not set it
++    uint64_t durable_idx_epoch{0};
+ 
+     nuraft::wptr<nuraft::raft_server> raft_server;
+ 
+--- src/Coordination/InMemoryLogStore.cpp.orig
++++ src/Coordination/InMemoryLogStore.cpp
+@@ -191,6 +191,15 @@
+     return true;
+ }
+ 
++bool InMemoryLogStore::discard_all(uint64_t last_log_index)
++{
++    std::lock_guard l(logs_lock);
++    /// Keep the dummy entry at index 0.
++    logs.erase(logs.upper_bound(0), logs.end());
++    start_idx = last_log_index + 1;
++    return true;
++}
++
+ bool InMemoryLogStore::is_conf(uint64_t index)
+ {
+     auto entry = entry_at(index);
+--- src/Coordination/InMemoryLogStore.h.orig
++++ src/Coordination/InMemoryLogStore.h
+@@ -37,6 +37,8 @@
+ 
+     bool compact(uint64_t last_log_index) override;
+ 
++    bool discard_all(uint64_t last_log_index) override;
++
+     bool flush() override { return true; }
+ 
+     bool is_conf(uint64_t index) override;
+--- src/Coordination/KeeperLogStore.cpp.orig
++++ src/Coordination/KeeperLogStore.cpp
+@@ -38,10 +38,10 @@
+     return changelog.getStartIndex();
+ }
+ 
+-void KeeperLogStore::init(uint64_t last_commited_log_index, uint64_t logs_to_keep)
++void KeeperLogStore::init(uint64_t last_commited_log_index, uint64_t logs_to_keep, bool load_last_commited_entry)
+ {
+     ProfiledExclusiveLock lock(changelog_lock, ProfileEvents::KeeperChangelogLockWaitMicroseconds);
+-    changelog.readChangelogAndInitWriter(last_commited_log_index, logs_to_keep);
++    changelog.readChangelogAndInitWriter(last_commited_log_index, logs_to_keep, load_last_commited_entry);
+ }
+ 
+ uint64_t KeeperLogStore::next_slot() const
+@@ -185,6 +185,23 @@
+     return true;
+ }
+ 
++bool KeeperLogStore::discard_all(uint64_t last_log_index)
++{
++    {
++        ProfiledExclusiveLock lock(changelog_lock, ProfileEvents::KeeperChangelogLockWaitMicroseconds);
++        changelog.discardAllEntries(last_log_index);
++    }
++
++    if (discard_all_callback)
++        discard_all_callback(last_log_index);
++    return true;
++}
++
++void KeeperLogStore::setDiscardAllCallback(std::function<void(uint64_t)> callback)
++{
++    discard_all_callback = std::move(callback);
++}
++
+ bool KeeperLogStore::flush()
+ {
+     ProfiledExclusiveLock lock(changelog_lock, ProfileEvents::KeeperChangelogLockWaitMicroseconds);
+--- src/Coordination/KeeperLogStore.h.orig
++++ src/Coordination/KeeperLogStore.h
+@@ -7,6 +7,8 @@
+ #include <Coordination/Keeper4LWInfo.h>
+ #include <base/defines.h>
+ 
++#include <functional>
++
+ namespace DB
+ {
+ 
+@@ -17,7 +19,7 @@
+     KeeperLogStore(LogFileSettings log_file_settings, FlushSettings flush_settings, ReadAheadSettings readahead_settings, KeeperContextPtr keeper_context);
+ 
+     /// Read log storage from filesystem starting from last_commited_log_index
+-    void init(uint64_t last_commited_log_index, uint64_t logs_to_keep);
++    void init(uint64_t last_commited_log_index, uint64_t logs_to_keep, bool load_last_commited_entry = false);
+ 
+     uint64_t start_index() const override;
+ 
+@@ -63,6 +65,12 @@
+     /// Entries from last_log_index can be removed from memory and from disk
+     bool compact(uint64_t last_log_index) override;
+ 
++    /// Remove all entries, the next one gets index last_log_index + 1
++    bool discard_all(uint64_t last_log_index) override;
++
++    /// Called with the argument of every `discard_all` after the entries are removed
++    void setDiscardAllCallback(std::function<void(uint64_t)> callback);
++
+     /// Call fsync to the stored data
+     bool flush() override;
+ 
+@@ -102,6 +110,7 @@
+     mutable SharedMutex changelog_lock;
+     LoggerPtr log;
+     Changelog changelog TSA_GUARDED_BY(changelog_lock);
++    std::function<void(uint64_t)> discard_all_callback;
+ };
+ 
+ }
+--- src/Coordination/KeeperServer.cpp.orig
++++ src/Coordination/KeeperServer.cpp
+@@ -727,6 +727,14 @@
+     raft_instance->keeper_context = keeper_context;
+ 
+     state_manager->getLogStore()->setRaftServer(raft_instance);
++    /// The local logs are not preprocessed until the commit index reaches the last local log index, which a discard lowers.
++    /// A follower also lowers it on the next append request. A node that becomes leader before one arrives commits only its
++    /// own config entry at `last_log_index + 1`, which does not reach the old index, so without this it rejects writes.
++    state_manager->getLogStore()->setDiscardAllCallback([this](uint64_t last_log_index)
++    {
++        if (last_log_index < last_log_idx_on_disk)
++            last_log_idx_on_disk = last_log_index;
++    });
+ 
+     nuraft::raft_server::limits raft_limits;
+     raft_limits.reconnect_limit_ = getValueOrMaxInt32AndLogWarning(coordination_settings[CoordinationSetting::raft_limits_reconnect_limit], "raft_limits_reconnect_limit", log);
+@@ -758,6 +766,8 @@
+     state_machine->setLogStore(state_manager->getLogStore().get());
+ 
+     auto log_store = state_manager->load_log_store();
++    /// A snapshot install can stop after saving the snapshot and before discarding a log that does not continue it.
++    state_machine->discardLogNotContinuingSnapshot();
+     last_log_idx_on_disk = log_store->next_slot() - 1;
+     LOG_TRACE(log, "Last local log idx {}", last_log_idx_on_disk.load());
+     if (state_machine->last_commit_index() >= last_log_idx_on_disk)
+--- src/Coordination/KeeperStateMachine.cpp.orig
++++ src/Coordination/KeeperStateMachine.cpp
+@@ -132,6 +132,49 @@
+     log_store = log_store_;
+ }
+ 
++bool KeeperStateMachine::discardLogNotContinuingSnapshot()
++{
++    auto snapshot = last_snapshot();
++    if (!log_store || !snapshot)
++        return false;
++
++    const uint64_t snapshot_idx = snapshot->get_last_log_idx();
++    const uint64_t snapshot_term = snapshot->get_last_log_term();
++    const uint64_t start_idx = log_store->start_index();
++    const uint64_t next_slot = log_store->next_slot();
++
++    uint64_t checked_idx = 0;
++    if (snapshot_idx >= start_idx && snapshot_idx < next_slot)
++    {
++        if (log_store->term_at(snapshot_idx) == snapshot_term)
++            return false;
++        checked_idx = snapshot_idx;
++    }
++    else if (snapshot_idx + 1 == start_idx && start_idx < next_slot)
++    {
++        /// A compaction or a `discard_all` up to the snapshot's index left this log. Only an older version, whose install
++        /// compacted before checking the term, leaves one that does not continue the snapshot. Terms never decrease along a log,
++        /// so a log continuing the snapshot starts with a term >= the snapshot's; a higher term proves nothing, so the log is kept.
++        if (log_store->term_at(start_idx) >= snapshot_term)
++            return false;
++        checked_idx = start_idx;
++    }
++    else
++        return false;
++
++    LOG_WARNING(
++        log,
++        "Log entry {} has term {}, so the log does not continue the snapshot at index {} with term {}, discarding logs {} - {}",
++        checked_idx,
++        log_store->term_at(checked_idx),
++        snapshot_idx,
++        snapshot_term,
++        start_idx,
++        next_slot - 1);
++    log_store->discard_all(snapshot_idx);
++    return true;
++}
++
+ void KeeperStateMachine::init()
+ {
+     /// Do everything without mutexes, no other threads exist.
+@@ -950,6 +993,11 @@
+                             snapshot_deserialization_result.snapshot_meta->get_last_log_term());
+ 
+                     snapshot_buf = nullptr;
++                    {
++                        /// Requests of entries replaced by the snapshot are never committed or rolled back.
++                        std::lock_guard cache_lock(request_cache_mutex);
++                        parsed_request_cache.clear();
++                    }
+                     preprocess_uncommitted_entries(last_uncommitted_log_idx);
+                     /// An apply may legitimately target an index at or below the mark — never regress.
+                     advanceLatestSnapshotMeta(snapshot_deserialization_result.snapshot_meta);
+--- src/Coordination/KeeperStateMachine.h.orig
++++ src/Coordination/KeeperStateMachine.h
+@@ -56,6 +56,11 @@
+     void init();
+ 
+     void setLogStore(KeeperLogStore * log_store_);
++
++    /// Discards the whole log if it does not continue the latest snapshot: its entry at the snapshot's index has another
++    /// term or, when the log starts right after the snapshot, its first entry has a lower term. Called by
++    /// `KeeperServer::startup` before the raft server starts. Returns true if the log was discarded.
++    bool discardLogNotContinuingSnapshot();
+     KeeperLogStore * getLogStore() { return log_store; }
+ 
+     enum ZooKeeperLogSerializationVersion
+--- src/Coordination/KeeperStateManager.cpp.orig
++++ src/Coordination/KeeperStateManager.cpp
+@@ -359,7 +359,8 @@
+ 
+ void KeeperStateManager::loadLogStore(uint64_t last_commited_index, uint64_t logs_to_keep)
+ {
+-    log_store->init(last_commited_index, logs_to_keep);
++    /// Also load the entry at the last committed index: the startup check compares its term with the snapshot's.
++    log_store->init(last_commited_index, logs_to_keep, /*load_last_commited_entry=*/true);
+     log_store_initialized = true;
+ }
+ 

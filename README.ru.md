@@ -167,6 +167,7 @@ pkg install -r azbsd php84 php84-fpm nginx
 | `dovecot`, `dovecot-mysql`<br>`mail/dovecot`, `mail/dovecot-mysql` | Dovecot 2.3.21.1, ветка 2.3, пока её поддерживает апстрим, с опциями aZ: без GSSAPI, LDAP, libwrap, FTS, Lua, LZ4; zstd из `zstd`; вариант с драйвером SQL для MySQL; ставится один из двух; исправления безопасности после 2.3.21.1 из Ubuntu noble и RHEL 10 |
 | `redis82`, `redis82-openssl`<br>`databases/redis82`, `databases/redis82-openssl` | Redis 8.2.11 (ветка 8.x с долгой поддержкой апстрима), без модулей: JEMALLOC включён (свой jemalloc: активная дефрагментация), без TLS; вариант с TLS (OpenSSL из `openssl`); ставится один из двух; конфиги aZ: `redis.conf.sample` (основной кеш), `redis-session.conf.sample` (сессии PHP), на 127.0.0.1, без снимков |
 | `mongodb80`<br>`databases/mongodb80` | MongoDB 8.0.40 Community (база Rocket.Chat 8.9 и 9.1; в официальном порту 8.0.38, без исправлений 25 CVE MongoDB Server): ThinLTO, `-O3` и `-march` уровня, AVX2 SpiderMonkey по уровню (без NOAVX), без отладочных символов; аллокатор системы, без libunwind; OpenSSL из `openssl`, curl из `ftp/curl`; сборка, которую остановило время прогона, продолжается в следующем прогоне (дисковый кэш Bazel) |
+| `clickhouse268`<br>`databases/clickhouse268` | ClickHouse 26.8.69.10 LTS (в официальном порту 26.8.21.10, уязвимый CVE-2026-116366): библиотеки, нужные серверу (simdjson, fastops, jemalloc), ClickHouse Keeper и реплицируемые таблицы на FreeBSD (исправления NuRaft для FreeBSD и Keeper из 26.10), OpenSSL из `openssl` вместо вшитого 3.5.8; без Rust, JIT, облачных интеграций и Kafka; таблица символов для трассировок; rc.d сервера и clickhouse-keeper под daemon(8), фоновые потоки jemalloc работают |
 | `nginx`, `nginx-stream`, `nginx-image-filter`, `nginx-lua`, `nginx-stream-lua`, `nginx-vts`, `nginx-cache-purge`, `nginx-testcookie`, `nginx-dav`, `nginx-dav-ext`, `nginx-vod`, `nginx-passenger`, `nginx-modsecurity3`<br>`www/nginx`, `www/nginx-stream`, `www/nginx-image-filter`, `www/nginx-lua`, `www/nginx-stream-lua`, `www/nginx-vts`, `www/nginx-cache-purge`, `www/nginx-testcookie`, `www/nginx-dav`, `www/nginx-dav-ext`, `www/nginx-vod`, `www/nginx-passenger`, `www/nginx-modsecurity3` | nginx 1.31.11, ветка mainline (до 07.12.2026 — `nginx-devel*` и `www/nginx-devel*`: [сервер с nginx-devel](#сервер-с-nginx-devel)), вкомпилены brotli, headers-more и geoip2 (`--with-compat`); stream, image_filter, Lua (LuaJIT), VTS, cache_purge, testcookie, WebDAV (DAV, dav-ext), VOD (nginx-vod-module 1.11.3, HLS и DASH на лету, без FFmpeg) и Phusion Passenger 6.3.0 (его агент — из `ruby34-passenger-nginx`) — отдельными пакетами (`load_module`) |
 | `lua51-vips`, `lua51-base64`<br>`graphics/lua51-vips`, `converters/lua51-base64` | lua-vips 1.1-12 и lbase64 1.5.3 для LuaJIT nginx (`share/lua/5.1`) |
 | `aria2`, `aria2-ssh2`<br>`www/aria2`, `www/aria2-ssh2` | aria2 1.37.0: Metalink и XML-RPC (libxml2 из azbsd), асинхронный DNS (c-ares из azbsd), BitTorrent, HTTPS (OpenSSL из `openssl`), опрос событий kqueue; без libuv, без SQLite (cookies браузеров), без NLS и статической сборки; SFTP (libssh2 из azbsd) — только в `aria2-ssh2`, ставится один из двух |
@@ -591,6 +592,20 @@ pkg install -r azbsd php84 php84-fpm nginx
   без снимков (варианты снимка закомментированы), ленивое освобождение включено,
   `hide-user-data-from-log`. Проверки в `servers-test.sh`: jemalloc, PING, SET, GET, TLS
   на своём порту, оба конфига как есть: что задают, сокет 777, нет снимка при остановке.
+- **`databases/clickhouse268`** (aZ, 19.12.2026): ClickHouse 26.8.69.10, линия долгой поддержки
+  (у апстрима — до августа 2027; в официальном порту 26.8.21.10, уязвимый удалённым выполнением кода
+  CVE-2026-116366, исправленным в 26.8.36.3). Библиотеки ClickHouse — вшитые, как собирает апстрим, и
+  только нужные серверу: `ENABLE_LIBRARIES=OFF`, затем simdjson (функции JSONExtract), fastops (exp и
+  log в 6–7 раз быстрее libm FreeBSD по замеру; в официальных сборках он тоже есть), jemalloc, NuRaft с
+  ClickHouse Keeper и keeper-client. Keeper на FreeBSD, где апстрим его выключает: исправления NuRaft для
+  FreeBSD (его pull request 225) и исправления Keeper и NuRaft ClickHouse 26.10 (pull request 136170,
+  перенесён на 26.8). OpenSSL из `openssl`, динамически, вместо вшитого 3.5.8. Без Rust, JIT, DWARF,
+  S3, Kafka, ICU, vectorscan. Таблица символов `bin/clickhouse` сохранена, отладочной информации нет (как
+  урезает апстрим): трассировки в логах, `system.stack_trace` и `addressToSymbol` называют функции.
+  rc.d `clickhouse` и `clickhouse_keeper` запускают их на переднем плане под daemon(8), который их
+  перезапускает, без сторожа ClickHouse: с ним (или с `--daemon`) фоновые потоки jemalloc на FreeBSD не
+  работают. Тест — `clickhouse268-test.sh`: три clickhouse-keeper и два сервера с ReplicatedMergeTree,
+  убийство лидера Keeper.
 - **`databases/mongodb80`** (aZ, 18.11.2026): MongoDB 8.0.40 Community, `mongod` и
   `mongos` (в официальном порту 8.0.38; в 8.0.40 — исправления 25 CVE MongoDB Server,
   которых нет в 8.0.38), официальный порт закреплённого дерева (его патчи, distfiles Bazel, rc-скрипт

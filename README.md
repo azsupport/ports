@@ -168,6 +168,7 @@ Names and origins as the ports, files at the paths of the ports:
 | `redis82`, `redis82-openssl`<br>`databases/redis82`, `databases/redis82-openssl` | Redis 8.2.11 (the line of 8.x with the long support of upstream), without the modules: JEMALLOC on (its own jemalloc: active defragmentation), no TLS; the variant with TLS (the OpenSSL of `openssl`); one of the two; the configurations of aZ: `redis.conf.sample` (the main cache), `redis-session.conf.sample` (PHP sessions), on 127.0.0.1, without snapshots |
 | `mongodb80`<br>`databases/mongodb80` | MongoDB 8.0.40 Community (the database of Rocket.Chat 8.9 and 9.1; the official port: 8.0.38, without the fixes of 25 CVE of MongoDB Server): ThinLTO, `-O3` and the `-march` of the level, the AVX2 of SpiderMonkey by the level (no NOAVX), no debug symbols; the allocator of the system, no libunwind; OpenSSL of `openssl`, curl of `ftp/curl`; a build the time of a run stopped goes on in the next run (the disk cache of Bazel) |
 | `mongodb-tools`<br>`databases/mongodb-tools` | the MongoDB Database Tools 100.20.1: bsondump, mongodump, mongoexport, mongofiles, mongoimport, mongorestore, mongostat, mongotop; TLS on (crypto/tls of Go), SASL and docs off; GOAMD64 by the level, `-trimpath`, `-s -w` |
+| `clickhouse268`<br>`databases/clickhouse268` | ClickHouse 26.8.69.10 LTS (the official port: 26.8.21.10, open to CVE-2026-116366): the libraries the server needs (simdjson, fastops, jemalloc), ClickHouse Keeper and replicated tables on FreeBSD (the fixes of NuRaft for FreeBSD and the fixes of Keeper of 26.10), the OpenSSL of `openssl` in the place of the bundled 3.5.8; no Rust, JIT, cloud and Kafka integrations; the symbol table kept for the stack traces; rc.d scripts of the server and of clickhouse-keeper under daemon(8), the background threads of jemalloc working |
 | `nginx`, `nginx-stream`, `nginx-image-filter`, `nginx-lua`, `nginx-stream-lua`, `nginx-vts`, `nginx-cache-purge`, `nginx-testcookie`, `nginx-dav`, `nginx-dav-ext`, `nginx-vod`, `nginx-passenger`, `nginx-modsecurity3`<br>`www/nginx`, `www/nginx-stream`, `www/nginx-image-filter`, `www/nginx-lua`, `www/nginx-stream-lua`, `www/nginx-vts`, `www/nginx-cache-purge`, `www/nginx-testcookie`, `www/nginx-dav`, `www/nginx-dav-ext`, `www/nginx-vod`, `www/nginx-passenger`, `www/nginx-modsecurity3` | nginx 1.31.11, the mainline (`nginx-devel*` and `www/nginx-devel*` until 07.12.2026: [a server with nginx-devel](#a-server-with-nginx-devel)), with brotli, headers-more and geoip2 built in (`--with-compat`); stream, image_filter, Lua (LuaJIT), VTS, cache_purge, testcookie, WebDAV (DAV, dav-ext), VOD (nginx-vod-module 1.11.3, HLS and DASH on the fly, without FFmpeg) and Phusion Passenger 6.3.0 (its agent of `ruby34-passenger-nginx`) as packages of their own (`load_module`) |
 | `lua51-vips`, `lua51-base64`<br>`graphics/lua51-vips`, `converters/lua51-base64` | lua-vips 1.1-12 and lbase64 1.5.3 for the LuaJIT of nginx (`share/lua/5.1`) |
 | `aria2`, `aria2-ssh2`<br>`www/aria2`, `www/aria2-ssh2` | aria2 1.37.0: Metalink and XML-RPC (libxml2 of azbsd), asynchronous DNS (c-ares of azbsd), BitTorrent, HTTPS (the OpenSSL of `openssl`), the event poll kqueue; no libuv, no SQLite (the cookies of the browsers), no NLS, no static build; SFTP (libssh2 of azbsd) only in `aria2-ssh2`, one of the two |
@@ -615,6 +616,22 @@ Names and origins as the ports, files at the paths of the ports:
   execinfo of the base system), OpenSSL of `openssl`, no enterprise features; curl
   of `ftp/curl`. The disk cache of Bazel (`AZBSD_PORT_CACHE`, below) goes from run to run:
   a build the time of a run stopped goes on in the next one from the actions it did.
+- **`databases/clickhouse268`** (aZ, 19.12.2026): ClickHouse 26.8.69.10, the long-term support
+  line (upstream support to August 2027; the official port: 26.8.21.10, open to the remote code
+  execution CVE-2026-116366 fixed in 26.8.36.3). The libraries of ClickHouse bundled, as upstream
+  builds them, and only those the server needs: `ENABLE_LIBRARIES=OFF`, then simdjson (the
+  JSONExtract functions), fastops (exp and log 6 to 7 times faster than the libm of FreeBSD,
+  measured; the official builds have it too), jemalloc, NuRaft with ClickHouse Keeper and
+  keeper-client. Keeper on FreeBSD, which upstream turns off there: the fixes of NuRaft for
+  FreeBSD (its pull request 225) and the fixes of Keeper and NuRaft of ClickHouse 26.10 (pull
+  request 136170, carried over to 26.8). The OpenSSL of `openssl`, linked, in the place of the
+  bundled 3.5.8. No Rust, JIT, DWARF, S3, Kafka, ICU, vectorscan. The symbol table of
+  `bin/clickhouse` is kept, the debug information is not (as upstream strips): the stack traces
+  of its logs, `system.stack_trace` and `addressToSymbol` name the functions. The rc.d scripts
+  `clickhouse` and `clickhouse_keeper` run them in the foreground under daemon(8), which
+  restarts them, without the watchdog of ClickHouse: with it (or `--daemon`) the background
+  threads of jemalloc do not run on FreeBSD. Tested by `clickhouse268-test.sh`: three
+  clickhouse-keeper and two servers with ReplicatedMergeTree, the leader of Keeper killed.
 - **`databases/mongodb-tools`** (aZ, 18.11.2026 15:29): the MongoDB Database Tools
   100.20.1 of the official port of the pinned tree, its eight programs (bsondump,
   mongodump, mongoexport, mongofiles, mongoimport, mongorestore, mongostat, mongotop)

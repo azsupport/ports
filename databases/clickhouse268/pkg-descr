@@ -1,0 +1,8 @@
+ClickHouse is an open-source column-oriented database management system for
+online analytical processing: SQL queries over billions of rows in real time,
+data compressed by columns, replicated tables coordinated by ClickHouse Keeper.
+
+This is the 26.8 long-term support branch, built with the libraries the server
+needs (JSON functions on simdjson, vectorized exp and log of fastops, jemalloc,
+ClickHouse Keeper), linked to the OpenSSL of security/openssl, with rc.d scripts
+for the server and for clickhouse-keeper.

@@ -1,0 +1,62 @@
+#!/bin/sh
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+# PROVIDE: clickhouse_keeper
+# REQUIRE: LOGIN
+# BEFORE: clickhouse
+# KEYWORD: shutdown
+#
+# Add the following line to /etc/rc.conf[.local] to enable ClickHouse Keeper, the coordination
+# service (ZooKeeper protocol) of replicated tables, apart from the server:
+#
+# clickhouse_keeper_enable (bool): Set to "NO" by default.
+#                                  Set it to "YES" to enable clickhouse-keeper.
+# clickhouse_keeper_config (str):  Path to the config file
+#                                  (default: %%PREFIX%%/etc/clickhouse-keeper/keeper_config.xml).
+# clickhouse_keeper_user (str):    User to run as (default: clickhouse).
+# clickhouse_keeper_group (str):   Group to run as (default: clickhouse).
+# clickhouse_keeper_rundir (str):  Directory of the pid files (default: /var/run/clickhouse).
+# clickhouse_keeper_logdir (str):  Directory of the logs (default: /var/log/clickhouse-keeper).
+# clickhouse_keeper_dbdir (str):   Directory of the data (default: /var/db/clickhouse-keeper).
+# clickhouse_keeper_flags (str):   More arguments of clickhouse keeper (default: none).
+#
+# As the server (rc.d/clickhouse): in the foreground under daemon(8), which restarts it,
+# without the watchdog of ClickHouse (CLICKHOUSE_WATCHDOG_ENABLE=0), so that the background
+# threads of jemalloc run.
+
+. /etc/rc.subr
+
+name=clickhouse_keeper
+rcvar=clickhouse_keeper_enable
+
+load_rc_config ${name}
+
+: ${clickhouse_keeper_enable="NO"}
+: ${clickhouse_keeper_config="%%PREFIX%%/etc/clickhouse-keeper/keeper_config.xml"}
+: ${clickhouse_keeper_user="clickhouse"}
+: ${clickhouse_keeper_group="clickhouse"}
+: ${clickhouse_keeper_rundir="/var/run/clickhouse"}
+: ${clickhouse_keeper_logdir="/var/log/clickhouse-keeper"}
+: ${clickhouse_keeper_dbdir="/var/db/clickhouse-keeper"}
+: ${clickhouse_keeper_flags=""}
+
+pidfile="${clickhouse_keeper_rundir}/${name}.pid"
+command="/usr/sbin/daemon"
+procname="/usr/sbin/daemon"
+command_args="-r -R 5 -S -T ${name} -P ${pidfile} -p ${clickhouse_keeper_rundir}/${name}-server.pid -u ${clickhouse_keeper_user} %%PREFIX%%/bin/clickhouse keeper --config-file=${clickhouse_keeper_config} ${clickhouse_keeper_flags}"
+# clickhouse_keeper_flags are those of clickhouse keeper, in command_args: rc.subr would put
+# them before it, as arguments of daemon
+clickhouse_keeper_flags=""
+required_files="${clickhouse_keeper_config}"
+start_precmd="${name}_prestart"
+
+clickhouse_keeper_prestart()
+{
+	for _dir in ${clickhouse_keeper_rundir} ${clickhouse_keeper_logdir} ${clickhouse_keeper_dbdir}; do
+		install -d -o ${clickhouse_keeper_user} -g ${clickhouse_keeper_group} -m 750 ${_dir} || return 1
+	done
+	export CLICKHOUSE_WATCHDOG_ENABLE=0
+	return 0
+}
+
+run_rc_command "$1"

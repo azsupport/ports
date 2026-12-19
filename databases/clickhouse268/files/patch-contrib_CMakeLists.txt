@@ -1,0 +1,22 @@
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+The OpenSSL of the system (security/openssl of the ports tree, the rule of the tree: all SSL on that port)
+instead of the OpenSSL 3.5.8 of ClickHouse, which misses the fixes of 3.5.9 and 3.5.10: the directory
+openssl-cmake is added without the submodule contrib/openssl when the port gives AZBSD_OPENSSL_INCLUDE_DIR
+(files/patch-contrib_openssl-cmake_CMakeLists.txt). Made on v26.8.69.10-lts.
+
+--- contrib/CMakeLists.txt.orig
++++ contrib/CMakeLists.txt
+@@ -48,7 +48,12 @@
+ disable_dummy_launchers_if_needed()
+ 
+ # We need to add OpenSSL first so that all our projects use our own version instead of the system one.
+-add_contrib (openssl-cmake openssl)  # Needed for delta-lake
++# The OpenSSL of the system when AZBSD_OPENSSL_INCLUDE_DIR is given (no contrib/openssl then)
++if (AZBSD_OPENSSL_INCLUDE_DIR)
++    add_contrib (openssl-cmake)
++else ()
++    add_contrib (openssl-cmake openssl)  # Needed for delta-lake
++endif ()
+ 
+ if (USE_MUSL)
+     add_contrib (musl-cmake musl)
