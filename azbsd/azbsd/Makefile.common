@@ -26,14 +26,15 @@ AZBSD_PORTS_COMMIT!=	/usr/bin/awk '$$1 == "ports" { print $$2 }' ${AZBSD_DEPS_CO
 # The environment of a script: its stage in WRKDIR (do-install copies it into
 # STAGEDIR), its results (AZBSD_RESULTS: the builder may give a place that stays
 # after make clean), the work directories of the official ports it makes, the
-# distfiles (those of the official ports in DISTDIR, ours in DISTDIR/azbsd).
+# distfiles (those of the official ports in DISTDIR, ours in DISTDIR/azbsd), and the make -j
+# of the port (MAKE_JOBS_NUMBER, which tools/build.sh gives), that of the builds of the scripts.
 AZBSD_STAGEDIR=	${WRKDIR}/azbsd-stage
 AZBSD_RESULTS?=	${WRKDIR}/azbsd-results
 AZBSD_ENV=		AZBSD_PREFIX=${AZBSD_PREFIX} AZBSD_STATIC=${AZBSD_STATIC} AZBSD_WORK=${WRKDIR}/azbsd-work \
 		AZBSD_STAGEDIR=${AZBSD_STAGEDIR} AZBSD_RESULTS=${AZBSD_RESULTS} \
 		AZBSD_DEPS_CONF=${AZBSD_DEPS_CONF} AZBSD_DISTDIR=${DISTDIR} \
 		AZBSD_TAKE_DISTFILES=${DISTDIR}/${DIST_SUBDIR} PORTSDIR=${PORTSDIR} \
-		${AZBSD_TOOLCHAIN_ENV}
+		MAKE_JOBS_NUMBER=${MAKE_JOBS_NUMBER} ${AZBSD_TOOLCHAIN_ENV}
 
 # The annotations of the packages of tools/build-az.sh of azsupport/php-src
 PKG_NOTES+=	cputype freebsd_ports built_by

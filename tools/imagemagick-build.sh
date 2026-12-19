@@ -114,7 +114,10 @@ case "$s6" in *[!0-9A-Za-z_-]*) echo "imagemagick-build: AZBSD_IM6_SUFFIX=$s6: l
 # all (default), both
 part="${AZBSD_IM_PART:-all}"
 case "$part" in lib|bin|all) ;; *) echo "imagemagick-build: AZBSD_IM_PART=$part: lib, bin or all" >&2; exit 2 ;; esac
-ncpu="$(sysctl -n hw.ncpu 2>/dev/null || echo 2)"
+# make -j: MAKE_JOBS_NUMBER of the build of the port (AZBSD_ENV of azbsd/azbsd/Makefile.common;
+# tools/build.sh gives each of the ports it builds at once its share), else the CPUs
+ncpu="${MAKE_JOBS_NUMBER:-}"
+case "$ncpu" in ''|*[!0-9]*|0*) ncpu="$(sysctl -n hw.ncpu 2>/dev/null || echo 2)" ;; esac
 major="$(uname -r | cut -d. -f1)"
 
 if [ "${1:-}" = "--tools" ]; then

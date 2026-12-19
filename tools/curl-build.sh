@@ -61,7 +61,10 @@ work="${AZBSD_WORK:-/var/tmp/azbsd-work}/curl"
 stage="${AZBSD_STAGEDIR:-${AZBSD_WORK:-/var/tmp/azbsd-work}/stage/curl}"
 r="$stage/usr/local"
 res="${AZBSD_RESULTS:-$(pwd)/curl-results}"
-ncpu="$(sysctl -n hw.ncpu 2>/dev/null || echo 2)"
+# make -j: MAKE_JOBS_NUMBER of the build of the port (AZBSD_ENV of azbsd/azbsd/Makefile.common;
+# tools/build.sh gives each of the ports it builds at once its share), else the CPUs
+ncpu="${MAKE_JOBS_NUMBER:-}"
+case "$ncpu" in ''|*[!0-9]*|0*) ncpu="$(sysctl -n hw.ncpu 2>/dev/null || echo 2)" ;; esac
 major="$(uname -r | cut -d. -f1)"
 
 say() { printf '[curl-build %s] %s\n' "$(date '+%H:%M:%S')" "$*"; }

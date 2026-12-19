@@ -153,7 +153,10 @@ ports="${PORTSDIR:-/usr/ports}"
 # the distfiles of the ports (their make fetch, make patch) and those of the take lines
 distdir="${AZBSD_DISTDIR:-$work/distfiles}"
 takedist="${AZBSD_TAKE_DISTFILES:-$(pwd)/distfiles}"
-ncpu="$(sysctl -n hw.ncpu 2>/dev/null || echo 2)"
+# make -j: MAKE_JOBS_NUMBER of the build of the port (AZBSD_ENV of azbsd/azbsd/Makefile.common;
+# tools/build.sh gives each of the ports it builds at once its share), else the CPUs
+ncpu="${MAKE_JOBS_NUMBER:-}"
+case "$ncpu" in ''|*[!0-9]*|0*) ncpu="$(sysctl -n hw.ncpu 2>/dev/null || echo 2)" ;; esac
 major="$(uname -r | cut -d. -f1)"
 
 usage() {
