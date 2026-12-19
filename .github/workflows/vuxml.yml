@@ -14,7 +14,12 @@
 # tests; this log and the summary of the run show counts only. The report with every change
 # and its reason, the checks and the reference points: the branch runs of azsupport/azsupport
 # (tools/runs-report.sh: ports-vuxml/<date>/<run>-vuxml.md).
-# By hand: Actions, "vuxml of azsupport", "Run workflow"; publish false: built and checked only.
+# The job osv (aZ, 19.12.2026): our advisories in the OSV format - what our fixes close before upstream - made and
+# kept in db/osv/ of azsupport/azsupport by its tools/db/osv.py, packed and checked here by the same script (the JSON
+# schema of OSV, the data of servers) and published as the release osv of this repository: all.zip (stored: the same
+# bytes as on the site, azsupport.com/osv), modified_id.csv, index.tsv, README.md (README.md, "Our advisories in the
+# OSV format"); a new all.zip only when it changed. Its report: ports-vuxml/<date>/<run>-osv.md of the branch runs.
+# By hand: Actions, "vuxml of azsupport", "Run workflow"; publish false: built and checked only; only: one of the jobs.
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 name: vuxml of azsupport
@@ -29,6 +34,10 @@ on:
         description: 'Publish vuln.xml.xz in the release vuxml (false: build and check only)'
         type: boolean
         default: true
+      only:
+        description: 'Only one job: vuxml (vuln.xml.xz) or osv (the advisories in the OSV format); empty: both'
+        type: string
+        default: ''
 
 # contents: the release vuxml and its file
 permissions:
@@ -40,6 +49,7 @@ concurrency:
 
 jobs:
   vuxml:
+    if: ${{ github.event_name == 'schedule' || inputs.only != 'osv' }}
     runs-on: [self-hosted, azlight]
     timeout-minutes: 40
     steps:
@@ -234,3 +244,100 @@ jobs:
             fi
           } > "$w/report-all.md"
           sh tools/runs-report.sh "$w/report-all.md" vuxml
+
+  # our advisories in the OSV format: db/osv/ of azsupport/azsupport as it is, checked, into the release osv
+  osv:
+    if: ${{ github.event_name == 'schedule' || inputs.only != 'vuxml' }}
+    runs-on: [self-hosted, azlight]
+    timeout-minutes: 20
+    steps:
+      # tools/runs-report.sh
+      - uses: actions/checkout@v5
+
+      # the records and the script that packs and checks them (tools/db/osv.py with the schema beside it, and
+      # tools/site/export.py for its check of the data of servers), with the secret RUNS_TOKEN
+      - uses: actions/checkout@v5
+        with:
+          repository: azsupport/azsupport
+          token: ${{ secrets.RUNS_TOKEN }}
+          path: azs
+          persist-credentials: false
+          sparse-checkout: |
+            /db/osv/
+            /tools/db/
+            /tools/site/export.py
+          sparse-checkout-cone-mode: false
+
+      - name: Pack and check
+        id: pack
+        run: |
+          w="$RUNNER_TEMP/osv"
+          rm -rf "$w"
+          mkdir -p "$w"
+          # what the script says (its problems may quote the records) goes to the report only
+          if ! python3 -I -B azs/tools/db/osv.py --db azs/db --pack "$w/out" --report "$w/pack.txt" > /dev/null 2> "$w/pack.err"; then
+            echo "::error title=osv::tools/db/osv.py --pack failed: $(grep -c '^  ' "$w/pack.txt" 2> /dev/null || echo '?') lines in the report of azsupport/azsupport; nothing published"
+            exit 1
+          fi
+          echo "azsupport/azsupport $(git -C azs rev-parse HEAD)" > "$w/commit.txt"
+          head -n 2 "$w/pack.txt" | sed -e 's/^osv: //' | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish
+        id: publish
+        if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          w="$RUNNER_TEMP/osv"
+          sum="$(sha256 -q "$w/out/all.zip")"
+          have="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/osv" --jq '.assets[] | select(.name == "all.zip") | .digest' 2> /dev/null || true)"
+          if [ "$have" = "sha256:$sum" ]; then
+            echo "the release osv has this all.zip already (sha256 $sum): nothing to publish" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "unchanged, sha256 $sum" > "$w/published.txt"
+            exit 0
+          fi
+          n="$(grep -c '^AZBSD-' "$w/out/index.tsv")"
+          {
+            echo "The advisories of aZBSD in the OSV format: what the fixes of the packages of this repository close before upstream - a record per vulnerability that a patch of this tree or of the fork azsupport/php-src closes in our packages, or that a module of a real ecosystem bundled in a package of ours (npm) no longer has because we put a fixed version in its place. Ids AZBSD-<year>-<number>; the CVE and GHSA ids in upstream; our packages in the ecosystem aZBSD; the proof of the dates in database_specific. Each record checked against the JSON schema of OSV. The fields: README.md of this release, and README.md of the repository, \"Our advisories in the OSV format\"."
+            echo
+            echo "Files: all.zip (every record, stored), modified_id.csv (the newest changes first), index.tsv (a record, its ports and packages), README.md. The same files on https://azsupport.com/osv (each record at /osv/<ID>.json)."
+            echo
+            echo "This file: $(date -u '+%Y-%m-%d %H:%M UTC'), $n records; run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID; all.zip sha256 $sum."
+            echo
+            echo "© [aZBSD.com](https://azbsd.com), [aZsupport.com](https://azsupport.com)"
+          } > "$w/notes.md"
+          if ! gh release view osv --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release create osv --repo "$GITHUB_REPOSITORY" --title "osv: the advisories of aZBSD in the OSV format" \
+              --notes-file "$w/notes.md" --target main --latest=false
+          fi
+          gh release upload osv "$w/out/all.zip" "$w/out/modified_id.csv" "$w/out/index.tsv" "$w/out/README.md" \
+            --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit osv --repo "$GITHUB_REPOSITORY" --notes-file "$w/notes.md" > /dev/null
+          got="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/osv" --jq '.assets[] | select(.name == "all.zip") | .digest')"
+          [ "$got" = "sha256:$sum" ] || { echo "::error title=osv::the release has $got, the file sha256:$sum"; exit 1; }
+          echo "https://github.com/$GITHUB_REPOSITORY/releases/download/osv/all.zip, sha256 $sum, $n records" > "$w/published.txt"
+          echo "published: $(cat "$w/published.txt")" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # the report into the branch runs of the private azsupport/azsupport (secret RUNS_TOKEN): what osv.py said,
+      # the commit of the records, what was published
+      - name: Report to azsupport/azsupport
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          RUNS_TOKEN: ${{ secrets.RUNS_TOKEN }}
+          RUNS_INPUTS: event=${{ github.event_name }} publish=${{ inputs.publish }}
+          RUNS_STEPS: pack=${{ steps.pack.outcome }} publish=${{ steps.publish.outcome }}
+        run: |
+          w="$RUNNER_TEMP/osv"
+          {
+            echo "### osv: the advisories in the OSV format"
+            echo
+            echo "- records: $(cat "$w/commit.txt" 2> /dev/null || echo '?') (db/osv/)"
+            echo "- published: $(cat "$w/published.txt" 2> /dev/null || echo 'no')"
+            echo
+            echo '```'
+            cat "$w/pack.txt" 2> /dev/null || echo "(no report of osv.py)"
+            head -n 60 "$w/pack.err" 2> /dev/null
+            echo '```'
+          } > "$w/report.md"
+          sh tools/runs-report.sh "$w/report.md" osv
