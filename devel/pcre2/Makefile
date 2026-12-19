@@ -27,4 +27,9 @@ LDFLAGS+=	-pie
 post-install:
 	@${SETENV} HARDENING_CHECK_WARN=yes ${SH} ${.CURDIR:H:H}/tools/hardening-check.sh ${STAGEDIR}${PREFIX}/bin ${STAGEDIR}${PREFIX}/lib
 
+# 10.50 before the pin: the version and distinfo and pkg-plist of the official port at 55a4293eb6 (2026-12-18); a pin at or after that
+# commit brings them by itself, then these lines go
+.MAKEFLAGS:	DISTVERSION=10.50
+DISTINFO_FILE=	${.CURDIR}/distinfo
+PLIST=		${.CURDIR}/pkg-plist
 .include "${.CURDIR:H:H}/Mk/azbsd-official.mk"
