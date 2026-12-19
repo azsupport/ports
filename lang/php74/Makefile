@@ -10,8 +10,11 @@
 # php-src freebsd/targets.conf), changed only where the overlay needs it, and
 # for the framework of the pinned tree (f16b6dd0f7c1). What differs, and why:
 #
-# - Source: the dated release tarball of the fork azsupport/php-src, PHP 7.4.33
-#   with the security backports of Remi Collet. It carries the patches of the
+# - Source: the dated release tarball of the fork azsupport/php-src, PHP 7.4.33:
+#   the tag php-7.4.33 of php-src and the fixes after it, a patch each with its
+#   origin (php-src freebsd/patches/7.4/backport-NNN-*; since 19.12.2026: until
+#   then the branch of the security backports of Remi Collet, the source of the
+#   series, php-src freebsd/remi.conf). It carries the patches of the
 #   official port and a configure generated with them, so this port has no
 #   files/patch-* and runs no buildconf (no autoreconf). Of the official patches
 #   the fork leaves out (php-src freebsd/patches/7.4/SKIPPED) one hunk matters
@@ -114,7 +117,7 @@ NO_OPTIONS_SORT=yes
 
 # the dated release of the fork: its tag freebsd-7.4-<date>-<commit>; DISTNAME
 # without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
-AZBSD_PHP_RELEASE=	261216-c9410b00
+AZBSD_PHP_RELEASE=	261219-dca8d556
 
 # the files of this port that the ports needing it need not see (tools/build.sh):
 # they are installed and used at run time only (post-install, USE_RC_SUBR,

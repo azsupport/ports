@@ -4,7 +4,7 @@
 # official port lang/php85 of freebsd-ports b786be424cfd (the ports commit of PHP
 # 8.5 in php-src freebsd/targets.conf). What 8.5 changes:
 #
-# - Source: the dated release tarball of the fork azsupport/php-src, PHP 8.5.13
+# - Source: the dated release tarball of the fork azsupport/php-src, PHP 8.5.14
 #   (the latest php-8.5 tag of php-src) with the patches of the official port,
 #   and a configure generated with them, as for 8.4 (no files/patch-*, no
 #   buildconf). Of the patches the fork leaves out (php-src
@@ -59,11 +59,11 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	php85
-DISTVERSION?=	8.5.13
+DISTVERSION?=	8.5.14
 PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES?=	lang devel www
 MASTER_SITES=	https://github.com/azsupport/php-src/releases/download/freebsd-8.5-${AZBSD_PHP_RELEASE}/
-DISTNAME=	php-8.5.13-fbsd-${AZBSD_PHP_RELEASE}
+DISTNAME=	php-8.5.14-fbsd-${AZBSD_PHP_RELEASE}
 DIST_SUBDIR=	php
 
 MAINTAINER=	github@azsupport.com
@@ -80,7 +80,7 @@ PHP_VER=	85
 
 # the dated release of the fork: its tag freebsd-8.5-<date>-<commit>; DISTNAME
 # without DISTVERSION, which the Makefile.pecl of a PECL extension sets to its version
-AZBSD_PHP_RELEASE=	261215-46bcb661
+AZBSD_PHP_RELEASE=	261219-190cfe45
 
 # the files of this port that the ports needing it need not see (tools/build.sh),
 # as in lang/php74: run-time files of the core only (post-install, USE_RC_SUBR,
