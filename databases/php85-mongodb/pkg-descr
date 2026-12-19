@@ -3,8 +3,8 @@ queries, commands, bulk writes, sessions, monitoring) and MongoDB\BSON, on which
 the library mongodb/mongodb and the frameworks build.
 
 PECL mongodb 1.21.16 (the 1.x line) for php85 of azsupport/ports, built from the
-package of PECL of its release on GitHub, with the libbson and libmongoc 1.30.17
-it bundles: lib/php/20250925/mongodb.so, loaded by its ini in etc/php85/conf.d. TLS
-on the OpenSSL of security/openssl, the compression of the wire protocol by zlib
-and zstd, mongodb+srv:// URIs; no SASL (Kerberos), no client-side encryption
-(libmongocrypt).
+package of PECL of its release on GitHub on libbson and libmongoc 1.30.17 of
+mongo-c-driver130: lib/php/20250925/mongodb.so, loaded by its ini
+etc/php85/conf.d/ext-20-mongodb.ini. TLS on the OpenSSL of security/openssl,
+the compression of the wire protocol by zlib and zstd, mongodb+srv:// URIs; no
+SASL (Kerberos), no client-side encryption (libmongocrypt).

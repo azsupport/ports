@@ -1,0 +1,10 @@
+The MongoDB driver for PHP (PECL mongodb): the classes MongoDB\Driver (Manager,
+queries, commands, bulk writes, sessions, monitoring) and MongoDB\BSON, on which
+the library mongodb/mongodb and the frameworks build.
+
+PECL mongodb 1.7.5 (the 1.x line) for php56 of azsupport/ports, built from the
+package of PECL of its release on GitHub on libbson and libmongoc 1.30.17 of
+mongo-c-driver130: lib/php/20131226/mongodb.so, loaded by its ini
+etc/php56/conf.d/ext-30-mongodb.ini. TLS on the OpenSSL of security/openssl,
+the compression of the wire protocol by zlib and zstd, mongodb+srv:// URIs; no
+SASL (Kerberos), no client-side encryption (libmongocrypt).

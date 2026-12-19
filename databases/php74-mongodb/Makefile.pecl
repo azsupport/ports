@@ -1,0 +1,64 @@
+# PECL mongodb 1.20.1 for PHP 7.4: the archive of the release 1.20.1 of
+# https://github.com/mongodb/mongo-php-driver on GitHub (the tag 1.20.1, commit
+# 7dc124cb54ca; its asset mongodb-1.20.1.tgz, the package of PECL), its patches (files/) and the rules
+# of the module for databases/php74-mongodb: its Makefile names this directory (AZBSD_PECL),
+# and lang/php74/Makefile.ext includes this file. A new release changes this directory alone:
+# DISTVERSION here, distinfo, files/.
+# Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
+
+AZBSD_PECL_NAME=	mongodb
+DISTVERSION=	1.20.1
+# The asset of the release (the package of PECL, as the official databases/pecl-mongodb
+# takes it), not the archive of the tag: the files of the driver in it are those of the tag
+# 1.20.1, file by file (ports/research/261219-php-mongodb.md of azsupport/azsupport). The
+# libraries it bundles (src/libmongoc: libbson and libmongoc 1.28.1; src/libmongocrypt) go after
+# the extract, unused: the module is built on those of devel/mongo-c-driver130
+MASTER_SITES=	https://github.com/mongodb/mongo-php-driver/releases/download/${DISTVERSION}/
+DISTNAME=	mongodb-${DISTVERSION}
+EXTRACT_SUFX=	.tgz
+DIST_SUBDIR=	PECL
+WRKSRC=		${WRKDIR}/mongodb-${DISTVERSION}
+
+# PECL mongodb 1.20.1 (27.11.2024), the newest release of the driver for PHP 7.4 (aZ, 19.12.2026 06:43 «а 5.6 и
+# 7.4?»): config.m4 of 1.21.0 and later needs PHP 8.1 (PHP_MONGODB_PHP_VERSION_ID 80100), that of 1.20.x 7.4; the
+# branch v1.20 has no commit of code after it (13afdb6e, the Windows artifacts). The fixes of the driver of 2026 are in
+# 1.21.x alone: those that apply to 1.20.1 are its patches (files/)
+COMMENT=	PHP extension for MongoDB (the mongodb driver, 1.x)
+WWW=		https://pecl.php.net/package/mongodb \
+		https://github.com/mongodb/mongo-php-driver
+
+LICENSE=	APACHE20
+LICENSE_FILE=	${WRKSRC}/LICENSE
+
+# Makefile.frag of the driver is for GNU make (ifneq, $(shell ...)), as the official port has
+# it; config.m4 finds the libraries by pkg-config
+USES+=		gmake pkgconfig
+# The module json (ZEND_MOD_REQUIRED of the driver; a module of its own up to 7.4, php74-json): its headers
+# to build, the module to run, the ini of mongodb after its own (ext-30-mongodb.ini, the rule of php.mk for a
+# module with USE_PHP)
+USE_PHP=	json:build
+
+# The libraries (aZ, 13.12.2026: the ports link the libraries of this tree): libbson-1.0 and
+# libmongoc-1.0 1.30.17 of devel/mongo-c-driver130 (--with-mongodb-system-libs; its config.m4
+# needs 1.28.1 or later), not the copies of the release, nor the 2.x line of the official
+# devel/libbson and devel/mongo-c-driver, which the 1.x line of the driver does not take. What
+# the module can do is what that port built (aZ, 15.12.2026 17:12 and 17:18): TLS and SCRAM on
+# the OpenSSL of security/openssl, compression by zlib and zstd, mongodb+srv://, no SASL, no
+# snappy, no client-side encryption (no libmongocrypt: MongoDB\Driver\ClientEncryption and the
+# driver option autoEncryption throw an exception); no flags of its developers, no coverage
+LIB_DEPENDS+=	libbson-1.0.so:devel/mongo-c-driver130 \
+		libmongoc-1.0.so:devel/mongo-c-driver130
+CONFIGURE_ARGS+=--enable-mongodb \
+		--disable-mongodb-developer-flags \
+		--disable-mongodb-coverage \
+		--with-mongodb-system-libs=yes \
+		--with-mongodb-client-side-encryption=no
+
+# No CPE, as the official databases/pecl-mongodb: that of lang/php74 (CPE_PRODUCT=php)
+# would make it cpe:2.3:a:php:php:<the version of the driver>. Taken out here, not by the
+# list AZBSD_NO_CPE of lang/php74/Makefile.ext, which would build every module again
+USES:=		${USES:Ncpe}
+
+# The bundled libraries taken away, so that nothing of them can be compiled in
+post-extract:
+	@${RM} -r ${WRKSRC}/src/libmongoc ${WRKSRC}/src/libmongocrypt

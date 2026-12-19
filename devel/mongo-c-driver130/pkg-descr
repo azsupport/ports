@@ -1,0 +1,12 @@
+The C driver of MongoDB, its branch 1.30, the last of the 1.x line: libbson, a
+library to build, parse and iterate BSON documents and to convert them to and
+from extended JSON, and libmongoc, the client of MongoDB (connections and their
+pool, server selection and monitoring, authentication, cursors, bulk writes,
+sessions and transactions, GridFS).
+
+libbson-1.0 and libmongoc-1.0 1.30.17 for the MongoDB driver of PHP of the 1.x
+line of azsupport/ports (phpXY-mongodb), beside the 2.x line of the official
+devel/libbson and devel/mongo-c-driver: TLS and SCRAM on the OpenSSL of
+security/openssl, the compression of the wire protocol by zlib and zstd,
+mongodb+srv:// URIs, SASLprep by utf8proc; no SASL (Kerberos), no snappy, no
+client-side encryption (libmongocrypt).
