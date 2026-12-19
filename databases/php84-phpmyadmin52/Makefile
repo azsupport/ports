@@ -1,7 +1,7 @@
 # databases/php84-phpmyadmin52 of azsupport/ports: the official databases/phpmyadmin5
 # (Mk/azbsd-official.mk), phpMyAdmin 5.2.3 for PHP 8.4, the package php84-phpmyadmin52
 # (aZ, 19.11.2026: the stable line of phpMyAdmin for each PHP of azbsd), and the master
-# of databases/php74-, php81-, php82-, php83- and php85-phpmyadmin52 (php74-phpmyadmin52 ...),
+# of databases/php74-, php81-, php82-, php83-, php85- and php86-phpmyadmin52 (php74-phpmyadmin52 ...),
 # which include this Makefile (MASTERDIR is the official port, Mk/azbsd-official.mk). The
 # line 5.2 is for PHP 7.2.5 and later (5.2.3 of 08.10.2025 with the deprecations of
 # PHP 8.4 and 8.5 fixed; with the fixes of vulnerabilities no release has yet, below);

@@ -11,7 +11,7 @@
 #   ";"           between groups of them: stages, each built after the one before it
 #                 (with the ports it needs that no stage before it has); none, for every
 #                 port: azbsd (azbsd/*, the library ports), then PHP 5.6, 7.4, 8.1,
-#                 8.3, 8.2, 8.4, 8.5 (each with mod_php and its modules), then the rest (the
+#                 8.3, 8.2, 8.4, 8.5, 8.6 (each with mod_php and its modules), then the rest (the
 #                 order of aZ, 11.11.2026)
 #   --force       build every port of the queue, also those whose package with the
 #                 same azbsd_hash is in the repository already
@@ -1255,7 +1255,7 @@ ch_deps() {
 # the stages: the ports asked for in groups separated by ";", each group (with the
 # ports of this tree it needs that no group before it has) built after the one before
 # it; without ports the order of aZ (11.11.2026: "Первым делом ... azbsd, на php 5.6, 7.4,
-# 8.1, 8.3, 8.2, 8.4 - в таком порядке"; 8.5 after 8.4, 04.12.2026): azbsd (the ports
+# 8.1, 8.3, 8.2, 8.4 - в таком порядке"; 8.5 after 8.4, 04.12.2026; 8.6 after 8.5): azbsd (the ports
 # azbsd/*: azbsd/services; the library ports, AZBSD_LIB of their Makefiles: lib_ports_all,
 # x11-fonts/fontconfig among them), then each PHP version (its core, mod_php and
 # modules), then the other ports. $q/groups: "<group> <origin>"
@@ -1284,7 +1284,7 @@ if [ $# -eq 0 ]; then
     g=1
     { grep -E '^azbsd/' "$q/all.txt"; lib_ports_all; } | LC_ALL=C sort -u | sed 's#^#1 #' > "$q/g.txt"
     if [ -s "$q/g.txt" ]; then cat "$q/g.txt" >> "$q/groups"; g=2; fi
-    for v in 56 74 81 83 82 84 85; do
+    for v in 56 74 81 83 82 84 85 86; do
         grep -E "^(lang/php$v|www/apache24-php$v|[^/]+/php$v-.*)\$" "$q/all.txt" | sed "s#^#$g #" > "$q/g.txt"
         [ -s "$q/g.txt" ] || continue
         cat "$q/g.txt" >> "$q/groups"; g=$((g + 1))
