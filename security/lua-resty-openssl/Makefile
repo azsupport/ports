@@ -9,7 +9,7 @@
 # Based on the FreeBSD ports. Changes: Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause)
 
 PORTNAME=	lua-resty-openssl
-DISTVERSION=	1.10.0
+DISTVERSION=	1.10.1
 PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	security
 

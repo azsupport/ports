@@ -11,7 +11,7 @@
 # Copyright (c) aZBSD.com, https://azbsd.com; aZsupport.com, https://azsupport.com (BSD-2-Clause, as the ports of FreeBSD)
 
 PORTNAME=	tmux
-PORTVERSION=	3.8
+PORTVERSION=	3.8a
 PORTREVISION=	${AZBSD_STAMP:U0}
 CATEGORIES=	sysutils
 MASTER_SITES=	https://github.com/tmux/tmux/releases/download/${DISTVERSION}/
